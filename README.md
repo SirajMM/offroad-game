@@ -1,12 +1,26 @@
 # Off-road truck prototype
 
-A heavy 6x6 truck on a small proving ground, for phones. Unity 6, C#.
+A heavy 6x6 truck on a small proving ground, for phones. Unity 6000.0.85f2, URP 17.0.4, C#. A prototype: it has no
+sound, menu or garage yet.
+
+| Document | About |
+|---|---|
+| [Architecture](docs/architecture.md) | How the code is put together, and how to add jobs or routes |
+| [Roadmap](docs/roadmap.md) | What comes next, and open decisions |
+| [Testing](docs/testing.md) | All tests, how to run them, what is missing |
+| [Performance](docs/performance.md) | Phone measurements, limits, how to measure |
+| [Android build](docs/android-build.md) | Test builds, and what a release needs |
+| [Changelog](CHANGELOG.md) | What changed |
 
 ## Open it
 
-1. Install Unity Hub and a Unity 6 editor (6000.0 or newer) with **Android Build Support**.
-2. In the Hub choose **Add project from disk** and pick this folder. If it offers a version change, accept it.
-3. In Unity choose **Offroad > Create Test Scene**, then press Play.
+1. Install Unity Hub and editor **6000.0.85f2** with **Android Build Support**.
+2. In the Hub choose **Add project from disk** and pick this folder. Do not accept a version change; that belongs in a
+   branch of its own.
+3. Open `Assets/Offroad/Scenes/TestTrack.unity` and press Play.
+
+**Offroad > Create Test Scene** makes the scene again and resets the materials to the values in `OffroadLook`. It is only
+needed after changing that file, and it always shows the scene as changed in Git.
 
 If the console mentions Active Input Handling, set it to **Both** in Project Settings > Player.
 
@@ -54,21 +68,12 @@ limits for hard bumps, in `CargoState`. Jobs, places and pay are in `Jobs` (`Cor
 
 ## On an Android phone
 
-Measured on a Galaxy S23 Ultra (Android 17, 2316x1080), self-driven, plugged in, on 28 December 2026:
-
-- 60 frames a second on the mountain, forest and canyon routes, in the mud, and for nearly ten minutes in a row.
-  The phone's surface stayed at about 40 °C.
-- The game is ready about 4 seconds after it starts and uses about 690 MB of memory (test build).
+About 60 frames a second on a Galaxy S23 Ultra, the only phone measured so far ([details](docs/performance.md)).
 
 What a phone does differently: `PhoneQuality` draws the world at 85 % of the screen's resolution and goes down to
 65 % by itself when frames come late, with less edge smoothing and shadows to 45 m. Far trees and far mud are
 simpler. `WarmUp` draws everything once behind the loading screen, so nothing stops the picture later. `Pad` makes
 buttons that work while other fingers drive.
-
-`Offroad > Build Android App (test)` needs the JDK, SDK and NDK that Unity Hub installs with Android Build Support.
-With other versions, `Editor/PhoneBuild.cs` writes an Android project for Gradle instead; see the notes there.
-The speed test on a phone (test builds only):
-`adb shell am start -n com.offroad.prototype/com.unity3d.player.UnityPlayerGameActivity -e offroad phone`
 
 ## Compared with real trucks
 
@@ -97,12 +102,12 @@ There was no published figure for mud ruts, tyre pressure in mud, or the winch c
   track, and `MudField`, which draws the mud and its ruts. The look: `TruckModel` (the truck), `Scenery` (hills,
   firs, rocks, logs) and `WheelEffects` (thrown mud, dust, dirt on the truck). `LandMesh` builds the hills,
   `TruckSetup` and `RouteMap` are the two panels, `DeliveryRun` runs the jobs, `CargoBed` shows the cargo and
-  `Props` builds the places. `DriveCheck` drives the track and all routes and jobs by itself when the
-  `OFFROAD_CHECK` environment variable names a folder for its pictures.
+  `Props` builds the places. `Pad`, `PhoneQuality` and `WarmUp` are for phones. `DriveCheck` drives the track and all
+  routes and jobs by itself; see [Testing](docs/testing.md).
 - `Assets/Offroad/Shaders`: ground and mud, truck with dirt, particles.
 - `Assets/Offroad/Editor`: the Offroad menu, and `OffroadLook`, which sets up the renderer (URP), textures,
-  materials, sky and light. **Create Test Scene** runs it again and resets the materials to its values.
-- `Tests.Headless`: physics tests that run without Unity: `cd Tests.Headless && mise exec dotnet@10.0.405 -- dotnet run`
+  materials, sky and light. `PhoneBuild` makes the Android test build.
+- `Tests.Headless`: physics tests that run without Unity.
 
 Ruts change the driving: a wheel in an existing rut meets less mud, and a spinning wheel digs its own hole.
 
