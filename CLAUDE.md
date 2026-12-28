@@ -1,39 +1,60 @@
-# Off-road game: instructions for AI assistants
+# Off-road game: development protocol
 
-A realistic off-road truck game for phones. Unity 6000.0.85f2, URP 17.0.4, C# 9. Read
-[docs/architecture.md](docs/architecture.md) before changing code and [docs/roadmap.md](docs/roadmap.md) before
-proposing new work.
+A high-end, realistic off-road simulation for phones, inspired by SnowRunner. Android first, iOS later.
+Unity 6000.0.85f2, URP 17.0.4, C# 9, vehicle physics of our own.
 
-## Rules
+Everyone who works on this project follows this file, people and AI sessions alike. The detailed rules are in
+[.claude/rules](.claude/rules):
 
-- **Core stays free of Unity.** Physics, money and job rules go in `Assets/Offroad/Core` with a check in
-  `Tests.Headless`. Runtime only connects them to Unity.
-- **Improve step by step.** No rewrite of working systems. Agree on changes to architecture, vehicle feel, packages or
-  project settings before making them.
-- **Physical values need a source.** Name it in the README table, or say plainly that the value was set by judgement.
-- **Match the code around you:** short classes, `/// <summary>` in plain words, units in comments, no new packages without
-  asking.
-- **Keep `.meta` files with their assets:** add, move and delete them together.
-- **No secrets in the repository:** signing keys, passwords and tokens stay outside.
+| Rules | About |
+|---|---|
+| [architecture](.claude/rules/architecture.md) | Layers, modules, data, when to abstract |
+| [unity](.claude/rules/unity.md) | Lifecycle, serialization, assets, scenes, editor |
+| [mobile-performance](.claude/rules/mobile-performance.md) | CPU, graphics, memory, shaders |
+| [testing](.claude/rules/testing.md) | What to run, what to add, what may be called a pass |
 
-## Tests and measurements
+Read [docs/architecture.md](docs/architecture.md) before changing code, and
+[docs/architecture-decisions.md](docs/architecture-decisions.md) before going against how something is done.
 
-- After every change in Core, run the physics tests. After a change in Runtime, run the driving tests it touches. The
-  commands are in [docs/testing.md](docs/testing.md).
-- Say "passes" only for a test that ran, and give a speed only if it was measured, with the phone and the build.
-- A change to picture, buttons or speed is not finished until it was tried on a phone, or the report says it was not.
-- Do not add new test code to `Runtime`.
+## The five rules that matter most
 
-## Unity
+1. **Protect what works.** Change existing systems in small, reversible steps. No rewrite without the owner's agreement
+   and a measured reason.
+2. **Core has no Unity.** Physics, money and job rules live in `Assets/Offroad/Core` and are tested without Unity.
+3. **Physics and picture stay apart.** Effects read the simulation; they never change it. Turning effects off must not
+   change how the truck drives.
+4. **Phones come first.** Every feature has a cost in frame time and memory. Measure it on a phone.
+5. **Evidence, not belief.** "Passes" means it ran. "Faster" means it was measured. Otherwise say what is assumed.
 
-- The project may be open in the editor. Run batch tests and builds in a separate checkout, never with a copied
-  `Library`.
-- "Create Test Scene", the driving tests and Android builds change tracked files. Discard those changes unless they are
-  the point of the work.
+## Steps for every task
+
+1. **Look:** read the code it touches and the matching rules. Check documents against the code; the code is right.
+2. **Plan:** say what changes, what could break and how it will be tested.
+3. **Agree first** on: architecture, vehicle feel, packages, project settings, scenes, app identity, signing.
+4. **Build** the smallest change that does the job, in the style of the code around it.
+5. **Test** as the [testing rules](.claude/rules/testing.md) say.
+6. **Write it down,** in the same change (see below).
+7. **Report** what changed, what ran, what did not run, and what is left.
+
+## What to write down
+
+| Change | Where |
+|---|---|
+| Anything a player or developer notices | `CHANGELOG.md` |
+| How the code is built | `docs/architecture.md` |
+| A choice others could question | `docs/architecture-decisions.md` |
+| A shortcut or weakness, new or solved | `docs/technical-debt.md` |
+| A measurement | `docs/performance.md` and `docs/results` |
+| A finished step of the plan | `docs/roadmap.md` |
+
+Each fact has one home; other documents link to it. Mark facts as **measured**, **from the code** or **assumed**.
 
 ## Git
 
-- Commit, merge or push only when the owner asks.
-- Work on a `feature/...`, `fix/...` or `docs/...` branch. `main` always builds and passes the tests.
-- Edit a scene or material in one branch at a time.
-- With each change, update `CHANGELOG.md` and the documents it affects.
+- `main` belongs to the owner: AI sessions commit, merge or push only when the owner asks. Contributors use pull requests.
+- This repository is **public**, on purpose. No addresses, keys, passwords, personal settings or private paths, and no
+  bought or restricted assets.
+- Branches: `feature/...`, `fix/...`, `docs/...`, `perf/...`. `main` always builds and passes the tests.
+- One subject per commit. Say what changed and why.
+- Tag a state that was tested on a phone: `v0.2.0` and so on.
+- Never rewrite history that was pushed.

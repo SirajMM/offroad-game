@@ -19,6 +19,34 @@ These are **proposed** limits. Change them once a mid-range phone has been measu
 
 On the S23 Ultra, parts of the mud, ridge, forest, canyon and sand are above the 13 ms graphics limit today.
 
+## How the picture is set up
+
+From the code and settings, 28 December 2026.
+
+**Quality levels.** Unity's six levels exist, but all use one pipeline (`Settings/Pipeline.asset`): 4x edge smoothing,
+full resolution, soft shadows to 70 m in two steps, HDR. Android starts on "Medium", which differs from the others only
+in small things such as vSync. The real phone settings come from the scripts below.
+
+| On phones | What it does | Where |
+|---|---|---|
+| Resolution that adapts | Starts at 85 %. Every 3 s: when more than 8 % of the frames were late it goes down 10 points, to 65 % at least; after 20 calm seconds it tries one step up, and waits longer each time that fails | `PhoneQuality` |
+| Less smoothing, shorter shadows | 2x edge smoothing, shadows to 45 m | `PhoneQuality` |
+| Simpler mud | Further than 27 m, only every fourth point is drawn; back to all points within 24 m. No shadows from mud | `MudField` |
+| First drawing | Everything is drawn once behind a loading screen | `WarmUp` |
+| Several fingers | Buttons work while other fingers drive | `Pad` |
+
+| On phones and computers | What it does | Where |
+|---|---|---|
+| Tree LOD | Three steps by size on screen: full tree, simpler needles, needles without trunk. On a phone the simpler tree starts at about 50 m, on a computer at about twice that. Trees never disappear completely | `Scenery.Forest` |
+| Rock on the hills | Its six texture reads happen only where rock shows | `OffroadGround.shader` |
+
+## Known bottlenecks
+
+- **Measured:** the graphics chip limits the speed. Needles, the number of pixels, the land and edge smoothing cost most.
+- **From the code:** no LOD for rocks and hills, no occlusion culling, IMGUI garbage, mud sent again 10 times a second,
+  long physics catch-up. See [technical-debt.md](technical-debt.md).
+- **Assumed:** weaker phones will be limited by the graphics chip too. No other phone was measured.
+
 ## Measured on a phone
 
 One phone only: Galaxy S23 Ultra, Android 17, Adreno 740, Vulkan, 2316x1080, on 28 December 2026.
@@ -89,17 +117,23 @@ The game's own `FixedUpdate` code took 0.17 to 0.18 ms a frame. This says little
 
 ### Every run
 
-1. Build a **development** build from a tagged or committed state ([android-build.md](android-build.md)).
-2. Note the phone, Android version, commit, battery, room temperature, and whether it is plugged in.
+1. Build a **development** build from a committed state ([android-build.md](android-build.md)).
+2. Note phone, Android version, commit, battery, room temperature, and whether it is plugged in.
 3. Start cool: thermal status 0, battery at 50 % or more, fixed brightness, other apps closed.
-4. Run the self-driving test three times, letting the phone cool in between.
-5. Compare the middle one of the three. Look into anything more than 10 % worse.
+4. Run each scenario three times, letting the phone cool in between, and compare the middle run.
+5. Look into anything more than 10 % worse.
 6. Save the lines in `docs/results/<date>-<phone>.txt` and add a row above.
 
-### The self-driving test
+### Scenarios
 
-Development builds only. It drives the mud, then Ridge Ledge, Forest Track, Rock Canyon and Sand Pit Climb at normal
-speed. Allow 13 minutes, and check that the last line says `PASSED`.
+| Scenario | How | Length |
+|---|---|---|
+| Mud, Ridge, Forest, Canyon, Sand | Self-driving test, one run in that order | 13 minutes |
+| General driving | By hand: job 1, then job 4, with map and setup panel opened once | 10 minutes |
+| Heat and long session | Self-driving test twice in a row, unplugged | 26 minutes |
+| Worst case | `cost` test, standing in the forest | 1 minute |
+
+The recorded run stopped on the sand. Wait for the line `phone PASSED`.
 
 ```bash
 adb logcat -c
@@ -108,17 +142,22 @@ adb shell am start -n com.offroad.prototype/com.unity3d.player.UnityPlayerGameAc
 adb logcat -s Unity | grep DRIVECHECK
 ```
 
-With `-e offroad cost` instead, the truck stands in the forest and one thing at a time is left out, as in the table
-above.
+For the `cost` test, replace `phone` with `cost`.
 
-### Other figures
+### Figures and tools
 
-| Figure | Tool |
-|---|---|
-| Memory | `adb shell dumpsys meminfo com.offroad.prototype`, the "TOTAL PSS" line |
-| Heat | `adb shell dumpsys thermalservice`, the `SKIN` sensor and `mStatus` |
-| Garbage, physics, draw calls, triangles | Unity Profiler connected to a development build |
-| One frame in detail | Unity Frame Debugger |
+| Figure | Tool | Recorded so far |
+|---|---|---|
+| Frames a second, 95 % and worst frame | Self-driving test | Yes |
+| Processor (main thread) and graphics chip time | Self-driving test | Yes |
+| Memory | `adb shell dumpsys meminfo com.offroad.prototype`, "TOTAL PSS", at start and end | Yes |
+| Heat | `adb shell dumpsys thermalservice`, `SKIN` and `mStatus`, every 30 s | Yes |
+| Battery | `adb shell dumpsys battery` before and after, unplugged (`adb` over Wi-Fi) | No |
+| Garbage per frame | Unity Profiler on a development build, "GC Allocated In Frame" | No |
+| Physics | Profiler, `FixedUpdate.PhysicsFixedUpdate` and `TruckController.FixedUpdate` | No |
+| Draw calls, triangles | Profiler, Rendering module | On a computer only |
+| Long session | Speed and memory of the last 5 minutes against the first 5 | No |
 
-Whether the truck's shader is drawn in batches is open: Unity's own check gave two different answers. Look at it in
-the Frame Debugger.
+Attach the Profiler in a run of its own: it slows the game down, so do not mix its frame times with the others.
+
+Whether the truck's shader is drawn in batches is open. Look at it in the Frame Debugger.

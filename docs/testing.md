@@ -1,6 +1,6 @@
 # Testing
 
-Results below are for `phase0-baseline`, 28 December 2026, from a clean checkout.
+Results of 28 December 2026, from a fresh download of the public repository, commit `5945902`.
 
 | Tests | Result | Needs |
 |---|---|---|
@@ -80,5 +80,27 @@ Write "pass" only for a test that ran.
 - A check that a release build has no test code
 - Unity Test Framework tests and automatic runs (CI). Version 1.6.0 of the framework is already there through URP.
 
-`DriveCheck` and `CheckMode` are in `Assets/Offroad/Runtime`. `DriveCheck` is left out of release builds, `CheckMode`
-is not. Both should move to an assembly of their own.
+## Test code in the game: proposal
+
+**Not done yet.** Tried in a separate checkout on 28 December 2026.
+
+`DriveCheck` (self-driving) and `CheckMode` (starts it, and stops tests from reading or saving progress) are in
+`Runtime`. `DriveCheck` drops out of release builds by itself. `CheckMode` does not, because `TruckSetup` and
+`DeliveryRun` ask it whether to save: the game depends on its test.
+
+| Assembly | Folder | Uses | In a release |
+|---|---|---|---|
+| `Offroad.Core` | `Core` | nothing | yes |
+| `Offroad.Runtime` (new) | `Runtime` | Core, URP | yes |
+| `Offroad.DevTools` (new) | `DevTools`, with both test classes | Runtime, Core, URP | **no**: only in the editor and in development builds |
+| `Offroad.Editor` (new) | `Editor` | Runtime, Core, URP | no |
+
+The dependency turns round: Runtime gets a small switch, `SavedProgress.On`, and the test code sets it. Runtime needs an
+assembly of its own because one with a definition cannot refer to Unity's default assembly.
+
+| Found in the build | Today, release | With the change, release | With the change, development |
+|---|---|---|---|
+| `DriveCheck` | no | no | yes |
+| `CheckMode` | **yes** | no | yes |
+
+With the change, all 38 driving checks passed with the same figures. The tests on a phone were not run with it.

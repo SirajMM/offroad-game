@@ -7,6 +7,11 @@ Newest first. Tags in brackets.
 - Documents: architecture, roadmap, testing, performance, Android build, instructions for AI assistants. The README now
   names the exact Unity version and points to them.
 - First phone speed results kept in `docs/results`.
+- Development protocol for people and AI sessions in `CLAUDE.md` and `.claude/rules`.
+- Lists of technical debt and of architecture decisions. The Android document names the exact tool versions Unity asks
+  for and proposes development and release builds. The performance document explains the phone settings and has test
+  scenarios.
+- The repository is online and public.
 
 ## 28 December 2026 (`phase0-baseline`)
 

@@ -6,7 +6,8 @@ The order comes from the audit of 28 December 2026. Dates are not set. Tick a li
 
 - [x] Version control with a tagged baseline
 - [x] Test and speed baseline, documents
-- [ ] A private online repository, so the history is not on one computer only
+- [x] An online repository: [SirajMM/offroad-game](https://github.com/SirajMM/offroad-game), public
+- [x] Development protocol, technical debt and decisions written down
 - [ ] Unity's standard Android tools ([android-build.md](android-build.md))
 - [ ] App ID, company name, signing key
 - [ ] Development and release build profiles
@@ -67,5 +68,5 @@ Sound and better trees give the most for the least risk.
 ## Open decisions
 
 - Final app ID, company name, and who keeps the signing key
-- Which online repository
+- The licence. Until it is chosen, nobody may reuse the code
 - The weakest phone to support

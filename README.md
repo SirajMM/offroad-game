@@ -7,10 +7,22 @@ sound, menu or garage yet.
 |---|---|
 | [Architecture](docs/architecture.md) | How the code is put together, and how to add jobs or routes |
 | [Roadmap](docs/roadmap.md) | What comes next, and open decisions |
+| [Architecture decisions](docs/architecture-decisions.md) | Why things are the way they are |
+| [Technical debt](docs/technical-debt.md) | Known weaknesses, with evidence |
 | [Testing](docs/testing.md) | All tests, how to run them, what is missing |
 | [Performance](docs/performance.md) | Phone measurements, limits, how to measure |
 | [Android build](docs/android-build.md) | Test builds, and what a release needs |
 | [Changelog](CHANGELOG.md) | What changed |
+
+Everyone who works on the project, people and AI sessions alike, follows [CLAUDE.md](CLAUDE.md).
+
+## What works today
+
+| Works | Partly | Not yet |
+|---|---|---|
+| Truck physics, suspension setup, winch | Snow, sand and wet earth: grip and sinking, no ruts | Sound |
+| Mud with ruts | Saving: money, results and setup, not a running job | Menu, garage, more trucks |
+| Four routes, map, eight jobs, cargo damage | Touch buttons: work, simple look | Truck damage, fuel, water, weather |
 
 ## Open it
 

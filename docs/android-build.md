@@ -1,6 +1,26 @@
 # Android build
 
-Today only a **test build** exists. There is no release build yet.
+Today only a **test build** is set up. There is no release configuration yet; see
+[the proposal](#proposed-development-and-release-builds).
+
+## Tools
+
+What editor 6000.0.85f2 asks for, from its own module list (`modules.json`), and what was used so far:
+
+| Tool | Unity asks for | Used so far | Unity's download |
+|---|---|---|---|
+| Android Build Support | same version as the editor | installed | - |
+| JDK | OpenJDK 17.0.18+8 | Temurin 21.0.13, labelled as 17 | 122 MB |
+| NDK | r27c (27.2.12479018) | 28.2.13676358 | 664 MB |
+| SDK platform | 36 | 36 | 66 MB |
+| SDK build tools | 36.0.0 | 36.0.0 | 64 MB |
+| CMake | 3.22.1 | a private copy | 22 MB |
+| Command line tools | 16.0 | a private copy | 166 MB |
+| Platform tools | 37.0.1 | installed | 9 MB |
+| Gradle | 9.3.1, comes with Unity | the same | - |
+
+**Recommended:** install Unity's own set through Unity Hub (about 1.1 GB). Every computer then has the same tools, and
+the workarounds below are no longer needed. This also needs the Android SDK licences to be accepted.
 
 ## Test build with Unity's own tools
 
@@ -75,20 +95,43 @@ Two builds of the same code are not identical byte for byte. Note the commit, no
 - [ ] A release build: no Development option, signed with that key, as an AAB. The Gradle project signs even its
       release type with the debug key today
 - [ ] A version code that goes up with every upload
-- [ ] A look at the `INTERNET` permission, which the test build has and the game does not use
 - [ ] The store's rules at that time, target version included
 
 All native libraries in the test build are aligned to 16 KB pages.
 
-## Proposed profiles
+## Release build: tried once
+
+On 28 December 2026, from a separate checkout with the test code taken out ([proposal](testing.md)): the same settings
+without Unity's Development option, then Gradle's `bundleRelease` and `assembleRelease`.
+
+- It worked: an AAB, and an APK of 37 MB instead of 45 MB. Both are signed with the **debug** key, so no store takes them.
+- Not debuggable. The `INTERNET` permission of the test build is gone; Unity adds it for development only.
+- Neither test class is in it. Without the proposed change, `CheckMode` is.
+- It was not installed on a phone.
+
+## Proposed development and release builds
+
+Not made yet. Two methods in the build script, with everything they need as input and nothing left behind in the
+project or the editor:
 
 | | Development | Release |
 |---|---|---|
-| App ID | the final one with `.dev` | the final one |
-| Signing | debug key | release key |
+| App ID | the final one with `.dev`, so both fit on one phone | the final one |
+| Unity's Development option | on | off |
 | Self-driving tests | in | out |
-| File | APK | AAB |
+| Frame timing figures | on | off |
+| IL2CPP, ARM64, Vulkan then OpenGL ES 3 | yes | yes |
+| Signing | Android debug key | release key |
+| File | APK | AAB, and an APK for a last test on a phone |
+| Debug symbols | - | kept with each release, not in Git |
+
+- **Version name** from the Git tag (`v0.2.0` gives `0.2.0`). **Version code** from the number of commits on `main`, so it
+  always goes up.
+- **Signing:** path and passwords of the key come from environment variables at build time. The build stops with a clear
+  message when they are missing. The key lives outside the repository, with a second copy in a safe place.
+- **Settings:** the script puts project settings back after the build, so nothing shows as changed.
 
 ## iOS
 
-Not possible on the current computer. It needs Unity's iOS module, a Mac with Xcode, and an Apple developer account.
+Unity's iOS module (251 MB) exists for this Linux editor and can write an Xcode project. Building and signing the app
+then needs a Mac with Xcode and an Apple developer account. Nothing for iOS has been tried yet.

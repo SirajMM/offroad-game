@@ -102,14 +102,6 @@ saved. Self-driving tests neither read nor save money and results.
 
 ## Known weaknesses
 
-- **Fixed content:** trucks, routes, jobs, cargo and surfaces are in code. `TrackLook` is the only ScriptableObject.
-- **Tight links:** no interfaces or events. `RouteMap` and `DeliveryRun` refer to each other, as do `CargoBed` and
-  `TruckSetup`.
-- **Mixed jobs:** `RouteMap` draws the map, shows panels, moves the truck and pauses the game. `TestTrack` builds both
-  world and truck.
-- **Repeated code:** path length and screen scale in three places each. Snow grip (`Land.Snow`) and snow colour
-  (`OffroadGround.shader`) use different formulas, so their edges do not match everywhere.
-- **Simple wheels:** no width, no side contact, no push back on loose objects. The solid axles are only drawn.
-- **One assembly:** everything except Core is in Unity's default assembly, test code included.
-- **No safety net:** without a valid `TrackLook` the game stops at start.
-- **IMGUI:** all buttons and panels use Unity's debug-style UI, which makes garbage every frame.
+They are listed with evidence and place in [technical-debt.md](technical-debt.md). The largest: content written in code,
+two-way links between some classes, test code inside Runtime, and wheels without width. Why things are the way they are
+is in [architecture-decisions.md](architecture-decisions.md).
