@@ -66,9 +66,11 @@ namespace Offroad
                 yield break;
             }
             if (parts.StartsWith("save")) { yield return new SaveCheck(this, _folder).Run(parts.Substring(4).TrimStart('-')); Finish(); yield break; }
-            if (parts == "timing" || parts == "steps" || parts == "resume") { yield return TimingCheck.Run(this, parts); Finish(); yield break; }
+            if (parts == "timing" || parts == "steps" || parts == "resume") { yield return TimingCheck.Run(this, parts, new SaveCheck(this, _folder)); Finish(); yield break; }
             if (parts == "keep") { yield return new SaveCheck(this, _folder).Keep(); yield break; }
             if (parts == "kept") { yield return new SaveCheck(this, _folder).Kept(); Finish(); yield break; }
+            if (parts == "resumed") { yield return new SaveCheck(this, _folder).Lived(); Finish(); yield break; }
+            if (parts.StartsWith("play")) { yield return PlayParts(int.TryParse(parts.Substring(4), out int minutes) ? minutes : 20); yield break; }
             if (parts == "cost") { yield return CostParts(); yield break; }
             if (parts == "phone") { yield return PhoneParts(); yield break; }
             if (parts == "screen") { yield return ScreenParts(); yield break; }
@@ -292,11 +294,42 @@ namespace Offroad
             Debug.Log($"DRIVECHECK ready {Time.realtimeSinceStartup:0.0} s after the start");
             yield return new WaitForSecondsRealtime(3f);
             var meter = StartCoroutine(Frames());
+            FrameMeter area = FrameMeter.Begin(false), whole = FrameMeter.Begin(false);
             yield return Drive(new DriverInput { Drive = 1f, AllWheelDrive = true, DiffLock = true, Mode = GearMode.Low }, 0f, 32f);
             Debug.Log($"DRIVECHECK mud driven, at z {_truck.transform.position.z:0}");
-            foreach (int route in new[] { 2, 0, 1, 3 }) yield return FollowRoute(route);
+            area.Tell("mud");
+            foreach (int route in new[] { 2, 0, 1, 3 })
+            {
+                yield return FollowRoute(route);
+                area.Tell(FindFirstObjectByType<RouteMap>().land.Routes[route].Name);
+            }
+            whole.Tell("whole run");
             StopCoroutine(meter);
             Debug.Log("DRIVECHECK phone " + (_failed ? "FAILED" : "PASSED"));
+        }
+
+        /// <summary>Drives one job after the other over all kinds of ground, with real saves, and sums up every minute.</summary>
+        private IEnumerator PlayParts(int minutes)
+        {
+            _slow = true;
+            while (!WarmUp.Done) yield return null;
+            var saves = new SaveCheck(this, _folder);
+            yield return saves.Begin();
+            _truck = FindFirstObjectByType<TruckController>();
+            FindFirstObjectByType<TruckInput>().enabled = false;
+            yield return new WaitForSecondsRealtime(3f);
+            FrameMeter minute = FrameMeter.Begin(), whole = FrameMeter.Begin(false);
+            float until = Time.realtimeSinceStartup + minutes * 60f;
+            StartCoroutine(Minutes());
+            for (int job = 0; Time.realtimeSinceStartup < until; job++) yield return DriveJob(job % 8);
+            whole.Tell("whole drive");
+            Debug.Log($"DRIVECHECK play {saves.Saves}");
+            Finish();
+
+            IEnumerator Minutes()
+            {
+                for (int n = 1; ; n++) { yield return new WaitForSecondsRealtime(60f); minute.Tell("minute " + n); }
+            }
         }
 
         /// <summary>Stands in the forest and leaves out one thing at a time, to see what the phone spends its time on.</summary>
@@ -703,6 +736,7 @@ namespace Offroad
 
         private void Picture(string name, Vector3 from, Vector3 at)
         {
+            if (_slow) return; // it would show in the frame times
             Camera view = Camera.main;
             var target = new RenderTexture(1280, 720, 24);
             view.transform.position = from;

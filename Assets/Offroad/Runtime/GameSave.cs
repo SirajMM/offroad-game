@@ -25,6 +25,8 @@ namespace Offroad
         public float every = 30f;
 
         private const float Retry = 3f;          // s between tries to reach the files
+        // How hard the truck may start to move after a restart, g, before it is set down anew. Set by judgement.
+        private const float StartStill = 0.05f, StartOnCable = 0.25f;
         private const float Damage = 0.05f;      // of the cargo's condition; more than this is saved at once
 
         private SaveFile _file;
@@ -33,10 +35,13 @@ namespace Offroad
         private float _next, _condition;
         private bool _asked, _waiting;
 
-        /// <summary>For the tests: writes since the start, how long the last one took on the disk, and collecting the values, ms.</summary>
+        // For the tests: writes since the start; how long the last save took, ms: on the disk, from asking until it was there, to
+        // collect the values, and to turn them into text.
         public int Writes => _writer == null ? 0 : _writer.Writes;
         public double LastWrite => _writer == null ? 0.0 : _writer.LastWrite;
+        public double LastDone => _writer == null ? 0.0 : _writer.LastDone;
         public double LastCollect { get; private set; }
+        public double LastText { get; private set; }
         /// <summary>False while the saved progress cannot be read or must not be touched.</summary>
         public bool Saving => _writer != null;
 
@@ -96,8 +101,10 @@ namespace Offroad
             _asked = false;
             _next = Time.unscaledTime + every;
             Collect();
-            _writer.Queue(JsonUtility.ToJson(_data)); // from here on it is only text, so another thread may have it
             LastCollect = clock.Elapsed.TotalMilliseconds;
+            string text = JsonUtility.ToJson(_data); // from here on it is only text, so another thread may have it
+            LastText = clock.Elapsed.TotalMilliseconds - LastCollect;
+            _writer.Queue(text);
         }
 
         /// <summary>Saves and returns when it is on the disk.</summary>
@@ -213,27 +220,39 @@ namespace Offroad
                 return;
             }
             var turn = new Quaternion(v.TurnX, v.TurnY, v.TurnZ, v.TurnW).normalized;
-            string problem = v.Y < land.Height(v.X, v.Z) - 0.6f ? "it would be below the ground" : truck.Restore(place, turn, v.Sink);
+            Vector3 start = truck.transform.position;
+            float startYaw = truck.transform.eulerAngles.y;
+            truck.Restore(place, turn, v.Sink);
+            WinchSave w = v.Winch;
+            string loose = !w.Hooked ? null : winch.Restore(new Vector3(w.AnchorX, w.AnchorY, w.AnchorZ), new Vector3(w.HookX, w.HookY, w.HookZ), w.Length);
+            // While the cable holds, a little unrest is better than letting it go.
+            string problem = truck.Hold(winch.Pull, winch.PullPoint, v.Stretch, loose == null ? v.Load : Array.Empty<float>(), v.Mass, winch.Hooked ? StartOnCable : StartStill);
             if (problem != null)
             {
-                Debug.LogWarning($"Saved progress: the truck cannot stand as it did, {problem}. It is set down there from above.");
-                float ground = land.Height(v.X, v.Z);
-                // The highest thing to drive on there; trees and buildings have no SurfaceZone.
-                foreach (RaycastHit hit in Physics.RaycastAll(new Vector3(v.X, ground + 40f, v.Z), Vector3.down, 50f, truck.groundMask, QueryTriggerInteraction.Ignore))
-                    if (hit.point.y > ground && hit.collider.GetComponentInParent<SurfaceZone>() != null) ground = hit.point.y;
-                Vector3 ahead = turn * Vector3.forward;
-                truck.MoveTo(new Vector3(v.X, ground, v.Z), Mathf.Atan2(ahead.x, ahead.z) * Mathf.Rad2Deg);
+                Debug.LogWarning($"Saved progress: the truck cannot stand as it did, {problem}. It is set down there on the ground of today.");
+                // A cable only fits a truck that stands exactly where it stood.
+                if (winch.Hooked) loose = "the truck does not stand where it did";
+                winch.Unhook();
+                SetDown(place, turn, start, startYaw);
                 run.Moved();
             }
-            WinchSave w = v.Winch;
-            // A cable only fits a truck that stands exactly where it stood.
-            string loose = !w.Hooked ? null : problem != null ? "the truck does not stand where it did"
-                : winch.Restore(new Vector3(w.AnchorX, w.AnchorY, w.AnchorZ), new Vector3(w.HookX, w.HookY, w.HookZ), w.Length);
-            if (problem == null) truck.HoldStill(winch.Pull, v.Stretch);
             if (loose == null) return;
             Debug.LogWarning($"Saved progress: the winch is not hooked, {loose}.");
             Notice.Show("The winch cable could not be hooked again. The parking brake is on.");
             v.Handbrake = true;
+        }
+
+        /// <summary>Stands the truck where it was, or beside it when something is there now, or else where a new game starts.</summary>
+        private void SetDown(Vector3 place, Quaternion turn, Vector3 start, float startYaw)
+        {
+            foreach (float away in new[] { 0f, 4f, 8f, 12f })
+                foreach (Vector3 way in away == 0f ? new[] { Vector3.zero } : new[] { Vector3.back, Vector3.forward, Vector3.right, Vector3.left })
+                {
+                    string problem = truck.SetDown(place + turn * way * away, turn);
+                    if (problem == null) return;
+                    Debug.LogWarning($"Saved progress: {away:0} m {(away == 0f ? "away" : way.ToString("0"))} it cannot stand, {problem}.");
+                }
+            truck.MoveTo(start, startYaw);
         }
 
         private void Collect()
@@ -305,6 +324,9 @@ namespace Offroad
             for (int i = 0; i < wheels; i++) v.Sink[i] = truck.Wheels[i].Sink;
             bool standing = body.linearVelocity.sqrMagnitude < 0.05f * 0.05f && body.angularVelocity.sqrMagnitude < 0.05f * 0.05f;
             if (v.Stretch.Length != (standing ? wheels * 3 : 0)) v.Stretch = new float[standing ? wheels * 3 : 0];
+            v.Mass = body.mass;
+            if (v.Load.Length != v.Stretch.Length / 3) v.Load = new float[v.Stretch.Length / 3];
+            for (int i = 0; i < v.Load.Length; i++) v.Load[i] = truck.Wheels[i].Load;
             for (int i = 0; i < v.Stretch.Length / 3; i++) (v.Stretch[i * 3], v.Stretch[i * 3 + 1], v.Stretch[i * 3 + 2]) = truck.Wheels[i].Stretch;
             w.Hooked = winch.Hooked;
             Vector3 foot = winch.Hooked ? winch.Anchor.transform.position : Vector3.zero;

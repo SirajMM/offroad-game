@@ -156,6 +156,17 @@ namespace Offroad.Core
             w.DeflectLat = forceLat / c.Stiffness;
         }
 
+        /// <summary>What a standing wheel gives the truck with its tyres stretched as they are, N, along the wheel and to its right.</summary>
+        public static (float Long, float Lat) Standing(TyreConfig c, Wheel w)
+        {
+            float fx = c.Stiffness * w.DeflectLong, fy = c.Stiffness * w.DeflectLat;
+            float limit = w.Surface.Grip * (w.Surface.SinkDepth > 0f ? 1f + 0.12f * c.Softness : 1f) * w.Load;
+            float force = MathF.Sqrt(fx * fx + fy * fy);
+            if (force > limit) { fx *= limit / force; fy *= limit / force; }
+            float bank = c.SinkResistance * (w.Sink - c.RutRelief * MathF.Min(w.RutAhead, w.Sink)) / c.Radius * w.Load;
+            return (fx + Mathx.Clamp(c.Stiffness * w.DeflectGround, -bank, bank), fy);
+        }
+
         /// <summary>The deepest a wheel can be in this ground, m; the limit <see cref="StepSink"/> keeps.</summary>
         public static float MostSink(TyreConfig c, Surface ground) => MathF.Min(ground.SinkDepth * (1f - 0.35f * c.Softness) * 2.5f, 0.8f * c.Radius);
 

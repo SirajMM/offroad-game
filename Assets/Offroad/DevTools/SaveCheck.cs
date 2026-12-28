@@ -16,11 +16,11 @@ namespace Offroad
     /// player's. The start command "save" runs all of it; "keep" and "kept" are the two halves of a test in which the app is
     /// killed from outside in between.
     /// </summary>
-    internal class SaveCheck
+    internal partial class SaveCheck
     {
         // How far a restored truck may differ from the one that was saved. A hand's breadth is not seen at the start of a
         // session, and cargo feels nothing below 0.5 g; set by judgement.
-        private const float MostMove = 0.05f, MostTurn = 1f, MostPush = 0.25f, MostLoad = 1.25f, MostSpring = 0.03f;
+        private const float MostMove = 0.05f, MostTurn = 1f, MostPush = 0.25f, MostLoad = 0.25f, MostSpring = 0.03f, MostPull = 0.15f;
 
         private const string OldKeys = "OffroadTest.";
         private readonly DriveCheck _check;
@@ -75,7 +75,7 @@ namespace Offroad
 
         private string Main => Path.Combine(_folder, "progress.save");
 
-        /// <param name="part">One of job, stand, again, load, winch, files; everything when empty.</param>
+        /// <param name="part">One of job, stand, again, load, winch, changed, files, cost; everything when empty.</param>
         public IEnumerator Run(string part)
         {
             Object.DontDestroyOnLoad(_check.gameObject);
@@ -85,12 +85,14 @@ namespace Offroad
             yield return Restart();
             _check.Report("a new game starts with an empty purse and is saved", _save.Saving && _run.Delivery.Money == 0 && _run.Delivery.Job == null && _setup.Logs == 7, "");
             if (part == "" || part == "job") { yield return Old(); yield return Everything(); }
-            if (part == "" || part == "stand") { yield return Stands(-1); }
+            if (part == "" || part == "stand") { yield return Stands(-1); yield return Lies(); }
             if (part == "" || part == "again") yield return Again();
             if (part == "" || part == "load") yield return Stands(3); // 4.6 t of stone
             if (part == "" || part == "winch") { yield return Hangs(); yield return Places(); }
+            if (part == "" || part == "changed") yield return Changes();
             Time.timeScale = 1f;
-            if (part == "" || part == "files") { yield return Trouble(); yield return Pausing(); yield return Cost(); }
+            if (part == "" || part == "files") { yield return Trouble(); yield return Pausing(); yield return Cost(24); }
+            if (part == "cost") yield return Cost(120);
             SavedProgress.On = false;
             Fresh();
         }
@@ -204,54 +206,6 @@ namespace Offroad
             yield return Settle(3f);
         }
 
-        private struct Pose { public Vector3 Place, Centre; public Quaternion Turn; public float[] Spring, Load, Sink; public float Mass; }
-
-        private Pose Now()
-        {
-            var pose = new Pose { Place = _body.position, Turn = _body.rotation, Mass = _body.mass, Centre = _body.centerOfMass, Spring = new float[6], Load = new float[6], Sink = new float[6] };
-            for (int i = 0; i < 6; i++) { pose.Spring[i] = _truck.Compression(i) * _truck.suspension.Travel; pose.Load[i] = _truck.Wheels[i].Load; pose.Sink[i] = _truck.Wheels[i].Sink; }
-            return pose;
-        }
-
-        private static float Largest(float[] a, float[] b) { float most = 0f; for (int i = 0; i < a.Length; i++) most = Mathf.Max(most, Mathf.Abs(a[i] - b[i])); return most; }
-
-        /// <summary>Saves, starts again and watches the truck for three seconds from the first physics step.</summary>
-        private IEnumerator Same(string where, bool standing = true)
-        {
-            Pose before = Now();
-            int down = 0;
-            foreach (Wheel w in _truck.Wheels) if (w.Grounded) down++;
-            float still = _body.linearVelocity.magnitude, lean = Vector3.Angle(_truck.transform.up, Vector3.up), weight = _body.mass;
-            if (down < 4 || still > 0.05f || lean > 45f) { _check.Report("restored " + where, false, $"the test is not valid: {down} wheels down, {still:0.00} m/s, leaning {lean:0}"); yield break; }
-            float pull = _winch.Tension;
-            _save.SaveNow();
-            yield return Restart();
-            var step = new WaitForFixedUpdate();
-            Vector3 speed = Vector3.zero;
-            float move = 0f, turn = 0f, push = 0f, load = 0f, spring = 0f, least = float.MaxValue, most = 0f, first = -1f, firstSpring = 0f, sink = 0f;
-            float heaviest = 1f;
-            foreach (float l in before.Load) heaviest = Mathf.Max(heaviest, l);
-            for (float t = 0f; t < 3f; t += Time.fixedDeltaTime)
-            {
-                yield return step;
-                Pose now = Now();
-                move = Mathf.Max(move, (now.Place - before.Place).magnitude);
-                turn = Mathf.Max(turn, Quaternion.Angle(now.Turn, before.Turn));
-                push = Mathf.Max(push, (_body.linearVelocity - speed).magnitude / Time.fixedDeltaTime / Mathx.Gravity);
-                speed = _body.linearVelocity;
-                spring = Mathf.Max(spring, Largest(now.Spring, before.Spring));
-                sink = Mathf.Max(sink, Largest(now.Sink, before.Sink));
-                foreach (float l in now.Load) load = Mathf.Max(load, l / heaviest);
-                if (first < 0f) { first = push; firstSpring = spring; }
-                least = Mathf.Min(least, _winch.Tension);
-                most = Mathf.Max(most, _winch.Tension);
-            }
-            bool ok = move < MostMove && turn < MostTurn && push < MostPush && load < MostLoad && spring < MostSpring && Mathf.Abs(_body.mass - before.Mass) < 0.01f && (_body.centerOfMass - before.Centre).magnitude < 1e-3f;
-            string cable = pull > 0f ? $", cable {pull / 1000f:0.0} kN before, {least / 1000f:0.0} to {most / 1000f:0.0} after" : "";
-            if (pull > 0f) ok &= _winch.Hooked && most < pull * 1.15f && least > pull * 0.85f;
-            _check.Report("restored " + where, ok, $"{weight / 1000f:0.0} t, leaning {lean:0} degrees, {down} wheels down; moves {move * 100f:0.0} cm, turns {turn:0.00} degrees, jolt {push:0.00} g (first step {first:0.00}), heaviest wheel {load * 100f:0} %, springs {spring * 100f:0.0} cm, depth {sink * 100f:0.0} cm{cable}");
-        }
-
         private IEnumerator Settle(float seconds)
         {
             var step = new WaitForFixedUpdate();
@@ -268,7 +222,7 @@ namespace Offroad
             _input.enabled = true;
         }
 
-        private IEnumerator Put(float x, float z, float yaw, float seconds = 5f)
+        private IEnumerator Put(float x, float z, float yaw, float seconds = 5f, bool gently = false)
         {
             _winch.Unhook();
             // Laid along the ground under both ends and both sides, just above it, so that it does not tip over on a slope.
@@ -287,6 +241,9 @@ namespace Offroad
             _body.rotation = _truck.transform.rotation = Quaternion.LookRotation((front - rear).normalized, up);
             _body.position = _truck.transform.position = (front + rear + left + right) * 0.25f + up * 1.1f;
             Physics.SyncTransforms();
+            // Dropped nose down, an empty truck rolls off: the parking brake holds the rear wheels, and they carry little then.
+            if (gently) _truck.SetDown(_body.position, _body.rotation);
+            Vector3 wanted = _body.position;
             _run.Moved();
             // Parked with the brake; once it stands, the truck's own hold is enough.
             DriverInput was = _input.Switches;
@@ -294,6 +251,7 @@ namespace Offroad
             yield return Settle(seconds);
             _input.Restore(was.AllWheelDrive, was.DiffLock, was.Handbrake, was.Mode);
             yield return Settle(1f);
+            _rolled = (_body.position - wanted).magnitude;
         }
 
         /// <summary>Parked on every kind of ground, empty and loaded.</summary>
@@ -312,8 +270,12 @@ namespace Offroad
                 yield return Put(hill, 30f, 0f, 6f);
                 yield return Same($"on the {(hill < 30f ? 15 : 25)} degree hill{with}");
             }
+            yield return Put(34f, 30f, 180f, 6f, true);
+            yield return Same("facing down the 25 degree hill" + with);
             yield return Put(34f, 30f, 90f, 6f);
-            yield return Same("across the 25 degree hill" + with);
+            yield return Same("across the 25 degree hill, uphill on its left" + with);
+            yield return Put(34f, 30f, 270f, 6f);
+            yield return Same("across the 25 degree hill, uphill on its right" + with);
             yield return Put(0f, 57f, 0f, 3f);
             yield return Drive(new DriverInput { Drive = 1f, Mode = GearMode.Auto }, 6f); // digs itself in
             yield return Settle(3f);
@@ -392,15 +354,7 @@ namespace Offroad
         private IEnumerator Hangs()
         {
             var step = new WaitForFixedUpdate();
-            yield return Put(48f, 13f, 0f, 3f);
-            yield return Drive(new DriverInput { Drive = 1f, AllWheelDrive = true, DiffLock = true, Mode = GearMode.Low }, 4f);
-            WinchAnchor post = GameObject.Find("Winch post").GetComponent<WinchAnchor>();
-            _winch.Hook(post);
-            _input.enabled = false;
-            for (float t = 0f; t < 12f; t += Time.fixedDeltaTime) { _winch.Reel = 1f; _truck.Input = _winch.Assist(default); yield return step; }
-            _winch.Reel = 0f;
-            _input.Restore(false, false, false, GearMode.Neutral);
-            yield return Settle(4f);
+            yield return HangOnHill();
             yield return Same("hanging on the winch on the 35 degree hill");
             float length = _winch.Length;
             for (float t = 0f; t < 2f; t += Time.fixedDeltaTime) { _input.enabled = false; _winch.Reel = 1f; _truck.Input = _winch.Assist(default); yield return step; }
@@ -435,6 +389,19 @@ namespace Offroad
                 _check.Report($"a loose cable round a {kind} comes back", _winch.Hooked && (_winch.HookPoint - hook).magnitude < 0.01f && Mathf.Abs(_winch.Length - cable) < 0.01f && _winch.Tension < 1f, $"{cable:0.0} m");
             }
             _winch.Unhook();
+        }
+
+        private IEnumerator HangOnHill()
+        {
+            var step = new WaitForFixedUpdate();
+            yield return Put(48f, 13f, 0f, 3f);
+            yield return Drive(new DriverInput { Drive = 1f, AllWheelDrive = true, DiffLock = true, Mode = GearMode.Low }, 4f);
+            _winch.Hook(GameObject.Find("Winch post").GetComponent<WinchAnchor>());
+            _input.enabled = false;
+            for (float t = 0f; t < 12f; t += Time.fixedDeltaTime) { _winch.Reel = 1f; _truck.Input = _winch.Assist(default); yield return step; }
+            _winch.Reel = 0f;
+            _input.Restore(false, false, false, GearMode.Neutral);
+            yield return Settle(4f);
         }
 
         private void Edit(Action<SaveData> change)
@@ -545,42 +512,61 @@ namespace Offroad
             _save.every = 30f;
         }
 
-        /// <summary>What saving costs: collecting on the main thread, writing on the other one, memory and the frame.</summary>
-        private IEnumerator Cost()
+        /// <summary>What each part of saving costs, parked and while driving, and what it does to the picture.</summary>
+        private IEnumerator Cost(int saves)
         {
-            var collect = new List<double>();
-            var write = new List<double>();
-            var pause = new List<double>();
-            var with = new List<float>();
-            var without = new List<float>();
-            long memory = 0;
-            for (int i = 0; i < 60; i++)
+            yield return Restart();
+            yield return Load(0);
+            foreach (bool driving in new[] { false, true })
             {
-                for (int k = 0; k < 6; k++) { yield return null; if (k > 1) without.Add(Time.unscaledDeltaTime * 1000f); }
-                _run.SetProgress(1000 + i, 1, _ => 0);
-                if (i % 2 == 0)
+                yield return Put(-60f, -40f, 0f, 2f);
+                var parts = new (string Name, FrameMeter.Numbers Of)[] { ("collecting", new FrameMeter.Numbers()), ("making the text", new FrameMeter.Numbers()), ("main thread together", new FrameMeter.Numbers()), ("disk, other thread", new FrameMeter.Numbers()), ("until it is on the disk", new FrameMeter.Numbers()), ("waiting on a pause", new FrameMeter.Numbers()), ("memory in KB", new FrameMeter.Numbers()) };
+                var clock = new System.Diagnostics.Stopwatch();
+                bool all = true;
+                FrameMeter meter = FrameMeter.Begin();
+                _input.enabled = false;
+                for (int i = 0; i < saves; i++)
                 {
+                    // Normal frames between two saves, to compare with.
+                    for (float until = Time.realtimeSinceStartup + 0.25f; Time.realtimeSinceStartup < until;)
+                    {
+                        _truck.Input = driving ? new DriverInput { Drive = Mathf.Clamp01(5f - _truck.Speed) } : new DriverInput { Handbrake = true };
+                        _truck.SteerInput = driving ? 0.6f : 0f;
+                        yield return null;
+                    }
+                    int writes = _save.Writes;
+                    _run.SetProgress(1000 + i, 1, _ => 0);
+                    if (i % 4 == 3)
+                    {
+                        clock.Restart();
+                        _save.SaveNow();
+                        parts[5].Of.Add(clock.Elapsed.TotalMilliseconds);
+                        all &= _save.Writes == writes + 1;
+                        continue;
+                    }
                     long before = GC.GetTotalMemory(false);
                     _save.Save();
-                    memory = Math.Max(memory, GC.GetTotalMemory(false) - before);
-                    collect.Add(_save.LastCollect);
-                    yield return null;
-                    with.Add(Time.unscaledDeltaTime * 1000f);
-                    yield return new WaitForSecondsRealtime(0.1f);
-                    write.Add(_save.LastWrite);
+                    long used = GC.GetTotalMemory(false) - before;
+                    if (used >= 0) parts[6].Of.Add(used / 1024.0); // less than nothing when a collection fell into it
+                    parts[0].Of.Add(_save.LastCollect);
+                    parts[1].Of.Add(_save.LastText);
+                    parts[2].Of.Add(_save.LastCollect + _save.LastText);
+                    for (float until = Time.realtimeSinceStartup + 2f; _save.Writes == writes && Time.realtimeSinceStartup < until;) yield return null;
+                    all &= _save.Writes == writes + 1;
+                    parts[3].Of.Add(_save.LastWrite);
+                    parts[4].Of.Add(_save.LastDone);
                 }
-                else
-                {
-                    var clock = System.Diagnostics.Stopwatch.StartNew();
-                    _save.SaveNow();
-                    pause.Add(clock.Elapsed.TotalMilliseconds);
-                }
+                string how = driving ? "while driving" : "parked";
+                foreach (var (name, of) in parts) Debug.Log($"DRIVECHECK saving {how}, {name}{(name.Contains("KB") ? "" : ", ms")}: {of.Text("0.000")}, {of.Count} times");
+                float with = meter.Saved.At(0.5f), without = meter.Times.At(0.5f);
+                meter.Tell("saving " + how);
+                Object.Destroy(meter.gameObject);
+                _input.enabled = true;
+                long size = 0;
+                int files = 0;
+                foreach (string path in Directory.GetFiles(_folder)) { size += new FileInfo(path).Length; files++; }
+                _check.Report("what saving costs " + how, all && parts[2].Of.At(1f) < 16f && with < without + 2f, $"main thread {parts[2].Of.Text()} ms; middle frame with a save {with:0.0} ms, of all {without:0.0}; {files} files, {size} bytes");
             }
-            string Times(List<double> all) { all.Sort(); return $"{all[all.Count / 2]:0.00} ms, at most {all[all.Count - 1]:0.00}"; }
-            with.Sort();
-            without.Sort();
-            _check.Report("what saving costs", collect[collect.Count - 1] < 16.0 && with[with.Count / 2] < without[without.Count / 2] + 2f,
-                $"main thread {Times(collect)}; disk, other thread {Times(write)}; on a pause, waiting {Times(pause)}; {memory / 1024f:0.0} KB of memory; frame with a save {with[with.Count / 2]:0.0} ms, at most {with[with.Count - 1]:0.0}, without {without[without.Count / 2]:0.0}, at most {without[without.Count - 1]:0.0}; file {new FileInfo(Main).Length} bytes");
         }
 
         /// <summary>First half: drives a job and saves often, until something from outside kills the app.</summary>
@@ -604,6 +590,57 @@ namespace Offroad
                 _save.Save(); // as fast as it can: the moment of the kill is then likely inside a write
                 yield return step;
             }
+        }
+
+        /// <summary>A new game that is really saved, in the folder of the tests.</summary>
+        public IEnumerator Begin()
+        {
+            Object.DontDestroyOnLoad(_check.gameObject);
+            Fresh();
+            SavedProgress.On = true;
+            yield return Restart();
+        }
+
+        /// <summary>
+        /// Parked across a hill with a job, for leaving the app and coming back. What must be there after the app is gone is written
+        /// down at every pause, in a file of its own.
+        /// </summary>
+        public IEnumerator Life()
+        {
+            yield return Begin();
+            yield return Load(4);
+            yield return Put(34f, 30f, 90f, 6f);
+            _run.SetProgress(100, 1, _ => 0);
+        }
+
+        public string Alive()
+        {
+            Vector3 p = _body.position;
+            return FormattableString.Invariant($"{_run.Delivery.Money} {_run.Delivery.Done} {_run.Delivery.Job?.Id} {_run.Delivery.Stage} {_truck.load:0} {p.x:0.000} {p.y:0.000} {p.z:0.000}");
+        }
+
+        public void Paused() { File.WriteAllText(Path.Combine(_folder, "expected.txt"), Alive()); }
+        public void Back() => _run.SetProgress(_run.Delivery.Money + 1, 1, _ => 0); // something new every time
+        public string Saves => $"{_save.Writes} saves, money {_run.Delivery.Money}";
+
+        /// <summary>In a new process, after Android or a script has ended the one before in the background.</summary>
+        public IEnumerator Lived()
+        {
+            Object.DontDestroyOnLoad(_check.gameObject);
+            SavedProgress.Folder = _folder;
+            SavedProgress.OldKeys = OldKeys;
+            SavedProgress.On = true;
+            string expected = File.ReadAllText(Path.Combine(_folder, "expected.txt"));
+            yield return Restart();
+            string now = Alive();
+            Vector3 at = _body.position;
+            yield return Settle(3f);
+            float moved = (_body.position - at).magnitude;
+            string[] a = expected.Split(' '), b = now.Split(' ');
+            bool same = a.Length == b.Length;
+            for (int i = 0; same && i < a.Length; i++)
+                same = i < 5 ? a[i] == b[i] : Mathf.Abs(float.Parse(a[i], System.Globalization.CultureInfo.InvariantCulture) - float.Parse(b[i], System.Globalization.CultureInfo.InvariantCulture)) < 0.011f; // smaller changes are not written
+            _check.Report("ended in the background: all is as it was when the app was left", same && moved < 0.01f, $"left with {expected}; back with {now}; then moves {moved * 1000f:0.000} mm");
         }
 
         /// <summary>Second half, in a new process.</summary>

@@ -58,6 +58,12 @@ namespace Offroad.Saving
         /// push against each other; without this the truck would shift by some centimetres.
         /// </summary>
         public float[] Stretch = Array.Empty<float>();
+        /// <summary>
+        /// Load on each wheel, N, and mass with cargo, kg, of a standing truck. Only to compare: when a rock carries part of the truck,
+        /// they show that ground and springs are still the same.
+        /// </summary>
+        public float[] Load = Array.Empty<float>();
+        public float Mass;
         public bool AllWheelDrive, DiffLock, Handbrake;
         public int Gears; // GearMode
         public WinchSave Winch = new WinchSave();

@@ -440,5 +440,19 @@ internal static class SaveTests
                 same &= MathF.Abs(wheel.Sink - TyreModel.MostSink(tyre, ground)) < 0.002f;
             }
         check("the deepest a wheel may be put back is what digging reaches", same, "7 grounds, 3 pressures");
+
+        // The balance of a restored truck is worked out before the first step, so both ways must give the same force.
+        float most = 0f;
+        foreach (Surface ground in new[] { Surface.Mud, Surface.Sand, Surface.Grass, Surface.Ice })
+            foreach (float load in new[] { 2000f, 15000f, 40000f })
+                foreach (float stretch in new[] { -0.15f, -0.02f, 0f, 0.01f, 0.08f })
+                {
+                    var tyre = new TyreConfig { Pressure = 1.4f };
+                    var wheel = new Wheel { Grounded = true, Surface = ground, Load = load, Sink = 0.2f, RutAhead = 0.1f, Stretch = (stretch, 0.5f * stretch, -stretch) };
+                    (float along, float side) = TyreModel.Standing(tyre, wheel);
+                    TyreModel.Step(tyre, wheel, 0.001f);
+                    most = MathF.Max(most, MathF.Max(MathF.Abs(along - wheel.StepLong - wheel.StepGround), MathF.Abs(side - wheel.StepLat)));
+                }
+        check("a standing tyre holds with the force of the next step", most < 1f, $"at most {most:0.000} N off, 4 grounds, 3 loads, 5 stretches");
     }
 }

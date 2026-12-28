@@ -60,6 +60,8 @@ namespace Offroad.Saving
                 v.Winch = new WinchSave();
             }
             v.Sink = Wheels(v.Sink, 0f, 1f);
+            v.Load = Wheels(v.Load, 0f, 1e6f);
+            if (!Real(v.Mass)) v.Mass = 0f;
             v.Stretch = Wheels(v.Stretch, -0.2f, 0.2f); // the best grip under the heaviest wheel stretches a tread by 0.16 m
             if (v.Gears < 0 || v.Gears > (int)GearMode.Neutral) v.Gears = (int)GearMode.Auto;
 

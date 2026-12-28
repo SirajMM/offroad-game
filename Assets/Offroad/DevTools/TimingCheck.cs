@@ -27,6 +27,8 @@ namespace Offroad
         private float _load, _frameLoad;
         private readonly List<float> _cost = new List<float>();
         private Action<string> _note;
+        private SaveCheck _life;
+        private FrameMeter _meter;
 
         private double Ms => _clock.Elapsed.TotalMilliseconds;
 
@@ -43,13 +45,22 @@ namespace Offroad
 
         private void Burn(float ms) { for (double until = Ms + ms; ms > 0f && Ms < until;) { } }
 
-        public static IEnumerator Run(DriveCheck check, string part)
+        public static IEnumerator Run(DriveCheck check, string part, SaveCheck life)
         {
             var t = new GameObject("Timing check").AddComponent<TimingCheck>();
             t._truck = FindFirstObjectByType<TruckController>();
             t._body = t._truck.GetComponent<Rigidbody>();
             while (!WarmUp.Done) yield return null;
-            if (part == "resume") { yield return t.Resume(); yield break; }
+            if (part == "resume")
+            {
+                DontDestroyOnLoad(t.gameObject);
+                t._life = life;
+                yield return life.Life();
+                t._truck = FindFirstObjectByType<TruckController>();
+                t._body = t._truck.GetComponent<Rigidbody>();
+                yield return t.Resume();
+                yield break;
+            }
             FindFirstObjectByType<TruckInput>().enabled = false;
             yield return part == "steps" ? t.Lengths(check) : t.Slow();
         }
@@ -263,7 +274,19 @@ namespace Offroad
         private float _until;
         private int _frame;
 
-        private void OnApplicationPause(bool paused) => Say($"pause {paused}");
+        private void OnApplicationPause(bool paused)
+        {
+            if (_note == null) return;
+            if (paused) _life.Paused();
+            Say($"pause {paused}, resolution {PhoneQuality.Scale:0.00}, {_life.Saves}");
+            if (paused) _meter.Tell("before leaving");
+            else { _life.Back(); _meter.Restart(); _told = 0; }
+        }
+
+        // Frames in three stretches after coming back: at once, soon, and when everything is calm again.
+        private static readonly int[] Stretches = { 60, 300, 900 };
+        private int _told = 3;
+
         private void OnApplicationFocus(bool focused) { Say($"focus {focused}"); if (focused) { _until = Time.unscaledTime + 40f; _frame = 0; } }
         private void Say(string what) { if (_note != null) _note(what); }
 
@@ -271,6 +294,7 @@ namespace Offroad
         private IEnumerator Resume()
         {
             _note = what => Debug.Log($"DRIVECHECK resume {Time.realtimeSinceStartup:0.00} s: {what}");
+            _meter = FrameMeter.Begin();
             _note("ready");
             float scale = PhoneQuality.Scale;
             int late = 0;
@@ -282,6 +306,7 @@ namespace Offroad
                 float ms = Time.unscaledDeltaTime * 1000f;
                 if (PhoneQuality.Scale != scale) _note($"resolution {scale:0.00} to {PhoneQuality.Scale:0.00}");
                 scale = PhoneQuality.Scale;
+                if (_told < 3 && _meter.Times.Count >= Stretches[_told] - (_told == 0 ? 0 : Stretches[_told - 1])) { _meter.Tell($"back, up to frame {Stretches[_told]}"); _told++; }
                 if (_until <= 0f || Time.unscaledTime > _until) { at = _body.position; continue; }
                 _frame++;
                 if (ms > 1300f / Application.targetFrameRate) { late++; _note($"frame {_frame} after coming back: {ms:0} ms, {_steps} steps, game time {Time.deltaTime * 1000f:0} ms, late so far {late}"); }

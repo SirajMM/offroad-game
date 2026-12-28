@@ -13,6 +13,7 @@ namespace Offroad.Saving
         private readonly object _texts = new object(), _disk = new object(); // taken in the order disk, texts
         private string _waiting, _newest, _problem;
         private bool _busy;
+        private System.Diagnostics.Stopwatch _asked = new System.Diagnostics.Stopwatch();
 
         /// <param name="written">What the file already holds, so the same is not written again.</param>
         public SaveWriter(SaveFile file, string written)
@@ -25,6 +26,8 @@ namespace Offroad.Saving
         public int Writes { get; private set; }
         /// <summary>How long the last write took, ms.</summary>
         public double LastWrite { get; private set; }
+        /// <summary>From handing over the last text until it was on the disk, ms.</summary>
+        public double LastDone { get; private set; }
 
         /// <summary>Why the last write failed, or null. Asking takes it away, so it is told once.</summary>
         public string TakeProblem()
@@ -44,6 +47,7 @@ namespace Offroad.Saving
             {
                 if (text == _newest) return;
                 _waiting = _newest = text;
+                _asked = System.Diagnostics.Stopwatch.StartNew();
                 if (_busy) return;
                 _busy = true;
             }
@@ -61,8 +65,10 @@ namespace Offroad.Saving
             lock (_disk)
             {
                 string text;
+                System.Diagnostics.Stopwatch asked;
                 lock (_texts)
                 {
+                    asked = _asked;
                     text = _waiting;
                     _waiting = null;
                     if (text == null) { _busy = false; return false; }
@@ -82,6 +88,7 @@ namespace Offroad.Saving
                     }
                 }
                 LastWrite = clock.Elapsed.TotalMilliseconds;
+                LastDone = asked.Elapsed.TotalMilliseconds;
                 return true;
             }
         }

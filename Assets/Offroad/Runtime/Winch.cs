@@ -39,6 +39,8 @@ namespace Offroad
         public float Tension => Hooked ? _model.Tension : 0f;
         public bool Stalled => Hooked && Reel > 0f && _model.Tension > config.MaxPull * 0.97f;
         public Vector3 HookPoint => _hookPoint;
+        /// <summary>Where the cable pulls on the truck, in the world.</summary>
+        public Vector3 PullPoint => transform.TransformPoint(fairlead);
         /// <summary>Pull on the truck with its direction, N.</summary>
         public Vector3 Pull => Hooked ? (_hookPoint - transform.TransformPoint(fairlead)).normalized * _model.Tension : Vector3.zero;
         /// <summary>What can be hooked from here, best first.</summary>
