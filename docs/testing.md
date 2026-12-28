@@ -1,21 +1,23 @@
 # Testing
 
-Results of 28 December 2026, from a fresh download of the public repository, commit `5945902`.
+Results of 28 December 2026, from clean checkouts. The driving tests ran on commit `0638797`; only the Android build script changed after it.
 
 | Tests | Result | Needs |
 |---|---|---|
 | Physics, `Tests.Headless` | 86 of 86 pass | .NET 10 |
+| Assembly rules, `Tests.Headless` | 5 of 5 pass | .NET 10 |
 | Driving, winch, handling | 22 of 22 pass | Unity |
 | Four routes | 4 of 4 pass | Unity |
 | Eight jobs, cargo damage and spilling | 12 of 12 pass | Unity |
 
 ## Physics tests
 
-They compile `Assets/Offroad/Core` without Unity and take a few seconds. Run them after every change in `Core`.
+They compile `Assets/Offroad/Core` without Unity and take a few seconds. Run them after every change. They also read the
+assembly definitions: Core stays free of Unity, and the game does not use its tests.
 
 ```bash
 cd Tests.Headless
-mise exec dotnet@10.0.405 -- dotnet run -c Release
+dotnet run -c Release
 ```
 
 The last line is `All passed`. Checks marked `REAL` compare the truck with published figures.
@@ -67,9 +69,28 @@ project and can need more than 3.5 GB of memory; later runs need about 2 GB each
 1. Physics tests, always.
 2. Driving tests for the parts you touched; all of them before a tag.
 3. On a phone, for anything that changes the picture, the buttons or the speed ([performance.md](performance.md)).
-4. By hand on a phone: two buttons at the same time, the map, the setup panel, one whole job.
+4. By hand on a phone: the list below.
 
 Write "pass" only for a test that ran.
+
+## By hand on a phone
+
+About ten minutes. Install the development APK and note phone, Android version and commit.
+
+| | Do | Expect |
+|---|---|---|
+| 1 | Start the game | Loading screen, then the truck, in about 5 s on a fast phone |
+| 2 | Drive straight, brake, reverse | Smooth, stays level, no jumps in the picture |
+| 3 | Hold throttle **and** steer, then let go of only one | Both work together; letting go of one does not stop the other |
+| 4 | Drag the view with a third finger while driving | The view turns, the truck keeps driving |
+| 5 | Into the deep mud with rear drive only, until stuck | Ruts stay, wheels dig in, mud flies |
+| 6 | Hook the winch, reel in | A cable to a tree or post, and it pulls the truck out |
+| 7 | Take job 1, load, drive, unload | Cargo on the truck, dots on the map, pay at the end |
+| 8 | Open and close the map and the setup panel | Readable, all buttons in reach, the game goes on after |
+| 9 | Look at far trees, mud edges, shadows, rock | No flicker, holes or sudden changes |
+| 10 | Switch to another app and back, then close and start again | No crash; money and setup are still there |
+
+Then look for crashes: `adb logcat -d -b crash`.
 
 ## Still missing
 
@@ -77,30 +98,28 @@ Write "pass" only for a test that ran.
 - What happens when `TrackLook` is missing or broken
 - Pausing and resuming the app
 - Touch buttons, map and panels
-- A check that a release build has no test code
-- Unity Test Framework tests and automatic runs (CI). Version 1.6.0 of the framework is already there through URP.
+- Unity Test Framework tests. Version 1.6.0 of the framework is already there through URP
 
-## Test code in the game: proposal
+## Test code in a build
 
-**Not done yet.** Tried in a separate checkout on 28 December 2026.
+`DevTools` holds the self-driving tests. Its assembly has the condition `UNITY_EDITOR || DEVELOPMENT_BUILD`, so Unity
+leaves it out of a release. The physics tests check that nobody weakens this. To look into a finished app:
 
-`DriveCheck` (self-driving) and `CheckMode` (starts it, and stops tests from reading or saving progress) are in
-`Runtime`. `DriveCheck` drops out of release builds by itself. `CheckMode` does not, because `TruckSetup` and
-`DeliveryRun` ask it whether to save: the game depends on its test.
+```bash
+unzip -p <app.apk> assets/bin/Data/Managed/Metadata/global-metadata.dat | strings | grep -cE "DriveCheck|CheckMode"
+```
 
-| Assembly | Folder | Uses | In a release |
-|---|---|---|---|
-| `Offroad.Core` | `Core` | nothing | yes |
-| `Offroad.Runtime` (new) | `Runtime` | Core, URP | yes |
-| `Offroad.DevTools` (new) | `DevTools`, with both test classes | Runtime, Core, URP | **no**: only in the editor and in development builds |
-| `Offroad.Editor` (new) | `Editor` | Runtime, Core, URP | no |
+A release check gives 0, a development build more. In an `.aab`, the path starts with `base/`.
 
-The dependency turns round: Runtime gets a small switch, `SavedProgress.On`, and the test code sets it. Runtime needs an
-assembly of its own because one with a definition cannot refer to Unity's default assembly.
+## Automatic tests: proposal
 
-| Found in the build | Today, release | With the change, release | With the change, development |
-|---|---|---|---|
-| `DriveCheck` | no | no | yes |
-| `CheckMode` | **yes** | no | yes |
+Not set up yet; it needs the owner's agreement.
 
-With the change, all 38 driving checks passed with the same figures. The tests on a phone were not run with it.
+| Step | What | Cost |
+|---|---|---|
+| 1. Now | GitHub Actions runs the physics and assembly checks for every pull request and on `main` | Free for a public repository, about a minute, no secrets |
+| 2. Now | GitHub's secret scanning with push protection | Free, a repository setting |
+| 3. Later | Unity compile, driving tests and Android build, for example with [GameCI](https://game.ci) | A Unity licence stored as a secret, 10 GB downloads, tests that draw need a graphics chip or a slow stand-in |
+
+For step 1: only the right to read the repository, `actions/checkout` and `actions/setup-dotnet` fixed to a commit, and the
+result required before a merge. Step 3 must not run for pull requests from forks, because they could read the secret.

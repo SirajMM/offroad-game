@@ -3,11 +3,13 @@
 What has been measured, how to measure it again, and the limits to work towards. Add new runs to
 [results](results); never replace old ones.
 
-## Budget
+## Targets
 
-These are **proposed** limits. Change them once a mid-range phone has been measured.
+**Targets, not results.** The frame rates were set by the owner on 28 December 2026; the other limits are proposed and
+follow from them. Fast phones are measured on the Galaxy S23 Ultra. No mid-range phone has been measured yet. Slow phones
+get a target once real ones are measured.
 
-| | High (Galaxy S23 Ultra) | Middle (6-8 GB, 2-3 years old) |
+| | Fast (Galaxy S23 Ultra) | Mid-range (about 6 GB) |
 |---|---|---|
 | Frame rate | 60 | 30 or better, steady |
 | Frame time | 16.7 ms | 33.3 ms |

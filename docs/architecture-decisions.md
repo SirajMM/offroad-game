@@ -57,11 +57,17 @@ success. Git's normal merge stops there. **So:** one branch at a time for a scen
 ## 11. A public repository
 
 The owner made it public on 28 December 2026, to develop the game as an open-source project, show the work and invite
-contributions. **Cost:** the whole source and all weaknesses can be read by anyone, and
-bought assets whose licence forbids sharing cannot be added.
+contributions. **Cost:** the whole source and all weaknesses can be read by anyone, and bought assets whose licence
+forbids sharing cannot be added.
 
-## 12. Test code in an assembly of its own (proposed, not decided)
+## 12. Test code in an assembly of its own
 
-Release builds would hold no test code, and the game would no longer depend on its test. **Cost:** three assembly
-definitions and one small class. A smaller way, `#if` around `CheckMode` and its three uses, was left aside: the game
-would still know about its test. Details and results are in [testing.md](testing.md).
+Release builds hold no test code, and the game does not know its tests. **Cost:** three assembly definitions and one small
+class. A smaller way, `#if` around `CheckMode` and its three uses, was left aside: the game would still know about its
+test.
+
+## 13. Two builds made by a script
+
+A development build and a release check, in `AndroidBuild`. Unity's Build Profiles were left aside for now: they keep a
+second copy of all player settings in files that are hard to review. **Cost:** settings are in code. **To be looked at
+again** when the final app ID and key exist.

@@ -10,8 +10,11 @@ The order comes from the audit of 28 December 2026. Dates are not set. Tick a li
 - [x] Development protocol, technical debt and decisions written down
 - [ ] Unity's standard Android tools ([android-build.md](android-build.md))
 - [ ] App ID, company name, signing key
-- [ ] Development and release build profiles
-- [ ] Test code in an assembly of its own
+- [x] Development build and release check
+- [x] Assembly definitions; test code in an assembly of its own
+- [x] Files for contributors: how to take part, conduct, security, third-party notices, forms
+- [ ] A licence
+- [ ] Automatic tests on GitHub ([proposal](testing.md#automatic-tests-proposal))
 - [ ] Missing regression tests ([testing.md](testing.md))
 
 ## 1. Critical issues
@@ -27,7 +30,7 @@ The order comes from the audit of 28 December 2026. Dates are not set. Tick a li
 - [ ] Trucks, surfaces, cargo and jobs as ScriptableObjects
 - [ ] `RouteMap` and `TestTrack` split up; events instead of two-way links
 - [ ] Best results saved by a job's name, not its place in the list
-- [ ] Assembly definitions for Runtime and Editor; first PlayMode tests
+- [ ] First PlayMode tests
 
 ## 3. Vehicle physics
 
@@ -63,10 +66,11 @@ The order comes from the audit of 28 December 2026. Dates are not set. Tick a li
 - [ ] Tests on a mid-range phone, a Mali phone and one with 4 GB
 - [ ] iOS, once a Mac is available
 
-Sound and better trees give the most for the least risk.
+Want to take one of these? See [CONTRIBUTING.md](../CONTRIBUTING.md). Sound and better trees give the most for the least
+risk.
 
 ## Open decisions
 
 - Final app ID, company name, and who keeps the signing key
 - The licence. Until it is chosen, nobody may reuse the code
-- The weakest phone to support
+- Slow phones: decided once real ones are measured. Targets for the others are in [performance.md](performance.md#targets)

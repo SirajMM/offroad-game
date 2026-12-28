@@ -1,0 +1,30 @@
+name: Idea
+description: A feature, or a better way to do something
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: Please look at the [roadmap](https://github.com/SirajMM/offroad-game/blob/main/docs/roadmap.md) first.
+  - type: textarea
+    id: why
+    attributes:
+      label: What is missing or annoying today?
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What would you do about it?
+    validations:
+      required: true
+  - type: textarea
+    id: cost
+    attributes:
+      label: What could it cost or break?
+      description: Speed on phones, driving feel, saved progress
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Help
+      options:
+        - label: I would like to work on this

@@ -1,0 +1,32 @@
+name: Phone measurement
+description: How the game runs on your phone
+body:
+  - type: markdown
+    attributes:
+      value: Follow [How to measure](https://github.com/SirajMM/offroad-game/blob/main/docs/performance.md#how-to-measure).
+  - type: input
+    id: phone
+    attributes:
+      label: Phone, chip, memory, Android version
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Commit
+    validations:
+      required: true
+  - type: textarea
+    id: lines
+    attributes:
+      label: Lines with DRIVECHECK
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: conditions
+    attributes:
+      label: Conditions
+      description: Battery, room temperature, plugged in or not, anything unusual
+    validations:
+      required: true

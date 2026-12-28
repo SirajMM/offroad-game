@@ -2,14 +2,28 @@
 
 How the game is put together today, and where it is weak. The plan to improve it is in [roadmap.md](roadmap.md).
 
-## Two layers
+## Assemblies
 
-| Layer | Folder | What it may use |
+```mermaid
+graph RL
+  Runtime[Offroad.Runtime: the game] --> Core[Offroad.Core: rules and physics]
+  DevTools[Offroad.DevTools: self-driving tests] --> Runtime
+  DevTools --> Core
+  Editor[Offroad.Editor: menu, look, builds] --> Runtime
+  Editor --> Core
+```
+
+An arrow means "uses". Nothing points the other way, and [physics tests](testing.md#physics-tests) check it.
+
+| Assembly, folder in `Assets/Offroad` | What it may use | In a release |
 |---|---|---|
-| **Core**: rules and physics | `Assets/Offroad/Core` | Plain C# only. Its assembly definition blocks Unity |
-| **Runtime**: Unity side | `Assets/Offroad/Runtime` | Unity and Core |
+| **Core** | Plain C# only. Its definition blocks Unity | Yes |
+| **Runtime** | Core, Unity, URP | Yes |
+| **DevTools** | Runtime, Core, Unity, URP | No: only in the editor and in development builds |
+| **Editor** | Runtime, Core, Unity, URP | No: only in the editor |
 
-`Editor` holds the Offroad menu, the look and the Android test build. `Tests.Headless` compiles Core without Unity.
+`Tests.Headless` compiles Core without Unity. The game does not know its tests: they start themselves, and switch
+`SavedProgress` off so that a test never touches the player's money and results.
 
 **The rule:** physics, money and job rules go in Core and get a headless test. Runtime reads the ground, applies forces,
 draws, and takes input.
@@ -47,7 +61,8 @@ The scene file holds only the camera, the sun, the sky and one object with `Test
 | `TruckCamera`, `WheelEffects` | Camera; mud, dust and dirt |
 | `TruckModel`, `Scenery`, `Props`, `MeshBuilder` | Shapes made in code |
 | `PhoneQuality`, `WarmUp` | Resolution that adapts; first drawing behind a loading screen |
-| `DriveCheck`, `CheckMode` | Self-driving tests |
+| `SavedProgress` | Whether progress is read and kept |
+| `DriveCheck`, `CheckMode` (DevTools) | Self-driving tests; finding out whether to run them |
 
 ## One physics step
 
@@ -103,5 +118,5 @@ saved. Self-driving tests neither read nor save money and results.
 ## Known weaknesses
 
 They are listed with evidence and place in [technical-debt.md](technical-debt.md). The largest: content written in code,
-two-way links between some classes, test code inside Runtime, and wheels without width. Why things are the way they are
+two-way links between some classes, and wheels without width. Why things are the way they are
 is in [architecture-decisions.md](architecture-decisions.md).

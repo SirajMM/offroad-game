@@ -11,7 +11,10 @@ Newest first. Tags in brackets.
 - Lists of technical debt and of architecture decisions. The Android document names the exact tool versions Unity asks
   for and proposes development and release builds. The performance document explains the phone settings and has test
   scenarios.
-- The repository is online and public.
+- The repository is online and public, with files for contributors, a new README and third-party notices.
+- Test code is in an assembly of its own and no longer in release builds. The rest of the game has assemblies too, and
+  the physics tests check who may use what.
+- Two Android builds: development, and a release check that is not for distribution. They put project settings back.
 
 ## 28 December 2026 (`phase0-baseline`)
 

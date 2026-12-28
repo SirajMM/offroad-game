@@ -19,5 +19,5 @@ Commands and current results are in `docs/testing.md`.
 - A new rule in Core comes with a physics test. A fixed bug comes with a test that failed before.
 - A test that fails is a finding. Do not loosen its limit to make it pass; first understand why.
 - Limits taken from published figures name their source.
-- Test code stays out of `Runtime` and out of release builds.
+- Test code lives in `DevTools` and `Tests.Headless`. The game never uses it, and a release never holds it.
 - Say "passes" only for a test that ran on this code. List what did not run, and why.

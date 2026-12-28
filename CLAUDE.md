@@ -23,7 +23,8 @@ Read [docs/architecture.md](docs/architecture.md) before changing code, and
 2. **Core has no Unity.** Physics, money and job rules live in `Assets/Offroad/Core` and are tested without Unity.
 3. **Physics and picture stay apart.** Effects read the simulation; they never change it. Turning effects off must not
    change how the truck drives.
-4. **Phones come first.** Every feature has a cost in frame time and memory. Measure it on a phone.
+4. **Phones come first.** Every feature has a cost in frame time and memory. Measure it on a phone, against the
+   [targets](docs/performance.md#targets).
 5. **Evidence, not belief.** "Passes" means it ran. "Faster" means it was measured. Otherwise say what is assumed.
 
 ## Steps for every task
@@ -47,7 +48,8 @@ Read [docs/architecture.md](docs/architecture.md) before changing code, and
 | A measurement | `docs/performance.md` and `docs/results` |
 | A finished step of the plan | `docs/roadmap.md` |
 
-Each fact has one home; other documents link to it. Mark facts as **measured**, **from the code** or **assumed**.
+New material from others goes in `THIRD_PARTY_NOTICES.md`, with its licence. Each fact has one home; other documents
+link to it. Mark facts as **measured**, **from the code** or **assumed**.
 
 ## Git
 

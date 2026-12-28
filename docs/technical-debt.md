@@ -1,7 +1,7 @@
 # Technical debt
 
 Shortcuts and weaknesses in what exists. Missing features are in the [roadmap](roadmap.md). Remove a line when it is
-solved, and name it in the changelog.
+solved, and name it in the changelog. Numbers are not used again.
 
 **Evidence:** *measured* = it was run; *code* = read in the source, effect not measured; *assumed* = not checked.
 
@@ -9,12 +9,11 @@ solved, and name it in the changelog.
 
 | # | Debt | Evidence | Where |
 |---|---|---|---|
-| D1 | Test class `CheckMode` is in every build, release included ([proposal](testing.md)) | measured | `Runtime/CheckMode.cs` |
 | D2 | A missing or broken `TrackLook` stops the game at start | measured | `Runtime/TestTrack.cs` |
 | D3 | Nothing is saved when the app goes to the background | code | `Runtime/TruckSetup.cs`, `DeliveryRun.cs` |
 | D4 | All six quality levels use the same pipeline, so there is no setting for weaker phones | code | `Editor/OffroadLook.cs`, `ProjectSettings/QualitySettings.asset` |
 | D5 | Android builds depend on one computer's tools | measured | [android-build.md](android-build.md) |
-| D6 | No release configuration | code | [android-build.md](android-build.md) |
+| D6 | No real release yet: final app ID, company name, version numbers and key are missing | code | [android-build.md](android-build.md) |
 
 ## Medium
 
@@ -35,7 +34,6 @@ solved, and name it in the changelog.
 
 | # | Debt | Evidence | Where |
 |---|---|---|---|
-| D17 | Everything but Core is in Unity's default assembly | code | `Runtime`, `Editor` |
 | D18 | Path length and screen scale are each worked out in three places | code | `Delivery`, `DeliveryRun`, `TruckSetup`, `RouteMap` |
 | D19 | Brown dust on snow and wet earth | code | `Runtime/WheelEffects.cs` |
 | D20 | Winch search and route finding make garbage, not every frame | code | `Winch.Search`, `DeliveryRun.Update` |

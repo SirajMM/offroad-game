@@ -1,0 +1,40 @@
+name: Bug
+description: Something is broken, or behaves unlike it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it
+      placeholder: |
+        1. Take job 3
+        2. Stop on the slope
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Commit or build
+      placeholder: 16824ff
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Where
+      description: Phone and Android version, or computer, system and Unity version
+      placeholder: Galaxy S23 Ultra, Android 16
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Log, picture or video
+      description: Remove private details first. Security problems do not belong here; see SECURITY.md.

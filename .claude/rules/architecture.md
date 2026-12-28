@@ -12,11 +12,12 @@ paths:
 |---|---|---|
 | Core | nothing but C# | Simulation, jobs, money, rules |
 | Runtime | Core, Unity | Reads input and ground, applies forces, draws, plays sound |
-| Editor | everything | Tools and builds |
+| DevTools | Runtime, Core, Unity | Self-driving tests; never in a release |
+| Editor | Runtime, Core, Unity | Tools and builds |
 
-Dependencies point towards Core. Core never knows that Unity exists: its assembly has
-`noEngineReferences` on, and that stays so. This is Clean Architecture as far as it helps a
-game; do not add layers for their own sake.
+Dependencies point towards Core, and the game never uses DevTools or Editor. Core never knows that Unity exists: its
+assembly has `noEngineReferences` on, and that stays so. This is Clean Architecture as far as it helps a game; do not
+add layers for their own sake.
 
 ## Modules
 
