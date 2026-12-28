@@ -78,7 +78,7 @@ Two builds of the same code are not identical byte for byte. Note the commit, no
 | Debuggable, `INTERNET` permission | Yes, yes | Not looked at | No, no |
 | Native libraries aligned to 16 KB | Yes | Not looked at | Yes |
 | Signed with | Debug key | Debug key | Debug key |
-| Installed on a phone | No | - | No |
+| On a Galaxy S23 Ultra | Runs, [tests](testing.md#on-a-phone) pass | - | Starts and draws, no test code answers |
 
 Afterwards Git showed no changed project files.
 

@@ -11,7 +11,8 @@ Results of 28 December 2026, from a clean checkout of commit `ff5137a`. Nothing 
 | Eight jobs, cargo damage and spilling | 12 of 12 pass | Unity |
 | Android development build and release check ([details](android-build.md#last-builds)) | Both succeed | Unity, Android tools |
 | No broken asset references | 309 of 309 found | Unity |
-| By hand on a phone, with this code | **Not done yet** | A phone |
+| By itself on a Galaxy S23 Ultra ([details](#on-a-phone)) | 31 of 31 pass, no crash | A phone |
+| By hand on a phone, with this code | **Not done yet** | A phone, and a person |
 
 ## Physics tests
 
@@ -76,6 +77,25 @@ project and can need more than 3.5 GB of memory; later runs need about 2 GB each
 4. By hand on a phone: the list below.
 
 Write "pass" only for a test that ran.
+
+## On a phone
+
+28 December 2026, Galaxy S23 Ultra, Android 17, development build of commit `9652f46`, quality as the game sets it: scale 0.85,
+edge smoothing 2x, shadows to 45 m. Test code drove; nobody touched the buttons.
+
+| Checked | Result |
+|---|---|
+| Start and loading | Ready in 3.5 s |
+| Driving, steering, braking, mud, ruts, logs, rocks, hills, tilt table, turning circle | 17 of 17 pass |
+| Winch | 5 of 5 pass |
+| Job 1, cargo breaking and spilling | 5 of 5 pass |
+| Four routes at normal speed, 12 minutes | 4 of 4 pass, 60 frames a second ([figures](performance.md)) |
+| Start screen, setup, map, routes, jobs, loading | Drawn; the pictures were looked at |
+| Leaving with Home and coming back, twice | The same game goes on |
+| Release check app | Starts and draws; does not react to the test command |
+| Crashes and errors | None |
+
+The figures are the same as on a computer. Jobs 2 to 8 were not run on the phone.
 
 ## By hand on a phone
 

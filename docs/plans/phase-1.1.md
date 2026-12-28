@@ -44,7 +44,8 @@ Nothing in the code reacts to `OnApplicationPause`, `OnApplicationFocus` or `OnA
 4. **Running job.** Which job, its stage, cargo condition, time, number of tows, and the truck's position and direction. After a
    restart the truck stands there on its wheels with its cargo. Loading and unloading start again from the beginning. Ruts are
    not kept.
-5. **Coming back.** The first frame after the background must not count as a slow one: not for `PhoneQuality`, and not for
+5. **Coming back.** After 20 s in another app the game drew at a lower resolution for about 30 s, although it was not slow
+   (**measured** on the S23 Ultra). The first frame after the background must not count as a slow one: not for `PhoneQuality`, and not for
    the physics (part C).
 
 **Existing progress:** read once from `PlayerPrefs` when there is no file. The old keys stay untouched for at least one
@@ -108,7 +109,7 @@ colour grading, without looking whether it is there.
 
 - [ ] Each of these cases shows the page with the right name, and nothing else runs behind it
 - [ ] A build with an incomplete `TrackLook` fails
-- [ ] A normal start takes no longer than before, 4.1 s on the S23 Ultra
+- [ ] A normal start takes no longer than before, 3.5 s on the S23 Ultra
 - [ ] All existing tests pass with the same figures
 
 ## C. Physics after a slow frame
