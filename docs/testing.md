@@ -12,7 +12,7 @@ Results of 28 December 2026, from a clean checkout of commit `ff5137a`. Nothing 
 | Android development build and release check ([details](android-build.md#last-builds)) | Both succeed | Unity, Android tools |
 | No broken asset references | 309 of 309 found | Unity |
 | By itself on a Galaxy S23 Ultra ([details](#on-a-phone)) | 31 of 31 pass, no crash | A phone |
-| By hand on a phone, with this code | **Not done yet** | A phone, and a person |
+| By hand on a Galaxy S23 Ultra ([the ten steps](#by-hand-on-a-phone)) | 10 of 10 pass, confirmed by the owner | A phone, and a person |
 
 ## Physics tests
 
@@ -100,6 +100,8 @@ The figures are the same as on a computer. Jobs 2 to 8 were not run on the phone
 ## By hand on a phone
 
 About ten minutes. Install the development APK and note phone, Android version and commit.
+
+Last done on 28 December 2026 by the owner: Galaxy S23 Ultra, Android 17, commit `9652f46`. All ten passed.
 
 | | Do | Expect |
 |---|---|---|

@@ -2,7 +2,7 @@
 
 Newest first. Tags in brackets.
 
-## Not released
+## 28 December 2026 (`foundation-complete`)
 
 - Documents: architecture, roadmap, testing, performance, Android build, instructions for AI assistants. The README now
   names the exact Unity version and points to them.
@@ -19,7 +19,8 @@ Newest first. Tags in brackets.
   the physics tests check who may use what.
 - Two Android builds: development, and a release check that is not for distribution. They put project settings back.
 - Android builds use the tools Unity Hub installs. The way around them, with another JDK and NDK, is gone.
-- Tested again on a Galaxy S23 Ultra: all routes at 60 frames a second, winch, cargo and driving pass.
+- Tested again on a Galaxy S23 Ultra: all routes at 60 frames a second, winch, cargo and driving pass. The
+  owner's ten checks by hand pass too.
 - A plan for phase 1.1: saving, start, and physics after a slow frame. Nothing of it is built yet.
 
 ## 28 December 2026 (`phase0-baseline`)

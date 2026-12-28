@@ -26,7 +26,7 @@ They are goals, not designs: each needs a plan and the owner's agreement before 
 The next step, saving, start and timing, has a [detailed plan](plans/phase-1.1.md). It waits for the owner's agreement.
 
 - [x] Phone fixes: simpler far trees and mud, resolution that adapts, buttons for several fingers
-- [ ] Check the buttons by hand with two fingers
+- [x] Check the buttons by hand with two fingers
 - [ ] Save when the app goes to the background
 - [ ] Shorter longest physics catch-up after a slow frame (now up to 33 steps)
 - [ ] A clear message instead of a crash when `TrackLook` is missing
