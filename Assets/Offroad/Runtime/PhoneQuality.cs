@@ -14,6 +14,7 @@ namespace Offroad
         private UniversalRenderPipelineAsset _pipeline;
         private int _frames, _late;
         private float _since, _calm, _patience = 20f, _lastRise = -1000f;
+        private bool _back;
 
         public static bool On = true;
         public static float Scale { get; private set; } = Highest;
@@ -38,6 +39,14 @@ namespace Offroad
 
         private void Update()
         {
+            if (_back)
+            {
+                // The time in another app counts as one late frame, and the first pictures after it are late as well. In a short
+                // window that was enough to lower the resolution of a game that was not slow. So: a new window, once it runs again.
+                _back = false;
+                _frames = _late = 0;
+                _since = Mathf.Max(_since, Time.unscaledTime + 2f); // also called at the start, where loading takes longer
+            }
             if (!On || !WarmUp.Done || _pipeline == null || Time.unscaledTime < _since) return;
             _frames++;
             if (Time.unscaledDeltaTime > 1.3f / Application.targetFrameRate) _late++;
@@ -58,6 +67,8 @@ namespace Offroad
             _frames = _late = 0;
             _since = Time.unscaledTime;
         }
+
+        private void OnApplicationPause(bool paused) => _back |= !paused;
 
         private void Use(float scale)
         {
