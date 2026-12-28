@@ -41,6 +41,9 @@ the workarounds below are no longer needed. This also needs the Android SDK lice
 
 ## Build
 
+> **Not tried yet.** The Android tools from Unity are not on the computer used so far. Every build until now was made
+> [with other tools](#with-other-tools). The build script itself is tested.
+
 1. Install editor 6000.0.85f2 in Unity Hub with **Android Build Support** and, below it, **OpenJDK** and **Android SDK &
    NDK Tools**. The Hub shows Google's licence; read it before you accept.
 2. In Unity, open Preferences > External Tools and leave all "installed with Unity" boxes ticked.
@@ -88,6 +91,19 @@ The app is `launcher/build/outputs/apk/debug/launcher-debug.apk`.
   workaround; use a real JDK 17 where possible.
 - **Editor settings:** this changes the JDK, SDK and NDK paths under Preferences > External Tools and leaves them changed.
 - **Memory:** Unity used up to 5 GB.
+
+## Last builds
+
+28 December 2026, commit `7b8e3e4`, from a clean checkout, with JDK 21 and NDK 28.2:
+
+| | Development APK | Release check APK | Release check AAB |
+|---|---|---|---|
+| Size | 44 MB | 36 MB | 36 MB |
+| Test code | In | Not in | Not in |
+| Debuggable, `INTERNET` permission | Yes, yes | No, no | Not looked at |
+| Native libraries aligned to 16 KB | Yes | Yes | Not looked at |
+| Signed with | Debug key | Debug key | Debug key |
+| Installed on a phone | No | No | - |
 
 ## Needed for a release
 

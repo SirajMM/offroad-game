@@ -1,6 +1,7 @@
 # Testing
 
-Results of 28 December 2026, from clean checkouts. The driving tests ran on commit `0638797`; only the Android build script changed after it.
+Results of 28 December 2026, from clean checkouts. The driving tests ran on commit `0638797`; only the Android build
+script changed after it.
 
 | Tests | Result | Needs |
 |---|---|---|
@@ -9,6 +10,9 @@ Results of 28 December 2026, from clean checkouts. The driving tests ran on comm
 | Driving, winch, handling | 22 of 22 pass | Unity |
 | Four routes | 4 of 4 pass | Unity |
 | Eight jobs, cargo damage and spilling | 12 of 12 pass | Unity |
+| Android development build and release check ([details](android-build.md#last-builds)) | Both succeed | Unity, Android tools |
+| No broken asset references | 309 of 309 found | Unity |
+| By hand on a phone, with this code | **Not done yet** | A phone |
 
 ## Physics tests
 
