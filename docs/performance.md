@@ -178,8 +178,16 @@ on the phone is open.
 ## Not measured yet
 
 - What one physics step costs on a phone
-- What saving costs on a phone. On a computer: 0.05 ms of the main thread, at most 0.07; 0.29 ms on the other thread; 0.28 ms
-  of waiting on a pause, at most 0.37; 12 KB of memory; no difference in frame time
+- What saving costs on a phone. On a computer, each 90 times ([lines](results/2026-12-29-computer-save-cost.txt)), in ms:
+
+  | | Mean | Median | 95 % | Worst |
+  |---|---|---|---|---|
+  | Main thread, parked | 0.05 | 0.05 | 0.06 | 0.07 |
+  | Main thread, driving | 0.05 | 0.05 | 0.06 | 0.13 |
+  | Disk, other thread, driving | 0.32 | 0.31 | 0.39 | 1.28 |
+  | Waiting on a pause, driving, 30 times | 0.35 | 0.34 | 0.41 | 0.44 |
+
+  4 KB of memory each time, at most 8; no difference in frame time; two files of about 1.3 KB
 - The field, on the phone
 - The same run three times, as described below
 - Garbage per frame, draw calls and triangles on a phone

@@ -77,7 +77,7 @@ The scene file holds only the camera, the sun, the sky and one object with `Test
 | `GameSave`, `SavedProgress` | When to save, and between file and game; whether and where |
 | `StartError`, `Notice` | Page when the game cannot start; short messages to the player |
 | `DriveCheck`, `CheckMode` (DevTools) | Self-driving tests; finding out whether to run them |
-| `StartCheck`, `SaveCheck`, `TimingCheck` (DevTools) | Broken starts; restarts; time of physics steps |
+| `StartCheck`, `SaveCheck`, `TimingCheck`, `FrameMeter` (DevTools) | Broken starts; restarts; time of physics steps; frames, garbage and saves while something else drives |
 
 ## One physics step
 

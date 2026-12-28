@@ -10,11 +10,14 @@ Newest first. Tags in brackets.
   damage, the truck's place, switches and winch, and the chosen route. Money and results of version 0.1 are taken over. Damaged,
   unreachable and newer files are told apart, and none of them is ever overwritten by an empty game.
 - After a start the truck stands exactly as it stood, on slopes, in mud, on rocks, loaded and on the winch cable.
+- A saved truck whose springs, load or ground have changed since is set down gently in balance instead of jumping or rolling
+  away. A rock or wall at its place moves it a few metres.
 - Best results belong to a job's ID, not to its place in the list.
 - Fixed: cargo lost while unloading was still paid.
 - Fixed: the picture could turn less sharp for half a minute after coming back from another app.
 - A game that cannot start shows a page with the reason instead of an empty sky, and builds stop when a material is missing.
-- New tests: restarts, broken starts, killing the app while it saves, and measurements of physics timing.
+- New tests: restarts, broken starts, changed vehicles and ground, killing the app while it saves, and measurements of
+  saving, physics, frames and memory. `tools/phone-check.sh` runs them on a phone, after a backup of the player's progress.
 
 ## 28 December 2026 (`foundation-complete`)
 

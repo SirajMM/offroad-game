@@ -71,12 +71,15 @@ the scene again, so everything is built anew and reads the file.
 | `save-stand`, `save-load` | The truck stands as it stood, empty and with 4.6 t: flat, 15 and 25 degree hills, across a hill, mud, rocks, logs, sand, snow |
 | `save-again` | Ten starts in a row on a hill and on rocks; out of deep mud after a start; saved while driving |
 | `save-winch` | Hanging on the cable at 35 degrees, loose cables, an anchor that is gone, impossible places |
+| `save-changed` | Other springs, load, tyre values, ground, a new rock, a missing post: no jump, no rolling away |
 | `save-files` | Damaged, out of reach, from a newer game; pause; what saving costs |
+| `save-cost` | Each part of saving 90 times, parked and while driving: mean, median, 95 %, worst. Two minutes |
 | `keep`, then `kept` | `keep` saves without a break until you kill the app; `kept` looks at the file in a new start |
 | `save` | All `save-` parts after each other |
 
 A restored truck passes when, in the 3 s after the start, it moves less than 5 cm, turns less than 1 degree, feels less than
-0.25 g, no wheel carries over 125 % of before, and springs and cable pull stay within 3 cm and 15 %.
+0.25 g, wheel loads change by less than 25 % of the heaviest, and springs and cable pull stay within 3 cm and 15 %. The line also
+gives the real differences, what the truck does without a restart, and how exact the numbers are; these are what to compare.
 
 **Timing.** These measure and change nothing for good:
 
@@ -84,7 +87,13 @@ A restored truck passes when, in the 3 s after the start, it moves less than 5 c
 |---|---|
 | `timing` | Cost of a physics step, and what slow frames and slow steps do, with four limits. About a minute |
 | `steps` | The same drives with steps of different length |
-| `resume` | Frames, steps and resolution after coming back. Press Home and return while it runs |
+| `resume` | Frames, processor, graphics, steps and resolution before leaving and after coming back, with real saves. Press Home and return while it runs |
+| `resumed` | After `resume` was ended in the background: is everything as it was when the app was left? |
+| `phone` | The benchmark drive: mud and four routes, without saves, about 12 minutes |
+| `play20` | One job after the other with real saves, here 20 minutes; a summary every minute |
+
+`resume`, `phone`, `play` and `save-cost` print `meter` lines: frame times with their spread, processor and graphics, cost of a
+physics step and of all steps in a frame, garbage, memory, and the frames with a save.
 
 Join parts with commas. Without `OFFROAD_PARTS`, everything runs. The first run in a new checkout also imports the
 project and can need more than 3.5 GB of memory; later runs need about 2 GB each.
@@ -128,6 +137,20 @@ adb shell am start -n com.offroad.prototype/com.unity3d.player.UnityPlayerGameAc
 ```
 
 ## On a phone
+
+[tools/phone-check.sh](../tools/phone-check.sh) runs the parts and keeps the results outside the repository. It works with one
+phone or emulator, never uninstalls, and does not install before a backup of the day.
+
+| Step | Command | About |
+|---|---|---|
+| 1 | `tools/phone-check.sh backup` | 1 min. Saved progress, old values and the installed app |
+| 2 | `tools/phone-check.sh install <development APK>` | 1 min |
+| 3 | `tools/phone-check.sh restore` | 15 min |
+| 4 | `tools/phone-check.sh life`, then `kill 10` | 10 min. Unlock the phone once when asked |
+| 5 | `tools/phone-check.sh run save-cost`, then `run timing` | 4 min |
+| 6 | `tools/phone-check.sh bench 3` | 50 min, with breaks to cool down |
+| 7 | `tools/phone-check.sh play 20` | 25 min |
+| 8 | `tools/phone-check.sh same`, then `migrate` | 2 min. Progress untouched, then the first real start |
 
 28 December 2026, Galaxy S23 Ultra, Android 17, development build of commit `9652f46`, quality as the game sets it: scale
 0.85, edge smoothing 2x, shadows to 45 m. Test code drove; nobody touched the buttons.

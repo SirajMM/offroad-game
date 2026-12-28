@@ -54,16 +54,59 @@ with them by 0.0 cm, also after ten starts in a row.
 3. Put impossible values inside their limits and say so in the log. Progress is never invented.
 4. Money, jobs, best results.
 5. An empty bed; then springs, tyre pressure and practice logs; then the job with its cargo, which sets mass and balance.
-6. The truck where it stood. Wheels are at most as deep as the ground there allows today; if it is firmer now, the truck
-   stands higher by as much. Then the springs are measured from the ground.
+6. The truck where it stood. Wheels are at most as deep as the ground there allows today. Then the springs are measured from
+   the ground.
 7. The winch, if its anchor is still there and this cable can hold over this distance.
 8. The tyres hold as they did. For a truck saved while moving there are no values; then they are worked out from weight,
    slope and cable.
-9. Switches, then the route on the map.
+9. **The balance is checked** ([below](#when-truck-or-ground-have-changed)). Only a truck that would stay still is left as it is.
+10. Switches, then the route on the map.
 
-**When it does not fit.** Under the ground, inside a hill, a wheel inside a rock, other wheels than before: the truck is set
-down from above at the same place, as with the Recover button. Off the map: it stands at the start. A winch that cannot be
-hooked again stays loose; the parking brake is put on and the player is told. The reason is always in the log.
+### How exactly
+
+Parked in 23 places and ways, empty and with 4.6 t, and hanging on the cable at 35 degrees. Each time the truck was watched for
+3 s without a restart and for 3 s after one (**measured** on a computer, [lines](results/2026-12-29-computer-restore-accuracy.txt)):
+
+| Largest difference in any physics step | By itself | After a restart |
+|---|---|---|
+| Place | 0.241 mm | 0.009 mm |
+| Direction | 0.0074 degrees | 0.0006 degrees |
+| Jolt | 0.0095 g | 0.0002 g |
+| Load on a wheel, of about 15 000 to 40 000 N | 54 N | 13 N |
+| Cable pull at 35 degrees, of 73 370 N | 2.0 N | 0.5 N |
+
+Before the first step, place and direction differ by nothing that can be seen in the numbers. A place is a 32-bit number, exact
+to 0.002 mm near the middle of the map and 0.03 mm at its edge; smaller differences would not show. So "0.000 mm" means "less
+than that", not "perfect". Money, job, route, switches, weight and balance were the same every time.
+
+### When truck or ground have changed
+
+A later version may bring other springs, another weight, other ground or a new rock. The old values then no longer fit
+together, and the truck would jump: without the check by up to 14 g, or it rolled away down the hill (**measured**). So the game
+adds up weight, springs, tyres and cable **before the first physics step**:
+
+| What it finds | What it does |
+|---|---|
+| Everything holds, less than 0.05 g is left over | Leaves the truck exactly as it was |
+| Only the tyre values do not fit, or are missing | Works them out from weight and slope |
+| Springs and weight do not fit | Sets the truck down at the same place, on the ground of today, in balance. No drop |
+| The truck lay on its side, or was in the air | Stands on its wheels at the same place, as with the Recover button |
+| Something is there now, a rock or a wall | Tries 4, 8 and 12 m behind, in front and beside |
+| No such place either | The start of the map |
+| Off the map | The start of the map |
+| The winch's anchor is gone, or the truck had to be moved | Cable loose, parking brake on, the player is told |
+| Another number of wheels | Depth and tyre values are dropped, the rest as above |
+| Values that are no numbers or out of all limits | Repaired or dropped when reading |
+| An unknown vehicle type, job or route | Left out. Money and results stay |
+| A file from a newer game | Not touched, nothing is saved |
+
+On the cable up to 0.25 g may be left over: swinging a little is better than letting go of a truck on a cliff. The reason is
+always in the log. Tested with 20 changes (`save-changed`): none starts with more than 0.33 g, and that one is a hill that
+turned to ice. 18 of them stand still from the first step.
+
+**What stays:** where the tyres cannot hold the truck, it slides, as it would in reality. On the 35 degree hill without its
+winch post it slid 6 m to the foot of the hill at 2.4 m/s and hit the ground there with 4.9 g for one step. That needs a new
+map without the post.
 
 ## Files
 
@@ -134,6 +177,7 @@ None of this is built.
 
 ## Limits
 
+- After a crash the last 30 s at most are lost, and always the speed and the ruts.
 - A phone that loses power may lose the last save if its file system kept the renaming back. The one before is there.
 - The checksum finds damage. It does not stop anyone from cheating.
 - An older game that opens a file with new fields drops them. Android does not install an older version over a newer one.

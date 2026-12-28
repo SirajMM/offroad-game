@@ -125,6 +125,11 @@ Springs, loads and balance come from today's ground and setup. **Why:** saved fo
 throw the truck. **Left aside:** saving the speed. A truck that starts at 40 km/h while the player is still looking for the
 buttons helps nobody. **Cost:** whoever ends the game while driving starts standing.
 
+**Added on 29 December 2026:** the values are used only when weight, springs, tyres and cable balance; otherwise the truck is
+set down anew in balance. **Why:** with changed springs, load or ground the old values gave jolts up to 14 g. **Left aside:** a
+version number for vehicle and map, because it has to be raised by hand and says nothing about how much changed; dropping
+the truck from above, because on a slope it rolls away.
+
 ## 20. The start checks its parts and says what is missing
 
 One try and catch around the whole start, one page, one check that builds use too. **Why:** a player saw a sky without a
