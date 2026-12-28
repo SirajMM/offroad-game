@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 759391519be7073f3aaf9003ffd0470d, type: 3}
+  m_Name: TrackLook
+  m_EditorClassIdentifier: 
+  ground: {fileID: 2100000, guid: cf2407fe6531392f89f87414dcb2e36c, type: 2}
+  land: {fileID: 2100000, guid: 5d11e09553dca03879487b5a97b1e083, type: 2}
+  mud: {fileID: 2100000, guid: 30e74c1d6a54f3f43b443e4682accdd4, type: 2}
+  rock: {fileID: 2100000, guid: b389697e72068052eb6ae8622e080508, type: 2}
+  bark: {fileID: 2100000, guid: 9d0741e2dc897e19098b9fc523c38084, type: 2}
+  cutWood: {fileID: 2100000, guid: 09ac725f2315c72e69e69dc310b7aeeb, type: 2}
+  trunk: {fileID: 2100000, guid: 31e472348d601bb3c8cea3da7e55b792, type: 2}
+  bough: {fileID: 2100000, guid: ad7f7ace7a5c5067ba2a6782e1f14a0a, type: 2}
+  paint: {fileID: 2100000, guid: 6002763c125b33b2eaa32c323f49619a, type: 2}
+  darkMetal: {fileID: 2100000, guid: 6dcef37f07989c3da8bb0e934fd91dca, type: 2}
+  brightMetal: {fileID: 2100000, guid: 6d6c7fcb6b21949ff81353f59618e56f, type: 2}
+  glass: {fileID: 2100000, guid: cc68c024db0a8d053a5d3d27fc9e9fbc, type: 2}
+  planks: {fileID: 2100000, guid: c58fd3794a683879cb6ad051f00bf7ff, type: 2}
+  rubber: {fileID: 2100000, guid: 68ac9b97b20335d3fb8faa1e19b277fc, type: 2}
+  tyre: {fileID: 2100000, guid: abc98199dc68942688ab625143d3a9f4, type: 2}
+  rim: {fileID: 2100000, guid: 868dae392143369e18451a9a64b05418, type: 2}
+  headlight: {fileID: 2100000, guid: c5caf0bdc59bb114da24bacc209001f1, type: 2}
+  tailLight: {fileID: 2100000, guid: 2220f399cf455d7b8a37267386cf3128, type: 2}
+  indicator: {fileID: 2100000, guid: 12ab3971051852e5dbb5364b18316cba, type: 2}
+  clods: {fileID: 2100000, guid: 43bfb918d42c53455912c0562f1b69d8, type: 2}
+  dust: {fileID: 2100000, guid: bcd32138cf71eb68c84b04529a39b59a, type: 2}
+  cable: {fileID: 2100000, guid: c28d43eca903f3797a90caed7567b32a, type: 2}
+  strap: {fileID: 2100000, guid: 4d6c92d21c7c5c91daa44a5023b82678, type: 2}
+  signs:
+  - {fileID: 2100000, guid: 7bda0c7dd5246fbc78e39b62e194c821, type: 2}
+  - {fileID: 2100000, guid: eca5d8fda918c1014a75871942ad8005, type: 2}
+  - {fileID: 2100000, guid: eeceb6977525fcf748c30f6c03c5920f, type: 2}
+  - {fileID: 2100000, guid: db8a386e4f77737969c967d0c2634a1f, type: 2}
+  grading: {fileID: 11400000, guid: 097958e5c79885fb78047062d5263c87, type: 2}

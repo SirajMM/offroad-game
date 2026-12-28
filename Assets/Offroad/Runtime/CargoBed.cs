@@ -1,0 +1,112 @@
+using System.Collections.Generic;
+using Offroad.Core;
+using UnityEngine;
+
+namespace Offroad
+{
+    /// <summary>The job cargo standing on the truck's bed: shown piece by piece, and thrown off if the truck rolls over.</summary>
+    public class CargoBed : MonoBehaviour
+    {
+        private const float Floor = 0.84f, Middle = -1.95f;
+
+        public TruckController truck;
+        public TruckSetup setup;
+        public TrackLook look;
+
+        private readonly Dictionary<CargoKind, GameObject[]> _pieces = new Dictionary<CargoKind, GameObject[]>();
+        private readonly Dictionary<CargoKind, GameObject> _straps = new Dictionary<CargoKind, GameObject>();
+        private Cargo _cargo;
+
+        public void Build()
+        {
+            _pieces[CargoKind.Logs] = setup.logs;
+
+            var crates = new List<Transform>();
+            for (int i = 0; i < 8; i++) crates.Add(Props.Crate(transform, new Vector3(i % 2 == 0 ? -0.56f : 0.56f, Floor + 0.45f, -0.55f - i / 2 * 0.93f), new Vector3(1.0f, 0.88f, 0.85f), look));
+            Keep(CargoKind.Crates, crates, Floor + 0.91f, 1.07f, new[] { -0.55f, -1.48f, -2.41f, -3.34f });
+
+            var barrels = new List<Transform>();
+            for (int i = 0; i < 10; i++) barrels.Add(Props.Barrel(transform, new Vector3((i % 3 - 1) * 0.68f, Floor + 0.44f, -0.55f - i / 3 * 0.80f), look.signs[i % 4 == 3 ? 1 : 0], look));
+            barrels[9].localPosition = new Vector3(0f, Floor + 0.44f, -2.95f);
+            Keep(CargoKind.Barrels, barrels, Floor + 0.90f, 0.98f, new[] { -0.55f, -1.35f, -2.15f, -2.95f });
+
+            var stones = new List<Transform>();
+            Vector2[] at = { new Vector2(-0.55f, -1.10f), new Vector2(0.55f, -1.10f), new Vector2(-0.55f, -1.98f), new Vector2(0.55f, -1.98f), new Vector2(0f, -2.86f) };
+            foreach (Vector2 p in at) stones.Add(Props.Block(transform, new Vector3(p.x, Floor + 0.25f, p.y), look));
+            Keep(CargoKind.Stone, stones, Floor + 0.52f, 1.05f, new[] { -1.10f, -1.98f, -2.86f });
+
+            var cases = new List<Transform>
+            {
+                Props.Case(transform, new Vector3(0f, Floor + 0.45f, -1.2f), new Vector3(1.7f, 0.88f, 1.0f), look),
+                Props.Case(transform, new Vector3(-0.5f, Floor + 0.32f, -2.4f), new Vector3(0.8f, 0.62f, 0.8f), look),
+                Props.Case(transform, new Vector3(0.5f, Floor + 0.32f, -2.4f), new Vector3(0.8f, 0.62f, 0.8f), look),
+            };
+            Keep(CargoKind.RadioParts, cases, Floor + 0.91f, 0.88f, new[] { -1.2f });
+            foreach (Transform part in GetComponentsInChildren<Transform>(true)) part.gameObject.layer = 2;
+        }
+
+        private void Keep(CargoKind kind, List<Transform> parts, float top, float half, float[] rows)
+        {
+            var objects = new GameObject[parts.Count];
+            for (int i = 0; i < objects.Length; i++) { objects[i] = parts[i].gameObject; objects[i].SetActive(false); }
+            _pieces[kind] = objects;
+            // A lashing over each row, down to the sides of the bed.
+            var strap = new MeshBuilder();
+            foreach (float z in rows)
+            {
+                strap.Place(0f, top, z).Box(half * 2f, 0.008f, 0.05f, 0.002f);
+                foreach (float s in new[] { -1f, 1f }) strap.Place(0f, 0f, 0f).Tube(0.012f, new Vector3(s * half, top, z), new Vector3(s * (half + 0.03f), top - 0.12f, z), new Vector3(s * 1.15f, Floor + 0.12f, z));
+            }
+            _straps[kind] = strap.Show("Straps", transform, look.strap).gameObject;
+            _straps[kind].SetActive(false);
+        }
+
+        /// <summary>Puts part of a cargo on the bed, 0 to 1. The weight grows with it.</summary>
+        public void Show(Cargo cargo, float part)
+        {
+            if (cargo != _cargo) Clear();
+            _cargo = cargo;
+            setup.Carrying = cargo;
+            GameObject[] pieces = _pieces[cargo.Kind];
+            int count = Mathf.FloorToInt(part * pieces.Length + 0.001f);
+            for (int i = 0; i < pieces.Length; i++) if (pieces[i].activeSelf != i < count) pieces[i].SetActive(i < count);
+            if (_straps.TryGetValue(cargo.Kind, out GameObject strap)) strap.SetActive(count == pieces.Length);
+            float mass = cargo.Mass * count / pieces.Length;
+            if (Mathf.Abs(mass - truck.load) < 1f) return;
+            truck.loadPosition = new Vector3(0f, cargo.Height, Middle);
+            truck.SetLoad(mass);
+        }
+
+        /// <summary>Empties the bed.</summary>
+        public void Clear()
+        {
+            foreach (GameObject[] pieces in _pieces.Values) foreach (GameObject piece in pieces) piece.SetActive(false);
+            foreach (GameObject strap in _straps.Values) strap.SetActive(false);
+            _cargo = setup.Carrying = null;
+            truck.loadPosition = new Vector3(0f, 1.25f, Middle);
+            setup.SetLogs(0);
+        }
+
+        /// <summary>The lashings gave way: the pieces fall to the ground and stay there for a while.</summary>
+        public void Spill()
+        {
+            if (_cargo == null) return;
+            var body = truck.GetComponent<Rigidbody>();
+            foreach (GameObject piece in _pieces[_cargo.Kind])
+            {
+                if (!piece.activeSelf) continue;
+                GameObject loose = Instantiate(piece, piece.transform.position + truck.transform.up * 0.25f, piece.transform.rotation);
+                foreach (Transform part in loose.GetComponentsInChildren<Transform>(true)) part.gameObject.layer = 0;
+                var box = loose.AddComponent<BoxCollider>(); // takes the size of the mesh
+                Bounds size = loose.GetComponent<MeshFilter>().sharedMesh.bounds;
+                box.center = size.center;
+                box.size = size.size * 0.96f;
+                var fall = loose.AddComponent<Rigidbody>();
+                fall.mass = _cargo.Mass / _cargo.Pieces;
+                fall.linearVelocity = body.GetPointVelocity(piece.transform.position);
+                Destroy(loose, 90f);
+            }
+            Clear();
+        }
+    }
+}

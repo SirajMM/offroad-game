@@ -1,0 +1,110 @@
+using System.Collections.Generic;
+using Offroad.Core;
+using UnityEngine;
+
+namespace Offroad
+{
+    /// <summary>Turns the land into meshes and colliders: 1 m detail along the routes, 4 m elsewhere.</summary>
+    public static class LandMesh
+    {
+        private const float Tile = 40f, Fine = 1f, Coarse = Land.Cell;
+
+        /// <param name="solid">The flat ground that is already there (x and z ranges); the land goes under its edge.</param>
+        public static void Build(Transform parent, Land land, Rect solid, Material material)
+        {
+            var root = new GameObject("Land").transform;
+            root.SetParent(parent, false);
+            var zone = root.gameObject.AddComponent<SurfaceZone>();
+            zone.land = land;
+
+            int nx = Mathf.CeilToInt((land.MaxX - land.MinX) / Tile), nz = Mathf.CeilToInt((land.MaxZ - land.MinZ) / Tile);
+            var fine = new bool[nx, nz];
+            foreach (Route route in land.Routes)
+                for (int i = 0; i < route.Count; i++)
+                    foreach (float dx in new[] { -14f, 0f, 14f })
+                    foreach (float dz in new[] { -14f, 0f, 14f })
+                        fine[Mathf.Clamp((int)((route.X[i] + dx - land.MinX) / Tile), 0, nx - 1), Mathf.Clamp((int)((route.Z[i] + dz - land.MinZ) / Tile), 0, nz - 1)] = true;
+
+            bool Rough(int x, int z) => x < 0 || z < 0 || x >= nx || z >= nz || !fine[x, z];
+            for (int z = 0; z < nz; z++)
+            for (int x = 0; x < nx; x++)
+                Piece(root, land, solid, material, x, z, fine[x, z], Rough(x - 1, z), Rough(x + 1, z), Rough(x, z - 1), Rough(x, z + 1));
+        }
+
+        private static float Height(Land land, Rect solid, float x, float z, out Place place)
+        {
+            place = land.At(x, z);
+            float h = place.Height;
+            if (solid.Contains(new Vector2(x, z))) return Mathf.Min(h, 0f) - 0.04f;
+            // Room for the mud, which has its own surface.
+            if (place.Route >= 0 && Mathf.Abs(place.Offset) < 1.7f)
+                foreach (MudHole hole in land.Routes[place.Route].Mud)
+                    if (Mathf.Abs(place.Along - hole.At) < hole.Length * 0.5f - 1.2f) h -= 0.6f;
+            return h;
+        }
+
+        /// <summary>The slope as a coarse piece sees it.</summary>
+        private static Vector3 Slope(Land land, Rect solid, float x, float z) => new Vector3(
+            Height(land, solid, x - Coarse, z, out _) - Height(land, solid, x + Coarse, z, out _), 2f * Coarse,
+            Height(land, solid, x, z - Coarse, out _) - Height(land, solid, x, z + Coarse, out _)).normalized;
+
+        private static void Piece(Transform root, Land land, Rect solid, Material material, int tx, int tz, bool fine, bool west, bool east, bool south, bool north)
+        {
+            float step = fine ? Fine : Coarse, x0 = land.MinX + tx * Tile, z0 = land.MinZ + tz * Tile;
+            int n = Mathf.RoundToInt(Tile / step), wide = n + 3, every = Mathf.RoundToInt(Coarse / step);
+            var heights = new float[wide * wide];
+            var colors = new Color[(n + 1) * (n + 1)];
+            for (int z = -1; z <= n + 1; z++)
+            for (int x = -1; x <= n + 1; x++)
+            {
+                heights[(z + 1) * wide + x + 1] = Height(land, solid, x0 + x * step, z0 + z * step, out Place p);
+                if (x < 0 || z < 0 || x > n || z > n) continue;
+                float kind = p.Route < 0 ? 0f : (int)land.Routes[p.Route].Ground * 0.25f;
+                colors[z * (n + 1) + x] = new Color(p.Road, Mathf.Clamp01(p.Offset / 8f + 0.5f), kind, 1f);
+            }
+
+            var vertices = new Vector3[colors.Length];
+            var normals = new Vector3[colors.Length];
+            for (int z = 0; z <= n; z++)
+            for (int x = 0; x <= n; x++)
+            {
+                int h = (z + 1) * wide + x + 1;
+                float y = heights[h];
+                normals[z * (n + 1) + x] = new Vector3(heights[h - 1] - heights[h + 1], 2f * step, heights[h - wide] - heights[h + wide]).normalized;
+                // Beside a coarser piece, follow its straight edge so no gap shows.
+                if (fine && ((x == 0 && west) || (x == n && east))) y = Mathf.Lerp(heights[h - z % every * wide], heights[h + (every - z % every) % every * wide], z % every / (float)every);
+                else if (fine && ((z == 0 && south) || (z == n && north))) y = Mathf.Lerp(heights[h - x % every], heights[h + (every - x % every) % every], x % every / (float)every);
+                vertices[z * (n + 1) + x] = new Vector3(x * step, y, z * step);
+                // The same slope on both sides of the seam, or light and snow would change there in a hard line.
+                if (fine && ((x == 0 && west) || (x == n && east)))
+                    normals[z * (n + 1) + x] = Vector3.Lerp(Slope(land, solid, x0 + x, z0 + z - z % every), Slope(land, solid, x0 + x, z0 + z + (every - z % every) % every), z % every / (float)every).normalized;
+                else if (fine && ((z == 0 && south) || (z == n && north)))
+                    normals[z * (n + 1) + x] = Vector3.Lerp(Slope(land, solid, x0 + x - x % every, z0 + z), Slope(land, solid, x0 + x + (every - x % every) % every, z0 + z), x % every / (float)every).normalized;
+            }
+
+            var triangles = new List<int>(n * n * 6);
+            for (int z = 0; z < n; z++)
+            for (int x = 0; x < n; x++)
+            {
+                float ax = x0 + x * step, az = z0 + z * step;
+                if (ax > solid.xMin + 0.5f && ax + step < solid.xMax - 0.5f && az > solid.yMin + 0.5f && az + step < solid.yMax - 0.5f) continue;
+                int i = z * (n + 1) + x;
+                // Split along the flatter diagonal, which keeps ridges smooth.
+                if (Mathf.Abs(vertices[i].y - vertices[i + n + 2].y) < Mathf.Abs(vertices[i + 1].y - vertices[i + n + 1].y))
+                    triangles.AddRange(new[] { i, i + n + 1, i + n + 2, i, i + n + 2, i + 1 });
+                else
+                    triangles.AddRange(new[] { i, i + n + 1, i + 1, i + 1, i + n + 1, i + n + 2 });
+            }
+            if (triangles.Count == 0) return;
+
+            var mesh = new Mesh { name = "Land", vertices = vertices, normals = normals, colors = colors, triangles = triangles.ToArray() };
+            mesh.RecalculateBounds();
+            var piece = new GameObject(fine ? "Land, fine" : "Land", typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));
+            piece.transform.SetParent(root, false);
+            piece.transform.localPosition = new Vector3(x0, 0f, z0);
+            piece.GetComponent<MeshFilter>().sharedMesh = mesh;
+            piece.GetComponent<MeshRenderer>().sharedMaterial = material;
+            piece.GetComponent<MeshCollider>().sharedMesh = mesh;
+        }
+    }
+}

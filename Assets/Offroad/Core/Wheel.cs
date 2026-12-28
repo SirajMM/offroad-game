@@ -1,0 +1,164 @@
+using System;
+
+namespace Offroad.Core
+{
+    [Serializable]
+    public class TyreConfig
+    {
+        public float Radius = 0.55f;
+        /// <summary>Bar. Less spreads the load: it sinks less and holds better on soft ground, but rolls harder on a road.</summary>
+        public float Pressure = RoadPressure;
+        public const float RoadPressure = 3.2f, LowestPressure = 1f;
+        /// <summary>0 at road pressure, 1 at the lowest.</summary>
+        public float Softness => Mathx.Clamp01((RoadPressure - Pressure) / (RoadPressure - LowestPressure));
+        public float Width = 0.40f;
+        /// <summary>Spin inertia of wheel, tyre and hub, kg m².</summary>
+        public float Inertia = 25f;
+        /// <summary>Tread stiffness along the ground, N/m.</summary>
+        public float Stiffness = 200000f;
+        /// <summary>Tread damping, N s/m. Fades out as the wheel rolls faster.</summary>
+        public float Damping = 8000f;
+        /// <summary>Distance the tyre rolls while its force builds up, m.</summary>
+        public float RelaxationLength = 0.5f;
+        /// <summary>Slip speed over which grip falls from peak to sliding, m/s.</summary>
+        public float SlideSpeed = 3f;
+        /// <summary>Push-back from soft ground, as a share of load, per (sink / radius).</summary>
+        public float SinkResistance = 0.5f;
+        /// <summary>Share of the push-back that goes away when rolling in a rut that is already there.</summary>
+        public float RutRelief = 0.5f;
+        /// <summary>How fast a spinning wheel digs into soft ground, m/s.</summary>
+        public float DigRate = 0.06f;
+    }
+
+    /// <summary>Everything about one wheel. Index is axle * 2 + side (0 left, 1 right).</summary>
+    public class Wheel
+    {
+        // Set by the vehicle before each step.
+        public bool Grounded;
+        public float Load;       // N, along the ground normal
+        public float VelLong;    // m/s, contact point along the wheel heading
+        public float VelLat;     // m/s, contact point to the wheel's right
+        public Surface Surface;
+        /// <summary>How deep the ground just ahead is already pressed, m.</summary>
+        public float RutAhead;
+
+        // State.
+        public float AngularSpeed; // rad/s, positive rolls forward
+        public float Sink;         // m
+        internal float DeflectLong;
+        internal float DeflectLat;
+        internal float DeflectGround;
+
+        // Results, averaged over the step.
+        public float ForceLong;    // N, on the truck
+        public float ForceLat;     // N, on the truck
+        public float SlipSpeed;    // m/s
+
+        // Per-substep force.
+        internal float StepLong;
+        internal float StepLat;
+        /// <summary>Push of the soft ground on the truck in the last substep, N.</summary>
+        public float PushBack => StepGround;
+        internal float StepGround;
+
+        public void Reset()
+        {
+            AngularSpeed = Sink = DeflectLong = DeflectLat = DeflectGround = 0f;
+            ForceLong = ForceLat = SlipSpeed = StepLong = StepLat = StepGround = 0f;
+        }
+    }
+
+    /// <summary>
+    /// Tread modelled as a spring that stretches as the contact patch slips and relaxes as the wheel
+    /// rolls. Unlike a slip-ratio formula it works at zero speed, so a parked truck stays put on a hill.
+    /// </summary>
+    public static class TyreModel
+    {
+        public static void Step(TyreConfig c, Wheel w, float dt)
+        {
+            if (!w.Grounded || w.Load <= 0f)
+            {
+                w.DeflectLong = w.DeflectLat = w.DeflectGround = 0f;
+                w.StepLong = w.StepLat = w.StepGround = w.SlipSpeed = 0f;
+                return;
+            }
+
+            float slipLong = w.AngularSpeed * c.Radius - w.VelLong;
+            float slipLat = -w.VelLat;
+            float rollSpeed = MathF.Abs(w.AngularSpeed * c.Radius);
+            float relax = 1f + rollSpeed * dt / c.RelaxationLength;
+
+            w.DeflectLong = (w.DeflectLong + slipLong * dt) / relax;
+            w.DeflectLat = (w.DeflectLat + slipLat * dt) / relax;
+
+            float damping = c.Damping / (1f + rollSpeed);
+            float fx = c.Stiffness * w.DeflectLong + damping * slipLong;
+            float fy = c.Stiffness * w.DeflectLat + damping * slipLat;
+
+            float slip = MathF.Sqrt(slipLong * slipLong + slipLat * slipLat);
+            float soft = w.Surface.SinkDepth > 0f ? 1f + 0.12f * c.Softness : 1f;
+            float mu = w.Surface.Grip * soft * Mathx.Lerp(w.Surface.SlideRatio, 1f, MathF.Exp(-slip / c.SlideSpeed));
+            float limit = mu * w.Load;
+            float force = MathF.Sqrt(fx * fx + fy * fy);
+            if (force > limit)
+            {
+                float scale = limit / force;
+                fx *= scale;
+                fy *= scale;
+                w.DeflectLong = fx / c.Stiffness;
+                w.DeflectLat = fy / c.Stiffness;
+            }
+
+            w.StepLong = fx;
+            w.StepLat = fy;
+            w.SlipSpeed = slip;
+            w.StepGround = GroundPush(c, w, dt);
+        }
+
+        /// <summary>
+        /// The bank of soft ground a sunken wheel must push through. It acts on the truck, not on the wheel's
+        /// spin, so more engine power does not beat it; only grip does. Works at zero speed like the tread.
+        /// </summary>
+        private static float GroundPush(TyreConfig c, Wheel w, float dt)
+        {
+            float bank = w.Sink - c.RutRelief * MathF.Min(w.RutAhead, w.Sink);
+            float limit = c.SinkResistance * bank / c.Radius * w.Load;
+            w.DeflectGround -= w.VelLong * dt;
+            float force = c.Stiffness * w.DeflectGround - c.Damping * w.VelLong;
+            if (MathF.Abs(force) <= limit) return force;
+            force = MathF.Sign(force) * limit;
+            w.DeflectGround = force / c.Stiffness;
+            return force;
+        }
+
+        /// <summary>Rolling resistance torque, N m, always against the spin.</summary>
+        public static float RollingTorque(TyreConfig c, Wheel w)
+        {
+            if (!w.Grounded) return 0f;
+            float flex = w.Surface.SinkDepth > 0f ? 0f : 0.012f * c.Softness; // the tyre itself bending
+            return (w.Surface.RollingResistance + flex) * w.Load * c.Radius;
+        }
+
+        /// <summary>Sinks a wheel into soft ground: by load, deeper while it spins, less on fresh ground.</summary>
+        public static void StepSink(TyreConfig c, Wheel w, float referenceLoad, float dt)
+        {
+            if (!w.Grounded)
+            {
+                w.Sink = Mathx.MoveTowards(w.Sink, 0f, 2f * dt);
+                return;
+            }
+
+            float depth = w.Surface.SinkDepth * (1f - 0.35f * c.Softness);
+            float target = depth * Mathx.Clamp(w.Load / referenceLoad, 0f, 1.6f);
+            float max = MathF.Min(MathF.Max(depth * 2.5f, target), 0.8f * c.Radius);
+            target = MathF.Max(target, MathF.Min(w.RutAhead, max)); // an existing rut leads the wheel down
+            float freshGround = MathF.Abs(w.VelLong) / c.Radius;
+            float settle = w.Sink < target || depth <= 0f ? 1.5f : 0f;
+            w.Sink += (target - w.Sink) * Mathx.Clamp01((freshGround + settle) * dt);
+            if (depth > 0f)
+                w.Sink += c.DigRate * Mathx.Clamp01(w.SlipSpeed / 4f) * dt;
+
+            if (depth > 0f) w.Sink = Mathx.Clamp(w.Sink, 0f, max);
+        }
+    }
+}

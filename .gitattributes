@@ -1,0 +1,16 @@
+* text=auto eol=lf
+
+# Unity's own merge tool is left out on purpose: when two branches change the same value it keeps both and reports
+# success. Git's normal merge stops there instead. Work on a scene or material in one branch at a time.
+
+# Never changed by Git.
+*.jpg binary
+*.png binary
+*.hdr binary
+*.exr binary
+*.tga binary
+*.psd binary
+*.fbx binary
+*.wav binary
+*.ogg binary
+*.mp3 binary

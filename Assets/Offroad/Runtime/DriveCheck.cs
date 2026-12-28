@@ -1,0 +1,593 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.IO;
+using Offroad.Core;
+using UnityEngine;
+
+namespace Offroad
+{
+    /// <summary>
+    /// Drives the truck over each part of the test track by itself, logs the result and saves pictures.
+    /// Runs only when the OFFROAD_CHECK environment variable names a folder for the pictures.
+    /// </summary>
+    public class DriveCheck : MonoBehaviour
+    {
+        private string _folder;
+        private TruckController _truck;
+        private float _maxTilt, _maxHeight;
+        private bool _failed;
+
+        /// <summary>Any script error ends the check at once instead of leaving it waiting.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void StopOnError()
+        {
+            if (!Application.isBatchMode || string.IsNullOrEmpty(Environment.GetEnvironmentVariable("OFFROAD_CHECK"))) return;
+            Application.logMessageReceived += (message, trace, type) =>
+            {
+                if (type != LogType.Exception) return;
+                Console.WriteLine("DRIVECHECK FAIL script error: " + message + " " + trace.Split('\n')[0]);
+                UnityEditor.EditorApplication.Exit(1);
+            };
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Begin()
+        {
+            string folder = Environment.GetEnvironmentVariable("OFFROAD_CHECK");
+            if (!string.IsNullOrEmpty(folder)) new GameObject("Drive check").AddComponent<DriveCheck>()._folder = folder;
+        }
+
+        private IEnumerator Start()
+        {
+            _truck = FindFirstObjectByType<TruckController>();
+            string parts = Environment.GetEnvironmentVariable("OFFROAD_PARTS") ?? "";
+            if (parts == "screen") { yield return ScreenParts(); yield break; }
+            FindFirstObjectByType<TruckInput>().enabled = false;
+            Time.timeScale = 5f;
+            if (parts == "" || parts.Contains("drive")) yield return DriveParts();
+            if (parts == "" || parts.Contains("winch")) yield return WinchParts();
+            if (parts == "" || parts.Contains("real")) yield return RealParts();
+            for (int i = 0; i < 4; i++)
+                if (parts == "" || parts.Contains("route" + (i + 1))) yield return FollowRoute(i);
+            for (int i = 0; i < 8; i++)
+                if (parts == "" || parts.Contains("job" + (i + 1))) yield return DriveJob(i);
+            if (parts == "" || parts.Contains("spill")) yield return SpillParts();
+            if (parts == "" || parts.Contains("route")) File.WriteAllBytes(Path.Combine(_folder, "20-map.png"), FindFirstObjectByType<RouteMap>().Picture.EncodeToPNG());
+            Debug.Log("DRIVECHECK " + (_failed ? "FAILED" : "PASSED"));
+            if (Application.isBatchMode) UnityEditor.EditorApplication.Exit(_failed ? 1 : 0);
+        }
+
+        /// <summary>Reels the truck out of the deep mud and up the steepest hill.</summary>
+        private IEnumerator WinchParts()
+        {
+            Transform t = _truck.transform;
+            var winch = _truck.GetComponent<Winch>();
+            var rear = new DriverInput { Drive = 1f, Mode = GearMode.Auto };
+            var all = new DriverInput { Drive = 1f, AllWheelDrive = true, DiffLock = true, Mode = GearMode.Low };
+
+            yield return Place(0f, 57f);
+            yield return Drive(rear, 0f, 9f);
+            float from = t.position.z;
+            Report("stuck truck finds something to hook to", winch.HookBest(), $"{winch.InReach.Count} left over, cable {(winch.Hooked ? winch.Length : 0f):0} m");
+            WinchAnchor ahead = null;
+            foreach (WinchAnchor anchor in WinchAnchor.All)
+                if ((anchor.transform.position - new Vector3(5.5f, 0f, 101f)).sqrMagnitude < 1f) ahead = anchor;
+            winch.Hook(ahead);
+            yield return Reel(winch, 1f, 9f);
+            winch.DrawCable();
+            Picture("11-winch", t.position + new Vector3(-6f, 3f, 9f), t.position + new Vector3(0.5f, 0.6f, 5f));
+            Picture("12-hook", ahead.Centre + new Vector3(-2.2f, 0.6f, -2.6f), ahead.Centre - Vector3.forward * 0.4f);
+            float pull = winch.Tension;
+            yield return Reel(winch, 1f, 55f);
+            Report("winch pulls it out of the deep mud", t.position.z > 90f && _maxTilt < 25f, $"z {from:0.0} to {t.position.z:0.0}, {pull / 1000f:0} kN, tilt {_maxTilt:0}");
+            Report("winch stops before the tree", Vector3.Distance(t.TransformPoint(winch.fairlead), winch.HookPoint) > 1.5f && Mathf.Abs(_truck.Speed) < 0.1f, $"{Vector3.Distance(t.TransformPoint(winch.fairlead), winch.HookPoint):0.0} m left");
+            winch.Unhook();
+
+            yield return Place(48f, 13f);
+            yield return Drive(all, 0f, 18f);
+            float driven = _maxHeight;
+            yield return Place(48f, 13f);
+            yield return Drive(all, 0f, 4f);
+            WinchAnchor post = GameObject.Find("Winch post").GetComponent<WinchAnchor>();
+            winch.Search();
+            bool seen = false;
+            foreach (WinchAnchor anchor in winch.InReach) seen |= anchor == post;
+            winch.Hook(post);
+            yield return Reel(winch, 1f, 14f);
+            winch.DrawCable();
+            Picture("13-hill-winch", t.position + new Vector3(-9f, 2f, -4f), t.position + new Vector3(0f, 1.5f, 3f));
+            Vector3 stop = t.position;
+            yield return Reel(winch, 0f, 5f);
+            float slid = Vector3.Distance(stop, t.position);
+            Report("winch holds on the 35 degree hill", slid < 0.4f, $"moved {slid * 100f:0} cm");
+            yield return Reel(winch, 1f, 40f);
+            Report("winch climbs the 35 degree hill", seen && _maxHeight > 10.8f && _maxHeight > driven + 2f && _maxTilt < 50f, $"post in reach {seen}, height {_maxHeight:0.0}, driving alone {driven:0.0}, tilt {_maxTilt:0}");
+            winch.Unhook();
+        }
+
+        /// <summary>Does a whole job: loads, drives the way the map shows, unloads and is paid.</summary>
+        private IEnumerator DriveJob(int number)
+        {
+            Transform t = _truck.transform;
+            var run = FindFirstObjectByType<DeliveryRun>();
+            Job job = run.jobs.All[number];
+            Stop from = job.From, to = job.To;
+            var way = run.jobs.Path(from.X, from.Z, from.Route, from.Along, to);
+            var line = new System.Collections.Generic.List<Vector2>();
+            // Points every half metre; the corners on the field are rounded off, as anyone would drive them.
+            for (int i = 1; i < way.Count; i++)
+            {
+                Vector2 a = new Vector2(way[i - 1].X, way[i - 1].Z), b = new Vector2(way[i].X, way[i].Z);
+                int steps = Mathf.CeilToInt(Vector2.Distance(a, b) * 2f);
+                for (int k = 0; k < steps; k++) line.Add(Vector2.Lerp(a, b, k / (float)steps));
+            }
+            line.Add(new Vector2(way[way.Count - 1].X, way[way.Count - 1].Z));
+            Vector2 start = line[Mathf.Min(6, line.Count - 1)] - line[0];
+            _truck.GetComponent<TruckSetup>().Use(SuspensionPreset.All[0]);
+            _truck.MoveTo(new Vector3(from.X, run.map.land.Height(from.X, from.Z), from.Z), Mathf.Atan2(start.x, start.y) * Mathf.Rad2Deg);
+            run.Take(job);
+            run.Moved();
+            yield return Drive(new DriverInput { Handbrake = true }, 0f, 3f);
+            run.Handle();
+            Delivery now = run.Delivery;
+            yield return Drive(new DriverInput { Handbrake = true }, 0f, 5f);
+            bool loaded = now.Stage == Stage.Carrying && Mathf.Abs(_truck.load - job.Cargo.Mass) < 1f;
+            Picture($"job{number + 1}-a", t.position - t.forward * 9f + t.right * -7f + Vector3.up * 4.5f, t.position + Vector3.up);
+
+            _maxTilt = 0f;
+            Time.timeScale = 8f;
+            int at = 0;
+            float time = 0f, stuck = 0f, low = 0f, worst = 0f, crawl = 0f;
+            var step = new WaitForFixedUpdate();
+            bool shot = false;
+            while (now.Stage == Stage.Carrying && time < 500f && stuck < 25f && !(at > line.Count - 14 && to.Near(t.position.x, t.position.z)))
+            {
+                Vector2 p = new Vector2(t.position.x, t.position.z);
+                int best = at;
+                float nearest = float.MaxValue;
+                for (int i = at; i < Mathf.Min(line.Count, at + 24); i++)
+                    if ((line[i] - p).sqrMagnitude < nearest) { nearest = (line[i] - p).sqrMagnitude; best = i; }
+                stuck = best > at ? 0f : stuck + Time.fixedDeltaTime;
+                at = best;
+                float v = _truck.Speed;
+                Vector2 goal = line[Mathf.Min(line.Count - 1, at + Mathf.RoundToInt((5.5f + v * 0.7f) * 2f))];
+                Vector3 rear = t.TransformPoint(0f, 0f, -1.95f), aim = t.InverseTransformDirection(new Vector3(goal.x - rear.x, 0f, goal.y - rear.z));
+                float wanted = Mathf.Atan(2f * 4.65f * Mathf.Sin(Mathf.Atan2(aim.x, aim.z)) / new Vector2(aim.x, aim.z).magnitude) * Mathf.Rad2Deg;
+                Place place = run.map.land.At(t.position.x, t.position.z);
+                bool field = place.Road <= 0f;
+                float cruise = field ? 7f : run.map.land.Routes[place.Route].Ground == Ground.Rock ? 2.6f : 4.5f;
+                float speed = Mathf.Lerp(cruise, 2f, Mathf.Abs(wanted) / 25f);
+                // Slows down in time for a bend or the goal.
+                Vector2 later = line[Mathf.Min(line.Count - 1, at + 36)] - line[Mathf.Min(line.Count - 1, at + 30)], here = line[Mathf.Min(line.Count - 1, at + 4)] - line[Mathf.Max(0, at - 2)];
+                if (later.sqrMagnitude > 0.1f && Vector2.Angle(later, here) > 40f) speed = Mathf.Min(speed, 3f);
+                speed = Mathf.Min(speed, 1f + (line.Count - at) * 0.5f * 0.25f);
+                float gap = speed - v;
+                low = gap > speed * 0.7f && time > 4f ? 6f : low - Time.fixedDeltaTime;
+                bool slow = low > 0f;
+                _truck.SteerInput = Mathf.Clamp(wanted / 29f, -1f, 1f);
+                _truck.Input = new DriverInput { Drive = Mathf.Clamp(gap * 0.9f, v > 1.5f ? -0.6f : 0f, 1f), AllWheelDrive = !field, DiffLock = slow && !field, Mode = slow ? GearMode.Low : GearMode.Auto };
+                Watch();
+                if (now.State != null) worst = Mathf.Max(worst, now.State.Strain);
+                crawl = v < 0.5f ? crawl + Time.fixedDeltaTime : crawl;
+                time += Time.fixedDeltaTime;
+                if (!shot && at > line.Count * 0.55f)
+                {
+                    shot = true;
+                    Picture($"job{number + 1}-b", t.position + t.forward * 9f + t.right * 5f + Vector3.up * 3.5f, t.position + Vector3.up);
+                }
+                yield return step;
+            }
+            Time.timeScale = 5f;
+            for (int i = 0; i < 40 && Mathf.Abs(_truck.Speed) > 0.1f; i++) yield return Drive(new DriverInput { Handbrake = true }, 0f, 0.1f);
+            float whole = now.State != null ? now.State.Condition : 0f;
+            Picture($"job{number + 1}-c", t.position - t.forward * 10f - t.right * 6f + Vector3.up * 5f, t.position + Vector3.up + t.right * 2f);
+            run.Handle();
+            yield return Drive(new DriverInput { Handbrake = true }, 0f, 5f);
+            Delivery.Receipt slip = now.Last;
+            bool paid = slip != null && !slip.Lost && slip.Total == slip.Pay + slip.Bonus && _truck.load < 1f;
+            Report($"job {number + 1} {job.Name}", loaded && paid && whole > 0.85f && slip.Bonus > 0,
+                $"{at * 0.5f:0} of {line.Count * 0.5f:0} m in {time:0} s of {job.Par:0}, cargo {whole * 100f:0} % whole, strain {worst:0.00}, tilt {_maxTilt:0}, slow {crawl:0} s, paid {(slip != null ? slip.Total : -1)}");
+            run.GiveUp();
+            run.Delivery.Dismiss();
+        }
+
+        /// <summary>Putting the truck back up keeps the cargo and costs money; rolling over loses it.</summary>
+        private IEnumerator SpillParts()
+        {
+            Transform t = _truck.transform;
+            var run = FindFirstObjectByType<DeliveryRun>();
+            Job job = run.jobs.All[0];
+            _truck.MoveTo(new Vector3(job.From.X, 0f, job.From.Z), 90f);
+            run.Take(job);
+            run.Moved();
+            var parked = new DriverInput { Handbrake = true };
+            yield return Drive(parked, 0f, 3f);
+            run.Handle();
+            yield return Drive(parked, 0f, 5f);
+            _truck.Recover();
+            run.Towed();
+            yield return Drive(parked, 0f, 3f);
+            CargoState state = run.Delivery.State;
+            Report("putting the truck back up keeps the cargo", state != null && state.Condition > 0.99f && run.Delivery.Tows == 1, $"{(state != null ? state.Condition * 100f : 0f):0} % whole");
+            var body = _truck.GetComponent<Rigidbody>();
+            body.position += Vector3.up * 1.2f;
+            body.rotation = Quaternion.Euler(0f, 90f, 95f);
+            yield return Drive(default, 0f, 4f);
+            int loose = 0;
+            foreach (Rigidbody piece in FindObjectsByType<Rigidbody>(FindObjectsSortMode.None)) if (piece != body && piece.name.StartsWith("Crate")) loose++;
+            Picture("40-spill", t.position + new Vector3(-6f, 4f, 8f), t.position);
+            Delivery.Receipt slip = run.Delivery.Last;
+            Report("rolling over loses the cargo", slip != null && slip.Lost && loose == 8 && _truck.load < 1f && slip.Total == 0, $"{loose} crates on the ground, load {_truck.load:0} kg");
+            run.Delivery.Dismiss();
+            _truck.Recover();
+
+            // Over the logs with crates: carefully, then flat out.
+            foreach (Rigidbody piece in FindObjectsByType<Rigidbody>(FindObjectsSortMode.None)) if (piece != body) Destroy(piece.gameObject);
+            var kept = new float[2];
+            for (int i = 0; i < 2; i++)
+            {
+                _truck.MoveTo(new Vector3(job.From.X, 0f, job.From.Z), 90f);
+                run.Take(job);
+                run.Moved();
+                yield return Drive(parked, 0f, 3f);
+                run.Handle();
+                yield return Drive(parked, 0f, 5f);
+                _truck.MoveTo(new Vector3(-20f, 0f, i == 0 ? -6f : -30f), 0f);
+                run.Moved();
+                yield return Drive(parked, 0f, 3f);
+                float fastest = 0f;
+                for (float clock = 0f; clock < 60f && t.position.z < 36f && run.Delivery.State != null; clock += 0.1f)
+                {
+                    yield return Drive(i == 0 ? new DriverInput { Drive = Mathf.Clamp01(1.3f - _truck.Speed), AllWheelDrive = true, Mode = GearMode.Low } : new DriverInput { Drive = 1f, AllWheelDrive = true }, 0f, 0.1f);
+                    fastest = Mathf.Max(fastest, _truck.Speed * 3.6f);
+                }
+                kept[i] = run.Delivery.State != null ? run.Delivery.State.Condition : 0f;
+                Report(i == 0 ? "careful over the logs spares the cargo" : "flat out over the logs breaks some of it", i == 0 ? kept[0] > 0.95f && t.position.z > 35f : kept[1] < 0.95f && kept[1] < kept[0], $"{kept[i] * 100f:0} % whole, up to {fastest:0} km/h, got to z {t.position.z:0}");
+                run.GiveUp();
+            }
+        }
+
+        /// <summary>The panels as the player sees them. Needs a real window, so it does not run in batch mode.</summary>
+        private IEnumerator ScreenParts()
+        {
+            IEnumerator Shot(string name)
+            {
+                yield return new WaitForSecondsRealtime(0.6f);
+                yield return new WaitForEndOfFrame();
+                ScreenCapture.CaptureScreenshot(Path.Combine(_folder, name + ".png"));
+                yield return new WaitForSecondsRealtime(0.4f);
+            }
+            var map = FindFirstObjectByType<RouteMap>();
+            var setup = _truck.GetComponent<TruckSetup>();
+            yield return new WaitForSecondsRealtime(3f);
+            yield return Shot("30-start");
+            setup.Toggle();
+            yield return Shot("31-setup");
+            setup.SetLogs(3);
+            setup.Use(SuspensionPreset.All[2]);
+            yield return Shot("32-setup-changed");
+            setup.SetLogs(7);
+            setup.Close();
+            map.Toggle();
+            yield return Shot("33-map");
+            map.GoTo(2);
+            map.Toggle();
+            yield return new WaitForSeconds(2f);
+            yield return Shot("34-route");
+            var input = FindFirstObjectByType<TruckInput>();
+            input.showTouchControls = true;
+            yield return Shot("35-touch");
+            input.showTouchControls = false;
+            var run = FindFirstObjectByType<DeliveryRun>();
+            map.OpenJobs();
+            yield return Shot("36-jobs");
+            run.Take(run.jobs.All[1]);
+            map.OpenJobs();
+            yield return Shot("37-pickup");
+            Stop camp = run.jobs.All[1].From;
+            _truck.MoveTo(new Vector3(camp.X, map.land.Height(camp.X, camp.Z), camp.Z), 0f);
+            run.Moved();
+            yield return new WaitForSeconds(4f);
+            yield return Shot("38-load");
+            run.Handle();
+            yield return new WaitForSeconds(6f);
+            yield return Shot("39-carry");
+            float frames = Time.frameCount, since = Time.realtimeSinceStartup;
+            yield return new WaitForSecondsRealtime(4f);
+            Debug.Log($"DRIVECHECK screen {Screen.width}x{Screen.height}, {(Time.realtimeSinceStartup - since) / (Time.frameCount - frames) * 1000f:0.0} ms a frame");
+            UnityEditor.EditorApplication.Exit(0);
+        }
+
+        /// <summary>Things measured on real trucks: tipping angle, stopping distance, turning circle.</summary>
+        private IEnumerator RealParts()
+        {
+            Transform t = _truck.transform;
+            var setup = _truck.GetComponent<TruckSetup>();
+            foreach (int logs in new[] { 7, 0 })
+            {
+                setup.SetLogs(logs);
+                var table = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                table.transform.position = new Vector3(0f, 200f, 0f);
+                table.transform.localScale = new Vector3(30f, 1f, 30f);
+                table.AddComponent<SurfaceZone>().surface = new Surface(2f, 1f, 0.01f, 0f); // so that it tips before it slides
+                table.AddComponent<Rigidbody>().isKinematic = true;
+                Physics.SyncTransforms();
+                _truck.MoveTo(new Vector3(0f, 200.6f, 0f), 0f);
+                yield return Drive(new DriverInput { Handbrake = true }, 0f, 4f);
+                float angle = 0f;
+                bool lifted = false;
+                var step = new WaitForFixedUpdate();
+                while (angle < 60f && !lifted)
+                {
+                    angle += 2f * Time.fixedDeltaTime;
+                    table.GetComponent<Rigidbody>().MoveRotation(Quaternion.Euler(0f, 0f, -angle)); // the left side goes up
+                    _truck.Input = new DriverInput { Handbrake = true };
+                    lifted = _truck.Wheels[0].Load + _truck.Wheels[2].Load + _truck.Wheels[4].Load < 500f;
+                    yield return step;
+                }
+                Report($"tips on a tilt table, {logs} logs", angle > 25f && angle < 42f, $"{angle:0} degrees, {Mathf.Tan(angle * Mathf.Deg2Rad):0.00} g");
+                Destroy(table);
+                yield return Place(-60f, -40f);
+            }
+            setup.SetLogs(7);
+
+            yield return Place(-60f, -40f);
+            float reached = 0f;
+            while (_truck.Speed * 3.6f < 50f && reached < 40f) { yield return Drive(new DriverInput { Drive = 1f }, 0f, 0.1f); reached += 0.1f; }
+            Vector3 from = t.position;
+            float v = _truck.Speed, time = 0f;
+            while (_truck.Speed > 0.3f && time < 15f) { yield return Drive(new DriverInput { Drive = -1f }, 0f, 0.02f); time += 0.02f; }
+            float stop = Vector3.Distance(from, t.position), best = v * v / (2f * 0.70f * 9.81f), worst = v * v / (2f * 0.51f * 9.81f) * 1.15f;
+            Report("stops from 50 km/h on gravel", stop > best * 0.95f && stop < worst && _maxTilt < 12f, $"{stop:0.0} m, published grip gives {best:0}-{worst:0} m, took {reached:0} s to reach it, nose dips {_maxTilt:0.0} degrees");
+
+            // Turning circle at walking pace: distance driven over change of heading, both ways round.
+            foreach (float side in new[] { 1f, -1f })
+            {
+                yield return Place(-38f, 150f);
+                float driven = 0f, turned = 0f;
+                for (float clock = 0f; clock < 40f; clock += 0.1f)
+                {
+                    Vector3 before = t.position;
+                    float heading = t.eulerAngles.y;
+                    yield return Drive(new DriverInput { Drive = Mathf.Clamp01((1.6f - _truck.Speed) * 1.5f), Mode = GearMode.Low }, side, 0.1f);
+                    if (clock < 6f) continue;
+                    driven += Vector3.Distance(before, t.position);
+                    turned += Mathf.Abs(Mathf.DeltaAngle(heading, t.eulerAngles.y)) * Mathf.Deg2Rad;
+                }
+                // The outer front wheel runs further out than the middle of the truck.
+                float middle = driven / Mathf.Max(turned, 0.01f), outer = Mathf.Sqrt(Mathf.Pow(middle + 1f, 2f) + 9f);
+                Report("turning circle to the " + (side > 0f ? "right" : "left"), outer > 9f && outer < 12.5f, $"{outer:0.0} m radius at the outer front wheel, {middle:0.0} m at the middle, {turned * Mathf.Rad2Deg:0} degrees driven");
+            }
+        }
+
+        /// <summary>Drives a route from end to end like a careful driver, looking ahead along the line.</summary>
+        private IEnumerator FollowRoute(int number)
+        {
+            Transform t = _truck.transform;
+            var map = FindFirstObjectByType<RouteMap>();
+            Route route = map.land.Routes[number];
+            bool soft = route.Ground == Ground.Sand || route.Ground == Ground.WetEarth;
+            _truck.GetComponent<TruckSetup>().Use(SuspensionPreset.All[route.Ground == Ground.Rock ? 2 : soft ? 3 : 0]);
+            map.GoTo(number);
+            yield return Drive(default, 0f, 2f);
+            _maxTilt = _maxHeight = 0f;
+            Time.timeScale = 8f;
+            float along = 6f, time = 0f, widest = 0f, stuck = 0f, travel = 0f, bottomed = 0f;
+            int shots = 0, falls = 0;
+            float cruise = route.Ground == Ground.Rock ? 2.6f : route.Width < 3.5f ? 4f : 4.5f;
+            var step = new WaitForFixedUpdate();
+            var gear = GearMode.Auto;
+            while (along < route.Length - 8f && time < 420f && stuck < 25f)
+            {
+                Vector3 p = t.position;
+                float nearest = float.MaxValue, best = along;
+                for (float a = along - 3f; a < along + 6f; a += 0.5f)
+                {
+                    route.Sample(a, out float x, out _, out float z, out _, out _);
+                    float d = (x - p.x) * (x - p.x) + (z - p.z) * (z - p.z);
+                    if (d < nearest) { nearest = d; best = a; }
+                }
+                stuck = best > along + 0.01f ? 0f : stuck + Time.fixedDeltaTime;
+                along = Mathf.Max(along, best);
+                widest = Mathf.Max(widest, Mathf.Sqrt(nearest));
+                float ahead = 5.5f + _truck.Speed * 0.7f;
+                route.Sample(along + ahead, out float tx, out _, out float tz, out _, out _);
+                Vector3 rear = t.TransformPoint(0f, 0f, -1.95f), aim = t.InverseTransformDirection(new Vector3(tx - rear.x, 0f, tz - rear.z));
+                float angle = Mathf.Atan2(aim.x, aim.z), wanted = Mathf.Atan(2f * 4.65f * Mathf.Sin(angle) / new Vector2(aim.x, aim.z).magnitude) * Mathf.Rad2Deg;
+                float speed = Mathf.Lerp(cruise, 2f, Mathf.Abs(wanted) / 25f), gap = speed - _truck.Speed;
+                gear = gear == GearMode.Auto && gap > speed * 0.7f && time > 4f ? GearMode.Low : gear == GearMode.Low && _truck.Speed > 1.2f && travel > 6f ? GearMode.Auto : gear;
+                travel = gear == GearMode.Low ? travel + Time.fixedDeltaTime : 0f;
+                _truck.SteerInput = Mathf.Clamp(wanted / 29f, -1f, 1f);
+                _truck.Input = new DriverInput { Drive = Mathf.Clamp(gap * 0.9f, _truck.Speed > 1.5f ? -0.6f : 0f, 1f), AllWheelDrive = true, DiffLock = gear == GearMode.Low, Mode = gear };
+                Watch();
+                for (int i = 0; i < 6; i++) if (_truck.Compression(i) > 1f) { bottomed += Time.fixedDeltaTime; break; }
+                if (map.land.Height(p.x, p.z) > p.y + 1.5f) falls++;
+                time += Time.fixedDeltaTime;
+                if (shots < 2 && along > route.Length * (shots == 0 ? 0.30f : 0.62f))
+                {
+                    route.Sample(along + 14f, out float cx, out float cy, out float cz, out _, out _);
+                    Vector3 eye = new Vector3(cx, cy + 2.6f, cz) + t.right * (shots == 0 ? 1.5f : -1.5f);
+                    eye.y = Mathf.Max(eye.y, map.land.Height(eye.x, eye.z) + 1.2f);
+                    Picture($"route{number + 1}-{(shots == 0 ? "a" : "b")}", eye, p + Vector3.up);
+                    Picture($"route{number + 1}-{(shots == 0 ? "c" : "d")}", p - t.forward * 11f + Vector3.up * 5f, p + t.forward * 8f);
+                    shots++;
+                }
+                yield return step;
+            }
+            Time.timeScale = 5f;
+            bool done = along >= route.Length - 8f;
+            Report($"autopilot drives {route.Name}", done && widest < 1.6f && _maxTilt < 35f && falls == 0,
+                $"{along:0} of {route.Length:0} m in {time:0} s, at most {widest:0.0} m off the middle, tilt {_maxTilt:0}, height {_maxHeight:0}, bump stops {bottomed:0.0} s, gear {gear}");
+        }
+
+        private IEnumerator Reel(Winch winch, float reel, float seconds)
+        {
+            var step = new WaitForFixedUpdate();
+            for (float t = 0f; t < seconds; t += Time.fixedDeltaTime)
+            {
+                winch.Reel = reel;
+                _truck.SteerInput = 0f;
+                _truck.Input = winch.Assist(default);
+                Watch();
+                yield return step;
+            }
+        }
+
+        private void Watch()
+        {
+            _maxTilt = Mathf.Max(_maxTilt, Vector3.Angle(Vector3.up, _truck.transform.up));
+            _maxHeight = Mathf.Max(_maxHeight, _truck.transform.position.y);
+        }
+
+        private IEnumerator DriveParts()
+        {
+            Transform t = _truck.transform;
+            var all = new DriverInput { Drive = 1f, AllWheelDrive = true, DiffLock = true, Mode = GearMode.Low };
+            var auto = new DriverInput { Drive = 1f, Mode = GearMode.Auto };
+
+            yield return Drive(default, 0f, 3f);
+            int grounded = 0;
+            foreach (Wheel w in _truck.Wheels) if (w.Grounded) grounded++;
+            Report("stands still", grounded == 6 && Mathf.Abs(_truck.Speed) < 0.05f && _maxTilt < 5f, $"{grounded} wheels down, height {t.position.y:0.00}");
+            Picture("1-start");
+
+            yield return Place(-60f, -40f);
+            yield return Drive(auto, 0f, 14f);
+            float speed = _truck.Speed * 3.6f, drift = t.position.x + 60f;
+            Report("drives straight on the flat", speed > 40f && Mathf.Abs(drift) < 1.5f, $"{speed:0} km/h, drift {drift:0.0} m");
+            yield return Drive(auto, 1f, 4f);
+            Report("steers right and stays upright", t.position.x > -58f && _maxTilt < 25f, $"moved {t.position.x + 60f:0.0} m right, tilt {_maxTilt:0}");
+            Picture("2-turn");
+
+            yield return Place(0f, 0f);
+            yield return Drive(new DriverInput { Drive = 1f, AllWheelDrive = true, DiffLock = true }, 0f, 12f);
+            Report("crosses the mud with AWD", t.position.z > 40f, $"z {t.position.z:0.0}");
+
+            MudField mud = GameObject.Find("Mud").GetComponent<MudField>();
+            float left = Deepest(mud, -1.05f, 25f), middle = Deepest(mud, 0f, 25f), aside = Deepest(mud, 4f, 25f);
+            Report("leaves two ruts in the mud", left > 0.08f && middle < 0.03f && aside < 0.001f, $"under wheels {left * 100f:0} cm, between {middle * 100f:0} cm, beside {aside * 100f:0} cm");
+            Picture("6-ruts", new Vector3(3.5f, 3f, 12f), new Vector3(0f, 0f, 24f));
+
+            var low = new DriverInput { Drive = 1f, AllWheelDrive = true, DiffLock = true, Mode = GearMode.Low };
+            yield return Place(0f, 8f);
+            yield return Drive(low, 0f, 8f);
+            Report("drives again in its own ruts", t.position.z > 15f && _maxTilt < 15f, $"z {t.position.z:0.0}, tilt {_maxTilt:0}");
+            Picture("7-again");
+
+            yield return Place(0f, 57f);
+            yield return Drive(auto, 0f, 3f);
+            Time.timeScale = 1f; // particles need normal speed to look right
+            yield return Drive(auto, 0f, 1.5f);
+            Picture("10-spray", t.position - t.forward * 5.5f + t.right * 3.6f + Vector3.up * 0.9f, t.position - t.forward * 1.9f);
+            Time.timeScale = 5f;
+            yield return Drive(auto, 0f, 6f);
+            float sink = 0f;
+            foreach (Wheel w in _truck.Wheels) sink = Mathf.Max(sink, w.Sink);
+            Report("rear drive digs into deep mud", t.position.z < 72f && sink > 0.3f, $"z {t.position.z:0.0}, sunk {sink * 100f:0} cm");
+            Picture("3-stuck");
+            yield return Drive(new DriverInput { Drive = -1f, AllWheelDrive = true, DiffLock = true, Mode = GearMode.Low }, 0f, 12f);
+            Report("backs out with AWD and lock", t.position.z < 52f, $"z {t.position.z:0.0}");
+            Picture("8-hole", new Vector3(4.5f, 2.6f, 52f), new Vector3(0f, -0.1f, 57f));
+
+            yield return Place(34f, 16f);
+            yield return Drive(all, 0f, 26f);
+            Report("climbs the 25 degree hill", _maxHeight > 9f, $"height {_maxHeight:0.0}, z {t.position.z:0.0}, tilt {_maxTilt:0}");
+            Picture("4-hill");
+
+            yield return Place(-20f, -2f);
+            yield return Drive(all, 0f, 28f);
+            Report("crosses the logs", t.position.z > 30f && _maxTilt < 30f, $"z {t.position.z:0.0}, tilt {_maxTilt:0}");
+
+            yield return Place(-20f, 36f);
+            yield return Drive(all, 0f, 10f);
+            Picture("5-rocks");
+            yield return Drive(all, 0f, 20f);
+            Report("crosses the rocks", t.position.z > 66f && _maxTilt < 45f, $"z {t.position.z:0.0}, tilt {_maxTilt:0}");
+
+            Picture("0-front", t.position + t.forward * 6.5f + t.right * 4.2f + Vector3.up * 1.6f, t.position + Vector3.up * 0.7f);
+            Picture("9-chase", t.position - t.forward * 9f - t.right * 3f + Vector3.up * 4f, t.position + t.forward * 3f + Vector3.up);
+            Report("draws fast enough", MeasureFrame() < 33f, $"{_frameMs:0.0} ms a frame at 1280x720 on this computer");
+        }
+
+        private IEnumerator Place(float x, float z)
+        {
+            _truck.transform.SetPositionAndRotation(new Vector3(x, 0.3f, z), Quaternion.identity);
+            Physics.SyncTransforms();
+            _truck.Recover();
+            yield return Drive(default, 0f, 2f);
+            _maxTilt = _maxHeight = 0f;
+        }
+
+        private IEnumerator Drive(DriverInput input, float steer, float seconds)
+        {
+            var step = new WaitForFixedUpdate();
+            for (float t = 0f; t < seconds; t += Time.fixedDeltaTime)
+            {
+                _truck.Input = input;
+                _truck.SteerInput = steer;
+                Watch();
+                yield return step;
+            }
+        }
+
+        private void Report(string name, bool ok, string detail)
+        {
+            _failed |= !ok;
+            Debug.Log($"DRIVECHECK {(ok ? "PASS" : "FAIL")} {name} [{detail}]");
+        }
+
+        private float _frameMs;
+
+        /// <summary>Time to draw one frame and wait for the graphics chip to finish it.</summary>
+        private float MeasureFrame()
+        {
+            Camera view = Camera.main;
+            var target = new RenderTexture(1280, 720, 24);
+            var pixel = new Texture2D(1, 1, TextureFormat.RGB24, false);
+            view.targetTexture = target;
+            float start = 0f;
+            for (int i = 0; i < 45; i++)
+            {
+                if (i == 15) start = Time.realtimeSinceStartup;
+                view.Render();
+                RenderTexture.active = target;
+                pixel.ReadPixels(new Rect(0, 0, 1, 1), 0, 0);
+            }
+            _frameMs = (Time.realtimeSinceStartup - start) * 1000f / 30f;
+            view.targetTexture = null;
+            RenderTexture.active = null;
+            return _frameMs;
+        }
+
+        private static float Deepest(MudField mud, float x, float z)
+        {
+            float depth = 0f;
+            for (float d = -0.3f; d <= 0.3f; d += 0.05f) depth = Mathf.Max(depth, mud.DepthAt(new Vector3(x + d, 0f, z)));
+            return depth;
+        }
+
+        private void Picture(string name)
+            => Picture(name, _truck.transform.position + new Vector3(7f, 3.5f, 9f), _truck.transform.position + Vector3.up * 0.5f);
+
+        private void Picture(string name, Vector3 from, Vector3 at)
+        {
+            Camera view = Camera.main;
+            var target = new RenderTexture(1280, 720, 24);
+            view.transform.position = from;
+            view.transform.LookAt(at);
+            view.targetTexture = target;
+            view.Render();
+            RenderTexture.active = target;
+            var image = new Texture2D(1280, 720, TextureFormat.RGB24, false);
+            image.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0);
+            image.Apply();
+            view.targetTexture = null;
+            RenderTexture.active = null;
+            File.WriteAllBytes(Path.Combine(_folder, name + ".png"), image.EncodeToPNG());
+            Destroy(target);
+            Destroy(image);
+        }
+    }
+}
+#endif

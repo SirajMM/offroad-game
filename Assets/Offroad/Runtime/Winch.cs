@@ -1,0 +1,176 @@
+using System;
+using System.Collections.Generic;
+using Offroad.Core;
+using UnityEngine;
+
+namespace Offroad
+{
+    /// <summary>The front winch: finds things to hook to, pulls the truck and draws the cable.</summary>
+    [RequireComponent(typeof(Rigidbody))]
+    public class Winch : MonoBehaviour
+    {
+        public WinchConfig config = new WinchConfig();
+        [Tooltip("Where the cable leaves the bumper, local metres.")]
+        public Vector3 fairlead = new Vector3(0f, 0.60f, 4.05f);
+        [Tooltip("Top of the drum, local metres.")]
+        public Vector3 drumTop = new Vector3(0f, 0.67f, 3.86f);
+        [Tooltip("Furthest the cable may point away from straight ahead, degrees.")]
+        public float maxAngle = 75f;
+        public Transform drum;
+        public Material cableMaterial, hookMaterial, strapMaterial;
+
+        /// <summary>1 reels in, -1 lets out, 0 holds. Set by the input script every frame.</summary>
+        [NonSerialized] public float Reel;
+
+        private const int CablePoints = 18;
+        private readonly List<WinchAnchor> _inReach = new List<WinchAnchor>();
+        private readonly Vector3[] _points = new Vector3[CablePoints + 1];
+        private WinchModel _model;
+        private Rigidbody _body;
+        private LineRenderer _cable;
+        private Transform _hook, _strap;
+        private Vector3 _hookPoint;
+        private float _nextSearch;
+
+        public WinchAnchor Anchor { get; private set; }
+        public bool Hooked => Anchor != null;
+        public float Length => _model.Length;
+        /// <summary>Pull on the truck, N.</summary>
+        public float Tension => Hooked ? _model.Tension : 0f;
+        public bool Stalled => Hooked && Reel > 0f && _model.Tension > config.MaxPull * 0.97f;
+        public Vector3 HookPoint => _hookPoint;
+        /// <summary>What can be hooked from here, best first.</summary>
+        public IReadOnlyList<WinchAnchor> InReach => _inReach;
+
+        private void Awake()
+        {
+            _body = GetComponent<Rigidbody>();
+            _model = new WinchModel(config);
+        }
+
+        private void Start()
+        {
+            _cable = new GameObject("Winch cable").AddComponent<LineRenderer>();
+            _cable.sharedMaterial = cableMaterial;
+            _cable.widthMultiplier = 0.028f;
+            _cable.numCornerVertices = 2;
+            _cable.generateLightingData = true;
+            _cable.positionCount = _points.Length;
+            _cable.enabled = false;
+
+            var hook = new MeshBuilder();
+            hook.Tube(0.018f, new Vector3(0f, 0f, -0.16f), new Vector3(0f, 0f, -0.05f), new Vector3(0f, -0.05f, 0f), new Vector3(0f, -0.04f, 0.06f), new Vector3(0f, 0.02f, 0.06f));
+            hook.Place(0f, 0f, -0.17f).Box(0.05f, 0.06f, 0.09f, 0.01f);
+            _hook = hook.Show("Winch hook", null, hookMaterial);
+            _strap = new MeshBuilder().Lathe(new[] { new Vector2(1f, -0.06f), new Vector2(1.06f, -0.05f), new Vector2(1.06f, 0.05f), new Vector2(1f, 0.06f) }, 24).Show("Winch strap", null, strapMaterial);
+            _strap.gameObject.SetActive(false);
+        }
+
+        /// <summary>Lets the winch and the wheels work together. Call it on the driver's input.</summary>
+        public DriverInput Assist(DriverInput input) => Hooked ? _model.Assist(input, Reel) : input;
+
+        /// <summary>Looks for anchors in front that the cable can reach in a straight line.</summary>
+        public void Search()
+        {
+            Vector3 from = transform.TransformPoint(fairlead);
+            var scores = new List<KeyValuePair<float, WinchAnchor>>();
+            foreach (WinchAnchor anchor in WinchAnchor.All)
+            {
+                Vector3 way = anchor.transform.position - from;
+                float reach = config.MaxLength - 1f;
+                if (way.sqrMagnitude > (reach + 3f) * (reach + 3f)) continue;
+                Vector3 point = anchor.HookPoint(from);
+                way = point - from;
+                float distance = way.magnitude, angle = Vector3.Angle(transform.forward, way);
+                if (distance < config.MinLength + 1f || distance > reach || angle > maxAngle) continue;
+                if (Physics.Linecast(from, point, out RaycastHit hit, ~(1 << 2), QueryTriggerInteraction.Ignore) && hit.collider != anchor.solid) continue;
+                scores.Add(new KeyValuePair<float, WinchAnchor>(angle / 45f + Mathf.Abs(distance - 25f) / 25f, anchor));
+            }
+            scores.Sort((a, b) => a.Key.CompareTo(b.Key));
+            _inReach.Clear();
+            for (int i = 0; i < scores.Count && i < 4; i++) _inReach.Add(scores[i].Value);
+        }
+
+        /// <summary>Hooks to the best anchor in reach. False when there is none.</summary>
+        public bool HookBest()
+        {
+            Search();
+            if (_inReach.Count == 0) return false;
+            Hook(_inReach[0]);
+            return true;
+        }
+
+        public void Hook(WinchAnchor anchor)
+        {
+            Vector3 from = transform.TransformPoint(fairlead);
+            Anchor = anchor;
+            _hookPoint = anchor.HookPoint(from);
+            _model.Hook(Vector3.Distance(from, _hookPoint));
+            _strap.gameObject.SetActive(anchor.radius > 0f);
+            _strap.SetPositionAndRotation(anchor.Centre, anchor.transform.rotation * Quaternion.Euler(0f, 0f, 90f));
+            _strap.localScale = new Vector3(1f, anchor.radius, anchor.radius);
+            _inReach.Clear();
+        }
+
+        public void Unhook()
+        {
+            Anchor = null;
+            Reel = 0f;
+            _strap.gameObject.SetActive(false);
+        }
+
+        private void FixedUpdate()
+        {
+            if (!Hooked) return;
+            Vector3 from = _body.position + _body.rotation * fairlead, way = _hookPoint - from;
+            float distance = way.magnitude;
+            Vector3 along = way / Mathf.Max(distance, 0.01f);
+            _model.Step(distance, -Vector3.Dot(_body.GetPointVelocity(from), along), Reel, Time.fixedDeltaTime);
+            if (_model.RanOut) { Unhook(); return; }
+            _body.AddForceAtPosition(along * _model.Tension, from);
+        }
+
+        private void Update()
+        {
+            if (Hooked)
+            {
+                if (drum != null) drum.Rotate(_model.LineRate / 0.085f * Mathf.Rad2Deg * Time.deltaTime, 0f, 0f, Space.Self);
+                return;
+            }
+            if (Time.time < _nextSearch) return;
+            _nextSearch = Time.time + 0.3f;
+            if (_body.linearVelocity.sqrMagnitude < 1f) Search();
+            else _inReach.Clear();
+        }
+
+        private void LateUpdate() => DrawCable();
+
+        /// <summary>Puts the cable, hook and drum where the truck is now.</summary>
+        public void DrawCable()
+        {
+            Vector3 from = transform.TransformPoint(fairlead);
+            _cable.enabled = Hooked;
+            if (!Hooked)
+            {
+                _hook.SetPositionAndRotation(from, transform.rotation); // stowed at the bumper
+                return;
+            }
+            Vector3 way = _hookPoint - from, flat = way.normalized;
+            float distance = way.magnitude, slack = Mathf.Max(0f, _model.Length - distance);
+            // A loose cable hangs in a curve; a tight one is nearly straight.
+            float sag = Mathf.Sqrt(3f * distance * slack / 8f) + 0.012f * distance * Mathf.Clamp01(1f - _model.Tension / 15000f);
+            _points[0] = transform.TransformPoint(drumTop);
+            Vector3 end = _hookPoint - flat * 0.18f;
+            for (int i = 0; i < CablePoints; i++)
+            {
+                float t = i / (CablePoints - 1f);
+                Vector3 p = Vector3.Lerp(from, end, t) + Vector3.down * (4f * sag * t * (1f - t));
+                if (sag > 0.2f && Physics.Raycast(p + Vector3.up * (sag + 1f), Vector3.down, out RaycastHit hit, sag + 1f, ~(1 << 2), QueryTriggerInteraction.Ignore))
+                    p.y = Mathf.Max(p.y, hit.point.y + 0.02f); // lies on the ground
+                _points[i + 1] = p;
+            }
+            _cable.SetPositions(_points);
+            _hook.SetPositionAndRotation(end, Quaternion.LookRotation(flat));
+        }
+    }
+}
