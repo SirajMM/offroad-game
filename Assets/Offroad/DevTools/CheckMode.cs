@@ -1,6 +1,8 @@
 using System;
 using UnityEngine;
 
+[assembly: UnityEngine.Scripting.AlwaysLinkAssembly]
+
 namespace Offroad
 {
     /// <summary>
@@ -17,6 +19,12 @@ namespace Offroad
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Read()
+        {
+            Find();
+            SavedProgress.On = !On;
+        }
+
+        private static void Find()
         {
             Folder = null;
             Parts = "";

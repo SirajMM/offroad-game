@@ -28,7 +28,7 @@ namespace Offroad
         {
             _body = truck.GetComponent<Rigidbody>();
             _best = new int[jobs.All.Length];
-            if (CheckMode.On) return;
+            if (!SavedProgress.On) return;
             Delivery.Money = PlayerPrefs.GetInt(Key + "Money", 0);
             Delivery.Done = PlayerPrefs.GetInt(Key + "Done", 0);
             for (int i = 0; i < _best.Length; i++) _best[i] = PlayerPrefs.GetInt(Key + "Best." + i, 0);
@@ -97,7 +97,7 @@ namespace Offroad
             Way = null;
             int index = System.Array.IndexOf(jobs.All, job);
             _best[index] = Mathf.Max(_best[index], Delivery.Last.Total);
-            if (CheckMode.On) return;
+            if (!SavedProgress.On) return;
             PlayerPrefs.SetInt(Key + "Money", Delivery.Money);
             PlayerPrefs.SetInt(Key + "Done", Delivery.Done);
             PlayerPrefs.SetInt(Key + "Best." + index, _best[index]);

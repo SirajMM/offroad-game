@@ -21,7 +21,7 @@ namespace Offroad
         {
             Use(SuspensionPreset.All[0]);
             SetLogs(logs.Length);
-            if (CheckMode.On) return; // checks always start from the standard setup
+            if (!SavedProgress.On) return; // checks always start from the standard setup
             SuspensionConfig s = truck.suspension;
             _preset = PlayerPrefs.GetInt(Key + "Preset", 0);
             s.Travel = PlayerPrefs.GetFloat(Key + "Travel", s.Travel);
