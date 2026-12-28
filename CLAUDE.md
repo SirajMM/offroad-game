@@ -1,6 +1,8 @@
 # Off-road game: development protocol
 
-A high-end, realistic off-road simulation for phones, inspired by SnowRunner. Android first, iOS later.
+A high-end, ultra-realistic off-road simulation for phones, with the depth of SnowRunner as the measure. Android first, iOS
+later. **Read [docs/vision.md](docs/vision.md) first: it is permanent, and every change has to serve it.**
+
 Unity 6000.0.85f2, URP 17.0.4, C# 9, vehicle physics of our own.
 
 Everyone who works on this project follows this file, people and AI sessions alike. The detailed rules are in
@@ -23,9 +25,11 @@ Read [docs/architecture.md](docs/architecture.md) before changing code, and
 2. **Core has no Unity.** Physics, money and job rules live in `Assets/Offroad/Core` and are tested without Unity.
 3. **Physics and picture stay apart.** Effects read the simulation; they never change it. Turning effects off must not
    change how the truck drives.
-4. **Phones come first.** Every feature has a cost in frame time and memory. Measure it on a phone, against the
-   [targets](docs/performance.md#targets).
-5. **Evidence, not belief.** "Passes" means it ran. "Faster" means it was measured. Otherwise say what is assumed.
+4. **Phones come first, without a simpler simulation.** Every feature has a cost in frame time and memory. Measure it on a
+   phone, against the [targets](docs/performance.md#targets). If it is too slow, find a better way; driving stays the same
+   on every quality level.
+5. **Evidence, not belief.** "Passes" means it ran. "Faster" means it was measured. A physics value has a source or is
+   marked as judgement. A stand-in is never called finished.
 
 ## Steps for every task
 

@@ -1,5 +1,8 @@
 # Off-road
 
+[![Tests](https://github.com/SirajMM/offroad-game/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/SirajMM/offroad-game/actions/workflows/tests.yml)
+[![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue)](LICENSE)
+
 An open-source off-road truck simulation for phones: a heavy 6x6, deep mud that keeps its ruts, and cargo that breaks when
 you drive badly. Made with Unity 6 and C#, with vehicle physics written from scratch.
 
@@ -10,8 +13,10 @@ you drive badly. Made with Unity 6 and C#, with vehicle physics written from scr
 
 *Pictures from the game's own tests on a computer. A phone shows less detail.*
 
-> **This is a prototype.** You can drive, winch and deliver cargo. It has no sound, menu or garage yet, and only one
-> truck. It is not in any store.
+**The aim** is one of the most realistic off-road simulations that phones can run: [vision](docs/vision.md).
+
+> **Today it is a prototype,** the foundation of that game. You can drive, winch and deliver cargo. It has no sound, menu or
+> garage yet, and only one truck. It is not in any store.
 
 ## What is interesting here
 
@@ -60,6 +65,7 @@ dotnet run -c Release
 
 | Document | About |
 |---|---|
+| [Vision](docs/vision.md) | What the game shall become, and the quality it is held to |
 | [The game](docs/game.md) | Controls, routes, jobs, comparison with real trucks |
 | [Architecture](docs/architecture.md) | How the code is put together, and how to add jobs or routes |
 | [Architecture decisions](docs/architecture-decisions.md) | Why things are the way they are |
@@ -72,7 +78,7 @@ dotnet run -c Release
 
 ## Take part
 
-Bug reports, ideas and phone measurements are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md), and please follow the
+Pull requests, bug reports, ideas and phone measurements are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md), and please follow the
 [code of conduct](CODE_OF_CONDUCT.md). Report security problems as [SECURITY.md](SECURITY.md) says.
 
 This project is made with the help of AI tools. Their work follows the same [rules](CLAUDE.md) and tests as everyone
@@ -80,10 +86,12 @@ else's.
 
 ## Licence and credits
 
-**No licence has been chosen yet.** Until there is a `LICENSE` file, you may read the code here but not reuse it.
+Copyright 2026 SirajMM and contributors. Licensed under the [Apache License 2.0](LICENSE): you may use, change and share
+this work, also commercially, if you keep the licence and say what you changed. It does not cover the game's name.
 
-Ground, mud, rock and bark textures, the fir twig and the sky are from [Poly Haven](https://polyhaven.com) (CC0). Details
-are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+**Not covered:** the ground, mud, rock and bark textures, the fir twig and the sky. They are from
+[Poly Haven](https://polyhaven.com) and stay under CC0. Unity and its packages have their own terms. Which file is which:
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 An independent project, inspired by off-road games such as SnowRunner. It has no connection with their makers, with truck
 manufacturers, or with Unity, and uses none of their content. All names belong to their owners.

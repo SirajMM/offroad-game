@@ -1,0 +1,111 @@
+Phone test, 28 December 2026, 23:06-23:18
+Samsung Galaxy S23 Ultra (SM-S918B), Android 17, Adreno 740, Vulkan, 2316x1080, plugged in (USB), battery 93 %.
+Development build of commit 9652f46, made with Unity's own Android tools. Limited to 60 frames a second.
+Made by "-e offroad phone" (see performance.md). Each "frames" line covers about ten seconds. One run, not three.
+
+At 23:09:47 somebody left the game with the Home button and came back 20 s later. The line of 23:10:08 has that pause in
+it, and so has the main thread time of 23:10:18 (41.6 ms); neither is a slow frame. The game then drew at scale 0.75 for about 30 s, although it was not slow.
+
+Heat: thermal status 0 from start to end, surface 37.0 to 37.6 degrees C, read once a minute.
+Memory (TOTAL PSS): 607 MB at the start, 641 MB after two minutes, 694 MB after returning to the game, 694 MB at the end.
+
+23:06:21 phone samsung SM-S918B, Adreno (TM) 740, Vulkan, 11044 MB, screen 2316x1080
+23:06:21 ready 3.5 s after the start
+23:06:34 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 8.9 ms, GPU 13.3 ms, scale 0.85, at 0 -7, 5 km/h
+23:06:44 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.3 ms, GPU 13.7 ms, scale 0.85, at 0 7, 5 km/h
+23:06:54 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 10.4 ms, GPU 14.8 ms, scale 0.85, at 0 19, 5 km/h
+23:06:56 mud driven, at z 22
+23:07:04 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 8.3 ms, GPU 13.8 ms, scale 0.85, at 39 221, 9 km/h
+23:07:15 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.5 ms, GPU 11.6 ms, scale 0.85, at 27 240, 10 km/h
+23:07:25 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.2 ms, GPU 12.0 ms, scale 0.85, at 1 249, 11 km/h
+23:07:35 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.9 ms, GPU 13.4 ms, scale 0.85, at -31 250, 11 km/h
+23:07:45 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.7 ms, GPU 13.2 ms, scale 0.85, at -63 252, 13 km/h
+23:07:55 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 6.6 ms, GPU 12.9 ms, scale 0.85, at -99 258, 12 km/h
+23:08:05 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.6 ms, GPU 12.0 ms, scale 0.85, at -127 269, 11 km/h
+23:08:15 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.5 ms, GPU 11.1 ms, scale 0.85, at -148 287, 9 km/h
+23:08:25 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.1 ms, GPU 11.4 ms, scale 0.85, at -148 308, 9 km/h
+23:08:35 frames 60 a second, 95 % within 16.7 ms, worst 33 ms, main thread 8.1 ms, GPU 12.9 ms, scale 0.85, at -129 322, 10 km/h
+23:08:45 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.3 ms, GPU 12.0 ms, scale 0.85, at -102 320, 11 km/h
+23:08:55 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.6 ms, GPU 12.9 ms, scale 0.85, at -71 310, 12 km/h
+23:09:05 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.5 ms, GPU 11.6 ms, scale 0.85, at -38 305, 12 km/h
+23:09:15 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.1 ms, GPU 12.8 ms, scale 0.85, at -4 304, 13 km/h
+23:09:25 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 8.3 ms, GPU 12.6 ms, scale 0.85, at 33 311, 14 km/h
+23:09:35 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.7 ms, GPU 12.4 ms, scale 0.85, at 67 327, 14 km/h
+23:09:45 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.6 ms, GPU 11.4 ms, scale 0.85, at 101 342, 13 km/h
+23:10:08 long frame 20133 ms at 114 342
+23:10:08 frames 9 a second, 95 % within 16.7 ms, worst 20133 ms, main thread 6.6 ms, GPU 9.8 ms, scale 0.75, at 114 342, 14 km/h
+23:10:18 frames 60 a second, 95 % within 16.7 ms, worst 33 ms, main thread 41.6 ms, GPU 10.7 ms, scale 0.75, at 147 329, 13 km/h
+23:10:28 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.6 ms, GPU 12.8 ms, scale 0.75, at 158 299, 12 km/h
+23:10:38 frames 60 a second, 95 % within 16.7 ms, worst 50 ms, main thread 9.7 ms, GPU 13.1 ms, scale 0.85, at 140 268, 14 km/h
+23:10:48 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.2 ms, GPU 12.3 ms, scale 0.85, at 108 244, 15 km/h
+23:10:58 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 8.3 ms, GPU 12.7 ms, scale 0.85, at 75 223, 13 km/h
+23:11:04 PASS autopilot drives Ridge Ledge [736 of 744 m in 225 s, at most 0.5 m off the middle, tilt 11, height 50, bump stops 0.0 s, gear Auto]
+23:11:08 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 8.2 ms, GPU 12.4 ms, scale 0.85, at 22 -51, 13 km/h
+23:11:18 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.5 ms, GPU 12.6 ms, scale 0.85, at 38 -79, 12 km/h
+23:11:28 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.6 ms, GPU 12.9 ms, scale 0.85, at 63 -95, 12 km/h
+23:11:38 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.8 ms, GPU 11.7 ms, scale 0.85, at 99 -95, 13 km/h
+23:11:48 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 8.5 ms, GPU 11.9 ms, scale 0.85, at 130 -76, 13 km/h
+23:11:59 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.9 ms, GPU 13.1 ms, scale 0.85, at 150 -50, 12 km/h
+23:12:09 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.9 ms, GPU 13.4 ms, scale 0.85, at 152 -17, 10 km/h
+23:12:19 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 8.8 ms, GPU 13.5 ms, scale 0.85, at 137 11, 11 km/h
+23:12:29 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.6 ms, GPU 12.8 ms, scale 0.85, at 142 43, 13 km/h
+23:12:39 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.4 ms, GPU 12.9 ms, scale 0.85, at 125 72, 12 km/h
+23:12:49 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.9 ms, GPU 12.4 ms, scale 0.85, at 90 72, 15 km/h
+23:12:51 PASS autopilot drives Forest Track [358 of 366 m in 105 s, at most 0.8 m off the middle, tilt 13, height 15, bump stops 0.0 s, gear Auto]
+23:12:59 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.4 ms, GPU 11.0 ms, scale 0.85, at -88 12, 7 km/h
+23:13:09 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.2 ms, GPU 10.3 ms, scale 0.85, at -107 14, 7 km/h
+23:13:19 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.4 ms, GPU 11.1 ms, scale 0.85, at -125 23, 7 km/h
+23:13:29 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.6 ms, GPU 12.1 ms, scale 0.85, at -138 37, 8 km/h
+23:13:39 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.6 ms, GPU 11.6 ms, scale 0.85, at -153 49, 7 km/h
+23:13:49 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.4 ms, GPU 11.3 ms, scale 0.85, at -172 56, 7 km/h
+23:13:59 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 6.6 ms, GPU 11.7 ms, scale 0.85, at -187 68, 7 km/h
+23:14:09 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.9 ms, GPU 12.6 ms, scale 0.85, at -196 87, 8 km/h
+23:14:19 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.9 ms, GPU 13.4 ms, scale 0.85, at -193 107, 8 km/h
+23:14:29 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.2 ms, GPU 12.6 ms, scale 0.85, at -177 122, 8 km/h
+23:14:39 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.5 ms, GPU 11.7 ms, scale 0.85, at -154 127, 8 km/h
+23:14:49 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.1 ms, GPU 11.6 ms, scale 0.85, at -135 143, 9 km/h
+23:14:59 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.0 ms, GPU 11.8 ms, scale 0.85, at -111 150, 9 km/h
+23:15:09 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.1 ms, GPU 13.2 ms, scale 0.85, at -86 149, 9 km/h
+23:15:12 PASS autopilot drives Rock Canyon [308 of 316 m in 139 s, at most 0.7 m off the middle, tilt 10, height 18, bump stops 0.0 s, gear Auto]
+23:15:19 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.8 ms, GPU 11.5 ms, scale 0.85, at 88 117, 2 km/h
+23:15:29 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.6 ms, GPU 12.7 ms, scale 0.85, at 98 116, 4 km/h
+23:15:39 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.9 ms, GPU 12.4 ms, scale 0.85, at 107 114, 4 km/h
+23:15:49 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 8.0 ms, GPU 11.8 ms, scale 0.85, at 116 110, 3 km/h
+23:15:59 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 8.2 ms, GPU 11.4 ms, scale 0.85, at 125 108, 4 km/h
+23:16:09 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.9 ms, GPU 12.1 ms, scale 0.85, at 135 108, 4 km/h
+23:16:19 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.6 ms, GPU 13.3 ms, scale 0.85, at 144 110, 4 km/h
+23:16:29 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.4 ms, GPU 12.2 ms, scale 0.85, at 153 113, 4 km/h
+23:16:39 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 6.4 ms, GPU 12.5 ms, scale 0.85, at 162 117, 4 km/h
+23:16:49 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.3 ms, GPU 11.9 ms, scale 0.85, at 170 122, 4 km/h
+23:16:59 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.5 ms, GPU 12.2 ms, scale 0.85, at 178 128, 4 km/h
+23:17:09 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.4 ms, GPU 11.9 ms, scale 0.85, at 185 134, 4 km/h
+23:17:19 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.5 ms, GPU 11.7 ms, scale 0.85, at 191 142, 3 km/h
+23:17:29 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.5 ms, GPU 12.7 ms, scale 0.85, at 196 152, 5 km/h
+23:17:39 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.5 ms, GPU 12.0 ms, scale 0.85, at 198 179, 11 km/h
+23:17:49 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 7.4 ms, GPU 11.8 ms, scale 0.85, at 178 203, 13 km/h
+23:17:59 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 8.2 ms, GPU 12.5 ms, scale 0.85, at 142 203, 15 km/h
+23:18:09 frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.1 ms, GPU 13.3 ms, scale 0.85, at 106 182, 15 km/h
+23:18:16 PASS autopilot drives Sand Pit Climb [312 of 320 m in 183 s, at most 0.4 m off the middle, tilt 20, height 38, bump stops 0.0 s, gear Auto]
+23:18:16 phone PASSED
+
+The other checks on the same phone and app, at five times the speed: "screen" at 23:01, "winch,job1,spill" at 23:02,
+"drive,real" at 23:19. No exceptions, no crashes.
+
+PASS stands still [6 wheels down, height 0.85]
+PASS drives straight on the flat [48 km/h, drift 0.0 m]
+PASS steers right and stays upright [moved 26.6 m right, tilt 3]
+PASS crosses the mud with AWD [z 56.6]
+PASS leaves two ruts in the mud [under wheels 16 cm, between 0 cm, beside 0 cm]
+PASS drives again in its own ruts [z 17.7, tilt 0]
+PASS rear drive digs into deep mud [z 57.1, sunk 44 cm]
+PASS backs out with AWD and lock [z 41.8]
+PASS climbs the 25 degree hill [height 10.2, z 40.6, tilt 26]
+PASS crosses the logs [z 32.7, tilt 4]
+PASS crosses the rocks [z 76.3, tilt 3]
+PASS draws fast enough [17.2 ms a frame at 1280x720 on this computer]
+PASS tips on a tilt table, 7 logs [36 degrees, 0.74 g]
+PASS tips on a tilt table, 0 logs [40 degrees, 0.85 g]
+PASS stops from 50 km/h on gravel [17.8 m, published grip gives 14-22 m, took 14 s to reach it, nose dips 1.3 degrees]
+PASS turning circle to the right [10.8 m radius at the outer front wheel, 9.4 m at the middle, 312 degrees driven]
+PASS turning circle to the left [10.8 m radius at the outer front wheel, 9.4 m at the middle, 312 degrees driven]
+PASSED

@@ -1,0 +1,57 @@
+# Everything that can be checked without Unity. What it does and why: docs/testing.md
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  # Not pull_request_target: code from a fork must never run with this repository's rights.
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Physics, assemblies, repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # No package cache: the tests use no packages.
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Physics and assembly tests
+        shell: bash
+        run: |
+          set -o pipefail
+          dotnet run -c Release --project Tests.Headless | tee tests.log
+
+      - name: Repository check
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 tools/check_repository.py | tee repository.log
+
+      - name: Summary
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          touch tests.log repository.log
+          {
+            echo "| Passed | Failed | Repository |"
+            echo "|---|---|---|"
+            echo "| $(grep -c '^PASS' tests.log) | $(grep -c '^FAIL' tests.log) | $(tail -n 1 repository.log) |"
+            if grep -hq '^FAIL' tests.log repository.log; then
+              echo; echo '```'; grep -h '^FAIL' tests.log repository.log; echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

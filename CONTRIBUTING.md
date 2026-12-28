@@ -2,8 +2,11 @@
 
 Thank you for taking a look. The game is a prototype, and its owner decides on direction, vehicle feel and releases.
 
-> **Before the first code contribution:** the project has no licence yet. Until there is a `LICENSE` file, please open
-> issues, not pull requests: nobody could say under which terms your code may be used.
+## Licence of your work
+
+The project is under the [Apache License 2.0](LICENSE). What you hand in is under the same licence, as its section 5 says;
+there is nothing to sign, and you keep your copyright. Hand in only what is yours to give: if you wrote it at work, check
+that your employer agrees. For material from others see [third-party notices](THIRD_PARTY_NOTICES.md#adding-something).
 
 ## Good ways to help
 
@@ -38,7 +41,8 @@ To build for a phone, see [Android build](docs/android-build.md).
 5. Add tests, and update the documents the change makes wrong. A new rule in `Core` needs a physics test; a fixed bug needs
    a test that failed before.
 6. Run what the [testing rules](.claude/rules/testing.md) ask for.
-7. Open a pull request and fill in the form.
+7. Run `python3 tools/check_repository.py`. It looks for missing `.meta` files, broken links and files that must not be here.
+8. Open a pull request and fill in the form.
 
 ## What gets a change turned down
 
@@ -59,5 +63,7 @@ They are welcome; much of this project was made with them. The person who opens 
 
 ## Review
 
+[Automatic tests](docs/testing.md#automatic-tests) run on every pull request and have to pass. They cannot start Unity, so
+say in the form which driving tests you ran. For your first pull request the owner may have to start them.
+
 The owner reviews every pull request and may ask for changes. This is a spare-time project, so answers can take a while.
-Automatic checks do not run yet; see the [plan](docs/testing.md#automatic-tests-proposal).

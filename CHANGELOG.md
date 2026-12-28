@@ -11,10 +11,16 @@ Newest first. Tags in brackets.
 - Lists of technical debt and of architecture decisions. The Android document names the exact tool versions Unity asks
   for and proposes development and release builds. The performance document explains the phone settings and has test
   scenarios.
+- Licence: Apache-2.0. The Poly Haven files stay under CC0.
+- GitHub runs the physics, assembly and repository checks for every pull request.
+- A permanent vision for the game, and a roadmap compared with it.
 - The repository is online and public, with files for contributors, a new README and third-party notices.
 - Test code is in an assembly of its own and no longer in release builds. The rest of the game has assemblies too, and
   the physics tests check who may use what.
 - Two Android builds: development, and a release check that is not for distribution. They put project settings back.
+- Android builds use the tools Unity Hub installs. The way around them, with another JDK and NDK, is gone.
+- Tested again on a Galaxy S23 Ultra: all routes at 60 frames a second, winch, cargo and driving pass.
+- A plan for phase 1.1: saving, start, and physics after a slow frame. Nothing of it is built yet.
 
 ## 28 December 2026 (`phase0-baseline`)
 

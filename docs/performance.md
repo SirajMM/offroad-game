@@ -94,6 +94,26 @@ cheaper after this run; a later check gave 60 there, but its lines were not kept
 
 The limit of 60 hides how much is left over. Compare graphics chip and main thread times, not only frame rates.
 
+### Built with Unity's own Android tools
+
+Commit `9652f46`, 28 December 2026, one run, plugged in, battery 93 %, started cool
+([all lines](results/2026-12-28-galaxy-s23-ultra-official-tools.txt)):
+
+| Place | Frames a second | Worst frame, ms | Graphics chip, ms | Main thread, ms |
+|---|---|---|---|---|
+| Mud | 60 | 17 | 13.3-14.8 | 8.9-10.4 |
+| Ridge Ledge | 60 | 50 | 10.7-13.8 | 6.6-9.7 |
+| Forest Track | 60 | 17 | 11.7-13.5 | 7.4-8.8 |
+| Rock Canyon | 60 | 17 | 10.3-13.4 | 6.6-9.5 |
+| Sand Pit Climb, all of it | 60 | 17 | 11.4-13.3 | 6.4-9.1 |
+
+Ready 3.5 s after the start. Thermal status 0 all the way, surface 37.0 to 37.6 °C. Memory 607 MB at the start, 694 MB at the
+end. On Ridge Ledge somebody left the game for 20 s and came back; the pause, and the main thread
+time of the ten seconds after it, which still counts the pause, are not in the table. The game then drew at a lower resolution
+for about 30 s without need; the 50 ms frame came as it went back up.
+
+Do not read the difference from the run before as progress: that one started with a warmer phone and an older mud.
+
 ## Measured on a computer
 
 Views at 2316x1080 in the editor, **before** the phone fixes, so without simpler far trees:
@@ -110,7 +130,8 @@ The game's own `FixedUpdate` code took 0.17 to 0.18 ms a frame. This says little
 
 ## Not measured yet
 
-- The whole Sand Pit Climb, and the field, on the phone
+- The field, on the phone
+- The same run three times, as described below
 - Garbage per frame, physics time, draw calls and triangles on a phone
 - Battery use, and heat with the phone unplugged or over 20 minutes
 - Any other phone
