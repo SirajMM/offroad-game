@@ -16,6 +16,7 @@ namespace Offroad
         {
             Time.fixedDeltaTime = 0.01f;
             Application.targetFrameRate = 60;
+            QualitySettings.lodBias = Application.isMobilePlatform ? 1f : 2f;
             _land = Land.Create();
             BuildGround();
             LandMesh.Build(transform, _land, Flat, look.land);
@@ -55,6 +56,7 @@ namespace Offroad
             var grading = new GameObject("Grading").AddComponent<UnityEngine.Rendering.Volume>();
             grading.isGlobal = true;
             grading.sharedProfile = look.grading;
+            WarmUp.Begin(view, _land);
         }
 
         private void BuildGround()

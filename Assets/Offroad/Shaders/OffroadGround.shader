@@ -134,14 +134,21 @@ Shader "Offroad/Ground"
                 w /= w.x + w.y + w.z;
                 float3 q = p / 3.4;
                 half bare = max(smoothstep(0.80, 0.66, n.y + (patchB - 0.18) * 0.5), rocky * 0.85);
-                half3 stone = SAMPLE_TEXTURE2D(_RockAlbedo, sampler_AlbedoA, q.zy).rgb * w.x
-                            + SAMPLE_TEXTURE2D(_RockAlbedo, sampler_AlbedoA, q.xz).rgb * w.y
-                            + SAMPLE_TEXTURE2D(_RockAlbedo, sampler_AlbedoA, q.xy).rgb * w.z;
-                half3 stoneBump = Bump(TEXTURE2D_ARGS(_RockNormal, sampler_NormalA), q.zy, float3(0, 0, 1), float3(0, 1, 0), 1.3) * w.x
-                                + Bump(TEXTURE2D_ARGS(_RockNormal, sampler_NormalA), q.xz, float3(1, 0, 0), float3(0, 0, 1), 1.3) * w.y
-                                + Bump(TEXTURE2D_ARGS(_RockNormal, sampler_NormalA), q.xy, float3(1, 0, 0), float3(0, 1, 0), 1.3) * w.z;
-                albedo = lerp(albedo, stone * half3(0.42, 0.39, 0.36) * lerp(1, 0.8, wheels), bare);
-                bump = lerp(bump, stoneBump, bare);
+                // Worked out only where rock shows: six pictures are read here.
+                float3 qx = ddx(q), qy = ddy(q);
+                UNITY_BRANCH
+                if (bare > 0.004)
+                {
+                    half3 stone = SAMPLE_TEXTURE2D_GRAD(_RockAlbedo, sampler_AlbedoA, q.zy, qx.zy, qy.zy).rgb * w.x
+                                + SAMPLE_TEXTURE2D_GRAD(_RockAlbedo, sampler_AlbedoA, q.xz, qx.xz, qy.xz).rgb * w.y
+                                + SAMPLE_TEXTURE2D_GRAD(_RockAlbedo, sampler_AlbedoA, q.xy, qx.xy, qy.xy).rgb * w.z;
+                    half3 nx = UnpackNormal(SAMPLE_TEXTURE2D_GRAD(_RockNormal, sampler_NormalA, q.zy, qx.zy, qy.zy));
+                    half3 ny = UnpackNormal(SAMPLE_TEXTURE2D_GRAD(_RockNormal, sampler_NormalA, q.xz, qx.xz, qy.xz));
+                    half3 nz = UnpackNormal(SAMPLE_TEXTURE2D_GRAD(_RockNormal, sampler_NormalA, q.xy, qx.xy, qy.xy));
+                    half3 stoneBump = (half3(0, nx.y, nx.x) * w.x + half3(ny.x, 0, ny.y) * w.y + half3(nz.x, nz.y, 0) * w.z) * 1.3;
+                    albedo = lerp(albedo, stone * half3(0.42, 0.39, 0.36) * lerp(1, 0.8, wheels), bare);
+                    bump = lerp(bump, stoneBump, bare);
+                }
 
                 // Snow above about 44 m, off steep faces, packed grey where wheels go.
                 half snow = smoothstep(41, 49, p.y + (patchA - 0.2) * 22) * smoothstep(0.62, 0.80, n.y);

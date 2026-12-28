@@ -1,0 +1,40 @@
+using System;
+using UnityEngine;
+
+namespace Offroad
+{
+    /// <summary>
+    /// Tells whether the game is driving itself for a test. In the editor the OFFROAD_CHECK and OFFROAD_PARTS
+    /// environment variables start one; on a phone (development builds only) the start command does:
+    /// adb shell am start -n com.offroad.prototype/com.unity3d.player.UnityPlayerGameActivity -e offroad phone
+    /// Nothing is saved during a test.
+    /// </summary>
+    public static class CheckMode
+    {
+        public static bool On => Folder != null;
+        public static string Folder { get; private set; }
+        public static string Parts { get; private set; } = "";
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void Read()
+        {
+            Folder = null;
+            Parts = "";
+#if UNITY_ANDROID && !UNITY_EDITOR
+            if (!Debug.isDebugBuild) return;
+            using var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
+            using var activity = player.GetStatic<AndroidJavaObject>("currentActivity");
+            using var intent = activity.Call<AndroidJavaObject>("getIntent");
+            string parts = intent.Call<string>("getStringExtra", "offroad");
+            if (string.IsNullOrEmpty(parts)) return;
+            Parts = parts;
+            Folder = Application.persistentDataPath;
+#else
+            string folder = Environment.GetEnvironmentVariable("OFFROAD_CHECK");
+            if (string.IsNullOrEmpty(folder)) return;
+            Folder = folder;
+            Parts = Environment.GetEnvironmentVariable("OFFROAD_PARTS") ?? "";
+#endif
+        }
+    }
+}

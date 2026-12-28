@@ -21,7 +21,7 @@ namespace Offroad
         {
             Use(SuspensionPreset.All[0]);
             SetLogs(logs.Length);
-            if (Application.isBatchMode) return; // checks always start from the standard setup
+            if (CheckMode.On) return; // checks always start from the standard setup
             SuspensionConfig s = truck.suspension;
             _preset = PlayerPrefs.GetInt(Key + "Preset", 0);
             s.Travel = PlayerPrefs.GetFloat(Key + "Travel", s.Travel);
@@ -72,13 +72,18 @@ namespace Offroad
         }
 
         // Drawn on a 720 high page that is scaled to the screen.
-        private static float Scale => Screen.height / 720f;
-        private static readonly Rect Panel = new Rect(16f, 206f, 420f, 446f);
+        private static float Scale => Screen.height / (Pad.OnPhone ? 520f : 720f);
+        private static float Extra => Pad.OnPhone ? 14f : 0f; // taller buttons for fingers
+        private static Rect Panel => Pad.OnPhone ? new Rect(Pad.Left / Scale + 12f, 26f, 420f, 484f) : new Rect(16f, 206f, 420f, 446f);
+
+        /// <summary>Pixels at the left that the open panel hides on a phone.</summary>
+        public static float Covered { get; private set; }
 
         public bool Owns(Vector2 gui) => Open && Panel.Contains(gui / Scale);
 
         private void OnGUI()
         {
+            Covered = Open && Pad.OnPhone ? Panel.xMax * Scale : 0f;
             if (!Open || truck == null) return;
             Matrix4x4 page = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(Vector3.one * Scale);
@@ -86,14 +91,14 @@ namespace Offroad
             GUI.Box(Panel, GUIContent.none, GuiStyles.Panel);
             float x = Panel.x + 14f, y = Panel.y + 10f, w = Panel.width - 28f;
             GUI.Label(new Rect(x, y, w, 28f), "Truck setup", GuiStyles.Title);
-            if (GUI.Button(new Rect(Panel.xMax - 84f, y, 70f, 28f), "Close", GuiStyles.Button)) Toggle();
+            if (Pad.Button(new Rect(Panel.xMax - 84f - Extra, y, 70f + Extra, 28f + Extra * 0.5f), "Close", GuiStyles.Button)) Toggle();
             y += 36f;
             for (int i = 0; i < SuspensionPreset.All.Length; i++)
             {
-                var spot = new Rect(x + i % 3 * (w / 3f), y + i / 3 * 34f, w / 3f - 6f, 30f);
-                if (GUI.Button(spot, SuspensionPreset.All[i].Name, i == _preset ? GuiStyles.Chosen : GuiStyles.Button)) Use(SuspensionPreset.All[i]);
+                var spot = new Rect(x + i % 3 * (w / 3f), y + i / 3 * (34f + Extra), w / 3f - 6f, 30f + Extra);
+                if (Pad.Button(spot, SuspensionPreset.All[i].Name, i == _preset ? GuiStyles.Chosen : GuiStyles.Button)) Use(SuspensionPreset.All[i]);
             }
-            y += 74f;
+            y += 74f + Extra * 2f;
 
             SuspensionConfig s = truck.suspension;
             s.Frequency = Slider(ref y, x, w, "Springs", s.Frequency, 1.0f, 2.4f, $"{s.Frequency:0.00} Hz");
@@ -136,7 +141,7 @@ namespace Offroad
     /// <summary>Shared look of the panels.</summary>
     public static class GuiStyles
     {
-        public static GUIStyle Panel, Title, Text, Small, Line, Button, Big, Chosen, Track, Thumb;
+        public static GUIStyle Panel, Title, Text, Small, Line, Button, Big, Chosen, BigChosen, Wide, WideWrap, Track, Thumb;
         private static Texture2D _white;
 
         public static void Prepare()
@@ -152,6 +157,9 @@ namespace Offroad
             Big = new GUIStyle(Button) { fontSize = 20, fontStyle = FontStyle.Bold };
             Chosen = new GUIStyle(Button) { fontStyle = FontStyle.Bold, normal = { background = Plain(new Color(0.85f, 0.45f, 0.10f)), textColor = Color.white } };
             Chosen.hover = Chosen.active = Chosen.normal;
+            BigChosen = new GUIStyle(Chosen) { fontSize = 20 };
+            Wide = new GUIStyle(Line) { fontSize = 18 };
+            WideWrap = new GUIStyle(Wide) { wordWrap = true };
             Track = new GUIStyle { fixedHeight = 8f, margin = new RectOffset(0, 0, 7, 7), normal = { background = Plain(new Color(1f, 1f, 1f, 0.25f)) } };
             Thumb = new GUIStyle { fixedWidth = 18f, fixedHeight = 22f, contentOffset = Vector2.zero, overflow = new RectOffset(0, 0, 7, -7), normal = { background = Plain(new Color(0.95f, 0.55f, 0.15f)) } };
         }

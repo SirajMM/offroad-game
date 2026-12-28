@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System;
 using System.Collections;
 using System.IO;
@@ -16,35 +16,45 @@ namespace Offroad
         private string _folder;
         private TruckController _truck;
         private float _maxTilt, _maxHeight;
-        private bool _failed;
+        private bool _failed, _slow;
 
         /// <summary>Any script error ends the check at once instead of leaving it waiting.</summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void StopOnError()
         {
-            if (!Application.isBatchMode || string.IsNullOrEmpty(Environment.GetEnvironmentVariable("OFFROAD_CHECK"))) return;
+            if (!Application.isBatchMode || !CheckMode.On) return;
             Application.logMessageReceived += (message, trace, type) =>
             {
                 if (type != LogType.Exception) return;
                 Console.WriteLine("DRIVECHECK FAIL script error: " + message + " " + trace.Split('\n')[0]);
-                UnityEditor.EditorApplication.Exit(1);
+                Quit(1);
             };
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Begin()
         {
-            string folder = Environment.GetEnvironmentVariable("OFFROAD_CHECK");
-            if (!string.IsNullOrEmpty(folder)) new GameObject("Drive check").AddComponent<DriveCheck>()._folder = folder;
+            if (CheckMode.On) new GameObject("Drive check").AddComponent<DriveCheck>()._folder = CheckMode.Folder;
+        }
+
+        private static void Quit(int code)
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.Exit(code);
+#else
+            Application.Quit(code);
+#endif
         }
 
         private IEnumerator Start()
         {
             _truck = FindFirstObjectByType<TruckController>();
-            string parts = Environment.GetEnvironmentVariable("OFFROAD_PARTS") ?? "";
+            string parts = CheckMode.Parts;
+            if (parts == "cost") { yield return CostParts(); yield break; }
+            if (parts == "phone") { yield return PhoneParts(); yield break; }
             if (parts == "screen") { yield return ScreenParts(); yield break; }
             FindFirstObjectByType<TruckInput>().enabled = false;
-            Time.timeScale = 5f;
+            Time.timeScale = _slow ? 1f : 5f;
             if (parts == "" || parts.Contains("drive")) yield return DriveParts();
             if (parts == "" || parts.Contains("winch")) yield return WinchParts();
             if (parts == "" || parts.Contains("real")) yield return RealParts();
@@ -55,7 +65,7 @@ namespace Offroad
             if (parts == "" || parts.Contains("spill")) yield return SpillParts();
             if (parts == "" || parts.Contains("route")) File.WriteAllBytes(Path.Combine(_folder, "20-map.png"), FindFirstObjectByType<RouteMap>().Picture.EncodeToPNG());
             Debug.Log("DRIVECHECK " + (_failed ? "FAILED" : "PASSED"));
-            if (Application.isBatchMode) UnityEditor.EditorApplication.Exit(_failed ? 1 : 0);
+            if (Application.isBatchMode) Quit(_failed ? 1 : 0);
         }
 
         /// <summary>Reels the truck out of the deep mud and up the steepest hill.</summary>
@@ -136,7 +146,7 @@ namespace Offroad
             Picture($"job{number + 1}-a", t.position - t.forward * 9f + t.right * -7f + Vector3.up * 4.5f, t.position + Vector3.up);
 
             _maxTilt = 0f;
-            Time.timeScale = 8f;
+            Time.timeScale = _slow ? 1f : 8f;
             int at = 0;
             float time = 0f, stuck = 0f, low = 0f, worst = 0f, crawl = 0f;
             var step = new WaitForFixedUpdate();
@@ -178,7 +188,7 @@ namespace Offroad
                 }
                 yield return step;
             }
-            Time.timeScale = 5f;
+            Time.timeScale = _slow ? 1f : 5f;
             for (int i = 0; i < 40 && Mathf.Abs(_truck.Speed) > 0.1f; i++) yield return Drive(new DriverInput { Handbrake = true }, 0f, 0.1f);
             float whole = now.State != null ? now.State.Condition : 0f;
             Picture($"job{number + 1}-c", t.position - t.forward * 10f - t.right * 6f + Vector3.up * 5f, t.position + Vector3.up + t.right * 2f);
@@ -248,6 +258,102 @@ namespace Offroad
             }
         }
 
+        /// <summary>Drives at normal speed and reports how smoothly the phone draws it.</summary>
+        private IEnumerator PhoneParts()
+        {
+            _slow = true;
+            Debug.Log($"DRIVECHECK phone {SystemInfo.deviceModel}, {SystemInfo.graphicsDeviceName}, {SystemInfo.graphicsDeviceType}, {SystemInfo.systemMemorySize} MB, screen {Screen.width}x{Screen.height}");
+            FindFirstObjectByType<TruckInput>().enabled = false;
+            while (!WarmUp.Done) yield return null;
+            Debug.Log($"DRIVECHECK ready {Time.realtimeSinceStartup:0.0} s after the start");
+            yield return new WaitForSecondsRealtime(3f);
+            var meter = StartCoroutine(Frames());
+            yield return Drive(new DriverInput { Drive = 1f, AllWheelDrive = true, DiffLock = true, Mode = GearMode.Low }, 0f, 32f);
+            Debug.Log($"DRIVECHECK mud driven, at z {_truck.transform.position.z:0}");
+            foreach (int route in new[] { 2, 0, 1, 3 }) yield return FollowRoute(route);
+            StopCoroutine(meter);
+            Debug.Log("DRIVECHECK phone " + (_failed ? "FAILED" : "PASSED"));
+        }
+
+        /// <summary>Stands in the forest and leaves out one thing at a time, to see what the phone spends its time on.</summary>
+        private IEnumerator CostParts()
+        {
+            PhoneQuality.On = false;
+            FindFirstObjectByType<TruckInput>().enabled = false;
+            var pipeline = (UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset)UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline;
+            var land = FindFirstObjectByType<RouteMap>().land;
+            land.Routes[0].Sample(200f, out float x, out _, out float z, out float dx, out float dz);
+            _truck.MoveTo(new Vector3(x, land.Height(x, z), z), Mathf.Atan2(dx, dz) * Mathf.Rad2Deg);
+            Application.targetFrameRate = 120;
+            yield return new WaitForSecondsRealtime(4f);
+            var all = FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
+            void Show(string name, bool on) { foreach (MeshRenderer r in all) if (r.name == name) r.enabled = on; }
+            void Far(bool on) { foreach (MeshRenderer r in all) if ((r.name.StartsWith("Needles") || r.name == "Trunk") && Vector3.Distance(r.transform.position, _truck.transform.position) > 80f) r.enabled = on; }
+            var volume = FindFirstObjectByType<UnityEngine.Rendering.Volume>();
+            Camera view = Camera.main;
+            yield return Cost("everything");
+            pipeline.renderScale = 0.65f; yield return Cost("resolution 65 %"); pipeline.renderScale = 1f; yield return Cost("resolution 100 %"); pipeline.renderScale = PhoneQuality.Scale;
+            pipeline.msaaSampleCount = 1; yield return Cost("no edge smoothing"); pipeline.msaaSampleCount = 4; yield return Cost("full edge smoothing"); pipeline.msaaSampleCount = 2;
+            float shadows = pipeline.shadowDistance;
+            pipeline.shadowDistance = 0f; yield return Cost("no shadows"); pipeline.shadowDistance = shadows;
+            Show("Needles", false); Show("Needles, plain", false); yield return Cost("no needles"); Show("Needles", true); Show("Needles, plain", true);
+            Far(false); yield return Cost("no trees beyond 80 m"); Far(true);
+            Show("Land", false); Show("Land, fine", false); yield return Cost("no land"); Show("Land", true); Show("Land, fine", true);
+            volume.enabled = false; yield return Cost("no grading"); volume.enabled = true;
+            view.allowHDR = false; yield return Cost("no HDR"); view.allowHDR = true;
+            yield return Cost("everything again");
+            Application.targetFrameRate = 60;
+            Debug.Log("DRIVECHECK cost PASSED");
+        }
+
+        private static IEnumerator Cost(string what)
+        {
+            yield return new WaitForSecondsRealtime(0.7f);
+            var timing = new FrameTiming[1];
+            float since = Time.realtimeSinceStartup, cpu = 0f, gpu = 0f, render = 0f;
+            int frames = 0, counted = 0;
+            while (Time.realtimeSinceStartup - since < 2.8f)
+            {
+                yield return null;
+                frames++;
+                FrameTimingManager.CaptureFrameTimings();
+                if (FrameTimingManager.GetLatestTimings(1, timing) == 0 || timing[0].gpuFrameTime > 1000.0) continue;
+                cpu += (float)timing[0].cpuMainThreadFrameTime;
+                render += (float)timing[0].cpuRenderThreadFrameTime;
+                gpu += (float)timing[0].gpuFrameTime;
+                counted++;
+            }
+            counted = Mathf.Max(1, counted);
+            Debug.Log($"DRIVECHECK cost {what}: {(Time.realtimeSinceStartup - since) * 1000f / frames:0.0} ms a frame, GPU {gpu / counted:0.0}, main thread {cpu / counted:0.0}, render thread {render / counted:0.0}");
+        }
+
+        /// <summary>One line about frame times every ten seconds.</summary>
+        private IEnumerator Frames()
+        {
+            var times = new System.Collections.Generic.List<float>();
+            var timing = new FrameTiming[1];
+            float since = Time.realtimeSinceStartup, cpu = 0f, gpu = 0f;
+            int counted = 0;
+            while (true)
+            {
+                yield return null;
+                times.Add(Time.unscaledDeltaTime * 1000f);
+                FrameTimingManager.CaptureFrameTimings();
+                if (times[times.Count - 1] > 100f) Debug.Log($"DRIVECHECK long frame {times[times.Count - 1]:0} ms at {_truck.transform.position.x:0} {_truck.transform.position.z:0}");
+                if (FrameTimingManager.GetLatestTimings(1, timing) > 0 && timing[0].gpuFrameTime < 1000.0) { cpu += (float)timing[0].cpuMainThreadFrameTime; gpu += (float)timing[0].gpuFrameTime; counted++; }
+                if (Time.realtimeSinceStartup - since < 10f) continue;
+                times.Sort();
+                float total = 0f;
+                foreach (float time in times) total += time;
+                Vector3 p = _truck.transform.position;
+                Debug.Log($"DRIVECHECK frames {1000f * times.Count / total:0} a second, 95 % within {times[times.Count * 95 / 100]:0.0} ms, worst {times[times.Count - 1]:0} ms, main thread {cpu / Mathf.Max(1, counted):0.0} ms, GPU {gpu / Mathf.Max(1, counted):0.0} ms, scale {PhoneQuality.Scale:0.00}, at {p.x:0} {p.z:0}, {(_truck.Speed * 3.6f):0} km/h");
+                times.Clear();
+                cpu = gpu = 0f;
+                counted = 0;
+                since = Time.realtimeSinceStartup;
+            }
+        }
+
         /// <summary>The panels as the player sees them. Needs a real window, so it does not run in batch mode.</summary>
         private IEnumerator ScreenParts()
         {
@@ -255,7 +361,8 @@ namespace Offroad
             {
                 yield return new WaitForSecondsRealtime(0.6f);
                 yield return new WaitForEndOfFrame();
-                ScreenCapture.CaptureScreenshot(Path.Combine(_folder, name + ".png"));
+                // On a phone Unity adds the folder by itself.
+                ScreenCapture.CaptureScreenshot(Application.isMobilePlatform ? name + ".png" : Path.Combine(_folder, name + ".png"));
                 yield return new WaitForSecondsRealtime(0.4f);
             }
             var map = FindFirstObjectByType<RouteMap>();
@@ -296,7 +403,7 @@ namespace Offroad
             float frames = Time.frameCount, since = Time.realtimeSinceStartup;
             yield return new WaitForSecondsRealtime(4f);
             Debug.Log($"DRIVECHECK screen {Screen.width}x{Screen.height}, {(Time.realtimeSinceStartup - since) / (Time.frameCount - frames) * 1000f:0.0} ms a frame");
-            UnityEditor.EditorApplication.Exit(0);
+            Quit(0);
         }
 
         /// <summary>Things measured on real trucks: tipping angle, stopping distance, turning circle.</summary>
@@ -372,7 +479,7 @@ namespace Offroad
             map.GoTo(number);
             yield return Drive(default, 0f, 2f);
             _maxTilt = _maxHeight = 0f;
-            Time.timeScale = 8f;
+            Time.timeScale = _slow ? 1f : 8f;
             float along = 6f, time = 0f, widest = 0f, stuck = 0f, travel = 0f, bottomed = 0f;
             int shots = 0, falls = 0;
             float cruise = route.Ground == Ground.Rock ? 2.6f : route.Width < 3.5f ? 4f : 4.5f;
@@ -404,7 +511,7 @@ namespace Offroad
                 for (int i = 0; i < 6; i++) if (_truck.Compression(i) > 1f) { bottomed += Time.fixedDeltaTime; break; }
                 if (map.land.Height(p.x, p.z) > p.y + 1.5f) falls++;
                 time += Time.fixedDeltaTime;
-                if (shots < 2 && along > route.Length * (shots == 0 ? 0.30f : 0.62f))
+                if (!_slow && shots < 2 && along > route.Length * (shots == 0 ? 0.30f : 0.62f))
                 {
                     route.Sample(along + 14f, out float cx, out float cy, out float cz, out _, out _);
                     Vector3 eye = new Vector3(cx, cy + 2.6f, cz) + t.right * (shots == 0 ? 1.5f : -1.5f);
@@ -415,7 +522,7 @@ namespace Offroad
                 }
                 yield return step;
             }
-            Time.timeScale = 5f;
+            Time.timeScale = _slow ? 1f : 5f;
             bool done = along >= route.Length - 8f;
             Report($"autopilot drives {route.Name}", done && widest < 1.6f && _maxTilt < 35f && falls == 0,
                 $"{along:0} of {route.Length:0} m in {time:0} s, at most {widest:0.0} m off the middle, tilt {_maxTilt:0}, height {_maxHeight:0}, bump stops {bottomed:0.0} s, gear {gear}");
@@ -480,7 +587,7 @@ namespace Offroad
             Time.timeScale = 1f; // particles need normal speed to look right
             yield return Drive(auto, 0f, 1.5f);
             Picture("10-spray", t.position - t.forward * 5.5f + t.right * 3.6f + Vector3.up * 0.9f, t.position - t.forward * 1.9f);
-            Time.timeScale = 5f;
+            Time.timeScale = _slow ? 1f : 5f;
             yield return Drive(auto, 0f, 6f);
             float sink = 0f;
             foreach (Wheel w in _truck.Wheels) sink = Mathf.Max(sink, w.Sink);

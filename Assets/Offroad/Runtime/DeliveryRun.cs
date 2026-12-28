@@ -28,7 +28,7 @@ namespace Offroad
         {
             _body = truck.GetComponent<Rigidbody>();
             _best = new int[jobs.All.Length];
-            if (Application.isBatchMode) return;
+            if (CheckMode.On) return;
             Delivery.Money = PlayerPrefs.GetInt(Key + "Money", 0);
             Delivery.Done = PlayerPrefs.GetInt(Key + "Done", 0);
             for (int i = 0; i < _best.Length; i++) _best[i] = PlayerPrefs.GetInt(Key + "Best." + i, 0);
@@ -97,7 +97,7 @@ namespace Offroad
             Way = null;
             int index = System.Array.IndexOf(jobs.All, job);
             _best[index] = Mathf.Max(_best[index], Delivery.Last.Total);
-            if (Application.isBatchMode) return;
+            if (CheckMode.On) return;
             PlayerPrefs.SetInt(Key + "Money", Delivery.Money);
             PlayerPrefs.SetInt(Key + "Done", Delivery.Done);
             PlayerPrefs.SetInt(Key + "Best." + index, _best[index]);
@@ -119,9 +119,11 @@ namespace Offroad
 
         private static float Scale => Screen.height / 720f;
         private static float PageWidth => Screen.width / Scale;
-        private static Rect Bar => new Rect(PageWidth * 0.5f - 215f, 636f, 430f, 72f);
-        private static Rect Action => new Rect(PageWidth * 0.5f - 90f, 574f, 180f, 52f);
-        private static Rect Slip => new Rect(PageWidth * 0.5f - 190f, 210f, 380f, 270f);
+        private static float LeftEdge => Mathf.Max(TruckSetup.Covered, Pad.Left) / Scale + 12f;
+        private static float Middle => Mathf.Max(PageWidth * 0.5f, TruckSetup.Covered / Scale + 227f);
+        private static Rect Bar => new Rect(Middle - 215f, 636f, 430f, 72f);
+        private static Rect Action => Pad.OnPhone ? new Rect(Middle - 120f, 526f, 240f, 76f) : new Rect(Middle - 90f, 574f, 180f, 52f);
+        private static Rect Slip => new Rect(PageWidth * 0.5f - 190f, 210f, 380f, Pad.OnPhone ? 300f : 270f);
 
         public bool Owns(Vector2 gui)
         {
@@ -147,6 +149,7 @@ namespace Offroad
         {
             Job job = Delivery.Job;
             Stop goal = Delivery.Goal;
+            Matrix4x4 page = Pad.Grow(new Vector2(Bar.center.x, Bar.yMax), 1.35f);
             GuiStyles.Fill(Bar, new Color(0.07f, 0.08f, 0.09f, 0.88f));
             GuiStyles.Fill(new Rect(Bar.x, Bar.y, 8f, Bar.height), Tint(goal));
             Vector3 p = truck.transform.position;
@@ -171,7 +174,8 @@ namespace Offroad
                 GUI.Label(new Rect(Bar.x + 176f, Bar.y + 48f, 110f, 22f), $"Cargo {Mathf.FloorToInt(whole * 100f + 0.01f)} %{(_shown > 0.95f ? "  !" : "")}", GuiStyles.Small);
                 GUI.Label(new Rect(Bar.x + 290f, Bar.y + 48f, 136f, 22f), left > 0f ? $"Bonus {(int)left / 60}:{(int)left % 60:00}" : "Late, no bonus", GuiStyles.Small);
             }
-            if (CanHandle && GUI.Button(Action, Delivery.Stage == Stage.ToPickup ? "Load (L)" : "Unload (L)", GuiStyles.Big)) Handle();
+            GUI.matrix = page;
+            if (CanHandle && Pad.Button(Action, (Delivery.Stage == Stage.ToPickup ? "Load" : "Unload") + (Pad.OnPhone ? "" : " (L)"), GuiStyles.Big)) Handle();
         }
 
         public Color Tint(Stop stop) => stop.Route < 0 ? new Color(0.92f, 0.92f, 0.90f) : RouteMap.Colors[stop.Route % RouteMap.Colors.Length];
@@ -190,7 +194,7 @@ namespace Offroad
             if (behind) x = Vector3.Dot(at - view.transform.position, view.transform.right) > 0f ? PageWidth : 0f;
             string text = $"{goal.Name}  {Vector3.Distance(at, truckAt):0} m";
             const float w = 190f;
-            x = Mathf.Clamp(x, w * 0.5f + 12f, PageWidth - w * 0.5f - 12f);
+            x = Mathf.Clamp(x, LeftEdge + w * 0.5f, PageWidth - Pad.Right / Scale - w * 0.5f - 12f);
             y = behind ? 236f : Mathf.Clamp(y, 236f, 430f);
             GuiStyles.Fill(new Rect(x - w * 0.5f, y - 13f, w, 26f), new Color(0.07f, 0.08f, 0.09f, 0.75f));
             GuiStyles.Fill(new Rect(x - w * 0.5f, y + 13f, w, 3f), Tint(goal));
@@ -219,8 +223,8 @@ namespace Offroad
                 if (slip.Tow > 0) Row("Put back on the wheels", $"-${slip.Tow}", GuiStyles.Text);
                 Row("Total", $"${slip.Total}", GuiStyles.Title);
             }
-            if (GUI.Button(new Rect(x, Slip.yMax - 52f, 165f, 38f), "Next job", GuiStyles.Button)) { Delivery.Dismiss(); map.OpenJobs(); }
-            if (GUI.Button(new Rect(x + w - 165f, Slip.yMax - 52f, 165f, 38f), "Close", GuiStyles.Button)) Delivery.Dismiss();
+            if (Pad.Button(new Rect(x, Slip.yMax - (Pad.OnPhone ? 80f : 52f), 165f, Pad.OnPhone ? 66f : 38f), "Next job", GuiStyles.Button)) { Delivery.Dismiss(); map.OpenJobs(); }
+            if (Pad.Button(new Rect(x + w - 165f, Slip.yMax - (Pad.OnPhone ? 80f : 52f), 165f, Pad.OnPhone ? 66f : 38f), "Close", GuiStyles.Button)) Delivery.Dismiss();
         }
     }
 }

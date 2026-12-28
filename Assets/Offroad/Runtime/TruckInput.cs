@@ -35,15 +35,15 @@ namespace Offroad
         }
 
         private static float Unit => Screen.height / 12f;
-        private static Rect LeftRect => new Rect(Unit * 0.5f, Screen.height - Unit * 3f, Unit * 2.5f, Unit * 2.5f);
-        private static Rect RightRect => new Rect(Unit * 3.3f, Screen.height - Unit * 3f, Unit * 2.5f, Unit * 2.5f);
-        private static Rect GasRect => new Rect(Screen.width - Unit * 3f, Screen.height - Unit * 4f, Unit * 2.5f, Unit * 3.5f);
-        private static Rect BrakeRect => new Rect(Screen.width - Unit * 5.8f, Screen.height - Unit * 3f, Unit * 2.5f, Unit * 2.5f);
-        private static Rect ToggleRect(int i) => new Rect(Screen.width - Unit * (2.3f * (5 - i)), Unit * 0.3f, Unit * 2.1f, Unit * 1.1f);
-        private static Rect ExtraRect(int i) => new Rect(Screen.width - Unit * (2.3f * (3 - i)), Unit * 1.6f, Unit * 2.1f, Unit * 1.1f);
-        private static Rect ReelRect => new Rect(Screen.width - Unit * 3f, Screen.height - Unit * 5.9f, Unit * 2.5f, Unit * 1.6f);
-        private static Rect LetOutRect => new Rect(Screen.width - Unit * 5.8f, Screen.height - Unit * 5.9f, Unit * 2.5f, Unit * 1.6f);
-        private static Rect UnhookRect => new Rect(Screen.width - Unit * 3f, Screen.height - Unit * 7.3f, Unit * 2.5f, Unit * 1.1f);
+        private static Rect LeftRect => new Rect(Pad.Left + Unit * 0.5f, Screen.height - Unit * 3f, Unit * 2.5f, Unit * 2.5f);
+        private static Rect RightRect => new Rect(Pad.Left + Unit * 3.3f, Screen.height - Unit * 3f, Unit * 2.5f, Unit * 2.5f);
+        private static Rect GasRect => new Rect(Screen.width - Pad.Right - Unit * 3f, Screen.height - Unit * 4f, Unit * 2.5f, Unit * 3.5f);
+        private static Rect BrakeRect => new Rect(Screen.width - Pad.Right - Unit * 5.8f, Screen.height - Unit * 3f, Unit * 2.5f, Unit * 2.5f);
+        private static Rect ToggleRect(int i) => new Rect(Screen.width - Pad.Right - Unit * (2.3f * (5 - i)), Unit * 0.3f, Unit * 2.1f, Unit * 1.1f);
+        private static Rect ExtraRect(int i) => new Rect(Screen.width - Pad.Right - Unit * (2.3f * (3 - i)), Unit * 1.6f, Unit * 2.1f, Unit * 1.1f);
+        private static Rect ReelRect => new Rect(Screen.width - Pad.Right - Unit * 3f, Screen.height - Unit * 5.9f, Unit * 2.5f, Unit * 1.6f);
+        private static Rect LetOutRect => new Rect(Screen.width - Pad.Right - Unit * 5.8f, Screen.height - Unit * 5.9f, Unit * 2.5f, Unit * 1.6f);
+        private static Rect UnhookRect => new Rect(Screen.width - Pad.Right - Unit * 3f, Screen.height - Unit * 7.3f, Unit * 2.5f, Unit * 1.1f);
         private static Vector2 ToGui(Vector2 screen) => new Vector2(screen.x, Screen.height - screen.y);
 
         private void Awake()
@@ -58,12 +58,21 @@ namespace Offroad
         private void Update()
         {
             if (truck == null) return;
+            if (Input.GetKeyDown(KeyCode.Escape)) // the back button on a phone
+            {
+                if (map != null && map.Open) map.Toggle();
+                else if (setup != null && setup.Open) setup.Toggle();
+            }
             if (Input.GetKeyDown(KeyCode.M) && map != null) map.Toggle();
             if (Input.GetKeyDown(KeyCode.T) && setup != null) setup.Toggle();
             if (Input.GetKeyDown(KeyCode.J) && map != null) map.OpenJobs();
             if (Input.GetKeyDown(KeyCode.L) && run != null) run.Handle();
             if (map != null) map.HideCorner = setup != null && setup.Open;
-            if (map != null && map.Open) return;
+            if (map != null && map.Open)
+            {
+                if (setup != null && setup.Open) setup.Toggle();
+                return;
+            }
             if (Input.GetKeyDown(KeyCode.F)) _allWheelDrive = !_allWheelDrive;
             if (Input.GetKeyDown(KeyCode.G)) _diffLock = !_diffLock;
             if (Input.GetKeyDown(KeyCode.Q)) NextMode();
@@ -83,6 +92,7 @@ namespace Offroad
                 for (int i = 0; i < Input.touchCount; i++)
                 {
                     Vector2 p = ToGui(Input.GetTouch(i).position);
+                    if (setup != null && setup.Owns(p)) continue;
                     if (LeftRect.Contains(p)) touchSteer -= 1f;
                     if (RightRect.Contains(p)) touchSteer += 1f;
                     if (GasRect.Contains(p)) drive += 1f;
@@ -145,25 +155,29 @@ namespace Offroad
             Powertrain p = truck.Powertrain;
             float sink = 0f;
             foreach (Wheel w in truck.Wheels) sink = Mathf.Max(sink, w.Sink);
-            GUI.Label(new Rect(Unit * 0.4f, ToggleRect(0).yMax + Unit * 0.1f, Screen.width - Unit * 7.7f, Unit * 3f),
+            bool covered = Pad.OnPhone && setup != null && setup.Open;
+            if (!covered) GUI.Label(new Rect(Pad.Left + Unit * 0.4f, ToggleRect(0).yMax + Unit * 0.1f, Screen.width - Unit * 7.7f, Unit * 3f),
                 $"{Mathf.Abs(truck.Speed) * 3.6f:0} km/h   Gear {p.GearLabel}   {p.Rpm:0} rpm\n" +
                 $"Deepest wheel {sink * 100f:0} cm\n" +
                 (showTouchControls ? "" : "WASD drive  Space handbrake  F AWD  G lock  Q gear mode  R recover\nE winch hook  X reel in  Z let out  J jobs  L load  M map  T setup"), _label);
-            if (run != null && GUI.Button(ExtraRect(0), "Jobs", _button)) map.OpenJobs();
-            if (map != null && GUI.Button(ExtraRect(1), "Map", _button)) map.Toggle();
-            if (setup != null && GUI.Button(ExtraRect(2), "Setup", _button)) setup.Toggle();
+            if (run != null && Pad.Button(ExtraRect(0), "Jobs", _button)) map.OpenJobs();
+            if (map != null && Pad.Button(ExtraRect(1), "Map", _button)) map.Toggle();
+            if (setup != null && Pad.Button(ExtraRect(2), "Setup", _button)) setup.Toggle();
 
-            if (GUI.Button(ToggleRect(0), _allWheelDrive ? "AWD on" : "AWD off", _button)) _allWheelDrive = !_allWheelDrive;
-            if (GUI.Button(ToggleRect(1), _diffLock ? "Lock on" : "Lock off", _button)) _diffLock = !_diffLock;
-            if (GUI.Button(ToggleRect(2), _mode.ToString(), _button)) NextMode();
-            if (GUI.Button(ToggleRect(3), _handbrake ? "Park on" : "Park off", _button)) _handbrake = !_handbrake;
-            if (GUI.Button(ToggleRect(4), "Recover", _button)) Recover();
+            if (Pad.Button(ToggleRect(0), _allWheelDrive ? "AWD on" : "AWD off", _button)) _allWheelDrive = !_allWheelDrive;
+            if (Pad.Button(ToggleRect(1), _diffLock ? "Lock on" : "Lock off", _button)) _diffLock = !_diffLock;
+            if (Pad.Button(ToggleRect(2), _mode.ToString(), _button)) NextMode();
+            if (Pad.Button(ToggleRect(3), _handbrake ? "Park on" : "Park off", _button)) _handbrake = !_handbrake;
+            if (Pad.Button(ToggleRect(4), "Recover", _button)) Recover();
             if (winch != null) WinchControls();
 
             if (!showTouchControls) return;
             // Drawn as boxes: Update reads the touches, so several can be held at once.
-            GUI.Box(LeftRect, "Left", _button);
-            GUI.Box(RightRect, "Right", _button);
+            if (!covered)
+            {
+                GUI.Box(LeftRect, "Left", _button);
+                GUI.Box(RightRect, "Right", _button);
+            }
             GUI.Box(GasRect, "Drive", _button);
             GUI.Box(BrakeRect, "Brake\nReverse", _button);
         }
@@ -176,7 +190,7 @@ namespace Offroad
                 GUI.Label(new Rect(Screen.width - Unit * 8.8f, UnhookRect.y, Unit * 5.6f, Unit * 1.1f), $"Winch {winch.Length:0} m\n{state}", _label);
                 GUI.Box(ReelRect, "Reel in", _button);
                 GUI.Box(LetOutRect, "Let out", _button);
-                if (GUI.Button(UnhookRect, "Unhook", _button)) winch.Unhook();
+                if (Pad.Button(UnhookRect, "Unhook", _button)) winch.Unhook();
                 return;
             }
             // A button on each thing the cable can reach; the first is what E takes.
@@ -190,11 +204,12 @@ namespace Offroad
                 if (anchor == null) continue;
                 Vector3 at = view.WorldToScreenPoint(anchor.Centre);
                 if (at.z < 0f) continue;
-                var spot = new Rect(at.x - Unit * 0.9f, Screen.height - at.y - Unit * 0.4f, Unit * 1.8f, Unit * 0.8f);
+                float wide = Unit * (showTouchControls ? 2.1f : 1.8f), high = Unit * (showTouchControls ? 1.1f : 0.8f);
+                var spot = new Rect(at.x - wide * 0.5f, Screen.height - at.y - high * 0.5f, wide, high);
                 if ((setup != null && setup.Owns(spot.center)) || (map != null && map.Owns(spot.center)) || (run != null && run.Owns(spot.center))) continue;
                 if (_used.Exists(other => other.Overlaps(spot))) continue; // one on top of another cannot be pressed
                 _used.Add(spot);
-                if (GUI.Button(spot, i == 0 && !showTouchControls ? "Hook (E)" : "Hook", _button))
+                if (Pad.Button(spot, i == 0 && !showTouchControls ? "Hook (E)" : "Hook", _button))
                 {
                     winch.Hook(anchor);
                     return;

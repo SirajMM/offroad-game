@@ -20,7 +20,8 @@ namespace Offroad
             public Mesh Mesh;
             public Vector3[] Vertices, Normals;
             public int X, Z, CellsX, CellsZ;
-            public bool Dirty;
+            public bool Dirty, Plain;
+            public Vector3 Centre;
         }
 
         private RutField _field;
@@ -31,6 +32,7 @@ namespace Offroad
         private Color32[] _pixels;
         private Vector2 _corner;
         private bool _lookDirty;
+        private int _next;
         private float _nextLook;
 
         /// <summary>Makes a patch centred on a place, with its collider and surface type.</summary>
@@ -117,31 +119,54 @@ namespace Offroad
                 piece.Normals[i] = Vector3.up;
                 uv[i] = new Vector2(x / (_field.CountX - 1f), z / (_field.CountZ - 1f));
             }
-            var triangles = new int[piece.CellsX * piece.CellsZ * 6];
-            for (int z = 0, t = 0; z < piece.CellsZ; z++)
-            for (int x = 0; x < piece.CellsX; x++, t += 6)
-            {
-                int i = z * row + x;
-                triangles[t] = i;
-                triangles[t + 1] = triangles[t + 4] = i + row;
-                triangles[t + 2] = triangles[t + 3] = i + 1;
-                triangles[t + 5] = i + row + 1;
-            }
-
             piece.Mesh = new Mesh { name = "Mud" };
             piece.Mesh.MarkDynamic();
             piece.Mesh.vertices = piece.Vertices;
             piece.Mesh.normals = piece.Normals;
             piece.Mesh.uv = uv;
-            piece.Mesh.triangles = triangles;
+            piece.Mesh.triangles = Triangles(piece, 1);
             Vector3 centre = (piece.Vertices[0] + piece.Vertices[count - 1]) * 0.5f;
             piece.Mesh.bounds = new Bounds(centre, new Vector3(piece.CellsX * Cell, 1.4f, piece.CellsZ * Cell));
+
+            piece.Centre = transform.TransformPoint(centre);
 
             var part = new GameObject("Mud piece");
             part.transform.SetParent(transform, false);
             part.AddComponent<MeshFilter>().sharedMesh = piece.Mesh;
-            part.AddComponent<MeshRenderer>().sharedMaterial = skin;
+            var shown = part.AddComponent<MeshRenderer>();
+            shown.sharedMaterial = skin;
+            if (Application.isMobilePlatform) shown.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             return piece;
+        }
+
+        /// <summary>The surface with every point, or with only every fourth one for mud far away.</summary>
+        private static int[] Triangles(Piece piece, int step)
+        {
+            int row = piece.CellsX + 1;
+            var triangles = new int[piece.CellsX / step * (piece.CellsZ / step) * 6];
+            for (int z = 0, t = 0; z < piece.CellsZ; z += step)
+            for (int x = 0; x < piece.CellsX; x += step, t += 6)
+            {
+                int i = z * row + x;
+                triangles[t] = i;
+                triangles[t + 1] = triangles[t + 4] = i + row * step;
+                triangles[t + 2] = triangles[t + 3] = i + step;
+                triangles[t + 5] = i + row * step + step;
+            }
+            return triangles;
+        }
+
+        /// <summary>On a phone, one piece a frame is checked for whether it is far enough to be drawn plainly.</summary>
+        private void Simplify()
+        {
+            Camera view = Camera.main;
+            if (!Application.isMobilePlatform || view == null) return;
+            Piece piece = _pieces[_next = (_next + 1) % _pieces.Length];
+            if (piece.CellsX % 4 != 0 || piece.CellsZ % 4 != 0) return;
+            bool plain = Vector3.Distance(view.transform.position, piece.Centre) > (piece.Plain ? 24f : 27f);
+            if (plain == piece.Plain) return;
+            piece.Plain = plain;
+            piece.Mesh.SetTriangles(Triangles(piece, plain ? 4 : 1), 0, false);
         }
 
         /// <summary>Recomputes what is shown for the changed cells and marks their pieces for rebuilding.</summary>
@@ -183,6 +208,7 @@ namespace Offroad
         {
             if (_pieces == null) return;
             foreach (Piece piece in _pieces) if (piece.Dirty) Rebuild(piece);
+            Simplify();
             if (!_lookDirty || Time.unscaledTime < _nextLook) return;
             _nextLook = Time.unscaledTime + TextureInterval;
             _lookDirty = false;

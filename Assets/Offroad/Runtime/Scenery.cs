@@ -14,7 +14,9 @@ namespace Offroad
             float R(float a, float b) => a + (float)random.NextDouble() * (b - a);
             var trunks = new Mesh[4];
             var needles = new Mesh[4];
-            for (int i = 0; i < 4; i++) Fir(random, out trunks[i], out needles[i]);
+            for (int i = 0; i < 4; i++) Fir(random, false, out trunks[i], out needles[i]);
+            var plain = new Mesh[4]; // for trees far away
+            for (int i = 0; i < 4; i++) Fir(new System.Random(40 + i), true, out _, out plain[i]);
 
             void Plant(float x, float y, float z)
             {
@@ -24,8 +26,11 @@ namespace Offroad
                 tree.transform.SetParent(parent, false);
                 tree.transform.SetPositionAndRotation(new Vector3(x, y - 0.15f, z), Quaternion.Euler(R(-3f, 3f), R(0f, 360f), R(-3f, 3f)));
                 tree.transform.localScale = Vector3.one * scale;
-                Part(tree.transform, trunks[kind], look.trunk);
-                Part(tree.transform, needles[kind], look.bough);
+                Renderer trunkPart = Part(tree.transform, trunks[kind], look.trunk), near = Part(tree.transform, needles[kind], look.bough), away = Part(tree.transform, plain[kind], look.bough);
+                // On a phone the plain tree starts at about 50 m, on a computer at twice that.
+                var levels = tree.AddComponent<LODGroup>();
+                levels.SetLODs(new[] { new LOD(0.18f, new[] { trunkPart, near }), new LOD(0.07f, new[] { trunkPart, away }), new LOD(0f, new[] { away }) });
+                levels.RecalculateBounds();
                 var trunk = tree.AddComponent<CapsuleCollider>();
                 trunk.radius = 0.22f;
                 trunk.height = 8f;
@@ -50,16 +55,18 @@ namespace Offroad
             }
         }
 
-        private static void Part(Transform parent, Mesh mesh, Material material)
+        private static Renderer Part(Transform parent, Mesh mesh, Material material)
         {
             var part = new GameObject(mesh.name, typeof(MeshFilter), typeof(MeshRenderer));
             part.transform.SetParent(parent, false);
             part.GetComponent<MeshFilter>().sharedMesh = mesh;
-            part.GetComponent<MeshRenderer>().sharedMaterial = material;
+            var shown = part.GetComponent<MeshRenderer>();
+            shown.sharedMaterial = material;
+            return shown;
         }
 
         /// <summary>About 10 m tall: a tapered trunk with whorls of drooping boughs, each a bent picture.</summary>
-        private static void Fir(System.Random random, out Mesh trunk, out Mesh needles)
+        private static void Fir(System.Random random, bool plain, out Mesh trunk, out Mesh needles)
         {
             float R(float a, float b) => a + (float)random.NextDouble() * (b - a);
             const float height = 10f;
@@ -68,22 +75,22 @@ namespace Offroad
             trunk = wood.Build("Trunk");
 
             var green = new MeshBuilder();
-            const int whorls = 17;
+            int whorls = plain ? 12 : 17, steps = plain ? 1 : 2;
             for (int w = 0; w < whorls; w++)
             {
                 float t = w / (whorls - 1f), y = Mathf.Lerp(2.3f, height - 0.7f, Mathf.Pow(t, 0.9f));
                 float reach = Mathf.Lerp(3.0f, 0.55f, Mathf.Pow(t, 0.85f)) * R(0.85f, 1.1f);
-                int boughs = t > 0.8f ? 6 : 8;
+                int boughs = plain ? 6 : t > 0.8f ? 6 : 8;
                 float start = R(0f, 360f);
                 for (int b = 0; b < boughs; b++)
                 {
                     Quaternion turn = Quaternion.Euler(0f, start + b * 360f / boughs + R(-14f, 14f), 0f);
-                    float length = reach * R(0.8f, 1.15f), half = length * 0.40f, droop = Mathf.Lerp(0.42f, -0.35f, t) * R(0.7f, 1.3f);
+                    float length = reach * R(0.8f, 1.15f), half = length * (plain ? 0.62f : 0.40f), droop = Mathf.Lerp(0.42f, -0.35f, t) * R(0.7f, 1.3f);
                     var root = new Vector3(0f, y + R(-0.12f, 0.12f), 0f);
                     int row = -1;
-                    for (int s = 0; s <= 2; s++)
+                    for (int s = 0; s <= steps; s++)
                     {
-                        float along = s * 0.5f;
+                        float along = s / (float)steps;
                         Vector3 centre = root + turn * new Vector3(0f, -droop * length * along * along + 0.05f * along, length * along);
                         // Normals lean outwards and up, so the whole tree is lit as one soft shape.
                         Vector3 normal = (turn * Vector3.forward * 0.55f + Vector3.up * 0.85f).normalized;
@@ -107,7 +114,7 @@ namespace Offroad
                 Vector3 n = (turn * Vector3.forward + Vector3.up).normalized;
                 green.Quad(green.Vertex(at - side, n, Vector2.zero), green.Vertex(at + side, n, Vector2.right), green.Vertex(at + side + up, n, Vector2.one), green.Vertex(at - side + up, n, Vector2.up));
             }
-            needles = green.Build("Needles");
+            needles = green.Build(plain ? "Needles, plain" : "Needles");
         }
 
         /// <summary>A lumpy boulder; its shape is also its collider.</summary>

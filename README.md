@@ -52,6 +52,24 @@ Cargo is taken as lashed for 0.8 g towards the front and 0.5 g to the sides and 
 cargo-securing guidelines quote for EN 12195-1 (not checked in the standard itself). Below that nothing happens to it; how fast it breaks beyond that is set by judgement, as are the
 limits for hard bumps, in `CargoState`. Jobs, places and pay are in `Jobs` (`Core/Delivery.cs`).
 
+## On an Android phone
+
+Measured on a Galaxy S23 Ultra (Android 17, 2316x1080), self-driven, plugged in, on 28 December 2026:
+
+- 60 frames a second on the mountain, forest and canyon routes, in the mud, and for nearly ten minutes in a row.
+  The phone's surface stayed at about 40 °C.
+- The game is ready about 4 seconds after it starts and uses about 690 MB of memory (test build).
+
+What a phone does differently: `PhoneQuality` draws the world at 85 % of the screen's resolution and goes down to
+65 % by itself when frames come late, with less edge smoothing and shadows to 45 m. Far trees and far mud are
+simpler. `WarmUp` draws everything once behind the loading screen, so nothing stops the picture later. `Pad` makes
+buttons that work while other fingers drive.
+
+`Offroad > Build Android App (test)` needs the JDK, SDK and NDK that Unity Hub installs with Android Build Support.
+With other versions, `Editor/PhoneBuild.cs` writes an Android project for Gradle instead; see the notes there.
+The speed test on a phone (test builds only):
+`adb shell am start -n com.offroad.prototype/com.unity3d.player.UnityPlayerGameActivity -e offroad phone`
+
 ## Compared with real trucks
 
 Checked against published figures, not against a real truck. The truck is like a Ural-4320 / Ural-M:

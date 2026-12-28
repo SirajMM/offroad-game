@@ -150,7 +150,7 @@ namespace Offroad
 
         private static float Scale => Screen.height / 720f;
         private static float PageWidth => Screen.width / Scale;
-        private static Rect Corner => new Rect(16f, 250f, 190f, 190f);
+        private static Rect Corner => new Rect(Pad.Left / Scale + 16f, 250f, 190f, 190f);
 
         public bool Owns(Vector2 gui) => Open || Corner.Contains(gui / Scale);
 
@@ -190,7 +190,7 @@ namespace Offroad
                 Spot(at, 12f, run.Tint(goal));
             }
             Marker(Corner.center, 24f);
-            if (GUI.Button(Corner, GUIContent.none, GUIStyle.none)) Toggle();
+            if (Pad.Button(Corner, "", GUIStyle.none)) Toggle();
         }
 
         /// <summary>The way to the goal as a row of white dots.</summary>
@@ -233,17 +233,20 @@ namespace Offroad
             else if (route >= 0) text = $"{land.Routes[route].Name}   {_along:0} of {land.Routes[route].Length:0} m";
             if (text == null) return;
             var bar = new Rect(PageWidth * 0.5f - 170f, 676f, 340f, 32f);
+            Matrix4x4 page = Pad.Grow(new Vector2(bar.center.x, bar.yMax), 1.35f);
             GuiStyles.Fill(bar, new Color(0.07f, 0.08f, 0.09f, 0.85f));
             GuiStyles.Fill(new Rect(bar.x, bar.y, 8f, bar.height), Colors[route % Colors.Length]);
             GUI.Label(new Rect(bar.x + 18f, bar.y + 4f, bar.width - 20f, 26f), text, GuiStyles.Text);
+            GUI.matrix = page;
         }
 
         private void Full()
         {
             GuiStyles.Fill(new Rect(0f, 0f, PageWidth, 720f), new Color(0.05f, 0.06f, 0.07f, 0.95f));
             float w = land.MaxX - land.MinX, h = land.MaxZ - land.MinZ;
-            float list = Mathf.Clamp(PageWidth * 0.42f, 300f, 460f), size = Mathf.Min(680f / h, (PageWidth - list - 48f) / w);
-            var map = new Rect(16f, 20f, w * size, h * size);
+            float list = Pad.OnPhone ? 660f : Mathf.Clamp(PageWidth * 0.42f, 300f, 460f), edge = Pad.Left / Scale;
+            float size = Mathf.Min(680f / h, (PageWidth - list - 48f - edge - Pad.Right / Scale) / w);
+            var map = new Rect(edge + 16f, 20f, w * size, h * size);
             GUI.DrawTexture(map, _map);
             Vector2 On(float x, float z) => new Vector2(map.x + (x - land.MinX) * size, map.yMax - (z - land.MinZ) * size);
             for (int i = 0; i < land.Routes.Length; i++)
@@ -271,11 +274,12 @@ namespace Offroad
             }
             Marker(On(truck.transform.position.x, truck.transform.position.z), 26f);
 
-            float x0 = map.xMax + 16f, y = 20f, wide = PageWidth - x0 - 16f;
-            if (GUI.Button(new Rect(x0, y, 100f, 32f), "Jobs", _jobs ? GuiStyles.Chosen : GuiStyles.Button)) _jobs = true;
-            if (GUI.Button(new Rect(x0 + 106f, y, 100f, 32f), "Routes", _jobs ? GuiStyles.Button : GuiStyles.Chosen)) _jobs = false;
+            float x0 = map.xMax + 16f, y = 20f, wide = PageWidth - x0 - 16f - Pad.Right / Scale;
+            if (Pad.OnPhone) { TouchLists(x0, y, wide); return; }
+            if (Pad.Button(new Rect(x0, y, 100f, 32f), "Jobs", _jobs ? GuiStyles.Chosen : GuiStyles.Button)) _jobs = true;
+            if (Pad.Button(new Rect(x0 + 106f, y, 100f, 32f), "Routes", _jobs ? GuiStyles.Button : GuiStyles.Chosen)) _jobs = false;
             if (run != null) GUI.Label(new Rect(x0 + 222f, y + 4f, wide - 310f, 26f), $"${run.Delivery.Money}", GuiStyles.Title);
-            if (GUI.Button(new Rect(x0 + wide - 80f, y, 80f, 32f), "Close", GuiStyles.Button)) Toggle();
+            if (Pad.Button(new Rect(x0 + wide - 80f, y, 80f, 32f), "Close", GuiStyles.Button)) Toggle();
             y += 44f;
             if (_jobs && run != null) { JobList(x0, y, wide); return; }
             bool carrying = run != null && run.Delivery.HasCargo;
@@ -288,11 +292,60 @@ namespace Offroad
                 GUI.Label(new Rect(x0 + 18f, y + 6f, wide - 26f, 26f), $"{i + 1}  {route.Name}", GuiStyles.Title);
                 GUI.Label(new Rect(x0 + 18f, y + 34f, wide - 26f, 38f), route.Note, GuiStyles.Small);
                 GUI.Label(new Rect(x0 + 18f, y + 70f, wide - 26f, 38f), $"{route.Length:0} m long, {route.Width:0.0} m wide, up to {route.SteepestGrade() * 100f:0} % and {route.HighestPoint():0} m high", GuiStyles.Small);
-                if (GUI.Button(new Rect(x0 + 18f, y + 108f, 110f, 28f), carrying ? "Carrying" : "Go to start", GuiStyles.Button) && !carrying) { GoTo(i); Toggle(); return; }
-                if (GUI.Button(new Rect(x0 + 136f, y + 108f, 110f, 28f), i == _chosen ? "Chosen" : "Choose", i == _chosen ? GuiStyles.Chosen : GuiStyles.Button)) Choose(i);
+                if (Pad.Button(new Rect(x0 + 18f, y + 108f, 110f, 28f), carrying ? "Carrying" : "Go to start", GuiStyles.Button) && !carrying) { GoTo(i); Toggle(); return; }
+                if (Pad.Button(new Rect(x0 + 136f, y + 108f, 110f, 28f), i == _chosen ? "Chosen" : "Choose", i == _chosen ? GuiStyles.Chosen : GuiStyles.Button)) Choose(i);
                 y += 150f;
             }
             GUI.Label(new Rect(x0, y + 4f, wide, 24f), "Lines every 5 m of height. North is up.", GuiStyles.Small);
+        }
+
+        /// <summary>The same lists with buttons and text big enough for fingers.</summary>
+        private void TouchLists(float x0, float y, float wide)
+        {
+            if (Pad.Button(new Rect(x0, y, 130f, 62f), "Jobs", _jobs ? GuiStyles.BigChosen : GuiStyles.Big)) _jobs = true;
+            if (Pad.Button(new Rect(x0 + 138f, y, 130f, 62f), "Routes", _jobs ? GuiStyles.Big : GuiStyles.BigChosen)) _jobs = false;
+            GUI.Label(new Rect(x0 + 290f, y + 16f, wide - 430f, 30f), run != null ? $"${run.Delivery.Money}" : "", GuiStyles.Title);
+            if (Pad.Button(new Rect(x0 + wide - 130f, y, 130f, 62f), "Close", GuiStyles.Big)) { Toggle(); return; }
+            y += 72f;
+            if (_jobs && run != null)
+            {
+                Delivery now = run.Delivery;
+                float half = (wide - 8f) * 0.5f;
+                for (int i = 0; i < run.jobs.All.Length; i++)
+                {
+                    Job job = run.jobs.All[i];
+                    bool mine = job == now.Job;
+                    var card = new Rect(x0 + i % 2 * (half + 8f), y + i / 2 * 154f, half, 146f);
+                    GuiStyles.Fill(card, new Color(1f, 1f, 1f, mine ? 0.16f : 0.07f));
+                    GuiStyles.Fill(new Rect(card.x, card.y, 8f, card.height), run.Tint(job.To.Route < 0 ? job.From : job.To));
+                    float x = card.x + 18f, w = half - 24f;
+                    GUI.Label(new Rect(x, card.y + 4f, w, 28f), job.Name, GuiStyles.Title);
+                    GUI.Label(new Rect(x, card.y + 32f, w, 26f), $"{job.From.Name} to {job.To.Name}, {job.Distance:0} m", GuiStyles.Wide);
+                    string fragile = job.Cargo.Fragility > 1.5f ? ", fragile" : job.Cargo.Mass > 4000f ? ", heavy" : "";
+                    GUI.Label(new Rect(x, card.y + 55f, w, 26f), $"{job.Cargo.Name}, {job.Cargo.Mass / 1000f:0.0} t{fragile}", GuiStyles.Wide);
+                    GUI.Label(new Rect(x, card.y + 84f, w - 140f, 26f), $"${job.Pay}, +${job.Bonus} on time", GuiStyles.Wide);
+                    if (run.Best(i) > 0) GUI.Label(new Rect(x, card.y + 110f, w - 140f, 26f), $"Best ${run.Best(i)}", GuiStyles.Wide);
+                    var button = new Rect(card.xMax - 138f, card.y + 82f, 130f, 58f);
+                    if (mine) { if (Pad.Button(button, "Give up", GuiStyles.Big)) run.GiveUp(); }
+                    else if (now.HasCargo || now.Stage == Stage.Loading) GUI.Label(new Rect(button.x + 6f, button.y + 16f, 130f, 26f), "Unload first", GuiStyles.Wide);
+                    else if (Pad.Button(button, "Take", GuiStyles.Big)) { run.Take(job); Toggle(); return; }
+                }
+                return;
+            }
+            bool carrying = run != null && run.Delivery.HasCargo;
+            for (int i = 0; i < land.Routes.Length; i++)
+            {
+                Route route = land.Routes[i];
+                var card = new Rect(x0, y + i * 154f, wide, 146f);
+                GuiStyles.Fill(card, new Color(1f, 1f, 1f, i == _chosen ? 0.16f : 0.07f));
+                GuiStyles.Fill(new Rect(card.x, card.y, 8f, card.height), Colors[i % Colors.Length]);
+                float w = wide - 190f;
+                GUI.Label(new Rect(x0 + 18f, card.y + 6f, w, 28f), $"{i + 1}  {route.Name}", GuiStyles.Title);
+                GUI.Label(new Rect(x0 + 18f, card.y + 36f, w, 50f), route.Note, GuiStyles.WideWrap);
+                GUI.Label(new Rect(x0 + 18f, card.y + 88f, w, 50f), $"{route.Length:0} m long, {route.Width:0.0} m wide, up to {route.SteepestGrade() * 100f:0} % and {route.HighestPoint():0} m high", GuiStyles.WideWrap);
+                if (Pad.Button(new Rect(card.xMax - 168f, card.y + 8f, 160f, 62f), carrying ? "Carrying" : "Go to start", GuiStyles.Big) && !carrying) { GoTo(i); Toggle(); return; }
+                if (Pad.Button(new Rect(card.xMax - 168f, card.y + 76f, 160f, 62f), i == _chosen ? "Chosen" : "Choose", i == _chosen ? GuiStyles.BigChosen : GuiStyles.Big)) Choose(i);
+            }
         }
 
         private void JobList(float x0, float y, float wide)
@@ -311,9 +364,9 @@ namespace Offroad
                 GUI.Label(new Rect(x0 + 18f, y + 46f, wide - 120f, 22f), $"{job.Cargo.Name}, {job.Cargo.Mass / 1000f:0.0} t{fragile}{(run.Best(i) > 0 ? $"   Best ${run.Best(i)}" : "")}", GuiStyles.Line);
                 GUI.Label(new Rect(card.xMax - 94f, y + 6f, 90f, 26f), $"${job.Pay} +{job.Bonus}", GuiStyles.Line);
                 var button = new Rect(card.xMax - 94f, y + 34f, 84f, 32f);
-                if (mine) { if (GUI.Button(button, "Give up", GuiStyles.Button)) run.GiveUp(); }
+                if (mine) { if (Pad.Button(button, "Give up", GuiStyles.Button)) run.GiveUp(); }
                 else if (now.HasCargo || now.Stage == Stage.Loading) GUI.Label(new Rect(button.x, button.y + 4f, 90f, 24f), "Unload first", GuiStyles.Line);
-                else if (GUI.Button(button, "Take", GuiStyles.Button)) { run.Take(job); Toggle(); return; }
+                else if (Pad.Button(button, "Take", GuiStyles.Button)) { run.Take(job); Toggle(); return; }
                 y += 77f;
             }
             GUI.Label(new Rect(x0, y + 1f, wide, 22f), "The second amount is the bonus for being on time.", GuiStyles.Line);

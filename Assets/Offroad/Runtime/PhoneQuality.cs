@@ -1,0 +1,69 @@
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace Offroad
+{
+    /// <summary>
+    /// Keeps the game smooth as a phone warms up: draws the world at a lower resolution when frames come late, and
+    /// tries a higher one again after a calm spell. The buttons and text stay sharp. Does nothing on a computer.
+    /// </summary>
+    public class PhoneQuality : MonoBehaviour
+    {
+        private const float Highest = 0.85f, Lowest = 0.65f, Step = 0.1f;
+        private UniversalRenderPipelineAsset _pipeline;
+        private int _frames, _late;
+        private float _since, _calm, _patience = 20f, _lastRise = -1000f;
+
+        public static bool On = true;
+        public static float Scale { get; private set; } = Highest;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Begin()
+        {
+            if (!Application.isMobilePlatform) return;
+            Screen.sleepTimeout = SleepTimeout.NeverSleep;
+            new GameObject("Phone quality").AddComponent<PhoneQuality>();
+        }
+
+        private void Start()
+        {
+            _pipeline = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+            if (_pipeline == null) return;
+            _pipeline.renderScale = Scale;
+            _pipeline.msaaSampleCount = 2;
+            _pipeline.shadowDistance = 45f;
+            _since = Time.unscaledTime + 5f; // loading
+        }
+
+        private void Update()
+        {
+            if (!On || !WarmUp.Done || _pipeline == null || Time.unscaledTime < _since) return;
+            _frames++;
+            if (Time.unscaledDeltaTime > 1.3f / Application.targetFrameRate) _late++;
+            if (Time.unscaledTime - _since < 3f) return;
+            float late = (float)_late / _frames;
+            _calm = late < 0.02f ? _calm + 3f : 0f;
+            if (late > 0.08f && Scale > Lowest + 0.01f)
+            {
+                // Too much straight after trying more: wait longer before the next try.
+                if (Time.unscaledTime - _lastRise < 15f) _patience = Mathf.Min(_patience * 2f, 240f);
+                Use(Scale - Step);
+            }
+            else if (_calm >= _patience && Scale < Highest - 0.01f)
+            {
+                _lastRise = Time.unscaledTime;
+                Use(Scale + Step);
+            }
+            _frames = _late = 0;
+            _since = Time.unscaledTime;
+        }
+
+        private void Use(float scale)
+        {
+            Scale = Mathf.Clamp(scale, Lowest, Highest);
+            _pipeline.renderScale = Scale;
+            _calm = 0f;
+        }
+    }
+}
