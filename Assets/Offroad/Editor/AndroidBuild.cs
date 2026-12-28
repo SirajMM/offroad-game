@@ -18,6 +18,8 @@ namespace Offroad.EditorTools
     public static class AndroidBuild
     {
         private const string Id = "com.offroad.prototype";
+        // Unity notes in these during a build which shader variants it needs.
+        private static readonly string[] ChangedByUnity = { "Assets/Offroad/Settings/Pipeline.asset", "Assets/UniversalRenderPipelineGlobalSettings.asset" };
 
         [MenuItem("Offroad/Build Android/Development APK")]
         public static void Development() => Finish(Build(false, false));
@@ -39,8 +41,8 @@ namespace Offroad.EditorTools
             if (!Exports) file += bundle ? ".aab" : ".apk";
             Directory.CreateDirectory("Build");
 
-            UnityEngine.Object settings = Unsupported.GetSerializedAssetInterfaceSingleton("PlayerSettings");
-            string before = EditorJsonUtility.ToJson(settings);
+            string before = EditorJsonUtility.ToJson(Unsupported.GetSerializedAssetInterfaceSingleton("PlayerSettings"));
+            byte[][] filesBefore = Array.ConvertAll(ChangedByUnity, File.ReadAllBytes);
             bool bundleBefore = EditorUserBuildSettings.buildAppBundle, exportBefore = EditorUserBuildSettings.exportAsGoogleAndroidProject;
             // These belong to the Unity editor, not to this project.
             string[] shared = { "NdkDisableSettingValidation", "JdkUseEmbedded", "SdkUseEmbedded", "NdkUseEmbedded" };
@@ -73,8 +75,12 @@ namespace Offroad.EditorTools
                 for (int i = 0; Exports && i < shared.Length; i++) EditorPrefs.SetInt(shared[i], sharedBefore[i]);
                 EditorUserBuildSettings.buildAppBundle = bundleBefore;
                 EditorUserBuildSettings.exportAsGoogleAndroidProject = exportBefore;
+                UnityEngine.Object settings = Unsupported.GetSerializedAssetInterfaceSingleton("PlayerSettings");
                 EditorJsonUtility.FromJsonOverwrite(before, settings);
+                EditorUtility.SetDirty(settings); // or it would not be saved
                 AssetDatabase.SaveAssets();
+                for (int i = 0; i < ChangedByUnity.Length; i++) File.WriteAllBytes(ChangedByUnity[i], filesBefore[i]);
+                AssetDatabase.Refresh();
             }
         }
 
