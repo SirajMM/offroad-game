@@ -6,6 +6,8 @@ paths:
 
 # Architecture rules
 
+Which technology to build on is decided by the [technology rules](technology.md).
+
 ## Layers
 
 | Layer | May use | Holds |

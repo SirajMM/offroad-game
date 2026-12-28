@@ -87,3 +87,10 @@ change that breaks Runtime is not noticed there, so the driving tests stay a dut
 
 No other JDK, SDK or NDK, and no switched-off version check. **Why:** the same build on every computer. **Cost:** about
 1.3 GB more for each editor.
+
+## 17. Modern technology, chosen on purpose
+
+Set by the owner on 28 December 2026: before a new system or large change, current Unity technology is compared with what
+exists, and the choice is written down here. **Why:** the [vision](vision.md) needs more than habit gives. **Cost:** some
+reading before each large step. The rules are in [technology](../.claude/rules/technology.md). They bring in no package and
+change no system by themselves.

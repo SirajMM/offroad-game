@@ -8,7 +8,7 @@ paths:
 
 # Mobile performance rules
 
-The limits are in `docs/performance.md`. The graphics chip is the bottleneck on the one phone measured so far.
+How to choose a technique: [technology rules](technology.md). The limits are in `docs/performance.md`. The graphics chip is the bottleneck on the one phone measured so far.
 
 Do not make an important simulation simpler to gain speed: see the [vision](../../docs/vision.md#quality). Quality levels and
 adaptive settings change the picture only, never how the truck drives.
