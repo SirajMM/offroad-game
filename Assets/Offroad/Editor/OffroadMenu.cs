@@ -9,7 +9,7 @@ namespace Offroad.EditorTools
     public static class OffroadMenu
     {
         private const string SceneFolder = "Assets/Offroad/Scenes";
-        private const string ScenePath = SceneFolder + "/TestTrack.unity";
+        internal const string ScenePath = SceneFolder + "/TestTrack.unity";
 
         [MenuItem("Offroad/Create Test Scene")]
         public static void CreateTestScene()

@@ -21,7 +21,7 @@ namespace Offroad
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Begin()
         {
-            if (!Application.isMobilePlatform) return;
+            if (!Application.isMobilePlatform || StartError.Shown) return;
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             new GameObject("Phone quality").AddComponent<PhoneQuality>();
         }

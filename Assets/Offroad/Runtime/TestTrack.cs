@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Offroad.Core;
 using UnityEngine;
@@ -14,10 +15,26 @@ namespace Offroad
 
         private void Awake()
         {
-            Time.fixedDeltaTime = 0.01f;
-            Application.targetFrameRate = 60;
-            QualitySettings.lodBias = Application.isMobilePlatform ? 1f : 2f;
-            _land = Land.Create();
+            try
+            {
+                Time.fixedDeltaTime = 0.01f;
+                Application.targetFrameRate = 60;
+                QualitySettings.lodBias = Application.isMobilePlatform ? 1f : 2f;
+                _land = Land.Create();
+                string problem = TrackLook.Problem(look, _land.Routes.Length);
+                if (problem == null) Build();
+                else StartError.Show(problem, gameObject.scene);
+            }
+            catch (Exception error)
+            {
+                Debug.LogException(error, this);
+                StartError.Show(error.GetType().Name + ": " + error.Message, gameObject.scene);
+            }
+        }
+
+        /// <summary>Virtual so that a test can let it fail.</summary>
+        protected virtual void Build()
+        {
             BuildGround();
             LandMesh.Build(transform, _land, Flat, look.land);
             for (int i = 0; i < _land.Routes.Length; i++) DressRoute(i);

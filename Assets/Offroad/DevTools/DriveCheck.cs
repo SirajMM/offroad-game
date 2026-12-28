@@ -18,6 +18,9 @@ namespace Offroad
         private float _maxTilt, _maxHeight;
         private bool _failed, _slow;
 
+        /// <summary>Text of the one exception a test makes on purpose. Every other one ends the test.</summary>
+        public static string Expected;
+
         /// <summary>Any script error ends the check at once instead of leaving it waiting.</summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void StopOnError()
@@ -25,7 +28,7 @@ namespace Offroad
             if (!Application.isBatchMode || !CheckMode.On) return;
             Application.logMessageReceived += (message, trace, type) =>
             {
-                if (type != LogType.Exception) return;
+                if (type != LogType.Exception || (Expected != null && message.Contains(Expected))) return;
                 Console.WriteLine("DRIVECHECK FAIL script error: " + message + " " + trace.Split('\n')[0]);
                 Quit(1);
             };
@@ -50,6 +53,18 @@ namespace Offroad
         {
             _truck = FindFirstObjectByType<TruckController>();
             string parts = CheckMode.Parts;
+            if (_truck == null)
+            {
+                Debug.Log("DRIVECHECK FAIL the game did not start; the reason is in the log");
+                Quit(1);
+                yield break;
+            }
+            if (parts == "start")
+            {
+                yield return StartCheck.Run(this);
+                Finish();
+                yield break;
+            }
             if (parts == "cost") { yield return CostParts(); yield break; }
             if (parts == "phone") { yield return PhoneParts(); yield break; }
             if (parts == "screen") { yield return ScreenParts(); yield break; }
@@ -64,6 +79,11 @@ namespace Offroad
                 if (parts == "" || parts.Contains("job" + (i + 1))) yield return DriveJob(i);
             if (parts == "" || parts.Contains("spill")) yield return SpillParts();
             if (parts == "" || parts.Contains("route")) File.WriteAllBytes(Path.Combine(_folder, "20-map.png"), FindFirstObjectByType<RouteMap>().Picture.EncodeToPNG());
+            Finish();
+        }
+
+        private void Finish()
+        {
             Debug.Log("DRIVECHECK " + (_failed ? "FAILED" : "PASSED"));
             if (Application.isBatchMode) Quit(_failed ? 1 : 0);
         }
@@ -638,7 +658,7 @@ namespace Offroad
             }
         }
 
-        private void Report(string name, bool ok, string detail)
+        internal void Report(string name, bool ok, string detail)
         {
             _failed |= !ok;
             Debug.Log($"DRIVECHECK {(ok ? "PASS" : "FAIL")} {name} [{detail}]");
