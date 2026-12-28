@@ -10,6 +10,7 @@ Everyone who works on this project follows this file, people and AI sessions ali
 
 | Rules | About |
 |---|---|
+| [technology](.claude/rules/technology.md) | Choosing modern technology, what comes first |
 | [architecture](.claude/rules/architecture.md) | Layers, modules, data, when to abstract |
 | [unity](.claude/rules/unity.md) | Lifecycle, serialization, assets, scenes, editor |
 | [mobile-performance](.claude/rules/mobile-performance.md) | CPU, graphics, memory, shaders |
@@ -18,7 +19,7 @@ Everyone who works on this project follows this file, people and AI sessions ali
 Read [docs/architecture.md](docs/architecture.md) before changing code, and
 [docs/architecture-decisions.md](docs/architecture-decisions.md) before going against how something is done.
 
-## The five rules that matter most
+## The six rules that matter most
 
 1. **Protect what works.** Change existing systems in small, reversible steps. No rewrite without the owner's agreement
    and a measured reason.
@@ -31,11 +32,16 @@ Read [docs/architecture.md](docs/architecture.md) before changing code, and
 5. **Evidence, not belief.** "Passes" means it ran. "Faster" means it was measured. A physics value has a source or is
    marked as judgement. A stand-in is never called finished.
 
+6. **Modern technology, chosen on purpose.** Before a new system, large feature or optimization, compare what exists with
+   what current Unity offers, from its official documentation, and write down the choice. Production-ready only; never
+   because it is new. See the [technology rules](.claude/rules/technology.md).
+
 ## Steps for every task
 
 1. **Look:** read the code it touches and the matching rules. Check documents against the code; the code is right.
 2. **Plan:** say what changes, what could break and how it will be tested.
-3. **Agree first** on: architecture, vehicle feel, packages, project settings, scenes, app identity, signing.
+3. **Agree first** on: architecture, vehicle feel, packages, project settings, scenes, app identity, signing. When the
+   owner asked to see or approve something first, stop there until they answer. A step is done only when it really is.
 4. **Build** the smallest change that does the job, in the style of the code around it.
 5. **Test** as the [testing rules](.claude/rules/testing.md) say.
 6. **Write it down,** in the same change (see below).

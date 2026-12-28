@@ -2,6 +2,11 @@
 
 Newest first. Tags in brackets.
 
+## Not released
+
+- A permanent rule for choosing technology: compare modern Unity technology with what exists, write the choice down, and
+  adopt only what is ready for production.
+
 ## 28 December 2026 (`foundation-complete`)
 
 - Documents: architecture, roadmap, testing, performance, Android build, instructions for AI assistants. The README now
