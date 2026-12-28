@@ -59,20 +59,20 @@ namespace Offroad.Core
                 new Route("Forest Track", "Wet earth, mud holes, crossed ruts", new[]
                 {
                     20f, -40f, 26f, -62f, 48f, -88f, 84f, -98f, 118f, -84f, 146f, -58f, 152f, -20f, 136f, 14f, 142f, 48f, 122f, 74f, 96f, 72f, 72f, 70f,
-                }) { Width = 4f, MaxGrade = 0.16f, Ground = Ground.WetEarth, Roughness = 0.10f, Mud = new[] { new MudHole(134f, 18f, false), new MudHole(230f, 16f, true) }, Stops = new[] { new LayBy(184f, 18f, 1) } },
+                }) { Id = "forest-track", Width = 4f, MaxGrade = 0.16f, Ground = Ground.WetEarth, Roughness = 0.10f, Mud = new[] { new MudHole(134f, 18f, false), new MudHole(230f, 16f, true) }, Stops = new[] { new LayBy(184f, 18f, 1) } },
                 new Route("Rock Canyon", "Boulders between steep walls", new[]
                 {
                     -70f, 16f, -96f, 12f, -124f, 22f, -146f, 46f, -176f, 58f, -196f, 86f, -186f, 118f, -156f, 126f, -130f, 146f, -100f, 150f, -70f, 146f,
-                }) { Width = 4.2f, MaxGrade = 0.15f, CutSlope = 2.6f, Ground = Ground.Rock, Roughness = 0.14f, Stops = new[] { new LayBy(150f, 18f, 1) } },
+                }) { Id = "rock-canyon", Width = 4.2f, MaxGrade = 0.15f, CutSlope = 2.6f, Ground = Ground.Rock, Roughness = 0.14f, Stops = new[] { new LayBy(150f, 18f, 1) } },
                 new Route("Ridge Ledge", "One truck wide, a long drop on one side", new[]
                 {
                     34f, 200f, 38f, 226f, 14f, 246f, -30f, 250f, -76f, 254f, -122f, 266f, -150f, 290f, -142f, 316f, -112f, 322f, -72f, 310f, -30f, 304f, 14f, 306f,
                     52f, 318f, 92f, 340f, 134f, 338f, 158f, 312f, 150f, 280f, 124f, 256f, 96f, 236f, 70f, 220f, 60f, 200f,
-                }) { Width = 3.2f, MaxGrade = 0.19f, CutSlope = 1.5f, FillSlope = 0.85f, Ground = Ground.Gravel, Roughness = 0.05f, Stops = new[] { new LayBy(380f, 18f, 1) } },
+                }) { Id = "ridge-ledge", Width = 3.2f, MaxGrade = 0.19f, CutSlope = 1.5f, FillSlope = 0.85f, Ground = Ground.Gravel, Roughness = 0.05f, Stops = new[] { new LayBy(380f, 18f, 1) } },
                 new Route("Sand Pit Climb", "Loose sand and a 30 % climb", new[]
                 {
                     70f, 118f, 98f, 116f, 128f, 108f, 160f, 116f, 188f, 138f, 200f, 170f, 184f, 200f, 154f, 206f, 124f, 194f, 98f, 178f, 70f, 176f,
-                }) { Width = 4.4f, MaxGrade = 0.33f, Ground = Ground.Sand, Roughness = 0.06f, Stops = new[] { new LayBy(160f, 18f, 1) } },
+                }) { Id = "sand-pit", Width = 4.4f, MaxGrade = 0.33f, Ground = Ground.Sand, Roughness = 0.06f, Stops = new[] { new LayBy(160f, 18f, 1) } },
             });
         }
 

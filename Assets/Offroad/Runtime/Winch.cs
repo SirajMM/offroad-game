@@ -39,6 +39,8 @@ namespace Offroad
         public float Tension => Hooked ? _model.Tension : 0f;
         public bool Stalled => Hooked && Reel > 0f && _model.Tension > config.MaxPull * 0.97f;
         public Vector3 HookPoint => _hookPoint;
+        /// <summary>Pull on the truck with its direction, N.</summary>
+        public Vector3 Pull => Hooked ? (_hookPoint - transform.TransformPoint(fairlead)).normalized * _model.Tension : Vector3.zero;
         /// <summary>What can be hooked from here, best first.</summary>
         public IReadOnlyList<WinchAnchor> InReach => _inReach;
 
@@ -103,9 +105,40 @@ namespace Offroad
         public void Hook(WinchAnchor anchor)
         {
             Vector3 from = transform.TransformPoint(fairlead);
-            Anchor = anchor;
             _hookPoint = anchor.HookPoint(from);
             _model.Hook(Vector3.Distance(from, _hookPoint));
+            Attach(anchor);
+        }
+
+        /// <summary>
+        /// Hooks to the same place as in an earlier session with the same length of cable, so a truck that hung on it still hangs.
+        /// Call it when the truck stands where it stood.
+        /// </summary>
+        /// <returns>Null, or why it is not hooked.</returns>
+        public string Restore(Vector3 foot, Vector3 hook, float length)
+        {
+            WinchAnchor anchor = null;
+            float nearest = 0.5f;
+            foreach (WinchAnchor other in WinchAnchor.All)
+            {
+                float away = Vector3.Distance(other.transform.position, foot);
+                if (away >= nearest) continue;
+                nearest = away;
+                anchor = other;
+            }
+            if (anchor == null) return "what it was hooked to is not there any more";
+            float off = anchor.radius > 0f ? Mathf.Abs(Vector3.Distance(hook, anchor.Centre) - anchor.radius) : Vector3.Distance(anchor.solid.ClosestPoint(hook), hook);
+            if (off > 0.1f) return "the hook would hang beside what it was hooked to";
+            float distance = Vector3.Distance(transform.TransformPoint(fairlead), hook);
+            if (!_model.Restore(length, distance)) return $"{length:0.0} m of cable cannot hold over {distance:0.0} m";
+            _hookPoint = hook;
+            Attach(anchor);
+            return null;
+        }
+
+        private void Attach(WinchAnchor anchor)
+        {
+            Anchor = anchor;
             _strap.gameObject.SetActive(anchor.radius > 0f);
             _strap.SetPositionAndRotation(anchor.Centre, anchor.transform.rotation * Quaternion.Euler(0f, 0f, 90f));
             _strap.localScale = new Vector3(1f, anchor.radius, anchor.radius);

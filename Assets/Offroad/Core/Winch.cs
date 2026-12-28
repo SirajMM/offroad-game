@@ -60,6 +60,20 @@ namespace Offroad.Core
             RanOut = false;
         }
 
+        /// <summary>Goes on with a cable from a saved game. One that held the truck holds it again, without a jerk.</summary>
+        /// <returns>False when this length cannot hold at this distance; the winch is then not hooked.</returns>
+        public bool Restore(float length, float distance)
+        {
+            float stretch = distance - length;
+            // The drum lets cable out above MaxHold, so more stretch than that cannot come from a real cable.
+            if (!(length >= _config.MinLength - 0.01f && length <= _config.MaxLength && stretch <= _config.MaxHold / _config.Stiffness + 0.02f)) return false;
+            Hook(distance);
+            Length = length;
+            Tension = MathF.Min(MathF.Max(0f, _config.Stiffness * stretch), _config.MaxHold);
+            _slack = -stretch;
+            return true;
+        }
+
         /// <param name="distance">From the truck to the hook, metres.</param>
         /// <param name="separation">How fast that distance grows, m/s.</param>
         /// <param name="reel">1 reels in, -1 lets out, 0 holds.</param>

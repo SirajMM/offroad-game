@@ -36,6 +36,8 @@ namespace Offroad.Core
 
     public class Job
     {
+        /// <summary>Written in saved games and never shown. Do not change it, or use it for another job.</summary>
+        public string Id;
         public string Name;
         public Cargo Cargo;
         public Stop From, To;
@@ -62,14 +64,14 @@ namespace Offroad.Core
             Stops = new[] { depot, loggers, quarry, radio, drill };
             All = new[]
             {
-                Make("Food and tools for the loggers", Cargo.Crates, depot, loggers),
-                Make("Logs for the depot", Cargo.Logs, loggers, depot),
-                Make("Fuel for the drill site", Cargo.Barrels, depot, drill),
-                Make("Stone from the quarry", Cargo.Stone, quarry, depot),
-                Make("Radio parts for the ridge", Cargo.RadioParts, depot, radio),
-                Make("Fuel for the quarry", Cargo.Barrels, depot, quarry),
-                Make("Rock samples from the drill site", Cargo.Samples, drill, radio),
-                Make("Logs for the radio cabin", Cargo.Logs, loggers, radio),
+                Make("supplies-camp", "Food and tools for the loggers", Cargo.Crates, depot, loggers),
+                Make("logs-depot", "Logs for the depot", Cargo.Logs, loggers, depot),
+                Make("fuel-drill", "Fuel for the drill site", Cargo.Barrels, depot, drill),
+                Make("stone-depot", "Stone from the quarry", Cargo.Stone, quarry, depot),
+                Make("radio-ridge", "Radio parts for the ridge", Cargo.RadioParts, depot, radio),
+                Make("fuel-quarry", "Fuel for the quarry", Cargo.Barrels, depot, quarry),
+                Make("samples-radio", "Rock samples from the drill site", Cargo.Samples, drill, radio),
+                Make("logs-radio", "Logs for the radio cabin", Cargo.Logs, loggers, radio),
             };
         }
 
@@ -80,9 +82,9 @@ namespace Offroad.Core
             return new Stop { Name = name, Route = route, Along = bay.At, X = x, Z = z };
         }
 
-        private Job Make(string name, Cargo cargo, Stop from, Stop to)
+        private Job Make(string id, string name, Cargo cargo, Stop from, Stop to)
         {
-            var job = new Job { Name = name, Cargo = cargo, From = from, To = to };
+            var job = new Job { Id = id, Name = name, Cargo = cargo, From = from, To = to };
             List<Way> way = Path(from.X, from.Z, from.Route, from.Along, to);
             float seconds = 0f;
             for (int i = 1; i < way.Count; i++)
@@ -212,7 +214,11 @@ namespace Offroad.Core
         /// <summary>0 when lying still, 1 when about to shift.</summary>
         public float Strain { get; private set; }
 
-        public CargoState(Cargo cargo) => _fragility = cargo.Fragility;
+        public CargoState(Cargo cargo, float condition = 1f)
+        {
+            _fragility = cargo.Fragility;
+            Condition = condition;
+        }
 
         /// <summary>Call after the truck was moved by hand, so the jump is not felt.</summary>
         public void Settle()
@@ -277,6 +283,18 @@ namespace Offroad.Core
             return true;
         }
 
+        /// <summary>Goes on with a job from a saved game. Loading or unloading that was not finished starts again.</summary>
+        /// <param name="loaded">The cargo is on the bed; the rest is only known then.</param>
+        public void Resume(Job job, bool loaded, float condition, float clock, int tows)
+        {
+            GiveUp();
+            if (!Take(job) || !loaded) return;
+            Stage = Stage.Carrying;
+            State = new CargoState(job.Cargo, condition);
+            Clock = clock;
+            Tows = tows;
+        }
+
         public void GiveUp()
         {
             Job = null;
@@ -314,7 +332,7 @@ namespace Offroad.Core
             }
             Progress = MathF.Min(1f, Progress + dt / Handling);
             if (Progress < 1f) return;
-            if (Stage == Stage.Unloading) { Finish(false); return; }
+            if (Stage == Stage.Unloading) { Finish(State.Lost); return; } // tipped over meanwhile: nothing left to pay for
             Stage = Stage.Carrying;
             State = new CargoState(Job.Cargo);
             Progress = Clock = 0f;

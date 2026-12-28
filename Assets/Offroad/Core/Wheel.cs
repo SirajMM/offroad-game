@@ -49,6 +49,16 @@ namespace Offroad.Core
         internal float DeflectLat;
         internal float DeflectGround;
 
+        /// <summary>
+        /// How far tread and ground are stretched, m: along the wheel, sideways, and in the bank of soft ground. On uneven ground the
+        /// wheels of a standing truck push against each other, so this cannot be worked out from its weight.
+        /// </summary>
+        public (float Long, float Lat, float Ground) Stretch
+        {
+            get => (DeflectLong, DeflectLat, DeflectGround);
+            set => (DeflectLong, DeflectLat, DeflectGround) = value;
+        }
+
         // Results, averaged over the step.
         public float ForceLong;    // N, on the truck
         public float ForceLat;     // N, on the truck
@@ -138,6 +148,16 @@ namespace Offroad.Core
             float flex = w.Surface.SinkDepth > 0f ? 0f : 0.012f * c.Softness; // the tyre itself bending
             return (w.Surface.RollingResistance + flex) * w.Load * c.Radius;
         }
+
+        /// <summary>Stretches the tread of a standing wheel as far as it is when it gives this force, N. Beyond its grip it slips as always.</summary>
+        public static void Hold(TyreConfig c, Wheel w, float forceLong, float forceLat)
+        {
+            w.DeflectLong = forceLong / c.Stiffness;
+            w.DeflectLat = forceLat / c.Stiffness;
+        }
+
+        /// <summary>The deepest a wheel can be in this ground, m; the limit <see cref="StepSink"/> keeps.</summary>
+        public static float MostSink(TyreConfig c, Surface ground) => MathF.Min(ground.SinkDepth * (1f - 0.35f * c.Softness) * 2.5f, 0.8f * c.Radius);
 
         /// <summary>Sinks a wheel into soft ground: by load, deeper while it spins, less on fresh ground.</summary>
         public static void StepSink(TyreConfig c, Wheel w, float referenceLoad, float dt)

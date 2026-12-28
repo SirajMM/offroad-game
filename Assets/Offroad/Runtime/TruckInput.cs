@@ -19,6 +19,18 @@ namespace Offroad
         private bool _allWheelDrive, _diffLock, _handbrake;
         private GearMode _mode = GearMode.Auto;
         private float _touchSteer;
+
+        /// <summary>The switches that stay as they are: drive, lock, parking brake and gears.</summary>
+        public DriverInput Switches => new DriverInput { AllWheelDrive = _allWheelDrive, DiffLock = _diffLock, Handbrake = _handbrake, Mode = _mode };
+
+        public void Restore(bool allWheelDrive, bool diffLock, bool handbrake, GearMode mode)
+        {
+            _allWheelDrive = allWheelDrive;
+            _diffLock = diffLock;
+            _handbrake = handbrake;
+            _mode = mode;
+        }
+
         private bool Hooked => winch != null && winch.Hooked;
         private GUIStyle _label, _button;
         private readonly System.Collections.Generic.List<Rect> _used = new System.Collections.Generic.List<Rect>();

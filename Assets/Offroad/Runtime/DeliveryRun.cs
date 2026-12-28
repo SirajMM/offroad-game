@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Offroad.Core;
 using UnityEngine;
@@ -7,8 +8,6 @@ namespace Offroad
     /// <summary>Runs the delivery jobs in the game: what the cargo feels, loading, guidance on screen and the money.</summary>
     public class DeliveryRun : MonoBehaviour
     {
-        private const string Key = "Offroad.Jobs.";
-
         public TruckController truck;
         public CargoBed bed;
         public RouteMap map;
@@ -18,6 +17,8 @@ namespace Offroad
         /// <summary>The way to the goal, from the truck.</summary>
         public List<Jobs.Way> Way { get; private set; }
         public float WayLength { get; private set; }
+        /// <summary>A job was taken, went a stage further or ended, or the truck was put back up.</summary>
+        public event Action Changed;
 
         private Rigidbody _body;
         private Vector3 _velocity;
@@ -28,10 +29,26 @@ namespace Offroad
         {
             _body = truck.GetComponent<Rigidbody>();
             _best = new int[jobs.All.Length];
-            if (!SavedProgress.On) return;
-            Delivery.Money = PlayerPrefs.GetInt(Key + "Money", 0);
-            Delivery.Done = PlayerPrefs.GetInt(Key + "Done", 0);
-            for (int i = 0; i < _best.Length; i++) _best[i] = PlayerPrefs.GetInt(Key + "Best." + i, 0);
+        }
+
+        /// <summary>What was earned before.</summary>
+        /// <param name="best">The best pay for a job, by its ID.</param>
+        public void SetProgress(int money, int done, Func<string, int> best)
+        {
+            Delivery.Money = money;
+            Delivery.Done = done;
+            for (int i = 0; i < _best.Length; i++) _best[i] = best(jobs.All[i].Id);
+        }
+
+        /// <summary>Goes on with a job from an earlier session, with the cargo back on the bed. Without a job there is none.</summary>
+        public void Resume(Job job, bool loaded, float condition, float clock, int tows)
+        {
+            if (Delivery.HasCargo || Delivery.Stage == Stage.Loading) bed.Clear();
+            Way = null;
+            if (job == null) { Delivery.GiveUp(); return; }
+            Delivery.Resume(job, loaded, condition, clock, tows);
+            if (loaded) bed.Show(job.Cargo, 1f);
+            Moved(0.5f);
         }
 
         public int Best(int job) => _best == null ? 0 : _best[job];
@@ -41,6 +58,7 @@ namespace Offroad
             if (!Delivery.Take(job)) return;
             bed.Clear();
             _nextLook = 0f;
+            Changed?.Invoke();
         }
 
         public void GiveUp()
@@ -48,6 +66,7 @@ namespace Offroad
             if (Delivery.HasCargo) bed.Clear();
             Delivery.GiveUp();
             Way = null;
+            Changed?.Invoke();
         }
 
         /// <summary>The truck was put back on its wheels.</summary>
@@ -55,12 +74,14 @@ namespace Offroad
         {
             Delivery.Towed();
             Moved();
+            Changed?.Invoke();
         }
 
         /// <summary>The truck was moved by hand; the cargo must not feel that.</summary>
-        public void Moved()
+        /// <param name="quiet">Seconds; the usual ones are for a truck set down from above.</param>
+        public void Moved(float quiet = 2.5f)
         {
-            _quiet = 2.5f; // the truck is set down from above
+            _quiet = quiet;
             Delivery.State?.Settle();
             _nextLook = 0f;
         }
@@ -92,16 +113,14 @@ namespace Offroad
             _nextLook = 0f;
             if (Delivery.Stage == Stage.Carrying) bed.Show(job.Cargo, 1f); // loaded, or drove off while unloading
             if (Delivery.Stage == Stage.ToPickup) bed.Clear();             // drove off while loading
-            if (Delivery.Stage != Stage.Free || Delivery.Last == null) return;
-            if (Delivery.Last.Lost) bed.Spill(); else bed.Clear();
-            Way = null;
-            int index = System.Array.IndexOf(jobs.All, job);
-            _best[index] = Mathf.Max(_best[index], Delivery.Last.Total);
-            if (!SavedProgress.On) return;
-            PlayerPrefs.SetInt(Key + "Money", Delivery.Money);
-            PlayerPrefs.SetInt(Key + "Done", Delivery.Done);
-            PlayerPrefs.SetInt(Key + "Best." + index, _best[index]);
-            PlayerPrefs.Save();
+            if (Delivery.Stage == Stage.Free && Delivery.Last != null)
+            {
+                if (Delivery.Last.Lost) bed.Spill(); else bed.Clear();
+                Way = null;
+                int index = Array.IndexOf(jobs.All, job);
+                _best[index] = Mathf.Max(_best[index], Delivery.Last.Total);
+            }
+            Changed?.Invoke();
         }
 
         private void Update()

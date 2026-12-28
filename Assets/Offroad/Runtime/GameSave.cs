@@ -1,0 +1,317 @@
+using System;
+using System.Collections.Generic;
+using Offroad.Core;
+using Offroad.Saving;
+using UnityEngine;
+
+namespace Offroad
+{
+    /// <summary>
+    /// Reads the game's state from the parts that hold it, and gives it back at the next start. Those parts do not know about
+    /// saving; the rules about files and damage are in Offroad.Saving. See docs/save-system.md.
+    /// </summary>
+    [DefaultExecutionOrder(100)] // starts after the parts it restores, before the first physics step
+    public class GameSave : MonoBehaviour
+    {
+        private const string Truck = "truck-1", Type = "heavy-6x6", Map = "proving-ground";
+
+        public TruckController truck;
+        public TruckSetup setup;
+        public Winch winch;
+        public TruckInput input;
+        public RouteMap map;
+        public DeliveryRun run;
+        [Tooltip("Longest time without a save while something changes, s.")]
+        public float every = 30f;
+
+        private const float Retry = 3f;          // s between tries to reach the files
+        private const float Damage = 0.05f;      // of the cargo's condition; more than this is saved at once
+
+        private SaveFile _file;
+        private SaveData _data;
+        private SaveWriter _writer;
+        private float _next, _condition;
+        private bool _asked, _waiting;
+
+        /// <summary>For the tests: writes since the start, how long the last one took on the disk, and collecting the values, ms.</summary>
+        public int Writes => _writer == null ? 0 : _writer.Writes;
+        public double LastWrite => _writer == null ? 0.0 : _writer.LastWrite;
+        public double LastCollect { get; private set; }
+        /// <summary>False while the saved progress cannot be read or must not be touched.</summary>
+        public bool Saving => _writer != null;
+
+        private void Start()
+        {
+            if (!SavedProgress.On) return;
+            _file = new SaveFile(SavedProgress.Folder ?? Application.persistentDataPath, "progress");
+            Load();
+            run.Changed += Ask;
+            setup.Closed += Ask;
+        }
+
+        private void OnDestroy()
+        {
+            _writer?.Flush();
+            if (run != null) run.Changed -= Ask;
+            if (setup != null) setup.Closed -= Ask;
+        }
+
+        // One place decides, once a frame and after all physics steps of that frame, so the values fit together and several
+        // reasons in one frame make one save.
+        private void LateUpdate()
+        {
+            if (_waiting && Time.unscaledTime >= _next) Load();
+            if (_writer == null) return;
+            string problem = _writer.TakeProblem();
+            if (problem != null)
+            {
+                Debug.LogError("Progress could not be saved: " + problem);
+                Notice.Show("Progress could not be saved. Is the phone's storage full?");
+            }
+            CargoState cargo = run.Delivery.State;
+            if (_asked || Time.unscaledTime >= _next || (cargo != null && cargo.Condition < _condition - Damage)) Save();
+        }
+
+        // Unity: Android may end the app at any time after a pause, without calling OnApplicationQuit.
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) SaveNow();
+        }
+
+        // Comes with a pause, before or after it, but also alone when a message covers the game.
+        private void OnApplicationFocus(bool focused)
+        {
+            if (!focused) Save();
+        }
+
+        private void OnApplicationQuit() => SaveNow();
+
+        private void Ask() => _asked = true;
+
+        /// <summary>Saves without holding up the picture. Writes nothing when nothing has changed.</summary>
+        public void Save()
+        {
+            if (_writer == null) return;
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            _asked = false;
+            _next = Time.unscaledTime + every;
+            Collect();
+            _writer.Queue(JsonUtility.ToJson(_data)); // from here on it is only text, so another thread may have it
+            LastCollect = clock.Elapsed.TotalMilliseconds;
+        }
+
+        /// <summary>Saves and returns when it is on the disk.</summary>
+        public void SaveNow()
+        {
+            Save();
+            _writer?.Flush();
+        }
+
+        /// <summary>Finds the newest usable progress and gives it back to the game. Without a clear answer nothing is written.</summary>
+        private void Load()
+        {
+            SaveReading found = _file.Read(text => SaveUpgrade.Judge(Parse(text)));
+            bool again = _waiting;
+            _waiting = found.State == SaveState.Unreachable;
+            if (!again || !_waiting) foreach (string problem in found.Problems) Debug.LogWarning("Saved progress: " + problem);
+            if (!found.MayWrite)
+            {
+                _next = Time.unscaledTime + Retry;
+                if (again && _waiting) return;
+                Debug.LogError("Saved progress is left alone and nothing is saved: " + (_waiting ? "it cannot be read now. Trying again." : "it comes from a newer game."));
+                Notice.Show(_waiting ? "Your progress cannot be read right now. The game keeps trying. Until then nothing is saved."
+                    : "Your progress comes from a newer version of the game. Update the game to go on with it. Nothing is saved until then.");
+                return;
+            }
+
+            SaveData data;
+            if (found.State == SaveState.Good)
+            {
+                data = Parse(found.Text);
+                SaveUpgrade.Run(data);
+            }
+            else
+            {
+                OldProgress old = ReadOld(SavedProgress.OldKeys);
+                data = old.Empty ? new SaveData() : old.Convert(Truck, Type, Map);
+            }
+            if (found.State == SaveState.Damaged) Notice.Show("Your saved progress was damaged and could not be read. A copy of it was kept.");
+            else if (found.Older) Notice.Show("The last save was damaged. The one before it is used.");
+            else if (again) Notice.Show("Your progress is back.");
+            List<string> changed = SaveRepair.Run(data);
+            if (changed.Count > 0) Debug.LogWarning("Saved progress had impossible values, now inside their limits: " + string.Join(", ", changed));
+            _data = data;
+            Restore();
+            _writer = new SaveWriter(_file, found.Text);
+            _asked = true; // takes over old progress and repairs at once
+        }
+
+        private static SaveData Parse(string text)
+        {
+            try { return JsonUtility.FromJson<SaveData>(text); }
+            catch (ArgumentException) { return null; }
+        }
+
+        /// <summary>Progress up to version 0.1, from PlayerPrefs. It stays there, so an older game still finds it.</summary>
+        private static OldProgress ReadOld(string keys)
+        {
+            var old = new OldProgress { Money = PlayerPrefs.GetInt(keys + "Jobs.Money", 0), Done = PlayerPrefs.GetInt(keys + "Jobs.Done", 0), Best = new int[OldProgress.Jobs.Length] };
+            for (int i = 0; i < old.Best.Length; i++) old.Best[i] = PlayerPrefs.GetInt(keys + "Jobs.Best." + i, 0);
+            if (!PlayerPrefs.HasKey(keys + "Setup.Travel")) return old;
+            SuspensionConfig usual = SuspensionPreset.All[0].Suspension;
+            float Value(string name, float standard) => PlayerPrefs.GetFloat(keys + "Setup." + name, standard);
+            old.Setup = new SetupSave
+            {
+                Preset = PlayerPrefs.GetInt(keys + "Setup.Preset", 0), Travel = Value("Travel", usual.Travel), Frequency = Value("Frequency", usual.Frequency),
+                Bump = Value("Bump", usual.BumpDamping), Rebound = Value("Rebound", usual.ReboundDamping), AntiRoll = Value("AntiRoll", usual.AntiRoll),
+                Pressure = Value("Pressure", SuspensionPreset.All[0].Pressure), Logs = PlayerPrefs.GetInt(keys + "Setup.Logs", 7),
+            };
+            return old;
+        }
+
+        // The order matters: springs and weight first, then the place, then what depends on the place. All of it happens before
+        // the first physics step.
+        private void Restore()
+        {
+            PlayerSave player = _data.Player;
+            run.SetProgress(player.Money, player.JobsDone, id => player.Best.Find(b => b.Job == id)?.Pay ?? 0);
+
+            VehicleSave v = _data.Vehicle(_data.Driving);
+            if (v != null && v.Type != Type)
+            {
+                Debug.LogWarning($"Saved progress: there is no truck of type \"{v.Type}\".");
+                v = null;
+            }
+            winch.Unhook();
+            JobSave saved = _data.Job;
+            Job job = Array.Find(run.jobs.All, j => j.Id == saved.Id);
+            if (job == null && saved.Id != "") Debug.LogWarning($"Saved progress: there is no job \"{saved.Id}\" any more.");
+            run.Resume(null, false, 1f, 0f, 0); // an empty bed
+            if (v != null)
+            {
+                SetupSave s = v.Setup;
+                setup.Use(s.Preset, new SuspensionConfig { Travel = s.Travel, Frequency = s.Frequency, BumpDamping = s.Bump, ReboundDamping = s.Rebound, AntiRoll = s.AntiRoll }, s.Pressure);
+                setup.SetLogs(s.Logs);
+            }
+            if (job != null) run.Resume(job, saved.Loaded, saved.Condition, saved.Clock, saved.Tows);
+            _condition = saved.Condition;
+
+            if (v != null && v.Placed && v.Map == Map) Place(v);
+            if (v != null) input.Restore(v.AllWheelDrive, v.DiffLock, v.Handbrake, (GearMode)v.Gears);
+            int route = Array.FindIndex(map.land.Routes, r => r.Id == _data.Route.Id);
+            map.Resume(route, route >= 0 ? _data.Route.Driven : 0f, route >= 0 && _data.Route.Finished);
+        }
+
+        private void Place(VehicleSave v)
+        {
+            Land land = map.land;
+            var place = new Vector3(v.X, v.Y, v.Z);
+            // The land may have changed since. The test hills stand on it, up to 14 m high.
+            if (v.X < land.MinX || v.X > land.MaxX || v.Z < land.MinZ || v.Z > land.MaxZ || v.Y > land.Height(v.X, v.Z) + 30f)
+            {
+                Debug.LogWarning("Saved progress: the truck's place is not on this land, so it stands at the start.");
+                return;
+            }
+            var turn = new Quaternion(v.TurnX, v.TurnY, v.TurnZ, v.TurnW).normalized;
+            string problem = v.Y < land.Height(v.X, v.Z) - 0.6f ? "it would be below the ground" : truck.Restore(place, turn, v.Sink);
+            if (problem != null)
+            {
+                Debug.LogWarning($"Saved progress: the truck cannot stand as it did, {problem}. It is set down there from above.");
+                float ground = land.Height(v.X, v.Z);
+                // The highest thing to drive on there; trees and buildings have no SurfaceZone.
+                foreach (RaycastHit hit in Physics.RaycastAll(new Vector3(v.X, ground + 40f, v.Z), Vector3.down, 50f, truck.groundMask, QueryTriggerInteraction.Ignore))
+                    if (hit.point.y > ground && hit.collider.GetComponentInParent<SurfaceZone>() != null) ground = hit.point.y;
+                Vector3 ahead = turn * Vector3.forward;
+                truck.MoveTo(new Vector3(v.X, ground, v.Z), Mathf.Atan2(ahead.x, ahead.z) * Mathf.Rad2Deg);
+                run.Moved();
+            }
+            WinchSave w = v.Winch;
+            // A cable only fits a truck that stands exactly where it stood.
+            string loose = !w.Hooked ? null : problem != null ? "the truck does not stand where it did"
+                : winch.Restore(new Vector3(w.AnchorX, w.AnchorY, w.AnchorZ), new Vector3(w.HookX, w.HookY, w.HookZ), w.Length);
+            if (problem == null) truck.HoldStill(winch.Pull, v.Stretch);
+            if (loose == null) return;
+            Debug.LogWarning($"Saved progress: the winch is not hooked, {loose}.");
+            Notice.Show("The winch cable could not be hooked again. The parking brake is on.");
+            v.Handbrake = true;
+        }
+
+        private void Collect()
+        {
+            PlayerSave player = _data.Player;
+            player.Money = run.Delivery.Money;
+            player.JobsDone = run.Delivery.Done;
+            for (int i = 0; i < run.jobs.All.Length; i++)
+            {
+                if (run.Best(i) <= 0) continue;
+                string id = run.jobs.All[i].Id;
+                BestSave best = player.Best.Find(b => b.Job == id);
+                if (best == null) player.Best.Add(best = new BestSave { Job = id });
+                best.Pay = run.Best(i);
+            }
+
+            VehicleSave v = _data.Vehicle(Truck);
+            if (v == null) _data.Vehicles.Add(v = new VehicleSave { Id = Truck });
+            _data.Driving = Truck;
+            v.Type = Type;
+            v.Map = Map;
+            CollectPlace(v);
+            DriverInput driver = input.Switches;
+            v.AllWheelDrive = driver.AllWheelDrive;
+            v.DiffLock = driver.DiffLock;
+            v.Handbrake = driver.Handbrake;
+            v.Gears = (int)driver.Mode;
+            SuspensionConfig s = truck.suspension;
+            v.Setup.Preset = setup.Preset;
+            v.Setup.Travel = s.Travel; v.Setup.Frequency = s.Frequency; v.Setup.Bump = s.BumpDamping; v.Setup.Rebound = s.ReboundDamping; v.Setup.AntiRoll = s.AntiRoll;
+            v.Setup.Pressure = truck.tyre.Pressure;
+            v.Setup.Logs = setup.Logs;
+
+            Delivery now = run.Delivery;
+            JobSave job = _data.Job;
+            job.Id = now.Job != null ? now.Job.Id : "";
+            job.Vehicle = now.Job != null ? Truck : "";
+            job.Loaded = now.HasCargo;
+            job.Condition = _condition = now.State != null ? now.State.Condition : 1f;
+            job.Clock = now.Clock;
+            job.Tows = now.Tows;
+
+            _data.Route.Id = map.Chosen >= 0 ? map.land.Routes[map.Chosen].Id : "";
+            _data.Route.Driven = Mathf.Round(map.Driven * 10f) / 10f;
+            _data.Route.Finished = map.Finished;
+        }
+
+        /// <summary>
+        /// Place, wheels and cable belong together, so they are taken over together. A parked truck trembles by less than a
+        /// millimetre; the values then stay, the text is the same, and nothing is written.
+        /// </summary>
+        private void CollectPlace(VehicleSave v)
+        {
+            var body = truck.GetComponent<Rigidbody>(); // where physics has the truck; the picture is smoothed and a little behind
+            Vector3 p = body.position, hook = winch.HookPoint;
+            Quaternion q = body.rotation;
+            WinchSave w = v.Winch;
+            int wheels = truck.Wheels.Count;
+            bool same = v.Placed && v.Sink.Length == wheels && v.Stretch.Length > 0 && w.Hooked == winch.Hooked
+                && (new Vector3(v.X, v.Y, v.Z) - p).sqrMagnitude < 0.01f * 0.01f && Quaternion.Angle(new Quaternion(v.TurnX, v.TurnY, v.TurnZ, v.TurnW), q) < 0.2f
+                && (!w.Hooked || (Mathf.Abs(w.Length - winch.Length) < 0.005f && (new Vector3(w.HookX, w.HookY, w.HookZ) - hook).sqrMagnitude < 1e-4f));
+            for (int i = 0; same && i < wheels; i++) same = Mathf.Abs(v.Sink[i] - truck.Wheels[i].Sink) < 0.005f;
+            if (same) return;
+
+            v.Placed = true;
+            v.X = p.x; v.Y = p.y; v.Z = p.z;
+            v.TurnX = q.x; v.TurnY = q.y; v.TurnZ = q.z; v.TurnW = q.w;
+            if (v.Sink.Length != wheels) v.Sink = new float[wheels];
+            for (int i = 0; i < wheels; i++) v.Sink[i] = truck.Wheels[i].Sink;
+            bool standing = body.linearVelocity.sqrMagnitude < 0.05f * 0.05f && body.angularVelocity.sqrMagnitude < 0.05f * 0.05f;
+            if (v.Stretch.Length != (standing ? wheels * 3 : 0)) v.Stretch = new float[standing ? wheels * 3 : 0];
+            for (int i = 0; i < v.Stretch.Length / 3; i++) (v.Stretch[i * 3], v.Stretch[i * 3 + 1], v.Stretch[i * 3 + 2]) = truck.Wheels[i].Stretch;
+            w.Hooked = winch.Hooked;
+            Vector3 foot = winch.Hooked ? winch.Anchor.transform.position : Vector3.zero;
+            if (!winch.Hooked) hook = Vector3.zero;
+            w.AnchorX = foot.x; w.AnchorY = foot.y; w.AnchorZ = foot.z;
+            w.HookX = hook.x; w.HookY = hook.y; w.HookZ = hook.z;
+            w.Length = winch.Hooked ? winch.Length : 0f;
+        }
+    }
+}

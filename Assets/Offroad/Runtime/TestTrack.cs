@@ -63,6 +63,13 @@ namespace Offroad
             run.jobs = jobs;
             run.map = input.map;
             input.run = input.map.run = run;
+            var save = gameObject.AddComponent<GameSave>();
+            save.truck = truck;
+            save.setup = input.setup;
+            save.winch = input.winch;
+            save.input = input;
+            save.map = input.map;
+            save.run = run;
             Camera view = Camera.main;
             if (view == null) view = new GameObject("Camera") { tag = "MainCamera" }.AddComponent<Camera>();
             var follow = view.gameObject.AddComponent<TruckCamera>();

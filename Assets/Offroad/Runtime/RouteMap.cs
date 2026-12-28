@@ -51,6 +51,19 @@ namespace Offroad
             _finished = false;
         }
 
+        /// <summary>The chosen route or -1, how far of it was driven, m, and whether to its end.</summary>
+        public int Chosen => _chosen;
+        public float Driven => _furthest;
+        public bool Finished => _finished;
+
+        /// <summary>Goes on with a route from an earlier session.</summary>
+        public void Resume(int route, float driven, bool finished)
+        {
+            _chosen = route;
+            _furthest = driven;
+            _finished = finished;
+        }
+
         /// <summary>Puts the truck at the start of a route, facing along it.</summary>
         public void GoTo(int route)
         {

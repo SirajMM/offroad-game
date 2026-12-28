@@ -1,0 +1,107 @@
+using System;
+using System.Collections.Generic;
+using Offroad.Core;
+
+namespace Offroad.Saving
+{
+    /// <summary>
+    /// Everything that is kept between two sessions, as plain values. Things are named by IDs that never change, not by their
+    /// place in a list or the name on screen. New fields need no new version: an old file leaves them at the value written here.
+    /// See docs/save-system.md.
+    /// </summary>
+    [Serializable]
+    public class SaveData
+    {
+        /// <summary>Raise it only when old data has to be converted, and add the step to <see cref="SaveUpgrade"/>.</summary>
+        public const int Newest = 1;
+
+        public int Version = Newest;
+        public PlayerSave Player = new PlayerSave();
+        public List<VehicleSave> Vehicles = new List<VehicleSave>();
+        /// <summary>ID of the vehicle the player drives.</summary>
+        public string Driving = "";
+        public JobSave Job = new JobSave();
+        public RouteSave Route = new RouteSave();
+
+        public VehicleSave Vehicle(string id) => Vehicles.Find(v => v.Id == id);
+    }
+
+    [Serializable]
+    public class PlayerSave
+    {
+        public int Money, JobsDone;
+        public List<BestSave> Best = new List<BestSave>();
+    }
+
+    [Serializable]
+    public class BestSave
+    {
+        public string Job = "";
+        public int Pay;
+    }
+
+    [Serializable]
+    public class VehicleSave
+    {
+        public string Id = "", Type = "", Map = "";
+        /// <summary>False when only the setup is known, as in progress from before there was a file.</summary>
+        public bool Placed;
+        public float X, Y, Z;                        // m, in the world
+        public float TurnX, TurnY, TurnZ, TurnW = 1f; // quaternion
+        /// <summary>
+        /// How deep each wheel has sunk, m. This cannot be worked out again: it depends on how the truck got there. How far the
+        /// springs are pushed in, the wheel loads and the balance can, so they are not here.
+        /// </summary>
+        public float[] Sink = Array.Empty<float>();
+        /// <summary>
+        /// How the tyres of a standing truck are stretched, three values for each wheel, m. Empty when it was moving. On rocks the wheels
+        /// push against each other; without this the truck would shift by some centimetres.
+        /// </summary>
+        public float[] Stretch = Array.Empty<float>();
+        public bool AllWheelDrive, DiffLock, Handbrake;
+        public int Gears; // GearMode
+        public WinchSave Winch = new WinchSave();
+        public SetupSave Setup = new SetupSave();
+    }
+
+    /// <summary>
+    /// What the winch is hooked to. Trees, rocks and posts have no names, but they never move, so their place tells them apart.
+    /// </summary>
+    [Serializable]
+    public class WinchSave
+    {
+        public bool Hooked;
+        public float AnchorX, AnchorY, AnchorZ; // m, the foot of the tree, rock or post
+        public float HookX, HookY, HookZ;       // m, where the hook holds it
+        public float Length;                    // m of cable
+    }
+
+    [Serializable]
+    public class SetupSave
+    {
+        public int Preset;
+        public float Travel, Frequency, Bump, Rebound, AntiRoll, Pressure;
+        /// <summary>Practice logs on the bed, when there is no job.</summary>
+        public int Logs;
+    }
+
+    /// <summary>The job being done. Without an ID there is none.</summary>
+    [Serializable]
+    public class JobSave
+    {
+        public string Id = "", Vehicle = "";
+        /// <summary>The cargo is on the bed. Loading and unloading that were not finished start again.</summary>
+        public bool Loaded;
+        public float Condition = 1f, Clock;
+        public int Tows;
+    }
+
+    /// <summary>The route chosen on the map.</summary>
+    [Serializable]
+    public class RouteSave
+    {
+        public string Id = "";
+        public float Driven; // m
+        public bool Finished;
+    }
+}

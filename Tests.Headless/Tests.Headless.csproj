@@ -10,5 +10,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Assets/Offroad/Core/**/*.cs" />
+    <Compile Include="../Assets/Offroad/Saving/**/*.cs" />
   </ItemGroup>
 </Project>

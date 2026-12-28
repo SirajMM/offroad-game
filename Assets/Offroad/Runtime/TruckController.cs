@@ -154,6 +154,102 @@ namespace Offroad
             Recover();
         }
 
+        /// <summary>
+        /// Puts the truck back as it stood in an earlier session, standing still. Set its springs, tyres and load first. Only the
+        /// place and the depth of the wheels are taken over, and the depth only as far as the ground there allows it now; how far
+        /// the springs are pushed in follows from them, so the truck neither jumps nor drops.
+        /// </summary>
+        /// <returns>Null, or why it cannot stand there. It is then still there and has to be set down somewhere.</returns>
+        public string Restore(Vector3 position, Quaternion rotation, IReadOnlyList<float> sink)
+        {
+            if (sink.Count != _wheels.Length) return $"it had {sink.Count} wheels, this one has {_wheels.Length}";
+            Stand(position, rotation);
+            _powertrain.Reset();
+            _steer = 0f;
+            for (int i = 0; i < _wheels.Length; i++)
+            {
+                _wheels[i].Reset();
+                _wheels[i].Sink = Mathf.Max(0f, sink[i]);
+                _contacts[i] = default; // so that the wheels leave their hollows in ground that is new
+            }
+
+            // Ground that is firmer than it was carries the wheels higher, and the truck with them.
+            FindGround();
+            float lift = 0f;
+            foreach (Wheel w in _wheels)
+            {
+                if (!w.Grounded) continue;
+                float most = TyreModel.MostSink(tyre, w.Surface);
+                lift = Mathf.Max(lift, w.Sink - most);
+                w.Sink = Mathf.Min(w.Sink, most);
+            }
+            if (lift > 0f)
+            {
+                Stand(position + rotation * Vector3.up * lift, rotation);
+                FindGround();
+            }
+
+            bool grounded = false;
+            for (int i = 0; i < _wheels.Length; i++)
+            {
+                grounded |= _wheels[i].Grounded;
+                if (_wheels[i].Grounded && _compression[i] > suspension.Travel * 1.29f) return $"wheel {i} would be inside the ground";
+            }
+            foreach (BoxCollider part in GetComponents<BoxCollider>())
+                foreach (Collider other in Physics.OverlapBox(transform.TransformPoint(part.center), part.size * 0.5f, rotation, groundMask, QueryTriggerInteraction.Ignore))
+                    if (other.attachedRigidbody != _body && Physics.ComputePenetration(part, transform.position, rotation, other, other.transform.position, other.transform.rotation, out _, out float depth) && depth > 0.15f)
+                        return $"it would be {depth:0.0} m inside {other.name}";
+            if (!grounded && !Physics.Raycast(transform.TransformPoint(_body.centerOfMass), Vector3.down, 6f, groundMask, QueryTriggerInteraction.Ignore)) return "there is no ground below it";
+            return null;
+        }
+
+        /// <summary>
+        /// Lets the tyres hold the truck from the first moment, as they do when it has stood there for a while. Otherwise it
+        /// slides a hand's breadth down a slope until they grip. Worked out from weight, slope and springs, after
+        /// <see cref="Restore"/>.
+        /// </summary>
+        /// <param name="pull">What else holds it, such as the winch cable, N.</param>
+        /// <param name="stretch">How the tyres were stretched, three values for each wheel. Used when it fits; the grip of today limits it.</param>
+        public void HoldStill(Vector3 pull, IReadOnlyList<float> stretch)
+        {
+            if (stretch.Count == _wheels.Length * 3)
+            {
+                for (int i = 0; i < _wheels.Length; i++) _wheels[i].Stretch = (stretch[i * 3], stretch[i * 3 + 1], stretch[i * 3 + 2]);
+                return;
+            }
+            ApplyAntiRoll(designMass / _wheels.Length);
+            Vector3 rest = -(Physics.gravity * _body.mass + pull); // what the ground has to give
+            float total = 0f;
+            for (int i = 0; i < _wheels.Length; i++)
+            {
+                if (!_wheels[i].Grounded) continue;
+                rest -= _contacts[i].Normal * _springForce[i];
+                total += _springForce[i];
+            }
+            if (total <= 0f) return;
+            for (int i = 0; i < _wheels.Length; i++)
+            {
+                if (!_wheels[i].Grounded) continue;
+                Vector3 share = rest * (_springForce[i] / total);
+                TyreModel.Hold(tyre, _wheels[i], Vector3.Dot(share, _contacts[i].Forward), Vector3.Dot(share, _contacts[i].Right));
+            }
+        }
+
+        private void Stand(Vector3 position, Quaternion rotation)
+        {
+            _body.position = transform.position = position;
+            _body.rotation = transform.rotation = rotation;
+            _body.linearVelocity = Vector3.zero;
+            _body.angularVelocity = Vector3.zero;
+            Physics.SyncTransforms();
+        }
+
+        /// <summary>Works out where the wheels touch. The next step then sees springs that do not move.</summary>
+        private void FindGround()
+        {
+            for (int i = 0; i < _wheels.Length; i++) ProbeGround(i, designMass / _wheels.Length, Time.fixedDeltaTime);
+        }
+
         /// <summary>Puts the truck back on its wheels where it stands.</summary>
         public void Recover()
         {

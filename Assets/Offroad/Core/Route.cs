@@ -27,6 +27,8 @@ namespace Offroad.Core
     {
         public const float Step = 2f; // m between points
 
+        /// <summary>Written in saved games and never shown. Do not change it.</summary>
+        public string Id;
         public string Name, Note;
         /// <summary>Width of the level part, m. The truck is 2.5 m wide.</summary>
         public float Width = 4f;

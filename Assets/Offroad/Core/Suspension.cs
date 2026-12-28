@@ -21,6 +21,15 @@ namespace Offroad.Core
         public SuspensionConfig Copy() => (SuspensionConfig)MemberwiseClone();
     }
 
+    /// <summary>How far a player can turn each setting. Tyre pressure has its limits in <see cref="TyreConfig"/>.</summary>
+    public static class SetupLimits
+    {
+        public const float LeastTravel = 0.30f, MostTravel = 0.60f;       // m
+        public const float LeastFrequency = 1.0f, MostFrequency = 2.4f;   // Hz
+        public const float LeastDamping = 0.10f, MostBump = 0.80f, MostRebound = 0.90f; // damping ratio
+        public const float MostAntiRoll = 1f;                             // share of the spring
+    }
+
     /// <summary>Ready-made suspension and tyre settings.</summary>
     public class SuspensionPreset
     {

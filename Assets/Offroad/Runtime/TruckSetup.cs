@@ -1,9 +1,10 @@
+using System;
 using Offroad.Core;
 using UnityEngine;
 
 namespace Offroad
 {
-    /// <summary>The workshop panel: suspension, tyre pressure and load, changed while driving and remembered.</summary>
+    /// <summary>The workshop panel: suspension, tyre pressure and load, changed while driving.</summary>
     public class TruckSetup : MonoBehaviour
     {
         public TruckController truck;
@@ -14,30 +15,30 @@ namespace Offroad
         public bool Open { get; private set; }
         /// <summary>Set while a job's cargo is on the bed; the practice logs are then left alone.</summary>
         public Cargo Carrying;
-        private const string Key = "Offroad.Setup.";
+        /// <summary>The player closed the panel.</summary>
+        public event Action Closed;
         private int _preset, _logs;
+        public int Preset => _preset;
+        /// <summary>Practice logs on the bed.</summary>
+        public int Logs => _logs;
 
         private void Start()
         {
             Use(SuspensionPreset.All[0]);
             SetLogs(logs.Length);
-            if (!SavedProgress.On) return; // checks always start from the standard setup
-            SuspensionConfig s = truck.suspension;
-            _preset = PlayerPrefs.GetInt(Key + "Preset", 0);
-            s.Travel = PlayerPrefs.GetFloat(Key + "Travel", s.Travel);
-            s.Frequency = PlayerPrefs.GetFloat(Key + "Frequency", s.Frequency);
-            s.BumpDamping = PlayerPrefs.GetFloat(Key + "Bump", s.BumpDamping);
-            s.ReboundDamping = PlayerPrefs.GetFloat(Key + "Rebound", s.ReboundDamping);
-            s.AntiRoll = PlayerPrefs.GetFloat(Key + "AntiRoll", s.AntiRoll);
-            truck.tyre.Pressure = PlayerPrefs.GetFloat(Key + "Pressure", truck.tyre.Pressure);
-            SetLogs(PlayerPrefs.GetInt(Key + "Logs", logs.Length));
         }
 
         public void Use(SuspensionPreset preset)
         {
-            _preset = System.Array.IndexOf(SuspensionPreset.All, preset);
-            truck.suspension = preset.Suspension.Copy();
-            truck.tyre.Pressure = preset.Pressure;
+            Use(Array.IndexOf(SuspensionPreset.All, preset), preset.Suspension.Copy(), preset.Pressure);
+        }
+
+        /// <summary>Settings of the player's own, begun from a ready-made one.</summary>
+        public void Use(int preset, SuspensionConfig suspension, float pressure)
+        {
+            _preset = preset;
+            truck.suspension = suspension;
+            truck.tyre.Pressure = pressure;
         }
 
         public void SetLogs(int count)
@@ -51,25 +52,11 @@ namespace Offroad
         public void Toggle()
         {
             Open = !Open;
-            if (!Open) Save();
+            if (!Open) Closed?.Invoke();
         }
 
-        /// <summary>Closes the panel without keeping the changes for next time.</summary>
+        /// <summary>Closes the panel without telling anyone.</summary>
         public void Close() => Open = false;
-
-        private void Save()
-        {
-            SuspensionConfig s = truck.suspension;
-            PlayerPrefs.SetInt(Key + "Preset", _preset);
-            PlayerPrefs.SetFloat(Key + "Travel", s.Travel);
-            PlayerPrefs.SetFloat(Key + "Frequency", s.Frequency);
-            PlayerPrefs.SetFloat(Key + "Bump", s.BumpDamping);
-            PlayerPrefs.SetFloat(Key + "Rebound", s.ReboundDamping);
-            PlayerPrefs.SetFloat(Key + "AntiRoll", s.AntiRoll);
-            PlayerPrefs.SetFloat(Key + "Pressure", truck.tyre.Pressure);
-            PlayerPrefs.SetInt(Key + "Logs", _logs);
-            PlayerPrefs.Save();
-        }
 
         // Drawn on a 720 high page that is scaled to the screen.
         private static float Scale => Screen.height / (Pad.OnPhone ? 520f : 720f);
@@ -101,11 +88,11 @@ namespace Offroad
             y += 74f + Extra * 2f;
 
             SuspensionConfig s = truck.suspension;
-            s.Frequency = Slider(ref y, x, w, "Springs", s.Frequency, 1.0f, 2.4f, $"{s.Frequency:0.00} Hz");
-            s.Travel = Slider(ref y, x, w, "Wheel travel", s.Travel, 0.30f, 0.60f, $"{s.Travel * 100f:0} cm");
-            s.BumpDamping = Slider(ref y, x, w, "Damping, up", s.BumpDamping, 0.10f, 0.80f, $"{s.BumpDamping * 100f:0} %");
-            s.ReboundDamping = Slider(ref y, x, w, "Damping, down", s.ReboundDamping, 0.10f, 0.90f, $"{s.ReboundDamping * 100f:0} %");
-            s.AntiRoll = Slider(ref y, x, w, "Anti-roll bar", s.AntiRoll, 0f, 1f, $"{s.AntiRoll * 100f:0} %");
+            s.Frequency = Slider(ref y, x, w, "Springs", s.Frequency, SetupLimits.LeastFrequency, SetupLimits.MostFrequency, $"{s.Frequency:0.00} Hz");
+            s.Travel = Slider(ref y, x, w, "Wheel travel", s.Travel, SetupLimits.LeastTravel, SetupLimits.MostTravel, $"{s.Travel * 100f:0} cm");
+            s.BumpDamping = Slider(ref y, x, w, "Damping, up", s.BumpDamping, SetupLimits.LeastDamping, SetupLimits.MostBump, $"{s.BumpDamping * 100f:0} %");
+            s.ReboundDamping = Slider(ref y, x, w, "Damping, down", s.ReboundDamping, SetupLimits.LeastDamping, SetupLimits.MostRebound, $"{s.ReboundDamping * 100f:0} %");
+            s.AntiRoll = Slider(ref y, x, w, "Anti-roll bar", s.AntiRoll, 0f, SetupLimits.MostAntiRoll, $"{s.AntiRoll * 100f:0} %");
             truck.tyre.Pressure = Slider(ref y, x, w, "Tyre pressure", truck.tyre.Pressure, TyreConfig.LowestPressure, TyreConfig.RoadPressure, $"{truck.tyre.Pressure:0.0} bar");
             if (Carrying != null)
             {
