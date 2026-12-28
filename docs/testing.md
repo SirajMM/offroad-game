@@ -1,7 +1,6 @@
 # Testing
 
-Results of 28 December 2026, from clean checkouts. The driving tests ran on commit `0638797`; only the Android build
-script changed after it.
+Results of 28 December 2026, from a clean checkout of commit `ff5137a`. Nothing in the game changed after it.
 
 | Tests | Result | Needs |
 |---|---|---|
@@ -67,6 +66,7 @@ project and can need more than 3.5 GB of memory; later runs need about 2 GB each
 - Do not copy the `Library` folder to another checkout. "Create Test Scene" then saved a `TrackLook.asset` without its
   script, and the game stopped at start. A clean checkout works.
 - `DriveCheck` counts on four routes and eight jobs.
+- Figures are rounded: the empty truck tips at 40 or 41 degrees from run to run, both at 0.85 g.
 
 ## Before a change is finished
 

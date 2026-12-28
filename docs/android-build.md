@@ -67,16 +67,20 @@ Two builds of the same code are not identical byte for byte. Note the commit, no
 
 ## Last builds
 
-28 December 2026, commit `7b8e3e4`, from a clean checkout, with JDK 21 and NDK 28.2:
+28 December 2026, commit `9652f46`, from a clean checkout on Linux, with only the tools listed above:
 
-| | Development APK | Release check APK | Release check AAB |
+| | Development APK | Release check AAB | Release check APK |
 |---|---|---|---|
-| Size | 44 MB | 36 MB | 36 MB |
+| Time | 257 s, first import not counted | 128 s | 14 s, straight after the AAB |
+| Errors, warnings | 0, 0 | 0, 0 | 0, 0 |
+| Size | 45 MB | 37 MB | 37 MB |
 | Test code | In | Not in | Not in |
-| Debuggable, `INTERNET` permission | Yes, yes | No, no | Not looked at |
-| Native libraries aligned to 16 KB | Yes | Yes | Not looked at |
+| Debuggable, `INTERNET` permission | Yes, yes | Not looked at | No, no |
+| Native libraries aligned to 16 KB | Yes | Not looked at | Yes |
 | Signed with | Debug key | Debug key | Debug key |
-| Installed on a phone | No | No | - |
+| Installed on a phone | No | - | No |
+
+Afterwards Git showed no changed project files.
 
 ## Needed for a release
 
