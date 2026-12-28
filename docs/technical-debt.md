@@ -12,7 +12,6 @@ solved, and name it in the changelog. Numbers are not used again.
 | D2 | A missing or broken `TrackLook` stops the game at start | measured | `Runtime/TestTrack.cs` |
 | D3 | Nothing is saved when the app goes to the background | code | `Runtime/TruckSetup.cs`, `DeliveryRun.cs` |
 | D4 | All six quality levels use the same pipeline, so there is no setting for weaker phones | code | `Editor/OffroadLook.cs`, `ProjectSettings/QualitySettings.asset` |
-| D5 | Android builds depend on one computer's tools | measured | [android-build.md](android-build.md) |
 | D6 | No real release yet: final app ID, company name, version numbers and key are missing | code | [android-build.md](android-build.md) |
 
 ## Medium

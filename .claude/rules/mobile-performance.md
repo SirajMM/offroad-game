@@ -10,6 +10,9 @@ paths:
 
 The limits are in `docs/performance.md`. The graphics chip is the bottleneck on the one phone measured so far.
 
+Do not make an important simulation simpler to gain speed: see the [vision](../../docs/vision.md#quality). Quality levels and
+adaptive settings change the picture only, never how the truck drives.
+
 ## Before and after
 
 Measure on a phone before and after a change made for speed, with the same scene and settings. Keep it only if it helps.

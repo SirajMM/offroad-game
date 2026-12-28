@@ -22,31 +22,29 @@ key.
 
 ## Tools
 
-What editor 6000.0.85f2 asks for, from its own module list (`modules.json`), and what was used so far:
+The set that Unity Hub installs for editor 6000.0.85f2, from its own module list (`modules.json`), and nothing else:
 
-| Tool | Unity asks for | Used so far | Unity's download |
-|---|---|---|---|
-| Android Build Support | same version as the editor | installed | - |
-| JDK | OpenJDK 17.0.18+8 | Temurin 21.0.13, labelled as 17 | 122 MB |
-| NDK | r27c (27.2.12479018) | 28.2.13676358 | 664 MB |
-| SDK platform | 36 | 36 | 66 MB |
-| SDK build tools | 36.0.0 | 36.0.0 | 64 MB |
-| CMake | 3.22.1 | a private copy | 22 MB |
-| Command line tools | 16.0 | a private copy | 166 MB |
-| Platform tools | 37.0.1 | installed | 9 MB |
-| Gradle | 9.3.1, comes with Unity | the same | - |
+| Tool | Version | Download |
+|---|---|---|
+| Android Build Support | same as the editor | 683 MB |
+| OpenJDK | 17.0.18+8 | 122 MB |
+| NDK | r27c (27.2.12479018) | 664 MB |
+| SDK platforms | 36, used for the build; the Hub adds 34, 35 and 37.0 | 261 MB |
+| SDK build tools | 36.0.0 | 64 MB |
+| CMake | 3.22.1 | 22 MB |
+| Command line tools | 16.0 | 166 MB |
+| Platform tools, with `adb` | 37.0.1 | 9 MB |
+| Gradle | 9.3.1 | comes with Android Build Support |
 
-**Recommended:** install Unity's own set through Unity Hub (about 1.1 GB). Every computer then has the same tools, and
-the workarounds below are no longer needed. This also needs the Android SDK licences to be accepted.
+They live in the editor's own folder, under `Editor/Data/PlaybackEngines/AndroidPlayer`, so another Android Studio or JDK
+on the computer does not matter. Older notes mention JDK 21 and NDK 28.2: a workaround used until 28 December 2026.
 
 ## Build
 
-> **Not tried yet.** The Android tools from Unity are not on the computer used so far. Every build until now was made
-> [with other tools](#with-other-tools). The build script itself is tested.
-
 1. Install editor 6000.0.85f2 in Unity Hub with **Android Build Support** and, below it, **OpenJDK** and **Android SDK &
    NDK Tools**. The Hub shows Google's licence; read it before you accept.
-2. In Unity, open Preferences > External Tools and leave all "installed with Unity" boxes ticked.
+2. In Unity, open Preferences > External Tools. The boxes for JDK, SDK and NDK **installed with Unity** must be ticked, as
+   they are in a new installation.
 3. Choose a build from the menu, or run it without a window. Close the editor first, or use a second checkout:
 
 ```bash
@@ -56,41 +54,16 @@ the workarounds below are no longer needed. This also needs the Android SDK lice
 
 4. Look for `ANDROIDBUILD Succeeded` in the log, then install: `adb install -r Build/offroad-development.apk`
 
-Unity can use up to 5 GB of memory. After the build, the script puts all project settings back.
+After the build, the script puts all project settings back.
 
 Two builds of the same code are not identical byte for byte. Note the commit, not the file.
 
-## With other tools
+### When it does not work
 
-This is how every build so far was made, with JDK 21 and NDK 28.2. A build from a clean checkout took 4 min 40 s on
-28 December 2026 and gave a 45 MB app.
-
-`AndroidBuild` writes an Android project when `ANDROID_NDK` is set; Gradle then builds the app.
-
-```bash
-ANDROID_JDK=<JDK> ANDROID_SDK=<SDK with platform 36> ANDROID_NDK=<NDK> \
-  <Unity 6000.0.85f2>/Editor/Unity -batchmode -projectPath . -buildTarget Android \
-  -executeMethod Offroad.EditorTools.AndroidBuild.Development -logFile android.log
-```
-
-Then, in `Build/offroad-development`:
-
-1. Replace the NDK version `27.2.12479018` with yours in `launcher/build.gradle`, `unityLibrary/build.gradle` and
-   `gradle.properties`.
-2. Build with the Gradle that comes with Unity, 9.3.1:
-
-```bash
-JAVA_HOME=<JDK> ANDROID_HOME=<SDK> <JDK>/bin/java \
-  -classpath <Unity 6000.0.85f2>/Editor/Data/PlaybackEngines/AndroidPlayer/Tools/gradle/lib/gradle-launcher-9.3.1.jar \
-  org.gradle.launcher.GradleMain --no-daemon assembleDebug
-```
-
-The app is `launcher/build/outputs/apk/debug/launcher-debug.apk`.
-
-- **JDK:** Unity accepts only JDK 17. The JDK 21 used so far was a folder of links whose `release` file says 17. That is a
-  workaround; use a real JDK 17 where possible.
-- **Editor settings:** this changes the JDK, SDK and NDK paths under Preferences > External Tools and leaves them changed.
-- **Memory:** Unity used up to 5 GB.
+- **"JDK / SDK / NDK not found":** a tool is missing in the Hub, or a box in External Tools is not ticked. A message about
+  a wrong NDK version means the same. Do not switch the version check off.
+- **Unity Hub without a window** (3.x on Linux) cannot install modules; use its window or Unity's own command line tool.
+- **Not enough memory:** Unity and Gradle together need up to 6.2 GB (measured). Close other programs.
 
 ## Last builds
 

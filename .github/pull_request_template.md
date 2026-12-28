@@ -10,7 +10,7 @@
 
 <!-- Only what you ran yourself on this code, with the result. List what you did not run. -->
 
-- [ ] Physics tests:
+- [ ] Physics tests and `tools/check_repository.py`:
 - [ ] Driving tests (which parts):
 - [ ] On a phone (which one):
 

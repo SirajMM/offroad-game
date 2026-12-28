@@ -71,3 +71,19 @@ test.
 A development build and a release check, in `AndroidBuild`. Unity's Build Profiles were left aside for now: they keep a
 second copy of all player settings in files that are hard to review. **Cost:** settings are in code. **To be looked at
 again** when the final app ID and key exist.
+
+## 14. Apache License 2.0
+
+Chosen by the owner on 28 December 2026. **Why:** well known, settles patents and the terms of contributions, and keeps the
+game's name out. **Left aside:** MIT says nothing on patents or names; the GPL fits badly with Unity's closed engine and
+app stores. **Cost:** anyone may publish their own version, also for money.
+
+## 15. Automatic tests without Unity
+
+GitHub runs only what needs no Unity. **Why:** a minute, free, no secret that code from a fork could steal. **Cost:** a
+change that breaks Runtime is not noticed there, so the driving tests stay a duty of whoever makes the change.
+
+## 16. Only the Android tools Unity installs
+
+No other JDK, SDK or NDK, and no switched-off version check. **Why:** the same build on every computer. **Cost:** about
+1.3 GB more for each editor.

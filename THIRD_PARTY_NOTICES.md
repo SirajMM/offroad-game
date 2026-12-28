@@ -1,6 +1,22 @@
 # Third-party notices
 
-What in this repository was not made for it, and what the game needs from others. Checked on 28 December 2026.
+Which licence covers which file, what was not made for this project, and what the game needs from others. Checked on
+28 December 2026.
+
+## Which licence covers what
+
+| Files | Licence |
+|---|---|
+| Everything not named below: code, shaders, scene, materials, settings, tests, tools, documents, `clod.png`, `puff.png`, pictures in `docs/images` | [Apache License 2.0](LICENSE), copyright 2026 SirajMM and contributors |
+| Files from Poly Haven in `Assets/Offroad/Textures`, listed below, `fir_bough.png` included | CC0 1.0. The project claims no rights in them |
+| Unity's editor, engine and packages | Unity's own terms. They are not in this repository |
+
+Files in `ProjectSettings`, `Packages`, `Assets/DefaultVolumeProfile.asset`, `Assets/UniversalRenderPipelineGlobalSettings.asset`
+and the `.meta` files are written by Unity. Our licence covers only what this project chose in them, not Unity's format or
+default values.
+
+There is no `NOTICE` file. The Apache License asks for one only to pass on notices of Apache-licensed work that is built in,
+and there is none. It would be needed if such work is added.
 
 ## In this repository
 
@@ -35,6 +51,6 @@ A published app has to carry the notices of the parts built into it. That list i
 
 ## Adding something
 
-Only material whose licence allows sharing the **source file in a public repository** and using it in an app. CC0 is
+Only material whose licence fits with Apache-2.0 and allows sharing the **source file in a public repository** and using it in an app. CC0 is
 best. The standard licence of the Unity Asset Store does not allow this, for free assets either. Add a row here in the
 same change.

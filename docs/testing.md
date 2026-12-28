@@ -115,15 +115,22 @@ unzip -p <app.apk> assets/bin/Data/Managed/Metadata/global-metadata.dat | string
 
 A release check gives 0, a development build more. In an `.aab`, the path starts with `base/`.
 
-## Automatic tests: proposal
+## Automatic tests
 
-Not set up yet; it needs the owner's agreement.
+GitHub runs [tests.yml](../.github/workflows/tests.yml) for every pull request and every push to `main`. It takes about a
+minute and is free for a public repository.
 
-| Step | What | Cost |
-|---|---|---|
-| 1. Now | GitHub Actions runs the physics and assembly checks for every pull request and on `main` | Free for a public repository, about a minute, no secrets |
-| 2. Now | GitHub's secret scanning with push protection | Free, a repository setting |
-| 3. Later | Unity compile, driving tests and Android build, for example with [GameCI](https://game.ci) | A Unity licence stored as a secret, 10 GB downloads, tests that draw need a graphics chip or a slow stand-in |
+| Check | What |
+|---|---|
+| Physics and assembly tests | The same `dotnet run` as above |
+| Repository check, `tools/check_repository.py` | Every asset has its `.meta` file and an id of its own; links in documents work; no builds, keys, tokens or files over 10 MB |
 
-For step 1: only the right to read the repository, `actions/checkout` and `actions/setup-dotnet` fixed to a commit, and the
-result required before a merge. Step 3 must not run for pull requests from forks, because they could read the secret.
+The summary page of a run shows how many passed and names what failed.
+
+**Safety.** The workflow may only read the repository and gets no secrets, so code from a fork cannot do harm with it. It
+must stay on `pull_request`, never `pull_request_target`. The two ready-made actions, both from GitHub, are fixed to a
+commit. There is no package cache, because the tests use no packages.
+
+**Not covered:** everything that needs Unity, so compiling Runtime, the driving tests and Android builds. Run those
+yourself. They could follow with [GameCI](https://game.ci), but need a Unity licence as a secret, large downloads and
+a stand-in for the graphics chip, and must not run for pull requests from forks.
