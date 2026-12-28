@@ -10,7 +10,7 @@ solved, and name it in the changelog. Numbers are not used again.
 | # | Debt | Evidence | Where |
 |---|---|---|---|
 | D2 | A missing or broken `TrackLook` stops the game at start | measured | `Runtime/TestTrack.cs` |
-| D3 | Nothing is saved when the app goes to the background | code | `Runtime/TruckSetup.cs`, `DeliveryRun.cs` |
+| D3 | When Android ends the app in the background, the running job, the truck's place and setup changes in an open panel are lost. Money and results are safe: they are saved when a job ends ([plan](plans/phase-1.1.md)) | code | `Runtime/TruckSetup.cs`, `DeliveryRun.cs` |
 | D4 | All six quality levels use the same pipeline, so there is no setting for weaker phones | code | `Editor/OffroadLook.cs`, `ProjectSettings/QualitySettings.asset` |
 | D6 | No real release yet: final app ID, company name, version numbers and key are missing | code | [android-build.md](android-build.md) |
 
@@ -18,7 +18,7 @@ solved, and name it in the changelog. Numbers are not used again.
 
 | # | Debt | Evidence | Where |
 |---|---|---|---|
-| D7 | After a frame of 0.33 s, 33 physics steps run at once, which can make a stutter longer | code | `ProjectSettings/TimeManager.asset` |
+| D7 | After a frame of 0.33 s, 33 physics steps run at once. If a step ever costs more than 10 ms, the game falls to about four frames a second ([measured](plans/phase-1.1.md#what-was-measured)) | measured on a computer | `ProjectSettings/TimeManager.asset` |
 | D8 | Trucks, routes, jobs, cargo and surfaces are written in code | code | `TestTrack.BuildTruck`, `Core/Land.cs`, `Core/Delivery.cs` |
 | D9 | `RouteMap` and `DeliveryRun` refer to each other, as do `CargoBed` and `TruckSetup` | code | `Runtime` |
 | D10 | `RouteMap` draws, shows panels, moves the truck and pauses; `TestTrack` builds world and truck | code | `Runtime` |

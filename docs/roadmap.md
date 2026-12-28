@@ -23,6 +23,8 @@ They are goals, not designs: each needs a plan and the owner's agreement before 
 
 ## 1. Critical issues
 
+The next step, saving, start and timing, has a [detailed plan](plans/phase-1.1.md). It waits for the owner's agreement.
+
 - [x] Phone fixes: simpler far trees and mud, resolution that adapts, buttons for several fingers
 - [ ] Check the buttons by hand with two fingers
 - [ ] Save when the app goes to the background
