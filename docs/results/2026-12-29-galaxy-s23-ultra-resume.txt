@@ -1,0 +1,83 @@
+# Leaving the game with Home and coming back, 29 December 2026. Galaxy S23 Ultra, Android 17, development build with extra
+# lines for each 3 s window of PhoneQuality, BEFORE the fix. First: away for 20 s and 4 s. Then: Home pressed just after a window began.
+DRIVECHECK resume 3.97 s: ready
+DRIVECHECK window ends at 8.02: 181 frames, 0 late, 0 %, last frame 17 ms, scale 0.85
+DRIVECHECK window ends at 11.04: 181 frames, 0 late, 0 %, last frame 17 ms, scale 0.85
+DRIVECHECK window ends at 14.05: 181 frames, 0 late, 0 %, last frame 17 ms, scale 0.85
+DRIVECHECK resume 16.42 s: pause True
+DRIVECHECK resume 16.47 s: focus False
+DRIVECHECK resume 36.93 s: focus True
+DRIVECHECK resume 36.93 s: pause False
+DRIVECHECK window ends at 37.04: 141 frames, 1 late, 1 %, last frame 20653 ms, scale 0.85
+DRIVECHECK resume 37.04 s: frame 1 after coming back: 20653 ms, 2 steps, game time 20 ms, late so far 1
+DRIVECHECK resume 38.01 s: after 60 frames the truck has moved 0.00 cm
+DRIVECHECK window ends at 40.05: 181 frames, 0 late, 0 %, last frame 17 ms, scale 0.85
+DRIVECHECK window ends at 43.07: 181 frames, 0 late, 0 %, last frame 17 ms, scale 0.85
+DRIVECHECK window ends at 46.08: 181 frames, 0 late, 0 %, last frame 17 ms, scale 0.85
+DRIVECHECK window ends at 49.10: 181 frames, 0 late, 0 %, last frame 17 ms, scale 0.85
+DRIVECHECK window ends at 52.11: 181 frames, 0 late, 0 %, last frame 17 ms, scale 0.85
+DRIVECHECK window ends at 55.13: 181 frames, 0 late, 0 %, last frame 17 ms, scale 0.85
+DRIVECHECK window ends at 58.15: 181 frames, 0 late, 0 %, last frame 17 ms, scale 0.85
+DRIVECHECK resume 58.61 s: pause True
+DRIVECHECK resume 58.64 s: focus False
+DRIVECHECK resume 63.05 s: pause False
+DRIVECHECK resume 63.06 s: pause True
+DRIVECHECK resume 63.07 s: focus True
+DRIVECHECK resume 63.19 s: pause False
+DRIVECHECK window ends at 63.19: 26 frames, 2 late, 8 %, last frame 4620 ms, scale 0.85
+DRIVECHECK resume 63.19 s: frame 1 after coming back: 4620 ms, 2 steps, game time 20 ms, late so far 1
+DRIVECHECK resume 63.22 s: frame 3 after coming back: 29 ms, 3 steps, game time 29 ms, late so far 2
+DRIVECHECK resume 64.17 s: after 60 frames the truck has moved 0.00 cm
+DRIVECHECK window ends at 66.21: 181 frames, 1 late, 1 %, last frame 17 ms, scale 0.85
+DRIVECHECK window ends at 69.23: 181 frames, 0 late, 0 %, last frame 17 ms, scale 0.85
+DRIVECHECK window ends at 72.24: 181 frames, 0 late, 0 %, last frame 17 ms, scale 0.85
+DRIVECHECK window ends at 75.26: 181 frames, 0 late, 0 %, last frame 17 ms, scale 0.85
+DRIVECHECK window ends at 78.27: 181 frames, 0 late, 0 %, last frame 17 ms, scale 0.85
+DRIVECHECK window ends at 81.29: 181 frames, 0 late, 0 %, last frame 17 ms, scale 0.85
+DRIVECHECK window ends at 84.31: 181 frames, 0 late, 0 %, last frame 17 ms, scale 0.85
+
+DRIVECHECK resume 3.56 s: ready
+DRIVECHECK window ends at 8.01: 181 frames, 0 late, 0 %, last frame 17 ms, scale 0.85
+DRIVECHECK window ends at 11.03: 181 frames, 0 late, 0 %, last frame 17 ms, scale 0.85
+DRIVECHECK resume 11.22 s: pause True
+DRIVECHECK resume 11.25 s: focus False
+DRIVECHECK resume 15.40 s: pause False
+DRIVECHECK resume 15.40 s: pause True
+DRIVECHECK resume 15.59 s: focus True
+DRIVECHECK resume 15.71 s: pause False
+DRIVECHECK window ends at 15.71: 10 frames, 2 late, 20 %, last frame 4510 ms, scale 0.85
+DRIVECHECK resume 15.71 s: resolution 0.85 to 0.75
+DRIVECHECK resume 15.71 s: frame 1 after coming back: 4510 ms, 2 steps, game time 20 ms, late so far 1
+DRIVECHECK resume 15.77 s: frame 4 after coming back: 33 ms, 3 steps, game time 33 ms, late so far 2
+DRIVECHECK resume 16.70 s: after 60 frames the truck has moved 0.00 cm
+DRIVECHECK window ends at 18.72: 180 frames, 1 late, 1 %, last frame 17 ms, scale 0.75
+DRIVECHECK window ends at 21.74: 181 frames, 0 late, 0 %, last frame 17 ms, scale 0.75
+DRIVECHECK window ends at 24.75: 181 frames, 0 late, 0 %, last frame 17 ms, scale 0.75
+DRIVECHECK resume 24.94 s: frame 552 after coming back: 50 ms, 5 steps, game time 50 ms, late so far 1
+DRIVECHECK resume 24.96 s: pause True
+DRIVECHECK resume 24.98 s: focus False
+DRIVECHECK resume 29.11 s: pause False
+DRIVECHECK resume 29.11 s: pause True
+DRIVECHECK resume 29.34 s: focus True
+DRIVECHECK resume 29.46 s: pause False
+DRIVECHECK window ends at 29.47: 10 frames, 2 late, 20 %, last frame 4536 ms, scale 0.75
+DRIVECHECK resume 29.47 s: resolution 0.75 to 0.65
+DRIVECHECK resume 29.47 s: frame 1 after coming back: 4536 ms, 2 steps, game time 20 ms, late so far 2
+DRIVECHECK resume 29.50 s: frame 3 after coming back: 29 ms, 3 steps, game time 29 ms, late so far 3
+DRIVECHECK resume 30.45 s: after 60 frames the truck has moved 0.00 cm
+DRIVECHECK window ends at 32.48: 181 frames, 1 late, 1 %, last frame 17 ms, scale 0.65
+DRIVECHECK window ends at 35.50: 181 frames, 0 late, 0 %, last frame 17 ms, scale 0.65
+DRIVECHECK window ends at 38.52: 181 frames, 0 late, 0 %, last frame 17 ms, scale 0.65
+DRIVECHECK resume 38.69 s: frame 553 after coming back: 33 ms, 3 steps, game time 33 ms, late so far 1
+DRIVECHECK resume 38.70 s: pause True
+DRIVECHECK resume 38.73 s: focus False
+DRIVECHECK resume 42.86 s: pause False
+DRIVECHECK resume 42.86 s: pause True
+DRIVECHECK resume 43.07 s: focus True
+DRIVECHECK resume 43.19 s: pause False
+DRIVECHECK window ends at 43.20: 10 frames, 2 late, 20 %, last frame 4517 ms, scale 0.65
+DRIVECHECK resume 43.20 s: frame 1 after coming back: 4517 ms, 2 steps, game time 20 ms, late so far 2
+DRIVECHECK resume 43.23 s: frame 3 after coming back: 32 ms, 3 steps, game time 32 ms, late so far 3
+DRIVECHECK resume 44.18 s: after 60 frames the truck has moved 0.00 cm
+DRIVECHECK window ends at 46.21: 181 frames, 1 late, 1 %, last frame 17 ms, scale 0.65
+DRIVECHECK window ends at 49.22: 181 frames, 0 late, 0 %, last frame 17 ms, scale 0.65

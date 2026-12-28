@@ -23,7 +23,8 @@ They are goals, not designs: each needs a plan and the owner's agreement before 
 
 ## 1. Critical issues
 
-The next step, saving, start and timing, has a [detailed plan](plans/phase-1.1.md). It waits for the owner's agreement.
+Saving and the start are built on branches and wait for the owner's approval ([plan](plans/phase-1.1.md)). The lines are
+ticked when they are in `main`.
 
 - [x] Phone fixes: simpler far trees and mud, resolution that adapts, buttons for several fingers
 - [x] Check the buttons by hand with two fingers

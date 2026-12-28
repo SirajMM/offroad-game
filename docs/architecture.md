@@ -7,6 +7,9 @@ How the game is put together today, and where it is weak. The plan to improve it
 ```mermaid
 graph RL
   Runtime[Offroad.Runtime: the game] --> Core[Offroad.Core: rules and physics]
+  Runtime --> Saving[Offroad.Saving: saved games]
+  Saving --> Core
+  DevTools --> Saving
   DevTools[Offroad.DevTools: self-driving tests] --> Runtime
   DevTools --> Core
   Editor[Offroad.Editor: menu, look, builds] --> Runtime
@@ -18,21 +21,26 @@ An arrow means "uses". Nothing points the other way, and [physics tests](testing
 | Assembly, folder in `Assets/Offroad` | What it may use | In a release |
 |---|---|---|
 | **Core** | Plain C# only. Its definition blocks Unity | Yes |
-| **Runtime** | Core, Unity, URP | Yes |
-| **DevTools** | Runtime, Core, Unity, URP | No: only in the editor and in development builds |
+| **Saving** | Core and plain C#. Its definition blocks Unity | Yes |
+| **Runtime** | Core, Saving, Unity, URP | Yes |
+| **DevTools** | Runtime, Saving, Core, Unity, URP | No: only in the editor and in development builds |
 | **Editor** | Runtime, Core, Unity, URP | No: only in the editor |
 
-`Tests.Headless` compiles Core without Unity. The game does not know its tests: they start themselves, and switch
+`Tests.Headless` compiles Core and Saving without Unity. The game does not know its tests: they start themselves, and switch
 `SavedProgress` off so that a test never touches the player's money and results.
 
-**The rule:** physics, money and job rules go in Core and get a headless test. Runtime reads the ground, applies forces,
-draws, and takes input.
+**The rule:** physics, money and job rules go in Core, everything about the saved file in Saving, and both get a headless
+test. Runtime reads the ground, applies forces, draws, and takes input.
 
 There are no prefabs or models. The hills, places and truck are built in code when the scene starts.
 
 ## Start of the scene
 
-`TestTrack.Awake` builds everything in this order and connects the parts through public fields:
+`TestTrack.Awake` first asks `TrackLook.Problem` whether a material, sign or the colour grading is missing. If so, or if
+anything goes wrong while building, `StartError` switches everything off and shows a page; the reason is in the log. Builds
+stop on the same check (`Editor/LookCheck`), also from the menu "Offroad > Check Setup".
+
+Then it builds everything in this order and connects the parts through public fields:
 
 1. Steps of 0.01 s, a limit of 60 frames a second
 2. `Land.Create`: hills, erosion and the four routes
@@ -40,8 +48,11 @@ There are no prefabs or models. The hills, places and truck are built in code wh
 4. `LandMesh`: the visible hills and their colliders
 5. Signs, mud holes, rocks and trees along the routes, then the five stops
 6. The truck, with its winch, setup, cargo bed and effects
-7. Input, map, jobs, camera and colour grading
+7. Input, map, jobs, `GameSave`, camera and colour grading
 8. `WarmUp`, on phones only
+
+After all of it has started and before the first physics step, `GameSave.Start` brings back the
+[saved game](save-system.md#how-it-comes-back).
 
 The scene file holds only the camera, the sun, the sky and one object with `TestTrack` and its `TrackLook`.
 
@@ -55,14 +66,18 @@ The scene file holds only the camera, the sun, the sky and one object with `Test
 | `WinchModel` (Core), `Winch`, `WinchAnchor` | Winch rules; cable and hook; things to hook to |
 | `Land`, `Route` (Core), `LandMesh`, `SurfaceZone` | Hills and roads; their picture; which ground is where |
 | `Jobs`, `Delivery`, `CargoState` (Core) | Places and jobs; stages and pay; damage to cargo |
-| `DeliveryRun`, `CargoBed` | Runs a job on screen and saves results; shows and spills cargo |
+| `DeliveryRun`, `CargoBed` | Runs a job on screen; shows and spills cargo |
 | `TruckInput`, `Pad` | Keys and touch; buttons for several fingers |
 | `TruckSetup`, `RouteMap` | The setup panel; the map and job list |
 | `TruckCamera`, `WheelEffects` | Camera; mud, dust and dirt |
 | `TruckModel`, `Scenery`, `Props`, `MeshBuilder` | Shapes made in code |
 | `PhoneQuality`, `WarmUp` | Resolution that adapts; first drawing behind a loading screen |
-| `SavedProgress` | Whether progress is read and kept |
+| `SaveData`, `SaveUpgrade`, `SaveRepair` (Saving) | What is saved; older layouts; impossible values |
+| `SaveFile`, `SaveWriter` (Saving) | The file with its backup; writing on another thread |
+| `GameSave`, `SavedProgress` | When to save, and between file and game; whether and where |
+| `StartError`, `Notice` | Page when the game cannot start; short messages to the player |
 | `DriveCheck`, `CheckMode` (DevTools) | Self-driving tests; finding out whether to run them |
+| `StartCheck`, `SaveCheck`, `TimingCheck` (DevTools) | Broken starts; restarts; time of physics steps |
 
 ## One physics step
 
@@ -102,18 +117,19 @@ the visible surface.
 
 ## What is saved
 
-In Unity's `PlayerPrefs`: the truck setup when its panel closes, and money, jobs done and best results after each job.
-Best results are stored by the job's **place in the list**. A job in progress, the truck's position and the ruts are not
-saved. Self-driving tests neither read nor save money and results.
+Money, results, the running job with its cargo, the truck with setup, switches and winch, and the chosen route. All of it is
+in [save-system.md](save-system.md). Ruts are not saved. Self-driving tests never touch a player's progress: they switch
+saving off or use a folder of their own.
 
 ## How to add things
 
-- **A job:** add a `Make(...)` line at the **end** of `All` in the `Jobs` constructor (`Core/Delivery.cs`). Elsewhere in
-  the list it would mix up saved best results. `DriveCheck` drives eight jobs; raise that number.
-- **A route:** add a `Route` in `Land.Create`. Its number is also used for sign materials (`TrackLook.signs`), map
-  colours (`RouteMap.Colors`), the jobs and the tests, so each of those needs an entry too.
+- **A job:** add a `Make(...)` line to `All` in the `Jobs` constructor (`Core/Delivery.cs`), with an ID that never changes:
+  saved games use it. `DriveCheck` drives eight jobs; raise that number.
+- **A route:** add a `Route` with an ID of its own in `Land.Create`. Its number is also used for sign materials
+  (`TrackLook.signs`), map colours (`RouteMap.Colors`), the jobs and the tests, so each of those needs an entry too.
 - **A surface:** add it in `Core/Surface.cs`, with a source for its grip, then use it from a `SurfaceZone` or `Land`.
 - **A second truck:** not supported yet. The only one is written out in `TestTrack.BuildTruck`.
+- **Something to save:** see [changing the layout](save-system.md#changing-the-layout).
 
 ## Known weaknesses
 

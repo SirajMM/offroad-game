@@ -1,0 +1,32 @@
+# Pausing on the Android emulator, 29 December 2026, WITH the fix. Android 17, 800x360. The first drop is the emulator's own slow start.
+DRIVECHECK resume 9.91 s: ready
+DRIVECHECK resume 11.41 s: resolution 0.85 to 0.75
+DRIVECHECK resume 16.74 s: pause True
+DRIVECHECK resume 16.81 s: focus False
+DRIVECHECK resume 20.67 s: focus True
+DRIVECHECK resume 20.69 s: pause False
+DRIVECHECK resume 20.73 s: frame 1 after coming back: 4017 ms, 2 steps, game time 20 ms, late so far 1
+DRIVECHECK resume 21.71 s: after 60 frames the truck has moved 0.00 cm
+DRIVECHECK resume 23.01 s: frame 137 after coming back: 33 ms, 3 steps, game time 33 ms, late so far 1
+DRIVECHECK resume 23.04 s: frame 138 after coming back: 33 ms, 4 steps, game time 33 ms, late so far 2
+DRIVECHECK resume 23.41 s: frame 152 after coming back: 150 ms, 15 steps, game time 150 ms, late so far 3
+DRIVECHECK resume 25.87 s: pause True
+DRIVECHECK resume 25.91 s: focus False
+DRIVECHECK resume 29.92 s: focus True
+DRIVECHECK resume 29.93 s: pause False
+DRIVECHECK resume 29.97 s: frame 1 after coming back: 4117 ms, 2 steps, game time 20 ms, late so far 4
+DRIVECHECK resume 30.11 s: frame 3 after coming back: 117 ms, 12 steps, game time 117 ms, late so far 5
+DRIVECHECK resume 31.05 s: after 60 frames the truck has moved 0.00 cm
+DRIVECHECK resume 35.32 s: pause True
+DRIVECHECK resume 35.35 s: focus False
+DRIVECHECK resume 39.35 s: focus True
+DRIVECHECK resume 39.36 s: pause False
+DRIVECHECK resume 39.39 s: frame 1 after coming back: 4083 ms, 2 steps, game time 20 ms, late so far 1
+DRIVECHECK resume 39.82 s: frame 23 after coming back: 83 ms, 8 steps, game time 83 ms, late so far 2
+DRIVECHECK resume 40.43 s: after 60 frames the truck has moved 0.00 cm
+DRIVECHECK resume 44.97 s: pause True
+DRIVECHECK resume 45.00 s: focus False
+DRIVECHECK resume 49.02 s: focus True
+DRIVECHECK resume 49.02 s: pause False
+DRIVECHECK resume 49.06 s: frame 1 after coming back: 4100 ms, 2 steps, game time 20 ms, late so far 1
+DRIVECHECK resume 50.03 s: after 60 frames the truck has moved 0.00 cm

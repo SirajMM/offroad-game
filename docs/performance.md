@@ -108,9 +108,9 @@ Commit `9652f46`, 28 December 2026, one run, plugged in, battery 93 %, started c
 | Sand Pit Climb, all of it | 60 | 17 | 11.4-13.3 | 6.4-9.1 |
 
 Ready 3.5 s after the start. Thermal status 0 all the way, surface 37.0 to 37.6 °C. Memory 607 MB at the start, 694 MB at the
-end. On Ridge Ledge somebody left the game for 20 s and came back; the pause, and the main thread
-time of the ten seconds after it, which still counts the pause, are not in the table. The game then drew at a lower resolution
-for about 30 s without need; the 50 ms frame came as it went back up.
+end. On Ridge Ledge somebody left the game for 20 s and came back; the pause, and the main thread time of the ten seconds
+after it, which still counts the pause, are not in the table. The game then drew at a lower resolution for about 30 s without
+need; the 50 ms frame came as it went back up.
 
 Do not read the difference from the run before as progress: that one started with a warmer phone and an older mud.
 
@@ -128,11 +128,61 @@ Views at 2316x1080 in the editor, **before** the phone fixes, so without simpler
 
 The game's own `FixedUpdate` code took 0.17 to 0.18 ms a frame. This says little about a phone.
 
+## Physics after slow frames
+
+29 December 2026, **on a computer** ([all lines](results/2026-12-29-computer-physics-timing.txt)). Nothing in the game was
+changed. On a phone only the return from the background is measured; the cost of a step there is still **open**.
+
+**Today:** steps of 10 ms, 1.67 of them in a frame at 60 frames a second, at most 2. One step costs 0.13 ms, the worst 0.47
+ms.
+
+| Limit for catching up | Most steps after a 400 ms stop | Their work | Speed of the game at 8 / 4 fps | A frame when steps cost 12 ms more |
+|---|---|---|---|---|
+| **0.333 s, today** | 33 | 4.2 ms | 100 / 100 % | 322 ms |
+| 0.2 s | 20 | 2.6 ms | 100 / 79 % | 237 ms |
+| 0.1 s | 10 | 1.3 ms | 82 / 40 % | 122 ms |
+| 0.05 s | 5 | 0.6 ms | 41 / 20 % | 61 ms |
+
+- **At 22 frames a second and above all limits behave the same.**
+- **The limit and slow frames do not change the driving.** Suspension, traction, slip, engine, braking, hill, mud, winch and
+  cargo: 19 values are the same to the third decimal with stops and a limit of 0.1 s as without.
+- **Falling behind for good** needs steps dearer than the 10 ms they stand for, about 75 times the cost on this computer.
+- **Coming back from another app** is not a problem: on the Galaxy S23 Ultra Unity gives the first frame 20 ms of game time
+  and 2 steps, after 4 s and after 20 s away, and the truck moved 0.00 cm (**measured**,
+  [lines](results/2026-12-29-galaxy-s23-ultra-resume.txt)).
+
+**Steps of another length do change the driving:**
+
+| | 5 ms | **10 ms, today** | 12.5 ms | 20 ms |
+|---|---|---|---|---|
+| 0 to 30 km/h on gravel, s | 6.12 | **6.22** | 6.28 | 6.42 |
+| Most wheel slip on gravel, m/s | 2.28 | **2.26** | 2.16 | 1.99 |
+| Way up 25 degrees in 5 s, m | 5.79 | **5.49** | 5.34 | 4.79 |
+| Way through mud in 9 s, m | 36.6 | **36.4** | 36.2 | 35.9 |
+| Mean winch pull, kN | 50.5 | **49.9** | 49.7 | 48.7 |
+| Cargo whole after the logs, % | 91.7 | **85.0** | 83.1 | 77.1 |
+| Spring travel, height, load at rest | same | **same** | same | same |
+
+So a longer step is no way to save time. The step stays; the limit is a question for the owner, once a phone has shown what a
+step costs.
+
+## Resolution after coming back
+
+**Cause, measured on the S23 Ultra:** `PhoneQuality` counts late frames in windows of 3 s. The time in another app ended the
+window on the very first frame. When it had just begun, 2 late frames of 10 were 20 %, above the limit of 8 %, and the
+resolution dropped: 2 of 2 times when Home was pressed at the start of a window, 0 of 2 times later in it. Going back up
+takes 20 calm seconds. **Now** a new window starts 2 s after coming back. Checked on the
+[emulator](results/2026-12-29-emulator-resume.txt): four pauses, one 0.2 s after a window began, and no drop. The same check
+on the phone is open.
+
 ## Not measured yet
 
+- What one physics step costs on a phone
+- What saving costs on a phone. On a computer: 0.05 ms of the main thread, at most 0.07; 0.29 ms on the other thread; 0.28 ms
+  of waiting on a pause, at most 0.37; 12 KB of memory; no difference in frame time
 - The field, on the phone
 - The same run three times, as described below
-- Garbage per frame, physics time, draw calls and triangles on a phone
+- Garbage per frame, draw calls and triangles on a phone
 - Battery use, and heat with the phone unplugged or over 20 minutes
 - Any other phone
 

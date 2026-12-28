@@ -1,0 +1,12 @@
+# The app ended hard while it saved without a break, then a new start. 29 December 2026, Android emulator, Android 17.
+# A progress.save.new left over means that the end came in the middle of a write.
+DRIVECHECK PASS killed while saving: the progress is whole [save 101, money 199, files progress.save progress.save.bak ]
+DRIVECHECK PASS killed while saving: the progress is whole [save 131, money 232, files progress.save progress.save.bak ]
+DRIVECHECK PASS killed while saving: the progress is whole [save 139, money 243, files progress.save progress.save.bak progress.save.new progress.save.new: it does not begin like a save]
+DRIVECHECK PASS killed while saving: the progress is whole [save 160, money 262, files progress.save progress.save.bak ]
+DRIVECHECK PASS killed while saving: the progress is whole [save 88, money 191, files progress.save progress.save.bak ]
+DRIVECHECK PASS killed while saving: the progress is whole [save 302, money 407, files progress.save progress.save.bak ]
+DRIVECHECK PASS killed while saving: the progress is whole [save 159, money 259, files progress.save progress.save.bak progress.save.new ]
+DRIVECHECK PASS killed while saving: the progress is whole [save 30, money 132, files progress.save progress.save.new ]
+DRIVECHECK PASS killed while saving: the progress is whole [save 233, money 337, files progress.save progress.save.bak ]
+DRIVECHECK PASS killed while saving: the progress is whole [save 346, money 447, files progress.save progress.save.bak ]

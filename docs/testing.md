@@ -1,23 +1,30 @@
 # Testing
 
-Results of 28 December 2026, from a clean checkout of commit `ff5137a`. Nothing in the game changed after it.
+Results of 29 December 2026 for the branch `feature/saving`, which is not in `main` yet. Lines marked with a commit are
+older.
 
 | Tests | Result | Needs |
 |---|---|---|
-| Physics, `Tests.Headless` | 86 of 86 pass | .NET 10 |
-| Assembly rules, `Tests.Headless` | 5 of 5 pass | .NET 10 |
+| Physics, saved files, assembly rules, `Tests.Headless` | 141 of 141 pass | .NET 10 |
 | Driving, winch, handling | 22 of 22 pass | Unity |
 | Four routes | 4 of 4 pass | Unity |
 | Eight jobs, cargo damage and spilling | 12 of 12 pass | Unity |
+| Restarts, `save-` parts | 62 of 62 pass | Unity |
+| Broken starts | 8 of 8 pass | Unity |
+| Restarts and broken starts again, on Android 17 ([lines](results/2026-12-29-emulator-restarts.txt)) | 70 of 70 pass | [An emulator](#on-an-emulator) |
+| The app ended hard while saving: 10 times on the [emulator](results/2026-12-29-emulator-killed-while-saving.txt), 3 of them in the middle of a write; 7 times on the [S23 Ultra](results/2026-12-29-galaxy-s23-ultra-killed-while-saving.txt) | 17 of 17 whole | Emulator, phone |
+| Release check app: starts, ignores the test command, saves when left | Passes | Emulator |
+| **Open:** restarts, pausing with the fix, cost of saving and of a physics step on the S23 Ultra | Not run | A phone |
+| Driving figures compared with those before saving was added | 37 of 37 the same | Unity |
 | Android development build and release check ([details](android-build.md#last-builds)) | Both succeed | Unity, Android tools |
 | No broken asset references | 309 of 309 found | Unity |
-| By itself on a Galaxy S23 Ultra ([details](#on-a-phone)) | 31 of 31 pass, no crash | A phone |
-| By hand on a Galaxy S23 Ultra ([the ten steps](#by-hand-on-a-phone)) | 10 of 10 pass, confirmed by the owner | A phone, and a person |
+| By itself on a Galaxy S23 Ultra, `9652f46` ([details](#on-a-phone)) | 31 of 31 pass, no crash | A phone |
+| By hand on a Galaxy S23 Ultra, `9652f46` ([the ten steps](#by-hand-on-a-phone)) | 10 of 10 pass, confirmed by the owner | A phone, and a person |
 
 ## Physics tests
 
-They compile `Assets/Offroad/Core` without Unity and take a few seconds. Run them after every change. They also read the
-assembly definitions: Core stays free of Unity, and the game does not use its tests.
+They compile `Assets/Offroad/Core` and `Saving` without Unity and take a few seconds. Run them after every change. They also
+read the assembly definitions: Core stays free of Unity, and the game does not use its tests.
 
 ```bash
 cd Tests.Headless
@@ -53,6 +60,31 @@ Do not add `-quit` or `-nographics`: the test ends Unity itself and takes pictur
 | `route1` to `route4` | Each route from end to end (1 each) |
 | `job1` to `job8` | Each job from loading to payment (1 each) |
 | `spill` | Damaged and lost cargo (4) |
+| `start` | Broken starts: no look, a part missing, an error (8). Alone, not with others |
+
+**Restarts.** Each part below runs alone. It uses a save folder of its own, never the player's. "Restarting" means loading
+the scene again, so everything is built anew and reads the file.
+
+| Part | What it checks |
+|---|---|
+| `save-job` | Old progress taken over; job, cargo, setup and switches come back; stopped while loading and unloading; spilled cargo |
+| `save-stand`, `save-load` | The truck stands as it stood, empty and with 4.6 t: flat, 15 and 25 degree hills, across a hill, mud, rocks, logs, sand, snow |
+| `save-again` | Ten starts in a row on a hill and on rocks; out of deep mud after a start; saved while driving |
+| `save-winch` | Hanging on the cable at 35 degrees, loose cables, an anchor that is gone, impossible places |
+| `save-files` | Damaged, out of reach, from a newer game; pause; what saving costs |
+| `keep`, then `kept` | `keep` saves without a break until you kill the app; `kept` looks at the file in a new start |
+| `save` | All `save-` parts after each other |
+
+A restored truck passes when, in the 3 s after the start, it moves less than 5 cm, turns less than 1 degree, feels less than
+0.25 g, no wheel carries over 125 % of before, and springs and cable pull stay within 3 cm and 15 %.
+
+**Timing.** These measure and change nothing for good:
+
+| Part | What it measures |
+|---|---|
+| `timing` | Cost of a physics step, and what slow frames and slow steps do, with four limits. About a minute |
+| `steps` | The same drives with steps of different length |
+| `resume` | Frames, steps and resolution after coming back. Press Home and return while it runs |
 
 Join parts with commas. Without `OFFROAD_PARTS`, everything runs. The first run in a new checkout also imports the
 project and can need more than 3.5 GB of memory; later runs need about 2 GB each.
@@ -66,6 +98,7 @@ project and can need more than 3.5 GB of memory; later runs need about 2 GB each
   the line `DRIVECHECK PASSED` came first, read the error before blaming the game.
 - Do not copy the `Library` folder to another checkout. "Create Test Scene" then saved a `TrackLook.asset` without its
   script, and the game stopped at start. A clean checkout works.
+- A test may hold a file or change the test's own `Time` values. Never run two parts in one checkout at once.
 - `DriveCheck` counts on four routes and eight jobs.
 - Figures are rounded: the empty truck tips at 40 or 41 degrees from run to run, both at 0.85 g.
 
@@ -78,10 +111,26 @@ project and can need more than 3.5 GB of memory; later runs need about 2 GB each
 
 Write "pass" only for a test that ran.
 
+## On an emulator
+
+For what the game does, not for how fast it is: pictures, times and heat of an emulator say nothing about a phone. The same
+development APK runs there, because Android's images for computers translate ARM code. Make a virtual phone of its own, so
+that nobody's changes.
+
+- About 6 GB of memory, so not next to Unity. Newer Android versions always take 4 GB, whatever `-memory` says.
+- Android's one-time hint about full screen takes the focus and pauses the game: `adb shell settings put secure
+  immersive_mode_confirmations confirmed`
+- Unity brings its own `adb`. If another version runs, each stops the other and the connection breaks; use the one from
+  Unity.
+
+```bash
+adb shell am start -n com.offroad.prototype/com.unity3d.player.UnityPlayerGameActivity -e offroad save-stand
+```
+
 ## On a phone
 
-28 December 2026, Galaxy S23 Ultra, Android 17, development build of commit `9652f46`, quality as the game sets it: scale 0.85,
-edge smoothing 2x, shadows to 45 m. Test code drove; nobody touched the buttons.
+28 December 2026, Galaxy S23 Ultra, Android 17, development build of commit `9652f46`, quality as the game sets it: scale
+0.85, edge smoothing 2x, shadows to 45 m. Test code drove; nobody touched the buttons.
 
 | Checked | Result |
 |---|---|
@@ -120,9 +169,6 @@ Then look for crashes: `adb logcat -d -b crash`.
 
 ## Still missing
 
-- Tests that saved money, results and setup come back after a restart
-- What happens when `TrackLook` is missing or broken
-- Pausing and resuming the app
 - Touch buttons, map and panels
 - Unity Test Framework tests. Version 1.6.0 of the framework is already there through URP
 

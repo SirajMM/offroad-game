@@ -6,6 +6,15 @@ Newest first. Tags in brackets.
 
 - A permanent rule for choosing technology: compare modern Unity technology with what exists, write the choice down, and
   adopt only what is ready for production.
+- **Saved games** in one checked file with a backup instead of single settings. New in it: the running job with its cargo and
+  damage, the truck's place, switches and winch, and the chosen route. Money and results of version 0.1 are taken over. Damaged,
+  unreachable and newer files are told apart, and none of them is ever overwritten by an empty game.
+- After a start the truck stands exactly as it stood, on slopes, in mud, on rocks, loaded and on the winch cable.
+- Best results belong to a job's ID, not to its place in the list.
+- Fixed: cargo lost while unloading was still paid.
+- Fixed: the picture could turn less sharp for half a minute after coming back from another app.
+- A game that cannot start shows a page with the reason instead of an empty sky, and builds stop when a material is missing.
+- New tests: restarts, broken starts, killing the app while it saves, and measurements of physics timing.
 
 ## 28 December 2026 (`foundation-complete`)
 

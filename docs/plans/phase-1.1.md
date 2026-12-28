@@ -1,6 +1,10 @@
 # Plan for phase 1.1: reliable saving, start and timing
 
-**Proposal of 28 December 2026. Nothing of it is built, and work starts only when the owner agrees.** Facts are marked as
+**State of 29 December 2026: parts A and B are built on branches and wait for the owner's approval of the report. Part C was
+only measured; nothing about the timing was changed ([results](../performance.md#physics-after-slow-frames)).** What was
+built differs from this proposal in places; [save-system.md](../save-system.md) describes it.
+
+The text below is the proposal of 28 December 2026, kept as it was. Facts are marked as
 **measured**, **from the code** or **assumed**. No gameplay is added and driving stays as it is.
 
 | Part | What | Risk | Order |
@@ -41,12 +45,12 @@ Nothing in the code reacts to `OnApplicationPause`, `OnApplicationFocus` or `OnA
    then starts fresh and **keeps the damaged file** for a bug report.
 3. **`GameSave`, in Runtime.** Collects data from `DeliveryRun` and `TruckSetup` and decides when to write: after a job, on
    closing the setup, and when the app goes to the background. Only when something changed, and never while driving.
-4. **Running job.** Which job, its stage, cargo condition, time, number of tows, and the truck's position and direction. After a
-   restart the truck stands there on its wheels with its cargo. Loading and unloading start again from the beginning. Ruts are
-   not kept.
+4. **Running job.** Which job, its stage, cargo condition, time, number of tows, and the truck's position and direction.
+   After a restart the truck stands there on its wheels with its cargo. Loading and unloading start again from the beginning.
+   Ruts are not kept.
 5. **Coming back.** After 20 s in another app the game drew at a lower resolution for about 30 s, although it was not slow
-   (**measured** on the S23 Ultra). The first frame after the background must not count as a slow one: not for `PhoneQuality`, and not for
-   the physics (part C).
+   (**measured** on the S23 Ultra). The first frame after the background must not count as a slow one: not for
+   `PhoneQuality`, and not for the physics (part C).
 
 **Existing progress:** read once from `PlayerPrefs` when there is no file. The old keys stay untouched for at least one
 version, so going back to an older app loses nothing.
@@ -76,21 +80,21 @@ has no version, no backup, and no good place for a running job, a garage or seve
 
 ### What exists (from the code)
 
-`TestTrack.Awake` builds everything in one go and uses `look`, a `TrackLook` asset with 23 materials, the sign colours and the
-colour grading, without looking whether it is there.
+`TestTrack.Awake` builds everything in one go and uses `look`, a `TrackLook` asset with 23 materials, the sign colours and
+the colour grading, without looking whether it is there.
 
 ### What is wrong
 
-- Without `look`, `Awake` stops with a `NullReferenceException` in `TestTrack.Ground` (**measured** in phase 0). The player sees
-  a sky without a truck and no message.
+- Without `look`, `Awake` stops with a `NullReferenceException` in `TestTrack.Ground` (**measured** in phase 0). The player
+  sees a sky without a truck and no message.
 - A single missing material does not stop anything; the object is drawn pink.
 - `TruckInput`, `RouteMap` and others are never made, but `PhoneQuality` and the tests start anyway.
 
 ### Proposal
 
 1. **`TrackLook.Missing()`** returns the names of everything that is not set.
-2. **`TestTrack.Awake` asks first.** If something is missing, it builds nothing and writes one clear error: what is missing, in
-   which file, and how to mend it ("Offroad > Create Test Scene").
+2. **`TestTrack.Awake` asks first.** If something is missing, it builds nothing and writes one clear error: what is missing,
+   in which file, and how to mend it ("Offroad > Create Test Scene").
 3. **`StartError`** shows a plain page: "The game could not start", a short reason, a button to close. In a development build
    with the details, in a release without.
 4. **Any other error during the start** is caught in one place, logged in full and shown the same way.
@@ -147,10 +151,10 @@ The 0.05 s row was measured once, while the computer was short of memory. The ot
 
 ### Proposal
 
-1. **Measure on the phone first:** time of one step in each scenario, and what follows a stop of 100 and 400 ms. Without that,
-   no change.
-2. **Lower `Maximum Allowed Timestep` to 0.1 s** as the first candidate, in `TestTrack` next to the other timing. After a stop,
-   at most 10 steps run. The rest of the time is left out: the truck goes on where it was, instead of jumping ahead.
+1. **Measure on the phone first:** time of one step in each scenario, and what follows a stop of 100 and 400 ms. Without
+   that, no change.
+2. **Lower `Maximum Allowed Timestep` to 0.1 s** as the first candidate, in `TestTrack` next to the other timing. After a
+   stop, at most 10 steps run. The rest of the time is left out: the truck goes on where it was, instead of jumping ahead.
    0.05 s is the second candidate; it already slows the game down below 20 frames a second (from the code).
 3. **After the background,** start with a normal frame.
 4. **Left alone:** the 0.01 s step. Longer steps would change how tyres and springs feel, and all tests.

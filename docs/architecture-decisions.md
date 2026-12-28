@@ -94,3 +94,46 @@ Set by the owner on 28 December 2026: before a new system or large change, curre
 exists, and the choice is written down here. **Why:** the [vision](vision.md) needs more than habit gives. **Cost:** some
 reading before each large step. The rules are in [technology](../.claude/rules/technology.md). They bring in no package and
 change no system by themselves.
+
+## 18. Saved games in one checked file
+
+Progress is one JSON file with a number, a checksum and a backup, written by code of our own in an assembly without Unity
+([save-system.md](save-system.md)). Compared on 28 December 2026, with Unity's documentation for 6000.0:
+
+| Looked at | Result |
+|---|---|
+| `PlayerPrefs`, as before | No version, no backup, one value at a time. Money and job could be saved apart from each other |
+| **JSON with `JsonUtility`, in `persistentDataPath`** | **Chosen.** Part of Unity, works on other threads, unknown and missing fields do no harm, a person can read it |
+| Binary formats, `BinaryFormatter` | Smaller, but 1 KB is small already. `BinaryFormatter` is unsafe and must not be used |
+| Unity's Newtonsoft JSON package | Can do more, such as dictionaries. Nothing here needs it, and it is one more package |
+| Unity Cloud Save | Needs an account, a network and data protection. May come on top of the file later |
+| `Task.Run` or `Awaitable.BackgroundThreadAsync` | Both are ready for production. A task, because the writer lives in the part without Unity |
+| Jobs and Burst | For calculations, not for files |
+
+**Cost:** about 550 lines of our own to look after. In return nearly every fault can be played through without Unity.
+
+**A step that was missed.** The [protocol](../CLAUDE.md) asks for the owner's agreement before a change of architecture, and
+the task asked to show the layout of the file first. The AI session wrote a first version of the code before that and marked
+the step as done. The owner was told, reviewed the layout afterwards and agreed under conditions on 28 December 2026. The
+code was then changed to meet them. Since then the protocol says: stop there until they answer, and a step is done only when
+it really is.
+
+## 19. The truck comes back standing, from few values
+
+Saved is only what cannot be worked out again: place, depth of the wheels, stretch of the tyres, load, switches, cable.
+Springs, loads and balance come from today's ground and setup. **Why:** saved forces that no longer fit the ground would
+throw the truck. **Left aside:** saving the speed. A truck that starts at 40 km/h while the player is still looking for the
+buttons helps nobody. **Cost:** whoever ends the game while driving starts standing.
+
+## 20. The start checks its parts and says what is missing
+
+One try and catch around the whole start, one page, one check that builds use too. **Why:** a player saw a sky without a
+truck and no reason. **Left aside:** stand-ins for missing parts, because the fault would then go unnoticed. The error is
+always logged in full.
+
+## 21. Physics timing stays as it is, for now
+
+Measured on 29 December 2026 ([performance.md](performance.md#physics-after-slow-frames)): the 10 ms step and the limit of
+0.333 s for catching up. A longer step changes the driving and is ruled out as a way to save time. A lower limit changes no
+driving value, but below 10 frames a second (0.1 s) or 20 (0.05 s) the game would run in slow motion. **Open:** the cost of a
+step on a phone, then the owner decides.

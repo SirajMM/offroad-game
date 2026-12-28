@@ -31,7 +31,6 @@ Read [docs/architecture.md](docs/architecture.md) before changing code, and
    on every quality level.
 5. **Evidence, not belief.** "Passes" means it ran. "Faster" means it was measured. A physics value has a source or is
    marked as judgement. A stand-in is never called finished.
-
 6. **Modern technology, chosen on purpose.** Before a new system, large feature or optimization, compare what exists with
    what current Unity offers, from its official documentation, and write down the choice. Production-ready only; never
    because it is new. See the [technology rules](.claude/rules/technology.md).

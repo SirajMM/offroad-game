@@ -1,0 +1,8 @@
+# The app ended hard while it saved without a break, then a new start. 29 December 2026, Galaxy S23 Ultra, Android 17.
+DRIVECHECK PASS killed while saving: the progress is whole [save 123, money 219, files progress.save progress.save.bak ]
+DRIVECHECK PASS killed while saving: the progress is whole [save 302, money 398, files progress.save progress.save.bak ]
+DRIVECHECK PASS killed while saving: the progress is whole [save 133, money 229, files progress.save progress.save.bak ]
+DRIVECHECK PASS killed while saving: the progress is whole [save 66, money 162, files progress.save progress.save.bak ]
+DRIVECHECK PASS killed while saving: the progress is whole [save 147, money 244, files progress.save progress.save.bak ]
+DRIVECHECK PASS killed while saving: the progress is whole [save 306, money 402, files progress.save progress.save.bak ]
+DRIVECHECK PASS killed while saving: the progress is whole [save 115, money 212, files progress.save progress.save.bak ]

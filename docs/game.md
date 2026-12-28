@@ -39,8 +39,8 @@ The truck is 2.5 m wide. `Land` holds the hills and routes; change the points th
 Eight jobs between five places: the depot on the field and one stop on each route. Take a job (**J**), follow the
 dots on the map, stop at the place and press **L**. A job pays for its length, weight and how fragile the cargo is,
 with a bonus for being on time. Broken cargo pays less. Each time the truck is put back on its wheels with cargo
-costs a tenth of the pay, and a truck on its side loses the load. Money and best results are saved; a job in
-progress is not.
+costs a tenth of the pay, and a truck on its side loses the load. Everything is saved,
+also a job in progress: after closing the game, the truck stands where it stood, with its cargo and its damage.
 
 Cargo is taken as lashed for 0.8 g towards the front and 0.5 g to the sides and rear, the values cargo-securing
 guidelines quote for EN 12195-1 (not checked in the standard itself). Below that nothing happens to it; how fast it
