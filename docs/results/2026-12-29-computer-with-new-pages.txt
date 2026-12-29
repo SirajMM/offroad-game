@@ -1,0 +1,454 @@
+# 29 December 2026, computer without a window: the finished branches of sprint 01 with the new pages and the corrections of garbage and camera together (4de21fe, a state only for testing).
+# 23 groups, 338 checks, none failed. A first run on the state before the corrections was stopped halfway; it had one failure, "recover wants to be held", a weakness of the test, put right since.
+
+== interface-pages 19:29:38
+DRIVECHECK PASS a chosen route shows how far it was driven, and choosing it again forgets nothing [True True True: 316 m long, 4.2 m wide, up to 14 % steep and 18 m high Boulders between steep walls Driven to the end]
+DRIVECHECK PASS a finger that goes up over a slider moves the list and not the truck [0 to 72 of 72 points]
+DRIVECHECK PASS a finger that moves the list presses nothing [0 to 81 of 214 points, chosen 0]
+DRIVECHECK PASS a finger that trembles still chooses [Stone from the quarry]
+DRIVECHECK PASS a finger that went away and came back chooses nothing, nor do two that only rest [0, 0]
+DRIVECHECK PASS and smaller again [0.60 times for 0.60]
+DRIVECHECK PASS a place touched on the map chooses its jobs one after the other, and the list shows them []
+DRIVECHECK PASS back leads to the pause, and asks once for a save [Pause, closed 1]
+DRIVECHECK PASS back leads to the truck [Driving]
+DRIVECHECK PASS better than before is a new best [DELIVERED | Radio parts for the ridge, Depot to Radio station | Pay, cargo 100 % whole | $530 | On time | $130 | TOTAL | $660 | New best for this job, $85 more than before | You have $1675 now | DRIVE ON | NEXT JOB]
+DRIVECHECK PASS both leave the same saved file, byte for byte [1211 letters]
+DRIVECHECK PASS drive on closes it, and the picture is straight again [Driving]
+DRIVECHECK PASS each job tells its way, weight, pay, bonus and best, and is shown on the map [8 jobs, the last: Logs, 2.9 t 689 m by road, $140 more within 3:40 Not driven yet]
+DRIVECHECK PASS each ready-made setup gives the truck exactly its values []
+DRIVECHECK PASS each route tells its length, width, slope, height and note, chosen in the list or on the map [320 m long, 4.4 m wide, up to 30 % steep and 37 m high Loose sand and a 30 % climb Choose it to follow how far you get]
+DRIVECHECK PASS each setting goes from its least to its most and not beyond, touched or taken along [Your own, begun from Standard]
+DRIVECHECK PASSED
+DRIVECHECK PASS from there the job is taken again, and its best is known [Radio parts, 0.7 t, fragile 700 m by road, $130 more within 3:20 Your best pay for it: $575]
+DRIVECHECK PASS giving up says that the cargo is lost; the back button means no and leaves the map open [True, Map]
+DRIVECHECK PASS go to start is refused while carrying: closed on the page, and by the command when the button is open [UNLOAD FIRST: True, True]
+DRIVECHECK PASS go to start puts the truck there and drives on [Driving, 0.0 and 0.0 m from it]
+DRIVECHECK PASS it stops at the edge of the land, at a sensible size, and when all of it is seen [5.0 times the usual at most, least 0.72, corner (0.00, 0.00)]
+DRIVECHECK PASS lost cargo is seen first and then told, without any pay [CARGO LOST | Radio parts for the ridge, Depot to Radio station | The load came off the bed, so there is no pay. The job can be taken again. | You have $1940 now | DRIVE ON | NEXT JOB]
+DRIVECHECK PASS next job closes it and opens the jobs [Map]
+DRIVECHECK PASS one finger takes the map along [2.6 times larger, 0.0 points from the finger]
+DRIVECHECK PASS on the new pages nothing overlaps, is cut off or lies outside the safe area [238 pages on 7 screens, 0 wrong: ]
+DRIVECHECK PASS opened while driving it leads back to the truck [Driving]
+DRIVECHECK PASS setup, a job taken, given up, loaded and delivered with the commands of the old lists [True True, 3200 steps, $460, 7 saves]
+DRIVECHECK PASS take job takes it and drives, also when the map was opened from the pause [fuel-drill Driving]
+DRIVECHECK PASS the back button drives on as well [Driving]
+DRIVECHECK PASS the command itself keeps the limits [2.1, 2.4]
+DRIVECHECK PASS the first time it speaks of no best []
+DRIVECHECK PASS the job under way is marked, with the way to it; giving up asks first [True True]
+DRIVECHECK PASS the logs go on and off [7 logs, 2905 kg]
+DRIVECHECK PASS the notes give the simulation's own values [Less air: sinks 35 % less in soft ground than at road pressure; Softer rides calmer. Now pressed in by 8 cm]
+DRIVECHECK PASS the open pages at rest ask for no memory [times in 40 frames: jobs 0 (Map), routes 0 (Map), setup 0 (Setup), receipt 0 (Receipt); of 40 made on purpose it finds 40]
+DRIVECHECK PASS the other list shows the routes []
+DRIVECHECK PASS the receipt has pay, condition, bonus, tow and total as they were worked out [lost False, the truck leans 1 degrees | DELIVERED | Radio parts for the ridge, Depot to Radio station | Pay, cargo 94 % whole | $498 | On time | $130 | Put back on the wheels | –$53 | TOTAL | $575 | You have $1015 now | DRIVE ON | NEXT JOB]
+DRIVECHECK PASS the same with the buttons of the new pages [True True, 3200 steps, $460, 7 saves]
+DRIVECHECK PASS the small map opens the map page, time stands still and nothing old is drawn [Map]
+DRIVECHECK PASS the truck is on the map where it is [(0.00, -20.00)]
+DRIVECHECK PASS the truck is seen beside the receipt [truck 456 to 811, text from 1207]
+DRIVECHECK PASS the truck setup opens, and nothing old is drawn [Setup]
+DRIVECHECK PASS two fingers make it larger around the place between them [1.50 times for 1.50, the middle moved 0.0 points]
+DRIVECHECK PASS with a job's cargo the logs are left alone, and the page says what is on the bed [Setup]
+DRIVECHECK PASS with an empty bed another job may be taken instead [radio-ridge]
+DRIVECHECK PASS with cargo on the bed other jobs are closed and say why, the button and the command [UNLOAD FIRST: Rock samples, 3.2 t 559 m by road, $180 more within 4:50 Still on the bed: Radio parts]
+DRIVECHECK PASS worse and late is not, and says so [DELIVERED | Radio parts for the ridge, Depot to Radio station | Pay, cargo 50 % whole | $265 | Late, no bonus | $0 | TOTAL | $265 | Your best for this job stays $660 | You have $1940 now | DRIVE ON | NEXT JOB]
+DRIVECHECK PASS yes gives it up: no job, no cargo, no pay, and it can be taken again [0 kg, $440]
+
+== borders 19:33:43
+DRIVECHECK PASS a load that cannot be is none [9500 kg]
+DRIVECHECK PASS also with nobody reading [4003 steps, all equal]
+DRIVECHECK PASS cargo has to be driven: no jump to the start of a route with it [moved 0.00 m]
+DRIVECHECK PASSED
+DRIVECHECK PASS pedals, wheel and gears that cannot be do no harm [moved 0.00 m, 739 turns a minute]
+DRIVECHECK PASS reading costs no garbage [0 objects made in 10,000 looks; 10000 counted where 10,000 were made on purpose]
+DRIVECHECK PASS the drive is the same to the bit with every reader switched off [10 parts off, 40 s: -2.494 0.699 16.768, 0.002 m/s, all steps d65aef70]
+DRIVECHECK PASS the winch does not take what is not there or out of reach [61 m away]
+DRIVECHECK PASS what others read is what the parts say, in every step [4008 steps, all equal]
+DRIVECHECK PASS without cargo it goes there [moved 67 m]
+
+== vehicle 19:34:27
+DRIVECHECK PASSED
+DRIVECHECK PASS every surface in the scene says what it is [261 surfaces, 0 without]
+DRIVECHECK PASS the drive covers ground [110.0 m, last 40 s: -2.494 0.699 16.768, 0.002 m/s, all steps d65aef70]
+DRIVECHECK PASS the same drive gives the same bits again [40 s: -2.494 0.699 16.768, 0.002 m/s, all steps d65aef70]
+DRIVECHECK PASS the truck has every value of its description []
+DRIVECHECK PASS the values of the truck are written down [125 values]
+
+== scene 19:34:59
+DRIVECHECK PASS built again, everything is the same []
+DRIVECHECK PASSED
+DRIVECHECK PASS the map is drawn [411 x 477, RGBA32, 9 levels, 5dbee4e6]
+DRIVECHECK PASS the scene is written down [4544 objects, 37a9dd61]
+
+== start 19:35:15
+DRIVECHECK PASS an empty look lists every part [28 missing]
+DRIVECHECK PASSED
+DRIVECHECK PASS starts normally with the look mended [error page False]
+DRIVECHECK PASS start with a job without a goal [1 errors, 0 parts running, "The game could not start. Work(Clone) (Work) has values that cannot be: radio-ridge: To: there is no nowhere. Change them in the Inspector."]
+DRIVECHECK PASS start with an empty truck [1 errors, 0 parts running, "The game could not start.  (Vehicle) has values no truck can be built from: everything. Change them in the Inspector."]
+DRIVECHECK PASS start with an unexpected error [2 errors, 0 parts running, "The game could not start. InvalidOperationException: made by the test"]
+DRIVECHECK PASS start with a truck that cannot be [1 errors, 0 parts running, "The game could not start. Heavy6x6(Clone) (Vehicle) has values no truck can be built from: Axles[1].Z: from front to back; Tyre.Radius. Change them in the Inspector."]
+DRIVECHECK PASS start with cargos that cannot be [1 errors, 0 parts running, "The game could not start. Cargo(Clone) (CargoTypes) has values that cannot be: Cargo: the Id logs is there twice. Change them in the Inspector."]
+DRIVECHECK PASS start with grounds that cannot be [1 errors, 0 parts running, "The game could not start. Grounds(Clone) (GroundTypes) has values that cannot be: gravel: SlideRatio: above 0, at most 1; Grounds: there is no mud, which the map needs. Change them in the Inspector."]
+DRIVECHECK PASS start with no cargos [1 errors, 0 parts running, "The game could not start. The scene has no list of cargos (TestTrack.cargo, normally Assets/Offroad/Content/Cargo.asset). In Unity, choose Offroad > Create Test Scene, which sets it again."]
+DRIVECHECK PASS start with no colour grading [1 errors, 0 parts running, "The game could not start. TrackLook(Clone) (TrackLook) is not complete. Missing: grading. In Unity, choose Offroad > Create Test Scene, which makes it again."]
+DRIVECHECK PASS start with no grounds [1 errors, 0 parts running, "The game could not start. The scene has no list of grounds (TestTrack.grounds, normally Assets/Offroad/Content/Grounds.asset). In Unity, choose Offroad > Create Test Scene, which sets it again."]
+DRIVECHECK PASS start with no jobs [1 errors, 0 parts running, "The game could not start. The scene has no list of places and jobs (TestTrack.work, normally Assets/Offroad/Content/Work.asset). In Unity, choose Offroad > Create Test Scene, which sets it again."]
+DRIVECHECK PASS start with no look [1 errors, 0 parts running, "The game could not start. The scene has no TrackLook, the list of materials (TestTrack.look, normally Assets/Offroad/Settings/TrackLook.asset). In Unity, choose Offroad > Create Test Scene, which makes it again."]
+DRIVECHECK PASS start with no truck [1 errors, 0 parts running, "The game could not start. The scene has no Vehicle, the description of the truck (TestTrack.vehicle, normally Assets/Offroad/Vehicles/Heavy6x6.asset). In Unity, choose Offroad > Create Test Scene, which sets it again."]
+DRIVECHECK PASS start with one material missing [1 errors, 0 parts running, "The game could not start. TrackLook(Clone) (TrackLook) is not complete. Missing: mud. In Unity, choose Offroad > Create Test Scene, which makes it again."]
+DRIVECHECK PASS start with signs missing [1 errors, 0 parts running, "The game could not start. TrackLook(Clone) (TrackLook) is not complete. Missing: signs[2], signs[3]. In Unity, choose Offroad > Create Test Scene, which makes it again."]
+DRIVECHECK PASS the saved look is complete []
+
+== route1,route2 19:35:47
+DRIVECHECK PASS autopilot drives Forest Track [358 of 366 m in 105 s, at most 0.8 m off the middle, tilt 13, height 15, bump stops 0.0 s, gear Auto]
+DRIVECHECK PASS autopilot drives Rock Canyon [308 of 316 m in 139 s, at most 0.7 m off the middle, tilt 10, height 18, bump stops 0.0 s, gear Auto]
+DRIVECHECK PASSED
+
+== job1,job2,job3,job4 19:36:34
+DRIVECHECK PASSED
+DRIVECHECK PASS job 1 Food and tools for the loggers [234 of 241 m in 69 s of 90, cargo 100 % whole, strain 0.92, tilt 10, slow 0 s, paid 440]
+DRIVECHECK PASS job 2 Logs for the depot [234 of 241 m in 66 s of 90, cargo 100 % whole, strain 0.87, tilt 10, slow 0 s, paid 460]
+DRIVECHECK PASS job 3 Fuel for the drill site [416 of 422 m in 196 s of 220, cargo 100 % whole, strain 0.91, tilt 18, slow 1 s, paid 680]
+DRIVECHECK PASS job 4 Stone from the quarry [235 of 242 m in 91 s of 100, cargo 100 % whole, strain 0.80, tilt 9, slow 0 s, paid 590]
+
+== save-job 19:37:51
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASSED
+DRIVECHECK PASS loaded Radio parts [650 kg]
+DRIVECHECK PASS money, jobs and best results come back []
+DRIVECHECK PASS place and route come back [0.0 cm away]
+DRIVECHECK PASS progress from before there was a file is taken over once [1240, 3 jobs]
+DRIVECHECK PASS setup and switches come back [3 pieces on the bed]
+DRIVECHECK PASS spilled cargo is gone after a restart, and so is the job []
+DRIVECHECK PASS stopped while loading: the bed is empty and loading starts again []
+DRIVECHECK PASS stopped while unloading, unloaded again: paid once [545 added once]
+DRIVECHECK PASS the job goes on with its cargo, damage, tow and time [88.3 % whole, 7.6 s]
+DRIVECHECK PASS weight and balance are the same [10150 kg, middle 0.408 m high]
+
+== save-stand 19:38:55
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASSED
+DRIVECHECK PASS restored across the 25 degree hill, uphill on its left [9.5 t, leaning 26 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 0.9 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.001 mm, 0.0001 degrees, jolt 0.0003 g, wheel load 3.7 N, springs 0.003 mm, depth 0.000 mm, tyres 0.002 mm; money, job, route,
+DRIVECHECK PASS restored across the 25 degree hill, uphill on its right [9.5 t, leaning 26 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 2.5 N, springs 0.001 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.002 mm, 0.0001 degrees, jolt 0.0003 g, wheel load 2.6 N, springs 0.003 mm, depth 0.000 mm, tyres 0.002 mm; money, job, route
+DRIVECHECK PASS restored facing down the 25 degree hill [9.5 t, leaning 26 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 4.6 N, springs 0.002 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.000 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 4.1 N, springs 0.002 mm, depth 0.000 mm, tyres 0.000 mm; money, job, route, switches the s
+DRIVECHECK PASS restored hung up on a rock [leaning 1 degrees, the wheels carry 0 %; at most 0.004 mm, 0.0003 degrees, jolt 0.0010 g, wheel load 2.8 N, springs 0.013 mm, depth 0.000 mm, tyres 0.056 mm; by itself 0.308 mm, 0.0795 degrees, jolt 0.0086 g, wheel load 353.1 N, springs 1.535 mm, depth 0.000 mm, tyres 0.691 mm]
+DRIVECHECK PASS restored on flat ground [9.5 t, leaning 1 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 0.5 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.000 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 0.6 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; money, job, route, switches the same, weight and b
+DRIVECHECK PASS restored on its roof [leaning 169 degrees, the wheels carry 0 %; at most 0.004 mm, 0.0001 degrees, jolt 0.0011 g, wheel load 0.0 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.000 mm, 0.0000 degrees, jolt 0.0009 g, wheel load 0.0 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm]
+DRIVECHECK PASS restored on its side [leaning 85 degrees, the wheels carry 14 %; at most 0.000 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 3.5 N, springs 0.002 mm, depth 0.000 mm, tyres 0.032 mm; by itself 0.006 mm, 0.0001 degrees, jolt 0.0034 g, wheel load 77.4 N, springs 0.048 mm, depth 0.000 mm, tyres 0.018 mm]
+DRIVECHECK PASS restored on sand, 16 degrees [9.5 t, leaning 16 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.002 mm, 0.0000 degrees, jolt 0.0002 g, wheel load 9.3 N, springs 0.005 mm, depth 0.002 mm, tyres 0.007 mm; by itself 0.002 mm, 0.0000 degrees, jolt 0.0005 g, wheel load 8.9 N, springs 0.003 mm, depth 0.002 mm, tyres 0.009 mm; money, job, route, switches the same, weight
+DRIVECHECK PASS restored on snow, 4 degrees [9.5 t, leaning 4 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0001 degrees, jolt 0.0001 g, wheel load 8.2 N, springs 0.004 mm, depth 0.000 mm, tyres 0.004 mm; by itself 0.000 mm, 0.0000 degrees, jolt 0.0010 g, wheel load 8.4 N, springs 0.005 mm, depth 0.001 mm, tyres 0.003 mm; money, job, route, switches the same, weight a
+DRIVECHECK PASS restored on the 15 degree hill [9.5 t, leaning 15 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 1.6 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.000 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 1.0 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; money, job, route, switches the same, weig
+DRIVECHECK PASS restored on the 25 degree hill [9.5 t, leaning 25 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 2.0 N, springs 0.001 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.000 mm, 0.0000 degrees, jolt 0.0002 g, wheel load 0.0 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; money, job, route, switches the same, weig
+DRIVECHECK PASS restored on the logs [9.5 t, leaning 3 degrees, 4 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 1.3 N, springs 0.001 mm, depth 0.000 mm, tyres 0.002 mm; by itself 0.001 mm, 0.0001 degrees, jolt 0.0003 g, wheel load 2.2 N, springs 0.005 mm, depth 0.000 mm, tyres 0.004 mm; money, job, route, switches the same, weight and bala
+DRIVECHECK PASS restored on the rocks [9.5 t, leaning 1 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 1.7 N, springs 0.001 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.002 mm, 0.0002 degrees, jolt 0.0001 g, wheel load 3.3 N, springs 0.005 mm, depth 0.000 mm, tyres 0.008 mm; money, job, route, switches the same, weight and bal
+DRIVECHECK PASS restored stuck 42 cm deep in mud [9.5 t, leaning 0 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 0.5 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 0.5 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; money, job, route, switches the same, wei
+DRIVECHECK PASS stands on sand [16 degrees]
+DRIVECHECK PASS stands on snow [4 degrees]
+
+== save-again 19:45:57
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS backs out of deep mud after a restart too [14.6 m in 12 s, 14.6 m with its own ruts still there]
+DRIVECHECK PASSED
+DRIVECHECK PASS saved while driving: stands there after the restart [37 km/h, 0 cm away]
+DRIVECHECK PASS ten restarts on the 25 degree hill do not move it on and on [cm after each: 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0; turned 0.0 degrees]
+DRIVECHECK PASS ten restarts on the rocks do not move it on and on [cm after each: 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0; turned 0.0 degrees]
+
+== save-load 19:47:51
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASSED
+DRIVECHECK PASS loaded Stone blocks [4600 kg]
+DRIVECHECK PASS restored across the 25 degree hill, uphill on its left, 4.6 t on the bed [14.1 t, leaning 27 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.009 mm, 0.0006 degrees, jolt 0.0001 g, wheel load 5.6 N, springs 0.018 mm, depth 0.000 mm, tyres 0.010 mm; by itself 0.240 mm, 0.0074 degrees, jolt 0.0094 g, wheel load 54.2 N, springs 0.142 mm, depth 0.000 mm, tyres 0.129 mm
+DRIVECHECK PASS restored across the 25 degree hill, uphill on its right, 4.6 t on the bed [14.1 t, leaning 27 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.008 mm, 0.0006 degrees, jolt 0.0001 g, wheel load 6.0 N, springs 0.015 mm, depth 0.000 mm, tyres 0.010 mm; by itself 0.241 mm, 0.0073 degrees, jolt 0.0095 g, wheel load 53.9 N, springs 0.139 mm, depth 0.000 mm, tyres 0.128 m
+DRIVECHECK PASS restored facing down the 25 degree hill, 4.6 t on the bed [14.1 t, leaning 26 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 1.8 N, springs 0.002 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.000 mm, 0.0000 degrees, jolt 0.0002 g, wheel load 1.8 N, springs 0.002 mm, depth 0.000 mm, tyres 0.000 mm; money, job, ro
+DRIVECHECK PASS restored on flat ground, 4.6 t on the bed [14.1 t, leaning 0 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 0.3 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.001 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 1.3 N, springs 0.001 mm, depth 0.000 mm, tyres 0.001 mm; money, job, route, switches the
+DRIVECHECK PASS restored on sand, 18 degrees, 4.6 t on the bed [14.1 t, leaning 18 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 4.3 N, springs 0.002 mm, depth 0.000 mm, tyres 0.002 mm; by itself 0.002 mm, 0.0000 degrees, jolt 0.0009 g, wheel load 10.6 N, springs 0.006 mm, depth 0.003 mm, tyres 0.011 mm; money, job, route, switc
+DRIVECHECK PASS restored on snow, 5 degrees, 4.6 t on the bed [14.1 t, leaning 5 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0001 degrees, jolt 0.0001 g, wheel load 13.2 N, springs 0.004 mm, depth 0.001 mm, tyres 0.001 mm; by itself 0.000 mm, 0.0004 degrees, jolt 0.0011 g, wheel load 9.5 N, springs 0.008 mm, depth 0.001 mm, tyres 0.007 mm; money, job, route, switche
+DRIVECHECK PASS restored on the 15 degree hill, 4.6 t on the bed [14.1 t, leaning 16 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 1.0 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.002 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 3.3 N, springs 0.003 mm, depth 0.000 mm, tyres 0.001 mm; money, job, route, swit
+DRIVECHECK PASS restored on the 25 degree hill, 4.6 t on the bed [14.1 t, leaning 26 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.001 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 2.0 N, springs 0.001 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.000 mm, 0.0000 degrees, jolt 0.0002 g, wheel load 2.3 N, springs 0.001 mm, depth 0.000 mm, tyres 0.000 mm; money, job, route, swit
+DRIVECHECK PASS restored on the logs, 4.6 t on the bed [14.1 t, leaning 3 degrees, 4 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0001 degrees, jolt 0.0000 g, wheel load 1.7 N, springs 0.004 mm, depth 0.000 mm, tyres 0.002 mm; by itself 0.104 mm, 0.0022 degrees, jolt 0.0057 g, wheel load 22.7 N, springs 0.065 mm, depth 0.000 mm, tyres 0.075 mm; money, job, route, switches the s
+DRIVECHECK PASS restored on the rocks, 4.6 t on the bed [14.1 t, leaning 2 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.003 mm, 0.0003 degrees, jolt 0.0000 g, wheel load 2.8 N, springs 0.010 mm, depth 0.000 mm, tyres 0.006 mm; by itself 0.126 mm, 0.0040 degrees, jolt 0.0033 g, wheel load 27.2 N, springs 0.075 mm, depth 0.000 mm, tyres 0.094 mm; money, job, route, switches the 
+DRIVECHECK PASS restored stuck 44 cm deep in mud, 4.6 t on the bed [14.1 t, leaning 1 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 0.5 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.000 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 0.8 N, springs 0.001 mm, depth 0.000 mm, tyres 0.000 mm; money, job, route, swi
+DRIVECHECK PASS stands on sand [18 degrees]
+DRIVECHECK PASS stands on snow [5 degrees]
+
+== save-old 19:48:53
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS an unknown kind of truck: money, results and job stay, the truck starts as new [at 0.0 -20.0, setup 0]
+DRIVECHECK PASSED
+DRIVECHECK PASS phase 1.1: damaged cargo on the bed, towed once [89.7 % whole, 14.6 s, 10150 kg]
+DRIVECHECK PASS phase 1.1: money, results and route [777, 5 jobs]
+DRIVECHECK PASS phase 1.1: saving again gives the same file, byte for byte [1453 bytes]
+DRIVECHECK PASS phase 1.1: the player's own setup and switches [0.41 m, 1.71 Hz, 1.9 bar]
+DRIVECHECK PASS phase 1.1: the truck stands on the hill as it was left [put back 0.000477 mm off, leaning 26 degrees, then at most 0.002 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 3.7 N, springs 0.002 mm, depth 0.000 mm, tyres 0.001 mm]
+DRIVECHECK PASS phase 1.1: truck and job by their IDs [truck-1, heavy-6x6, radio-ridge]
+DRIVECHECK PASS phase 1.2: damaged cargo on the bed, towed once [97.2 % whole, 14.6 s, 12700 kg]
+DRIVECHECK PASS phase 1.2: money, results and route [888, 6 jobs]
+DRIVECHECK PASS phase 1.2: saving again gives the same file, byte for byte [1462 bytes]
+DRIVECHECK PASS phase 1.2: the player's own setup and switches [0.41 m, 1.71 Hz, 1.9 bar]
+DRIVECHECK PASS phase 1.2: the truck stands on the hill as it was left [put back 0.000715 mm off, leaning 15 degrees, then at most 0.001 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 1.7 N, springs 0.001 mm, depth 0.000 mm, tyres 0.000 mm]
+DRIVECHECK PASS phase 1.2: truck and job by their IDs [truck-1, heavy-6x6, samples-radio]
+
+== interface 19:29:37
+DRIVECHECK cost driving, first half second: 410.11 KB a second, 24 of 24 frames with garbage (1 of them for the way to the goal), median 0.17, mean 9.06, worst 47.1 KB a frame, 0.5 s | draw calls 503, batches 503, set pass 67
+DRIVECHECK cost driving, new interface off: 3664.60 KB a second, 363 of 363 frames with garbage (12 of them for the way to the goal), median 66.25, mean 61.24, worst 96.7 KB a frame, 6.1 s | draw calls 913, batches 913, set pass 74
+DRIVECHECK cost driving, new interface on:  2108.10 KB a second, 334 of 334 frames with garbage (12 of them for the way to the goal), median 40.20, mean 38.50, worst 63.7 KB a frame, 6.1 s | draw calls 990, batches 990, set pass 75
+DRIVECHECK cost driving: the new interface adds -1556.50 KB a second (at most 2), 78 draw calls
+DRIVECHECK cost main menu, first half second: 2873.96 KB a second, 31 of 31 frames with garbage (1 of them for the way to the goal), median 54.13, mean 47.90, worst 90.2 KB a frame, 0.5 s | draw calls 761, batches 761, set pass 75
+DRIVECHECK cost main menu, new interface off: 4307.59 KB a second, 345 of 345 frames with garbage (12 of them for the way to the goal), median 79.83, mean 75.42, worst 106.2 KB a frame, 6.0 s | draw calls 804, batches 804, set pass 75
+DRIVECHECK cost main menu, new interface on:  3747.13 KB a second, 360 of 360 frames with garbage (12 of them for the way to the goal), median 68.49, mean 64.63, worst 86.4 KB a frame, 6.2 s | draw calls 803, batches 803, set pass 75
+DRIVECHECK cost main menu: the new interface adds -560.46 KB a second (at most 2), -1 draw calls
+DRIVECHECK cost map page, first half second: 3443.24 KB a second, 30 of 30 frames with garbage (1 of them for the way to the goal), median 58.44, mean 57.39, worst 64.8 KB a frame, 0.5 s | draw calls 546, batches 546, set pass 57
+DRIVECHECK cost map page, new interface off: 5654.25 KB a second, 363 of 363 frames with garbage (12 of them for the way to the goal), median 93.59, mean 94.24, worst 121.6 KB a frame, 6.1 s | draw calls 546, batches 546, set pass 57
+DRIVECHECK cost map page, new interface on:  3424.16 KB a second, 365 of 365 frames with garbage (12 of them for the way to the goal), median 60.33, mean 57.07, worst 74.6 KB a frame, 6.1 s | draw calls 546, batches 546, set pass 57
+DRIVECHECK cost map page: the new interface adds -2230.08 KB a second (at most 2), 0 draw calls
+DRIVECHECK cost pause page, first half second: 3637.20 KB a second, 30 of 30 frames with garbage (1 of them for the way to the goal), median 59.55, mean 60.62, worst 78.5 KB a frame, 0.5 s | draw calls 546, batches 546, set pass 57
+DRIVECHECK cost pause page, new interface off: 5597.91 KB a second, 365 of 365 frames with garbage (12 of them for the way to the goal), median 95.56, mean 93.30, worst 112.0 KB a frame, 6.1 s | draw calls 546, batches 546, set pass 57
+DRIVECHECK cost pause page, new interface on:  4513.60 KB a second, 363 of 363 frames with garbage (12 of them for the way to the goal), median 76.74, mean 75.23, worst 89.9 KB a frame, 6.0 s | draw calls 546, batches 546, set pass 57
+DRIVECHECK cost pause page: the new interface adds -1084.31 KB a second (at most 2), 0 draw calls
+DRIVECHECK cost setup page, first half second: 4336.79 KB a second, 31 of 31 frames with garbage (1 of them for the way to the goal), median 72.36, mean 72.28, worst 77.9 KB a frame, 0.5 s | draw calls 546, batches 546, set pass 57
+DRIVECHECK cost setup page, new interface off: 5109.45 KB a second, 361 of 361 frames with garbage (12 of them for the way to the goal), median 91.27, mean 85.62, worst 111.5 KB a frame, 6.0 s | draw calls 546, batches 546, set pass 57
+DRIVECHECK cost setup page, new interface on:  4118.96 KB a second, 364 of 364 frames with garbage (12 of them for the way to the goal), median 74.59, mean 68.90, worst 95.1 KB a frame, 6.1 s | draw calls 546, batches 546, set pass 57
+DRIVECHECK cost setup page: the new interface adds -990.49 KB a second (at most 2), 0 draw calls
+DRIVECHECK cost standing, first half second: 3.29 KB a second, 9 of 9 frames with garbage (1 of them for the way to the goal), median 0.17, mean 0.22, worst 0.4 KB a frame, 0.6 s | draw calls 489, batches 489, set pass 60
+DRIVECHECK cost standing, new interface off: 105.77 KB a second, 211 of 211 frames with garbage (12 of them for the way to the goal), median 0.17, mean 3.17, worst 71.2 KB a frame, 6.3 s | draw calls 489, batches 489, set pass 60
+DRIVECHECK cost standing, new interface on:  53.17 KB a second, 178 of 178 frames with garbage (12 of them for the way to the goal), median 0.17, mean 1.94, worst 63.6 KB a frame, 6.5 s | draw calls 489, batches 489, set pass 60
+DRIVECHECK cost standing, old interface: 6794.51 KB a second, 60 of 60 frames with garbage (2 of them for the way to the goal), median 115.15, mean 113.24, worst 128.3 KB a frame, 1.0 s | draw calls 0, batches 0, set pass 0
+DRIVECHECK cost standing: the new interface adds -52.60 KB a second (at most 2), 0 draw calls
+DRIVECHECK PASS 4,000 steps are the same to the bit with the new interface on and in use [40 s: -2.494 0.699 16.768, 0.002 m/s, all steps d65aef70; 40 s: -2.494 0.699 16.768, 0.002 m/s, all steps d65aef70]
+DRIVECHECK PASS a finger that slid off lets go, and has to be lifted first [0.00]
+DRIVECHECK PASS after that the old game is saved as before [$1700, job "logs-depot"]
+DRIVECHECK PASS a full disk, no room for the copy: no new game, old save untouched [The target file '<folder of the test>/shots-sevenf/interface-saves/progress-before-2026-12-29-193412.save' is a directory, not a file.]
+DRIVECHECK PASS a full disk, old game not saved yet: no new game, old save untouched [Access to the path '<folder of the test>/shots-sevenf/interface-saves/progress.save.new' is denied.]
+DRIVECHECK PASS a full disk, the new game not written: back in the menu with the old one [Menu, CONTINUE | Fuel for the drill site | On the test field  ·  $1700, told: The new game could not be saved, so your old one goes on. Is the storage full?]
+DRIVECHECK PASS all-wheel drive, lock and parking brake switch, and the truck has them []
+DRIVECHECK PASS and goes when it is closed [Driving]
+DRIVECHECK PASS and the new one again []
+DRIVECHECK PASS and the new one begins in the truck, with nothing [Driving, $0]
+DRIVECHECK PASS and the settings [Pause]
+DRIVECHECK PASS and unloads; the receipt is shown [Free, Receipt]
+DRIVECHECK PASS a new game says exactly what would be lost [START ALL OVER? | This will be gone from the game: | Your money, $1700 | 4 jobs done, and your best pay for each | The job under way: Fuel for the drill site | Where the truck stands, and how it is set up | The old saved game stays on this device as a copy. The game itself cannot bring it back yet. | KEEP MY GAME | HOLD TO START OVER]
+DRIVECHECK PASS a page that opens lets go as well [steer -1.00, drive 0.67, then True and 0.00]
+DRIVECHECK PASS a setting that does nothing on a computer is not shown []
+DRIVECHECK PASS a touch, or a finger that slides off, does not start it []
+DRIVECHECK PASS at the usual place, standing on its wheels [(0.00, 0.84, -20.00), 0.04 m/s]
+DRIVECHECK PASS back from another app the game is paused [Pause]
+DRIVECHECK PASS behind the menu the truck of a saved game has its wheels on the ground [at most 0.3 mm from where they are when time runs]
+DRIVECHECK PASS built step by step, everything is the same [15299 lines]
+DRIVECHECK PASS continue drives on []
+DRIVECHECK PASS drive on lets time run []
+DRIVECHECK PASSED
+DRIVECHECK PASS every setting takes what is pressed and keeps it [23 presses, wrong: ]
+DRIVECHECK PASS garbage of the new interface, in the editor only to be told []
+DRIVECHECK PASS held long enough it keeps the old game as a copy beside it [progress-before-2026-12-29-193415.save]
+DRIVECHECK PASS keeping the game leads back []
+DRIVECHECK PASS leaving saves and shows the menu with the real job, place and money [CONTINUE | Logs for the depot | On the test field  ·  $1240]
+DRIVECHECK PASS letters stand out from their ground, 4.5 to 1 or more [text 11.1, quiet text 6.6, amber 6.2, green 6.6, red 4.6, settings 12.1, settings, quiet 7.1, chosen tab 9.4, on amber 9.3, held button 7.2]
+DRIVECHECK PASS nothing overlaps, is cut off or lies outside the safe area [308 pages on 7 screens, 0 wrong: ]
+DRIVECHECK PASS pause stops time and the truck []
+DRIVECHECK PASS quit leaves the game []
+DRIVECHECK PASS recover wants to be held, and says so [1]
+DRIVECHECK PASS settings that cannot be are the usual ones []
+DRIVECHECK PASS so does the truck setup [Pause]
+DRIVECHECK PASS the brake pedal brakes [-1.00]
+DRIVECHECK PASS the camera swings, and stands with less movement []
+DRIVECHECK PASS the copy is a whole save with the old money and job [$1700, 4 done, job "logs-depot"]
+DRIVECHECK PASS the cost is measured where no mud is near [60 m]
+DRIVECHECK PASS the fingers on the controls do not turn the camera []
+DRIVECHECK PASS the first start drives off at once [Driving]
+DRIVECHECK PASS the frame rate is off until somebody asks for it []
+DRIVECHECK PASS the gear button goes through all modes [Low, High, Neutral, Auto]
+DRIVECHECK PASS the job card opens the jobs []
+DRIVECHECK PASS the load button loads [Carrying]
+DRIVECHECK PASS the loading page is there before the place is [Reading the land, Laying out the field, Raising the hills, Cutting the roads into the hills, Setting up camps and depots, Planting the forest, Putting the truck together, Setting the truck on its wheels]
+DRIVECHECK PASS the map opens from it and leads back to it, with time still standing [Pause, time 0]
+DRIVECHECK PASS the menu shows the truck free of branches at 1920x1080 [13 places, most hidden: before the Logging camp 0 %, nearest branch 6.4 m]
+DRIVECHECK PASS the menu shows the truck free of branches at 2048x1536 [13 places, most hidden: before the Logging camp 0 %, nearest branch 7.3 m]
+DRIVECHECK PASS the menu shows the truck free of branches at 2400x1080 [13 places, most hidden: before the Logging camp 0 %, nearest branch 5.8 m]
+DRIVECHECK PASS the new interface is on for it []
+DRIVECHECK PASS the new save has no money and no job [$0, job ""]
+DRIVECHECK PASS the next start offers to go on with it [CONTINUE | No job under way | On the test field  ·  $0]
+DRIVECHECK PASS then the menu is open and time stands still [Menu, time 0]
+DRIVECHECK PASS the old interface comes back whole []
+DRIVECHECK PASS the pedal knows how far it is pressed [0.50, then 1.00]
+DRIVECHECK PASS the same look from behind a tree does find branches [100 % hidden]
+DRIVECHECK PASS the slider steers as far as the thumb goes [0.71, -1.00]
+DRIVECHECK PASS the small map opens the large one and leads back to the truck [Driving]
+DRIVECHECK PASS the strip shows the chosen unit []
+DRIVECHECK PASS the truck stands while the menu is open []
+DRIVECHECK PASS the winch asks what to hook to and takes it [23 m]
+DRIVECHECK PASS three fingers drive, steer and pull while a fourth is free for the camera [steer 1.00, drive 0.50, reel 1.0, camera True]
+DRIVECHECK PASS unhook lets the cable go []
+DRIVECHECK PASS when the game loses the screen everything lets go [0.00, 0.0, 0.00]
+DRIVECHECK PASS without a saved game there is nothing to go on with []
+DRIVECHECK PASS with the old interface the place is built at once, as before []
+
+== drive,winch,real 19:34:50
+DRIVECHECK PASS backs out with AWD and lock [z 41.8]
+DRIVECHECK PASS climbs the 25 degree hill [height 10.2, z 40.6, tilt 26]
+DRIVECHECK PASS crosses the logs [z 32.7, tilt 4]
+DRIVECHECK PASS crosses the mud with AWD [z 56.6]
+DRIVECHECK PASS crosses the rocks [z 76.3, tilt 3]
+DRIVECHECK PASS draws fast enough [10.4 ms a frame at 1280x720 on this computer]
+DRIVECHECK PASS drives again in its own ruts [z 17.7, tilt 0]
+DRIVECHECK PASS drives straight on the flat [48 km/h, drift 0.0 m]
+DRIVECHECK PASSED
+DRIVECHECK PASS leaves two ruts in the mud [under wheels 16 cm, between 0 cm, beside 0 cm]
+DRIVECHECK PASS rear drive digs into deep mud [z 57.1, sunk 44 cm]
+DRIVECHECK PASS stands still [6 wheels down, height 0.85]
+DRIVECHECK PASS steers right and stays upright [moved 26.6 m right, tilt 3]
+DRIVECHECK PASS stops from 50 km/h on gravel [17.8 m, published grip gives 14-22 m, took 14 s to reach it, nose dips 1.3 degrees]
+DRIVECHECK PASS stuck truck finds something to hook to [0 left over, cable 32 m]
+DRIVECHECK PASS tips on a tilt table, 0 logs [40 degrees, 0.85 g]
+DRIVECHECK PASS tips on a tilt table, 7 logs [36 degrees, 0.74 g]
+DRIVECHECK PASS turning circle to the left [10.8 m radius at the outer front wheel, 9.4 m at the middle, 312 degrees driven]
+DRIVECHECK PASS turning circle to the right [10.8 m radius at the outer front wheel, 9.4 m at the middle, 312 degrees driven]
+DRIVECHECK PASS winch climbs the 35 degree hill [post in reach True, height 11.0, driving alone 2.5, tilt 35]
+DRIVECHECK PASS winch holds on the 35 degree hill [moved 0 cm]
+DRIVECHECK PASS winch pulls it out of the deep mud [z 57.0 to 94.3, 0 kN, tilt 4]
+DRIVECHECK PASS winch stops before the tree [2.5 m left]
+
+== route3,route4 19:36:42
+DRIVECHECK PASS autopilot drives Ridge Ledge [736 of 744 m in 225 s, at most 0.5 m off the middle, tilt 11, height 50, bump stops 0.0 s, gear Auto]
+DRIVECHECK PASS autopilot drives Sand Pit Climb [312 of 320 m in 183 s, at most 0.4 m off the middle, tilt 20, height 38, bump stops 0.0 s, gear Auto]
+DRIVECHECK PASSED
+
+== job5,job6,job7,job8,spill 19:38:55
+DRIVECHECK PASS careful over the logs spares the cargo [100 % whole, up to 6 km/h, got to z 36]
+DRIVECHECK PASSED
+DRIVECHECK PASS flat out over the logs breaks some of it [88 % whole, up to 32 km/h, got to z 36]
+DRIVECHECK PASS job 5 Radio parts for the ridge [699 of 705 m in 167 s of 200, cargo 100 % whole, strain 0.89, tilt 10, slow 0 s, paid 660]
+DRIVECHECK PASS job 6 Fuel for the quarry [235 of 242 m in 102 s of 110, cargo 100 % whole, strain 0.91, tilt 9, slow 0 s, paid 460]
+DRIVECHECK PASS job 7 Rock samples from the drill site [559 of 566 m in 171 s of 290, cargo 100 % whole, strain 0.83, tilt 20, slow 1 s, paid 880]
+DRIVECHECK PASS job 8 Logs for the radio cabin [691 of 698 m in 194 s of 220, cargo 100 % whole, strain 0.88, tilt 13, slow 0 s, paid 700]
+DRIVECHECK PASS putting the truck back up keeps the cargo [100 % whole]
+DRIVECHECK PASS rolling over loses the cargo [8 crates on the ground, load 0 kg]
+DRIVECHECK PASS the camera looks past lost cargo, but not through a wall [12.0 m behind a crate, 5.0 m before a wall, of 12.0 m]
+
+== save-winch 19:40:57
+DRIVECHECK PASS a loose cable round a rock comes back [8.9 m]
+DRIVECHECK PASS a loose cable round a tree comes back [10.0 m]
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS a truck saved 60 m up in the air stands on its wheels [at 0 0.9 -20, 6 wheels down, at most 4.1 m/s, tilt 0]
+DRIVECHECK PASS a truck saved below the ground stands on its wheels [at -60 0.9 -40, 6 wheels down, at most 0.0 m/s, tilt 0]
+DRIVECHECK PASS a truck saved half inside the ground stands on its wheels [at -60 0.9 -40, 6 wheels down, at most 0.0 m/s, tilt 0]
+DRIVECHECK PASS a truck saved inside a hill stands on its wheels [at 34 11.0 45, 6 wheels down, at most 0.0 m/s, tilt 0]
+DRIVECHECK PASS a truck saved outside the land stands on its wheels [at 0 0.9 -20, 6 wheels down, at most 4.1 m/s, tilt 0]
+DRIVECHECK PASS a truck saved sunk into hard ground stands on its wheels [at -60 0.9 -40, 6 wheels down, at most 0.0 m/s, tilt 0]
+DRIVECHECK PASS a truck saved with other wheels stands on its wheels [at -60 0.9 -40, 6 wheels down, at most 0.0 m/s, tilt 0]
+DRIVECHECK PASSED
+DRIVECHECK PASS restored hanging on the winch on the 35 degree hill [12.4 t, leaning 35 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 2.3 N, springs 0.001 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.042 mm, 0.0010 degrees, jolt 0.0033 g, wheel load 11.7 N, springs 0.025 mm, depth 0.000 mm, tyres 0.020 mm; cable 73.37 kN, dif
+DRIVECHECK PASS the winch pulls on after the restart [15.9 to 15.2 m]
+DRIVECHECK PASS without its anchor the winch is off, the brake on and the player told [The winch cable could not be hooked again. The parking brake is on.]
+
+== save-changed 19:41:49
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS changed since: a rock lies where the truck stood [put 400.0 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 400.0 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: harder springs, 1.6 to 2.4 Hz [put 4.0 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 4.0 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.8]
+DRIVECHECK PASS changed since: longer wheel travel, 45 to 60 cm [put 15.0 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 15.0 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.2]
+DRIVECHECK PASS changed since: no tyre values [put 0.0 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 0.0 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: shorter wheel travel, 45 to 30 cm [put 15.0 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 15.0 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.2]
+DRIVECHECK PASS changed since: softer springs, 1.6 to 1.0 Hz [put 11.3 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 11.4 cm, 6 wheels down, ends at 0.00 m/s, tilted by 2.0]
+DRIVECHECK PASS changed since: stiffest anti-roll bar [put 0.5 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 0.5 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.7]
+DRIVECHECK PASS changed since: the ground is 15 cm higher [put 13.6 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 13.6 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: the ground is 15 cm lower [put 13.6 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 13.6 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: the ground is 50 cm higher [put 45.4 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 45.4 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: the ground is 50 cm lower [put 45.3 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 45.3 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: the hill is 10 degrees flatter [put 5.5 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 5.5 cm, 6 wheels down, ends at 0.00 m/s, tilted by 10.2]
+DRIVECHECK PASS changed since: the hill is icy now [put 0.3 cm away; then jolt 1.70 g (first step 0.33), up 0.79 m/s, down 3.32 m/s, moves 2316.7 cm, 6 wheels down, ends at 7.82 m/s, tilted by 25.4]
+DRIVECHECK PASS changed since: the job with its 4.6 t is gone [put 3.1 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 3.1 cm, 6 wheels down, ends at 0.00 m/s, tilted by 1.2]
+DRIVECHECK PASS changed since: the winch post is gone, on the 35 degree hill [put 0.8 cm away; then jolt 4.90 g (first step 0.04), up 0.10 m/s, down 2.37 m/s, moves 568.7 cm, 4 wheels down, ends at 0.15 m/s, tilted by 12.1]
+DRIVECHECK PASS changed since: tyres let down, 2.4 to 1.0 bar [put 0.0 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 0.0 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: tyre values far too large [put 0.0 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 0.0 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: tyre values of 4 wheels [put 0.0 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 0.0 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: tyre values of another place [put 0.0 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 0.0 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: wheel depth of other ground [put 0.6 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 0.6 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASSED
+DRIVECHECK PASS loaded Stone blocks [4600 kg]
+
+== save-two 19:44:56
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS cargo adds its weight to this truck [7.0 t]
+DRIVECHECK PASSED
+DRIVECHECK PASS it climbs the 25 degree hill with all wheels [7.0 m up]
+DRIVECHECK PASS it drives off and stops [107 m in 12 s, 51 km/h]
+DRIVECHECK PASS it is built with every value of its description [104 values, 4 wheels, 5.2 t]
+DRIVECHECK PASS its four wheels carry it [51.0 of 51.0 kN, the heaviest 14.6 kN, springs 17 % in]
+DRIVECHECK PASS its own winch holds it on the 35 degree hill [28 kN]
+DRIVECHECK PASS it steers to the right with both axles [62 degrees in 4 s]
+DRIVECHECK PASS loaded Supplies [1800 kg]
+DRIVECHECK PASS playing with a truck never changes its description []
+DRIVECHECK PASS progress made with another truck: the money stays, this one stands at the start [500, at 0.0 -20.0]
+DRIVECHECK PASS restored two axles, hanging on the winch on the 35 degree hill [5.2 t, leaning 35 degrees, 4 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.001 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 1.7 N, springs 0.001 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.003 mm, 0.0004 degrees, jolt 0.0009 g, wheel load 4.2 N, springs 0.009 mm, depth 0.000 mm, tyres 0.008 mm; cable 27.5
+DRIVECHECK PASS restored two axles, on the 25 degree hill, with cargo [7.0 t, leaning 26 degrees, 4 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 2.5 N, springs 0.001 mm, depth 0.000 mm, tyres 0.001 mm; by itself 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 2.8 N, springs 0.001 mm, depth 0.000 mm, tyres 0.001 mm; money, job, route, 
+DRIVECHECK PASS restored two axles, on the rocks [5.2 t, leaning 0 degrees, 4 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 0.2 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.000 mm, 0.0001 degrees, jolt 0.0002 g, wheel load 0.6 N, springs 0.002 mm, depth 0.000 mm, tyres 0.002 mm; money, job, route, switches the same, wei
+DRIVECHECK PASS the file names its kind [test-4x4, truck-1, 1]
+DRIVECHECK PASS the name of the asset does not matter to saved games [heavy-6x6]
+DRIVECHECK PASS the test truck is a truck []
+DRIVECHECK PASS the usual truck is back, whole [heavy-6x6]
+DRIVECHECK PASS two trucks of one kind share nothing [pressure 2.4, travel 0.45, standing True; 126 and 126 lines]
+
+== save-work 19:47:52
+DRIVECHECK PASS a job the game no longer has: money and all results stay, the bed is empty [687, best 387]
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS a new job, cargo and place are there [286 m, par 70 s, pays 330 + 80; 24 parts at the place]
+DRIVECHECK PASS a place with another name keeps its buildings [27 parts]
+DRIVECHECK PASS back in the usual order: best results by job [samples-radio 860]
+DRIVECHECK PASSED
+DRIVECHECK PASS loaded Rock samples [3200 kg]
+DRIVECHECK PASS loaded Test honey [1234 kg]
+DRIVECHECK PASS other order, other names: money and best results by job [500, 4 jobs]
+DRIVECHECK PASS other order, other names: the same job goes on [samples-radio, was number 7, is 2]
+DRIVECHECK PASS other order, other names: weight, damage and clock [3200 kg, 97.2 % whole, 6.6 s]
+DRIVECHECK PASS paid exactly once, also over a restart [860, for 97.2 % of 700 and 180]
+DRIVECHECK PASS play never changes the lists []
+DRIVECHECK PASS the new job goes on after a restart [93.0 % whole, 10734 kg]
+DRIVECHECK PASS the new job is paid [387, for 93 % of 330 and 80]
+
+== save-session 19:48:29
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASSED
+DRIVECHECK PASS loaded Supplies [1800 kg]
+DRIVECHECK PASS the same session gives the same again [30 and 30 lines]
+
+== save-restarts 19:49:26
+DRIVECHECK PASS after them one job taken is told once and saved once [told 1, saved 1]
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASSED
+DRIVECHECK PASS left with the map open: saved once, and all is there again [money 77]
+DRIVECHECK PASS no error in all of this [0]
+DRIVECHECK PASS ten restarts leave nothing behind and time runs [1 map, 1 arrow, 1244 meshes, 137 materials, 954 anchors, 1 and 1 listeners]
+DRIVECHECK PASS the parts are in the order in which they get a tap [TestTrack, TruckInput, OldTouchControls, RouteGuide, RouteMap, DeliveryRun, DeliveryScreen, GameSave, Screens]
+DRIVECHECK PASS the parts may end in any order []
+DRIVECHECK PASS without saving nobody listens and all goes on [0 listeners]
+
+== save-files 19:52:41
+DRIVECHECK meter saving parked: 7 s, 60.0 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 19.9, 99 % 16.7, late 0.00 % | main thread ms: mean 2.8, median 2.7, 95 % 3.0, worst 15.0 | GPU ms: not measured
+DRIVECHECK meter saving parked, memory: garbage KB a frame: mean 127.1, median 124.8, 95 % 143.3, worst 298.4 | 1 collections | 200 MB used by Unity, 476 MB by scripts | 23 saves, frames with one ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7
+DRIVECHECK meter saving parked, physics: a step ms: mean 0.137, median 0.124, 95 % 0.218, worst 1.021 | a frame ms: mean 0.23, median 0.22, 95 % 0.33, worst 1.31 | steps a frame: mean 1.66, most 2 | game time 100.04 % of real time
+DRIVECHECK meter saving while driving: 6 s, 59.7 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 24.0, 99 % 16.9, late 0.52 % | main thread ms: mean 3.2, median 3.0, 95 % 3.8, worst 21.9 | GPU ms: not measured
+DRIVECHECK meter saving while driving, memory: garbage KB a frame: mean 118.8, median 118.3, 95 % 132.9, worst 275.6 | 1 collections | 200 MB used by Unity, 483 MB by scripts | 23 saves, frames with one ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7
+DRIVECHECK meter saving while driving, physics: a step ms: mean 0.256, median 0.228, 95 % 0.506, worst 1.581 | a frame ms: mean 0.43, median 0.36, 95 % 0.90, worst 2.30 | steps a frame: mean 1.66, most 3 | game time 99.59 % of real time
+DRIVECHECK PASS a damaged save: the one before it counts, and the player is told [The last save was damaged. The one before it is used.]
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS a parked truck is not written again and again [0 writes in 6 autosaves]
+DRIVECHECK PASS a pause has saved when it returns, and what follows writes nothing more [1 writes]
+DRIVECHECK PASS a save from a newer game stays as it is []
+DRIVECHECK PASS a save out of reach: nothing is saved, and the player is told [Your progress cannot be read right now. The game keeps trying. Until then nothing is saved.]
+DRIVECHECK PASSED
+DRIVECHECK PASS loaded Supplies [1800 kg]
+DRIVECHECK PASS once it can be read again, the progress is back by itself [700]
+DRIVECHECK PASS what saving costs parked [main thread mean 0.04, median 0.04, 95 % 0.06, worst 0.06 ms; middle frame with a save 16.7 ms, of all 16.7; 2 files, 2433 bytes]
+DRIVECHECK PASS what saving costs while driving [main thread mean 0.06, median 0.05, 95 % 0.10, worst 0.10 ms; middle frame with a save 16.7 ms, of all 16.7; 2 files, 1977 bytes]
+DRIVECHECK saving parked, collecting, ms: mean 0.006, median 0.005, 95 % 0.010, worst 0.010, 18 times
+DRIVECHECK saving parked, disk, other thread, ms: mean 0.472, median 0.309, 95 % 3.236, worst 3.236, 18 times
+DRIVECHECK saving parked, main thread together, ms: mean 0.042, median 0.041, 95 % 0.057, worst 0.057, 18 times
+DRIVECHECK saving parked, making the text, ms: mean 0.037, median 0.035, 95 % 0.048, worst 0.048, 18 times
+DRIVECHECK saving parked, memory in KB: mean 4.222, median 4.000, 95 % 8.000, worst 8.000, 18 times
+DRIVECHECK saving parked, until it is on the disk, ms: mean 0.502, median 0.336, 95 % 3.257, worst 3.257, 18 times
+DRIVECHECK saving parked, waiting on a pause, ms: mean 0.310, median 0.298, 95 % 0.361, worst 0.361, 6 times
+DRIVECHECK saving while driving, collecting, ms: mean 0.009, median 0.008, 95 % 0.015, worst 0.015, 18 times
+DRIVECHECK saving while driving, disk, other thread, ms: mean 0.361, median 0.333, 95 % 0.723, worst 0.723, 18 times
+DRIVECHECK saving while driving, main thread together, ms: mean 0.058, median 0.052, 95 % 0.099, worst 0.099, 18 times
+DRIVECHECK saving while driving, making the text, ms: mean 0.049, median 0.045, 95 % 0.085, worst 0.085, 18 times
+DRIVECHECK saving while driving, memory in KB: mean 0.222, median 0.000, 95 % 4.000, worst 4.000, 18 times
+DRIVECHECK saving while driving, until it is on the disk, ms: mean 0.401, median 0.365, 95 % 0.779, worst 0.779, 18 times
+DRIVECHECK saving while driving, waiting on a pause, ms: mean 0.411, median 0.407, 95 % 0.461, worst 0.461, 6 times

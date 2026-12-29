@@ -61,6 +61,9 @@ As of 29 December 2026, late afternoon. "Built" is not "finished": nothing below
 | The app used by touch there | Menu, Continue, pedal, back, home and back into the app do what they should |
 | On a Galaxy S23 Ultra ([lines](../results/2026-12-29-galaxy-s23-ultra-seven-branches.txt)) | 93 of 93 checks pass, no crash; 60 frames a second on three of four routes and in mud; the fourth route was not reached. **The main thread takes 1.2 to 1.4 ms more than in phase 1.4,** not explained ([figures](../performance.md#the-seven-branches-of-sprint-01-together)). Real fingers not tested |
 
+**Later that evening with the new pages and the corrections of garbage and camera:** without Unity all pass; in Unity on a computer 338 of 338 in 23 groups
+([lines](../results/2026-12-29-computer-with-new-pages.txt)), drive the same to the bit. On the virtual phone: waiting for memory on the computer.
+
 **Found on the virtual phone and put right:** behind the menu the truck of a saved game was drawn without its wheels, because they glide to their place with the time of the game, which stands still there.
 **Open:** while driving, the new interface has more frames with a burst of garbage than no interface at all (mean 5.9 against 1.2 KB a frame; the median is 0 in both). Its cause is being looked for; the check has to
 judge the mean as well.
