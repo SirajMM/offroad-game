@@ -97,6 +97,17 @@ namespace Offroad
         public Powertrain Powertrain => _powertrain;
         /// <inheritdoc cref="Powertrain"/>
         public IReadOnlyList<Wheel> Wheels => _wheels;
+        /// <summary>The engine has stopped and gives nothing. The driver can still brake and steer. False without the trial of water.</summary>
+        public bool EngineDead { get; set; }
+
+        /// <summary>What is left of a command without an engine: the brake.</summary>
+        private DriverInput Rolling(DriverInput input)
+        {
+            if (Mathf.Abs(Speed) < 0.3f || input.Drive * Speed >= 0f) input.Drive = 0f;
+            input.FreeRoll = input.Drive == 0f; // it would hold the truck with its brakes otherwise
+            return input;
+        }
+
         /// <summary>Forward speed, m/s.</summary>
         public float Speed { get; private set; }
 
@@ -452,7 +463,7 @@ namespace Offroad
                 w.VelLat = Vector3.Dot(velocity, _contacts[i].Right);
             }
 
-            _powertrain.Step(_wheels, Input, Speed, dt);
+            _powertrain.Step(_wheels, EngineDead ? Rolling(Input) : Input, Speed, dt);
 
             for (int i = 0; i < _wheels.Length; i++)
             {
