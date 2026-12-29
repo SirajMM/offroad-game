@@ -111,6 +111,12 @@ namespace Offroad
             _map.Toggle();
             yield return Settle(1f);
             yield return Note($"on the way, {_run.Way.Count} points, {Mathf.RoundToInt(_run.WayLength)} m");
+            yield return Put(0f, 0f, 0f); // on the field, with trees in reach
+            bool hooked = _winch.HookBest();
+            yield return Note($"hooked {hooked} {_winch.Hooked}");
+            _guide.GoTo(2);
+            yield return Settle(4f);
+            yield return Note($"to the start of route 3 while on the cable: hooked {_winch.Hooked}");
             yield return Put(_run.Delivery.Goal.X, _run.Delivery.Goal.Z, 90f);
             _run.Handle();
             yield return Settle(1f);
