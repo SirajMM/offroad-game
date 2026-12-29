@@ -40,7 +40,7 @@ solved, and name it in the changelog. Numbers are not used again.
 | D25 | Speed is not saved: ending the game stops a truck that runs away or tips over ([details](save-system.md#when-truck-or-ground-have-changed)) | code | `Runtime/GameSave.cs` |
 | D26 | Going to the start of a route while carrying cargo is refused by the button only, not by what does it. No player can reach it another way today; a new interface could | code | `MapLists`, `RouteGuide.GoTo`; goes away with the [borders](plans/next-tasks.md#n3-borders) |
 | D27 | Development builds grow by 1 to 2 MB a minute on a phone: the graphics driver keeps the names that Unity gives to parts of the picture ([measured](performance.md#where-the-growth-comes-from)). A release has no such names; that it does not grow is still to be shown on a phone | measured, release open | Not in our code. Goes away with a measured release |
-| D28 | Branches between the camera and the truck are drawn in full and can hide the truck. The camera only keeps clear of what has a collider, and branches have none. Seen in the pictures of the new driving display | from the code, pictures | `TruckCamera`, needle shader; milestone C |
+| D28 | Branches between the camera and the truck are drawn in full and can hide the truck. The camera only keeps clear of what has a collider, and branches have none. Seen in the pictures of the new driving display | from the code, pictures | `TruckCamera`, needle shader; milestone C10 |
 
 ## Not known
 
