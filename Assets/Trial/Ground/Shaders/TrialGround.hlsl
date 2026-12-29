@@ -1,6 +1,9 @@
 #ifndef TRIAL_GROUND_INCLUDED
 #define TRIAL_GROUND_INCLUDED
 #include "TrialLight.hlsl"
+#if defined(_LAND)
+#include "Assets/Offroad/Shaders/OffroadRuts.hlsl"
+#endif
 
 TEXTURE2D(_AlbedoA); SAMPLER(sampler_AlbedoA);
 TEXTURE2D(_NormalA); SAMPLER(sampler_NormalA);
@@ -73,7 +76,13 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
         fine = SAMPLE_TEXTURE2D(_TrialBroad, sampler_TrialBroad, p.xz / 4.3 + 0.37);
     }
 
+    half pressed = 0;
     #if defined(_LAND)
+    // The ruts of the simulation, as deep as the wheels sank. Everything below is laid on their bottom.
+    half2 rutSlope;
+    half rut = Rut(p, (fine.rb - half2(0.5, 0.42)) + (broad.gb - half2(0.5, 0.42)), rutSlope);
+    pressed = smoothstep(0.15, 0.75, rut * 34 + (fine.b - 0.42) * 0.8);
+
     // Vertex colours: road, distance from its middle, kind of ground (in quarters).
     half road = i.color.r;
     // No line where the road ends: it breaks up into lumps and tufts over a good metre.
@@ -144,7 +153,7 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
 
     // Moss and short growth between the tufts; further off the ground takes on their colour, where they are no longer drawn.
     half free = 1 - saturate(road * 1.3 - saturate(1 - side / 0.55) * 0.8 * (1 - rocky - sandy));
-    half grown = saturate(map.r * 1.5 - 0.15 + (broad.b - 0.45) * 0.9 + 0.55 * road * saturate(1 - side / 0.55) * (1 - rocky - sandy)) * free;
+    half grown = saturate(map.r * 1.5 - 0.15 + (broad.b - 0.45) * 0.9 + 0.55 * road * saturate(1 - side / 0.55) * (1 - rocky - sandy)) * free * (1 - pressed);
     #if !defined(_LAND)
     grown *= upright;
     #endif
@@ -175,7 +184,9 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
     float2 across = float2(gs.x * gy.y - gs.y * gx.y, gs.y * gx.x - gs.x * gy.x) / (abs(area) < 1e-9 ? 1e-9 : area);
     across /= max(1, length(across));
     bump -= across * (wheels * (1 - wheels) * 4 * sign(side - 1.05) * 0.30 * soaked * _TrialForest.x);
+    bump *= lerp(1, 0.55, pressed);
     albedo = lerp(albedo, (0.26 + albedo.g * 1.3) * half3(0.92, 0.72, 0.47) * lerp(1, 0.84, wheels) * (0.8 + 0.4 * broad.b), sandy * 0.9);
+    albedo *= lerp(1, lerp(half3(0.52, 0.48, 0.44), 0.74, sandy), pressed);
     #else
     albedo *= lerp(1, 0.74, wheels);
     #endif
@@ -183,6 +194,7 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
     half3 normal = n + half3(bump.x, 0, bump.y) + half3(slope.x, 0, slope.y) * lerp(0.22, 0.85, far) * (1 - road * 0.8);
 
     #if defined(_LAND)
+    normal += half3(rutSlope.x, 0, rutSlope.y) * 1.2;
     half bare = max(smoothstep(0.82, 0.68, n.y + (broad.a - 0.45) * 0.22 + slope.y * 0.06), rocky * 0.8 * smoothstep(0.25, 0.55, broad.a + 0.2));
     UNITY_BRANCH
     if (bare > 0.01)
@@ -232,6 +244,9 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
     half snow = smoothstep(41, 49, p.y + (map.a - 0.5) * 9 + (broad.b - 0.4) * 5) * smoothstep(0.62, 0.80, n.y + (broad.a - 0.5) * 0.2);
     albedo = lerp(albedo, lerp(half3(0.72, 0.76, 0.82), half3(0.40, 0.41, 0.43), wheels), snow * lerp(1, 0.85, wheels));
     normal = lerp(normal, lerp(n, normal, 0.35), snow);
+    // Snow in a rut is dirty and pressed grey, and its walls stay sharp.
+    albedo *= lerp(1, half3(0.62, 0.60, 0.58), snow * pressed);
+    normal += half3(rutSlope.x, 0, rutSlope.y) * snow;
     #endif
 
     Ground g;
@@ -245,7 +260,7 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
     if (_TrialForest.x > 0.5) g.wet = max(damp * 0.22 * (0.4 + 0.6 * wheels), film * (0.35 + 0.30 * mud.a));
     #if defined(_LAND)
     // It is clear at its edge, where one sees the dark bottom, and brown further in; round it lies a soaked rim. It never climbs a slope.
-    half level = more.r + (0.42 - fine.b) * 0.22 + (0.42 - mud.b) * 0.10 - 0.02, flat = smoothstep(0.90, 0.975, n.y) * road * _TrialForest.x * (1 - snow);
+    half level = more.r + (0.42 - fine.b) * 0.22 + (0.42 - mud.b) * 0.10 - 0.02 + saturate(rut * 5) * soaked * 0.55, flat = smoothstep(0.90, 0.975, n.y) * road * _TrialForest.x * (1 - snow);
     half water = smoothstep(0.44, 0.49, level) * flat, deep = smoothstep(0.46, 0.85, level), rim = smoothstep(0.16, 0.44, level) * flat;
     g.albedo *= lerp(1, 0.60, damp) * lerp(1, 0.62, rim);
     g.albedo = lerp(g.albedo, lerp(g.albedo * 0.55, half3(0.028, 0.022, 0.014) * (0.8 + 0.5 * broad.b), deep * 0.9), water);
