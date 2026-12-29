@@ -71,6 +71,15 @@ namespace Offroad.Core
         public GearMode Mode;
         /// <summary>Out of gear and off the brakes while no pedal is pressed, for being pulled by a winch.</summary>
         public bool FreeRoll;
+
+        /// <summary>The same with what cannot be made harmless. Whoever takes a command checks it; nobody has to trust who sends it.</summary>
+        public DriverInput Checked()
+        {
+            DriverInput checkedInput = this;
+            checkedInput.Drive = Mathx.Command(Drive);
+            if (Mode < GearMode.Auto || Mode > GearMode.Neutral) checkedInput.Mode = GearMode.Auto;
+            return checkedInput;
+        }
     }
 
     /// <summary>Engine, clutch, gearbox, differentials and brakes, stepped together with the tyres.</summary>
@@ -97,19 +106,13 @@ namespace Offroad.Core
         public float Throttle { get; private set; }
         public float Brake { get; private set; }
         public float ClutchLoad { get; private set; }
+        /// <summary>How much faster the engine turns than the gearbox, turns a minute.</summary>
+        public float ClutchSlip { get; private set; }
+        /// <summary>How much of what it could give the engine gives, 0 to 1, with what holds it at idle.</summary>
+        public float EngineLoad { get; private set; }
         public GearMode Mode { get; private set; }
 
-        public string GearLabel
-        {
-            get
-            {
-                if (Mode == GearMode.Neutral) return "N";
-                if (Reversing) return Mode == GearMode.Low ? "RL" : "R";
-                if (Mode == GearMode.Low) return "L";
-                if (Mode == GearMode.High) return "H";
-                return (Gear + 1).ToString();
-            }
-        }
+        public string GearLabel => TruckState.Label(Mode, Reversing, Gear + 1);
 
         public Powertrain(PowertrainConfig config, TyreConfig tyre, AxleDrive[] axles)
         {
@@ -235,6 +238,7 @@ namespace Offroad.Core
         private void SubStep(Wheel[] wheels, DriverInput input, float ratio, float throttle, float h)
         {
             float clutch = 0f;
+            ClutchSlip = 0f;
             float rpm = Rpm;
             int drivenWheels = _drivenAxles * 2;
 
@@ -244,6 +248,7 @@ namespace Offroad.Core
                 for (int a = 0; a < _axles.Length; a++)
                     if (_driven[a]) mean += wheels[a * 2].AngularSpeed + wheels[a * 2 + 1].AngularSpeed;
                 float shaft = mean / drivenWheels * ratio;
+                ClutchSlip = (_engineSpeed - shaft) * Mathx.RadPerSecToRpm;
 
                 // Torque that would match both sides within this substep, limited by what the clutch holds.
                 float drivelineInertia = drivenWheels * _tyre.Inertia / (ratio * ratio);
@@ -258,6 +263,7 @@ namespace Offroad.Core
 
             // Engine, with a governor that keeps it at idle.
             float governed = MathF.Max(throttle, Mathx.Clamp01((_c.IdleRpm + 50f - rpm) / 100f));
+            EngineLoad = governed;
             float drag = Mathx.Lerp(_c.DragAtZero, _c.DragAtMax, rpm / _c.MaxRpm);
             float engine = EngineTorque(rpm) * governed - drag * (1f - governed);
             _engineSpeed = MathF.Max(0f, _engineSpeed + (engine - clutch) / _c.EngineInertia * h);
