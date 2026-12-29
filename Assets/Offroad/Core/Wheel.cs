@@ -55,6 +55,8 @@ namespace Offroad.Core
         public Surface Surface;
         /// <summary>How deep the ground just ahead is already pressed, m.</summary>
         public float RutAhead;
+        /// <summary>The measured soil it stands in. Null, as in every game today: depth and bank follow the shares in <see cref="TyreConfig"/>.</summary>
+        public SoilBed Soil;
 
         // State.
         public float AngularSpeed; // rad/s, positive rolls forward
@@ -160,7 +162,7 @@ namespace Offroad.Core
         private static float GroundPush(TyreConfig c, Wheel w, float dt)
         {
             float bank = w.Sink - c.RutRelief * MathF.Min(w.RutAhead, w.Sink);
-            float limit = c.SinkResistance * bank / c.Radius * w.Load;
+            float limit = w.Soil != null ? w.Soil.Bank(w.Load, w.Sink, w.RutAhead) : c.SinkResistance * bank / c.Radius * w.Load;
             w.DeflectGround -= w.VelLong * dt;
             float force = c.Stiffness * w.DeflectGround - c.Damping * w.VelLong;
             if (MathF.Abs(force) <= limit) return force;
@@ -191,7 +193,7 @@ namespace Offroad.Core
             float limit = w.Surface.Grip * (w.Surface.SinkDepth > 0f ? 1f + 0.12f * c.Softness : 1f) * LoadFactor(c, w) * w.Load;
             float force = MathF.Sqrt(fx * fx + fy * fy);
             if (force > limit) { fx *= limit / force; fy *= limit / force; }
-            float bank = c.SinkResistance * (w.Sink - c.RutRelief * MathF.Min(w.RutAhead, w.Sink)) / c.Radius * w.Load;
+            float bank = w.Soil != null ? w.Soil.Bank(w.Load, w.Sink, w.RutAhead) : c.SinkResistance * (w.Sink - c.RutRelief * MathF.Min(w.RutAhead, w.Sink)) / c.Radius * w.Load;
             return (fx + Mathx.Clamp(c.Stiffness * w.DeflectGround, -bank, bank), fy);
         }
 
@@ -211,6 +213,7 @@ namespace Offroad.Core
             float target = depth * Mathx.Clamp(w.Load / referenceLoad, 0f, 1.6f);
             float max = MathF.Min(MathF.Max(depth * 2.5f, target), 0.8f * c.Radius);
             target = MathF.Max(target, MathF.Min(w.RutAhead, max)); // an existing rut leads the wheel down
+            if (w.Soil != null) target = MathF.Min(w.Soil.Sink(w.Load, w.RutAhead), max); // the soft layer ends there, whatever the load
             float freshGround = MathF.Abs(w.VelLong) / c.Radius;
             float settle = w.Sink < target || depth <= 0f ? 1.5f : 0f;
             w.Sink += (target - w.Sink) * Mathx.Clamp01((freshGround + settle) * dt);

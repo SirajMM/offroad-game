@@ -544,6 +544,7 @@ internal static partial class Program
         SoundTests.Run(Check);
         SaveTests.Run(Check);
         AssemblyRules.Run(Check);
+        SoilByPressure(Check);
         Console.WriteLine(_failed == 0 ? "All passed" : $"{_failed} failed");
         return _failed == 0 ? 0 : 1;
     }

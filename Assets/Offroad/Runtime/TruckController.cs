@@ -90,6 +90,19 @@ namespace Offroad
         private float[] _compression, _springForce, _steerAngle, _spin;
         private float _steer, _steerPivot, _kerbMass, _steerInput;
         private DriverInput _input;
+        private SoilBeds _soils;
+        private float _soilsFor; // bar
+
+        /// <summary>First step of milestone A14, for tests and trials only, until the owner agrees to it: with a list of grounds here, wheels sink into measured soils by what they press on them. Null as in every game today.</summary>
+        public Grounds SoilGrounds { get; set; }
+
+        private SoilBed SoilUnder(in Surface ground)
+        {
+            if (SoilGrounds == null) return null;
+            if (_soils == null || _soilsFor != tyre.Pressure) (_soils, _soilsFor) = (new SoilBeds(tyre, SoilGrounds), tyre.Pressure);
+            return _soils.Under(ground);
+        }
+
         private TruckState _state;
         private WheelState[] _wheelStates;
 
@@ -611,6 +624,7 @@ namespace Offroad
                 Right = Vector3.Cross(best.normal, forward),
             };
             w.Surface = zone != null ? zone.At(best.point) : defaultSurface;
+            w.Soil = SoilUnder(w.Surface);
             LookAhead(w, _contacts[i], point);
         }
 

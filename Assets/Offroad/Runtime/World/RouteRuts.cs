@@ -42,7 +42,9 @@ namespace Offroad
 
         private void Follow()
         {
-            if (truck != null && Wanted) Use(Options.Is(Option.Ruts));
+            if (truck == null || !Wanted) return;
+            Use(Options.Is(Option.Ruts));
+            UseSoil(Options.Get(Option.Ruts) == 2);
         }
 
         /// <summary>Off, the truck knows nothing of them and drives as before. The ruts stay for when they are on again.</summary>
@@ -57,6 +59,9 @@ namespace Offroad
             picture.ruts = Store;
             picture.enabled = on;
         }
+
+        /// <summary>First step of milestone A14: wheels sink into measured soils, docs/plans/soil-pressure.md.</summary>
+        public void UseSoil(bool on) => truck.SoilGrounds = on ? FindFirstObjectByType<RouteGuide>().land.Grounds : null;
 
         private static string Folder => SavedProgress.Folder ?? Application.persistentDataPath;
 

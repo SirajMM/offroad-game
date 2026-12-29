@@ -19,7 +19,7 @@ namespace Offroad
             new Rule { Name = "SteerBySlider", Most = 1, Usual = 0 }, new Rule { Name = "LeftHanded", Most = 1, Usual = 0 }, new Rule { Name = "ControlSize", Most = 2, Usual = 1 },
             new Rule { Name = "AutoResolution", Most = 1, Usual = 1 }, new Rule { Name = "FrameRate", Most = 1, Usual = 0 },
             new Rule { Name = "TextSize", Most = 2, Usual = 0 }, new Rule { Name = "LessMovement", Most = 1, Usual = 0 }, new Rule { Name = "Miles", Most = 1, Usual = 0 },
-            new Rule { Name = "NewTyres", Most = 2, Usual = 0 }, new Rule { Name = "Ruts", Most = 1, Usual = 0 },
+            new Rule { Name = "NewTyres", Most = 2, Usual = 0 }, new Rule { Name = "Ruts", Most = 2, Usual = 0 },
         };
 
         private static string _keys = "Interface.";
