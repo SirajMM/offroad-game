@@ -116,6 +116,7 @@ namespace Offroad.Trial
             if (_mirrors == (time, rain)) return;
             _mirrors = (time, rain);
             DynamicGI.UpdateEnvironment();
+            foreach (ReflectionProbe probe in FindObjectsByType<ReflectionProbe>(FindObjectsSortMode.None)) if (probe.cullingMask == 0) probe.RenderProbe(); // the one of the game, of the sky only
             var ground = FindFirstObjectByType<GroundLook>();
             if (ground != null) ground.MirrorsAgain();
         }
