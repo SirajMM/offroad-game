@@ -189,6 +189,9 @@ namespace Offroad
         }
 
         /// <summary>From behind, low over the tracks, and from above beside the truck.</summary>
+        /// <summary>For what is ordered anew for every picture, such as plants on trial: without a window Unity forgets it before the camera draws.</summary>
+        public static System.Action BeforePicture;
+
         private static IEnumerator Look(string folder, string name, TruckController truck)
         {
             for (int i = 0; i < 40; i++) yield return null;
@@ -197,7 +200,7 @@ namespace Offroad
             // The camera of the game itself, because what is drawn round it follows it.
             var follow = game.GetComponent<TruckCamera>();
             follow.enabled = false;
-            var target = new RenderTexture(1600, 720, 24);
+            var target = new RenderTexture(1600, 720, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             var copy = new Texture2D(1600, 720, TextureFormat.RGB24, false);
             Transform t = truck.transform;
             for (int view = 0; view < 2; view++)
@@ -206,6 +209,7 @@ namespace Offroad
                 game.transform.SetPositionAndRotation(at, Quaternion.LookRotation(t.position - t.forward * (view == 0 ? 3f : 5.5f) - at));
                 for (int i = 0; i < 20; i++) yield return null;
                 game.targetTexture = target;
+                BeforePicture?.Invoke();
                 game.Render();
                 game.targetTexture = null;
                 RenderTexture.active = target;
