@@ -40,6 +40,8 @@ namespace Offroad.Trial
         private readonly RenderTexture _sides;
         private readonly Mesh _quad;
         private readonly int _own; // trees of the land; those after them are only a picture
+        private readonly float[] _falls; // how far the light comes down from the top of each tree to the lowest ground that its shadow reaches
+        private readonly Vector3 _sun; // the way of the light while it comes down by 1 m
         private Vector3 _eye;
         private long _last = -1;
         private float _low = float.MaxValue, _high = float.MinValue;
@@ -92,6 +94,11 @@ namespace Offroad.Trial
                 _low = Mathf.Min(_low, _trees[i].At.y);
                 _high = Mathf.Max(_high, _trees[i].At.y + _height[i]);
             }
+
+            _falls = new float[all];
+            _sun = RenderSettings.sun == null ? Vector3.down : RenderSettings.sun.transform.forward;
+            _sun /= Mathf.Max(0.2f, -_sun.y);
+            for (int i = 0; i < all; i++) if (i < _own || _trees[i].Size > 0.5f) _falls[i] = Falls(land, _trees[i].At, _height[i], _reach[i]);
 
             _needles = make("TrialTree");
             _wood = make("TrialTree");
@@ -198,11 +205,18 @@ namespace Offroad.Trial
         {
             int near = 0, plain = 0, shadows = 0;
             for (int k = 0; k < _kinds.Length; k++) { near += _lists[k * 3].Count; plain += _lists[k * 3 + 1].Count; shadows += _lists[k * 3 + 2].Count; }
-            // On a phone shadows end at 45 m.
+            // Triangles that go into the shadows on a phone, where these end at 45 m; the picture's own count leaves them out.
             int phone = 0, land = 0;
-            for (int i = 0; i < _trees.Length; i++)
-                if ((i < _own || _trees[i].Size > 0.5f) && new Vector2(_trees[i].At.x - _eye.x, _trees[i].At.z - _eye.z).magnitude < 45f + _height[i]) { phone++; if (i < _own) land++; }
-            return $" with shadows at 45 m: {phone}, {land} of them of the land; {near} near, {plain} plain, {_lists[_kinds.Length * 3].Count} far, {shadows} with a shadow";
+            long shade = 0;
+            for (int k = 0; k < _kinds.Length; k++)
+                foreach (int i in _lists[k * 3 + 2])
+                {
+                    if (new Vector2(_trees[i].At.x - _eye.x, _trees[i].At.z - _eye.z).magnitude > 45f + _height[i]) continue;
+                    phone++;
+                    if (i < _own) land++;
+                    shade += Count(_kinds[k].PlainNeedles) + Count(_kinds[k].PlainWood);
+                }
+            return $" with shadows at 45 m: {phone}, {land} of them of the land, {shade} triangles; {near} near, {plain} plain, {_lists[_kinds.Length * 3].Count} far, {shadows} with a shadow";
         }
 
         public void Draw(Camera view)
@@ -218,8 +232,7 @@ namespace Offroad.Trial
                 Vector3 at = _trees[i].At;
                 float dx = at.x - eye.x, dz = at.z - eye.z, away = Mathf.Sqrt(dx * dx + dz * dz), step = away / _trees[i].Size;
                 int k = _kind[i], where = 0;
-                // The sun stands at 48 degrees: a shadow is nearly as long as the tree is high.
-                if (away < shadow + _height[i] && (i < _own || _trees[i].Size > 0.5f)) { _lists[k * 3 + 2].Add(i); where = 8; }
+                if (away < shadow + _falls[i] * Mathf.Sqrt(_sun.x * _sun.x + _sun.z * _sun.z) + _reach[i] && Shades(i)) { _lists[k * 3 + 2].Add(i); where = 8; }
                 if (Seen(at + Vector3.up * (_height[i] * 0.5f), _reach[i], _height[i] * 0.5f))
                 {
                     if (step < NearGone) { _lists[k * 3].Add(i); where |= 1; }
@@ -241,6 +254,41 @@ namespace Offroad.Trial
                 Graphics.RenderMeshIndirect(how, _orders[i].Mesh, _args, 1, i);
                 Orders++;
             }
+        }
+
+        /// <summary>
+        /// Follows the light past a tree down to the ground, once for each tree: at the edge of a canyon a shadow falls much deeper than the tree is
+        /// high. Nine ways: past the foot, the middle and the top, on both sides and through the trunk.
+        /// </summary>
+        private float Falls(Land land, Vector3 at, float high, float reach)
+        {
+            float most = high, wide = Mathf.Sqrt(_sun.x * _sun.x + _sun.z * _sun.z), acrossX = wide < 0.01f ? 1f : -_sun.z / wide, acrossZ = wide < 0.01f ? 0f : _sun.x / wide;
+            for (int side = -1; side <= 1; side++)
+                for (int from = 0; from < 3; from++)
+                {
+                    float x = at.x + acrossX * reach * side, z = at.z + acrossZ * reach * side, y = at.y + high * 0.5f * from, down = 3f; // coarse steps only make it deeper
+                    while (down < 80f && y - down > land.Height(x + _sun.x * down, z + _sun.z * down)) down += 3f;
+                    most = Mathf.Max(most, at.y + high - (y - down));
+                }
+            return most;
+        }
+
+        /// <summary>
+        /// Whether the shadow of a tree can fall on anything in the picture: the box round the tree and round its shadow. The young ones that are only
+        /// a picture have no more than the round shade at their foot.
+        /// </summary>
+        private bool Shades(int i)
+        {
+            if (i >= _own && _trees[i].Size <= 0.5f) return false;
+            if (Scatter.Everything) return true; // the check whether anything is missing
+            float high = _height[i], reach = _reach[i];
+            Vector3 at = _trees[i].At, end = at + Vector3.up * high + _sun * _falls[i], low = Vector3.Min(at, end), top = Vector3.Max(at + Vector3.up * high, end), half = (top - low) * 0.5f + new Vector3(reach, 0f, reach), middle = (low + top) * 0.5f;
+            for (int p = 0; p < 6; p++)
+            {
+                Vector3 n = _planes[p].normal;
+                if (Vector3.Dot(n, middle) + _planes[p].distance < -(half.x * Mathf.Abs(n.x) + half.y * Mathf.Abs(n.y) + half.z * Mathf.Abs(n.z))) return false;
+            }
+            return true;
         }
 
         private bool Seen(Vector3 middle, float reach, float half)

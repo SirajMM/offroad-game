@@ -129,7 +129,7 @@ namespace Offroad
             const int wide = 960, high = 540, places = 16;
             _view.GetComponent<TruckCamera>().enabled = false;
             Time.timeScale = 0f; // no wind between two pictures
-            _ground.Show(GroundPart.Cover | GroundPart.Floor);
+            _ground.Show(GroundPart.Cover | GroundPart.Floor | GroundPart.Trees); // of the trees: whether a shadow is missing
             var target = new RenderTexture(wide, high, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             var copy = new Texture2D(wide, high, TextureFormat.RGB24, false);
             Color32[] Now()
@@ -230,8 +230,12 @@ namespace Offroad
                 for (int i = 0; i < 36; i++)
                 {
                     float along = from + i * step;
-                    _view.transform.position = On(0, along, -1.6f, 0f) + Vector3.up * 2.2f;
-                    _view.transform.LookAt(On(0, along + 14f, 0.4f, 0.4f));
+                    // The height of the planned road: that of the ground has small steps at a mud hole, and the camera would jump there.
+                    Vector3 eye = On(0, along, -1.6f, 0f), at = On(0, along + 14f, 0.4f, 0f);
+                    _land.Routes[0].Sample(along, out _, out eye.y, out _, out _, out _);
+                    _land.Routes[0].Sample(along + 14f, out _, out at.y, out _, out _, out _);
+                    _view.transform.position = eye + Vector3.up * 2.2f;
+                    _view.transform.LookAt(at + Vector3.up * 0.4f);
                     yield return Shot($"walk-{name}-{i:00}");
                 }
         }
