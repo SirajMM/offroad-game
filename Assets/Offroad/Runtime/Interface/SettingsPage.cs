@@ -20,8 +20,8 @@ namespace Offroad
             public Image Line;
         }
 
-        private static readonly string[] Groups = { Texts.Controls, Texts.Picture, Texts.Reading };
-        private static readonly Shape[] Signs = { Shape.Wheel, Shape.Screen, Shape.Person };
+        private static readonly string[] Groups = NewInterface.CanChange ? new[] { Texts.Controls, Texts.Picture, Texts.Reading, Texts.Trials } : new[] { Texts.Controls, Texts.Picture, Texts.Reading };
+        private static readonly Shape[] Signs = { Shape.Wheel, Shape.Screen, Shape.Person, Shape.Wrench };
 
         private readonly Image _side;
         private readonly Press _back;
@@ -57,9 +57,9 @@ namespace Offroad
             Add(0, Option.ControlSize, Texts.Size, Texts.SizeNote, Texts.SizeChoices);
             if (Application.isMobilePlatform) Add(1, Option.AutoResolution, Texts.Resolution, Texts.ResolutionNote, Texts.OffOn); // it does nothing on a computer
             if (NewInterface.CanChange) Add(1, Option.FrameRate, Texts.FrameRate, Texts.FrameRateNote, Texts.OffOn);
-            if (NewInterface.CanChange) Add(1, Option.NewTyres, Texts.Tyres, Texts.TyresNote, Texts.TyreChoices);
-            if (NewInterface.CanChange) Add(1, Option.NewTruck, Texts.TruckLook, Texts.TruckNote, Texts.TyreChoices);
-            if (NewInterface.CanChange) Add(1, Option.NewForest, Texts.ForestLook, Texts.ForestNote, Texts.TyreChoices);
+            if (NewInterface.CanChange) Add(3, Option.NewTyres, Texts.Tyres, Texts.TyresNote, Texts.TyreChoices);
+            if (NewInterface.CanChange) Add(3, Option.NewTruck, Texts.TruckLook, Texts.TruckNote, Texts.TyreChoices);
+            if (NewInterface.CanChange) Add(3, Option.NewForest, Texts.ForestLook, Texts.ForestNote, Texts.TyreChoices);
             Add(2, Option.TextSize, Texts.Letters, Texts.LettersNote, Texts.LetterChoices);
             Add(2, Option.LessMovement, Texts.Movement, Texts.MovementNote, Texts.MovementChoices);
             Add(2, Option.Miles, Texts.Units, Texts.UnitsNote, Texts.UnitChoices);

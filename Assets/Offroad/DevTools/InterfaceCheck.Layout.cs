@@ -63,7 +63,7 @@ namespace Offroad
                     yield return Tap("Pause");
                     yield return Page("pause " + on);
                     yield return Tap(Texts.Settings);
-                    foreach (string tab in new[] { Texts.Controls, Texts.Picture, Texts.Reading }) { yield return Tap(tab); yield return Page($"settings {tab} {on}"); }
+                    foreach (string tab in new[] { Texts.Controls, Texts.Picture, Texts.Reading, Texts.Trials }) { yield return Tap(tab); yield return Page($"settings {tab} {on}"); }
                     yield return Tap("Back");
                     yield return Tap(Texts.Leave);
                     yield return Page("menu " + on);
