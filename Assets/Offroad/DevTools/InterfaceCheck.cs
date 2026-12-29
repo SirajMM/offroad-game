@@ -54,6 +54,14 @@ namespace Offroad
             }
             else if (part == "pages") yield return NewPages();
             else if (part == "whole") yield return Whole();
+            else if (part == "driving")
+            {
+                yield return Load();
+                yield return Use(_width, _height, _edge);
+                yield return Tap(Texts.NewGame);
+                yield return Switches();
+                yield return Layout();
+            }
             else if (part == "look-pages") yield return PagePictures();
             else if (part != "look")
             {
@@ -122,6 +130,16 @@ namespace Offroad
         {
             var page = press.GetComponentInParent<CanvasGroup>();
             return page != null && !page.blocksRaycasts;
+        }
+
+        /// <summary>What a finger in the middle of this button meets first.</summary>
+        private string Touched(Press press)
+        {
+            if (press == null) return "no button";
+            var hits = new List<UnityEngine.EventSystems.RaycastResult>();
+            var events = UnityEngine.EventSystems.EventSystem.current;
+            events.RaycastAll(new UnityEngine.EventSystems.PointerEventData(events) { position = At(press.Rect) }, hits);
+            return hits.Count == 0 ? "nothing" : hits[0].gameObject.name;
         }
 
         private IEnumerator Tap(RectTransform piece)

@@ -141,7 +141,8 @@ namespace Offroad
             var all = new (string tab, Option option, string name, string[] words)[]
             {
                 (Texts.Controls, Option.SteerBySlider, Texts.Steering, Texts.SteeringChoices), (Texts.Controls, Option.LeftHanded, Texts.Hand, Texts.HandChoices), (Texts.Controls, Option.ControlSize, Texts.Size, Texts.SizeChoices),
-                (Texts.Picture, Option.FrameRate, Texts.FrameRate, Texts.OffOn), (Texts.Trials, Option.NewTyres, Texts.Tyres, Texts.TyreChoices), (Texts.Trials, Option.NewTruck, Texts.TruckLook, Texts.InterfaceChoices), (Texts.Trials, Option.NewForest, Texts.ForestLook, Texts.InterfaceChoices), (Texts.Trials, Option.Ruts, Texts.Ruts, Texts.OffOn), (Texts.Reading, Option.TextSize, Texts.Letters, Texts.LetterChoices),
+                (Texts.Picture, Option.FrameRate, Texts.FrameRate, Texts.OffOn), (Texts.TrialTruck, Option.NewTyres, Texts.Tyres, Texts.TyreChoices), (Texts.TrialTruck, Option.View, Texts.View, Texts.ViewChoices), (Texts.TrialTruck, Option.GearsByHand, Texts.Gears, Texts.GearChoices),
+                (Texts.TrialTruck, Option.NewTruck, Texts.TruckLook, Texts.InterfaceChoices), (Texts.TrialPlace, Option.DayTime, Texts.DayTime, Texts.TimeChoices), (Texts.TrialPlace, Option.NewForest, Texts.ForestLook, Texts.InterfaceChoices), (Texts.TrialPlace, Option.Ruts, Texts.Ruts, Texts.RutChoices), (Texts.Reading, Option.TextSize, Texts.Letters, Texts.LetterChoices),
                 (Texts.Reading, Option.LessMovement, Texts.Movement, Texts.MovementChoices), (Texts.Reading, Option.Miles, Texts.Units, Texts.UnitChoices),
             };
             string first = "";
@@ -281,12 +282,13 @@ namespace Offroad
             Options.Set(Option.GearsByHand, 1);
             yield return Wait(0.2f);
             int began = input.Switches.Hold;
+            string touched = Touched(Button(Texts.GearUp));
             yield return Tap(Texts.GearUp);
             yield return Wait(1.6f);
-            int up = _screens.truck.State.Gear;
+            int up = _screens.truck.State.Gear, wanted = input.Switches.Hold;
             yield return Tap(Texts.GearDown);
             yield return Wait(1.6f);
-            Report("gears by hand go up and down one at a time", none && began == 1 && up == 2 && _screens.truck.State.Gear == 1, $"{began}, {up}, {_screens.truck.State.Gear}");
+            Report("gears by hand go up and down one at a time", none && began == 1 && up == 2 && _screens.truck.State.Gear == 1, $"{began}, {up}, {_screens.truck.State.Gear}, asked for {wanted}, mode {input.Switches.Mode}, {_screens.truck.Powertrain.Mode}; the finger meets {touched}");
             Options.Set(Option.GearsByHand, 0);
             yield return Wait(0.2f);
             Report("and back to the truck's own choice", input.Switches.Hold == 0 && Button(Texts.GearUp) == null, "");

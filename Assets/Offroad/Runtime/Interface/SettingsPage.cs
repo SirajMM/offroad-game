@@ -20,8 +20,8 @@ namespace Offroad
             public Image Line;
         }
 
-        private static readonly string[] Groups = NewInterface.CanChange ? new[] { Texts.Controls, Texts.Picture, Texts.Reading, Texts.Trials } : new[] { Texts.Controls, Texts.Picture, Texts.Reading };
-        private static readonly Shape[] Signs = { Shape.Wheel, Shape.Screen, Shape.Person, Shape.Wrench };
+        private static readonly string[] Groups = NewInterface.CanChange ? new[] { Texts.Controls, Texts.Picture, Texts.Reading, Texts.TrialTruck, Texts.TrialPlace } : new[] { Texts.Controls, Texts.Picture, Texts.Reading };
+        private static readonly Shape[] Signs = { Shape.Wheel, Shape.Screen, Shape.Person, Shape.Wrench, Shape.Road };
 
         private readonly Image _side;
         private readonly Press _back;
@@ -55,16 +55,16 @@ namespace Offroad
             Add(0, Option.SteerBySlider, Texts.Steering, Texts.SteeringNote, Texts.SteeringChoices);
             Add(0, Option.LeftHanded, Texts.Hand, Texts.HandNote, Texts.HandChoices);
             Add(0, Option.ControlSize, Texts.Size, Texts.SizeNote, Texts.SizeChoices);
-            if (NewInterface.CanChange) Add(0, Option.View, Texts.View, Texts.ViewNote, Texts.ViewChoices);
-            if (NewInterface.CanChange) Add(0, Option.GearsByHand, Texts.Gears, Texts.GearsNote, Texts.GearChoices);
+            if (NewInterface.CanChange) Add(3, Option.View, Texts.View, Texts.ViewNote, Texts.ViewChoices);
+            if (NewInterface.CanChange) Add(3, Option.GearsByHand, Texts.Gears, Texts.GearsNote, Texts.GearChoices);
             if (Application.isMobilePlatform) Add(1, Option.AutoResolution, Texts.Resolution, Texts.ResolutionNote, Texts.OffOn); // it does nothing on a computer
             if (Application.isMobilePlatform && NewInterface.CanChange) Add(1, Option.PictureLevel, Texts.Level, Texts.LevelNote, Texts.LevelChoices); // in releases once it was measured on phones
             if (NewInterface.CanChange) Add(1, Option.FrameRate, Texts.FrameRate, Texts.FrameRateNote, Texts.OffOn);
             if (NewInterface.CanChange) Add(3, Option.NewTyres, Texts.Tyres, Texts.TyresNote, Texts.TyreChoices);
             if (NewInterface.CanChange) Add(3, Option.NewTruck, Texts.TruckLook, Texts.TruckNote, Texts.InterfaceChoices);
-            if (NewInterface.CanChange) Add(3, Option.NewForest, Texts.ForestLook, Texts.ForestNote, Texts.InterfaceChoices);
-            if (NewInterface.CanChange) Add(1, Option.DayTime, Texts.DayTime, Texts.DayTimeNote, Texts.TimeChoices);
-            if (NewInterface.CanChange) Add(3, Option.Ruts, Texts.Ruts, Texts.RutsNote, Texts.RutChoices);
+            if (NewInterface.CanChange) Add(4, Option.NewForest, Texts.ForestLook, Texts.ForestNote, Texts.InterfaceChoices);
+            if (NewInterface.CanChange) Add(4, Option.DayTime, Texts.DayTime, Texts.DayTimeNote, Texts.TimeChoices);
+            if (NewInterface.CanChange) Add(4, Option.Ruts, Texts.Ruts, Texts.RutsNote, Texts.RutChoices);
             Add(2, Option.TextSize, Texts.Letters, Texts.LettersNote, Texts.LetterChoices);
             Add(2, Option.LessMovement, Texts.Movement, Texts.MovementNote, Texts.MovementChoices);
             Add(2, Option.Miles, Texts.Units, Texts.UnitsNote, Texts.UnitChoices);

@@ -41,6 +41,7 @@ namespace Offroad
             yield return Drive(6f, 4f);
             Report("whole delivery: loaded at the camp", Work.Delivery.Stage == Stage.Carrying && Mathf.Abs(_screens.truck.load - job.Cargo.Mass) < 1f, $"{Work.Delivery.Stage}, {_screens.truck.load:0} kg");
             yield return Shot("whole-1-camp");
+            if (Work.Delivery.State == null) yield break; // said above
 
             yield return Go(job.To, 0.5f);
             yield return Shot("whole-2-half-way");
@@ -108,7 +109,7 @@ namespace Offroad
             if (Time.timeScale > 0f) Time.timeScale = 1f;
             _screens.input.enabled = true;
             yield return Drive(1f);
-            Report($"whole delivery: drives {(share < 1f ? "half way " : "")}to {to.Name}", pilot.There || share < 1f && pilot.At >= pilot.Points * share, $"{pilot.At * 0.5f:0} of {pilot.Points * 0.5f:0} m in {pilot.Clock:0} s");
+            Report($"whole delivery: drives {(share < 1f ? "half way " : "")}to {to.Name}", pilot.There || share < 1f && pilot.At >= pilot.Points * share, $"{pilot.At * 0.5f:0} of {pilot.Points * 0.5f:0} m in {pilot.Clock:0} s, from {p.x:0} {p.z:0} to {truck.transform.position.x:0} {truck.transform.position.z:0}");
         }
 
         private IEnumerator Shot(string name)

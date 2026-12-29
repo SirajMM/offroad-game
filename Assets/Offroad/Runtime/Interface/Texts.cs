@@ -85,7 +85,7 @@ namespace Offroad
             };
 
         // Settings
-        public const string Controls = "CONTROLS", Picture = "PICTURE", Reading = "READING", Trials = "TRIALS";
+        public const string Controls = "CONTROLS", Picture = "PICTURE", Reading = "READING", TrialTruck = "TRUCK", TrialPlace = "PLACE";
         public const string Steering = "Steering", SteeringNote = "What your steering thumb does";
         public const string Hand = "Steer with", HandNote = "The pedals go to the other side";
         public const string Gears = "Gears", GearsNote = "On trial. By hand: two more buttons, or keys 1 and 2",  GearUp = "GEAR +", GearDown = "GEAR -";
@@ -94,11 +94,11 @@ namespace Offroad
         public const string Resolution = "Automatic resolution", ResolutionNote = "Draws less sharply when the phone gets slow. Off: stays as it is now";
         public const string Level = "Picture quality", LevelNote = "Sharpness and shadows. Driving is the same on each";
         public const string FrameRate = "Show the frame rate", FrameRateNote = "Development only. Pictures drawn in a second";
-        public const string Tyres = "Tyres", TyresNote = "New: they give way over stones and logs";
-        public const string TruckLook = "Truck", TruckNote = "New: more detail. It drives the same";
+        public const string Tyres = "Tyres", TyresNote = "On trial. New: they give way over stones and logs";
+        public const string TruckLook = "Truck", TruckNote = "On trial. New: more detail. It drives the same";
         public const string DayTime = "Time of day", DayTimeNote = "On trial. The headlights come on by themselves";
-        public const string ForestLook = "Forest and ground", ForestNote = "New: plants, trees, wet roads. May run slowly";
-        public const string Ruts = "Ruts on the routes", RutsNote = "On soft ground everywhere";
+        public const string ForestLook = "Forest and ground", ForestNote = "On trial. New: plants, trees, wet roads. May run slowly";
+        public const string Ruts = "Ruts", RutsNote = "On trial. On soft ground everywhere";
         public const string Letters = "Text size", LettersNote = "On every page and while driving";
         public const string Movement = "Movement", MovementNote = "The slow camera in the menu, and pages that fade";
         public const string Units = "Speed", UnitsNote = "On the driving display";

@@ -169,8 +169,9 @@ namespace Offroad
             _park.Arrange(X(x + round + space, round), rowTwo, round, text);
 
             _up.Shown = _down.Shown = gears;
-            _up.Arrange(X(x - round - space, round), rowOne, round, text);
-            _down.Arrange(X(x - round - space, round), rowTwo, round, text);
+            float lower = driveHigh - brakeHigh; // they stand above the brake, which is not as high as the drive pedal
+            _up.Arrange(X(x - round - space, round), rowOne + lower, round, text);
+            _down.Arrange(X(x - round - space, round), rowTwo + lower, round, text);
 
             // Winch and the way back onto the wheels above the steering.
             float top = bottom - steer - 10f, cable = Mathf.Max(wheel * size, 190f * text), cableTop = top - WinchPanel.High(text);
@@ -197,7 +198,8 @@ namespace Offroad
             // The top stays as it is for either hand. Only the job steps aside where the switches come up to it.
             Ui.At(_pause.Rect, edge, topEdge, 48f, 48f);
             _map.Arrange(width - edge - mapWide, topEdge, mapWide, mapHigh);
-            float cardX = edge + (mirrored && topEdge + cardHigh > rowOne - 8f ? Mathf.Max(58f, twoWide + 14f) : 58f);
+            float beneath = topEdge + cardHigh + 8f, stepped = beneath <= rowOne ? 58f : gears && beneath <= rowOne + lower ? round * 2f + space + 14f : twoWide + 14f;
+            float cardX = edge + (mirrored ? Mathf.Max(58f, stepped) : 58f);
             float beyond = mirrored && aside && sideTop < topEdge + cardHigh + 4f ? Mathf.Max(second.x, mapWide) : mapWide + 60f * text;
             float card = Mathf.Min(230f * Mathf.Lerp(1f, text, 0.7f), width - edge - beyond - 12f - cardX), cardEnd = _job.Arrange(cardX, topEdge, card, text);
 

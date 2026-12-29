@@ -53,6 +53,7 @@ namespace Offroad
             Vector2 goal = _line[Mathf.Min(_line.Count - 1, At + Mathf.RoundToInt((5.5f + v * 0.7f) * 2f))];
             Vector3 rear = t.TransformPoint(0f, 0f, -1.95f), aim = t.InverseTransformDirection(new Vector3(goal.x - rear.x, 0f, goal.y - rear.z));
             float wanted = Mathf.Atan(2f * 4.65f * Mathf.Sin(Mathf.Atan2(aim.x, aim.z)) / new Vector2(aim.x, aim.z).magnitude) * Mathf.Rad2Deg;
+            if (aim.z < 0f) wanted = aim.x < 0f ? -29f : 29f; // behind it: turns round
             Place place = _run.land.At(t.position.x, t.position.z);
             bool field = place.Road <= 0f;
             float cruise = field ? 7f : _run.land.Routes[place.Route].Ground == Ground.Rock ? 2.6f : 4.5f;
