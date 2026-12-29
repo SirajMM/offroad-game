@@ -1,0 +1,140 @@
+// Trial: plants, twigs and stones, drawn many at a time. No picture is read for plants; stones read one.
+Shader "Trial/Cover"
+{
+    Properties
+    {
+        [NoScaleOffset] _Grain("Colour of stone", 2D) = "gray" {}
+        _Tint("Tint", Color) = (1, 1, 1, 1)
+        _Smooth("Smoothness when wet", Range(0, 1)) = 0
+        [Toggle(_STONE)] _Stone("Stone", Float) = 0
+    }
+    SubShader
+    {
+        Tags { "RenderPipeline" = "UniversalPipeline" "RenderType" = "Opaque" "Queue" = "Geometry" }
+        Pass
+        {
+            Name "ForwardLit"
+            Tags { "LightMode" = "UniversalForward" }
+            Cull Off
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma target 4.5
+            #pragma multi_compile_local _ _STONE
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #pragma multi_compile_fog
+            #include "../Shaders/TrialLight.hlsl"
+
+            struct Piece { float3 at; float size; float turn; float2 lean; float look; };
+            StructuredBuffer<Piece> _Pieces;
+            float _First, _End;
+
+            CBUFFER_START(UnityPerMaterial)
+            half4 _Tint;
+            half _Smooth;
+            CBUFFER_END
+            TEXTURE2D(_Grain); SAMPLER(sampler_Grain);
+
+            struct Corner
+            {
+                float3 positionOS : POSITION;
+                half3 normalOS : NORMAL;
+                half4 color : COLOR;
+                float3 side : TEXCOORD0;
+                uint piece : SV_InstanceID;
+            };
+
+            struct Seen
+            {
+                float4 positionCS : SV_POSITION;
+                float3 positionWS : TEXCOORD0;
+                half3 normalWS : TEXCOORD1;
+                half4 color : TEXCOORD2; // a: height in the plant, 0 at the root
+                half4 air : TEXCOORD3;
+                #if defined(_STONE)
+                float2 uv : TEXCOORD4;
+                #endif
+            };
+
+            Seen Vert(Corner i)
+            {
+                Piece piece = _Pieces[i.piece + (uint)_First];
+                float3 eye = _WorldSpaceCameraPos;
+                float away = distance(eye, piece.at);
+                half tone = frac(piece.look), dry = floor(piece.look) / 15.0;
+                // They shrink away one after the other towards the end, so that no edge is seen.
+                float size = piece.size * saturate((_End * (0.72 + 0.28 * frac(piece.look * 7.31)) - away) / (_End * 0.12));
+                float3 p = i.positionOS;
+                #if !defined(_STONE)
+                p += i.side * clamp(away * 0.17 / max(piece.size, 0.3), 1, 5);
+                #endif
+                p *= size;
+                float s, c;
+                sincos(piece.turn, s, c);
+                p = float3(p.x * c + p.z * s, p.y, p.z * c - p.x * s);
+                half3 n = half3(i.normalOS.x * c + i.normalOS.z * s, i.normalOS.y, i.normalOS.z * c - i.normalOS.x * s);
+                float3 up = normalize(float3(piece.lean.x, sqrt(saturate(1 - dot(piece.lean, piece.lean))), piece.lean.y));
+                p = float3(p.x, 0, p.z) - up * dot(float3(p.x, 0, p.z), up) + up * p.y;
+                #if !defined(_STONE)
+                n = normalize(n + up * 0.4);
+                // Wind, a little, and only the upper part.
+                float gust = sin(_Time.y * 1.7 + piece.at.x * 0.35 + piece.at.z * 0.22) + 0.5 * sin(_Time.y * 4.3 + piece.at.x * 1.9);
+                p.xz += float2(0.020, 0.012) * gust * i.color.a * i.color.a * piece.size;
+                // Wheels bend them down.
+                if (distance(piece.at.xz, _TrialTruck.xz) < 6)
+                    for (int w = 0; w < 6; w++)
+                    {
+                        float2 from = piece.at.xz - _TrialWheels[w].xz;
+                        float d = length(from), press = saturate(1 - d / max(_TrialWheels[w].w, 0.01));
+                        p.y *= 1 - 0.9 * saturate(press * 2);
+                        p.xz += from / max(d, 0.05) * press * i.color.a * 0.2;
+                    }
+                #endif
+                Seen o;
+                o.positionWS = piece.at + p;
+                o.positionCS = TransformWorldToHClip(o.positionWS);
+                o.normalWS = n;
+                half3 color = i.color.rgb * i.color.rgb * _Tint.rgb * (0.68 + 0.64 * tone);
+                #if defined(_STONE)
+                color *= 4;
+                o.uv = (abs(i.normalOS.y) > 0.6 ? i.positionOS.xz : i.positionOS.xy + i.positionOS.zz) * piece.size * 0.7 + piece.at.xz;
+                #else
+                // Dry ones among the green.
+                color = lerp(color, dot(color, half3(0.35, 0.6, 0.05)) * half3(1.75, 1.22, 0.48), dry * dry * dry * 0.6);
+                #endif
+                o.color = half4(color, i.color.a);
+                o.air = AirOrFog(o.positionWS, o.positionCS.z);
+                return o;
+            }
+
+            half4 Frag(Seen i) : SV_Target
+            {
+                half3 n = normalize(i.normalWS), color = i.color.rgb;
+                half3 sun = _MainLightColor.rgb * SunAt(i.positionWS);
+                half facing = dot(n, _MainLightPosition.xyz);
+                half shade = UnderTruck(i.positionWS);
+                #if defined(_STONE)
+                color *= SAMPLE_TEXTURE2D(_Grain, sampler_Grain, i.uv).rgb;
+                half high = i.color.a;
+                color *= lerp(0.5, 1, saturate(high * 2)); // damp where it sits in the ground
+                half3 light = sun * saturate(facing) + SoftLight(n) * lerp(0.35, 1, high) * shade;
+                half3 result = color * light;
+                if (_Smooth > 0.01)
+                {
+                    half3 view = GetWorldSpaceNormalizeViewDir(i.positionWS), middle = normalize(view + _MainLightPosition.xyz);
+                    result += sun * pow(saturate(dot(n, middle)), 40) * _Smooth * 0.5;
+                }
+                #else
+                half high = i.color.a;
+                // Light also comes through leaves, and little gets down to the roots.
+                half3 view = GetWorldSpaceNormalizeViewDir(i.positionWS);
+                half through = saturate(dot(-view, _MainLightPosition.xyz)) * 0.8 + 0.25;
+                half3 light = sun * (saturate(facing * 0.8 + 0.2) + through * high * half3(1.0, 1.1, 0.45)) * lerp(0.35, 1, high) + SoftLight(n) * lerp(0.28, 1, high) * shade;
+                half3 result = color * light;
+                #endif
+                return half4(result * i.air.a + i.air.rgb, 1);
+            }
+            ENDHLSL
+        }
+    }
+}

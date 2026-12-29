@@ -1,0 +1,224 @@
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Offroad.Core;
+using UnityEngine;
+
+namespace Offroad.Trial
+{
+    /// <summary>
+    /// What grows and lies where, one value for each square metre: plants, fallen needles, ways worn across the field, light and dark. Plants are
+    /// placed by it and the ground is coloured by it, so both always agree. Made at the start from the land, the trees and the roads.
+    /// </summary>
+    public class GroundMap
+    {
+        public readonly Texture2D Picture;
+        public readonly Vector4 Place; // corner, 1 / size
+        private readonly Color32[] _cells;
+        private readonly int _nx, _nz;
+        private readonly Land _land;
+        private readonly List<Vector4> _ways = new List<Vector4>(); // from x, z to x, z
+
+        /// <param name="trees">Where firs stand, with their size.</param>
+        public GroundMap(Land land, Jobs jobs, List<Vector3> trees)
+        {
+            _land = land;
+            _nx = Mathf.CeilToInt(land.MaxX - land.MinX);
+            _nz = Mathf.CeilToInt(land.MaxZ - land.MinZ);
+            Place = new Vector4(land.MinX, land.MinZ, 1f / _nx, 1f / _nz);
+            FindWays(jobs);
+            var litter = new float[_nx * _nz];
+            foreach (Vector3 tree in trees)
+            {
+                float reach = 3.6f * tree.z;
+                int cx = Mathf.RoundToInt(tree.x - land.MinX), cz = Mathf.RoundToInt(tree.y - land.MinZ), r = Mathf.CeilToInt(reach);
+                for (int z = Mathf.Max(0, cz - r); z <= Mathf.Min(_nz - 1, cz + r); z++)
+                for (int x = Mathf.Max(0, cx - r); x <= Mathf.Min(_nx - 1, cx + r); x++)
+                {
+                    float d = Vector2.Distance(new Vector2(land.MinX + x + 0.5f, land.MinZ + z + 0.5f), new Vector2(tree.x, tree.y)) / reach;
+                    litter[z * _nx + x] = Mathf.Min(1.3f, litter[z * _nx + x] + Mathf.Clamp01(1.25f * (1f - d * d)));
+                }
+            }
+            _cells = new Color32[_nx * _nz];
+            Parallel.For(0, _nz, z => { for (int x = 0; x < _nx; x++) _cells[z * _nx + x] = Cell(land.MinX + x + 0.5f, land.MinZ + z + 0.5f, litter[z * _nx + x]); });
+            Picture = new Texture2D(_nx, _nz, TextureFormat.RGBA32, true, true) { name = "Ground map", wrapMode = TextureWrapMode.Clamp, anisoLevel = 2 };
+            Picture.SetPixels32(_cells);
+            Picture.Apply(true, true);
+        }
+
+        private Color32 Cell(float x, float z, float litter)
+        {
+            float broad = Land.Noise(x * 0.031f + 40f, z * 0.031f + 9f), middle = Land.Noise(x * 0.11f + 3f, z * 0.11f + 70f), fine = Land.Noise(x * 0.37f + 21f, z * 0.37f);
+            float height = _land.Natural(x, z), dx = _land.Natural(x + 1f, z) - height, dz = _land.Natural(x, z + 1f) - height, slope = Mathf.Sqrt(dx * dx + dz * dz);
+            bool field = x > _land.FlatMinX && x < _land.FlatMaxX && z > _land.FlatMinZ && z < _land.FlatMaxZ;
+            float plants = Smooth(-0.35f, 0.35f, broad * 0.75f + middle * 0.6f + fine * 0.35f + (field ? -0.02f : 0.22f));
+            // Little grows on steep, high or trodden ground, and grass gets thin in the shade of firs.
+            plants *= 1f - Smooth(0.55f, 0.95f, slope + fine * 0.1f);
+            plants *= 1f - Land.Snow(x, height, z);
+            plants *= 1f - 0.65f * Mathf.Clamp01(litter);
+            float way = field ? Way(x, z) : 9f;
+            plants *= Smooth(1.7f, 3.6f, way + fine * 0.8f);
+            float tone = 0.5f + broad * 0.28f + middle * 0.22f + fine * 0.16f;
+            litter = Mathf.Clamp01(litter - 0.12f + fine * 0.35f) * (1f - Land.Snow(x, height, z)) * Smooth(0.9f, 2.6f, way);
+            return new Color(plants, litter, Mathf.Clamp01(1f - way * 0.25f), Mathf.Clamp01(tone));
+        }
+
+        private static float Smooth(float from, float to, float v)
+        {
+            v = Mathf.Clamp01((v - from) / (to - from));
+            return v * v * (3f - 2f * v);
+        }
+
+        /// <summary>The ways trucks take across the field, from the same rule that the jobs use, and the test lane through the mud.</summary>
+        private void FindWays(Jobs jobs)
+        {
+            _ways.Add(new Vector4(0f, -34f, 0f, 118f));
+            foreach (Job job in jobs.All)
+            {
+                List<Jobs.Way> way = jobs.Path(job.From.X, job.From.Z, job.From.Route, job.From.Along, job.To);
+                for (int i = 1; i < way.Count; i++)
+                {
+                    if (!Inside(way[i - 1]) || !Inside(way[i])) continue;
+                    var leg = new Vector4(way[i - 1].X, way[i - 1].Z, way[i].X, way[i].Z);
+                    if (!_ways.Contains(leg) && !_ways.Contains(new Vector4(leg.z, leg.w, leg.x, leg.y))) _ways.Add(leg);
+                }
+            }
+            bool Inside(Jobs.Way p) => p.X >= _land.FlatMinX - 3f && p.X <= _land.FlatMaxX + 3f && p.Z >= _land.FlatMinZ - 3f && p.Z <= _land.FlatMaxZ + 3f;
+        }
+
+        /// <summary>Metres to the middle of the nearest way across the field.</summary>
+        public float Way(float x, float z)
+        {
+            float best = 9f;
+            foreach (Vector4 w in _ways)
+            {
+                float dx = w.z - w.x, dz = w.w - w.y, t = Mathf.Clamp01(((x - w.x) * dx + (z - w.y) * dz) / Mathf.Max(0.01f, dx * dx + dz * dz));
+                float ox = x - w.x - dx * t, oz = z - w.y - dz * t;
+                best = Mathf.Min(best, Mathf.Sqrt(ox * ox + oz * oz));
+            }
+            return best;
+        }
+
+        public int Ways => _ways.Count;
+
+        /// <summary>Plants (r), needles (g), closeness of a way (b), tone (a), 0 to 1.</summary>
+        public Color At(float x, float z)
+        {
+            float gx = Mathf.Clamp(x - _land.MinX - 0.5f, 0f, _nx - 1.001f), gz = Mathf.Clamp(z - _land.MinZ - 0.5f, 0f, _nz - 1.001f);
+            int ix = (int)gx, iz = (int)gz, i = iz * _nx + ix;
+            return Color.Lerp(Color.Lerp(_cells[i], _cells[i + 1], gx - ix), Color.Lerp(_cells[i + _nx], _cells[i + _nx + 1], gx - ix), gz - iz);
+        }
+    }
+
+    /// <summary>Pictures that repeat without a seam, worked out from noise at the start.</summary>
+    public static class GroundPictures
+    {
+        /// <summary>Smooth noise that repeats after <paramref name="round"/> steps, about -1 to 1.</summary>
+        private static float Noise(float x, float y, int round, int seed, int roundY = 0)
+        {
+            if (roundY == 0) roundY = round;
+            int ix = Mathf.FloorToInt(x), iy = Mathf.FloorToInt(y);
+            float fx = x - ix, fy = y - iy, u = fx * fx * fx * (fx * (fx * 6f - 15f) + 10f), v = fy * fy * fy * (fy * (fy * 6f - 15f) + 10f);
+            float a = Slope(ix, iy, fx, fy, round, roundY, seed), b = Slope(ix + 1, iy, fx - 1f, fy, round, roundY, seed), c = Slope(ix, iy + 1, fx, fy - 1f, round, roundY, seed), d = Slope(ix + 1, iy + 1, fx - 1f, fy - 1f, round, roundY, seed);
+            return (a + (b - a) * u + (c + (d - c) * u - a - (b - a) * u) * v) * 1.5f;
+        }
+
+        private static uint Hash(int x, int y, int seed)
+        {
+            unchecked
+            {
+                uint h = (uint)(x * 374761393 + y * 668265263 + seed * 1442695041);
+                h = (h ^ (h >> 13)) * 1274126177u;
+                return h ^ (h >> 16);
+            }
+        }
+
+        private static float Slope(int x, int y, float fx, float fy, int round, int roundY, int seed)
+        {
+            float angle = (Hash(((x % round) + round) % round, ((y % roundY) + roundY) % roundY, seed) & 4095u) * (2f * Mathf.PI / 4096f);
+            return fx * Mathf.Cos(angle) + fy * Mathf.Sin(angle);
+        }
+
+        /// <summary>Distance to the nearest and the second nearest of scattered points: crumbs and cracks.</summary>
+        private static Vector2 Cells(float x, float y, int round, int seed, out float which)
+        {
+            int ix = Mathf.FloorToInt(x), iy = Mathf.FloorToInt(y);
+            float first = 9f, second = 9f;
+            which = 0f;
+            for (int oy = -1; oy <= 1; oy++)
+            for (int ox = -1; ox <= 1; ox++)
+            {
+                uint h = Hash((((ix + ox) % round) + round) % round, (((iy + oy) % round) + round) % round, seed);
+                float px = ix + ox + (h & 1023u) / 1023f - x, py = iy + oy + ((h >> 10) & 1023u) / 1023f - y, d = Mathf.Sqrt(px * px + py * py);
+                if (d < first) { second = first; first = d; which = ((h >> 20) & 1023u) / 1023f; }
+                else if (d < second) second = d;
+            }
+            return new Vector2(first, second);
+        }
+
+        private static Texture2D Make(string name, int size, System.Func<float, float, Vector3> height, float steep)
+        {
+            var values = new Vector3[size * size];
+            Parallel.For(0, size, y => { for (int x = 0; x < size; x++) values[y * size + x] = height(x / (float)size, y / (float)size); });
+            var pixels = new Color32[size * size];
+            Parallel.For(0, size, y =>
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    Vector3 v = values[y * size + x];
+                    float dx = values[y * size + (x + size - 1) % size].x - values[y * size + (x + 1) % size].x, dy = values[(y + size - 1) % size * size + x].x - values[(y + 1) % size * size + x].x;
+                    pixels[y * size + x] = new Color(Mathf.Clamp01(0.5f + dx * steep), Mathf.Clamp01(0.5f + dy * steep), Mathf.Clamp01(v.y), Mathf.Clamp01(v.z));
+                }
+            });
+            var picture = new Texture2D(size, size, TextureFormat.RGBA32, true, true) { name = name, wrapMode = TextureWrapMode.Repeat, anisoLevel = 4 };
+            picture.SetPixels32(pixels);
+            picture.Apply(true, true);
+            return picture;
+        }
+
+        /// <summary>For land from a few metres on, one picture for 21 m: slope (r, g), clumps of plants (b), layers and cracks of rock (a).</summary>
+        public static Texture2D Broad(int size)
+        {
+            return Make("Ground, broad", size, (x, y) =>
+            {
+                float bend = Noise(x * 4f, y * 4f, 4, 1) * 0.06f;
+                float worn = 0f, weight = 1f, scale = 5f;
+                for (int i = 0; i < 5; i++)
+                {
+                    float ridge = 1f - Mathf.Abs(Noise((x + bend) * scale, (y - bend) * scale, (int)scale, 10 + i));
+                    worn += ridge * ridge * weight;
+                    weight *= 0.52f;
+                    scale *= 2f;
+                }
+                float clumps = 0f;
+                weight = 1f;
+                scale = 9f;
+                for (int i = 0; i < 3; i++) { Vector2 c = Cells((x + bend) * scale, (y + bend) * scale, (int)scale, 30 + i, out float which); clumps += Mathf.Clamp01(1.15f - c.x * 1.6f) * (0.55f + 0.45f * which) * weight; weight *= 0.6f; scale *= 2f; }
+                Vector2 wrapped = Cells(x * 14f, y * 14f, 14, 51, out float block);
+                float layers = 0.5f + 0.5f * Noise(x * 2f, y * 26f, 2, 52, 26);
+                float rock = Mathf.Clamp01(layers * 0.6f + block * 0.35f) * Mathf.Clamp01(0.35f + (wrapped.y - wrapped.x) * 4f);
+                return new Vector3(worn * 0.5f, clumps * 0.72f, rock);
+            }, size / 256f * 1.6f);
+        }
+
+        /// <summary>Crumbled mud, one picture for 0.8 m: slope (r, g), height (b), cracks between the crumbs (a).</summary>
+        public static Texture2D Crumbs(int size)
+        {
+            return Make("Ground, crumbs", size, (x, y) =>
+            {
+                float bx = x + 0.018f * Noise(x * 9f, y * 9f, 9, 3), by = y + 0.018f * Noise(x * 9f, y * 9f, 9, 4), height = 0f, weight = 1f, gaps = 1f;
+                int scale = 7;
+                for (int i = 0; i < 4; i++)
+                {
+                    Vector2 c = Cells(bx * scale, by * scale, scale, 70 + i, out float which);
+                    float lump = Mathf.Sqrt(Mathf.Clamp01(1.05f - c.x * c.x * 1.7f)) * (0.35f + 0.65f * which);
+                    height += lump * weight;
+                    if (i < 3) gaps *= Mathf.Lerp(1f, Mathf.Clamp01(0.25f + (c.y - c.x) * 3.2f), 0.75f - 0.18f * i);
+                    weight *= 0.52f;
+                    scale = scale * 2 + 1;
+                }
+                height = height * 0.52f + 0.12f * Noise(x * 3f, y * 3f, 3, 90);
+                return new Vector3(height, height, gaps);
+            }, size / 256f * 0.62f);
+        }
+    }
+}

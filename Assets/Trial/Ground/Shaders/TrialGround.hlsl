@@ -1,0 +1,215 @@
+#ifndef TRIAL_GROUND_INCLUDED
+#define TRIAL_GROUND_INCLUDED
+#include "TrialLight.hlsl"
+
+TEXTURE2D(_AlbedoA); SAMPLER(sampler_AlbedoA);
+TEXTURE2D(_NormalA); SAMPLER(sampler_NormalA);
+TEXTURE2D(_AlbedoB); TEXTURE2D(_NormalB);
+TEXTURE2D(_RockAlbedo); TEXTURE2D(_RockNormal);
+TEXTURE2D(_TrialMap); SAMPLER(sampler_TrialMap);
+TEXTURE2D(_TrialBroad); SAMPLER(sampler_TrialBroad);
+float4 _TrialMapPlace;
+
+struct Corner
+{
+    float4 positionOS : POSITION;
+    float3 normalOS : NORMAL;
+    float2 uv : TEXCOORD0;
+    half4 color : COLOR;
+};
+
+struct Seen
+{
+    float4 positionCS : SV_POSITION;
+    float3 positionWS : TEXCOORD0;
+    float3 normalWS : TEXCOORD1;
+    float2 uv : TEXCOORD2;
+    half4 color : TEXCOORD3;
+    half4 air : TEXCOORD4;
+};
+
+struct Ground
+{
+    half3 albedo;
+    half3 normal;
+    half open;   // share of the sky it sees
+    half wet;    // 0 dull, 1 a film of water
+};
+
+Seen See(Corner i)
+{
+    Seen o;
+    o.positionWS = TransformObjectToWorld(i.positionOS.xyz);
+    o.positionCS = TransformWorldToHClip(o.positionWS);
+    o.normalWS = TransformObjectToWorldNormal(i.normalOS);
+    o.uv = i.uv;
+    o.color = i.color;
+    o.air = AirOrFog(o.positionWS, o.positionCS.z);
+    return o;
+}
+
+// Photos hold little contrast; what lies deep between stones is darker than they show.
+half3 Deepen(half3 c, half middle) { return c * lerp(0.5, 1.18, saturate(c.g / middle * 0.62)); }
+
+Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint)
+{
+    float3 p = i.positionWS, n = normalize(i.normalWS);
+    float away = distance(p, _WorldSpaceCameraPos);
+    half4 map = SAMPLE_TEXTURE2D(_TrialMap, sampler_TrialMap, (p.xz - _TrialMapPlace.xy) * _TrialMapPlace.zw);
+    half4 broad = SAMPLE_TEXTURE2D(_TrialBroad, sampler_TrialBroad, (abs(n.y) > 0.5 ? p.xz : float2(p.x + p.z, p.y)) / 21);
+    half2 slope = broad.rg * 2 - 1;
+    half far = smoothstep(14, 60, away);
+
+    #if defined(_LAND)
+    // Vertex colours: road, distance from its middle, kind of ground (in quarters).
+    half road = i.color.r;
+    float side = abs(i.color.g - 0.5) * 8;
+    half kind = i.color.b * 4;
+    #else
+    float side = (1 - map.b) * 4;
+    half road = smoothstep(2.9, 1.7, side + (broad.b - 0.4)), kind = 1;
+    #endif
+    half rocky = saturate(1 - abs(kind - 2)) * road, sandy = saturate(1 - abs(kind - 3)) * road, soaked = saturate(kind - 3) * road;
+    half wheels = smoothstep(0.66, 0.24, abs(side - 1.05 + (broad.b - 0.4) * 0.12)) * road;
+
+    // Two photos, and for most of the ground only one of them is read.
+    half pick = smoothstep(0.36, 0.60, map.a * 0.75 + (broad.b - 0.42) * 0.55 + 0.10 * road - soaked * 0.25 - map.g * 0.3);
+    #if defined(_LAND)
+    float2 plane = p.xz;
+    #else
+    // The built hills are blocks with flat sides: each side gets the photo from its own direction.
+    float2 plane = abs(n.y) > 0.7 ? p.xz : abs(n.x) > abs(n.z) ? p.zy : p.xy;
+    half upright = saturate((n.y - 0.6) * 4);
+    #endif
+    float2 uvA = plane / sizeA, uvB = plane / sizeB, ax = ddx(uvA), ay = ddy(uvA), bx = ddx(uvB), by = ddy(uvB);
+    half3 albedo = 0;
+    half2 bump = 0;
+    UNITY_BRANCH
+    if (pick < 0.97)
+    {
+        albedo = Deepen(SAMPLE_TEXTURE2D_GRAD(_AlbedoB, sampler_AlbedoA, uvB, bx, by).rgb, 0.10);
+        bump = UnpackNormal(SAMPLE_TEXTURE2D_GRAD(_NormalB, sampler_NormalA, uvB, bx, by)).xy * 1.5;
+    }
+    UNITY_BRANCH
+    if (pick > 0.03)
+    {
+        half3 gravel = Deepen(SAMPLE_TEXTURE2D_GRAD(_AlbedoA, sampler_AlbedoA, uvA, ax, ay).rgb * half3(0.80, 0.80, 0.82), 0.17);
+        half2 stones = UnpackNormal(SAMPLE_TEXTURE2D_GRAD(_NormalA, sampler_NormalA, uvA, ax, ay)).xy * 1.5;
+        // The taller stones of the one stand out of the other first.
+        half rise = saturate((pick - 0.5) * 3 + 0.5 + (dot(stones, stones) * 0.5 + gravel.g * 2 - 0.4) * (1 - abs(pick * 2 - 1)));
+        rise = pick >= 0.97 ? 1 : rise;
+        albedo = lerp(albedo, gravel, rise);
+        bump = lerp(bump, stones, rise);
+    }
+    albedo *= tint * (0.60 + 0.72 * map.a) * (0.76 + 0.52 * broad.b);
+
+    albedo = lerp(dot(albedo, half3(0.3, 0.6, 0.1)), albedo, 0.72);
+
+    // Moss and short growth between the tufts; further off the ground takes on their colour, where they are no longer drawn.
+    half free = 1 - saturate(road * 1.3 - saturate(1 - side / 0.55) * 0.8 * (1 - rocky - sandy));
+    half grown = saturate(map.r * 1.5 - 0.15 + (broad.b - 0.45) * 0.9) * free;
+    #if !defined(_LAND)
+    grown *= upright;
+    #endif
+    half3 floorColor = lerp(albedo, albedo.g * half3(0.66, 0.74, 0.32), 0.65) * 0.72;
+    half3 tufts = lerp(half3(0.060, 0.070, 0.022), half3(0.150, 0.126, 0.056), saturate(broad.a * 1.1 + map.a - 0.75)) * (0.45 + 1.0 * broad.b);
+    albedo = lerp(albedo, lerp(floorColor, tufts, smoothstep(9, 34, away)), grown);
+    // Needles that have fallen from the firs.
+    half litter = saturate(map.g * 1.6 - 0.2 + (broad.b - 0.4) * 0.6) * free;
+    albedo = lerp(albedo, (0.45 + 5 * albedo.g) * half3(0.105, 0.060, 0.030), litter * 0.75);
+
+    #if defined(_LAND)
+    albedo *= lerp(1, 0.66, wheels) * lerp(1, 0.62, soaked);
+    albedo = lerp(albedo, (0.26 + albedo.g * 1.3) * half3(0.92, 0.72, 0.47) * lerp(1, 0.84, wheels) * (0.8 + 0.4 * broad.b), sandy * 0.9);
+    #else
+    albedo *= lerp(1, 0.74, wheels);
+    #endif
+    bump *= lerp(1, 0.6, wheels) * lerp(1, 0.55, grown);
+    half3 normal = n + half3(bump.x, 0, bump.y) + half3(slope.x, 0, slope.y) * lerp(0.22, 0.85, far) * (1 - road * 0.8);
+
+    #if defined(_LAND)
+    half bare = max(smoothstep(0.82, 0.68, n.y + (broad.a - 0.45) * 0.22 + slope.y * 0.06), rocky * 0.8 * smoothstep(0.25, 0.55, broad.a + 0.2));
+    UNITY_BRANCH
+    if (bare > 0.01)
+    {
+        half3 w = abs(n);
+        w = w * w * w;
+        w *= w;
+        w /= w.x + w.y + w.z;
+        float3 q = p / 3.4, qx = ddx(q), qy = ddy(q);
+        half3 stone = 0, knock = 0;
+        UNITY_BRANCH if (w.x > 0.04)
+        {
+            stone += SAMPLE_TEXTURE2D_GRAD(_RockAlbedo, sampler_AlbedoA, q.zy, qx.zy, qy.zy).rgb * w.x;
+            half2 b = UnpackNormal(SAMPLE_TEXTURE2D_GRAD(_RockNormal, sampler_NormalA, q.zy, qx.zy, qy.zy)).xy;
+            knock += half3(0, b.y, b.x) * w.x;
+        }
+        UNITY_BRANCH if (w.y > 0.04)
+        {
+            stone += SAMPLE_TEXTURE2D_GRAD(_RockAlbedo, sampler_AlbedoA, q.xz, qx.xz, qy.xz).rgb * w.y;
+            half2 b = UnpackNormal(SAMPLE_TEXTURE2D_GRAD(_RockNormal, sampler_NormalA, q.xz, qx.xz, qy.xz)).xy;
+            knock += half3(b.x, 0, b.y) * w.y;
+        }
+        UNITY_BRANCH if (w.z > 0.04)
+        {
+            stone += SAMPLE_TEXTURE2D_GRAD(_RockAlbedo, sampler_AlbedoA, q.xy, qx.xy, qy.xy).rgb * w.z;
+            half2 b = UnpackNormal(SAMPLE_TEXTURE2D_GRAD(_RockNormal, sampler_NormalA, q.xy, qx.xy, qy.xy)).xy;
+            knock += half3(b.x, b.y, 0) * w.z;
+        }
+        // Layers, all tilted by the same geology, broken into blocks.
+        float2 wall = float2((p.x * 0.7 - p.z * 0.7) / 24, (p.y + p.x * 0.10 + p.z * 0.06 + slope.x * 0.5) / 11);
+        half4 layers = SAMPLE_TEXTURE2D(_TrialBroad, sampler_TrialBroad, wall);
+        half3 along = normalize(half3(n.z, 0, -n.x) + half3(0.001, 0, 0));
+        stone = Deepen(stone, 0.42) * half3(0.40, 0.365, 0.33) * (0.42 + 0.95 * layers.a) * (0.8 + 0.4 * broad.b);
+        // Dust and a little growth lie on the ledges.
+        half ledge = saturate((layers.g - 0.56) * 5) * saturate(n.y * 1.6);
+        stone = lerp(stone, albedo * 1.1, ledge * 0.55);
+        half3 cut = n + knock * 1.5 + along * ((layers.r * 2 - 1) * 1.1) + half3(0, (layers.g * 2 - 1) * 1.1, 0);
+        albedo = lerp(albedo, stone * lerp(1, 0.8, wheels), bare);
+        normal = lerp(normal, cut, bare);
+    }
+
+    // Snow above about 44 m, off steep faces, packed grey where wheels go.
+    half snow = smoothstep(41, 49, p.y + (map.a - 0.5) * 9 + (broad.b - 0.4) * 5) * smoothstep(0.62, 0.80, n.y + (broad.a - 0.5) * 0.2);
+    albedo = lerp(albedo, lerp(half3(0.72, 0.76, 0.82), half3(0.40, 0.41, 0.43), wheels), snow * lerp(1, 0.85, wheels));
+    normal = lerp(normal, lerp(n, normal, 0.35), snow);
+    #endif
+
+    Ground g;
+    g.albedo = albedo;
+    g.normal = normalize(normal);
+    g.open = lerp(1, 0.62 + 0.38 * broad.b * 1.6, 0.6) * lerp(1, 0.8, grown * (1 - far));
+    g.wet = soaked * wheels * 0.55;
+    return g;
+}
+
+// What a mirror of water or a wet face shows: the hills all round are dark, only higher up is there sky.
+half3 Mirror(half3 view, half3 n, half rough)
+{
+    half3 way = reflect(-view, n);
+    half3 sky = GlossyEnvironmentReflection(way, rough, 1);
+    half open = smoothstep(0.02, 0.34 + rough * 0.3, way.y);
+    return lerp(half3(0.050, 0.055, 0.040), sky, open);
+}
+
+half4 Lit(Seen i, Ground g)
+{
+    #if !defined(_LAND)
+    if (_TrialAir.w > 0.5) i.air = AirAt(i.positionWS); // its triangles are too large to do this at their corners
+    #endif
+    half3 sun = _MainLightColor.rgb * SunAt(i.positionWS);
+    half facing = saturate(dot(g.normal, _MainLightPosition.xyz)), open = g.open * UnderTruck(i.positionWS);
+    half3 result = g.albedo * (sun * facing + SoftLight(g.normal) * open);
+    UNITY_BRANCH
+    if (g.wet > 0.02)
+    {
+        half3 view = GetWorldSpaceNormalizeViewDir(i.positionWS), middle = normalize(view + _MainLightPosition.xyz);
+        half edge = 0.03 + 0.6 * pow(1 - saturate(dot(g.normal, view)), 5);
+        result = result * (1 - edge * g.wet) + Mirror(view, g.normal, 0.45) * edge * g.wet * open;
+        half shine = saturate(dot(g.normal, middle));
+        shine *= shine; shine *= shine; shine *= shine; shine *= shine; shine *= shine; // to the 32nd
+        result += sun * (shine * g.wet * 0.45);
+    }
+    return half4(result * i.air.a + i.air.rgb, 1);
+}
+#endif

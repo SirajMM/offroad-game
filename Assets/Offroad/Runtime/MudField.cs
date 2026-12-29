@@ -52,6 +52,20 @@ namespace Offroad
             return mud;
         }
 
+        // For the trial of a finer picture (Assets/Trial/Ground), which only reads them.
+        internal RutField Field => _field;
+        internal float[] Drawn => _shown;
+        internal Vector2 Corner => _corner;
+        private CellRange _changed = new CellRange { MaxX = -1, MaxZ = -1 };
+
+        /// <summary>The cells that changed since the last call. False when there are none.</summary>
+        internal bool TakeChanges(out CellRange changed)
+        {
+            changed = _changed;
+            _changed = new CellRange { MaxX = -1, MaxZ = -1 };
+            return !changed.Empty;
+        }
+
         /// <summary>How deep the ground is already pressed at a world position, m.</summary>
         public float DepthAt(Vector3 world)
         {
@@ -183,6 +197,7 @@ namespace Offroad
                 if (x < nx - 1 && z < nz - 1) _pixels[z * (nx - 1) + x] = Look(x, z, height, pressed);
             }
             _lookDirty = true;
+            _changed = _changed.Empty ? r : new CellRange { MinX = Mathf.Min(_changed.MinX, r.MinX), MinZ = Mathf.Min(_changed.MinZ, r.MinZ), MaxX = Mathf.Max(_changed.MaxX, r.MaxX), MaxZ = Mathf.Max(_changed.MaxZ, r.MaxZ) };
 
             // One cell further, because a point's slope depends on its neighbours.
             int px0 = Mathf.Max(0, r.MinX - 2) / PieceCells, px1 = Mathf.Min(_piecesX - 1, (r.MaxX + 1) / PieceCells);
