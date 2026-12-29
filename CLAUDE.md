@@ -2,6 +2,7 @@
 
 A high-end, ultra-realistic off-road simulation for phones, with the depth of SnowRunner as the measure. Android first, iOS
 later. **Read [docs/vision.md](docs/vision.md) first: it is permanent, and every change has to serve it.**
+How it has to look, and how a picture is judged, is just as permanent: [docs/visual-direction](docs/visual-direction/README.md).
 
 Unity 6000.0.85f2, URP 17.0.4, C# 9, vehicle physics of our own.
 
