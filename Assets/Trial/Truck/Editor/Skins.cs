@@ -6,7 +6,7 @@ namespace Offroad.Trial
     public enum Skin
     {
         Paint, Inner, Black, Iron, Steel, Zinc, Chrome, Alloy, Rubber, Tyre, Wood, Plastic, Cloth, Canvas, Cable, Mesh, Tread,
-        Red, Amber, White, Bulb, Hook, Damper, Dial, Mark, Needle, Pane, Lens,
+        Red, Amber, White, Bulb, Hook, Damper, Dial, Mark, Needle, Slit, Leaf, Pane, Lens,
     }
 
     /// <summary>The numbers of a surface, kept in the corners of the mesh, so that one material serves the whole truck.</summary>
@@ -55,6 +55,8 @@ namespace Offroad.Trial
                 case Skin.Dial: return new SkinValues(0.012f, 0.012f, 0.013f, 0f, 0.40f, Sheet);
                 case Skin.Mark: return new SkinValues(0.72f, 0.70f, 0.62f, 0f, 0.20f, Sheet, 0, 0.12f);
                 case Skin.Needle: return new SkinValues(0.85f, 0.16f, 0.020f, 0f, 0.30f, Sheet, 0, 0.25f);
+                case Skin.Leaf: return new SkinValues(0.082f, 0.070f, 0.060f, 0.35f, 0.38f, Cast, 1);
+                case Skin.Slit: return new SkinValues(0.010f, 0.010f, 0.010f, 0f, 0.10f, Grain);
                 case Skin.Pane: return new SkinValues(0.020f, 0.024f, 0.022f, 0f, 0.96f, 0);
                 case Skin.Lens: return new SkinValues(0.10f, 0.10f, 0.10f, 0f, 0.95f, 1);
             }
