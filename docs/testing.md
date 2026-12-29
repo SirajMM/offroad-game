@@ -62,7 +62,8 @@ Do not add `-quit` or `-nographics`: the test ends Unity itself and takes pictur
 | `route1` to `route4` | Each route from end to end (1 each) |
 | `job1` to `job8` | Each job from loading to payment (1 each) |
 | `spill` | Damaged and lost cargo (4) |
-| `start` | Broken starts: no look, a part missing, an error (8). Alone, not with others |
+| `start` | Broken starts: no look, a part missing, no truck, an impossible truck, an error (11). Alone, not with others |
+| `vehicle` | Every value of the built truck against its description; a scripted drive, bit by bit (4). Alone. [How to compare](#the-same-driving-as-before) |
 
 **Restarts.** Each part below runs alone. It uses a save folder of its own, never the player's. "Restarting" means loading
 the scene again, so everything is built anew and reads the file.
@@ -74,6 +75,8 @@ the scene again, so everything is built anew and reads the file.
 | `save-again` | Ten starts in a row on a hill and on rocks; out of deep mud after a start; saved while driving |
 | `save-winch` | Hanging on the cable at 35 degrees, loose cables, an anchor that is gone, impossible places |
 | `save-changed` | Other springs, load, tyre values, ground, a new rock, a missing post: no jump, no rolling away |
+| `save-two` | A truck with two axles that only the test knows: drives, steers, climbs, carries, winches, comes back; its description stays untouched. Two trucks from one asset share nothing; a renamed asset changes no saved game |
+| `save-old` | A [file written by phase 1.1](../Tests.Headless/saves/phase-1.1.save), never changed since: loaded and saved again it is the same, byte for byte. A truck this game does not know. In the editor only |
 | `save-files` | Damaged, out of reach, from a newer game; pause; what saving costs |
 | `save-cost` | Each part of saving 90 times, parked and while driving: mean, median, 95 %, worst. Two minutes |
 | `keep`, then `kept` | `keep` saves without a break until you kill the app; `kept` looks at the file in a new start |
@@ -112,6 +115,15 @@ project and can need more than 3.5 GB of memory; later runs need about 2 GB each
 - A test may hold a file or change the test's own `Time` values. Never run two parts in one checkout at once.
 - `DriveCheck` counts on four routes and eight jobs.
 - Figures are rounded: the empty truck tips at 40 or 41 degrees from run to run, both at 0.85 g.
+
+### The same driving as before
+
+After a change that must not touch the driving, run the part `vehicle` before and after it. It writes `vehicle-values.txt` and
+`vehicle-trace.txt` into the folder of the test. The trace holds place, speed, loads and forces every 100 of 4000 physics steps as
+bits, and a checksum over all steps. Two files that are equal mean the same driving, step for step.
+
+The trace of the truck before phase 1.2 is [kept](results/2026-12-29-computer-vehicle-trace.txt). It is only valid for the same
+Unity version, processor type and map; on another machine record a new one before the change.
 
 ## Before a change is finished
 

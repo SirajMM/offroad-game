@@ -34,7 +34,8 @@ ticked when they are in `main`.
 
 ## 2. Architecture
 
-- [ ] Trucks, surfaces, cargo and jobs as ScriptableObjects
+- [ ] Trucks as data ([plan](plans/phase-1.2.md)): built on a branch, waits for the phone and the owner's approval
+- [ ] Surfaces, cargo and jobs as data too
 - [ ] `RouteMap` and `TestTrack` split up; events instead of two-way links
 - [ ] Best results saved by a job's name, not its place in the list
 - [ ] First PlayMode tests

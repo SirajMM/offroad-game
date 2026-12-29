@@ -1,7 +1,8 @@
 # Plan for phase 1.2: vehicles as data
 
-**Proposal of 29 December 2026. Nothing of it is built; it starts only after the owner's yes.** Driving stays exactly as it is.
-Facts are **from the code** unless marked.
+**Agreed by the owner on 29 December 2026, before the phone tests of phase 1.1.** Built on the branch `feature/vehicle-data`, on top of
+the frozen phase 1.1 (`1d0c39f`). Not merged. Driving stays exactly as it is. Facts are **from the code** unless marked, and
+describe the state before this phase.
 
 ## Why
 
@@ -53,8 +54,21 @@ A plain class in Core with a ScriptableObject around it. The [architecture rules
 already ask for that, it needs no package, and Core stays testable without Unity. Addressables, Jobs, Burst and ECS bring
 nothing for one truck; they belong to the large world and to measured needs. **Assumed**, not measured.
 
-## Decisions for the owner
+## Decided
 
-1. Shall phase 1.2 start before the phone tests of 1.1 are done? It would be built on the frozen 1.1 version. If the phone finds
-   a fault there, it is fixed in 1.1 first and 1.2 moved onto it.
-2. Is a second truck only for tests enough for now?
+1. Phase 1.2 starts before the phone tests of 1.1. If the phone finds a fault there, it is fixed in 1.1 first and 1.2 moved onto it.
+2. A second truck only for tests. It exists in the test code alone.
+
+## State on 29 December 2026
+
+| Section | State |
+|---|---|
+| 1 Compare the ways | Done: [decision 22](../architecture-decisions.md#22-a-truck-is-a-plain-description-in-core-kept-in-a-unity-asset) |
+| 2 Hold on to today's figures | Done: 125 values and a [drive bit by bit](../results/2026-12-29-computer-vehicle-trace.txt) |
+| 3 `VehicleSpec` in Core | Done |
+| 4 The asset in Runtime | Done. Unlike planned it holds no picture parts: the shape is still made by code, so there are none |
+| 5 Saved games | Done. The **type** comes from the description. The ID `truck-1` stays with the game: it names the player's own truck, not its kind |
+| 6 Proof that it is data | Done: `save-two` |
+| 7 Documents, build, emulator, phone | **The phone is open** |
+
+Left out on purpose: the five setups for springs and tyre pressure stay one list for all trucks, as they count relative to the weight.
