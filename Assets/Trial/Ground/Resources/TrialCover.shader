@@ -6,6 +6,8 @@ Shader "Trial/Cover"
         [NoScaleOffset] _Grain("Colour of stone", 2D) = "gray" {}
         _Tint("Tint", Color) = (1, 1, 1, 1)
         _Smooth("Smoothness when wet", Range(0, 1)) = 0
+        _Own("Picture placed by the shape", Float) = 0
+        _Moss("Moss on top", Range(0, 1)) = 0
         [Toggle(_STONE)] _Stone("Stone", Float) = 0
     }
     SubShader
@@ -25,13 +27,12 @@ Shader "Trial/Cover"
             #pragma multi_compile_fog
             #include "../Shaders/TrialLight.hlsl"
 
-            struct Piece { float3 at; float size; float turn; float2 lean; float look; };
-            StructuredBuffer<Piece> _Pieces;
-            float _First, _End;
+            #include "../Shaders/TrialPiece.hlsl"
+            float _End;
 
             CBUFFER_START(UnityPerMaterial)
             half4 _Tint;
-            half _Smooth;
+            half _Smooth, _Own, _Moss;
             CBUFFER_END
             TEXTURE2D(_Grain); SAMPLER(sampler_Grain);
 
@@ -51,6 +52,7 @@ Shader "Trial/Cover"
                 half3 normalWS : TEXCOORD1;
                 centroid half4 color : TEXCOORD2; // a: height in the plant, 0 at the root
                 centroid half4 air : TEXCOORD3; // centroid: with MSAA a thin sliver is else read beside itself, far too bright
+                half shade : TEXCOORD5;
                 #if defined(_STONE)
                 float2 uv : TEXCOORD4;
                 #endif
@@ -61,7 +63,8 @@ Shader "Trial/Cover"
                 Piece piece = _Pieces[i.piece + (uint)_First];
                 float3 eye = _WorldSpaceCameraPos;
                 float away = distance(eye, piece.at);
-                half tone = frac(piece.look), dry = floor(piece.look) / 15.0;
+                half tone = frac(piece.look), whole = floor(piece.look), below = floor(whole / 16), dry = (whole - below * 16) / 15.0;
+                below = below / 15 * _TrialForest.y; // in the shade of trees
                 // They shrink away one after the other towards the end, so that no edge is seen.
                 float size = piece.size * saturate((_End * (0.72 + 0.28 * frac(piece.look * 7.31)) - away) / (_End * 0.12));
                 float3 p = i.positionOS;
@@ -73,6 +76,9 @@ Shader "Trial/Cover"
                 sincos(piece.turn, s, c);
                 p = float3(p.x * c + p.z * s, p.y, p.z * c - p.x * s);
                 half3 n = half3(i.normalOS.x * c + i.normalOS.z * s, i.normalOS.y, i.normalOS.z * c - i.normalOS.x * s);
+                #if defined(_STONE)
+                if (_Own > 0.5) n = Turned(piece, i.normalOS);
+                #endif
                 float3 up = normalize(float3(piece.lean.x, sqrt(saturate(1 - dot(piece.lean, piece.lean))), piece.lean.y));
                 p = float3(p.x, 0, p.z) - up * dot(float3(p.x, 0, p.z), up) + up * p.y;
                 #if !defined(_STONE)
@@ -98,11 +104,13 @@ Shader "Trial/Cover"
                 #if defined(_STONE)
                 color *= 4;
                 o.uv = (abs(i.normalOS.y) > 0.6 ? i.positionOS.xz : i.positionOS.xy + i.positionOS.zz) * piece.size * 0.7 + piece.at.xz;
+                if (_Own > 0.5) o.uv = i.side.xy * piece.size + tone * 7;
                 #else
                 // Dry ones among the green.
                 color = lerp(color, dot(color, half3(0.35, 0.6, 0.05)) * half3(1.75, 1.22, 0.48), dry * dry * dry * 0.6);
                 #endif
                 color = lerp(dot(color, half3(0.3, 0.6, 0.1)), color, 0.82);
+                o.shade = 1 - 0.62 * below;
                 o.color = half4(color, i.color.a);
                 o.air = AirOrFog(o.positionWS, o.positionCS.z);
                 return o;
@@ -113,9 +121,13 @@ Shader "Trial/Cover"
                 half3 n = normalize(i.normalWS), color = max(i.color.rgb, 0);
                 half3 sun = _MainLightColor.rgb * SunAt(i.positionWS);
                 half facing = dot(n, _MainLightPosition.xyz);
-                half shade = UnderTruck(i.positionWS);
+                half shade = UnderTruck(i.positionWS) * i.shade;
                 #if defined(_STONE)
-                color *= SAMPLE_TEXTURE2D(_Grain, sampler_Grain, i.uv).rgb;
+                half3 grain = SAMPLE_TEXTURE2D(_Grain, sampler_Grain, i.uv).rgb;
+                color *= grain;
+                // Moss keeps to the top, and grows out of the hollows of what it lies on.
+                half moss = _Moss * saturate((n.y * 0.9 + (0.45 - grain.g) * 1.2 - 0.62 + _Moss * 0.45) * 3);
+                color = lerp(color, half3(0.060, 0.080, 0.020) * (0.45 + 1.9 * grain.g), moss);
                 half high = i.color.a;
                 color *= lerp(0.5, 1, saturate(high * 2)); // damp where it sits in the ground
                 half3 light = sun * saturate(facing) + SoftLight(n) * lerp(0.35, 1, high) * shade;

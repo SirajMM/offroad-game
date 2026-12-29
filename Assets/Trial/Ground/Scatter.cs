@@ -14,8 +14,10 @@ namespace Offroad.Trial
         public float Turn;
         /// <summary>x and z of the direction that is up for it.</summary>
         public float LeanX, LeanZ;
-        /// <summary>Whole part 0 to 15: how dry; rest: tone.</summary>
+        /// <summary>Whole part: how dry, 0 to 15, and 16 times how deep in the shade of trees, 0 to 15; rest: tone.</summary>
         public float Look;
+
+        public static float Looks(float dry, float shade, float tone) => Mathf.Floor(Mathf.Clamp01(dry) * 15.99f) + 16f * Mathf.Floor(Mathf.Clamp01(shade) * 15.99f) + Mathf.Clamp01(tone) * 0.98f;
     }
 
     /// <summary>
@@ -31,6 +33,13 @@ namespace Offroad.Trial
             public Material Material;
             /// <summary>Gone at this distance; from <see cref="Swap"/> on the plain shape is drawn.</summary>
             public float End, Swap;
+            /// <summary>For kinds that cover much ground: a third and plainest shape from <see cref="Last"/> on. Can be missing.</summary>
+            public Mesh Plainest;
+            public float Last = float.MaxValue;
+            public bool Hidden;
+
+            internal int Level(float away) => Hidden || away > End ? 3 : away > Last ? 2 : away > Swap ? 1 : 0;
+            internal Mesh Of(int level) => level == 0 ? Near : level == 1 ? Far : Plainest;
         }
 
         /// <summary>Fills the square whose lowest corner is at x, z.</summary>
@@ -45,6 +54,7 @@ namespace Offroad.Trial
         }
 
         public const float Side = 4f;
+        private const int Levels = 3;
         private const int Most = 24000;
         private static readonly int PiecesId = Shader.PropertyToID("_Pieces"), FirstId = Shader.PropertyToID("_First"), EndId = Shader.PropertyToID("_End");
 
@@ -67,6 +77,8 @@ namespace Offroad.Trial
         public bool Ready { get; private set; }
         public int Drawn { get; private set; }
         public long Triangles { get; private set; }
+        /// <summary>Drawing orders given for the last picture.</summary>
+        public int Orders { get; private set; }
 
         /// <summary>Whether this graphics chip can read a buffer while it places corners. Some with OpenGL ES cannot.</summary>
         public static bool Possible => SystemInfo.supportsComputeShaders && SystemInfo.maxComputeBufferInputsVertex > 0;
@@ -80,14 +92,14 @@ namespace Offroad.Trial
             for (int z = -r; z <= r; z++) for (int x = -r; x <= r; x++) if (new Vector2(x, z).magnitude * Side < _reach + Side) _ring.Add(new Vector2Int(x, z));
             _ring.Sort((a, b) => a.sqrMagnitude.CompareTo(b.sqrMagnitude));
             _buffer = new GraphicsBuffer(GraphicsBuffer.Target.Structured, Most, 32);
-            _order = new GraphicsBuffer.IndirectDrawIndexedArgs[kinds.Length * 2];
+            _order = new GraphicsBuffer.IndirectDrawIndexedArgs[kinds.Length * Levels];
             _orders = new GraphicsBuffer(GraphicsBuffer.Target.IndirectArguments, _order.Length, GraphicsBuffer.IndirectDrawIndexedArgs.size);
             _blocks = new MaterialPropertyBlock[_order.Length];
             for (int i = 0; i < _order.Length; i++)
             {
                 _blocks[i] = new MaterialPropertyBlock();
                 _blocks[i].SetBuffer(PiecesId, _buffer);
-                _blocks[i].SetFloat(EndId, kinds[i / 2].End);
+                _blocks[i].SetFloat(EndId, kinds[i / Levels].End);
             }
         }
 
@@ -118,18 +130,20 @@ namespace Offroad.Trial
                 if (away > _reach) continue;
                 _seen.Add((s, away));
                 int level = 0;
-                foreach (Kind k in _kinds) level = level * 3 + (away > k.End ? 2 : away > k.Swap ? 1 : 0);
+                foreach (Kind k in _kinds) level = unchecked(level * 5 + k.Level(away));
                 now = unchecked(now * 1000003 + s.GetHashCode() * 31 + level);
             }
             if (now != _last) { _last = now; Gather(); }
 
+            Orders = 0;
             var bounds = new Bounds(eye, Vector3.one * (_reach * 2f + 60f));
             for (int i = 0; i < _order.Length; i++)
             {
+                Kind k = _kinds[i / Levels];
                 if (_order[i].instanceCount == 0) continue;
-                Kind k = _kinds[i / 2];
                 var how = new RenderParams(k.Material) { worldBounds = bounds, matProps = _blocks[i], shadowCastingMode = ShadowCastingMode.Off, receiveShadows = true, camera = view };
-                Graphics.RenderMeshIndirect(how, i % 2 == 0 ? k.Near : k.Far, _orders, 1, i);
+                Graphics.RenderMeshIndirect(how, k.Of(i % Levels), _orders, 1, i);
+                Orders++;
             }
         }
 
@@ -169,16 +183,17 @@ namespace Offroad.Trial
             Triangles = 0;
             for (int i = 0; i < _order.Length; i++)
             {
-                int first = count, k = i / 2;
+                int first = count, k = i / Levels;
                 Kind kind = _kinds[k];
                 foreach ((Square s, float away) in _seen)
                 {
-                    if (away > kind.End || away > kind.Swap != (i % 2 == 1)) continue;
+                    if (kind.Level(away) != i % Levels) continue;
                     int n = Mathf.Min(s.Starts[k + 1] - s.Starts[k], Most - count);
                     Array.Copy(s.Pieces, s.Starts[k], _all, count, n);
                     count += n;
                 }
-                Mesh mesh = i % 2 == 0 ? kind.Near : kind.Far;
+                Mesh mesh = kind.Of(i % Levels);
+                if (mesh == null) { _order[i] = default; continue; }
                 _blocks[i].SetFloat(FirstId, first);
                 _order[i] = new GraphicsBuffer.IndirectDrawIndexedArgs { indexCountPerInstance = mesh.GetIndexCount(0), instanceCount = (uint)(count - first) };
                 Triangles += (count - first) * (long)mesh.GetIndexCount(0) / 3;

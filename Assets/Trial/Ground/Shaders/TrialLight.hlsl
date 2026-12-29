@@ -9,6 +9,7 @@ float4 _TrialSky, _TrialSides, _TrialGround;
 // The truck: where it is, which way it faces, and half its length and width. It keeps skylight off the ground below.
 float4 _TrialTruck, _TrialTruckWay;
 float4 _TrialWheels[6]; // where wheels stand, w: how wide they push plants aside
+float4 _TrialForest; // which of the parts that share a shader are on: x road, y shade of the trees, z forest floor
 
 half3 SoftLight(half3 n)
 {
