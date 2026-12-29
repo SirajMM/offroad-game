@@ -8,7 +8,7 @@ namespace Offroad.Trial
     public static class WheelShape
     {
         private const float R = Plan.WheelRadius, Height = 0.028f;
-        private const int Pitches = 17;
+        private const int Pitches = 16;
 
         public static void Build(Sculpt s)
         {
@@ -57,7 +57,7 @@ namespace Offroad.Trial
             }
             for (int i = half.Count - 1; i > 0; i--) Add(-half[i].p.x, half[i].p.y, -half[i].n.x, half[i].n.y);
             foreach ((Vector2 p, Vector2 n) in half) Add(p.x, p.y, n.x, n.y);
-            s.Home().Spin(line, 0f, 360f, s.Level == 0 ? 34 : s.Level == 1 ? 20 : 12);
+            s.Home().Spin(line, 0f, 360f, s.Level == 0 ? 30 : s.Level == 1 ? 18 : 11);
             if (s.Level > 1) return;
             // Rings on the side wall: rim protector and two lines where size and maker would stand.
             foreach (float side in new[] { 1f, -1f })
@@ -70,7 +70,7 @@ namespace Offroad.Trial
                 rib.Add(new Vector2(side * (x + ring.z), ring.x + ring.y), new Vector2(side, 0.3f).Unit());
                 rib.Add(new Vector2(side * (x + ring.z), ring.x - ring.y), new Vector2(side, -0.3f).Unit());
                 rib.Add(new Vector2(side * (x - 0.004f), ring.x - ring.y - ring.z), new Vector2(side * 0.5f, -0.85f));
-                s.Spin(rib, 0f, 360f, s.Level == 0 ? 34 : 20);
+                s.Spin(rib, 0f, 360f, s.Level == 0 ? 30 : 18);
             }
             if (s.Level > 0) return;
             // Short ribs between the rings, in groups, as grip for the side wall.
@@ -152,7 +152,7 @@ namespace Offroad.Trial
 
         private static void Rim(Sculpt s)
         {
-            int round = s.Level == 0 ? 26 : s.Level == 1 ? 16 : 10;
+            int round = s.Level == 0 ? 24 : s.Level == 1 ? 14 : 9;
             Vector3 V(float x, float r, float bend = 0f) => new Vector3(x, r, bend);
             s.Skin = Skin.Black;
             // Outer flange, bolted lock ring and the well behind it. Lines run against +x, so that they face the axis.

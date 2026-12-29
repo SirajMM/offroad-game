@@ -51,5 +51,14 @@ The test part `truckmodel` compares axles, track and wheels with the description
    fine structure from noise. The mud is the CC0 texture the game already uses.
 4. `TruckRig` moves 35 parts after the wheels of the simulation. It only reads.
 
+## What is open
+
+- More triangles than planned: about 155,000, 58,000 and 12,000 outside, against 120,000, 40,000 and 10,000. Exact numbers are printed by
+  `truckmodel`.
+- Not measured on a phone, neither time nor memory.
+- Mud is a colour with a slope, not a thickness: it does not build up, crack or drip.
+- Lamps do not light the ground. No driver, no moving wipers, no damage.
+- Cab inside is a first pass: right places and working dials, but plain surfaces.
+
 Build it again: menu **Offroad > Trial > Build the truck prototype**. Show it: **Offroad > Trial > Show the truck prototype when
 playing**. Any test runs with it when `+prototype` stands behind its name, such as `vehicle+prototype`.

@@ -113,7 +113,7 @@ namespace Offroad.Trial
             Began?.Invoke(this);
             if (Level == 0) return false;
             float most = Mathf.Max(a, Mathf.Max(b, c)), least = Mathf.Min(a, Mathf.Min(b, c)), middle = a + b + c - most - least;
-            return Level == 1 ? most < 0.090f * Least || middle < 0.020f * Least : most < 0.34f * Least || middle < 0.060f * Least;
+            return Level == 1 ? most < 0.096f * Least || middle < 0.0212f * Least : most < 0.42f * Least || middle < 0.075f * Least;
         }
 
         private void Open(float w, float h, Vector2 from, bool edged = false)
