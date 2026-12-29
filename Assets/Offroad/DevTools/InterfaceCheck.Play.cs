@@ -88,6 +88,9 @@ namespace Offroad
             Report("continue drives on", _screens.Now == Shown.Driving && Time.timeScale == 1f, "");
         }
 
+        /// <summary>Where the wheels are drawn, seen from the truck.</summary>
+        private Vector3[] WheelPlaces() => _screens.truck.axles.SelectMany(axle => new[] { axle.leftVisual, axle.rightVisual }).Select(wheel => wheel.localPosition).ToArray();
+
         private static string Shows(Component part) => part == null ? "nothing" : string.Join(" | ", part.GetComponentsInChildren<TMPro.TMP_Text>().Select(t => t.text));
 
         private IEnumerator Pausing()
@@ -429,6 +432,14 @@ namespace Offroad
             yield return Load();
             yield return Use(_width, _height, _edge);
             Report("the next start offers to go on with it", _screens.Now == Shown.Menu && Button(Texts.Continue) != null, Shows(Button(Texts.Continue)));
+            Vector3[] still = WheelPlaces();
+            yield return Tap(Texts.Continue);
+            yield return Wait(1f);
+            Vector3[] later = WheelPlaces();
+            float off = still.Zip(later, (a, b) => Vector3.Distance(a, b)).Max();
+            Report("behind the menu the truck of a saved game has its wheels on the ground", off < 0.01f, $"at most {off * 1000f:0.0} mm from where they are when time runs");
+            yield return Tap("Pause");
+            yield return Tap(Texts.Leave);
         }
 
         /// <summary>Old and new while playing.</summary>
@@ -485,7 +496,7 @@ namespace Offroad
     }
 
     /// <summary>Writes the scene down in the moment the last step is done, before anything in it has started.</summary>
-    [DefaultExecutionOrder(32001)]
+    [DefaultExecutionOrder(32001)] // right after the loading page, which builds
     internal class BuiltWatch : MonoBehaviour
     {
         public string List { get; private set; }
@@ -493,7 +504,11 @@ namespace Offroad
         private void LateUpdate()
         {
             var page = FindFirstObjectByType<LoadingPage>();
-            if (List == null && page != null && page.Built) List = SceneCheck.Write(page.gameObject.scene, out _, out _, page.gameObject);
+            if (List != null || page == null) return;
+            // On phones mud that is far away is drawn with fewer triangles from the first picture on. The place built at once is
+            // written down before its first picture, so here the mud has to wait as well.
+            foreach (MudField mud in FindObjectsByType<MudField>(FindObjectsSortMode.None)) mud.enabled = page.Built;
+            if (page.Built) List = SceneCheck.Write(page.gameObject.scene, out _, out _, page.gameObject);
         }
     }
 }
