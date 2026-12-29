@@ -201,11 +201,31 @@ The game's own `FixedUpdate` code took 0.17 to 0.18 ms a frame. This says little
 
 - **By Android's count there is plenty of room:** 324 MB of 4,000 at which Google Play calls it bad, and of the 1,400 we propose.
 - **Unity's part stays level:** 292 MB after each of four rounds. On a computer the same ([lines](results/2026-12-29-computer-memory.txt)).
-- **Outside of Unity's count memory grows, and we do not know why:** 1.1 MB in every round of 43 s, on both Unity versions. While driving, what Android counts went from 354 to 366 MB in 7
-  minutes, 1.7 MB a minute. On a computer it does not grow. Whether it ends is open ([D27](technical-debt.md)).
+- **Outside of Unity's count it grows while driving,** 1.1 to 1.7 MB a minute, on both Unity versions, not on a computer. The cause is known: see below.
 - **22 MB of the models are held a second time** so that scripts can read them. The mud needs it, because it changes. Whether the others do is to be checked before
   anything is switched off.
 - **The content is small.** Textures and models take 70 MB; the vertical slice will multiply that. That is why the limits above come first.
+
+### Where the growth comes from
+
+29 December 2026, Galaxy S23 Ultra, development build, 13 minutes of jobs without a break
+([all lines](results/2026-12-29-galaxy-s23-ultra-memory-growth.txt)).
+
+**The cause is a helper for developers, not the game.** In development builds Unity gives every part of the picture a name (`vkCmdBeginDebugUtilsLabelEXT`), so that tools can
+show it. The phone's graphics driver keeps memory for those names and does not give it back.
+
+| | Measured |
+|---|---|
+| What Android counts, minute 1 to 13 of driving | 355 to 377 MB, 1.7 MB a minute |
+| Of it asked for by C and C++ code | 36 to 55 MB: nearly all of the growth |
+| Not given back within 7.5 minutes, recorded one by one | 10.9 MB, **9.2 of it for those names,** in even steps of 2.3 to 2.5 MB in 2 minutes |
+| All other places together | 1.9, 1.6, 1.3, 1.7 MB: level |
+| The function that asks for the names, in Unity's own library | In the development version, **not in the release version** |
+
+- **Followed from this, not measured:** a release does not grow in this way. To be shown with a release on the phone.
+- **Nothing is changed in the game.** The garbage collector has nothing to do with it, and calling it would only hide the growth.
+- **What it means for tests:** long sessions with a development build show about 100 MB an hour that players never see. It is taken off, not ignored.
+- Still open: 30 and 60 minutes, standing and driving, with a release.
 
 ## Physics after slow frames
 

@@ -391,7 +391,7 @@ gitGraph
 | | Task | Workstream | Needs from the owner |
 |---|---|---|---|
 | 1 | Phase 1.4 into `main`. In since 29 December 2026 | 0 | Done |
-| 2 | Memory that grows on a phone ([D27](technical-debt.md)): find out why; with it 20 minutes without a break and unplugged (G3) | 0, G | The S23 Ultra, about an hour |
+| 2 | Memory that grows on a phone ([D27](technical-debt.md)): cause found; left: a release for an hour, and 20 minutes unplugged (G3) | 0, G | The S23 Ultra, about an hour |
 | 3 | T0: Unity 6000.3, [tried](plans/unity-6.3.md) on a computer, on a phone in part | 0 | A yes to the rest of the phone comparison, then to the upgrade |
 | 4 | 0.12: borders, with tests. No change in driving or picture | A | A yes to the plan |
 | 5 | A1, A2: reference data and automatic comparison. No change in driving | A | A yes to the plan |
