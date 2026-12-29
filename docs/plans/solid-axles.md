@@ -51,7 +51,30 @@ The damper of the bar works with the speed after the step. With the speed before
 
 ## Results on a computer
 
-RESULTS
+Off, the scripted drive keeps its checksum. On, with the tests of the game, 30 December 2026:
+
+| | Tyres that give way | On solid axles |
+|---|---|---|
+| Tips on a tilt table, 7 logs / empty | 36 / 41 degrees | 37 / 42 degrees |
+| Stops from 50 km/h on gravel | 17.7 m | 17.8 m |
+| Turning circle at the outer front wheel | 10.8 m | 10.8 m |
+| Weight on the wheels, empty / 9,500 kg | 93.3 of 93.2 kN / 187.1 of 186.4 kN | 93.3 / 187.0 kN |
+| One wheel on a block of 4 cm: load on that wheel, body leans | 21.6 kN, 0.0 degrees | 21.6 kN, 0.0 degrees |
+| The same with 25 cm | 32.1 kN, 1.2 degrees | 30.4 kN, 1.2 degrees |
+| That wheel stands square to the line between both hubs | 2.1 degrees off | Yes |
+| At rest on logs, rocks and bumps | 24 of 24 places | 23; at one, on the edge of a ramp at 48 degrees, it tips over |
+| Ten restarts on rocks | 0.0 cm | 0.0 cm |
+| A physics step, on gravel / over bumps, in the editor | 135 to 194 / 174 to 233 µs | 137 to 140 / 178 to 183 µs |
+
+Against calculation, without Unity: the truck at rest as nine equations say (off by less than 1 N of 20,300), swings of 7.16 and 9.63 Hz (1.6 % off at 10 ms), no energy won in a minute,
+2,000 throws against the ends of the travel without a millimetre too far.
+
+Faults found by these tests and repaired, each with a test that stays:
+
+- The damper of the bar swung up with the hardest setup.
+- A stone ahead of the hub turns the axle round its own length. That did not come to the frame.
+- Driving and standing worked out differently what comes to the body, by 0.04 g on rocks. The game then thought a saved truck could not stand, and set it down 2 cm away.
+
 **Not measured:** a phone. The tyres alone cost it 0.08 to 0.09 ms a step more than the wheels of today; the axles add no more questions to the ground, and in the editor cost the same.
 
 **Way back:** switch off, or take the branch out again.
