@@ -41,23 +41,44 @@ The test part `truckmodel` compares axles, track and wheels with the description
 | Rear axles | two live axles, each on two coil springs, boxed lower arms and one upper arm |
 | Moving | swivels, dampers, shafts with joints, brake hoses, winch drum |
 | Wheel | carcass with a rib that guards the rim, size on the side wall, bevelled tread blocks with fine cuts, rim with ring bolts and valve, hub gears, brake drum |
-| Inside | painted dash with padded top, two dials that follow engine and speed, six small gauges, screen, radio, switches, knobs of the parking brake, vents, glove box, handset; wheel with grips, column with key; hump with levers, guarded switches and tray; sprung driver's seat, two seats, belts; door cards, overhead console |
+| Inside | painted dash with padded top, two dials that follow engine and speed, two small ones for brakes and winch, a screen that shows the drive, radio, switches, knobs of the parking brake, vents, glove box, handset; wheel with grips, column with key; hump with levers, guarded switches and tray; sprung driver's seat, two seats, belts; door cards, overhead console |
 
 The two rear axles have a spring for each wheel because the simulation has. A truck of this kind often has one spring for both axles that
 rocks; drawing that would show something the truck does not do.
 
+## What the cab shows
+
+Only what the simulation has, read by `TruckRig` and `CabDisplay`, which never set anything:
+
+| Sign | From |
+|---|---|
+| Large dials | `Powertrain.Rpm`, `TruckController.Speed` |
+| Small dials | `Powertrain.Brake` as a share of the full brake, `Winch.Tension` |
+| Gear | `Powertrain.Gear`, `Mode` and `Reversing` |
+| 6X4 or 6X6, lock, parking brake | what the driver asked for in `TruckController.Input` |
+| Low range, winch hooked, length of the cable | `Powertrain.Mode`, `Winch.Hooked`, `Winch.Length` |
+
+There is no fuel gauge, thermometer or clock, because the simulation has none of these.
+
+## Glass, lamps and wear
+
+- **Panes** let nine tenths of the light through and mirror the sky softly, more at a flat angle. Dust lies along their lower edge; the wipers
+  keep their arcs clean.
+- **Lamps** are off: a bowl that mirrors what is round it, a small bulb behind a dark cap, a glass with upright ribs, a steel ring with
+  three screws. The ribs are in the shader and cost no triangles.
+- **Wear** starts at the edges the bake finds: rubbed paint, then the grey coat, then chips to bright steel. Under three of four bolts a thread
+  of rust runs down. Dust thickens towards the sills and is drawn into threads by the rain.
+
 ## Steps of detail
 
-| Step | From | Outside, plan | Outside, calculated | Cab inside, calculated |
+| Step | From | Outside, plan | Outside, measured in Unity | Cab inside, measured in Unity |
 |---|---|---|---|---|
-| 0 | 0 m | 120,000 | 120,600 | 34,900 (plan 40,000), only within 3 m |
-| 1 | 17 m | 40,000 | 38,700 | 4,100, from 3 to 56 m |
-| 2 | 56 m | 10,000 | 9,100 | none: the panes are dark and closed |
-| 3 | 145 m, to 900 m | none was set | 2,300 | none |
+| 0 | 0 m | 120,000 | 125,150 | 34,834 (plan 40,000), only within 3 m |
+| 1 | 17 m | 40,000 | 38,672 | 4,314, from 3 to 56 m |
+| 2 | 56 m | 10,000 | 9,174 | none: the panes are dark and closed |
+| 3 | 145 m, to 900 m | none was set | 2,336 | none |
 
-**Calculated**: the code that draws the shapes ran without Unity, hidden triangles were taken out in the same way, and the rest was counted.
-For the state before this one that count was within 1 % of what Unity measured. The numbers from Unity are printed by `truckmodel`,
-which fails when a step has more than a tenth above the plan. The distances hold for a view of 60 degrees and a detail bias of 1.
+The numbers are printed by `truckmodel`, which fails when a step has more than a tenth above the plan. The distances hold for a view of 60 degrees and a detail bias of 1.
 
 - What a step leaves out follows from the size of a point of the picture at its distance: 18, 60 and 155 mm on a screen 1,080 high.
 - Thin parts that stand against the sky, such as mirrors, bar and rack, stay one step longer. So do coloured lamps.
@@ -71,7 +92,7 @@ which fails when a step has more than a tenth above the plan. The distances hold
 2. `Bake.cs` throws rays: shade, corners where dirt gathers and lines below ledges where water runs go into one picture for the large
    faces, and into the corners of the mesh for the small ones. Triangles nobody can see are taken out.
 3. Colour, metal and smoothness are in the corners of the mesh, so the whole truck is one material; `Grain.cs` makes eight layers of
-   fine structure from noise. The signs on dials and tyres are strokes from `Marks.cs`, not a font. The mud is the CC0 texture the game
+   fine structure from noise. The signs on dials and tyres are strokes from `Marks.cs` and `Strokes.cs`, not a font. The mud is the CC0 texture the game
    already uses.
 4. `TruckRig` moves 35 parts after the wheels of the simulation. It only reads. Leaf springs, coils and hoses hang between two parts and
    bend by the weights of their corners.
@@ -80,11 +101,10 @@ Everything here is made by our own code: no model, picture, font or drawing from
 
 ## What is open
 
-- The files in `Generated` and `Resources` are still those of the version before. They change when the truck is built again in Unity.
-- Not seen in Unity yet: leaf springs, steering rod, tyres, cab inside, dust and the grey coat under the paint, the last step. Until a
-  picture from Unity was looked at, none of this counts as looking right.
-- Not measured on a phone, neither time nor memory.
-- The small gauges stand on their stop and the warning lamps are out: the simulation has no values for them. The screen is off.
+- Not measured on a phone, neither time nor memory. Two things cost the graphics chip more than before: the panes are drawn from both
+  sides, so from the seat the screen lies over most of the picture, and the painted surfaces read the mud picture up to twice more.
+- Lamps are always off: the game has no switch for them.
+- The switches and knobs of the cab do not move. What is switched on shows on the screen and in the lamps between the dials.
 - The front shackles do not swing, and the anti-roll bars of the simulation are not drawn.
 - Dust has one colour everywhere. The game has no public value for the colour of the ground under a wheel.
 - Mud is a colour with a slope, not a thickness: it does not build up, crack or drip.
