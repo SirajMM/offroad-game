@@ -82,6 +82,7 @@ namespace Offroad
             var follow = view.gameObject.AddComponent<TruckCamera>();
             follow.target = truck.transform;
             follow.input = input;
+            follow.truck = truck;
             view.farClipPlane = 900f;
             view.allowHDR = true;
             var grading = new GameObject("Grading").AddComponent<UnityEngine.Rendering.Volume>();

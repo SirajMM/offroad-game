@@ -19,6 +19,7 @@ namespace Offroad
         private Camera _view;
         private Transform _truck;
         private bool _on;
+        private TruckCamera _follow;
         private float _angle, _since, _lens, _seen = Lenses[0], _aspect, _left = -1f;
         private readonly List<(Vector2 at, float crown)> _trees = new List<(Vector2, float)>();
         private Vector3 _from;
@@ -30,8 +31,11 @@ namespace Offroad
             camera._view = view;
             camera._truck = truck;
             camera._lens = view.fieldOfView;
+            camera._follow = view.GetComponent<TruckCamera>();
             return camera;
         }
+
+        private float Lens => _follow != null ? _follow.Lens : _lens; // of the camera that takes over
 
         /// <summary>For the tests: nothing stands before the truck, wherever the camera swings to.</summary>
         public bool Clear { get; private set; }
@@ -53,7 +57,7 @@ namespace Offroad
             _from = transform.position;
             _fromTurn = transform.rotation;
             _left = softly ? Handover : -1f;
-            if (!softly) _view.fieldOfView = _lens;
+            if (!softly) _view.fieldOfView = Lens;
         }
 
         private void LateUpdate()
@@ -64,8 +68,8 @@ namespace Offroad
             float t = Mathf.SmoothStep(0f, 1f, 1f - Mathf.Clamp01(_left / Handover));
             // The other camera has put it where it wants it; go there from where the menu left it.
             transform.SetPositionAndRotation(Vector3.Lerp(_from, transform.position, t), Quaternion.Slerp(_fromTurn, transform.rotation, t));
-            _view.fieldOfView = Mathf.Lerp(_seen, _lens, t);
-            if (_left < 0f) _view.fieldOfView = _lens;
+            _view.fieldOfView = Mathf.Lerp(_seen, Lens, t);
+            if (_left < 0f) _view.fieldOfView = Lens;
         }
 
         private void Stand()
