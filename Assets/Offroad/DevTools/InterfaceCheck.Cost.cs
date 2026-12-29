@@ -68,6 +68,7 @@ namespace Offroad
             IDriverControls usual = _screens.input.Controls;
             _screens.input.Controls = cruise;
             yield return Drive(2f, 4f);
+            yield return OneSave();
             var wrong = new List<string>();
             foreach (bool moves in new[] { false, true })
             {
@@ -117,10 +118,25 @@ namespace Offroad
 #endif
         }
 
+        /// <summary>What the game makes once in 30 s when it saves, on all threads.</summary>
+        private IEnumerator OneSave()
+        {
+            using var garbage = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame");
+            for (int i = 0; i < 6; i++) yield return null;
+            Object.FindFirstObjectByType<GameSave>().SaveNow();
+            long sum = 0;
+            for (int i = 0; i < 4; i++) { yield return null; sum += garbage.LastValue; }
+            Debug.Log($"DRIVECHECK cost of one save: {sum / 1024f:0.0} KB of garbage");
+        }
+
         /// <summary>Shown and not shown by turns, so that whatever the game itself does falls on both alike.</summary>
         private IEnumerator InTurn(string what, Action<bool> show, List<string> wrong)
         {
             Tally first = new Tally(), with = new Tally(), without = new Tally();
+            // The game saves by itself every 30 s and makes some garbage then, on whichever side it falls. Saved now, it does not come in between.
+            GameSave save = Object.FindFirstObjectByType<GameSave>();
+            save.SaveNow();
+            float until = Time.unscaledTime + save.every;
             show(true);
             yield return Measure(first, 1); // what is made only once is told apart
             for (int turn = 0; turn < Turns; turn++)
@@ -130,6 +146,7 @@ namespace Offroad
                 show(true);
                 yield return Measure(with, 2);
             }
+            if (Time.unscaledTime >= until) wrong.Add($"{what}: took longer than the time between two saves, so it says nothing");
             float more = with.Rate - without.Rate;
             bool ok = more <= MostRate && with.Median <= without.Median + 0.05f;
             Debug.Log($"DRIVECHECK cost {what}, first half second: {first}");
