@@ -18,6 +18,8 @@ namespace Offroad.Trial
         public static readonly Vector3 Drum = new Vector3(0f, 0.60f, 3.86f), Fairlead = new Vector3(0f, 0.60f, 4.05f);
 
         public const int Frame = 0, Axle = 1, Knuckle = 4, TieRod = 6, LowerArm = 7, UpperArm = 13, DamperTop = 16, DamperFoot = 22, Shaft = 28, DrumBone = 34, Bones = 35;
+        /// <summary>The front axle hangs on leaf springs and needs no arms; their places carry the steering: the arm on its box and the rod to the left swivel.</summary>
+        public const int DragLink = LowerArm, DropArm = LowerArm + 1;
 
         /// <summary>Two points on two moving parts, with something between them that turns to follow both.</summary>
         public struct Link
@@ -28,12 +30,21 @@ namespace Offroad.Trial
             public bool Turns;
         }
 
-        public static Vector3 ArmFrame(int axle, float side) => new Vector3(side * 0.50f, axle == 0 ? 0.02f : 0.00f, AxleZ[axle] + (axle == 0 ? -0.92f : 0.86f));
-        public static Vector3 ArmAxle(int axle, float side) => new Vector3(side * 0.50f, Rest - 0.12f, AxleZ[axle] + (axle == 0 ? -0.05f : 0.05f));
-        public static Vector3 UpperFrame(int axle) => axle == 0 ? new Vector3(-0.40f, 0.03f, AxleZ[0] - 0.20f) : new Vector3(axle == 1 ? -0.30f : 0.30f, 0.27f, AxleZ[axle] + 0.62f);
-        public static Vector3 UpperAxle(int axle) => axle == 0 ? new Vector3(0.52f, Rest + 0.10f, AxleZ[0] - 0.20f) : new Vector3(axle == 1 ? -0.13f : 0.13f, Rest + 0.20f, AxleZ[axle]);
-        public static Vector3 DamperHigh(int axle, float side) => new Vector3(side * 0.60f, 0.46f, AxleZ[axle] + (axle == 0 ? 0.26f : -0.24f));
-        public static Vector3 DamperLow(int axle, float side) => new Vector3(side * 0.62f, Rest - 0.06f, AxleZ[axle] + (axle == 0 ? 0.13f : -0.12f));
+        // Arms of the two rear axles; they pull them along and keep them upright.
+        public static Vector3 ArmFrame(int axle, float side) => new Vector3(side * 0.50f, 0.00f, AxleZ[axle] + 0.86f);
+        public static Vector3 ArmAxle(int axle, float side) => new Vector3(side * 0.50f, Rest - 0.12f, AxleZ[axle] + 0.05f);
+        public static Vector3 UpperFrame(int axle) => new Vector3(axle == 1 ? -0.30f : 0.30f, 0.27f, AxleZ[axle] + 0.62f);
+        public static Vector3 UpperAxle(int axle) => new Vector3(axle == 1 ? -0.13f : 0.13f, Rest + 0.20f, AxleZ[axle]);
+        public static Vector3 DamperHigh(int axle, float side) => axle == 0 ? new Vector3(side * 0.640f, 0.50f, AxleZ[0] - 0.27f) : new Vector3(side * 0.60f, 0.46f, AxleZ[axle] - 0.26f);
+        public static Vector3 DamperLow(int axle, float side) => axle == 0 ? new Vector3(side * 0.645f, Rest + 0.06f, AxleZ[0] - 0.16f) : new Vector3(side * 0.62f, Rest - 0.06f, AxleZ[axle] - 0.16f);
+        /// <summary>Leaf spring of the front axle: half its length, how far from the middle it lies, height of its eyes and of its top over the axle.</summary>
+        public const float LeafReach = 0.78f, LeafX = 0.530f, LeafWide = 0.080f, LeafEye = -0.020f, LeafMiddle = -0.095f;
+        /// <summary>How far a leaf goes along with the axle, by its share of the way from the axle to the eye: a bar held in the middle and loaded at its end.</summary>
+        public static float LeafShare(float way) { float t = Mathf.Clamp01(Mathf.Abs(way)); return 1f - (3f * t * t - t * t * t) * 0.5f; }
+        // Steering box on the left rail: the arm swings fore and aft round Drop, the rod pushes the left swivel.
+        public static readonly Vector3 Drop = new Vector3(-0.615f, 0.230f, 3.300f), DropEnd = new Vector3(-0.615f, -0.055f, 3.300f), SteerArm = new Vector3(-0.700f, Rest + 0.200f, AxleZ[0] + 0.120f);
+        /// <summary>Degrees the arm swings for a degree of the wheels, so that the rod keeps its length.</summary>
+        public const float DropTurns = 0.53f;
         public static Vector3 TieEnd(float side) => new Vector3(side * 0.74f, Rest - 0.02f, AxleZ[0] - 0.24f);
         public static readonly Vector3 KingPin = new Vector3(0.86f, Rest, AxleZ[0]);
         // The front differential sits to the right, in line with the output of the transfer case.
@@ -48,16 +59,17 @@ namespace Offroad.Trial
         {
             var links = new List<Link>();
             links.Add(new Link { Bone = TieRod, From = Knuckle, To = Knuckle + 1, A = TieEnd(1f), B = TieEnd(-1f) });
+            links.Add(new Link { Bone = DragLink, From = DropArm, To = Knuckle + 1, A = DropEnd, B = SteerArm });
             for (int a = 0; a < 3; a++)
             {
                 for (int s = 0; s < 2; s++)
                 {
                     float side = s == 0 ? 1f : -1f;
-                    links.Add(new Link { Bone = LowerArm + a * 2 + s, From = Frame, To = Axle + a, A = ArmFrame(a, side), B = ArmAxle(a, side) });
+                    if (a > 0) links.Add(new Link { Bone = LowerArm + a * 2 + s, From = Frame, To = Axle + a, A = ArmFrame(a, side), B = ArmAxle(a, side) });
                     links.Add(new Link { Bone = DamperTop + a * 2 + s, From = Frame, To = Axle + a, A = DamperHigh(a, side), B = DamperLow(a, side) });
                     links.Add(new Link { Bone = DamperFoot + a * 2 + s, From = Axle + a, To = Frame, A = DamperLow(a, side), B = DamperHigh(a, side) });
                 }
-                links.Add(new Link { Bone = UpperArm + a, From = Frame, To = Axle + a, A = UpperFrame(a), B = UpperAxle(a) });
+                if (a > 0) links.Add(new Link { Bone = UpperArm + a, From = Frame, To = Axle + a, A = UpperFrame(a), B = UpperAxle(a) });
                 int from = a == 2 ? Axle + 1 : Frame;
                 links.Add(new Link { Bone = Shaft + a * 2, From = from, To = Axle + a, A = ShaftFrom[a], B = ShaftTo[a], Turns = true });
                 links.Add(new Link { Bone = Shaft + a * 2 + 1, From = Axle + a, To = from, A = ShaftTo[a], B = ShaftFrom[a], Turns = true });
@@ -73,6 +85,7 @@ namespace Offroad.Trial
             rest[Knuckle] = KingPin;
             rest[Knuckle + 1] = new Vector3(-KingPin.x, KingPin.y, KingPin.z);
             rest[DrumBone] = Drum;
+            rest[DropArm] = Drop;
             foreach (Link link in Links) rest[link.Bone] = link.A;
             return rest;
         }

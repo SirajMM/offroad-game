@@ -25,6 +25,8 @@ namespace Offroad.Trial
         public Link[] links;
         [Tooltip("Left and right for each axle.")] public Transform[] wheels;
         public int axleBone, knuckleBone, drumBone;
+        [Tooltip("The arm on the steering box, and how far it swings for a degree of the wheels.")] public int dropBone;
+        public float dropTurns;
         public Vector3 kingPin;
 
         [Header("Cab")]
@@ -131,6 +133,7 @@ namespace Offroad.Trial
                     knuckle.localPosition = hub.localPosition - roll * new Vector3(side == 0 ? half : -half, 0f, 0f);
                     knuckle.localRotation = roll * Quaternion.Euler(0f, turn, 0f);
                     steer += turn * 0.5f;
+                    if (side == 1) bones[dropBone].localRotation = Quaternion.Euler(turn * dropTurns, 0f, 0f);
                 }
             }
             Transform driven = _truck.axles[_truck.axles.Length - 1].rightVisual;

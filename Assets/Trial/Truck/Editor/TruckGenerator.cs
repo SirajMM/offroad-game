@@ -178,6 +178,8 @@ namespace Offroad.Trial
             rig.axleBone = Plan.Axle;
             rig.knuckleBone = Plan.Knuckle;
             rig.drumBone = Plan.DrumBone;
+            rig.dropBone = Plan.DropArm;
+            rig.dropTurns = Plan.DropTurns;
             rig.kingPin = Plan.KingPin;
             rig.steeringWheel = steering;
             rig.engineNeedle = engine;

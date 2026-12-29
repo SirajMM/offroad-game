@@ -91,9 +91,8 @@ namespace Offroad.Trial
             s.Pipe(0.028f, 0.09f, new Vector3(0.28f, 0.52f, 3.30f), new Vector3(0.34f, 0.50f, 3.42f), new Vector3(0.34f, 0.70f, 3.50f));
             s.Skin = Skin.Iron;
             s.Bar(new Vector3(-0.300f, 0.530f, 2.55f), new Vector3(-0.300f, 0.530f, 3.05f), 0.055f, 0.01f, 10);
-            // Steering box with its drop arm, left.
-            s.Place(-0.50f, 0.250f, 3.20f).Box(0.120f, 0.200f, 0.170f, 0.020f);
-            s.Bar(new Vector3(-0.56f, 0.230f, 3.20f), new Vector3(-0.56f, -0.040f, 3.12f), 0.022f, 0.005f, 8);
+            // Steering box, left; its arm turns and is part of the running gear.
+            s.Place(-0.525f, 0.250f, 3.29f).Box(0.130f, 0.190f, 0.190f, 0.020f);
 
             // Gearbox: bell, ribbed case, output.
             s.Turned(new Vector3(0f, 0.215f, 2.130f), Vector3.back, V(0f, 0.205f), V(0.020f, 0.205f, 0.005f), V(0.030f, 0.190f), V(0.200f, 0.150f, 0.02f), V(0.215f, 0.150f), V(0.220f, 0.165f), V(0.240f, 0.165f), V(0.245f, 0.140f), V(0.700f, 0.125f, 0.02f), V(0.720f, 0.070f, 0.01f), V(0.790f, 0.055f), V(0.790f, 0f));
@@ -122,13 +121,14 @@ namespace Offroad.Trial
 
         private static void SpringSeat(Sculpt s, float z, int axle)
         {
+            if (axle == 0) { LeafHangers(s, z); return; }
             // Tower on the frame: upper seat of the spring, eye of the damper, stop of rubber.
             s.Skin = Skin.Black;
             s.Lying(0.482f).Plate(Line.Of(s.Level, true, V(0.460f, z - 0.17f), V(0.460f, z + 0.17f), V(0.660f, z + 0.10f, 0.04f), V(0.660f, z - 0.10f, 0.04f)), 0.012f, 0.002f);
             foreach (float e in new[] { -0.105f, 0.105f })
                 s.FrontOn(z + e).Plate(Line.Of(s.Level, true, V(0.462f, 0.130f, 0.01f), V(0.500f, 0.130f, 0.01f), V(0.655f, 0.420f, 0.02f), V(0.655f, 0.480f, 0.005f), V(0.462f, 0.480f)), 0.010f, 0.002f);
             s.SideOn(0.466f).Plate(Line.Rect(s.Level, 0.330f, 0.330f, 0.03f, z, 0.290f), 0.012f, 0.002f);
-            s.Bar(new Vector3(0.580f, 0.476f, z), new Vector3(0.580f, 0.440f, z), 0.075f, 0.006f, 14);
+            s.Bar(new Vector3(0.580f, 0.476f, z), new Vector3(0.580f, 0.440f, z), 0.108f, 0.006f, 14);
             Vector3 eye = Plan.DamperHigh(axle, 1f);
             s.Place(eye.x - 0.055f, eye.y + 0.005f, eye.z).Box(0.140f, 0.060f, 0.055f, 0.006f);
             s.Skin = Skin.Rubber;
@@ -141,6 +141,31 @@ namespace Offroad.Trial
             foreach (float e in new[] { -0.045f, 0.045f }) s.SideOn(arm.x + e).Plate(Line.Of(s.Level, true, V(arm.z - 0.110f, 0.170f), V(arm.z + 0.110f, 0.170f), V(arm.z + 0.050f, arm.y - 0.045f, 0.04f), V(arm.z - 0.050f, arm.y - 0.045f, 0.04f)), 0.010f, 0.002f);
             s.Skin = Skin.Zinc;
             s.Bar(arm + new Vector3(-0.060f, 0f, 0f), arm + new Vector3(0.062f, 0f, 0f), 0.014f, 0.002f, 6);
+        }
+
+        private static void LeafHangers(Sculpt s, float z)
+        {
+            const float x = Plan.LeafX, eye = Plan.LeafEye;
+            float back = z - Plan.LeafReach, front = z + Plan.LeafReach;
+            // Behind, the eye sits fast in a cast bracket. In front it hangs in two links that swing as the spring gets longer.
+            s.Skin = Skin.Black;
+            foreach (float at in new[] { back, front }) s.Place(x - 0.012f, 0.205f, at).Box(0.100f, 0.130f, 0.150f, 0.010f);
+            foreach (float e in new[] { -0.050f, 0.050f })
+            {
+                s.SideOn(x + e).Plate(Line.Of(s.Level, true, V(back - 0.075f, 0.260f), V(back + 0.075f, 0.260f), V(back + 0.040f, eye - 0.042f, 0.03f), V(back - 0.040f, eye - 0.042f, 0.03f)), 0.014f, 0.002f);
+                s.SideOn(x + e).Plate(Line.Of(s.Level, true, V(front - 0.060f, 0.260f), V(front + 0.060f, 0.260f), V(front + 0.036f, 0.050f, 0.02f), V(front - 0.036f, 0.050f, 0.02f)), 0.012f, 0.002f);
+                s.SideOn(x + e * 1.26f).Plate(Line.Rect(s.Level, 0.062f, 0.165f, 0.030f, front, (eye + 0.085f) * 0.5f), 0.012f, 0.002f);
+            }
+            s.Skin = Skin.Zinc;
+            foreach (Vector2 at in new[] { V(back, eye), V(front, eye), V(front, 0.085f) }) s.Bar(new Vector3(x - 0.076f, at.y, at.x), new Vector3(x + 0.082f, at.y, at.x), 0.015f, 0.002f, 6);
+            foreach (float at in new[] { back, front }) foreach (float e in new[] { -0.050f, 0.050f }) foreach (float h in new[] { 0.170f, 0.240f }) s.Bolt(new Vector3(x + 0.038f, h, at + e), Vector3.right, 0.010f);
+            // Post of the damper, stop of rubber under the rail.
+            Vector3 top = Plan.DamperHigh(0, 1f);
+            s.Skin = Skin.Black;
+            s.SideOn(0.468f).Plate(Line.Of(s.Level, true, V(top.z - 0.095f, 0.120f), V(top.z + 0.095f, 0.120f), V(top.z + 0.045f, top.y + 0.050f, 0.02f), V(top.z - 0.045f, top.y + 0.050f, 0.02f)), 0.014f, 0.002f);
+            s.Place(0.535f, top.y, top.z).Box(0.130f, 0.060f, 0.055f, 0.006f);
+            s.Skin = Skin.Rubber;
+            s.Turned(new Vector3(0.420f, 0.090f, z), Vector3.down, V(0f, 0.042f), V(0.030f, 0.046f, 0.010f), V(0.070f, 0.026f, 0.015f), V(0.075f, 0f));
         }
 
         private static void Tank(Sculpt s)

@@ -5,8 +5,8 @@ using UnityEngine;
 namespace Offroad.Trial
 {
     /// <summary>
-    /// The parts that move with the wheels, drawn where they are when the truck stands: live axles, steering, arms, springs, dampers, shafts,
-    /// and the winch drum. Every corner knows the moving part that carries it; springs and hoses hang between two.
+    /// The parts that move with the wheels, drawn where they are when the truck stands: live axles, steering, leaf springs in front and
+    /// coils with arms behind, dampers, shafts, and the winch drum. Every corner knows the moving part that carries it; springs and hoses hang between two.
     /// </summary>
     public static class Gear
     {
@@ -25,13 +25,13 @@ namespace Offroad.Trial
                 foreach (float side in new[] { 1f, -1f })
                 {
                     int k = a * 2 + (side > 0f ? 0 : 1);
-                    s.Bone = Plan.LowerArm + k;
-                    Arm(s, Plan.ArmFrame(a, side), Plan.ArmAxle(a, side), 0.032f, true);
                     Damper(s, a, side, k);
+                    if (a == 0) { Leaves(s, side); continue; }
+                    s.Bone = Plan.LowerArm + k;
+                    Arm(s, Plan.ArmFrame(a, side), Plan.ArmAxle(a, side), 0.034f, true);
                     Spring(s, a, side);
                 }
-                s.Bone = Plan.UpperArm + a;
-                Arm(s, Plan.UpperFrame(a), Plan.UpperAxle(a), a == 0 ? 0.021f : 0.026f, false);
+                if (a > 0) { s.Bone = Plan.UpperArm + a; Arm(s, Plan.UpperFrame(a), Plan.UpperAxle(a), 0.028f, false); }
                 Hoses(s, a);
                 Shaft(s, a);
             }
@@ -56,18 +56,21 @@ namespace Offroad.Trial
             {
                 float at = side * offset;
                 s.Turned(new Vector3(offset, y, z), Vector3.right * side, V(0.060f, 0.176f), V(0.150f, 0.150f, 0.06f), V(0.270f, 0.088f, 0.10f), V(end - at - 0.10f, 0.074f, 0.10f), V(end - at - 0.03f, 0.096f, 0.02f), V(end - at, 0.096f, 0.006f), V(end - at, 0.040f));
-                // Seat of the spring, bracket of the arm.
-                float seat = side * 0.580f;
-                s.Skin = Skin.Black;
-                s.Place(seat, y + 0.050f, z).Box(0.120f, 0.070f, 0.130f, 0.010f);
-                s.Bar(new Vector3(seat, y + 0.080f, z), new Vector3(seat, y + 0.100f, z), 0.085f, 0.005f, 16);
-                Vector3 arm = Plan.ArmAxle(axle, side);
-                foreach (float e in new[] { -0.042f, 0.042f }) s.SideOn(arm.x + e).Plate(Line.Of(s.Level, true, V(z - 0.075f, y - 0.020f), V(z + 0.075f, y - 0.020f), V(arm.z + 0.040f, arm.y - 0.040f, 0.03f), V(arm.z - 0.040f, arm.y - 0.040f, 0.03f)), 0.010f, 0.002f);
                 Vector3 foot = Plan.DamperLow(axle, side);
+                s.Skin = Skin.Black;
                 s.Place(foot.x - side * 0.035f, foot.y, (foot.z + z) * 0.5f).Box(0.030f, 0.060f, Mathf.Abs(foot.z - z) + 0.060f, 0.006f);
-                s.Skin = Skin.Zinc;
-                s.Bar(arm - Vector3.right * 0.056f, arm + Vector3.right * 0.058f, 0.014f, 0.002f, 6);
-                foreach (float e in new[] { -0.045f, 0.045f }) foreach (float f in new[] { -0.048f, 0.048f }) s.Bar(new Vector3(seat + e, y - 0.095f, z + f), new Vector3(seat + e, y + 0.018f, z + f), 0.007f, 0f, 6);
+                if (axle == 0) LeafClamp(s, side, y, z);
+                else
+                {
+                    // Seat of the coil, bracket of the arm.
+                    float seat = side * 0.580f;
+                    s.Place(seat, y + 0.050f, z).Box(0.130f, 0.070f, 0.150f, 0.010f);
+                    s.Bar(new Vector3(seat, y + 0.078f, z), new Vector3(seat, y + 0.100f, z), 0.108f, 0.005f, 14);
+                    Vector3 arm = Plan.ArmAxle(axle, side);
+                    foreach (float e in new[] { -0.048f, 0.048f }) s.SideOn(arm.x + e).Plate(Line.Of(s.Level, true, V(z - 0.075f, y - 0.020f), V(z + 0.075f, y - 0.020f), V(arm.z + 0.045f, arm.y - 0.045f, 0.03f), V(arm.z - 0.045f, arm.y - 0.045f, 0.03f)), 0.012f, 0.002f);
+                    s.Skin = Skin.Zinc;
+                    s.Bar(arm - Vector3.right * 0.062f, arm + Vector3.right * 0.064f, 0.014f, 0.002f, 6);
+                }
                 // Brake chamber with its rod.
                 s.Skin = Skin.Black;
                 float behind = axle == 0 ? -1f : 1f;
@@ -104,6 +107,74 @@ namespace Offroad.Trial
             s.Pipe(0.0055f, 0.03f, new Vector3(-0.70f, y + 0.082f, z - 0.035f), new Vector3(-0.30f, y + 0.088f, z - 0.035f), new Vector3(-0.20f, y + 0.150f, z - 0.060f), new Vector3(0.20f, y + 0.150f, z - 0.060f), new Vector3(0.30f, y + 0.100f, z - 0.035f), new Vector3(0.70f, y + 0.082f, z - 0.035f));
         }
 
+        /// <summary>What ties the leaves to the beam: seat, plates above and below, two bent bolts with their nuts.</summary>
+        private static void LeafClamp(Sculpt s, float side, float y, float z)
+        {
+            float x = side * Plan.LeafX, pack = Plan.LeafMiddle;
+            s.Place(x, y + 0.078f, z).Box(0.105f, 0.030f, 0.170f, 0.006f);
+            s.Place(x, y - 0.098f, z).Box(0.130f, 0.024f, 0.170f, 0.006f);
+            s.Place(x, pack + 0.010f, z).Box(0.084f, 0.018f, 0.150f, 0.005f);
+            if (s.Level > 1) return;
+            s.Skin = Skin.Steel;
+            foreach (float e in new[] { -0.055f, 0.055f })
+            {
+                float wide = Plan.LeafWide * 0.5f + 0.011f, high = pack + 0.028f, low = y - 0.128f;
+                s.Home().Pipe(0.0095f, 0.018f, new Vector3(x - wide, low, z + e), new Vector3(x - wide, high, z + e), new Vector3(x + wide, high, z + e), new Vector3(x + wide, low, z + e));
+                if (s.Level == 0) foreach (float f in new[] { -wide, wide }) s.Bolt(new Vector3(x + f, y - 0.110f, z + e), Vector3.down, 0.016f);
+            }
+            s.Skin = Skin.Black;
+        }
+
+        /// <summary>
+        /// A pack of leaves over the front axle. Each leaf is a strip of its own whose edges catch the light; in the middle the pack goes with
+        /// the axle, at its eyes it stays with the frame, and between them it bends like a sprung bar.
+        /// </summary>
+        private static void Leaves(Sculpt s, float side)
+        {
+            int count = s.Level == 0 ? 9 : s.Level == 1 ? 4 : 2;
+            float middle = Plan.AxleZ[0], reach = Plan.LeafReach, thick = 0.1125f / count, half = Plan.LeafWide * 0.5f, x = side * Plan.LeafX;
+            float Top(float z) { float t = z / reach; return Plan.LeafMiddle + (Plan.LeafEye - 0.027f - Plan.LeafMiddle) * t * t; }
+            float Long(int leaf) => reach * (leaf == 0 ? 1f : 1f - 0.82f * leaf / count);
+            s.Bone = Plan.Frame;
+            s.OtherBone = Plan.Axle;
+            s.Share = p => Plan.LeafShare((p.z - middle) / reach);
+            s.Home();
+            s.Skin = Skin.Leaf;
+            for (int i = 0; i < count; i++)
+            {
+                float length = Long(i), under = i * thick;
+                int pieces = Mathf.Max(2, Mathf.RoundToInt((s.Level == 0 ? 10f : s.Level == 1 ? 6f : 4f) * length / reach));
+                Vector3[] Row(float across, float down, float from, float to, int n)
+                {
+                    var row = new Vector3[n + 1];
+                    for (int k = 0; k <= n; k++) { float z = Mathf.Lerp(from, to, (float)k / n); row[k] = new Vector3(x + across, Top(z) - under - down, middle + z); }
+                    return row;
+                }
+                float low = thick * 0.94f;
+                foreach (float e in new[] { -1f, 1f })
+                {
+                    // Edges rounded by their normals alone.
+                    s.Strip(Row(e * half, 0f, -length, length, pieces), Row(e * half, low, -length, length, pieces), new Vector3(e, 0.75f, 0f), new Vector3(e, -0.75f, 0f));
+                    // Its end, and the piece of its underside that the next leaf leaves free.
+                    Vector3[] a = Row(-half, 0f, e * length, e * length, 1), b = Row(half, 0f, e * length, e * length, 1);
+                    Vector3 drop = Vector3.down * low;
+                    s.Net4(a[0], b[0], b[0] + drop, a[0] + drop, p => new Vector3(0f, 0f, e));
+                    float next = i + 1 < count ? Long(i + 1) : 0f;
+                    s.Strip(Row(-half, low, e * next, e * length, 1), Row(half, low, e * next, e * length, 1), Vector3.down, Vector3.down);
+                }
+                if (i == 0) s.Strip(Row(-half, 0f, -length, length, pieces), Row(half, 0f, -length, length, pieces), Vector3.up, Vector3.up);
+            }
+            if (s.Level < 2)
+            {
+                // Eyes rolled from the top leaf, and clips that keep the pack together when the wheel hangs.
+                foreach (float e in new[] { -1f, 1f }) s.Bar(new Vector3(x - half, Plan.LeafEye, middle + e * reach), new Vector3(x + half, Plan.LeafEye, middle + e * reach), 0.028f, 0f, 10);
+                s.Skin = Skin.Black;
+                if (s.Level == 0) foreach (float e in new[] { -0.33f, 0.33f }) s.Place(x, Top(e) - 0.030f, middle + e, Mathf.Sign(e) * -4f, 0f, 0f).Box(Plan.LeafWide + 0.014f, 0.074f, 0.026f, 0.003f);
+            }
+            s.Home();
+            s.Share = null;
+        }
+
         private static void Knuckle(Sculpt s, float side)
         {
             Vector3 pin = Plan.KingPin;
@@ -126,6 +197,16 @@ namespace Offroad.Trial
             s.Bar(tie + Vector3.down * 0.055f, tie + Vector3.up * 0.035f, 0.024f, 0.006f, 10);
             if (side < 0f)
             {
+                // Arm on top of the left swivel, the rod that pushes it, and the arm on the steering box that pushes the rod.
+                Vector3 end = Plan.SteerArm, up = Vector3.up * 0.030f;
+                s.Bar(pin + new Vector3(0.010f, 0.150f, 0.010f), end - up, 0.026f, 0.006f, 8);
+                s.Bar(end - up * 1.6f, end + up, 0.026f, 0.006f, 10);
+                s.Bone = Plan.DragLink;
+                s.Bar(Plan.DropEnd, end, 0.019f, 0f, 10);
+                s.Bar(Plan.DropEnd - Vector3.right * 0.028f, Plan.DropEnd + Vector3.right * 0.028f, 0.028f, 0.005f, 10);
+                s.Bone = Plan.DropArm;
+                s.Bar(Plan.Drop, Plan.DropEnd, 0.021f, 0.005f, 8);
+                s.Bar(Plan.Drop - Vector3.right * 0.020f, Plan.Drop + Vector3.right * 0.020f, 0.040f, 0.005f, 10);
                 s.Bone = Plan.TieRod;
                 Vector3 a = Plan.TieEnd(1f), b = Plan.TieEnd(-1f);
                 s.Skin = Skin.Iron;
@@ -138,7 +219,9 @@ namespace Offroad.Trial
         {
             s.Skin = Skin.Black;
             Vector3 d = (b - a).Unit();
-            s.Bar(a + d * 0.030f, b - d * 0.030f, radius, 0f, 12);
+            // The lower ones pull the axle along: boxed steel, as deep as the load asks for. The upper ones are tubes.
+            if (bushes) s.Place((a + b) * 0.5f, Quaternion.LookRotation(d, Vector3.up)).Box(radius * 1.8f, radius * 2.7f, (b - a).magnitude - 0.070f, 0.012f);
+            else s.Bar(a + d * 0.030f, b - d * 0.030f, radius, 0f, 10);
             foreach (Vector3 e in new[] { a, b })
             {
                 Vector3 across = bushes ? Vector3.right : Vector3.Cross(d, Vector3.up).Unit();
@@ -161,11 +244,11 @@ namespace Offroad.Trial
             s.Bone = Plan.DamperTop + k;
             Eye(top);
             s.Skin = Skin.Black;
-            s.Turned(top + d * 0.030f, d, V(0f, 0f), V(0f, 0.040f), V(0.012f, 0.044f, 0.004f), V(0.300f, 0.044f), V(0.300f, 0.036f));
+            s.Turned(top + d * 0.030f, d, V(0f, 0f), V(0f, 0.044f), V(0.012f, 0.049f, 0.004f), V(0.310f, 0.049f), V(0.310f, 0.040f));
             s.Bone = Plan.DamperFoot + k;
             Eye(foot);
             s.Skin = Skin.Damper;
-            s.Turned(foot - d * 0.030f, -d, V(0f, 0f), V(0f, 0.034f), V(0.012f, 0.037f, 0.004f), V(length * 0.52f, 0.037f, 0.004f), V(length * 0.52f, 0f));
+            s.Turned(foot - d * 0.030f, -d, V(0f, 0f), V(0f, 0.037f), V(0.012f, 0.041f, 0.004f), V(length * 0.50f, 0.041f, 0.004f), V(length * 0.52f, 0f));
         }
 
         private static void Spring(Sculpt s, int axle, float side)
@@ -177,7 +260,7 @@ namespace Offroad.Trial
             s.Skin = Skin.Black;
             float least = s.Least;
             s.Place(side * 0.580f, low, z);
-            s.Coil(0.078f, 0.0145f, 6.2f, high - low);
+            s.Coil(0.086f, 0.0190f, 5.4f, high - low);
             s.Least = least;
             s.Share = null;
         }
