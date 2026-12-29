@@ -59,6 +59,7 @@ namespace Offroad
             save.run = run;
 
             View(truck, input, land, look);
+            if (NewInterface.CanChange && TyreTrial.Wanted) game.AddComponent<TyreTrial>().truck = truck;
             if (Debug.isDebugBuild) TruckSoundSource.Add(truck, winch); // until its cost is measured on a phone and the player can set how loud it is
 
             if (!NewInterface.On && !NewInterface.CanChange) return;

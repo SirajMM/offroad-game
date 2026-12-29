@@ -141,7 +141,7 @@ namespace Offroad
             var all = new (string tab, Option option, string name, string[] words)[]
             {
                 (Texts.Controls, Option.SteerBySlider, Texts.Steering, Texts.SteeringChoices), (Texts.Controls, Option.LeftHanded, Texts.Hand, Texts.HandChoices), (Texts.Controls, Option.ControlSize, Texts.Size, Texts.SizeChoices),
-                (Texts.Picture, Option.FrameRate, Texts.FrameRate, Texts.OffOn), (Texts.Reading, Option.TextSize, Texts.Letters, Texts.LetterChoices),
+                (Texts.Picture, Option.FrameRate, Texts.FrameRate, Texts.OffOn), (Texts.Picture, Option.NewTyres, Texts.Tyres, Texts.TyreChoices), (Texts.Reading, Option.TextSize, Texts.Letters, Texts.LetterChoices),
                 (Texts.Reading, Option.LessMovement, Texts.Movement, Texts.MovementChoices), (Texts.Reading, Option.Miles, Texts.Units, Texts.UnitChoices),
             };
             string first = "";
