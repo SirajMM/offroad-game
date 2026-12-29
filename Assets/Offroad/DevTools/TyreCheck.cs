@@ -128,21 +128,26 @@ namespace Offroad
             {
                 var jump = new float[2];
                 var tilt = new float[2];
+                const int window = 20, changes = 4, earlier = 50;
                 for (int way = 0; way < 2; way++)
                 {
                     truck.GivingTyres = false;
-                    yield return Drive(truck, clock, place, 4f, false);
+                    // Without a change every 0.2 s of the same stretch counts, from half a second earlier: a bump must not fall between the moments looked at.
+                    yield return Drive(truck, clock, place, way == 0 ? 3.5f : 4f, false);
                     var body = truck.GetComponent<Rigidbody>();
-                    for (int change = 0; change < 4; change++)
+                    int steps = window * changes + (way == 0 ? earlier * 2 : 0);
+                    var speeds = new float[steps + 1];
+                    var ups = new Vector3[steps + 1];
+                    (speeds[0], ups[0]) = (body.linearVelocity.y, truck.transform.up);
+                    for (int n = 1; n <= steps; n++)
                     {
-                        Vector3 speed = body.linearVelocity;
-                        Vector3 up = truck.transform.up;
-                        if (way == 1) truck.GivingTyres = !truck.GivingTyres;
-                        for (int n = 0; n < 20; n++)
+                        if (way == 1 && (n - 1) % window == 0) truck.GivingTyres = !truck.GivingTyres;
+                        yield return new WaitForFixedUpdate();
+                        (speeds[n], ups[n]) = (body.linearVelocity.y, truck.transform.up);
+                        for (int from = way == 1 ? (n - 1) / window * window : Mathf.Max(0, n - window); from < n; from = way == 1 ? n : from + 1)
                         {
-                            yield return new WaitForFixedUpdate();
-                            jump[way] = Mathf.Max(jump[way], Mathf.Abs(body.linearVelocity.y - speed.y));
-                            tilt[way] = Mathf.Max(tilt[way], Vector3.Angle(up, truck.transform.up));
+                            jump[way] = Mathf.Max(jump[way], Mathf.Abs(speeds[n] - speeds[from]));
+                            tilt[way] = Mathf.Max(tilt[way], Vector3.Angle(ups[from], ups[n]));
                         }
                     }
                 }
