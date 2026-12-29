@@ -59,7 +59,8 @@ in small things such as vSync. The real phone settings come from the scripts bel
 | On phones | What it does | Where |
 |---|---|---|
 | Resolution that adapts | Starts at 85 %. Every 3 s: when more than 8 % of the frames were late it goes down 10 points, to 65 % at least; after 20 calm seconds it tries one step up, and waits longer each time that fails | `PhoneQuality` |
-| Less smoothing, shorter shadows | 2x edge smoothing, shadows to 45 m | `PhoneQuality` |
+| Less smoothing, shorter shadows | 2x edge smoothing, shadows to 45 m | `PictureLevel`, set by `PhoneQuality` |
+| Three levels, development builds only | Saving: 75 to 55 %, shadows to 35 m. Usual: as above. Fine: 100 to 75 %, 4x smoothing, shadows to 60 m. Not measured yet | `PictureLevel` |
 | Simpler mud | Further than 27 m, only every fourth point is drawn; back to all points within 24 m. No shadows from mud | `MudField` |
 | First drawing | Everything is drawn once behind a loading screen | `WarmUp` |
 | Several fingers | Buttons work while other fingers drive | `Pad` |

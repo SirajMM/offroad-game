@@ -39,6 +39,11 @@ driving. **Cost:** only four patches; other soft ground has no ruts.
 `PhoneQuality` changes the resolution with the frame time instead of offering quality levels. **Why:** it also handles
 a phone that slows down when warm. **Cost:** no tiers for weaker phones yet (debt D4).
 
+**Added on 30 December 2026, on trial in development builds:** three levels the player chooses, `PictureLevel`. The adapting resolution stays and moves between the limits of the level.
+They are values set on the one pipeline asset by code, [as Unity describes](https://docs.unity3d.com/6000.0/Documentation/Manual/urp/quality/change-urp-asset-settings.html). Left aside: one
+asset for each of Unity's quality levels, because the levels differ in a handful of numbers and each asset can bring shader variants of its own into the app; the Adaptive Performance package,
+which belongs to easing off before the phone gets hot (G2). No level takes plants, trees or shadows away. The values of "saving" and "fine" are judgement until they are measured.
+
 ## 8. IMGUI and the old Input Manager
 
 Used for the prototype because they need no packages or assets. **To be replaced** together, when the real touch
