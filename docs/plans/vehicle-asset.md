@@ -111,3 +111,20 @@ rework, and anything whose origin is only claimed.
 | V6 | Cab | Gauges show the simulation |
 
 V2 needs no decision and no money. V3 comes before the truck, because one wheel shows quality, speed and the person's work for little.
+
+## The prototype made by our own code
+
+29 December 2026, branch `trial/truck-model`, never merged as it is. A truck of our own design, every shape and texture made by our own code in the Unity editor; nothing bought, nothing
+downloaded. **A prototype, not a finished model. Its cost on a phone was not measured.**
+
+| Level of detail | Triangles outside, aim | Draw calls | Inside the cab |
+|---|---|---|---|
+| Near | 156,627, aim 120,000 | 10 | 18,096 triangles, 4 draw calls |
+| Middle | 58,815, aim 40,000 | 10 | 5,000 triangles, 4 draw calls |
+| Far | 12,050, aim 10,000 | 9 | None |
+
+- **It follows the simulation:** axles, track and wheel positions 0.0 mm off, steering 0.00 degrees off, wheel radius 0.550 m. With it shown, the scripted drive is the same to the bit
+  (`d65aef70`). Springs have no check of their own yet.
+- **As good as the [direction](../visual-direction/vehicles.md) asks:** proportions, gaps, hinges, tread, winch, underbody, load bed, dirt that gathers low and in corners.
+- **Not yet:** paint is too even, with hardly any chips and dents; mud has colour but no thickness; the cab is plain and dark; lamps light nothing; the far level is crude from near by.
+- **Before it goes further:** a person has to look whether it resembles a real make too much; a decision about where a file of more than 10 MB is kept; the time and memory on a phone.
