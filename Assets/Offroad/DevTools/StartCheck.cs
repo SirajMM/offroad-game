@@ -133,7 +133,7 @@ namespace Offroad
             int running = 0;
             foreach (MonoBehaviour other in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
                 if (other.GetType().Namespace == "Offroad" && !(other is StartError) && !(other is DriveCheck)) running++;
-            check.Report("start with " + name, StartError.Shown && errors == expectedErrors && error.Contains(expected) && running == 0, $"{errors} errors, {running} parts running, \"{error}\"");
+            check.Report("start with " + name, StartError.Shown && errors == expectedErrors && error.Contains(expected) && running == 0 && Time.timeScale == 1f, $"{errors} errors, {running} parts running, \"{error}\"");
             Object.Destroy(Object.FindFirstObjectByType<StartError>().gameObject);
             yield return null;
         }

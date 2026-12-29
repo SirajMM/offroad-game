@@ -77,7 +77,7 @@ namespace Offroad
 
         private string Main => Path.Combine(_folder, "progress.save");
 
-        /// <param name="part">One of job, stand, again, load, winch, changed, two, work, old, session, files, cost; everything when empty.</param>
+        /// <param name="part">One of job, stand, again, load, winch, changed, two, work, old, session, restarts, files, cost; everything when empty.</param>
         public IEnumerator Run(string part)
         {
             Object.DontDestroyOnLoad(_check.gameObject);
@@ -97,6 +97,7 @@ namespace Offroad
             if (part == "" || part == "old") yield return Earlier();
             Time.timeScale = 1f;
             if (part == "" || part == "session") yield return Session();
+            if (part == "" || part == "restarts") yield return Restarts();
             if (part == "" || part == "files") { yield return Trouble(); yield return Pausing(); yield return Cost(24); }
             if (part == "cost") yield return Cost(120);
             SavedProgress.On = false;

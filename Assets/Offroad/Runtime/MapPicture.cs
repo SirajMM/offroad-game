@@ -1,0 +1,98 @@
+using Offroad.Core;
+using UnityEngine;
+
+namespace Offroad
+{
+    /// <summary>The pictures of the map: the land from above with its roads, mud, trees and rocks, and the arrow for the truck.</summary>
+    public class MapPicture
+    {
+        private const float Pixel = 1.5f; // m
+
+        public readonly Texture2D Map, Arrow;
+
+        /// <summary>Drawn once, from what stands on the land now.</summary>
+        public MapPicture(Land land)
+        {
+            Map = Draw(land);
+            Arrow = Pointer();
+        }
+
+        /// <summary>Pictures made by code stay in memory until they are given back.</summary>
+        public void Free()
+        {
+            Object.Destroy(Map);
+            Object.Destroy(Arrow);
+        }
+
+        private static Texture2D Draw(Land land)
+        {
+            int w = Mathf.RoundToInt((land.MaxX - land.MinX) / Pixel), h = Mathf.RoundToInt((land.MaxZ - land.MinZ) / Pixel);
+            var heights = new float[(w + 1) * (h + 1)];
+            for (int i = 0; i < heights.Length; i++) heights[i] = land.Natural(land.MinX + i % (w + 1) * Pixel, land.MinZ + i / (w + 1) * Pixel);
+            var pixels = new Color32[w * h];
+            for (int z = 0; z < h; z++)
+            for (int x = 0; x < w; x++)
+            {
+                int i = z * (w + 1) + x;
+                float here = heights[i], east = heights[i + 1], north = heights[i + w + 1];
+                float light = Mathf.Clamp(0.86f + ((east - here) - (north - here)) * 0.42f / Pixel, 0.35f, 1.25f); // lit from the north-west
+                Color low = new Color(0.45f, 0.55f, 0.34f), high = new Color(0.62f, 0.56f, 0.42f);
+                Color c = Color.Lerp(low, high, here / 45f);
+                float px = land.MinX + x * Pixel, pz = land.MinZ + z * Pixel;
+                if (px > land.FlatMinX && px < land.FlatMaxX && pz > land.FlatMinZ && pz < land.FlatMaxZ) c = new Color(0.66f, 0.58f, 0.45f);
+                c = Color.Lerp(c, new Color(0.95f, 0.96f, 1f), Land.Snow(px, here, pz));
+                bool major = Mathf.Floor(here / 25f) != Mathf.Floor(east / 25f) || Mathf.Floor(here / 25f) != Mathf.Floor(north / 25f);
+                bool line = Mathf.Floor(here / 5f) != Mathf.Floor(east / 5f) || Mathf.Floor(here / 5f) != Mathf.Floor(north / 5f);
+                c *= light * (major ? 0.62f : line ? 0.82f : 1f);
+                c.a = 1f;
+                pixels[z * w + x] = c;
+            }
+
+            void Dot(float x, float z, float radius, Color color)
+            {
+                float cx = (x - land.MinX) / Pixel, cz = (z - land.MinZ) / Pixel;
+                for (int pz = Mathf.Max(0, (int)(cz - radius)); pz <= Mathf.Min(h - 1, (int)(cz + radius)); pz++)
+                for (int px = Mathf.Max(0, (int)(cx - radius)); px <= Mathf.Min(w - 1, (int)(cx + radius)); px++)
+                    if ((px - cx) * (px - cx) + (pz - cz) * (pz - cz) <= radius * radius) pixels[pz * w + px] = color;
+            }
+            foreach (WinchAnchor anchor in WinchAnchor.All)
+                Dot(anchor.transform.position.x, anchor.transform.position.z, 1.3f, anchor.radius > 0f ? new Color(0.16f, 0.30f, 0.16f) : new Color(0.38f, 0.36f, 0.34f));
+            foreach (MudField mud in Object.FindObjectsByType<MudField>(FindObjectsSortMode.None))
+            {
+                Vector3 size = mud.GetComponent<BoxCollider>().size;
+                for (float a = -size.z * 0.5f; a < size.z * 0.5f; a += 1f)
+                for (float b = -size.x * 0.5f; b < size.x * 0.5f; b += 1f)
+                {
+                    Vector3 p = mud.transform.TransformPoint(b, 0f, a);
+                    Dot(p.x, p.z, 0.8f, new Color(0.36f, 0.24f, 0.14f));
+                }
+            }
+            foreach (float radius in new[] { 3.1f, 1.9f }) // dark edge first, colour on top
+                for (int r = 0; r < land.Routes.Length; r++)
+                    for (int i = 0; i < land.Routes[r].Count; i++)
+                        Dot(land.Routes[r].X[i], land.Routes[r].Z[i], radius, radius > 2f ? new Color(0.10f, 0.09f, 0.08f) : RouteColors.Of(r));
+
+            var texture = new Texture2D(w, h, TextureFormat.RGBA32, true) { name = "Map", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear };
+            texture.SetPixels32(pixels);
+            texture.Apply();
+            return texture;
+        }
+
+        private static Texture2D Pointer()
+        {
+            const int n = 48;
+            var texture = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float u = (x + 0.5f) / n * 2f - 1f, v = (y + 0.5f) / n; // a pointed shape with a notch behind
+                float half = (1f - v) * 0.78f, notch = 0.30f * (1f - Mathf.Abs(u));
+                bool inside = Mathf.Abs(u) < half && v > notch;
+                bool core = Mathf.Abs(u) < half - 0.16f && v > notch + 0.10f;
+                texture.SetPixel(x, y, core ? Color.white : inside ? new Color(0.1f, 0.1f, 0.1f) : Color.clear);
+            }
+            texture.Apply();
+            return texture;
+        }
+    }
+}
