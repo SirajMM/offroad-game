@@ -81,6 +81,7 @@ namespace Offroad
             if (parts == "resumed") { yield return new SaveCheck(this, _folder).Lived(); Finish(); yield break; }
             if (parts.StartsWith("play")) { yield return PlayParts(int.TryParse(parts.Substring(4), out int minutes) ? minutes : 20); yield break; }
             if (parts == "cost") { yield return CostParts(); yield break; }
+            if (parts.StartsWith("ground")) { yield return new GroundTrial(_truck, _folder).Run(this, parts.Substring(6)); Finish(); yield break; }
             if (parts == "phone") { yield return PhoneParts(); yield break; }
             if (parts == "screen") { yield return ScreenParts(); yield break; }
             foreach (string part in parts.Split(',', ' '))

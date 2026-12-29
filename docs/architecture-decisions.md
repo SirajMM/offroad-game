@@ -305,3 +305,21 @@ Weakness: nobody can arrange a page with the mouse. If a designer joins, this ha
 - **The kind of ground is told from its values,** because a wheel knows grip and depth but no name. A test fails when a ground of the list gets the wrong sound.
   **Cost:** a new ground with unusual values needs a look at `GroundLevels.Kind`. A name in `Surface` would be cleaner, but that belongs to the simulation.
 - **Judgement, all of it:** numbers of teeth (23:41, pairs of 64 together, transfer case 31, axle 6:39; they give the ratios within 3 %), space between lugs, resonances, every loudness.
+## 28. Trial: small things on the ground are one drawing order for each kind
+
+29 December 2026, on the branch `trial/ground-look`, never merged. Thousands of tufts, stones and twigs round the camera cannot be objects.
+Read in the documentation of Unity 6000.0:
+[RenderMeshIndirect](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Graphics.RenderMeshIndirect.html),
+[RenderMeshInstanced](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Graphics.RenderMeshInstanced.html).
+
+| Way | Judgement |
+|---|---|
+| **`Graphics.RenderMeshIndirect`, 32 bytes a piece in one buffer** | **Chosen.** One order for each kind and level, however many pieces. The buffer is written only when what can be seen changes. Own data for each piece (lean, tone, how dry) without more buffers |
+| `Graphics.RenderMeshInstanced` | At most 1023 pieces an order, 511 with both matrices. All matrices are handed over again for every picture, and further data for each piece need a property block. Works on more phones |
+| GPU Resident Drawer | Needs an object for each piece, and Forward+ |
+| Unity's terrain with its grass | The land is not a Unity terrain, and its details follow no rule of ours |
+
+**Culling** is ours: squares of 4 m, tested against the camera before the buffer is written. Unity tests an order only as a whole.
+
+**Cost:** the shader reads a buffer while it places corners. Some phones with OpenGL ES cannot (`SystemInfo.maxComputeBufferInputsVertex` is 0);
+they show no small things. A game would need the second way for them. Neither way was measured on a phone.

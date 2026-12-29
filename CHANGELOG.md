@@ -26,6 +26,9 @@ Newest first. Tags in brackets.
   drives. Pedals, steering, winch, load and "Go to start" are checked where they arrive. The scripted drive is the same to the bit.
 - **How the game shall look is written down:** standards, interface, vehicles, landscapes, ground, light, budgets and checks for every larger change of the
   picture, from the owner's reference boards ([visual direction](docs/visual-direction/README.md)). The boards themselves are not in the repository.
+- **Tried on a branch, not part of the game:** a prototype of richer ground and forest, in six parts that can each be switched off: plants, stones and twigs
+  round the camera, mud that crumbles and holds water, haze by height and distance, broken rocks, firs with light in them, and land that keeps its
+  detail far away. The shape that wheels touch is the same, and so is the drive.
 - **Plan, agreed by the owner:** a master roadmap with seven workstreams side by side, rules for working like that, a first full-quality delivery as
   the measure, and the look of the interface. Nothing of it is built. All earlier milestones stay.
 - **Tried, not part of the game:** Unity 6000.3, the interface in three technologies, an engine sound made from the simulation. Written down: what a

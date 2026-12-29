@@ -3,6 +3,7 @@
 
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+#include "../../Trial/Ground/Shaders/TrialAir.hlsl"
 
 struct Attributes
 {
@@ -62,7 +63,14 @@ half4 Shade(Varyings i, half3 albedo, float3 normal, half smoothness, half metal
     surface.alpha = 1;
 
     half4 color = UniversalFragmentPBR(input, surface);
-    color.rgb = MixFog(color.rgb, i.fog);
+    // Trial: haze that matches the sky, only when Assets/Trial/Ground has switched it on.
+    UNITY_BRANCH
+    if (_TrialAir.w > 0.5)
+    {
+        half4 air = AirAt(i.positionWS);
+        color.rgb = color.rgb * air.a + air.rgb;
+    }
+    else color.rgb = MixFog(color.rgb, i.fog);
     return color;
 }
 #endif
