@@ -37,3 +37,12 @@ all                                    4.506   6.586   8.716  10.879
 
 # 3. The full way of the first line: vkCmdBeginDebugUtilsLabelEXT < vk::DebugToolsUtils::RecordBegin < GfxDeviceVKBase::BeginProfileEvent < GfxDeviceWorker::RunCommand
 # 4. That function in Unity's own library for Android (symbols of 6000.0.85f2): development 2 entries, release 0. The name of the driver call in the library: 2 and 0.
+
+# 5. The same app, started again, nobody driving, the truck standing: MB by kind, about once a minute
+154051 all 319.7 unnamed 225.3 java 43.4 malloc 33.9 rest 17.2
+154149 all 321.1 unnamed 225.3 java 43.4 malloc 35.3 rest 17.2
+154246 all 322.6 unnamed 225.3 java 43.4 malloc 36.8 rest 17.2
+154343 all 324.1 unnamed 225.3 java 43.4 malloc 38.3 rest 17.2
+154441 all 326.0 unnamed 225.3 java 43.4 malloc 40.0 rest 17.3
+154538 all 327.3 unnamed 225.3 java 43.4 malloc 41.4 rest 17.2
+154635 all 328.8 unnamed 225.3 java 43.4 malloc 42.9 rest 17.2
