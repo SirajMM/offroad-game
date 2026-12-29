@@ -60,8 +60,7 @@ Nothing here may be cut or made simpler: [vision](vision.md#the-simulation-is-ne
 | A7 | Real solid axles | First step on trial, switched off ([figures](plans/solid-axles.md)) | A2 |
 | A8 | Tyres that lose some grip per kilo under heavy load | Open | A1, A2 |
 | A9 | **(N)** Tyres that bend: a footprint that grows with load and with less pressure, and a side that gives way | Open | A6, A8 |
-| A10 | Manual gears, engine stall, fuel, damage | Open; fuel can be read, without a tank | A2 |
-| A10 | Manual gears, engine stall, fuel, damage | Open; gears by hand on trial, off, with the automatic clutch | A2 |
+| A10 | Manual gears, engine stall, fuel, damage | Open; gears by hand on trial, off, with the automatic clutch; fuel can be read, without a tank | A2 |
 | A11 | **(N)** Several kinds of differential and transfer case, as data of the truck | Open | A10 |
 | A12 | **(V)** Loose cargo that shifts, trailers with a real coupling, a winch cable that bends around things | Open | A7 |
 | A13 | **(N)** Weight on each wheel and tipping, checked against calculation for every load | Partly: tilt table | A2 |

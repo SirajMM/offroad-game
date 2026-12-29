@@ -29,6 +29,8 @@ namespace Offroad.Trial
         private readonly List<int> _corners = new List<int>(3072);
         private readonly char[] _sign = new char[8];
         private Mesh _mesh;
+        private float _burnt, _look;
+        private int _fuel; // litres an hour
         private Vector3 _origin, _right, _up, _out;
         private int _shown = -1, _shownPull = -1;
 
@@ -53,7 +55,10 @@ namespace Offroad.Trial
             // Gear as the simulation calls it: N, R, RL, L, H or the number.
             int gear = train.Mode == GearMode.Neutral ? 'N' : train.Reversing ? 'R' : low ? 'L' : train.Mode == GearMode.High ? 'H' : '1' + train.Gear;
             int now = speed | turns << 8 | (all ? 1 : 0) << 13 | (locked ? 1 : 0) << 14 | (parked ? 1 : 0) << 15 | (low ? 1 : 0) << 16 | (hooked ? 1 : 0) << 17 | gear << 18;
-            int pull = hooked ? Mathf.RoundToInt(winch.Tension * 0.001f) | Mathf.RoundToInt(winch.Length) << 12 : 0;
+            // Four times a second: what an engine burns jumps with every step of the simulation.
+            _burnt += (truck.State.FuelRate - _burnt) * (1f - Mathf.Exp(-3f * Time.deltaTime));
+            if (Time.time >= _look) { _look = Time.time + 0.25f; _fuel = Mathf.Clamp(Mathf.RoundToInt(_burnt), 0, 999); }
+            int pull = hooked ? Mathf.RoundToInt(winch.Tension * 0.001f) | Mathf.RoundToInt(winch.Length) << 12 : _fuel;
             if (now == _shown && pull == _shownPull) return;
             _shown = now;
             _shownPull = pull;
@@ -83,13 +88,18 @@ namespace Offroad.Trial
             if (lowReverse) { Sign('R', -0.0640f, 0.0045f, 0.0140f, Ink); Sign('L', -0.0430f, 0.0045f, 0.0140f, Ink); }
             else Sign(gear, -0.0550f, 0.0045f, 0.0150f, Ink);
             Word("GEAR", -0.0550f, -0.0205f, 0.0028f, Ink * 0.6f);
-            Number(speed, hooked ? 0.0100f : 0.0240f, 0.0045f, 0.0140f, Ink);
-            Word("KM/H", hooked ? 0.0100f : 0.0240f, -0.0205f, 0.0028f, Ink * 0.6f);
+            Number(speed, 0.0100f, 0.0045f, 0.0140f, Ink);
+            Word("KM/H", 0.0100f, -0.0205f, 0.0028f, Ink * 0.6f);
             if (hooked)
             {
                 Number(pull, 0.0560f, 0.0095f, 0.0055f, Amber); Word("KN", 0.0755f, 0.0080f, 0.0028f, Ink * 0.6f);
                 Number(length, 0.0560f, -0.0075f, 0.0055f, Ink); Word("M", 0.0755f, -0.0090f, 0.0028f, Ink * 0.6f);
                 Word("CABLE", 0.0620f, -0.0205f, 0.0028f, Ink * 0.6f);
+            }
+            else
+            {
+                Number(pull, 0.0660f, 0.0095f, 0.0055f, Ink);
+                Word("L/H", 0.0660f, -0.0060f, 0.0028f, Ink * 0.6f);
             }
             // Engine speed along the bottom, the last cells red.
             Word("RPM", -0.0740f, -0.0345f, 0.0030f, Ink * 0.6f);

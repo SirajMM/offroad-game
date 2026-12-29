@@ -18,6 +18,10 @@ namespace Offroad
         private const string Starting = "Trial.ForestStarting";
         private Trial.GroundLook _ground;
         private Trial.Daylight _day;
+        private TruckCamera _view;
+        private TruckSoundSource _voice;
+        private AirSoundSource _air;
+        private bool _inCab;
         private bool _shown; // the trial of the truck model, in this test app only
 
         /// <summary>
@@ -34,12 +38,26 @@ namespace Offroad
             return trial;
         }
 
+        // One hears from where one sees.
+        private void Update()
+        {
+            if (_view == null) return;
+            bool cab = _view.Now == View.Cab && _view.isActiveAndEnabled;
+            if (cab == _inCab) return;
+            _inCab = cab;
+            if (_voice != null) _voice.Inside = cab;
+            if (_air != null) _air.Inside = cab;
+        }
+
         private void OnEnable() => Options.Changed += Follow;
         private void OnDisable() => Options.Changed -= Follow;
         private void Start()
         {
             // The last start with the new forest did not live long: today's look again, so that it cannot stop the game at every start.
             if (PlayerPrefs.GetInt(Starting, 0) == 1 && Options.Is(Option.NewForest)) Options.Set(Option.NewForest, 0);
+            _view = Camera.main != null ? Camera.main.GetComponent<TruckCamera>() : null;
+            _voice = truck.GetComponentInChildren<TruckSoundSource>();
+            _air = FindFirstObjectByType<AirSoundSource>();
             Follow();
         }
 
