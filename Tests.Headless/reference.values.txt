@@ -10,6 +10,8 @@ engine.share-at-1100 | 0.92 | 0.83 | 1.00 | of peak | excerpt | inside | https:/
 engine.share-at-1700 | 1.00 | 0.90 | 1.00 | of peak | excerpt | inside | https://www.scribd.com/document/558067225/Cargo-2429-286hp
 engine.power | 132 to 228 | 132 | 228 | kW | read | inside | https://en.wikipedia.org/wiki/Ural-4320
 engine.drag-at-1000 | 50 to 165 | 50 | 165 | N m | judgement | inside | -
+engine.fuel-at-idle | 1.67 | 1.2 | 3.0 | l/h | excerpt | inside | https://www.energy.gov/node/1017831
+engine.best-consumption | 195 to 225 | 195 | 225 | g/kWh | excerpt | inside | https://en.wikipedia.org/wiki/Brake-specific_fuel_consumption
 drive.low-range | 2.07 | 1.86 | 2.28 | times | read | inside | https://uralaz.ru/en/models/ural-m/ural-m-onboard-cabover/
 tyre.radius | 0.59 | 0.57 | 0.61 | m | read | outside | https://uralaz.ru/en/models/ural-m/ural-m-onboard-cabover/
 tyre.width | 0.425 | 0.38 | 0.47 | m | read | inside | https://uralaz.ru/en/models/ural-m/ural-m-onboard-cabover/
