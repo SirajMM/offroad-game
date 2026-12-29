@@ -97,6 +97,10 @@ namespace Offroad
         public Powertrain Powertrain => _powertrain;
         /// <inheritdoc cref="Powertrain"/>
         public IReadOnlyList<Wheel> Wheels => _wheels;
+        /// <summary>How the load slides on the bed. Null while it is one with the truck, as it is without the trial of loose cargo.</summary>
+        public LooseLoad Loose { get; private set; }
+        private Vector3 _loadVelocity;
+        private bool _loadKnown; // its speed one step ago; not after the truck was set down
         /// <summary>Forward speed, m/s.</summary>
         public float Speed { get; private set; }
 
@@ -182,8 +186,44 @@ namespace Offroad
         {
             load = kilograms > 0f ? Mathf.Min(kilograms, MostLoad) : 0f; // also when it is not a number
             _body.mass = _kerbMass + load;
-            _body.centerOfMass = (centreOfMass * _kerbMass + loadPosition * load) / _body.mass;
+            Balance();
+        }
+
+        private void Balance()
+        {
+            Vector3 at = loadPosition;
+            if (Loose != null) at += new Vector3(Loose.X, 0f, Loose.Z);
+            _body.centerOfMass = (centreOfMass * _kerbMass + at * load) / _body.mass;
             _body.ResetInertiaTensor();
+        }
+
+        /// <summary>From now on the load slides like this one, or with null not at all.</summary>
+        public void LetSlide(LooseLoad loose)
+        {
+            Loose = loose;
+            _loadKnown = false;
+            Balance();
+        }
+
+        private void RestLoad()
+        {
+            Loose?.Stop();
+            _loadKnown = false;
+        }
+
+        /// <summary>What lies on the bed feels gravity less the truck's own acceleration there. As it speeds up against the truck, it pushes it back.</summary>
+        private void StepLoose(float dt)
+        {
+            Vector3 at = transform.TransformPoint(loadPosition + new Vector3(Loose.X, 0f, Loose.Z)), velocity = _body.GetPointVelocity(at), felt = Physics.gravity - (velocity - _loadVelocity) / dt;
+            bool known = _loadKnown;
+            _loadVelocity = velocity;
+            _loadKnown = true;
+            if (!known || load <= 0f) return;
+            felt = transform.InverseTransformDirection(felt) / Mathx.Gravity;
+            float x = Loose.X, z = Loose.Z;
+            (float right, float ahead) = Loose.Step(felt.z, felt.x, -felt.y, dt);
+            _body.AddForceAtPosition(transform.TransformDirection(new Vector3(-right, 0f, -ahead)) * load, at);
+            if (Loose.X != x || Loose.Z != z) Balance();
         }
 
         /// <summary>How far a wheel is pushed up, 0 hanging to 1 at the stop.</summary>
@@ -396,6 +436,7 @@ namespace Offroad
             _body.linearVelocity = Vector3.zero;
             _body.angularVelocity = Vector3.zero;
             _wheelsShown = false;
+            RestLoad();
             Physics.SyncTransforms();
         }
 
@@ -427,6 +468,7 @@ namespace Offroad
             foreach (Wheel wheel in _wheels) wheel.Reset();
             Array.Clear(_compression, 0, _compression.Length);
             _powertrain.Reset();
+            RestLoad();
             Record();
         }
 
@@ -467,6 +509,7 @@ namespace Offroad
 
             Vector3 v = _body.linearVelocity;
             _body.AddForce(-0.5f * 1.2f * dragArea * v.magnitude * v);
+            if (Loose != null) StepLoose(dt);
             Record();
         }
 

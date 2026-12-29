@@ -89,6 +89,7 @@ namespace Offroad
         public const string Steering = "Steering", SteeringNote = "What your steering thumb does";
         public const string Hand = "Steer with", HandNote = "The pedals go to the other side";
         public const string Size = "Control size", SizeNote = "Buttons, steering and pedals";
+        public const string LooseCargo = "Loose cargo", LooseCargoNote = "On trial. From the next loading on, cargo slides when it is thrown about";
         public const string Resolution = "Automatic resolution", ResolutionNote = "Draws less sharply when the phone gets slow. Off: stays as it is now";
         public const string FrameRate = "Show the frame rate", FrameRateNote = "Development only. Pictures drawn in a second";
         public const string Letters = "Text size", LettersNote = "On every page and while driving";

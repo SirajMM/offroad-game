@@ -71,6 +71,7 @@ namespace Offroad
             if (parts == "timing" || parts == "steps" || parts == "resume") { yield return TimingCheck.Run(this, parts, new SaveCheck(this, _folder)); Finish(); yield break; }
             if (parts == "scene") { yield return SceneCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "vehicle") { yield return VehicleCheck.Run(this, _folder); Finish(); yield break; }
+            if (parts == "loose") { yield return LooseCheck.Run(this); Finish(); yield break; }
             if (parts == "borders") { yield return BorderCheck.Run(this); Finish(); yield break; }
             if (parts.StartsWith("interface")) { yield return new InterfaceCheck(this, _folder).Run(parts.Substring(9).TrimStart('-')); Finish(); yield break; }
             if (parts == "keep") { yield return new SaveCheck(this, _folder).Keep(); yield break; }
@@ -771,6 +772,8 @@ namespace Offroad
             for (float d = -0.3f; d <= 0.3f; d += 0.05f) depth = Mathf.Max(depth, mud.DepthAt(new Vector3(x + d, 0f, z)));
             return depth;
         }
+
+        internal void TakePicture(string name, Vector3 from, Vector3 at) => Picture(name, from, at);
 
         private void Picture(string name)
             => Picture(name, _truck.transform.position + new Vector3(7f, 3.5f, 9f), _truck.transform.position + Vector3.up * 0.5f);
