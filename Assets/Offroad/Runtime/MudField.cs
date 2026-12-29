@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Offroad.Core;
 using UnityEngine;
 
@@ -11,6 +12,7 @@ namespace Offroad
     {
         private const float Cell = 0.1f;          // m
         private const int PieceCells = 24;
+        private const int PlainStep = 4;          // cells to one of a piece drawn plainly
         private const float SurfaceHeight = 0.02f; // above the ground around it
         private const float LumpHeight = 0.05f;
         private const float TextureInterval = 0.1f; // s
@@ -26,6 +28,7 @@ namespace Offroad
 
         private RutField _field;
         private Piece[] _pieces;
+        private readonly Dictionary<(int, int, int), int[]> _triangles = new Dictionary<(int, int, int), int[]>();
         private int _piecesX;
         private float[] _lumps, _shown;
         private Texture2D _look;
@@ -125,6 +128,7 @@ namespace Offroad
             piece.Mesh.normals = piece.Normals;
             piece.Mesh.uv = uv;
             piece.Mesh.triangles = Triangles(piece, 1);
+            if (CanBePlain(piece)) Triangles(piece, PlainStep); // made now, not while driving
             Vector3 centre = (piece.Vertices[0] + piece.Vertices[count - 1]) * 0.5f;
             piece.Mesh.bounds = new Bounds(centre, new Vector3(piece.CellsX * Cell, 1.4f, piece.CellsZ * Cell));
 
@@ -140,10 +144,13 @@ namespace Offroad
         }
 
         /// <summary>The surface with every point, or with only every fourth one for mud far away.</summary>
-        private static int[] Triangles(Piece piece, int step)
+        private int[] Triangles(Piece piece, int step)
         {
+            // Pieces of the same size share one list.
+            var size = (piece.CellsX, piece.CellsZ, step);
+            if (_triangles.TryGetValue(size, out int[] made)) return made;
             int row = piece.CellsX + 1;
-            var triangles = new int[piece.CellsX / step * (piece.CellsZ / step) * 6];
+            int[] triangles = _triangles[size] = new int[piece.CellsX / step * (piece.CellsZ / step) * 6];
             for (int z = 0, t = 0; z < piece.CellsZ; z += step)
             for (int x = 0; x < piece.CellsX; x += step, t += 6)
             {
@@ -156,17 +163,19 @@ namespace Offroad
             return triangles;
         }
 
+        private static bool CanBePlain(Piece piece) => piece.CellsX % PlainStep == 0 && piece.CellsZ % PlainStep == 0;
+
         /// <summary>On a phone, one piece a frame is checked for whether it is far enough to be drawn plainly.</summary>
         private void Simplify()
         {
             Camera view = Camera.main;
             if (!Application.isMobilePlatform || view == null) return;
             Piece piece = _pieces[_next = (_next + 1) % _pieces.Length];
-            if (piece.CellsX % 4 != 0 || piece.CellsZ % 4 != 0) return;
+            if (!CanBePlain(piece)) return;
             bool plain = Vector3.Distance(view.transform.position, piece.Centre) > (piece.Plain ? 24f : 27f);
             if (plain == piece.Plain) return;
             piece.Plain = plain;
-            piece.Mesh.SetTriangles(Triangles(piece, plain ? 4 : 1), 0, false);
+            piece.Mesh.SetTriangles(Triangles(piece, plain ? PlainStep : 1), 0, false);
         }
 
         /// <summary>Recomputes what is shown for the changed cells and marks their pieces for rebuilding.</summary>
