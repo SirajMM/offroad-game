@@ -13,6 +13,8 @@ namespace Offroad.Core
         public const int PieceBytes = Side * Side * 3;
         /// <summary>Raise it when the layout changes, and convert the older one in <see cref="Read"/>.</summary>
         public const byte Newest = 1;
+        /// <summary>Pieces that lie open: 4 MB.</summary>
+        public const int Usual = 1365;
         private const float Deepest = 2f;            // m
 
         private class Piece
@@ -42,7 +44,7 @@ namespace Offroad.Core
         public int Bytes { get { int n = Open * PieceBytes; foreach (Piece p in _pieces.Values) if (p.Packed != null) n += p.Packed.Length; return n; } }
         public int Changed { get { int n = 0; foreach (Piece p in _pieces.Values) if (p.Packed == null) n++; return n; } }
 
-        public RutStore(int land, float cell = 0.05f, int most = 1365)
+        public RutStore(int land, float cell = 0.05f, int most = Usual)
         {
             Land = land;
             Cell = cell;
