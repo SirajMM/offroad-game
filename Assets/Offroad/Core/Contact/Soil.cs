@@ -6,11 +6,18 @@ namespace Offroad.Core
     public class Soil
     {
         public readonly float Stick, Rub, Bend;
+        /// <summary>What holds it together without any load, kPa, and what more it holds for each newton pressed on it. 0: grip as today.</summary>
+        public readonly float Cohesion, Friction;
+        /// <summary>Grip of what lies below the soft layer; 0 when it is the same all the way down.</summary>
+        public readonly float Below;
 
-        private Soil(float stick, float rub, float bend) { Stick = stick; Rub = rub; Bend = bend; }
+        private Soil(float stick, float rub, float bend, float cohesion = 0f, float friction = 0f, float below = 0f) { Stick = stick; Rub = rub; Bend = bend; Cohesion = cohesion; Friction = friction; Below = below; }
 
         // Measured values with their sources: docs/reference-data.md, "Soil". Which of them is which ground of the game is judgement.
-        public static readonly Soil Sand = new Soil(0.99f, 1520f, 1.10f), SandyLoam = new Soil(5.3f, 1515f, 0.7f), LeanClay = new Soil(1.52f, 119f, 0.15f), HeavyClay = new Soil(1.84f, 103f, 0.11f);
+        public static readonly Soil Sand = new Soil(0.99f, 1520f, 1.10f, 0.7f, 0.555f), SandyLoam = new Soil(5.3f, 1515f, 0.7f, 1.7f, 0.554f),
+            Turf = new Soil(5.3f, 1515f, 0.7f), LeanClay = new Soil(1.52f, 119f, 0.15f, 4.14f, 0.231f, 0.57f), HeavyClay = new Soil(1.84f, 103f, 0.11f, 4.14f, 0.231f, 0.57f);
+        // Friction is the tangent of the angle: sand 29 degrees, between the two that were found; loam 29; both clays 13, that of the only clay with a value. Wet grass keeps the grip of today:
+        // it slides on the blades, not in the soil. Below the mud lies wet loam.
     }
 
     /// <summary>
@@ -28,11 +35,13 @@ namespace Offroad.Core
         private const float Deepest = 0.6f; // m
         private const int Steps = 48, Parts = 24;
 
-        private readonly float[] _carries = new float[Steps + 1]; // N, at depths from 0 to Deepest
+        private readonly float[] _carries = new float[Steps + 1], _long = new float[Steps + 1]; // N, and the length on the ground, m, at depths from 0 to Deepest
+        private readonly Soil _soil;
         private readonly float _hard, _bend, _width;
 
         public SoilBed(Soil soil, TyreConfig tyre)
         {
+            _soil = soil;
             _bend = soil.Bend;
             _width = tyre.Width;
             _hard = soil.Stick / tyre.Width + soil.Rub;
@@ -49,6 +58,7 @@ namespace Offroad.Core
                     if (there > 0f) sum += _hard * MathF.Pow(there, _bend) * (end - flat) / Parts;
                 }
                 _carries[i] = sum * _width * 1000f;
+                _long[i] = flat + end;
             }
         }
 
@@ -70,11 +80,27 @@ namespace Offroad.Core
         }
 
         /// <summary>What the ground could carry with the wheel this deep in it, N.</summary>
-        public float Carries(float sink)
+        public float Carries(float sink) => At(_carries, sink);
+
+        private static float At(float[] table, float sink)
         {
             float step = Steps * MathF.Sqrt(Mathx.Clamp01(sink / Deepest));
             int i = Math.Min((int)step, Steps - 1);
-            return Mathx.Lerp(_carries[i], _carries[i + 1], step - i);
+            return Mathx.Lerp(table[i], table[i + 1], step - i);
+        }
+
+        /// <summary>
+        /// Most the soil holds against a tyre, as a share of the load; 0 when it is not known. A soft tyre stands on more ground, and what sticks together holds for each bit of it. Close to the end of the
+        /// soft layer the lugs reach what is below.
+        /// </summary>
+        /// <param name="sink">Where the wheel stands in it, m, and how deep the soft layer lets it go.</param>
+        public float Grip(float load, float sink, float end)
+        {
+            if (!(_soil.Friction > 0f)) return 0f;
+            float held = _soil.Friction + MathF.Min(0.3f, _soil.Cohesion * 1000f * _width * At(_long, sink) / MathF.Max(1f, load));
+            if (!(_soil.Below > held)) return held;
+            float near = Mathx.Clamp01(sink / end); // by its square: judgement
+            return Mathx.Lerp(held, _soil.Below, near * near);
         }
 
         /// <summary>
@@ -96,10 +122,9 @@ namespace Offroad.Core
 
         public SoilBeds(TyreConfig tyre, Grounds grounds)
         {
-            var loam = new SoilBed(Soil.SandyLoam, tyre);
             _all = new[]
             {
-                (grounds.Of(Ground.Sand), new SoilBed(Soil.Sand, tyre)), (grounds.Of(Ground.WetEarth), loam), (grounds.Grass, loam),
+                (grounds.Of(Ground.Sand), new SoilBed(Soil.Sand, tyre)), (grounds.Of(Ground.WetEarth), new SoilBed(Soil.SandyLoam, tyre)), (grounds.Grass, new SoilBed(Soil.Turf, tyre)),
                 (grounds.Mud, new SoilBed(Soil.LeanClay, tyre)), (grounds.DeepMud, new SoilBed(Soil.HeavyClay, tyre)),
             };
         }

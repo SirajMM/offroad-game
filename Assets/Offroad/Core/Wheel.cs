@@ -114,6 +114,14 @@ namespace Offroad.Core
             return MathF.Pow(Mathx.Clamp(w.Load / c.ReferenceLoad, LeastLoad, MostLoad), -c.LoadLoss);
         }
 
+        /// <summary>Most grip here before it slides.</summary>
+        private static float Peak(TyreConfig c, Wheel w)
+        {
+            float held = w.Soil != null ? w.Soil.Grip(w.Load, w.Sink, MostSink(c, w.Surface)) : 0f;
+            if (held > 0f) return held;
+            return w.Surface.Grip * (w.Surface.SinkDepth > 0f ? 1f + 0.12f * c.Softness : 1f);
+        }
+
         public static void Step(TyreConfig c, Wheel w, float dt)
         {
             if (!w.Grounded || w.Load <= 0f)
@@ -136,8 +144,7 @@ namespace Offroad.Core
             float fy = c.Stiffness * w.DeflectLat + damping * slipLat;
 
             float slip = MathF.Sqrt(slipLong * slipLong + slipLat * slipLat);
-            float soft = w.Surface.SinkDepth > 0f ? 1f + 0.12f * c.Softness : 1f;
-            float mu = w.Surface.Grip * soft * Mathx.Lerp(w.Surface.SlideRatio, 1f, MathF.Exp(-slip / c.SlideSpeed)) * LoadFactor(c, w);
+            float mu = Peak(c, w) * Mathx.Lerp(w.Surface.SlideRatio, 1f, MathF.Exp(-slip / c.SlideSpeed)) * LoadFactor(c, w);
             float limit = mu * w.Load;
             float force = MathF.Sqrt(fx * fx + fy * fy);
             if (force > limit)
@@ -190,7 +197,7 @@ namespace Offroad.Core
         public static (float Long, float Lat) Standing(TyreConfig c, Wheel w)
         {
             float fx = c.Stiffness * w.DeflectLong, fy = c.Stiffness * w.DeflectLat;
-            float limit = w.Surface.Grip * (w.Surface.SinkDepth > 0f ? 1f + 0.12f * c.Softness : 1f) * LoadFactor(c, w) * w.Load;
+            float limit = Peak(c, w) * LoadFactor(c, w) * w.Load;
             float force = MathF.Sqrt(fx * fx + fy * fy);
             if (force > limit) { fx *= limit / force; fy *= limit / force; }
             float bank = w.Soil != null ? w.Soil.Bank(w.Load, w.Sink, w.RutAhead) : c.SinkResistance * (w.Sink - c.RutRelief * MathF.Min(w.RutAhead, w.Sink)) / c.Radius * w.Load;
