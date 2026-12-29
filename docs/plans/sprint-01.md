@@ -14,5 +14,5 @@ prototype of it exists.
 | 7 | Truck model of our own | Prototype in work | `trial/truck-model`, never merged as it is |
 | 8 | Engine sound | Direction agreed by the owner; cost on a phone, volume and surroundings open | `feature/engine-sound` |
 | 9 | Ground and forest | Planned | `trial/ground-look` |
-| 10 | Unity 6000.3 | Picture cost the same; saved games, restarts, truck values pass on the phone; long runs open | [Result](unity-6.3.md) |
+| 10 | Unity 6000.3 | As fast as 6000.0, standing and driving; saved games, restarts, truck values pass on the phone; long runs open | [Result](unity-6.3.md) |
 | 11 | A test run that checks nothing fails | Built | `fix/empty-test-run` |

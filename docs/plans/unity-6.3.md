@@ -74,7 +74,19 @@ with both added modules still in the 6000.3 app.**
 | Broken starts | 17 of 17 pass |
 | Saving while standing, files of phases 1.1 and 1.2 | 20 of 20 pass |
 
-**Open:** the benchmark drive back to back with 6000.0, warm and for long, battery, and memory with a release of each. **They have to run before an upgrade.**
+**The benchmark drive, 29 December, one run of each** ([lines](../results/2026-12-29-galaxy-s23-ultra-unity-drive.txt)). Both hold 60 frames a second everywhere at 85 % resolution:
+
+| Place | Graphics chip 6000.0 | 6000.3 | Main thread 6000.0 | 6000.3 |
+|---|---|---|---|---|
+| Mud | 14.5 ms, 4.67 M cycles | 14.5 ms, 4.67 M | 8.2 ms | 7.8 ms |
+| Ridge Ledge | 12.6 ms, 3.18 M | 12.6 ms, 3.18 M | 7.8 ms | 7.6 ms |
+| Forest Track | 13.3 ms, 3.87 M | 13.2 ms, 3.68 M | 8.0 ms | 7.8 ms |
+| Rock Canyon | 12.6 ms, 3.21 M | 12.8 ms, not read | 8.3 ms | 8.7 ms |
+| Sand Pit Climb | Not run | 12.5 ms, not read | Not run | 7.9 ms |
+
+**No difference that one run could show.** The longest single picture was 33 ms on both, once 50 ms on 6000.0.
+
+**Open:** long and hot runs, battery, and memory with a release of each. **They have to run before an upgrade.**
 
 ## What an upgrade would bring
 
