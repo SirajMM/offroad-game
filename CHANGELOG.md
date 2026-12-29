@@ -4,6 +4,8 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **Evening, night, headlights and rain, on trial and switched off** (first step of C2, C11, D5 and E4). Two lines in the settings of development builds. At night the beams light the road and the
+  dials are lit from behind; rain falls round the truck, wets ground and paint, and is heard on the roof of the cab. For eye and ear only, the truck drives the same. Not measured on a phone.
 - **Sinking by load and air pressure, on trial and switched off** (first step of A14, rest of A9). In sand, wet earth, grass and mud the wheels sink as published measurements of soils say; less air
   spreads the load and sinks less, and each further wheel presses the track a little deeper. Grip in
   sand, wet earth and mud follows from their strength. Deep mud does not yet hold the truck as it should. Third choice of the ruts line in the settings of development builds. Without it the truck drives as before.

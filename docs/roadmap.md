@@ -116,7 +116,7 @@ fixes: simpler far trees and mud, resolution that adapts, buttons for several fi
 | | Milestone | State | Needs |
 |---|---|---|---|
 | C1 | Real models for trees, rocks and truck, with simpler versions far away | Open | C3, a model |
-| C2 | Headlights that light the road | Open | D5 |
+| C2 | Headlights that light the road | On trial, off: [two beams](plans/daylight-and-rain.md), no shadows | D5 |
 | C3 | **(V)** An art direction, and a way for models and textures to come in: sizes, LODs, compression, automatic checks | Open | - |
 | C4 | **(V)** Instancing for plants and stones, and hiding what is behind hills | Open | T3 |
 | C5 | Dust, snow and splashes that match the ground | Partly: mud and dust | 0.12 |
@@ -125,7 +125,7 @@ fixes: simpler far trees and mud, resolution that adapts, buttons for several fi
 | C8 | **(N)** Dirt and water on the truck, where the simulation puts them | Partly: dirt | 0.12 |
 | C9 | **(N)** Light, reflections and shadows | Partly: sun, shadows to 45 m | T4, T11 |
 | C10 | **(N)** Cameras: behind, cab, wheel, winch, garage | Partly: behind; wheel in development builds; the cab waits for C6 | - |
-| C11 | **(N)** Haze, fog, rain, falling snow, drops on the lens | Open | D5, T11 |
+| C11 | **(N)** Haze, fog, rain, falling snow, drops on the lens | On trial, off: haze and [rain](plans/daylight-and-rain.md) | D5, T11 |
 
 ### D. Terrain and environment
 
@@ -135,7 +135,7 @@ fixes: simpler far trees and mud, resolution that adapts, buttons for several fi
 | D2 | **(V)** Soft ground everywhere on the map, not in four patches: cells that are loaded and saved near the truck | [Storage in the game, on trial](plans/route-ruts.md); saving open | T8, A14 |
 | D3 | Water: depth, current, flooding | Open | T11 |
 | D4 | Grass, bushes and dead wood | Open | C3, C4 |
-| D5 | Weather, day and night | Open | C9 |
+| D5 | Weather, day and night | On trial, off: [three times of day, rain](plans/daylight-and-rain.md); time does not pass | C9 |
 | D6 | **(V)** Maps cut into cells that load and unload around the truck, without stops | Open | D8 |
 | D7 | **(V)** Tools to make landscapes by hand, on top of what the code generates | Open | D8 |
 | D8 | **(V)** First: a trial with one map of 2 by 2 km, measured on a fast and a mid-range phone | Open | T9 |
@@ -147,7 +147,7 @@ fixes: simpler far trees and mud, resolution that adapts, buttons for several fi
 | E1 | Sound: engine, tyres, ground, surroundings | The voice of the truck is built and its direction agreed; wind, forest and the way into the cab built, to be judged by ear; phone cost and volume open | 0.12, recordings |
 | E2 | **(V)** Sound that follows the simulation: engine load and speed, each surface, echo, inside and outside the cab | Open | E1 |
 | E3 | **(N)** Gearbox, differentials, springs, cargo, winch | Open | E1, A10 |
-| E4 | **(N)** Mud, water, wind, weather, places | Open | E1, D3, D5 |
+| E4 | **(N)** Mud, water, wind, weather, places | On trial: wind, forest; rain, off | E1, D3, D5 |
 | E5 | **(N)** Volumes, calls and other apps' music, a budget for voices and memory | Open | E1 |
 
 ### F. Gameplay and content
