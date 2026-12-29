@@ -150,7 +150,7 @@ namespace Offroad
         private void Close(float dt)
         {
             if (_gap <= 0f) { if (Gap > Torn) Uncouple(); return; } // the truck was set down somewhere else
-            _gap = Mathf.Max(0f, _gap - ClosingSpeed * dt);
+            _gap = Mathf.Max(0f, _gap - Mathf.Min(ClosingSpeed, 0.02f + _gap * 2f) * dt); // slower at the end
             if (_gap > 0f) { _joint.linearLimit = new SoftJointLimit { limit = _gap }; return; }
             _joint.xMotion = _joint.yMotion = _joint.zMotion = ConfigurableJointMotion.Locked;
             _leg.enabled = false; // only now the hook carries the drawbar

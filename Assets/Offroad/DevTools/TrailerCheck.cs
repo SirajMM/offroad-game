@@ -137,7 +137,7 @@ namespace Offroad
         /// <summary>Truck and trailer coupled and at rest, heading north.</summary>
         private static IEnumerator Hitched(float x, float z)
         {
-            _trailer.Uncouple();
+            _trailer.StandBehind(_truck, TrailerBuilder.Hitch, 20f); // out of the way
             _truck.MoveTo(new Vector3(x, 0.3f, z), 0f); // it is let fall a little
             yield return Drive(new DriverInput { Handbrake = true }, 0f, 2f);
             _trailer.StandBehind(_truck, TrailerBuilder.Hitch, 0.05f);
