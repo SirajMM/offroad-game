@@ -59,7 +59,7 @@ As of 29 December 2026, late afternoon. "Built" is not "finished": nothing below
 | In Unity on a computer, all 22 groups ([lines](../results/2026-12-29-computer-seven-branches.txt)) | 287 of 288 at first. The restart test holds a fixed list of the game's parts and did not know the two of the new interface; its list was corrected, repeated, passes. Drive the same to the bit |
 | As an Android app on a virtual phone, 13 groups ([lines](../results/2026-12-29-emulator-seven-branches.txt)) | 186 of 186, no crash |
 | The app used by touch there | Menu, Continue, pedal, back, home and back into the app do what they should |
-| On a Galaxy S23 Ultra ([lines](../results/2026-12-29-galaxy-s23-ultra-seven-branches.txt)) | 93 of 93 checks pass, no crash; 60 frames a second on three of four routes and in mud; the fourth route was not reached. **The main thread takes 1.2 to 1.4 ms more than in phase 1.4,** not explained ([figures](../performance.md#the-seven-branches-of-sprint-01-together)). Real fingers not tested |
+| On a Galaxy S23 Ultra ([lines](../results/2026-12-29-galaxy-s23-ultra-seven-branches.txt)) | 93 of 93 checks pass, no crash; 60 frames a second on three of four routes and in mud; the fourth route was not reached. The main thread takes 1.2 to 1.4 ms more than in phase 1.4, explained later that evening by the old buttons ([figures](../performance.md#the-seven-branches-of-sprint-01-together)). Real fingers not tested |
 
 **Later that evening with the new pages and the corrections of garbage and camera:** without Unity all pass; in Unity on a computer 338 of 338 in 23 groups
 ([lines](../results/2026-12-29-computer-with-new-pages.txt)), drive the same to the bit. On a Galaxy S23 Ultra 236 of 237
@@ -72,8 +72,7 @@ judge the mean as well.
 
 ### Open before the branches go into `main`
 
-- **The longer main thread on the phone.** The drive used the old interface, so the new driving display is not shown to be the cause; the physics accounts for about 0.1 ms of it. Sound, heat and the rest have to be
-  measured apart, at the same warmth and on the same way, with mean, 95 % and worst values and not only frames a second. On a phone only with the owner's yes.
+- ~~The longer main thread on the phone.~~ Explained: the older drive left out the old buttons. Measured alike, the branches cost 0.1 to 0.2 ms ([figures](../performance.md#the-seven-branches-of-sprint-01-together)).
 - ~~Garbage in bursts from the new driving display.~~ Put right (route search, mud, display) and measured on the phone.
 
 ## Risks

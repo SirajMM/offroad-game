@@ -179,8 +179,17 @@ where the graphics chip took 14.9 ms on average. The 20 minutes that were planne
 | Rock Canyon | 60 | 17 | 12.8 (12.6) | 9.6 (8.4) |
 | Sand Pit Climb | not measured: our own limit of 600 s ended the run there | | | |
 
-**The main thread takes 1.2 to 1.4 ms more than in phase 1.4,** everywhere. **Very likely a difference in measuring:** the drive of phase 1.4 switched off the part that also
-drew the old buttons, the new one does not. On a virtual phone the drawing of these buttons takes about 1 to 2 ms and 3 KB of garbage a frame; without them both make 1.2 KB. A comparison of like with like is still to be done.
+**The main thread takes 1.2 to 1.4 ms more than in phase 1.4,** everywhere. **Explained: a difference in measuring.** The drive of phase 1.4 switched off the part that also
+drew the old buttons, the new one does not. Measured alike on a virtual phone ([lines](results/2026-12-29-emulator-main-thread-by-interface.txt)), main thread in ms, median and mean:
+
+| On screen | `main` before | All branches together |
+|---|---|---|
+| Old buttons | 8.56, 9.31 | 8.80, 9.50 |
+| Nothing | 7.54, 7.90 | 7.62, 7.98 |
+| New interface | - | **8.03, 8.64** |
+
+So the branches cost 0.1 to 0.2 ms, the old buttons about 1.0 to 1.5, and the new interface 0.4 to 0.7. The older figures of the phone left the buttons out. **Not repeated on a phone.**
+
 
 **New interface** (3 s each, about 60 frames a second everywhere): garbage standing, in pause and with no interface 1.18 KB a frame on average; driving with the new display 3.0 and 6.9 KB, with the old interface
 8.7 KB. The part above 1.18 comes in bursts from the driving display. Its own time on the main thread was not measured.
