@@ -19,6 +19,7 @@ namespace Offroad
             (bool tyres, bool ruts) = (TyreTrial.Wanted, RouteRuts.Wanted);
             TyreTrial.Wanted = RouteRuts.Wanted = true;
             foreach ((Option which, int value) in OnTrial) Options.Set(which, value);
+            PlayerPrefs.DeleteKey(TyreTrial.Starting); // left by a run that was cut off
             SavedProgress.On = true;
             int errors = 0;
             string first = "";

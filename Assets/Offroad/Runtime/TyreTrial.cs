@@ -15,7 +15,7 @@ namespace Offroad
 
         public TruckController truck;
         public TrackLook look;
-        private const string Starting = "Trial.ForestStarting";
+        public const string Starting = "Trial.ForestStarting";
         private Trial.GroundLook _ground;
         private Trial.Daylight _day;
         private TruckCamera _view;
@@ -64,7 +64,11 @@ namespace Offroad
         private void Start()
         {
             // The last start with the new forest did not live long: today's look again, so that it cannot stop the game at every start.
-            if (PlayerPrefs.GetInt(Starting, 0) == 1 && Options.Is(Option.NewForest)) Options.Set(Option.NewForest, 0);
+            if (PlayerPrefs.GetInt(Starting, 0) == 1 && Options.Is(Option.NewForest))
+            {
+                Mark(0); // once; whoever switches it on again gets it
+                Options.Set(Option.NewForest, 0);
+            }
             _view = Camera.main != null ? Camera.main.GetComponent<TruckCamera>() : null;
             _voice = truck.GetComponentInChildren<TruckSoundSource>();
             _air = FindFirstObjectByType<AirSoundSource>();
