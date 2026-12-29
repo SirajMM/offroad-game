@@ -99,7 +99,7 @@ namespace Offroad.Trial
                 }
                 if (Mathf.Abs(n.y) < 0.55f)
                 {
-                    Vector3 along = (Vector3.up - n * n.y).normalized;
+                    Vector3 along = (Vector3.up - n * n.y).Unit();
                     if (Rays.Hit(p + n * 0.007f, along, 0.55f, out float above, out bool _)) leak = 1f - above / 0.55f;
                 }
                 Result[i] = new Vector3(1f - dark / count, near / count, leak);
@@ -128,7 +128,7 @@ namespace Offroad.Trial
 
             public void Execute(int i)
             {
-                Vector3 a = Corners[i * 3], b = Corners[i * 3 + 1], c = Corners[i * 3 + 2], n = Vector3.Cross(b - a, c - a).normalized;
+                Vector3 a = Corners[i * 3], b = Corners[i * 3 + 1], c = Corners[i * 3 + 2], n = Vector3.Cross(b - a, c - a).Unit();
                 Bake.Basis(n, out Vector3 u, out Vector3 v);
                 int spots = Bake.Spots(a, b, c), count = Rays.Ways.Length;
                 for (int k = 0; k < spots; k++)

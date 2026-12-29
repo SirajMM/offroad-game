@@ -252,7 +252,7 @@ namespace Offroad.Trial
                 s.Skin = Skin.Steel;
                 s.Bar(foot, head, 0.0085f, 0f, 8);
                 s.Skin = colour;
-                s.Turned(head - (head - foot).normalized * 0.020f, head - foot, V(0f, 0.012f), V(0.010f, knob * 0.75f, 0.01f), V(0.030f, knob, 0.02f), V(0.052f, knob * 0.70f, 0.02f), V(0.060f, 0f));
+                s.Turned(head - (head - foot).Unit() * 0.020f, head - foot, V(0f, 0.012f), V(0.010f, knob * 0.75f, 0.01f), V(0.030f, knob, 0.02f), V(0.052f, knob * 0.70f, 0.02f), V(0.060f, 0f));
             }
             s.Skin = Skin.Black;
             s.Place(-0.110f, 0.868f, 1.380f).Box(0.200f, 0.018f, 0.330f, 0.005f);

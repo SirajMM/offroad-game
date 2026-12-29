@@ -29,14 +29,14 @@ namespace Offroad.Trial
         {
             switch (skin)
             {
-                case Skin.Paint: return new SkinValues(0.115f, 0.130f, 0.070f, 0f, 0.46f, Sheet, 2);
+                case Skin.Paint: return new SkinValues(0.086f, 0.099f, 0.057f, 0f, 0.42f, Sheet, 2);
                 case Skin.Inner: return new SkinValues(0.150f, 0.160f, 0.115f, 0f, 0.36f, Sheet, 1);
                 case Skin.Black: return new SkinValues(0.036f, 0.036f, 0.036f, 0f, 0.42f, Sheet, 1);
                 case Skin.Iron: return new SkinValues(0.055f, 0.050f, 0.045f, 0.25f, 0.34f, Cast, 1);
-                case Skin.Steel: return new SkinValues(0.36f, 0.35f, 0.33f, 1f, 0.50f, Brushed);
-                case Skin.Zinc: return new SkinValues(0.40f, 0.40f, 0.38f, 1f, 0.52f, Cast);
+                case Skin.Steel: return new SkinValues(0.21f, 0.20f, 0.185f, 1f, 0.44f, Brushed);
+                case Skin.Zinc: return new SkinValues(0.16f, 0.15f, 0.135f, 1f, 0.38f, Cast);
                 case Skin.Chrome: return new SkinValues(0.80f, 0.80f, 0.78f, 1f, 0.93f, Sheet);
-                case Skin.Alloy: return new SkinValues(0.46f, 0.46f, 0.45f, 1f, 0.56f, Brushed);
+                case Skin.Alloy: return new SkinValues(0.185f, 0.183f, 0.175f, 0.9f, 0.36f, Brushed);
                 case Skin.Rubber: return new SkinValues(0.032f, 0.032f, 0.031f, 0f, 0.30f, Grain);
                 case Skin.Tyre: return new SkinValues(0.042f, 0.041f, 0.039f, 0f, 0.22f, Grain);
                 case Skin.Wood: return new SkinValues(0.230f, 0.165f, 0.105f, 0f, 0.22f, Planks);

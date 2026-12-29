@@ -37,7 +37,7 @@ namespace Offroad.Trial
         /// <summary>Shapes smaller than this are left out; set by the step of detail.</summary>
         public float Least = 1f;
         /// <summary>No round part gets more sides than this.</summary>
-        public int MostSides = 32, LeastSides = 3;
+        public int MostSides = 26, LeastSides = 3;
 
         private Matrix4x4 _root = Matrix4x4.identity, _at = Matrix4x4.identity;
         private int _chart = -1;
@@ -90,7 +90,7 @@ namespace Offroad.Trial
             for (int i = 0; i < other.P.Count; i++)
             {
                 P.Add(at.MultiplyPoint3x4(other.P[i]));
-                N.Add(at.MultiplyVector(other.N[i]).normalized);
+                N.Add(at.MultiplyVector(other.N[i]).Unit());
                 Uv.Add(other.Uv[i]);
                 Bake.Add(default);
                 Charts.Add(-1);
@@ -138,7 +138,7 @@ namespace Offroad.Trial
             }
             Vector3 at = _at.MultiplyPoint3x4(p);
             P.Add(at);
-            N.Add(_at.MultiplyVector(n).normalized);
+            N.Add(_at.MultiplyVector(n).Unit());
             Uv.Add(uv);
             Bake.Add(_chart >= 0 ? bake - _chartFrom : default);
             Charts.Add(_chart);
@@ -290,7 +290,7 @@ namespace Offroad.Trial
             if (Skip(sx, sy, sz)) return this;
             float most = Mathf.Max(sx, Mathf.Max(sy, sz)), least = Mathf.Min(sx, Mathf.Min(sy, sz)), middle = sx + sy + sz - most - least;
             edge = Mathf.Min(edge, least * 0.42f);
-            if (Level > 1 || (Level == 1 && edge < 0.012f)) edge = 0f;
+            if (Level > 1 || (Level == 1 && edge < 0.012f) || middle < 0.042f) edge = 0f; // too small for its bevel to be seen
             if (most * middle > (Level == 0 ? 0.03f : 0.09f) || Bend != null || edge <= 0f) return Block(new Vector3(sx, sy, sz), edge);
             Vector3 half = new Vector3(sx, sy, sz) * 0.5f;
             var index = new int[3, 2, 2, 2];
@@ -380,7 +380,7 @@ namespace Offroad.Trial
             float most = high.y;
             if (Skip(high.x - low.x, most * 2f, most * 2f)) return this;
             float length = 0f;
-            int rows = line.P.Count, n = sides > 0 ? sides : Mathf.Max(LeastSides, Mathf.Min(MostSides, Fineness.Arc(most, to - from, Level)));
+            int rows = line.P.Count, n = sides > 0 ? sides : Mathf.Max(LeastSides, Mathf.Min(Level == 0 ? MostSides : Level == 1 ? 13 : 8, Fineness.Arc(most, to - from, Level)));
             for (int i = 1; i < rows; i++) length += (line.P[i] - line.P[i - 1]).magnitude;
             float round = (to - from) * Mathf.Deg2Rad * most;
             Open(round, length, default);
@@ -423,9 +423,9 @@ namespace Offroad.Trial
         /// <summary>Turns the x axis to a direction.</summary>
         public static Quaternion Facing(Vector3 along)
         {
-            along = along.normalized;
+            along = along.Unit();
             Vector3 up = Mathf.Abs(along.y) > 0.95f ? Vector3.forward : Vector3.up;
-            Vector3 z = Vector3.Cross(along, up).normalized;
+            Vector3 z = Vector3.Cross(along, up).Unit();
             return Quaternion.LookRotation(z, Vector3.Cross(z, along));
         }
 
@@ -464,7 +464,7 @@ namespace Offroad.Trial
                 foreach (int end in new[] { 0, way.Count - 1 })
                 {
                     Frame f = way[end];
-                    Vector3 n0 = Vector3.Cross(f.X, f.Y).normalized;
+                    Vector3 n0 = Vector3.Cross(f.X, f.Y).Unit();
                     Vector3 way0 = end == 0 ? way[0].O - way[1].O : way[end].O - way[end - 1].O;
                     if (Vector3.Dot(n0, way0) < 0f) n0 = -n0;
                     var flat = new List<Vector2>();
@@ -485,12 +485,12 @@ namespace Offroad.Trial
             var at = new List<Vector3> { points[0] };
             for (int i = 1; i < points.Length - 1; i++)
             {
-                Vector3 a = points[i] - points[i - 1], b = points[i + 1] - points[i], d0 = a.normalized, d1 = b.normalized;
+                Vector3 a = points[i] - points[i - 1], b = points[i + 1] - points[i], d0 = a.Unit(), d1 = b.Unit();
                 float turn = Mathf.Acos(Mathf.Clamp(Vector3.Dot(d0, d1), -1f, 1f));
                 if (turn < 0.03f) { at.Add(points[i]); continue; }
                 float half = Mathf.Tan(turn * 0.5f), reach = Mathf.Min(bend * half, 0.49f * Mathf.Min(a.magnitude, b.magnitude)), radius = reach / half;
                 int steps = Mathf.Max(1, Fineness.Arc(radius, turn * Mathf.Rad2Deg, Level) / (Level == 0 && radius < 0.06f ? 2 : 1));
-                Vector3 axis = Vector3.Cross(d0, d1).normalized, start = points[i] - d0 * reach, side = Vector3.Cross(axis, d0), centre = start + side * radius;
+                Vector3 axis = Vector3.Cross(d0, d1).Unit(), start = points[i] - d0 * reach, side = Vector3.Cross(axis, d0), centre = start + side * radius;
                 for (int s = 0; s <= steps; s++) at.Add(centre + Quaternion.AngleAxis(turn * Mathf.Rad2Deg * s / steps, axis) * (-side * radius));
             }
             at.Add(points[points.Length - 1]);
@@ -498,9 +498,9 @@ namespace Offroad.Trial
             Vector3 x = Vector3.zero;
             for (int i = 0; i < at.Count; i++)
             {
-                Vector3 z = ((i > 0 ? (at[i] - at[i - 1]).normalized : Vector3.zero) + (i < at.Count - 1 ? (at[i + 1] - at[i]).normalized : Vector3.zero)).normalized;
-                if (i == 0) x = Vector3.Cross(Mathf.Abs(z.y) > 0.9f ? Vector3.forward : Vector3.up, z).normalized;
-                x = (x - z * Vector3.Dot(x, z)).normalized;
+                Vector3 z = ((i > 0 ? (at[i] - at[i - 1]).Unit() : Vector3.zero) + (i < at.Count - 1 ? (at[i + 1] - at[i]).Unit() : Vector3.zero)).Unit();
+                if (i == 0) x = Vector3.Cross(Mathf.Abs(z.y) > 0.9f ? Vector3.forward : Vector3.up, z).Unit();
+                x = (x - z * Vector3.Dot(x, z)).Unit();
                 frames.Add(new Frame(at[i], x, Vector3.Cross(z, x)));
             }
             return frames;
@@ -603,7 +603,7 @@ namespace Offroad.Trial
                     float u = i / (float)nu, v = j / (float)nv;
                     const float e = 0.004f;
                     Vector3 du = f(Mathf.Min(1f, u + e), v) - f(Mathf.Max(0f, u - e), v), dv = f(u, Mathf.Min(1f, v + e)) - f(u, Mathf.Max(0f, v - e));
-                    grid[i, j] = Corner(f(u, v), Vector3.Cross(du, dv).normalized * side, new Vector2(u * w, v * h), new Vector2(u * w, v * h));
+                    grid[i, j] = Corner(f(u, v), Vector3.Cross(du, dv).Unit() * side, new Vector2(u * w, v * h), new Vector2(u * w, v * h));
                 }
                 for (int i = 0; i < nu; i++) for (int j = 0; j < nv; j++) Quad(grid[i, j], grid[i + 1, j], grid[i + 1, j + 1], grid[i, j + 1]);
             }
@@ -627,7 +627,7 @@ namespace Offroad.Trial
                     p[au] = Mathf.Lerp(-half[au], half[au], u) * side;
                     p[av] = Mathf.Lerp(-half[av], half[av], v);
                     var core = new Vector3(Mathf.Clamp(p.x, -half.x + radius, half.x - radius), Mathf.Clamp(p.y, -half.y + radius, half.y - radius), Mathf.Clamp(p.z, -half.z + radius, half.z - radius));
-                    Vector3 round = core + (p - core).normalized * radius;
+                    Vector3 round = core + (p - core).Unit() * radius;
                     float full = (1f - Mathf.Pow(2f * u - 1f, 2f)) * (1f - Mathf.Pow(2f * v - 1f, 2f));
                     round[a] += side * puff * full;
                     return round;

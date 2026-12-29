@@ -43,7 +43,7 @@ namespace Offroad.Trial
             Vector2 p = section[t];
             if (z <= ToZ) return new Vector3(p.x, p.y, z);
             // Over the front edge the sheet rolls down.
-            Vector2 d = (section[t + 0.003f] - section[t - 0.003f]).normalized;
+            Vector2 d = (section[t + 0.003f] - section[t - 0.003f]).Unit();
             float turn = (z - ToZ) / Curl;
             return new Vector3(p.x - d.y * Curl * (1f - Mathf.Cos(turn)), p.y + d.x * Curl * (1f - Mathf.Cos(turn)), ToZ + Curl * Mathf.Sin(turn));
         }
@@ -51,7 +51,7 @@ namespace Offroad.Trial
         private static readonly Func<Vector3, Vector3> OnBonnet = p =>
         {
             const float e = 0.002f;
-            Vector3 u = Sheet(p.x + e, p.y) - Sheet(p.x - e, p.y), v = Sheet(p.x, p.y + e) - Sheet(p.x, p.y - e), n = Vector3.Cross(u, v).normalized, at = Sheet(p.x, p.y);
+            Vector3 u = Sheet(p.x + e, p.y) - Sheet(p.x - e, p.y), v = Sheet(p.x, p.y + e) - Sheet(p.x, p.y - e), n = Vector3.Cross(u, v).Unit(), at = Sheet(p.x, p.y);
             if (Vector3.Dot(n, at - new Vector3(0f, 0.6f, 2.6f)) < 0f) n = -n;
             return at + n * p.z;
         };
@@ -83,7 +83,7 @@ namespace Offroad.Trial
             s.Skin = Skin.Paint;
             s.Bend = OnBonnet;
             // The lid, and two side panels screwed on below it. Vents in these lean like the blades of the grille.
-            s.Plate(Panel(fold + 0.003f, wide - fold - 0.003f), 0.010f, 0.003f, null, xs, zs, false);
+            s.Plate(Panel(fold + 0.003f, wide - fold - 0.003f), 0.010f, 0.003f, null, xs, zs, true);
             foreach (float u in new[] { side, wide - side })
             {
                 bool right = u == side;
@@ -106,10 +106,8 @@ namespace Offroad.Trial
                 float seam = right ? fold : wide - fold;
                 s.Home().Plate(Line.Of(s.Level, true, new Vector3(seam - 0.02f, FromZ, 0f), new Vector3(seam + 0.02f, FromZ, 0f), new Vector3(seam + 0.02f, end, 0f), new Vector3(seam - 0.02f, end, 0f)), 0.004f, 0f, null, null, s.Level == 0 ? curl : null, false, false);
             }
-            // What is seen of it from below and through the gap above the grille.
+            // What is seen of the side panels from below.
             s.Skin = Skin.Black;
-            s.Bend = p => OnBonnet(p + Vector3.back * 0.011f);
-            s.Home().Plate(Line.Of(s.Level, true, new Vector3(fold - 0.02f, FromZ, 0f), new Vector3(wide - fold + 0.02f, FromZ, 0f), new Vector3(wide - fold + 0.02f, ToZ + Curl * 0.9f, 0f), new Vector3(fold - 0.02f, ToZ + Curl * 0.9f, 0f)), 0.004f, 0f, null, new[] { Middle.At(1), Middle.At(2), wide - Middle.At(2), wide - Middle.At(1) }, curl, true, false, false);
             s.Bend = p => OnBonnet(p + Vector3.back * 0.045f);
             s.Plate(Panel(0f, fold), 0.004f, 0f, null, null, null, true, false, false);
             s.Plate(Panel(wide - fold, wide), 0.004f, 0f, null, null, null, true, false, false);
@@ -197,12 +195,15 @@ namespace Offroad.Trial
             var way = s.Path(0.13f, new Vector3(0f, 0.095f, 1.795f), new Vector3(0f, 0.610f, 1.925f), new Vector3(0f, top, 2.150f), new Vector3(0f, top, front - 0.012f));
             for (int i = 0; i < way.Count; i++)
             {
-                Vector3 d = (way[Mathf.Min(i + 1, way.Count - 1)].O - way[Mathf.Max(i - 1, 0)].O).normalized;
-                way[i] = new Sculpt.Frame(way[i].O, Vector3.right, Vector3.Cross(d, Vector3.right).normalized * (Vector3.Cross(d, Vector3.right).y + Vector3.Cross(d, Vector3.right).z * -0.2f < 0f ? -1f : 1f));
+                Vector3 d = (way[Mathf.Min(i + 1, way.Count - 1)].O - way[Mathf.Max(i - 1, 0)].O).Unit();
+                way[i] = new Sculpt.Frame(way[i].O, Vector3.right, Vector3.Cross(d, Vector3.right).Unit() * (Vector3.Cross(d, Vector3.right).y + Vector3.Cross(d, Vector3.right).z * -0.2f < 0f ? -1f : 1f));
             }
             s.Home();
             s.Skin = Skin.Paint;
             s.Sweep(Line.Sheet(s.Level, 0.005f, P(inner, 0.020f), P(inner + 0.012f, 0f, 0.01f), P(outer, 0f, 0.035f), P(outer, -0.075f, 0.008f), P(outer - 0.022f, -0.075f)), way);
+            // Coated black inside, against stones.
+            s.Skin = Skin.Black;
+            s.Sweep(Line.Sheet(s.Level, 0.003f, P(inner + 0.004f, -0.008f), P(outer - 0.010f, -0.008f, 0.035f), P(outer - 0.010f, -0.073f)), way);
             // Black rubber lip that takes the mud.
             s.Skin = Skin.Rubber;
             s.Sweep(Line.Of(s.Level, true, P(outer - 0.004f, -0.030f), P(outer + 0.012f, -0.030f, 0.004f), P(outer + 0.060f, -0.062f, 0.008f), P(outer + 0.056f, -0.078f, 0.004f), P(outer + 0.004f, -0.052f)), way.GetRange(0, way.Count - 1));

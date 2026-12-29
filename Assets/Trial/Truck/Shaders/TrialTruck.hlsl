@@ -59,7 +59,7 @@ half3 Bumped(half3 normal, float3 position, float2 uv, half2 slope)
     return normalize(normal + (half3)(t * (least * slope.x) + s * (least * slope.y)));
 }
 
-half4 Light(Varyings i, half3 albedo, half3 normal, half smoothness, half metallic, half occlusion, half3 emission, half alpha)
+half4 Shaded(Varyings i, half3 albedo, half3 normal, half smoothness, half metallic, half occlusion, half3 emission, half alpha)
 {
     InputData input = (InputData)0;
     input.positionWS = i.positionWS;

@@ -86,7 +86,7 @@ namespace Offroad.Trial
 
         internal static void Basis(Vector3 n, out Vector3 u, out Vector3 v)
         {
-            u = Vector3.Cross(Mathf.Abs(n.y) > 0.9f ? new Vector3(1f, 0f, 0f) : new Vector3(0f, 1f, 0f), n).normalized;
+            u = Vector3.Cross(Mathf.Abs(n.y) > 0.9f ? new Vector3(1f, 0f, 0f) : new Vector3(0f, 1f, 0f), n).Unit();
             v = Vector3.Cross(n, u);
         }
 
@@ -208,7 +208,7 @@ namespace Offroad.Trial
                     float sum = u + v + w;
                     chart[k] = id + 1;
                     place[k] = (s.P[ia] * u + s.P[ib] * v + s.P[ic] * w) / sum;
-                    face[k] = (s.N[ia] * u + s.N[ib] * v + s.N[ic] * w).normalized;
+                    face[k] = (s.N[ia] * u + s.N[ib] * v + s.N[ic] * w).Unit();
                 }
             }
 

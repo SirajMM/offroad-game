@@ -7,7 +7,7 @@ namespace Offroad.Trial
     /// <summary>How finely round things are divided on each step of detail.</summary>
     public static class Fineness
     {
-        private static readonly float[] Error = { 0.0018f, 0.0050f, 0.015f }, Least = { 17f, 30f, 60f }, Most = { 50f, 92f, 92f };
+        private static readonly float[] Error = { 0.0018f, 0.0050f, 0.015f }, Least = { 20f, 36f, 60f }, Most = { 60f, 92f, 92f };
 
         /// <summary>Pieces for an arc of this radius and angle, so that no edge is further from the true curve than the step allows.</summary>
         public static int Arc(float radius, float degrees, int level)
@@ -47,11 +47,11 @@ namespace Offroad.Trial
                 Vector2 at = c[i];
                 bool first = !closed && i == 0, last = !closed && i == c.Count - 1;
                 Vector2 before = first ? default : (at - (Vector2)c[(i + c.Count - 1) % c.Count]), after = last ? default : ((Vector2)c[(i + 1) % c.Count] - at);
-                if (first) { line.Add(at, Left(after.normalized)); continue; }
-                if (last) { line.Add(at, Left(before.normalized)); continue; }
-                Vector2 d0 = before.normalized, d1 = after.normalized;
+                if (first) { line.Add(at, Left(after.Unit())); continue; }
+                if (last) { line.Add(at, Left(before.Unit())); continue; }
+                Vector2 d0 = before.Unit(), d1 = after.Unit();
                 float turn = Mathf.Atan2(d0.x * d1.y - d0.y * d1.x, Vector2.Dot(d0, d1));
-                if (Mathf.Abs(turn) < 0.02f) { line.Add(at, Left((d0 + d1).normalized)); continue; }
+                if (Mathf.Abs(turn) < 0.02f) { line.Add(at, Left((d0 + d1).Unit())); continue; }
                 float half = Mathf.Tan(Mathf.Abs(turn) * 0.5f), reach = Mathf.Min(c[i].z * half, 0.499f * Mathf.Min(before.magnitude, after.magnitude)), radius = reach / half;
                 if (radius < 1e-4f) { line.Add(at, Left(d0)); line.Add(at, Left(d1)); continue; }
                 int steps = Fineness.Arc(radius, turn * Mathf.Rad2Deg, level);
@@ -90,7 +90,7 @@ namespace Offroad.Trial
             for (int i = 0; i < m.P.Count; i++) line.Add(m.Offset(i, -h), -m.N[i]);
             for (int i = m.P.Count - 1; i >= 0; i--) line.Add(m.Offset(i, h), m.N[i]);
             // The two ends are flat: their corners need points that face along the sheet.
-            Vector2 end = (m.P[m.P.Count - 1] - m.P[m.P.Count - 2]).normalized, start = (m.P[0] - m.P[1]).normalized;
+            Vector2 end = (m.P[m.P.Count - 1] - m.P[m.P.Count - 2]).Unit(), start = (m.P[0] - m.P[1]).Unit();
             int n = m.P.Count;
             line.P.Insert(n, line.P[n]); line.N.Insert(n, end);
             line.P.Insert(n, line.P[n - 1]); line.N.Insert(n, end);
@@ -150,7 +150,7 @@ namespace Offroad.Trial
                 foreach (float t in at)
                 {
                     if (t - last < 1e-3f || t > 0.999f) continue;
-                    line.Add(a + (b - a) * t, (na + (nb - na) * t).normalized);
+                    line.Add(a + (b - a) * t, (na + (nb - na) * t).Unit());
                     last = t;
                 }
             }
@@ -223,7 +223,7 @@ namespace Offroad.Trial
             var cuts = new List<float>();
             for (int i = 1; i < _t.Length - 1; i++)
             {
-                Vector2 a = (_p[i] - _p[i - 1]).normalized, b = (_p[i + 1] - _p[i]).normalized;
+                Vector2 a = (_p[i] - _p[i - 1]).Unit(), b = (_p[i + 1] - _p[i]).Unit();
                 float turn = Mathf.Acos(Mathf.Clamp(Vector2.Dot(a, b), -1f, 1f)) * Mathf.Rad2Deg;
                 if (turn < 0.5f) continue;
                 int n = level == 0 ? Mathf.Clamp(Mathf.CeilToInt(turn / 22f), 1, 4) : level == 1 ? Mathf.Clamp(Mathf.CeilToInt(turn / 50f), 1, 2) : 0;

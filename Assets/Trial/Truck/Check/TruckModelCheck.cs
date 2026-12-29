@@ -38,6 +38,7 @@ namespace Offroad.Trial
             if (rig == null) yield break;
             foreach (SkinnedMeshRenderer skin in rig.GetComponentsInChildren<SkinnedMeshRenderer>(true)) { skin.updateWhenOffscreen = true; skin.forceMatrixRecalculationPerRender = true; }
             Measure(check, rig);
+            Sound(check, rig);
             yield return Freeze();
             view.fieldOfView = 34f;
             yield return Both("1-front", new Vector3(5.6f, 0.15f, 9.4f), new Vector3(0.1f, 0.55f, 0.6f));
@@ -61,26 +62,30 @@ namespace Offroad.Trial
             }
             rig.GetComponent<LODGroup>().ForceLOD(-1);
 
-            // Rocks, until the axles are twisted against each other.
+            // Rocks: one lane after another, until the axles are twisted against each other.
             Time.timeScale = 5f;
-            yield return Place(-20f, 34f);
             var crawl = new DriverInput { Drive = 0.55f, AllWheelDrive = true, DiffLock = true, Mode = GearMode.Low };
             float most = 0f, twist = 0f;
-            for (float t = 0f; t < 45f && _truck.transform.position.z < 66f; t += Time.fixedDeltaTime)
+            foreach (float lane in new[] { -18.8f, -21.2f, -17.9f, -22.1f, -20f })
             {
-                Input(crawl);
-                yield return new WaitForFixedUpdate();
-                twist = Mathf.Abs(Roll(0) - Roll(1)) + Mathf.Abs(Roll(1) - Roll(2)) * 0.5f;
-                most = Mathf.Max(most, twist);
-                if (_truck.transform.position.z > 40f && twist > 17f) break;
+                yield return Place(lane, 32f);
+                for (float t = 0f; t < 40f && _truck.transform.position.z < 66f && twist <= 8.5f; t += Time.fixedDeltaTime)
+                {
+                    Input(crawl);
+                    yield return new WaitForFixedUpdate();
+                    twist = Mathf.Max(Mathf.Abs(Roll(0) - Roll(1)), Mathf.Abs(Roll(0) - Roll(2)));
+                    most = Mathf.Max(most, twist);
+                }
+                if (twist > 8.5f) break;
             }
             yield return Freeze();
             view.fieldOfView = 46f;
             yield return Both("4-under", new Vector3(3.4f, -0.42f, 5.3f), new Vector3(0f, -0.10f, 0.9f));
             yield return Both("4b-under-side", new Vector3(3.6f, -0.45f, 0.5f), new Vector3(-0.2f, -0.05f, -1.3f));
-            check.Report("the axles are twisted for the picture", twist > 8f, $"{twist:0} of {most:0} degrees");
+            check.Report("the axles are twisted for the picture", twist > 8f, $"{twist:0} degrees, most {most:0}");
             float off = 0f;
             for (int i = 0; i < 6; i++) off = Mathf.Max(off, Vector3.Distance(rig.wheels[i].position, Hub(i).position));
+            check.Report("no moving part is torn", Torn(rig, out string torn), torn);
             check.Report("the wheels follow on rocks", off < 0.001f, $"{off * 1000f:0.0} mm");
 
             // Deep mud, until it is stuck.
@@ -113,9 +118,67 @@ namespace Offroad.Trial
             // The shape of the wheel itself, from its corners.
             Mesh shape = rig.wheels[1].GetComponentInChildren<MeshFilter>().sharedMesh;
             float radius = 0f, low = 0f, high = 0f;
-            foreach (Vector3 p in shape.vertices) { radius = Mathf.Max(radius, new Vector2(p.y, p.z).magnitude); low = Mathf.Min(low, p.x); high = Mathf.Max(high, p.x); }
+            foreach (Vector3 p in shape.vertices)
+            {
+                float from = new Vector2(p.y, p.z).magnitude;
+                radius = Mathf.Max(radius, from);
+                if (from < 0.30f) continue; // the width is that of the tyre, not of the hub
+                low = Mathf.Min(low, p.x);
+                high = Mathf.Max(high, p.x);
+            }
             check.Report("the wheel has its radius", Mathf.Abs(radius - _truck.tyre.Radius) < 0.01f, $"{radius:0.000} m, {_truck.tyre.Radius:0.000} m");
             check.Report("the wheel has its width", Mathf.Abs(high - low - _truck.tyre.Width) < 0.01f, $"{high - low:0.000} m, {_truck.tyre.Width:0.000} m");
+        }
+
+        /// <summary>Every corner has a place and knows which way it faces: a zero or a not-a-number there is drawn black.</summary>
+        private static void Sound(DriveCheck check, TruckRig rig)
+        {
+            int meshes = 0, corners = 0, bad = 0;
+            string first = "";
+            var seen = new HashSet<Mesh>();
+            foreach (Renderer look in rig.GetComponentsInChildren<Renderer>(true))
+            {
+                Mesh mesh = look is SkinnedMeshRenderer skin ? skin.sharedMesh : look.GetComponent<MeshFilter>().sharedMesh;
+                if (!seen.Add(mesh)) continue;
+                Vector3[] places = mesh.vertices, normals = mesh.normals;
+                meshes++;
+                corners += places.Length;
+                int here = places.Length == normals.Length ? 0 : places.Length;
+                // Written so that not-a-number fails too.
+                for (int i = 0; i < normals.Length; i++) if (!(places[i].sqrMagnitude < 1000f) || !(Mathf.Abs(normals[i].sqrMagnitude - 1f) < 0.02f)) here++;
+                if (here > 0 && bad == 0) first = ", first in " + mesh.name;
+                bad += here;
+            }
+            check.Report("every corner has a place and a normal", bad == 0 && corners > 0, $"{bad} bad of {corners} in {meshes} meshes{first}");
+        }
+
+        /// <summary>Triangles that hang on one bone keep their size, however the axles stand.</summary>
+        private static bool Torn(TruckRig rig, out string told)
+        {
+            float worst = 0f;
+            int looked = 0;
+            foreach (SkinnedMeshRenderer skin in rig.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                var now = new Mesh();
+                skin.BakeMesh(now);
+                Vector3[] a = skin.sharedMesh.vertices, b = now.vertices;
+                BoneWeight[] weights = skin.sharedMesh.boneWeights;
+                int[] t = skin.sharedMesh.triangles;
+                for (int i = 0; i < t.Length; i += 3)
+                {
+                    BoneWeight x = weights[t[i]], y = weights[t[i + 1]], z = weights[t[i + 2]];
+                    if (x.weight0 < 0.999f || y.weight0 < 0.999f || z.weight0 < 0.999f) continue;
+                    looked++;
+                    for (int k = 0; k < 3; k++)
+                    {
+                        int from = t[i + k], to = t[i + (k + 1) % 3];
+                        worst = Mathf.Max(worst, Mathf.Abs((a[from] - a[to]).magnitude - (b[from] - b[to]).magnitude));
+                    }
+                }
+                Object.Destroy(now);
+            }
+            told = $"{worst * 1000f:0.0} mm in {looked} triangles";
+            return looked > 0 && worst < 0.001f;
         }
 
         /// <summary>What each step of detail costs.</summary>

@@ -30,12 +30,10 @@ namespace Offroad.Trial
             string meshPath = Made + "Truck meshes.asset";
             var old = AssetDatabase.LoadAssetAtPath<TruckMeshes>(meshPath);
             if (old == null) AssetDatabase.CreateAsset(container, meshPath); else container = old;
-            var known = new Dictionary<string, Mesh>();
-            foreach (UnityEngine.Object o in AssetDatabase.LoadAllAssetsAtPath(meshPath)) if (o is Mesh m) known[m.name] = m;
+            // New ones each time: filled again, a mesh that moves with bones kept the weights of its old corners. The prefab is written anew anyway.
+            foreach (UnityEngine.Object o in AssetDatabase.LoadAllAssetsAtPath(meshPath)) if (o is Mesh) { AssetDatabase.RemoveObjectFromAsset(o); UnityEngine.Object.DestroyImmediate(o, true); }
             Mesh Keep(Mesh mesh)
             {
-                // The same asset is filled again, so that the prefab keeps its links.
-                if (known.TryGetValue(mesh.name, out Mesh before)) { EditorUtility.CopySerialized(mesh, before); known.Remove(mesh.name); return before; }
                 AssetDatabase.AddObjectToAsset(mesh, container);
                 return mesh;
             }
@@ -51,6 +49,9 @@ namespace Offroad.Trial
                 m.SetTexture("_DirtMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Offroad/Textures/brown_mud_03_diff_1k.jpg"));
                 m.SetTexture("_DirtBump", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Offroad/Textures/brown_mud_03_nor_gl_1k.jpg"));
                 m.SetColor("_Paint", paint);
+                m.SetColor("_MudTint", new Color(0.95f, 0.82f, 0.65f)); // the tint today's truck has
+                m.SetFloat("_Age", 0.65f);
+                m.SetFloat("_Glow", 3f);
                 m.SetFloat("_Wheel", wheel ? 1f : 0f);
                 return m;
             }
@@ -147,8 +148,10 @@ namespace Offroad.Trial
                 }
                 if (all.Cabin != null)
                 {
-                    Baked cabinBake = Bake.Run(all.Cabin, still, CabinPicture[level]);
+                    Baked cabinBake = Lit(Bake.Run(all.Cabin, still, CabinPicture[level]));
                     Material inside = Look("Cab inside " + level, Picture("Cab inside " + level, cabinBake.Size, cabinBake.Picture), false);
+                    inside.SetFloat("_Age", 0.35f);
+                    inside.SetFloat("_Glow", 1f);
                     inside.SetFloat("_DirtLow", -4f); // the wheels throw nothing in here
                     inside.SetFloat("_Dirt", 0.05f);
                     Vector2 clear = new Vector2(2f, 2f) / cabinBake.Size;
@@ -156,7 +159,7 @@ namespace Offroad.Trial
                     // The wheel and the needles move, so they take their shade from where they stand.
                     foreach ((string name, Transform parent, Sculpt s) in new[] { ("Steering wheel", steering, all.SteeringWheel), ("Needle", engine, all.Needle), ("Needle", speed, all.Needle) })
                     {
-                        Baked b = Bake.Run(s, Bake.Tree((all.Cabin, parent.worldToLocalMatrix), (all.Body, parent.worldToLocalMatrix), (s, one)), 0);
+                        Baked b = Lit(Bake.Run(s, Bake.Tree((all.Cabin, parent.worldToLocalMatrix), (all.Body, parent.worldToLocalMatrix), (s, one)), 0));
                         if (parent == speed) { var twin = UnityEngine.Object.Instantiate(shown[shown.Count - 1].gameObject, speed, false); twin.name = "Needle " + level; shown.Add(twin.GetComponent<Renderer>()); continue; }
                         Add(name, parent, s, b, clear, inside, false, null);
                     }
@@ -167,7 +170,6 @@ namespace Offroad.Trial
             group.SetLODs(lods);
             group.localReferencePoint = new Vector3(0f, 0.8f, 0.1f);
             group.size = 8.4f;
-            foreach (Mesh unused in known.Values) UnityEngine.Object.DestroyImmediate(unused, true);
 
             rig.bones = bones;
             rig.rest = rest;
@@ -200,6 +202,16 @@ namespace Offroad.Trial
         {
             try { Build(); }
             catch (Exception e) { Debug.LogException(e); Console.WriteLine("DRIVECHECK FAIL the truck was not built: " + e); EditorApplication.Exit(1); return; }
+            bool broken = false;
+            foreach (string name in new[] { "Offroad/Trial/Truck", "Offroad/Trial/Glass" })
+            {
+                // Shaders are compiled when they are first drawn; here at once, so that a mistake shows before any picture is taken.
+                Shader shader = Shader.Find(name);
+                var material = new Material(shader);
+                for (int pass = 0; pass < material.passCount; pass++) ShaderUtil.CompilePass(material, pass, true);
+                broken |= ShaderUtil.ShaderHasError(shader);
+            }
+            if (broken) { Console.WriteLine("DRIVECHECK FAIL a shader of the truck does not compile"); EditorApplication.Exit(1); return; }
             Console.WriteLine("DRIVECHECK PASS the truck is built");
             EditorApplication.Exit(0);
         }
@@ -209,6 +221,16 @@ namespace Offroad.Trial
 
         [MenuItem("Offroad/Trial/Show the truck prototype when playing", true)]
         private static bool Switched() { Menu.SetChecked("Offroad/Trial/Show the truck prototype when playing", EditorPrefs.GetBool(TruckPrototype.Setting, false)); return true; }
+
+        /// <summary>Daylight in the cab goes from wall to wall. The rays only know what sees the sky at once, so the dark is lifted here.</summary>
+        private static Baked Lit(Baked bake)
+        {
+            float More(float open) => Mathf.Lerp(0.22f, 1f, Mathf.Pow(Mathf.Clamp01(open), 0.6f));
+            for (int i = 0; i < bake.Open.Length; i++) bake.Open[i] = More(bake.Open[i]);
+            if (bake.Picture != null)
+                for (int i = 0; i < bake.Picture.Length; i++) bake.Picture[i].r = (byte)Mathf.RoundToInt(More(bake.Picture[i].r / 255f) * 255f);
+            return bake;
+        }
 
         private static Transform Child(Transform parent, string name, Vector3 at)
         {
@@ -319,12 +341,14 @@ namespace Offroad.Trial
             var places = new NativeArray<Vector3>(order.Count * 2, Allocator.Temp);
             var rest = new NativeArray<uint>(order.Count * 6, Allocator.Temp);
             var weights = parts != null ? new BoneWeight[order.Count] : null;
+            int blind = 0;
             for (int i = 0; i < order.Count; i++)
             {
                 int c = order[i];
                 SkinValues v = SkinValues.Of(s.Skins[c]);
                 places[i * 2] = s.P[c];
                 places[i * 2 + 1] = s.N[c];
+                if (!(s.N[c].sqrMagnitude > 0.9f)) blind++; // also catches what is not a number
                 bool pictured = s.Charts[c] >= 0;
                 Vector2 atlas = pictured ? bake.Atlas[c] : clear, metres = s.Uv[c];
                 rest[i * 6] = Four(Mathf.Sqrt(v.R), Mathf.Sqrt(v.G), Mathf.Sqrt(v.B), v.Smooth);
@@ -337,6 +361,7 @@ namespace Offroad.Trial
                 rest[i * 6 + 5] = pictured ? Four(1f, 0f, 0f, 0f) : Four(bake.Open[c], bake.Wear[c], bake.Dirt[c], 0f);
                 if (weights != null) weights[i] = new BoneWeight { boneIndex0 = s.BoneA[c], weight0 = 1f - s.Blend[c], boneIndex1 = s.BoneB[c], weight1 = s.Blend[c] };
             }
+            if (blind > 0) throw new InvalidOperationException($"{name}: {blind} corners do not know which way they face");
             mesh.SetVertexBufferData(places, 0, 0, places.Length, 0);
             mesh.SetVertexBufferData(rest, 0, 0, rest.Length, 1);
             mesh.SetTriangles(triangles, 0);

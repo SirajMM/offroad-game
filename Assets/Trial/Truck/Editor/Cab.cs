@@ -22,7 +22,7 @@ namespace Offroad.Trial
         private static Vector3 Out(Func<float, float, Vector3> surface, Vector3 p)
         {
             const float e = 0.002f;
-            Vector3 u = surface(p.x + e, p.y) - surface(p.x - e, p.y), v = surface(p.x, p.y + e) - surface(p.x, p.y - e), n = Vector3.Cross(u, v).normalized, at = surface(p.x, p.y);
+            Vector3 u = surface(p.x + e, p.y) - surface(p.x - e, p.y), v = surface(p.x, p.y + e) - surface(p.x, p.y - e), n = Vector3.Cross(u, v).Unit(), at = surface(p.x, p.y);
             if (Vector3.Dot(n, at - new Vector3(0f, 1.4f, 1.18f)) < 0f) n = -n;
             return at + n * p.z;
         }
@@ -192,8 +192,8 @@ namespace Offroad.Trial
             int n = frames.Count - 1; // the last is the first again
             for (int i = 0; i <= n; i++)
             {
-                Vector3 before = frames[(i + n - 1) % n].O, after = frames[(i + 1) % n].O, d = (after - before).normalized;
-                Vector3 side = Vector3.Cross(Vector3.up, d).normalized;
+                Vector3 before = frames[(i + n - 1) % n].O, after = frames[(i + 1) % n].O, d = (after - before).Unit();
+                Vector3 side = Vector3.Cross(Vector3.up, d).Unit();
                 if (Vector3.Dot(side, frames[i].O - new Vector3(0f, frames[i].O.y, 1.1f)) < 0f) side = -side;
                 frames[i] = new Sculpt.Frame(frames[i].O, side, Vector3.up);
             }
@@ -211,7 +211,7 @@ namespace Offroad.Trial
             Line edge = Line.Of(s.Level, false, new Vector3(0f, -0.004f), new Vector3(0.004f, 0.066f, 0.055f), new Vector3(0.24f, 0.088f, 0.10f), new Vector3(0.2401f, 0.088f));
             s.Home().Sweep(edge, way, false, true);
             var flat = new Line { Closed = true };
-            for (int i = 0; i < inner.Count - 1; i++) flat.Add(inner[i], (inner[i] - outer[i]).normalized);
+            for (int i = 0; i < inner.Count - 1; i++) flat.Add(inner[i], (inner[i] - outer[i]).Unit());
             s.Lying(top + 0.088f).Plate(flat, 0.004f, 0f, null, null, null, true, false);
             // Pressed ribs.
             foreach (float x in new[] { -0.57f, -0.19f, 0.19f, 0.57f }) s.Lying(top + 0.090f).Plate(Line.Rect(s.Level, 0.10f, 0.78f, 0.05f, x, 1.03f), 0.016f, 0.007f, null, null, null, true);
@@ -252,7 +252,7 @@ namespace Offroad.Trial
             {
                 var bowl = new Line();
                 int n = s.Level == 0 ? 5 : 3;
-                for (int i = 0; i <= n; i++) { float q = 1f - i / (float)n, y = r * 0.945f * q, d = deep * 0.62f; bowl.Add(new Vector2(-d * (1f - q * q) - 0.002f, y), new Vector2(1f, -2f * d * q / (r * 0.945f)).normalized); }
+                for (int i = 0; i <= n; i++) { float q = 1f - i / (float)n, y = r * 0.945f * q, d = deep * 0.62f; bowl.Add(new Vector2(-d * (1f - q * q) - 0.002f, y), new Vector2(1f, -2f * d * q / (r * 0.945f)).Unit()); }
                 s.Spin(bowl);
             });
             s.Skin = Skin.Bulb;
@@ -261,7 +261,7 @@ namespace Offroad.Trial
             s.Within(at, Sculpt.Facing(Vector3.forward), () =>
             {
                 var glass = new Line();
-                for (int i = 0; i <= 3; i++) { float q = 1f - i / 3f; glass.Add(new Vector2(0.004f + 0.020f * (1f - q * q) * r / 0.1f, r * 0.945f * q), new Vector2(1f, 0.4f * q).normalized); }
+                for (int i = 0; i <= 3; i++) { float q = 1f - i / 3f; glass.Add(new Vector2(0.004f + 0.020f * (1f - q * q) * r / 0.1f, r * 0.945f * q), new Vector2(1f, 0.4f * q).Unit()); }
                 s.Spin(glass);
             });
             s.MostSides = most;

@@ -11,7 +11,7 @@ Shader "Offroad/Trial/Truck"
         _DirtRange("Dirt reaches over, m", Float) = 2.4
         _MudLine("Surface of the mud in the world, m", Float) = -1000
         _Caked("Mud has reached this height on the truck, m", Float) = -10
-        _MudTint("Mud", Color) = (0.80, 0.66, 0.50, 1)
+        _MudTint("Mud", Color) = (0.95, 0.82, 0.65, 1)
         [ToggleUI] _Wheel("Is a wheel", Float) = 0
         _Glow("Lamps", Range(0, 8)) = 1
         [NoScaleOffset] _Mask("Shade, wear, dirt, water", 2D) = "red" {}
@@ -58,10 +58,16 @@ Shader "Offroad/Trial/Truck"
                 half3 facing = abs(i.normalOS);
                 float2 plane = facing.y > 0.65 ? p.xz : facing.x > 0.6 ? p.zy : p.xy;
                 half3 clay = SAMPLE_TEXTURE2D(_DirtMap, sampler_DirtMap, plane * 0.9).rgb;
+                clay = lerp(clay, dot(clay, half3(0.3, 0.55, 0.15)), 0.22); // on the truck it is thin and dry, so greyer than in the hole
                 half cloud = SAMPLE_TEXTURE2D(_DirtMap, sampler_DirtMap, plane * 0.23 + 0.4).g;
                 half speckle = (clay.g * 0.45 + cloud) * 5 - 0.75; // about -0.5 to 0.5
 
-                if (coat > 1.5) albedo *= _Paint.rgb;
+                if (coat > 1.5)
+                {
+                    // Sun has bleached what faces up, and no panel has quite the same tone all over.
+                    half bleached = _Age * (0.25 + 0.75 * saturate(i.normalOS.y)) * 0.35;
+                    albedo = lerp(albedo, dot(albedo, half3(0.3, 0.5, 0.2)) * half3(1.22, 1.20, 1.08), bleached) * _Paint.rgb * (0.92 + 0.35 * cloud);
+                }
                 albedo *= 1 + (fine.b * 2 - 1) * 0.55;
                 smoothness += (fine.a * 2 - 1) * 0.22;
 
@@ -76,16 +82,21 @@ Shader "Offroad/Trial/Truck"
 
                 // Dust as a thin film, thicker in corners and where the wheels throw it; streaks where water ran.
                 half height = _Wheel > 0.5 ? 0.12 : saturate((p.y - _DirtLow) / _DirtRange);
-                half film = saturate(_Dirt * 1.5) * 0.30 * (1 - height * 0.55) + gather * (0.10 + 0.55 * _Dirt) + max(0, speckle) * 0.10;
+                // Some of it never goes away any more: that comes with age, in clouds, most of it low and in corners.
+                half low = 1 - height;
+                half film = saturate(_Dirt * 1.5) * 0.30 * (1 - height * 0.55) + gather * 0.55 * _Dirt + max(0, speckle) * 0.10;
+                film += _Age * (0.06 + (0.30 + 0.30 * metal) * low * low + 0.45 * gather) * saturate(0.9 + speckle);
                 film = saturate(film * (1 - 0.45 * leak) + leak * 0.10);
-                half mud = smoothstep(0.05, 0.50, _Dirt * 1.5 - height * 1.35 + speckle * 0.50 + (gather - 0.42) * (0.35 + 1.1 * _Dirt));
+                half mud = smoothstep(0.0, 0.50, _Dirt * 1.5 - height * 1.12 + speckle * 0.50 + gather * (0.25 + 0.8 * _Dirt));
+                // The ground rubs the heads of the tread clean; mud stays in the grooves until the tyre is full of it.
+                mud *= 1 - _Wheel * smoothstep(0.532, 0.546, length(p.yz)) * saturate(1.5 - _Dirt * 2.6) * 0.92;
                 // Mud the truck stood in stays up to the height it reached; what is under its surface now is wet.
                 half caked = smoothstep(0.10, -0.06, p.y - _Caked + speckle * 0.16) * (1 - _Wheel);
                 half wet = smoothstep(0.10, -0.03, i.positionWS.y - _MudLine + speckle * 0.12);
                 mud = max(mud, max(caked, wet));
                 half thick = saturate(mud * 1.6 - 0.6);
 
-                half3 dry = clay * _MudTint.rgb * 1.25, damp = clay * _MudTint.rgb * 0.62;
+                half3 dry = clay * _MudTint.rgb, damp = dry * half3(0.62, 0.60, 0.58); // damp as the ground in the mud hole
                 albedo = lerp(albedo, half3(0.235, 0.195, 0.145), film);
                 albedo = lerp(albedo, lerp(dry, damp, max(wet, caked * 0.6)), mud);
                 smoothness = lerp(smoothness * (1 - film * 0.75), lerp(0.16, 0.62, wet), mud);
@@ -97,7 +108,8 @@ Shader "Offroad/Trial/Truck"
                 half2 lumps = UnpackNormal(SAMPLE_TEXTURE2D(_DirtBump, sampler_DirtMap, plane * 0.9)).xy;
                 normal = Bumped(normal, i.positionWS, plane, lumps * mud * 0.9);
 
-                half4 color = Light(i, albedo, normal, saturate(smoothness), saturate(metal), open, i.color.rgb * i.stuff.w * _Glow * (1 - mud), 1);
+                open *= 1 - 0.45 * saturate(-normal.y); // the ground below gives back less than the sky
+                half4 color = Shaded(i, albedo, normal, saturate(smoothness), saturate(metal), open, i.color.rgb * i.stuff.w * _Glow * (1 - mud), 1);
                 color.rgb = MixFog(color.rgb, i.shade.w);
                 return color;
             }

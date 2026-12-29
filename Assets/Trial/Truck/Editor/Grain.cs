@@ -146,7 +146,7 @@ namespace Offroad.Trial
                 for (int x = 0; x < Size; x++)
                 {
                     float dx = at[y * Size + (x + 1) % Size].x - at[y * Size + (x + Size - 1) % Size].x, dy = at[(y + 1) % Size * Size + x].x - at[(y + Size - 1) % Size * Size + x].x;
-                    Vector3 n = new Vector3(-dx * 2.2f, -dy * 2.2f, 1f).normalized, p = at[y * Size + x];
+                    Vector3 n = new Vector3(-dx * 2.2f, -dy * 2.2f, 1f).Unit(), p = at[y * Size + x];
                     picture[(low + y) * width + left + x] = new Color32(Byte(n.x * 0.5f + 0.5f), Byte(n.y * 0.5f + 0.5f), Byte(0.5f + p.y * 0.5f), Byte(0.5f + p.z * 0.5f));
                 }
             });

@@ -137,11 +137,11 @@ namespace Offroad.Trial
         private static void Arm(Sculpt s, Vector3 a, Vector3 b, float radius, bool bushes)
         {
             s.Skin = Skin.Black;
-            Vector3 d = (b - a).normalized;
+            Vector3 d = (b - a).Unit();
             s.Bar(a + d * 0.030f, b - d * 0.030f, radius, 0f, 12);
             foreach (Vector3 e in new[] { a, b })
             {
-                Vector3 across = bushes ? Vector3.right : Vector3.Cross(d, Vector3.up).normalized;
+                Vector3 across = bushes ? Vector3.right : Vector3.Cross(d, Vector3.up).Unit();
                 s.Skin = Skin.Black;
                 s.Bar(e - across * 0.034f, e + across * 0.034f, radius * 1.65f, 0.004f, 12);
                 s.Skin = Skin.Rubber;
@@ -154,7 +154,7 @@ namespace Offroad.Trial
 
         private static void Damper(Sculpt s, int axle, float side, int k)
         {
-            Vector3 top = Plan.DamperHigh(axle, side), foot = Plan.DamperLow(axle, side), d = (foot - top).normalized;
+            Vector3 top = Plan.DamperHigh(axle, side), foot = Plan.DamperLow(axle, side), d = (foot - top).Unit();
             float length = (foot - top).magnitude;
             void Eye(Vector3 at) { s.Skin = Skin.Rubber; s.Bar(at - Vector3.right * 0.026f, at + Vector3.right * 0.026f, 0.030f, 0f, 10); s.Skin = Skin.Zinc; s.Bar(at - Vector3.right * 0.040f, at + Vector3.right * 0.040f, 0.010f, 0f, 6); }
             // Upper half with its dust tube, lower half slides in it.
@@ -201,7 +201,7 @@ namespace Offroad.Trial
 
         private static void Shaft(Sculpt s, int axle)
         {
-            Vector3 a = Plan.ShaftFrom[axle], b = Plan.ShaftTo[axle], d = (b - a).normalized;
+            Vector3 a = Plan.ShaftFrom[axle], b = Plan.ShaftTo[axle], d = (b - a).Unit();
             float length = (b - a).magnitude;
             void Joint(Vector3 at, Vector3 way)
             {

@@ -32,9 +32,10 @@ namespace Offroad.Trial
         private static Vector3 Round(Vector3 p)
         {
             float way = Mathf.Abs(p.x), sign = Mathf.Sign(p.x);
-            Vector2 at = Skin1[way + 0.10f], ahead = Skin1[way + 0.102f], along = (ahead - at).normalized;
+            Vector2 at = Skin1[way + 0.10f], ahead = Skin1[way + 0.102f], along = (ahead - at).Unit();
             var up = new Vector2(-along.y, along.x);
-            Vector2 q = at + up * p.z;
+            // Blocks grow little sideways: over the shoulder they end where the tyre is as wide as the vehicle says.
+            var q = new Vector2(at.x + up.x * p.z * 0.24f, at.y + up.y * p.z);
             float a = p.y / R;
             return new Vector3(q.x * sign, q.y * Mathf.Cos(a), q.y * Mathf.Sin(a));
         }
@@ -43,7 +44,7 @@ namespace Offroad.Trial
         {
             s.Skin = Skin.Tyre;
             var line = new Line();
-            void Add(float x, float r, float nx, float nr) => line.Add(new Vector2(x, r), new Vector2(nx, nr).normalized);
+            void Add(float x, float r, float nx, float nr) => line.Add(new Vector2(x, r), new Vector2(nx, nr).Unit());
             // Both sides with raised rings; the outline runs along +x so that it faces outwards.
             var half = new List<(Vector2 p, Vector2 n)>();
             int steps = s.Level == 0 ? 8 : s.Level == 1 ? 6 : 3;
@@ -51,7 +52,7 @@ namespace Offroad.Trial
             for (int i = 0; i <= steps; i++)
             {
                 float t = Mathf.Lerp(0.10f, end - 0.001f, Mathf.Pow(i / (float)steps, 0.8f));
-                Vector2 p = Skin1[t], d = (Skin1[t + 0.002f] - Skin1[t - 0.002f]).normalized;
+                Vector2 p = Skin1[t], d = (Skin1[t + 0.002f] - Skin1[t - 0.002f]).Unit();
                 half.Add((p, new Vector2(-d.y, d.x)));
             }
             for (int i = half.Count - 1; i > 0; i--) Add(-half[i].p.x, half[i].p.y, -half[i].n.x, half[i].n.y);
@@ -60,14 +61,14 @@ namespace Offroad.Trial
             if (s.Level > 1) return;
             // Rings on the side wall: rim protector and two lines where size and maker would stand.
             foreach (float side in new[] { 1f, -1f })
-            foreach (Vector3 ring in new[] { new Vector3(0.452f, 0.006f, 0.004f), new Vector3(0.398f, 0.004f, 0.0025f), new Vector3(0.326f, 0.010f, 0.006f) })
+            foreach (Vector3 ring in new[] { new Vector3(0.452f, 0.006f, 0.004f), new Vector3(0.326f, 0.010f, 0.006f) })
             {
                 if (side < 0f || (ring.z < 0.005f && s.Level > 0)) continue;
                 float x = SideAt(ring.x);
                 var rib = new Line();
                 rib.Add(new Vector2(side * (x - 0.004f), ring.x + ring.y + ring.z), new Vector2(side * 0.5f, 0.85f));
-                rib.Add(new Vector2(side * (x + ring.z), ring.x + ring.y), new Vector2(side, 0.3f).normalized);
-                rib.Add(new Vector2(side * (x + ring.z), ring.x - ring.y), new Vector2(side, -0.3f).normalized);
+                rib.Add(new Vector2(side * (x + ring.z), ring.x + ring.y), new Vector2(side, 0.3f).Unit());
+                rib.Add(new Vector2(side * (x + ring.z), ring.x - ring.y), new Vector2(side, -0.3f).Unit());
                 rib.Add(new Vector2(side * (x - 0.004f), ring.x - ring.y - ring.z), new Vector2(side * 0.5f, -0.85f));
                 s.Spin(rib, 0f, 360f, s.Level == 0 ? 34 : 20);
             }
@@ -123,11 +124,11 @@ namespace Offroad.Trial
                 // Long arm that runs over the shoulder, its foot stepped.
                 Lug(Height, Block(s.Level, shift, Mirror(new[] { 0.082f, -0.004f, 0.128f, -0.044f, 0.226f, -0.046f, 0.226f, 0.012f, 0.150f, 0.014f, 0.140f, 0.030f, 0.098f, 0.034f })), cut);
                 // Short shoulder block in the gap.
-                Lug(Height, Block(s.Level, shift + pitch * 0.5f, Mirror(new[] { 0.120f, -0.024f, 0.206f, -0.034f, 0.206f, 0.016f, 0.132f, 0.022f })), cut, m < 0f);
+                Lug(Height, Block(s.Level, shift + pitch * 0.5f, Mirror(new[] { 0.120f, -0.024f, 0.206f, -0.034f, 0.206f, 0.016f, 0.132f, 0.022f })), cut, true);
                 // Middle: two arrow-shaped blocks that lock into those of the other side.
                 Lug(Height + 0.0008f, Block(s.Level, shift, Mirror(new[] { -0.018f, 0.030f, 0.006f, -0.028f, 0.066f, -0.062f, 0.078f, -0.026f, 0.066f, 0.004f, 0.020f, 0.052f })), null);
                 if (s.Level > 0) continue;
-                Lug(Height + 0.0005f, Block(s.Level, shift + pitch * 0.5f, Mirror(new[] { 0.040f, 0.012f, 0.058f, -0.030f, 0.106f, -0.044f, 0.104f, 0.006f, 0.066f, 0.036f })), null);
+                Lug(Height + 0.0005f, Block(s.Level, shift + pitch * 0.5f, Mirror(new[] { 0.040f, 0.012f, 0.058f, -0.030f, 0.106f, -0.044f, 0.104f, 0.006f, 0.066f, 0.036f })), null, true);
                 if (s.Level > 0 || m < 0f || i % 2 == 1) continue;
                 // Low claw on the side wall below the long arm.
                 Lug(0.010f, Block(s.Level, shift, Mirror(new[] { 0.236f, -0.034f, 0.268f, -0.026f, 0.268f, 0.000f, 0.236f, 0.004f })), null);
@@ -144,7 +145,7 @@ namespace Offroad.Trial
             foreach (float side in new[] { 1f, -1f })
             {
                 Quaternion turn = Quaternion.Euler((i + (side > 0f ? 0f : 0.5f)) * 360f / 11f, 0f, 0f);
-                s.Place(turn * new Vector3(side * 0.10f, 0.530f, 0f), turn * Quaternion.Euler(0f, side * 20f, 0f)).Box(0.19f, 0.038f, 0.095f, 0f);
+                s.Place(turn * new Vector3(side * 0.10f, 0.530f, 0f), turn * Quaternion.Euler(0f, side * 20f, 0f)).Box(0.18f, 0.038f, 0.095f, 0f);
             }
             s.Least = 1f;
         }

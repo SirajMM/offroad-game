@@ -51,7 +51,7 @@ Shader "Offroad/Trial/Glass"
                 half clean = screen * max(Wiped(i.uv.xy, float2(-0.80, 1.548)), Wiped(i.uv.xy, float2(0.34, 1.548)));
                 film *= lerp(1, 0.10, clean);
                 half tint = lens > 0.5 ? 0.06 : 0.30, cover = saturate(tint + film * 0.75);
-                half4 lit = Light(i, lerp(i.color.rgb, half3(0.33, 0.29, 0.23), film), normal, lerp(0.97, 0.35, film), 0, 1, 0, 1);
+                half4 lit = Shaded(i, lerp(i.color.rgb, half3(0.33, 0.29, 0.23), film), normal, lerp(0.97, 0.35, film), 0, 1, 0, 1);
                 // More mirror at a flat angle.
                 half edge = pow(1 - saturate(dot(normal, view)), 5);
                 cover = saturate(cover + edge * 0.6);
