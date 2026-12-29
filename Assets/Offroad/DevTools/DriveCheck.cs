@@ -93,6 +93,7 @@ namespace Offroad
 
         private void Finish()
         {
+            Trial.TruckModelCheck.Shown(this);
             Debug.Log("DRIVECHECK " + (_failed ? "FAILED" : "PASSED"));
             if (Application.isBatchMode) Quit(_failed ? 1 : 0);
         }

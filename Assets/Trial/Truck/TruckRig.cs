@@ -50,6 +50,9 @@ namespace Offroad.Trial
         private readonly List<Material> _bodyLooks = new List<Material>(), _wheelMaterials = new List<Material>();
         private float _turn, _lastSpin, _caked = -10f, _mud = -1000f;
 
+        /// <summary>Frames in which a prototype was shown and moved; tells a test that it really ran with it.</summary>
+        public static int Followed { get; private set; }
+
         /// <summary>Mud that has stuck to the truck up to this height above its frame; read by the test.</summary>
         public float CakedTo => _caked;
 
@@ -96,7 +99,9 @@ namespace Offroad.Trial
 
         private void LateUpdate()
         {
-            if (_truck != null) Follow();
+            if (_truck == null) return;
+            Follow();
+            Followed++;
         }
 
         /// <summary>Puts every part where the simulation has it now.</summary>

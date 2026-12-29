@@ -22,6 +22,12 @@ namespace Offroad.Trial
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
         private static void Choose() => TruckPrototype.On = CheckMode.On && CheckMode.Parts.EndsWith(Word);
 
+        /// <summary>At the end of a part that was asked for with the prototype: was it really there?</summary>
+        public static void Shown(DriveCheck check)
+        {
+            if (TruckPrototype.On) check.Report("the prototype was shown during this part", TruckRig.Followed > 100, $"{TruckRig.Followed} frames");
+        }
+
         public static IEnumerator Run(DriveCheck check, string folder)
         {
             _folder = folder;
@@ -39,6 +45,17 @@ namespace Offroad.Trial
             foreach (SkinnedMeshRenderer skin in rig.GetComponentsInChildren<SkinnedMeshRenderer>(true)) { skin.updateWhenOffscreen = true; skin.forceMatrixRecalculationPerRender = true; }
             Measure(check, rig);
             Sound(check, rig);
+            // The front wheels are turned here: swivels and steering wheel have to go along.
+            float turned = 0f, wrong = 0f;
+            for (int side = 0; side < 2; side++)
+            {
+                Vector3 across = Hub(1 - side).localRotation * Vector3.right;
+                float hub = Mathf.Atan2(-across.z, across.x) * Mathf.Rad2Deg;
+                turned = Mathf.Max(turned, Mathf.Abs(hub));
+                wrong = Mathf.Max(wrong, Mathf.Abs(Mathf.DeltaAngle(rig.bones[rig.knuckleBone + side].localEulerAngles.y, hub)));
+            }
+            float handwheel = Quaternion.Angle(rig.steeringWheel.localRotation, rig.steeringTilt);
+            check.Report("swivels and steering wheel turn with the front wheels", turned > 3f && wrong < 1f && handwheel > 5f, $"wheels {turned:0.0}, swivels {wrong:0.00} off, steering wheel {handwheel:0} degrees");
             yield return Freeze();
             view.fieldOfView = 34f;
             yield return Both("1-front", new Vector3(5.6f, 0.15f, 9.4f), new Vector3(0.1f, 0.55f, 0.6f));
@@ -85,6 +102,9 @@ namespace Offroad.Trial
             check.Report("the axles are twisted for the picture", twist > 8f, $"{twist:0} degrees, most {most:0}");
             float off = 0f;
             for (int i = 0; i < 6; i++) off = Mathf.Max(off, Vector3.Distance(rig.wheels[i].position, Hub(i).position));
+            float lean = 0f;
+            for (int a = 0; a < _truck.axles.Length; a++) lean = Mathf.Max(lean, Mathf.Abs(Mathf.DeltaAngle(rig.bones[rig.axleBone + a].localEulerAngles.z, Roll(a))));
+            check.Report("the axles lean with their wheels", lean < 0.5f, $"{lean:0.00} degrees off");
             check.Report("no moving part is torn", Torn(rig, out string torn), torn);
             check.Report("the wheels follow on rocks", off < 0.001f, $"{off * 1000f:0.0} mm");
 
