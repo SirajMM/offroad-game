@@ -16,6 +16,9 @@ half3 SoftLight(half3 n)
     return n.y > 0 ? lerp(_TrialSides.rgb, _TrialSky.rgb, n.y) : lerp(_TrialSides.rgb, _TrialGround.rgb, -n.y);
 }
 
+// The same with the headlights of the truck.
+half3 SoftLight(half3 n, float3 p) { return SoftLight(n) + LampLight(p, n); }
+
 half UnderTruck(float3 p)
 {
     float3 d = p - _TrialTruck.xyz;

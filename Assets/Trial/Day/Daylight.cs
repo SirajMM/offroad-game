@@ -1,0 +1,153 @@
+using UnityEngine;
+
+namespace Offroad.Trial
+{
+    public enum DayTime { Day, Evening, Night }
+
+    /// <summary>
+    /// Trial: the same place in the evening and by moonlight, and the truck's headlights. Only light and sky change; nothing here is read by the simulation. The time stands still, there is no weather, and
+    /// headlights throw no shadows.
+    /// </summary>
+    public class Daylight : MonoBehaviour
+    {
+        private static readonly int LampAt = Shader.PropertyToID("_LampAt"), LampWay = Shader.PropertyToID("_LampWay"), LampRight = Shader.PropertyToID("_LampRight"), LampColour = Shader.PropertyToID("_LampColour");
+        private static readonly int DayHaze = Shader.PropertyToID("_TrialDayHaze"), SunHaze = Shader.PropertyToID("_TrialSunHaze"), SunWay = Shader.PropertyToID("_TrialSunWay");
+        private static readonly int SkyLight = Shader.PropertyToID("_TrialSky"), SideLight = Shader.PropertyToID("_TrialSides"), GroundLight = Shader.PropertyToID("_TrialGround");
+        // Where the glass is, in the frame of the truck, and how it looks down a little.
+        private static readonly Vector3 Lamp = new Vector3(0.95f, 0.80f, 3.62f);
+        private static readonly Color Bulb = new Color(1f, 0.90f, 0.74f); // halogen, about 3200 K against daylight, as the eye sees it at night
+        private const float Dip = 0.6f; // degrees
+        private const float Strength = 170f;
+
+        public TruckController truck;
+        private readonly Vector4[] _at = new Vector4[2];
+        private Light _sun, _left, _right;
+        private Material _today, _other;
+        private Quaternion _sunTurn;
+        private Color _sunColour, _skyColour, _sides, _ground, _fog;
+        private float _sunStrength, _mirror;
+
+        public DayTime Now { get; private set; }
+        public bool Lamps { get; private set; }
+
+        public static Daylight Begin(TruckController truck)
+        {
+            var day = new GameObject("Trial: time of day").AddComponent<Daylight>();
+            day.truck = truck;
+            return day;
+        }
+
+        private void Awake()
+        {
+            _sun = RenderSettings.sun;
+            _today = RenderSettings.skybox;
+            (_sunTurn, _sunColour, _sunStrength) = (_sun.transform.rotation, _sun.color, _sun.intensity);
+            (_skyColour, _sides, _ground) = (RenderSettings.ambientSkyColor, RenderSettings.ambientEquatorColor, RenderSettings.ambientGroundColor);
+            (_fog, _mirror) = (RenderSettings.fogColor, RenderSettings.reflectionIntensity);
+            _other = new Material(Resources.Load<Shader>("TrialSky")) { name = "Trial sky" };
+            _other.SetTexture("_MainTex", _today.GetTexture("_MainTex"));
+            _other.SetFloat("_Rotation", _today.GetFloat("_Rotation"));
+            _left = Spot("left");
+            _right = Spot("right");
+        }
+
+        /// <summary>For the few things that keep Unity's own shader: logs, crates and huts.</summary>
+        private Light Spot(string side)
+        {
+            var spot = new GameObject("Headlight " + side).AddComponent<Light>();
+            spot.transform.SetParent(transform, false);
+            spot.type = LightType.Spot;
+            spot.spotAngle = 80f;
+            spot.innerSpotAngle = 20f;
+            spot.range = 70f;
+            spot.color = Bulb;
+            spot.intensity = Strength * 0.5f;
+            spot.shadows = LightShadows.None;
+            spot.enabled = false;
+            return spot;
+        }
+
+        private void OnDestroy()
+        {
+            if (_sun != null) Show(DayTime.Day, false);
+            Destroy(_other);
+        }
+
+        public void Show(DayTime time, bool lamps)
+        {
+            (Now, Lamps) = (time, lamps);
+            _left.enabled = _right.enabled = lamps;
+            if (!lamps) Shader.SetGlobalVector(LampWay, Vector4.zero);
+            if (time == DayTime.Day)
+            {
+                Light(_sunTurn, _sunColour, _sunStrength, _skyColour, _sides, _ground, _fog, _mirror);
+                RenderSettings.skybox = _today;
+                Shader.SetGlobalVector(DayHaze, Vector4.zero);
+                Shader.SetGlobalVector(SunHaze, new Vector4(0.18f, 0.145f, 0.095f));
+            }
+            else if (time == DayTime.Evening)
+            {
+                // The sun 9 degrees up, further round than by day: long shadows across the roads, its light through much air.
+                Quaternion turn = Quaternion.Euler(9f, _sunTurn.eulerAngles.y + 38f, 0f);
+                Light(turn, new Color(1f, 0.60f, 0.30f), 2.3f, Linear(0.20f, 0.235f, 0.33f), Linear(0.25f, 0.195f, 0.165f), Linear(0.085f, 0.066f, 0.050f), Linear(0.36f, 0.25f, 0.20f), _mirror * 0.42f);
+                Sky(1.4f, 0.35f, new Vector4(1.02f, 0.60f, 0.40f), new Vector4(0.30f, 0.36f, 0.54f), new Vector4(1.5f, 0.62f, 0.22f), new Vector4(40f, 20f, 8f), 0f);
+                Shader.SetGlobalVector(DayHaze, new Vector4(0.52f, 0.36f, 0.30f, 1f));
+                Shader.SetGlobalVector(SunHaze, new Vector4(0.62f, 0.27f, 0.095f));
+            }
+            else
+            {
+                // The moon stands where the sun of the picture is. Far brighter against the lamps than a real one, as in films: an eye gets used to the dark, a screen does not.
+                Light(_sunTurn, new Color(0.62f, 0.76f, 1f), 0.16f, Linear(0.016f, 0.023f, 0.038f), Linear(0.012f, 0.016f, 0.025f), Linear(0.006f, 0.007f, 0.009f), Linear(0.010f, 0.014f, 0.022f), _mirror * 0.035f);
+                Sky(0.9f, 0.45f, new Vector4(0.020f, 0.028f, 0.044f), new Vector4(0.014f, 0.021f, 0.040f), new Vector4(0.030f, 0.038f, 0.052f), new Vector4(1.6f, 1.7f, 1.8f), 0.5f);
+                Shader.SetGlobalVector(DayHaze, new Vector4(0.018f, 0.025f, 0.040f, 1f));
+                Shader.SetGlobalVector(SunHaze, new Vector4(0.006f, 0.008f, 0.011f));
+            }
+            Follow();
+        }
+
+        private static Color Linear(float r, float g, float b) => new Color(r, g, b).gamma; // amounts of light
+
+        private void Light(Quaternion turn, Color colour, float strength, Color sky, Color sides, Color ground, Color fog, float mirror)
+        {
+            _sun.transform.rotation = turn;
+            (_sun.color, _sun.intensity) = (colour, strength);
+            (RenderSettings.ambientSkyColor, RenderSettings.ambientEquatorColor, RenderSettings.ambientGroundColor) = (sky, sides, ground);
+            (RenderSettings.fogColor, RenderSettings.reflectionIntensity) = (fog, mirror);
+            Shader.SetGlobalVector(SunWay, -_sun.transform.forward);
+            Shader.SetGlobalColor(SkyLight, sky.linear);
+            Shader.SetGlobalColor(SideLight, sides.linear);
+            Shader.SetGlobalColor(GroundLight, ground.linear);
+        }
+
+        private void Sky(float most, float grey, Vector4 low, Vector4 high, Vector4 glow, Vector4 disc, float stars)
+        {
+            _other.SetFloat("_Exposure", _today.GetFloat("_Exposure"));
+            _other.SetFloat("_Most", most);
+            _other.SetFloat("_Grey", grey);
+            _other.SetVector("_Low", low);
+            _other.SetVector("_High", high);
+            _other.SetVector("_Glow", glow);
+            _other.SetVector("_Disc", disc);
+            _other.SetFloat("_Stars", stars);
+            RenderSettings.skybox = _other;
+        }
+
+        private void LateUpdate() => Follow();
+
+        private void Follow()
+        {
+            if (!Lamps || truck == null) return;
+            Transform t = truck.transform;
+            Quaternion turn = t.rotation * Quaternion.Euler(Dip, 0f, 0f);
+            Vector3 way = turn * Vector3.forward, right = turn * Vector3.right;
+            Vector3 a = t.TransformPoint(new Vector3(-Lamp.x, Lamp.y, Lamp.z)), b = t.TransformPoint(Lamp);
+            (_at[0], _at[1]) = (a, b);
+            Shader.SetGlobalVectorArray(LampAt, _at);
+            Shader.SetGlobalVector(LampRight, right);
+            Shader.SetGlobalVector(LampWay, new Vector4(way.x, way.y, way.z, Strength));
+            Shader.SetGlobalColor(LampColour, Bulb.linear);
+            _left.transform.SetPositionAndRotation(a, turn);
+            _right.transform.SetPositionAndRotation(b, turn);
+        }
+    }
+}

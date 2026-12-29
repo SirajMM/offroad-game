@@ -63,6 +63,7 @@ half4 Shade(Varyings i, half3 albedo, float3 normal, half smoothness, half metal
     surface.alpha = 1;
 
     half4 color = UniversalFragmentPBR(input, surface);
+    color.rgb += (albedo * (1 - metallic) + 0.03) * LampLight(i.positionWS, input.normalWS);
     // Trial: haze that matches the sky, only when Assets/Trial/Ground has switched it on.
     UNITY_BRANCH
     if (_TrialAir.w > 0.5)

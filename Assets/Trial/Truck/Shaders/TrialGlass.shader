@@ -91,6 +91,8 @@ Shader "Offroad/Trial/Glass"
                     // The sun on the ribs: small sparks, held low so that a lamp that is off never looks lit.
                     half3 h = SafeNormalize(sun.direction + view);
                     light += sun.color * sun.shadowAttenuation * min(0.35, pow(saturate(dot(normal, h)), 220) * 0.6) * (1 - film);
+                    // Lit from behind: bright towards the way the lamp looks, in stripes from the ribs.
+                    if (_LampWay.w > 0) light += _LampColour.rgb * (front ? 1 : 0) * (0.8 + 7 * pow(saturate(dot(view, _LampWay.xyz)), 3)) * (0.65 + 0.7 * saturate(dot(normal, _LampWay.xyz)));
                 }
                 return half4(MixFogColor(light, unity_FogColor.rgb * alpha, i.shade.w), alpha);
             }
