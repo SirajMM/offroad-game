@@ -27,6 +27,7 @@ namespace Offroad.Trial
         private readonly Vector4[] _values;
         private readonly float[] _low, _pressed, _work;
         private readonly int _nx, _nz;
+        private readonly bool _onRoad;
         private readonly MaterialPropertyBlock _block = new MaterialPropertyBlock(), _mark = new MaterialPropertyBlock();
         private readonly CommandBuffer _printing = new CommandBuffer { name = "Trial: tread" };
         private readonly Bounds _bounds;
@@ -65,13 +66,14 @@ namespace Offroad.Trial
             _near = new Material(skin);
             _near.EnableKeyword("_FINE");
             Transform t = mud.transform;
+            _onRoad = t.position.y != 0f || mud.name.EndsWith(" mud") && mud.name != "Deep mud";
             foreach (Material m in new[] { _far, _near })
             {
                 m.SetTexture(ShapeId, _shape);
                 m.SetTexture(PrintId, Texture2D.blackTexture);
                 m.SetVector(PatchId, new Vector4(t.position.x, t.position.y, t.position.z, mud.Field.Cell));
                 m.SetVector(TurnId, new Vector4(t.right.x, t.right.z, t.forward.x, t.forward.z));
-                m.SetFloat("_OnRoad", t.position.y != 0f || mud.name.EndsWith(" mud") && mud.name != "Deep mud" ? 1f : 0f);
+                m.SetFloat("_OnRoad", _onRoad ? 1f : 0f);
                 m.SetVector(CellsId, new Vector4(_nx, _nz, mud.Corner.x, mud.Corner.y));
             }
             _bounds = _pieces[0].bounds;
@@ -192,6 +194,13 @@ namespace Offroad.Trial
                 // Water stands in pools of a few metres with wet floor between them; on untouched mud only the hollows between crumbs fill.
                 float uneven = Mathf.PerlinNoise(x * 0.035f + 11f, z * 0.035f + 5f), deep = Mathf.Clamp01(-_low[i] / 0.10f);
                 float water = _low[i] + Mathf.Lerp(Mathf.SmoothStep(-0.014f, 0.009f, (uneven - 0.5f) / 0.25f), Mathf.SmoothStep(-0.022f, 0.050f, (uneven - 0.36f) / 0.28f), deep);
+                if (_onRoad)
+                {
+                    // In a road it stands in long pools along the two wheel tracks, which run together where the hole is wettest. Picture only; at most 3.4 cm above the lowest place.
+                    float track = Mathf.Abs(Mathf.Abs(x - (_nx - 1) * 0.5f) * _mud.Field.Cell - 1.05f) / 0.55f;
+                    float wander = Mathf.PerlinNoise(x * 0.055f + 31f, z * 0.022f + 8f) + 0.35f * (Mathf.PerlinNoise(x * 0.16f + 3f, z * 0.12f + 40f) - 0.5f) + 0.20f * Mathf.Exp(-track * track);
+                    water = Mathf.Max(water, _low[i] + Mathf.SmoothStep(-0.028f, 0.034f, (wander - 0.46f) / 0.26f));
+                }
                 int inside = Mathf.Min(Mathf.Min(x, _nx - 1 - x), Mathf.Min(z, _nz - 1 - z));
                 _values[i] = new Vector4(shown[i], water, Mathf.Clamp01(heights[i] / 0.10f), Amount(x, z, inside * _mud.Field.Cell, _pressed[i]));
             }
