@@ -4,6 +4,8 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **Less garbage while driving, and a steady look at lost cargo** (0.12). The way to the goal, worked out twice a second, is written into lists that are used again, and so are the triangles of mud that
+  changes between near and far (D29, part of D20). The ways are the same as before. The camera no longer jumps into the truck when lost cargo lies in front of it (D30); walls and ground still hold it back.
 - **New interface, second step, in development builds only:** map, jobs, routes, truck setup and receipt are now in the new look too, so with it no old page is left. The map
   is moved with one finger and made larger with two; a job or route chosen in the list is shown on the map, and a place or road touched on the map is chosen in the list. What cannot
   be done now says why, such as "Unload first". Giving up a job asks once more. The truck setup says in one line what each value does. A new best result is named on the receipt.

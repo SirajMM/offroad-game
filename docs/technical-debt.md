@@ -25,8 +25,6 @@ solved, and name it in the changelog. Numbers are not used again.
 | D14 | Snow grip and snow colour use different formulas | code | `Land.Snow`, `OffroadGround.shader` |
 | D15 | Mud meshes are rebuilt on the processor and the mud picture is sent again up to 10 times a second | code | `Runtime/MudField.cs` |
 | D16 | No LOD for rocks and hills; no occlusion culling; everything but far mud on phones casts shadows | code | `Scenery`, `LandMesh` |
-| D29 | On phones, `MudField.Simplify` makes a new list of triangles whenever a piece of mud changes between fine and plain, about 25 m from the camera: 13.5 KB for a fine one. While the camera moves past mud, also behind the main menu, this is 0.3 to 1 MB in 3 s. Two lists made once for each size of piece would do | code; the amounts fit the frames of 35.5 and 49.0 KB on the phone | `Runtime/MudField.cs` |
-| D30 | Lost cargo gets a collider the camera takes for an obstacle, so for a moment it looks from inside the truck bed. In both interfaces | seen in a picture | `CargoBed.Spill`, `TruckCamera` |
 
 ## Low
 
@@ -34,7 +32,7 @@ solved, and name it in the changelog. Numbers are not used again.
 |---|---|---|---|
 | D18 | Path length and screen scale are each worked out in three places | code | `Delivery`, `DeliveryRun`, `DeliveryScreen`, `TruckSetup`, `RouteMap` |
 | D19 | Brown dust on snow and wet earth | code | `Runtime/WheelEffects.cs` |
-| D20 | Winch search and route finding make garbage, not every frame. The way to the goal is worked out anew every half second while a job is under way, also while time stands: about 36 KB each time for the job tested, the largest part of the garbage of the game | measured in the editor, fits the phone | `Winch.Search`, `DeliveryRun.Update`, `Jobs.Path` |
+| D20 | The search for something to winch to makes garbage, not every frame | code | `Winch.Search` |
 | D21 | Any Unity error counts as a failed driving test | measured | `DriveCheck.StopOnError` |
 | D22 | "Create Test Scene" gives the scene new IDs each time | measured | `Editor/OffroadMenu.cs` |
 | D23 | A restored truck stands in smooth mud: its ruts are not saved, only the depth of its wheels | measured | `Runtime/GameSave.cs`, `MudField` |
