@@ -15,6 +15,7 @@ namespace Offroad
     /// Trial, never merged: pictures and cost of the richer ground, part by part. The words after "ground":
     /// nothing: measures every part alone and all together at two places, twice, forwards and backwards;
     /// "pictures" with names of parts and places: before and after from fixed places ("each": every part alone as well); "drive": all of it on, for a person to drive;
+    /// "pictures walk": all of it on while the camera goes along the Forest Track in small steps ("slowly": 5 cm, "far": 5.5 m);
     /// "vehicle": all of it on during the scripted drive, whose checksum must stay the same.
     /// </summary>
     public class GroundTrial
@@ -128,7 +129,7 @@ namespace Offroad
             const int wide = 960, high = 540, places = 16;
             _view.GetComponent<TruckCamera>().enabled = false;
             Time.timeScale = 0f; // no wind between two pictures
-            _ground.Show(GroundPart.Cover | GroundPart.Floor);
+            _ground.Show(GroundPart.Cover | GroundPart.Floor | GroundPart.Trees); // of the trees: whether a shadow is missing
             var target = new RenderTexture(wide, high, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             var copy = new Texture2D(wide, high, TextureFormat.RGB24, false);
             Color32[] Now()
@@ -202,6 +203,7 @@ namespace Offroad
                 RenderTexture.active = null;
                 File.WriteAllBytes(Path.Combine(_folder, "ground-tread.png"), tread.EncodeToPNG());
             }
+            if (asked.Contains("walk")) { _ground.Show(parts == GroundPart.None ? GroundPart.All : parts); yield return Walk(asked.Contains("slowly") ? 0.05f : asked.Contains("far") ? 5.5f : 0.30f); yield break; }
             bool some = _places.Exists(p => asked.Contains(p.Name));
             foreach ((string name, Vector3 eye, Vector3 at) in _places)
             {
@@ -219,6 +221,31 @@ namespace Offroad
                     if (_ground.Count.Pieces > 0) Debug.Log($"DRIVECHECK ground {name} {p}: {_ground.Count.Pieces} small things, {_ground.Count.Triangles} triangles");
                 }
             }
+        }
+
+        /// <summary>The camera goes along the road in small steps, a picture for each, to see what jumps from one to the next.</summary>
+        private IEnumerator Walk(float step)
+        {
+            foreach ((string name, float from) in step > 1f ? new[] { ("far", 84f) } : new[] { ("forest", 104f), ("track", 204f) })
+                for (int i = 0; i < 36; i++)
+                {
+                    float along = from + i * step;
+                    // The height of the planned road: that of the ground has small steps at a mud hole, and the camera would jump there.
+                    Vector3 eye = On(0, along, -1.6f, 0f), at = On(0, along + 14f, 0.4f, 0f);
+                    _land.Routes[0].Sample(along, out _, out eye.y, out _, out _, out _);
+                    _land.Routes[0].Sample(along + 14f, out _, out at.y, out _, out _, out _);
+                    _view.transform.position = eye + Vector3.up * 2.2f;
+                    _view.transform.LookAt(at + Vector3.up * 0.4f);
+                    yield return Shot($"walk-{name}-{i:00}");
+                }
+        }
+
+        private Vector3 On(int route, float along, float side, float up)
+        {
+            _land.Routes[route].Sample(along, out float x, out _, out float z, out float dx, out float dz);
+            x += dz * side;
+            z -= dx * side;
+            return new Vector3(x, _land.Height(x, z) + up, z);
         }
 
         /// <summary>Drives into the first mud and stops there, the same way every time.</summary>
@@ -252,13 +279,6 @@ namespace Offroad
             Add("rut", new Vector3(-0.2f, 1.45f, t.position.z - 8.6f), new Vector3(-0.95f, -0.05f, t.position.z - 7.2f));
             Add("tread", new Vector3(1.05f, 1.3f, t.position.z - 4.9f), new Vector3(0.1f, -0.2f, t.position.z - 5.9f));
             Add("stones", new Vector3(-27.5f, 1.5f, 41f), new Vector3(-20f, 0.35f, 48f));
-            Vector3 On(int route, float along, float side, float up)
-            {
-                _land.Routes[route].Sample(along, out float x, out _, out float z, out float dx, out float dz);
-                x += dz * side;
-                z -= dx * side;
-                return new Vector3(x, _land.Height(x, z) + up, z);
-            }
             Add("forest", On(0, 116f, -1.6f, 2.2f), On(0, 130f, 0.4f, 0.4f)); // the first mud hole
             Add("track", On(0, 214f, -1.6f, 2.2f), On(0, 228f, 0.4f, 0.4f));
             Add("canyon", On(1, 60f, 1.2f, 2.2f), On(1, 74f, 0f, 0.8f));

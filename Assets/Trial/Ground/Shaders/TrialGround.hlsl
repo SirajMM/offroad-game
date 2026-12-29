@@ -9,6 +9,7 @@ TEXTURE2D(_RockAlbedo); TEXTURE2D(_RockNormal);
 TEXTURE2D(_TrialMap); SAMPLER(sampler_TrialMap);
 TEXTURE2D(_TrialBroad); SAMPLER(sampler_TrialBroad);
 TEXTURE2D(_TrialMore); // where water stays on the roads (r), how much of the sky trees hide (g)
+TEXTURE2D(_TrialCrumbs); SAMPLER(sampler_TrialCrumbs); // slope (r, g), height (b), cracks (a) of crumbled mud
 float4 _TrialMapPlace;
 
 struct Corner
@@ -88,12 +89,25 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
     half wheels = smoothstep(0.66, 0.24, abs(side - 1.05 + (broad.b - 0.4) * 0.12)) * road;
     #if defined(_LAND)
     // Not every truck takes the same line, and the ground gives way unevenly. Colour only: the shape of the road is that of the simulation.
-    if (_TrialForest.x > 0.5) wheels = smoothstep(0.78, 0.16, abs(side - 1.05 + (broad.b - 0.42) * 0.55) + (fine.b - 0.42) * 0.55) * road;
+    if (_TrialForest.x > 0.5) wheels = smoothstep(0.74, 0.14, abs(side - 1.05 + (broad.b - 0.42) * 0.40) + (fine.b - 0.42) * 0.30) * road;
+    #endif
+    // Wet earth: soaked in the tracks and hollows, dry on the crown, and uneven at 20 m, 2 m and 40 cm. One more picture is read, on such roads only.
+    half soak = 0, film = 0;
+    float2 turned = float2(p.x * 0.8 - p.z * 0.6, p.x * 0.6 + p.z * 0.8) / 2.3, tx = ddx(turned), ty = ddy(turned);
+    half4 mud = half4(0.5, 0.5, 0.42, 0.6);
+    #if defined(_LAND)
+    UNITY_BRANCH
+    if (_TrialForest.x > 0.5 && soaked > 0.02)
+    {
+        mud = SAMPLE_TEXTURE2D_GRAD(_TrialCrumbs, sampler_TrialCrumbs, turned, tx, ty);
+        soak = soaked * saturate(0.24 + 0.66 * wheels + 0.8 * more.r + (map.a - 0.5) * 0.8 + (0.42 - broad.b) * 0.6 + (0.42 - fine.b) * 0.5);
+        film = smoothstep(0.42, 0.95, soak + (0.42 - mud.b) * 0.6);
+    }
     #endif
 
     // Two photos, and for most of the ground only one of them is read.
     half patchy = (broad.b - 0.42) * (1 - road * 0.75); // wheels even a road out, so that its tracks stay plain to see
-    half pick = smoothstep(0.36, 0.60, map.a * 0.75 + patchy * 0.55 + 0.10 * road - soaked * 0.25 - map.g * 0.3);
+    half pick = smoothstep(0.36, 0.60, map.a * 0.75 + patchy * 0.55 + 0.10 * road - soaked * 0.25 - map.g * 0.3 - soak * 0.22);
     #if !defined(_LAND)
     pick *= smoothstep(0.55, 0.9, n.y); // the sides of the built hills are bare earth
     #endif
@@ -146,12 +160,21 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
 
     // Under trees: brown litter, with moss in cushions where it stays damp.
     half woods = saturate(more.g * 2.4 - 0.12) * free * _TrialForest.z * smoothstep(0.55, 0.8, n.y);
-    half mossy = smoothstep(0.40, 0.62, fine.b * 0.7 + broad.b * 0.45 - map.g * 0.18);
-    half3 floorMix = lerp((0.40 + 4.6 * albedo.g) * half3(0.066, 0.043, 0.026), (0.30 + 7 * albedo.g) * half3(0.040, 0.052, 0.015), mossy);
+    half mossy = smoothstep(0.32, 0.58, fine.b * 0.7 + broad.b * 0.45 - map.g * 0.18);
+    half3 floorMix = lerp((0.40 + 4.6 * albedo.g) * half3(0.066, 0.043, 0.026), (0.30 + 7 * albedo.g) * half3(0.050, 0.070, 0.020), mossy);
     albedo = lerp(albedo, floorMix, woods * 0.85);
 
     #if defined(_LAND)
-    albedo *= lerp(1, 0.56, wheels) * lerp(1, 0.62, soaked);
+    albedo *= lerp(1, lerp(0.56, 0.80, step(0.001, soak)), wheels) * lerp(1, 0.70, soaked);
+    // Wet earth is darker and warmer, and its small lumps stand out where no wheel has pressed them flat.
+    albedo *= lerp(1, half3(0.50, 0.45, 0.40), soak) * lerp(1, 0.55 + 0.75 * mud.b, soaked * 0.8);
+    bump = bump * lerp(1, 0.40, soak) + (mud.rg * 2 - 1) * (soaked * lerp(0.75, 0.25, wheels) * (1 - far));
+    // Tracks are pressed in a little. Light only: the shape is that of the simulation.
+    float2 gx = ddx(p.xz), gy = ddy(p.xz), gs = float2(ddx(side), ddy(side));
+    float area = gx.x * gy.y - gx.y * gy.x;
+    float2 across = float2(gs.x * gy.y - gs.y * gx.y, gs.y * gx.x - gs.x * gy.x) / (abs(area) < 1e-9 ? 1e-9 : area);
+    across /= max(1, length(across));
+    bump -= across * (wheels * (1 - wheels) * 4 * sign(side - 1.05) * 0.30 * soaked * _TrialForest.x);
     albedo = lerp(albedo, (0.26 + albedo.g * 1.3) * half3(0.92, 0.72, 0.47) * lerp(1, 0.84, wheels) * (0.8 + 0.4 * broad.b), sandy * 0.9);
     #else
     albedo *= lerp(1, 0.74, wheels);
@@ -193,6 +216,10 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
         half4 layers = SAMPLE_TEXTURE2D(_TrialBroad, sampler_TrialBroad, wall);
         half3 along = normalize(half3(n.z, 0, -n.x) + half3(0.001, 0, 0));
         stone = Deepen(stone, 0.42) * half3(0.40, 0.365, 0.33) * (0.42 + 0.95 * layers.a) * (0.8 + 0.4 * broad.b);
+        // Banks along a road of wet earth are earth themselves: dark, with stones in it, and green where they are less steep. No picture is read for it.
+        half earthy = saturate(kind - 3) * _TrialForest.x;
+        half3 bank = lerp(half3(0.066, 0.052, 0.036), half3(0.042, 0.049, 0.021), smoothstep(0.40, 0.62, fine.b * 0.7 + broad.b * 0.5 + n.y * 0.25 - 0.18));
+        stone = lerp(stone, bank * (0.35 + 1.6 * stone.g / 0.25), earthy * 0.88);
         // Dust and a little growth lie on the ledges.
         half ledge = saturate((layers.g - 0.56) * 5) * saturate(n.y * 1.6);
         stone = lerp(stone, albedo * 1.1, ledge * 0.55);
@@ -215,14 +242,17 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
     g.pool = 0;
     // Damp earth in the hollows that the road really has, and water where they are deeper than about 5 cm; it stays level.
     half damp = smoothstep(0.03, 0.40, more.r + (fine.b - 0.42) * 0.12) * road * _TrialForest.x;
-    if (_TrialForest.x > 0.5) g.wet = damp * 0.22 * (0.4 + 0.6 * wheels);
+    if (_TrialForest.x > 0.5) g.wet = max(damp * 0.22 * (0.4 + 0.6 * wheels), film * (0.35 + 0.30 * mud.a));
     #if defined(_LAND)
-    half water = smoothstep(0.46, 0.56, more.r + (0.42 - fine.b) * 0.22 - albedo.g * 0.6) * road * _TrialForest.x * (1 - snow);
-    g.albedo *= lerp(1, 0.60, damp);
-    g.albedo = lerp(g.albedo, half3(0.040, 0.029, 0.018), water * 0.9);
-    g.normal = normalize(lerp(g.normal, half3(0, 1, 0), water * 0.97));
-    g.wet = lerp(g.wet, 1, water);
-    g.pool = water;
+    // It is clear at its edge, where one sees the dark bottom, and brown further in; round it lies a soaked rim. It never climbs a slope.
+    half level = more.r + (0.42 - fine.b) * 0.22 + (0.42 - mud.b) * 0.10 - 0.02, flat = smoothstep(0.90, 0.975, n.y) * road * _TrialForest.x * (1 - snow);
+    half water = smoothstep(0.44, 0.49, level) * flat, deep = smoothstep(0.46, 0.85, level), rim = smoothstep(0.16, 0.44, level) * flat;
+    g.albedo *= lerp(1, 0.60, damp) * lerp(1, 0.62, rim);
+    g.albedo = lerp(g.albedo, lerp(g.albedo * 0.55, half3(0.028, 0.022, 0.014) * (0.8 + 0.5 * broad.b), deep * 0.9), water);
+    g.normal = normalize(lerp(g.normal, n, rim * 0.65));
+    g.normal = normalize(lerp(g.normal, half3(slope.x * 0.012, 1, slope.y * 0.012), water));
+    g.wet = lerp(max(g.wet, rim * 0.55), 1, water);
+    g.pool = max(water, 0.2 * max(film, rim));
     #endif
     // Trees keep the light of the sky from the ground; where no shadows are drawn any more, that of the sun as well.
     half hidden = more.g * _TrialForest.y;
@@ -236,7 +266,11 @@ half3 Mirror(half3 view, half3 n, half rough)
 {
     half3 way = reflect(-view, n);
     half3 sky = GlossyEnvironmentReflection(way, rough, 1);
-    half open = smoothstep(0.02, 0.34 + rough * 0.3, way.y);
+    // Tree tops stand along that line: seen in still water only, worked out from the direction.
+    float round_ = way.x / (abs(way.x) + abs(way.z) + 0.001) + (way.z > 0 ? 2 : 0);
+    half tops = abs(frac(round_ * 13) * 2 - 1) * 0.15 + abs(frac(round_ * 31 + 0.3) * 2 - 1) * 0.10;
+    half still = saturate(2.2 - rough * 5);
+    half open = smoothstep(lerp(0.02, 0.10 + tops, still), lerp(0.34 + rough * 0.3, 0.17 + tops, still), way.y);
     return lerp(half3(0.050, 0.055, 0.040), sky, open);
 }
 
@@ -252,12 +286,16 @@ half4 Lit(Seen i, Ground g)
     if (g.wet > 0.02)
     {
         half3 view = GetWorldSpaceNormalizeViewDir(i.positionWS), middle = normalize(view + _MainLightPosition.xyz);
-        half edge = 0.03 + 0.6 * pow(1 - saturate(dot(g.normal, view)), 5);
-        result = result * (1 - edge * g.wet) + Mirror(view, g.normal, lerp(0.45, 0.05, g.pool)) * edge * g.wet * open;
+        half edge = lerp(0.018, 0.03, g.pool) + lerp(0.36, 0.95, g.pool) * pow(1 - saturate(dot(g.normal, view)), 5);
+        // A film on mud is broken by grains and never as bright as the sky; only standing water is.
+        result = result * (1 - edge * g.wet) + min(Mirror(view, g.normal, lerp(0.45, 0.05, g.pool)), lerp(1.0, 4, g.pool * g.pool)) * edge * g.wet * lerp(open, 1, g.pool * 0.6);
         half shine = saturate(dot(g.normal, middle));
         shine *= shine; shine *= shine; shine *= shine; shine *= shine; shine *= shine; // to the 32nd
-        shine = lerp(shine, shine * shine * shine * 4, g.pool); // still water shows a small bright sun
-        result += sun * (shine * g.wet * 0.45);
+        half small = shine * shine * shine; small *= small; small *= small;
+        shine = lerp(shine, small * 3, g.pool); // still water shows a small bright sun
+        half whole = g.pool * g.pool; // no bright line where water ends
+        whole *= whole * whole;
+        result += sun * (shine * g.wet * lerp(0.02, 0.45, whole));
     }
     return half4(result * i.air.a + i.air.rgb, 1);
 }

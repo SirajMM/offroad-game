@@ -6,6 +6,7 @@ Shader "Trial/Rock"
         [NoScaleOffset] _AlbedoA("Colour", 2D) = "gray" {}
         [NoScaleOffset] [Normal] _NormalA("Normal", 2D) = "bump" {}
         _SizeA("Size, m", Float) = 1.8
+        _Mossy("More moss", Range(0, 1)) = 0
         _Tint("Tint", Color) = (1, 1, 1, 1)
     }
     SubShader
@@ -27,6 +28,7 @@ Shader "Trial/Rock"
             CBUFFER_START(UnityPerMaterial)
             float _SizeA;
             half4 _Tint;
+            half _Mossy;
             CBUFFER_END
 
             Seen Vert(Corner i) { return See(i); }
@@ -70,7 +72,7 @@ Shader "Trial/Rock"
                 half3 normal = normalize(n + knock * 1.25 + (along * (layers.r * 2 - 1) + half3(0, layers.g * 2 - 1, 0)) * 0.55);
                 half3 albedo = lerp(0.34, Deepen(stone, 0.40), 0.75) * _Tint.rgb * (0.95 + 0.65 * tone) * (0.76 + 0.40 * layers.a) * (1 + 0.35 * edge * layers.b);
                 // Moss and lichen where rain stays, on the side away from the sun.
-                half moss = smoothstep(0.78, 1.05, normal.y * 0.62 - dot(n.xz, _MainLightPosition.xz) * 0.16 + layers.b * 0.5 + chips.b * 0.25 + (0.42 - stone.g) * 0.8 + 0.22 * (1 - smoothstep(0.1, 0.7, high))) * smoothstep(0.02, 0.2, high) * (1 - edge * 0.6);
+                half moss = smoothstep(0.78, 1.05, normal.y * 0.62 - dot(n.xz, _MainLightPosition.xz) * 0.16 + layers.b * 0.5 + chips.b * 0.25 + (0.42 - stone.g) * 0.8 + 0.22 * (1 - smoothstep(0.1, 0.7, high)) + 0.48 * _Mossy) * smoothstep(0.02, 0.2, high) * (1 - edge * 0.6);
                 albedo = lerp(albedo, half3(0.062, 0.078, 0.021) * (0.35 + 2.0 * stone.g * (0.5 + chips.b)), moss * 0.85);
                 // Pale lichen in round spots on the dry sides.
                 albedo = lerp(albedo, half3(0.22, 0.225, 0.19) * (0.5 + stone.g), smoothstep(0.62, 0.78, chips.b + layers.b * 0.25) * (1 - moss) * smoothstep(0.15, 0.5, high) * 0.45);
