@@ -63,6 +63,9 @@ with both added modules still in the 6000.3 app.**
 
 **No difference in speed that one run could show, and 13 MB more memory.** Single parts of the picture differ by 0.5 ms at most, both ways.
 
+**Second run, 29 December, with the clock of the chip beside it** ([lines](../results/2026-12-29-galaxy-s23-ultra-graphics-clock.txt)): 3.83 million cycles a picture on 6000.0 and 3.84 on
+6000.3, both at 295 MHz. The two are the same.
+
 **Open:** the benchmark drive on 6000.3, truck values, restarts and broken starts there, heat and battery. The tests on the phone were ended on 29 December before these ran, on
 the owner's word. **They have to run before an upgrade.**
 

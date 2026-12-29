@@ -71,7 +71,9 @@ in small things such as vSync. The real phone settings come from the scripts bel
 
 ## Known bottlenecks
 
-- **Measured:** the graphics chip limits the speed. Needles, the number of pixels, the land and edge smoothing cost most.
+- **Measured:** needles, the number of pixels, the land and edge smoothing cost the graphics chip most. Without the limit of 60 it is the graphics chip that sets the speed.
+- **Measured, and a correction:** its milliseconds do not say how full it is. The phone lowers its clock until the work just fits
+  ([clock and load](#how-full-the-graphics-chip-really-is)).
 - **From the code:** no LOD for rocks and hills, no occlusion culling, IMGUI garbage, mud sent again 10 times a second,
   long physics catch-up. See [technical-debt.md](technical-debt.md).
 - **Assumed:** weaker phones will be limited by the graphics chip too. No other phone was measured.
@@ -178,6 +180,25 @@ Views at 2316x1080 in the editor, **before** the phone fixes, so without simpler
 | Sand | 448 | 0.37 million |
 
 The game's own `FixedUpdate` code took 0.17 to 0.18 ms a frame. This says little about a phone.
+
+## How full the graphics chip really is
+
+29 December 2026, Galaxy S23 Ultra, development build, plugged in, truck standing, thermal status 0
+([all lines](results/2026-12-29-galaxy-s23-ultra-graphics-clock.txt)). **This corrects what we wrote before.**
+
+| | Measured |
+|---|---|
+| Time for a picture, as Unity gives it | 13.1 ms of 16.7 |
+| Clock of the chip meanwhile | **295 MHz of 719** |
+| Share of the time it works at that clock | 78 % |
+| Highest clock the phone allowed after a minute | 348 MHz, though it was not warm |
+| Work for one picture | **3.8 million cycles** |
+
+- **The phone saves power:** when a picture needs less, it lowers the clock, and the milliseconds stay about the same. So 13 ms looked like "full" and was not.
+- **What is left at the clock it allows now:** 3.8 of 5.8 million cycles are used, so about a third is free. Whether the phone would allow more for longer was not tried.
+- **How we compare from now on:** in cycles, and only between runs at about the same clock. Our older tables in milliseconds without a limit of 60 stay useful; those
+  with the limit do not show savings.
+- **Budgets** of the [roadmap](roadmap.md) in milliseconds need the clock beside them. A weaker phone has less to give at any clock; none was measured.
 
 ## What fills the memory
 

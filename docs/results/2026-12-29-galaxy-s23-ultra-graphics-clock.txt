@@ -1,0 +1,33 @@
+# Galaxy S23 Ultra, 29 December 2026: cost of parts of the picture, with the clock of the graphics chip read beside it.
+# Development builds, plugged in, truck standing, 5 s for each line. Clock and load were read about three times a second from
+# /sys/kernel/gpu on the phone; the averages are over the last 2.6 s before each line of the game. Highest clock of this chip: 719 MHz.
+# Cycles = clock x load x time for a picture. They compare well only at about the same clock: at a lower clock the chip waits less for memory.
+# The first four lines of cost60-2 ran while the phone still allowed a higher clock after the start of the app.
+# cost60-2 = Unity 6000.0.85f2, cost63-2 = Unity 6000.3.31f1
+
+== cost60-2 | ms a frame, GPU ms, clock MHz, busy %, million cycles a frame, highest clock allowed
+everything                17.6   7.8   475   59   4.90   615
+resolution 65 %           17.9   6.1   475   48   4.11   615
+resolution 100 %          16.8   9.2   475   68   5.44   615
+no edge smoothing         17.2   9.4   353   54   3.26   615
+full edge smoothing       16.7  12.7   348   75   4.38   615
+no shadows                16.7  11.3   295   70   3.46   615
+no needles                16.7  12.5   220   72   2.64   615
+no trees beyond 80 m      16.7  11.4   295   70   3.42   615
+no land                   16.7  12.4   220   72   2.63   348
+no grading                16.7  14.4   229   85   3.25   348
+no HDR                    16.7  13.1   295   78   3.84   348
+everything again          16.6  13.1   295   78   3.83   348
+== cost63-2 | ms a frame, GPU ms, clock MHz, busy %, million cycles a frame, highest clock allowed
+everything                16.7  13.0   295   77   3.81   348
+resolution 65 %           16.7  13.6   220   79   2.90   348
+resolution 100 %          16.7  14.7   295   88   4.35   295
+no edge smoothing         16.6  11.5   295   71   3.49   295
+full edge smoothing       16.7  14.8   295   87   4.27   295
+no shadows                16.6  11.0   295   71   3.49   295
+no needles                16.7  12.7   220   76   2.77   295
+no trees beyond 80 m      16.7  11.2   295   69   3.39   295
+no land                   16.7  12.3   220   71   2.62   295
+no grading                16.7  11.0   295   69   3.38   295
+no HDR                    16.7  13.0   295   78   3.84   295
+everything again          16.7  13.1   295   78   3.86   295

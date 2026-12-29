@@ -323,7 +323,8 @@ measured this way yet;** the first phone run corrects them.
 | Interface (B) | 0.3 | | In reserve | 1.0 |
 | **Together** | **13.0** | | **Together** | **10.0** |
 
-- **The graphics chip has no room today:** it takes 10.3 to 14.8 ms ([measured](performance.md#built-with-unitys-own-android-tools)). So room is made first (T4, T3).
+- **The graphics chip has about a third left** at the clock the S23 Ultra allows ([measured](performance.md#how-full-the-graphics-chip-really-is)); earlier we wrote "no room", from
+  milliseconds alone. Weaker phones have less, so room is still made first (T4, T3).
 - **Memory,** as Android counts it, in MB. Judgement, until the [memory check](performance.md#what-fills-the-memory) ran on a phone:
 
   | | Flagship | Mid-range | Entry |
