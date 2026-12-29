@@ -119,7 +119,7 @@ Shader "Trial/Tree"
                 #if !defined(_FAR)
                 mood *= lerp(half3(0.86, 0.90, 0.92), half3(1.30, 1.27, 1.02), tip) * lerp(0.86, 1.12, i.color.b);
                 #endif
-                o.soft = half4(SoftLight(n) * mood * lerp(0.42, 1.10, open), fade.x);
+                o.soft = half4(SoftLight(n, o.positionWS) * mood * lerp(0.42, 1.10, open), fade.x);
                 o.sun = half4(sun * mood * (saturate(facing * 0.75 + 0.25) * lerp(0.35, 1, open)), fade.y);
                 o.glow = half4(sun * mood * half3(1.15, 1.18, 0.60) * ((behind * behind * 0.80 + 0.10) * lerp(0.25, 1, tip) * open), tip);
                 #endif
@@ -144,7 +144,7 @@ Shader "Trial/Tree"
                 half moss = saturate((away * low + picture.g * 0.8 - 0.62) * 3) * (1 - i.bark.g * 0.6);
                 albedo = lerp(albedo, half3(0.052, 0.068, 0.018) * (0.5 + 2.2 * picture.g), moss * 0.85);
                 albedo = lerp(albedo, half3(0.17, 0.185, 0.155) * (0.4 + picture.g * 1.6), saturate((away * 0.7 + bump.y * 0.8 + picture.g - 0.72) * 2.2) * 0.35 * (1 - moss));
-                half3 light = i.sun.rgb * (SunAt(i.positionWS) * saturate(dot(n, _MainLightPosition.xyz)) * saturate(i.bark.b * 1.4)) + SoftLight(n) * i.bark.b * (0.55 + 0.9 * picture.g);
+                half3 light = i.sun.rgb * (SunAt(i.positionWS) * saturate(dot(n, _MainLightPosition.xyz)) * saturate(i.bark.b * 1.4)) + SoftLight(n, i.positionWS) * i.bark.b * (0.55 + 0.9 * picture.g);
                 return half4(albedo * light * i.air.a + i.air.rgb, 1);
                 #else
                 #if defined(_FAR)

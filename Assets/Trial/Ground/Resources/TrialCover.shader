@@ -138,7 +138,7 @@ Shader "Trial/Cover"
                 half through = saturate(dot(normalize(o.positionWS - eye), _MainLightPosition.xyz)) * 0.8 + 0.25;
                 color = max(color, 0) * air.a;
                 o.sun = sqrt(color * _MainLightColor.rgb * ((saturate(facing * 0.8 + 0.2) + through * high * half3(1.0, 1.1, 0.45)) * lerp(0.35, 1, high)));
-                o.soft = sqrt(color * SoftLight(n) * (lerp(0.28, 1, high) * shade) + air.rgb);
+                o.soft = sqrt(color * SoftLight(n, o.positionWS) * (lerp(0.28, 1, high) * shade) + air.rgb);
                 #endif
                 return o;
             }
@@ -159,7 +159,7 @@ Shader "Trial/Cover"
                 color = lerp(color, half3(0.060, 0.080, 0.020) * (0.45 + 1.9 * grain.g), moss);
                 half high = i.color.a;
                 color *= lerp(0.5, 1, saturate(high * 2)); // damp where it sits in the ground
-                half3 light = sun * saturate(facing) + SoftLight(n) * lerp(0.35, 1, high) * shade;
+                half3 light = sun * saturate(facing) + SoftLight(n, i.positionWS) * lerp(0.35, 1, high) * shade;
                 half3 result = color * light;
                 if (_Smooth > 0.01)
                 {

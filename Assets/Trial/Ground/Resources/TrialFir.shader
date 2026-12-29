@@ -100,7 +100,7 @@ Shader "Trial/Fir"
                 #if defined(_WOOD)
                 half open = lerp(1, 0.35, smoothstep(0.0, 0.25, i.shape.y)) * lerp(0.45, 1, i.shape.w); // in the shade of the boughs, dark at the foot
                 albedo *= 0.8 + 0.4 * i.shape.z;
-                half3 result = albedo * (_MainLightColor.rgb * shadow * saturate(dot(n, _MainLightPosition.xyz)) + SoftLight(n) * open);
+                half3 result = albedo * (_MainLightColor.rgb * shadow * saturate(dot(n, _MainLightPosition.xyz)) + SoftLight(n, i.positionWS) * open);
                 #else
                 half out_ = i.shape.x, tip = out_ * out_;
                 half open = lerp(0.50, 1.25, smoothstep(0.10, 0.90, out_)) * lerp(0.75, 1, i.shape.y);
@@ -111,7 +111,7 @@ Shader "Trial/Fir"
                 half behind = saturate(dot(-view, _MainLightPosition.xyz));
                 behind = behind * behind * 0.9 + 0.12;
                 half3 sun = _MainLightColor.rgb;
-                half3 result = albedo * (sun * shadow * saturate(facing * 0.75 + 0.25) * lerp(0.4, 1, out_) + SoftLight(n) * open)
+                half3 result = albedo * (sun * shadow * saturate(facing * 0.75 + 0.25) * lerp(0.4, 1, out_) + SoftLight(n, i.positionWS) * open)
                              + albedo * half3(1.30, 1.28, 0.62) * sun * (behind * lerp(0.12, 1, tip) * (0.30 + 0.70 * shadow));
                 #endif
                 return half4(result * i.air.a + i.air.rgb, 1);

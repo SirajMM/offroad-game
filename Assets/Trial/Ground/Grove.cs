@@ -41,7 +41,8 @@ namespace Offroad.Trial
         private readonly Mesh _quad;
         private readonly int _own; // trees of the land; those after them are only a picture
         private readonly float[] _falls; // how far the light comes down from the top of each tree to the lowest ground that its shadow reaches
-        private readonly Vector3 _sun; // the way of the light while it comes down by 1 m
+        private readonly Land _land;
+        private Vector3 _sun; // the way of the light while it comes down by 1 m
         private Vector3 _eye;
         private long _last = -1;
         private float _low = float.MaxValue, _high = float.MinValue;
@@ -96,9 +97,8 @@ namespace Offroad.Trial
             }
 
             _falls = new float[all];
-            _sun = RenderSettings.sun == null ? Vector3.down : RenderSettings.sun.transform.forward;
-            _sun /= Mathf.Max(0.2f, -_sun.y);
-            for (int i = 0; i < all; i++) if (i < _own || _trees[i].Size > 0.5f) _falls[i] = Falls(land, _trees[i].At, _height[i], _reach[i]);
+            _land = land;
+            LightMoved();
 
             _needles = make("TrialTree");
             _wood = make("TrialTree");
@@ -219,8 +219,18 @@ namespace Offroad.Trial
             return $" with shadows at 45 m: {phone}, {land} of them of the land, {shade} triangles; {near} near, {plain} plain, {_lists[_kinds.Length * 3].Count} far, {shadows} with a shadow";
         }
 
+        private void LightMoved()
+        {
+            Vector3 sun = RenderSettings.sun == null ? Vector3.down : RenderSettings.sun.transform.forward;
+            sun /= Mathf.Max(0.2f, -sun.y);
+            if (sun == _sun) return;
+            _sun = sun;
+            for (int i = 0; i < _falls.Length; i++) if (i < _own || _trees[i].Size > 0.5f) _falls[i] = Falls(_land, _trees[i].At, _height[i], _reach[i]);
+        }
+
         public void Draw(Camera view)
         {
+            LightMoved();
             if (!_sides.IsCreated()) Bake();
             GeometryUtility.CalculateFrustumPlanes(view, _planes);
             Vector3 eye = _eye = view.transform.position;

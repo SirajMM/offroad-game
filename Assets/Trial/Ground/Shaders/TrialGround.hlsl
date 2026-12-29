@@ -296,7 +296,7 @@ half4 Lit(Seen i, Ground g)
     #endif
     half3 sun = _MainLightColor.rgb * (SunAt(i.positionWS) * g.sun);
     half facing = saturate(dot(g.normal, _MainLightPosition.xyz)), open = g.open * UnderTruck(i.positionWS);
-    half3 result = g.albedo * (sun * facing + (SoftLight(g.normal) * 1.35 + 0.03) * open);
+    half3 result = g.albedo * (sun * facing + (SoftLight(g.normal, i.positionWS) * 1.35 + 0.03) * open);
     UNITY_BRANCH
     if (g.wet > 0.02)
     {

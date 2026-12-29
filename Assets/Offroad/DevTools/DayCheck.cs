@@ -45,6 +45,9 @@ namespace Offroad
             view.aspect = (float)Wide / High; // or places in the picture are worked out for the window
             var light = new Dictionary<string, (float Ahead, float Beside)>();
             Color32[] first = null;
+            // Plants grow in over some pictures wherever the camera is new; without them two pictures of one light would differ.
+            view.transform.SetPositionAndRotation(places[0].Eye, Quaternion.LookRotation(places[0].To - places[0].Eye));
+            for (int i = 0; i < 60; i++) { ground.Draw(); yield return null; }
             Daylight day = Daylight.Begin(truck);
             foreach ((string name, DayTime time, bool lamps) in new[] { ("first", DayTime.Day, false), ("day", DayTime.Day, false), ("evening", DayTime.Evening, true), ("night", DayTime.Night, true), ("night-dark", DayTime.Night, false), ("day-again", DayTime.Day, false) })
             {
@@ -56,6 +59,7 @@ namespace Offroad
                     view.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(to - eye));
                     view.fieldOfView = place == "cab" ? 62f : 50f;
                     view.nearClipPlane = place == "cab" ? 0.05f : 0.3f;
+                    for (int i = 0; i < 30; i++) { ground.Draw(); yield return null; }
                     ground.Draw();
                     Color32[] all = Picture(view, name == "first" ? null : Path.Combine(folder, $"day-{name}-{place}.png"));
                     if (place != "behind") continue;

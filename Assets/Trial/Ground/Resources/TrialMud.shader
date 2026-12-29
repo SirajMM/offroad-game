@@ -171,7 +171,7 @@ Shader "Trial/Mud"
 
                 half3 sun = _MainLightColor.rgb * SunAt(p), view = GetWorldSpaceNormalizeViewDir(p), toSun = _MainLightPosition.xyz, middle = normalize(view + toSun);
                 half open = g.open * UnderTruck(p);
-                half3 result = g.albedo * (sun * saturate(dot(g.normal, toSun)) + (SoftLight(g.normal) * 1.3 + 0.02) * open);
+                half3 result = g.albedo * (sun * saturate(dot(g.normal, toSun)) + (SoftLight(g.normal, p) * 1.3 + 0.02) * open);
                 // Wet mud shines dully, more on what is smooth.
                 half film = smoothstep(0.35, 0.95, g.wet), edge = 0.03 + 0.42 * pow(1 - saturate(dot(g.normal, view)), 5);
                 half shine = saturate(dot(g.normal, middle));
@@ -188,7 +188,7 @@ Shader "Trial/Mud"
                     // Brown water with silt in it: one looks a little way in, the rest is the surroundings on its surface.
                     half2 stir = SAMPLE_TEXTURE2D_GRAD(_TrialCrumbs, sampler_TrialCrumbs, lUv * 0.55, lx * 0.55 + 0.02, ly * 0.55 + 0.02).rg * 2 - 1;
                     half3 level = normalize(half3(stir.x * 0.05, 1, stir.y * 0.05));
-                    half3 in_ = lerp(result * 0.62, half3(0.060, 0.047, 0.033) * (sun * saturate(toSun.y) + SoftLight(level) * open), silt * 0.92);
+                    half3 in_ = lerp(result * 0.62, half3(0.060, 0.047, 0.033) * (sun * saturate(toSun.y) + SoftLight(level, p) * open), silt * 0.92);
                     in_ *= 0.86 + 0.28 * large_;
                     half skin = 0.03 + 0.97 * pow(1 - saturate(dot(level, view)), 4);
                     half3 mirror = SAMPLE_TEXTURECUBE_LOD(_Mirror, sampler_Mirror, reflect(-view, level), 0).rgb * lerp(0.45, 1, open);
