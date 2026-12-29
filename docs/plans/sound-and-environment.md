@@ -135,3 +135,8 @@ pixel was read beside itself. Put right with values taken inside the triangle; g
 **To solve before it can enter the game:** rocks are drawn up to 11 % of their width away from the shape the wheels touch (7 % today); loose stones up to 8 cm high have no body; the start takes about 2 s longer in the
 editor; phones whose OpenGL ES cannot read a buffer while placing corners would see no cover.
 
+**What has to stay where it is** (from the code): `Scenery.Forest` draws its random numbers for the shapes of the near firs and for the places of all trees from one row, so new shapes made there would move every tree.
+A saved game finds the tree its winch was hooked to by place, within 0.5 m, and its hook within 0.1 m of the bark (`Winch.Restore`). So before the new forest may be called a change of the picture only: tests that every
+tree, winch anchor and collider is the same as today, and that a game saved earlier while winching is taken up again. The prototype leaves `Scenery` as it is; **these tests do not exist yet.** It stays a trial until the
+rocks fit and the loose stones are settled.
+

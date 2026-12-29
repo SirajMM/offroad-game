@@ -65,6 +65,12 @@ As of 29 December 2026, late afternoon. "Built" is not "finished": nothing below
 **Open:** while driving, the new interface has more frames with a burst of garbage than no interface at all (mean 5.9 against 1.2 KB a frame; the median is 0 in both). Its cause is being looked for; the check has to
 judge the mean as well.
 
+### Open before the branches go into `main`
+
+- **The longer main thread on the phone.** The drive used the old interface, so the new driving display is not shown to be the cause; the physics accounts for about 0.1 ms of it. Sound, heat and the rest have to be
+  measured apart, at the same warmth and on the same way, with mean, 95 % and worst values and not only frames a second. On a phone only with the owner's yes.
+- **Garbage in bursts from the new driving display.** To be put right and shown by mean and worst values; a median of 0 says nothing here.
+
 ## Risks
 
 - **The ground still looks like a prototype** and is the largest gap to the [visual direction](../visual-direction/README.md). A prototype closes part of it; its cost on a phone is not known, and it is not in the game.
