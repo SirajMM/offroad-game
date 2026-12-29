@@ -377,16 +377,19 @@ namespace Offroad
                 if (_given != null) rest -= _wall[i];
                 if (!_wheels[i].Grounded) continue;
                 rest -= _contacts[i].Normal * _wheels[i].Load; // at rest the same as the spring, but for the weight of a wheel that has one
-                total += _springForce[i];
+                total += Carries(i);
             }
             for (int i = 0; i < _wheels.Length; i++)
             {
                 _wheels[i].Stretch = default;
                 if (!_wheels[i].Grounded || total <= 0f) continue;
-                Vector3 share = rest * (_springForce[i] / total);
+                Vector3 share = rest * (Carries(i) / total);
                 TyreModel.Hold(tyre, _wheels[i], Vector3.Dot(share, _contacts[i].Forward), Vector3.Dot(share, _contacts[i].Right));
             }
         }
+
+        // On a beam the springs say little about the wheels: one that hangs in the air has a pressed spring too.
+        private float Carries(int i) => _beams != null ? _wheels[i].Load : _springForce[i];
 
         /// <summary>Whether the body itself, not a wheel, rests on something.</summary>
         private bool Touches()
@@ -449,6 +452,7 @@ namespace Offroad
             foreach (Wheel wheel in _wheels) wheel.Reset();
             Array.Clear(_compression, 0, _compression.Length);
             if (_given != null) foreach (GivingWheel wheel in _given) wheel.Place(0f, 0f);
+            if (_beams != null) foreach (SolidAxle beam in _beams) beam.Place(0f, 0f, 0f, 0f);
             _powertrain.Reset();
             Record();
         }
@@ -466,11 +470,16 @@ namespace Offroad
                 for (int i = 0; i < _wheels.Length; i++) ProbeGround(i, sprungMass, dt);
                 ApplyAntiRoll(sprungMass);
             }
-            else
+            else if (_beams == null)
             {
                 FollowSprings();
                 for (int i = 0; i < _wheels.Length; i++) ProbeGiving(i, sprungMass, dt);
                 BarOfGiving(sprungMass);
+            }
+            else
+            {
+                FollowSprings();
+                for (int a = 0; a < _beams.Length; a++) ProbeBeam(a, sprungMass, dt);
             }
 
             for (int i = 0; i < _wheels.Length; i++)
@@ -480,14 +489,15 @@ namespace Offroad
                 TyreModel.StepSink(tyre, w, _kerbMass / _wheels.Length * Mathx.Gravity, dt);
                 if (!w.Grounded) continue;
                 Vector3 velocity = _body.GetPointVelocity(_contacts[i].Point);
-                if (_given != null) velocity += transform.up * _given[i].Pressing;
+                if (_given != null) velocity += AgainstBody(i);
                 w.VelLong = Vector3.Dot(velocity, _contacts[i].Forward);
                 w.VelLat = Vector3.Dot(velocity, _contacts[i].Right);
             }
 
             _powertrain.Step(_wheels, Input, Speed, dt);
 
-            for (int i = 0; i < _wheels.Length; i++)
+            if (_beams != null) for (int a = 0; a < _beams.Length; a++) PushBeam(a, sprungMass, dt);
+            else for (int i = 0; i < _wheels.Length; i++)
             {
                 if (_given != null)
                 {
@@ -643,7 +653,7 @@ namespace Offroad
                 _spin[i] = Mathf.Repeat(_spin[i] + _wheels[i].AngularSpeed * Mathf.Rad2Deg * Time.deltaTime, 360f);
                 Vector3 target = MountPosition(i) + Vector3.down * (suspension.Travel - _compression[i]);
                 visual.localPosition = Vector3.Lerp(visual.localPosition, target, follow);
-                visual.localRotation = Quaternion.Euler(0f, _steerAngle[i], 0f) * Quaternion.Euler(_spin[i], 0f, 0f);
+                visual.localRotation = Quaternion.Euler(0f, 0f, _beams != null ? _beams[i / 2].Lean * Mathf.Rad2Deg : 0f) * Quaternion.Euler(0f, _steerAngle[i], 0f) * Quaternion.Euler(_spin[i], 0f, 0f);
             }
         }
     }

@@ -42,6 +42,7 @@ namespace Offroad
         private void MakeGiving()
         {
             _given = null;
+            _beams = null;
             if (!_giving) return;
             _given = new GivingWheel[_wheels.Length];
             for (int i = 0; i < _given.Length; i++) _given[i] = new GivingWheel();
@@ -50,6 +51,7 @@ namespace Offroad
             _stop = new float[_given.Length];
             _wall = new Vector3[_given.Length];
             _treadRate = TyreGive.TreadRate(tyre, designMass / _given.Length);
+            MakeBeams();
         }
 
         private float MostCompression => suspension.Travel * 1.3f; // as today: a little over, so the bump stop can push back
@@ -79,11 +81,11 @@ namespace Offroad
             w.Grounded = false;
             w.Load = 0f;
             _wall[i] = Vector3.zero;
-            Vector3 up = transform.up, heading = Quaternion.AngleAxis(_steerAngle[i], up) * transform.forward, along = new Vector3(heading.x, 0f, heading.z);
+            Vector3 up = transform.up, upright = WheelUp(i), heading = Quaternion.AngleAxis(_steerAngle[i], upright) * transform.forward, along = new Vector3(heading.x, 0f, heading.z);
             if (up.y < Lying || along.sqrMagnitude < 0.01f) return;
             along.Normalize();
             float carries = Mathf.InverseLerp(Lying, Leaning, up.y);
-            Vector3 axle = Vector3.Cross(up, heading), side = new Vector3(along.z, 0f, -along.x);
+            Vector3 axle = Vector3.Cross(upright, heading), side = new Vector3(along.z, 0f, -along.x);
             // Sunk in, the ground carries it as much deeper.
             var pose = new WheelPose { X = hub.x, Y = hub.y + w.Sink, Z = hub.z, HeadX = along.x, HeadZ = along.z, Tilt = Mathf.Asin(Mathf.Clamp(axle.y, -1f, 1f)) };
             TyreTouch touch = _contact.Find(new WheelGround.Heights(_under), pose);
@@ -196,6 +198,11 @@ namespace Offroad
         /// <summary>Where every wheel stands still between ground and spring, for the place where the body is now.</summary>
         private void RestGiving(float sprungMass)
         {
+            if (_beams != null)
+            {
+                RestBeams(sprungMass);
+                return;
+            }
             for (int i = 0; i < _given.Length; i++)
             {
                 Wheel w = _wheels[i];

@@ -19,6 +19,8 @@ namespace Offroad
         public static string Parts { get; private set; } = "";
         /// <summary>Any test with "giving-" before its name runs with tyres that give way, <see cref="TruckController.GivingTyres"/>.</summary>
         public static bool Giving { get; private set; }
+        /// <summary>With "axles-" they stand on solid axles too, <see cref="TruckController.SolidAxles"/>.</summary>
+        public static bool Solid { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Read()
@@ -30,14 +32,21 @@ namespace Offroad
             NewInterface.OpensItself = false;
             NewInterface.Use(false, false);
             TyreTrial.Wanted = false; // a test chooses the tyres itself
-            const string giving = "giving-";
-            Giving = Parts.StartsWith(giving);
+            const string giving = "giving-", solid = "axles-";
+            Solid = Parts.StartsWith(solid);
+            Giving = Solid || Parts.StartsWith(giving);
             if (!Giving) return;
-            Parts = Parts.Substring(giving.Length);
+            Parts = Parts.Substring(Solid ? solid.Length : giving.Length);
             UnityEngine.SceneManagement.SceneManager.sceneLoaded += (scene, mode) =>
             {
-                foreach (TruckController truck in Object.FindObjectsByType<TruckController>(FindObjectsSortMode.None)) truck.GivingTyres = true;
+                foreach (TruckController truck in Object.FindObjectsByType<TruckController>(FindObjectsSortMode.None)) Choose(truck);
             };
+        }
+
+        private static void Choose(TruckController truck)
+        {
+            truck.SolidAxles = Solid;
+            truck.GivingTyres = true;
         }
 
         private static void Find()

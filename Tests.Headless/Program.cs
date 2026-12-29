@@ -516,6 +516,7 @@ internal static partial class Program
         ReferenceTests();
         TyreLoadTests();
         TyreContactTests();
+        SolidAxleTests();
         LandTests();
         JobTests();
         ContentTests();
