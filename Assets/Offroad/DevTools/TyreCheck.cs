@@ -31,7 +31,7 @@ namespace Offroad
             Options.Keys = "TyreTest.";
             Options.Forget();
             Options.Set(Option.NewTyres, 1);
-            TyreTrial trial = TyreTrial.Add(truck.gameObject, truck);
+            TyreTrial trial = TyreTrial.Add(truck.gameObject, truck, Object.FindFirstObjectByType<TestTrack>().look);
             check.Report("the tyres are chosen at once, before a saved game is given back", truck.GivingTyres, "");
             Options.Set(Option.NewTyres, 0);
             yield return null;
