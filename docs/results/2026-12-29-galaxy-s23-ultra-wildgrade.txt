@@ -1,6 +1,6 @@
 # 29 December 2026, Galaxy S23 Ultra: the finished branches of sprint 01 with the new pages, the corrections and the name WILDGRADE (572deb9, a state only for testing), development app.
 # 236 checks passed, one failed: "the new interface adds no garbage". Repeated, it failed at the same place. The cause is the automatic save, every 30 s and about 20 KB, which fell into the
-# turns with the interface while driving and into those without it on the pause page. The check is corrected since; the corrected one is not in this file.
+# turns with the interface while driving and into those without it on the pause page. The check is corrected since and passes, at the end of this file.
 # The errors counted in "start" and "save-files" are the ones those parts make on purpose. Progress of the player: unchanged. Battery 52 to 51 %, connected.
 == interface-pages 20:56:58
 DRIVECHECK PASS the small map opens the map page, time stands still and nothing old is drawn [Map]
@@ -386,3 +386,37 @@ DRIVECHECK cost standing, old interface: 639.54 KB a second, 62 of 62 frames wit
 DRIVECHECK FAIL the new interface adds no garbage: none in most frames, and less than 2 KB a second in all [driving: 3.17 KB a second more, median 0.00 against 0.00]
 DRIVECHECK FAILED
 21:14:23 interface-cost: 1 passed, 1 failed, 0 errors, 0 crashes
+
+# The corrected check, state 4838139, the same evening: passes. One save makes 19.9 KB, the interface nothing
+21:34:12 interface-cost: thermal status 0, skin 32.6, battery 53% 30.8 C charging, memory 28 MB
+DRIVECHECK PASS the cost is measured where no mud is near [60 m]
+DRIVECHECK cost of one save: 19.9 KB of garbage
+DRIVECHECK cost standing, first half second: 0.08 KB a second, 1 of 31 frames with garbage (1 of them for the way to the goal), median 0.00, mean 0.00, worst 0.0 KB a frame, 0.5 s | draw calls 639, batches 639, set pass 69
+DRIVECHECK cost standing, new interface on:  0.13 KB a second, 20 of 371 frames with garbage (12 of them for the way to the goal), median 0.00, mean 0.00, worst 0.0 KB a frame, 6.2 s | draw calls 639, batches 639, set pass 69
+DRIVECHECK cost standing, new interface off: 0.13 KB a second, 20 of 371 frames with garbage (12 of them for the way to the goal), median 0.00, mean 0.00, worst 0.0 KB a frame, 6.2 s | draw calls 623, batches 623, set pass 55
+DRIVECHECK cost standing: the new interface adds 0.00 KB a second (at most 2), 16 draw calls
+DRIVECHECK cost driving, first half second: 0.00 KB a second, 0 of 31 frames with garbage (1 of them for the way to the goal), median 0.00, mean 0.00, worst 0.0 KB a frame, 0.5 s | draw calls 657, batches 657, set pass 71
+DRIVECHECK cost driving, new interface on:  0.00 KB a second, 0 of 371 frames with garbage (12 of them for the way to the goal), median 0.00, mean 0.00, worst 0.0 KB a frame, 6.2 s | draw calls 1950, batches 1950, set pass 77
+DRIVECHECK cost driving, new interface off: 0.00 KB a second, 1 of 369 frames with garbage (12 of them for the way to the goal), median 0.00, mean 0.00, worst 0.0 KB a frame, 6.1 s | draw calls 1858, batches 1858, set pass 63
+DRIVECHECK cost driving: the new interface adds 0.00 KB a second (at most 2), 92 draw calls
+DRIVECHECK cost pause page, first half second: 0.00 KB a second, 0 of 31 frames with garbage (1 of them for the way to the goal), median 0.00, mean 0.00, worst 0.0 KB a frame, 0.5 s | draw calls 1022, batches 1022, set pass 59
+DRIVECHECK cost pause page, new interface on:  0.00 KB a second, 0 of 371 frames with garbage (12 of them for the way to the goal), median 0.00, mean 0.00, worst 0.0 KB a frame, 6.2 s | draw calls 1022, batches 1022, set pass 59
+DRIVECHECK cost pause page, new interface off: 0.00 KB a second, 0 of 371 frames with garbage (12 of them for the way to the goal), median 0.00, mean 0.00, worst 0.0 KB a frame, 6.2 s | draw calls 1015, batches 1015, set pass 54
+DRIVECHECK cost pause page: the new interface adds 0.00 KB a second (at most 2), 7 draw calls
+DRIVECHECK cost map page, first half second: 0.00 KB a second, 0 of 30 frames with garbage (1 of them for the way to the goal), median 0.00, mean 0.00, worst 0.0 KB a frame, 0.5 s | draw calls 1033, batches 1033, set pass 63
+DRIVECHECK cost map page, new interface on:  0.00 KB a second, 0 of 369 frames with garbage (12 of them for the way to the goal), median 0.00, mean 0.00, worst 0.0 KB a frame, 6.1 s | draw calls 1033, batches 1033, set pass 63
+DRIVECHECK cost map page, new interface off: 0.00 KB a second, 0 of 371 frames with garbage (12 of them for the way to the goal), median 0.00, mean 0.00, worst 0.0 KB a frame, 6.2 s | draw calls 1015, batches 1015, set pass 54
+DRIVECHECK cost map page: the new interface adds 0.00 KB a second (at most 2), 18 draw calls
+DRIVECHECK cost setup page, first half second: 0.00 KB a second, 0 of 30 frames with garbage (1 of them for the way to the goal), median 0.00, mean 0.00, worst 0.0 KB a frame, 0.5 s | draw calls 1021, batches 1021, set pass 57
+DRIVECHECK cost setup page, new interface on:  0.00 KB a second, 0 of 367 frames with garbage (12 of them for the way to the goal), median 0.00, mean 0.00, worst 0.0 KB a frame, 6.1 s | draw calls 1021, batches 1021, set pass 57
+DRIVECHECK cost setup page, new interface off: 0.00 KB a second, 0 of 370 frames with garbage (12 of them for the way to the goal), median 0.00, mean 0.00, worst 0.0 KB a frame, 6.2 s | draw calls 1015, batches 1015, set pass 54
+DRIVECHECK cost setup page: the new interface adds 0.00 KB a second (at most 2), 6 draw calls
+DRIVECHECK cost main menu, first half second: 0.00 KB a second, 0 of 30 frames with garbage (1 of them for the way to the goal), median 0.00, mean 0.00, worst 0.0 KB a frame, 0.5 s | draw calls 1327, batches 1327, set pass 68
+DRIVECHECK cost main menu, new interface on:  0.00 KB a second, 0 of 371 frames with garbage (12 of them for the way to the goal), median 0.00, mean 0.00, worst 0.0 KB a frame, 6.2 s | draw calls 1445, batches 1445, set pass 68
+DRIVECHECK cost main menu, new interface off: 0.00 KB a second, 0 of 370 frames with garbage (12 of them for the way to the goal), median 0.00, mean 0.00, worst 0.0 KB a frame, 6.2 s | draw calls 1431, batches 1431, set pass 63
+DRIVECHECK cost main menu: the new interface adds 0.00 KB a second (at most 2), 14 draw calls
+DRIVECHECK cost standing, old interface: 643.19 KB a second, 60 of 60 frames with garbage (2 of them for the way to the goal), median 10.49, mean 10.72, worst 14.6 KB a frame, 1.0 s | draw calls 1065, batches 1065, set pass 111
+DRIVECHECK PASS the new interface adds no garbage: none in most frames, and less than 2 KB a second in all []
+DRIVECHECK PASSED
+21:36:27 interface-cost: 2 passed, 0 failed, 0 errors, 0 crashes
+The player's progress is unchanged since the backup.

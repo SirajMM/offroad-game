@@ -64,8 +64,8 @@ As of 29 December 2026, evening. "In `main`" is not "finished": the last column 
 
 **Later that evening with the new pages and the corrections of garbage and camera:** without Unity all pass; in Unity on a computer 338 of 338 in 23 groups
 ([lines](../results/2026-12-29-computer-with-new-pages.txt)), drive the same to the bit. On a Galaxy S23 Ultra 236 of 237
-([lines](../results/2026-12-29-galaxy-s23-ultra-wildgrade.txt)), no crash, progress untouched. The one that failed counted the automatic save, about 20 KB every 30 s, as garbage of the interface; the
-check is corrected and waits to be run on the phone. **The garbage in bursts while driving is gone:** 0 KB in all but the frame of that save. Not run on the virtual phone, because the computer had no memory for it.
+([lines](../results/2026-12-29-galaxy-s23-ultra-wildgrade.txt)), no crash, progress untouched. The one that failed counted the automatic save, about 20 KB
+every 30 s, as garbage of the interface; corrected, it passes there: a save makes 19.9 KB, the interface 0 KB, standing, driving and on every page. **The garbage in bursts while driving is gone.** Not run on the virtual phone, because the computer had no memory for it.
 
 **Found on the virtual phone and put right:** behind the menu the truck of a saved game was drawn without its wheels, because they glide to their place with the time of the game, which stands still there.
 **Put right too:** bursts of garbage while driving with the new interface. The check judges the mean as well since.
