@@ -117,7 +117,13 @@ namespace Offroad
             {
                 _use.Save(true);
                 _use.StartOver(); // it writes nothing any more
-                if (kept) new Saving.SaveFile(Saves, "trailer").Write("{\"Version\":99}"); else File.WriteAllText(TrailerFile, text);
+                if (kept)
+                {
+                    var file = new Saving.SaveFile(Saves, "trailer");
+                    file.Read(_ => Saving.SaveState.Good); // it wants to know what is there before it writes
+                    file.Write("{\"Version\":99}");
+                }
+                else File.WriteAllText(TrailerFile, text);
                 string before = File.ReadAllText(TrailerFile);
                 yield return Again(Texts.Continue);
                 yield return Drive(2f, 2f);
