@@ -4,6 +4,9 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **The drive can be heard, not only the engine,** in development builds, still to be judged by ear. Gears whine at the pitch at which their teeth meet and knock when the
+  load changes direction; tyres sound different on gravel, earth, mud, sand, snow and rock, by speed, load, slip and depth of each wheel; the winch sinks in pitch
+  the harder it pulls; springs are heard at their stops. All of it follows the simulation and changes nothing in it.
 - **The truck can be heard,** in development builds for now. Engine, exhaust, turbocharger, gears, tyres on stones and in mud, brake air and winch are worked out from
   the simulation, without recordings. It does not change how the truck drives.
 - **One place to read the truck, one check for every command** (0.12). Displays, effects and the coming sound read a copy of the truck's state and cannot change how it

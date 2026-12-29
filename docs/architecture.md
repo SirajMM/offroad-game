@@ -140,7 +140,9 @@ Why it is done like this: [decision 23](architecture-decisions.md#23-jobs-cargo-
 | `TruckInput`, `Pad`, `GuiStyles` | Keys and touch; buttons for several fingers; the look of panels |
 | `TruckSetup`, `RouteMap`, `MapPicture`, `MapLists` | The setup panel; small map and full page; the picture of the land; the lists of jobs and routes |
 | `TruckCamera`, `WheelEffects` | Camera; mud, dust and dirt |
-| `TruckSound`, `TruckVoice` (Core), `TruckSoundSource` | What is heard of the truck; the sound worked out from it; plays it where the truck is, silent while time stands still or hurries ([why](architecture-decisions.md#29-the-trucks-sound-is-worked-out-while-playing)) |
+| `TruckEar`, `GearTeeth` (Core) | Turn the state after each step into what can be heard: loudness of each ground, teeth a second, blows |
+| `TruckSound`, `DrivingSound`, `Handover` (Core) | What is heard, as plain numbers; hands the newest of them to the sound thread, and neither thread waits |
+| `TruckVoice` with `GearVoice`, `GroundVoice`, `WinchVoice`, `KnockVoice` (Core), `TruckSoundSource` | The sound worked out from it; plays it where the truck is, silent while time stands still or hurries ([why](architecture-decisions.md#29-the-trucks-sound-is-worked-out-while-playing), [the drive](architecture-decisions.md#30-the-sounds-of-driving-are-worked-out-too)) |
 | `TruckModel`, `Scenery`, `Props`, `MeshBuilder` | Shapes made in code |
 | `PhoneQuality`, `WarmUp` | Resolution that adapts; first drawing behind a loading screen |
 | `SaveData`, `SaveUpgrade`, `SaveRepair` (Saving) | What is saved; older layouts; impossible values |

@@ -272,3 +272,20 @@ It stays in development builds until its cost is measured on a phone and the pla
 
 The sound reads the copy of the truck's state after each step ([borders](architecture.md#what-others-may-read-and-how-they-give-commands)). Between physics and sound thread only whole
 snapshots are handed over, and the voice glides between them, because the two have clocks of their own.
+
+## 30. The sounds of driving are worked out too
+
+29 December 2026, milestones E1 and E2. **Not yet judged by ear;** in development builds only, like the engine.
+
+| Way | Judgement |
+|---|---|
+| **Each part with a small voice of its own, fed by the same copy of the state** | **Built.** Pitch, load, slip and depth are exactly those of the drive, nothing repeats, no licence. The engine of decision 29 stays the same to the bit |
+| Free recordings for stones, mud and knocks, chosen by chance ([the plan before](plans/sound-and-environment.md#proposed)) | Real, but none is agreed yet, and a recording does not know how deep a wheel is. Can still be laid over any part |
+| Unity's sound generators with Burst | Only from 6000.3 on, and the game is on 6000.0 |
+
+- **`TruckEar` listens on the side of the physics,** because gears, blows and springs need the step before. The game, the tests and the demo use the same one.
+- **Blows are counted, not switched on.** Unity asks for sound [about every 20 ms](https://docs.unity.com/en-us/engine/6000.0/script-reference/unityengine/monobehaviour/onaudiofilterread), so it misses every second step.
+- **No lock any more** between physics and sound: three places and one exchange, `Handover`.
+- **The kind of ground is told from its values,** because a wheel knows grip and depth but no name. A test fails when a ground of the list gets the wrong sound.
+  **Cost:** a new ground with unusual values needs a look at `GroundLevels.Kind`. A name in `Surface` would be cleaner, but that belongs to the simulation.
+- **Judgement, all of it:** numbers of teeth (23:41, pairs of 64 together, transfer case 31, axle 6:39; they give the ratios within 3 %), space between lugs, resonances, every loudness.
