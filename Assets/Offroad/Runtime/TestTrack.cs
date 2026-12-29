@@ -83,8 +83,12 @@ namespace Offroad
             run.truck = truck;
             run.bed = truck.GetComponent<CargoBed>();
             run.jobs = jobs;
-            run.map = input.map;
+            run.land = _land;
             input.run = input.map.run = guide.run = run;
+            input.delivery = gameObject.AddComponent<DeliveryScreen>();
+            input.delivery.truck = truck;
+            input.delivery.run = run;
+            input.delivery.map = input.map;
             var save = gameObject.AddComponent<GameSave>();
             save.truck = truck;
             save.setup = input.setup;

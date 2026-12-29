@@ -14,6 +14,7 @@ namespace Offroad
         public TruckSetup setup;
         public RouteMap map;
         public DeliveryRun run;
+        public DeliveryScreen delivery;
         public bool showTouchControls;
 
         private bool _allWheelDrive, _diffLock, _handbrake;
@@ -39,7 +40,7 @@ namespace Offroad
         public bool OwnsScreenPoint(Vector2 screen)
         {
             Vector2 p = ToGui(screen);
-            if ((setup != null && setup.Owns(p)) || (map != null && map.Owns(p)) || (run != null && run.Owns(p))) return true;
+            if ((setup != null && setup.Owns(p)) || (map != null && map.Owns(p)) || (delivery != null && delivery.Owns(p))) return true;
             if (!showTouchControls) return false;
             return LeftRect.Contains(p) || RightRect.Contains(p) || GasRect.Contains(p) || BrakeRect.Contains(p)
                 || (Hooked && (ReelRect.Contains(p) || LetOutRect.Contains(p) || UnhookRect.Contains(p)))
@@ -218,7 +219,7 @@ namespace Offroad
                 if (at.z < 0f) continue;
                 float wide = Unit * (showTouchControls ? 2.1f : 1.8f), high = Unit * (showTouchControls ? 1.1f : 0.8f);
                 var spot = new Rect(at.x - wide * 0.5f, Screen.height - at.y - high * 0.5f, wide, high);
-                if ((setup != null && setup.Owns(spot.center)) || (map != null && map.Owns(spot.center)) || (run != null && run.Owns(spot.center))) continue;
+                if ((setup != null && setup.Owns(spot.center)) || (map != null && map.Owns(spot.center)) || (delivery != null && delivery.Owns(spot.center))) continue;
                 if (_used.Exists(other => other.Overlaps(spot))) continue; // one on top of another cannot be pressed
                 _used.Add(spot);
                 if (Pad.Button(spot, i == 0 && !showTouchControls ? "Hook (E)" : "Hook", _button))

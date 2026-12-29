@@ -8,7 +8,6 @@ namespace Offroad
     /// </summary>
     public class RouteMap : MonoBehaviour
     {
-        public static readonly Color[] Colors = { new Color(0.25f, 0.65f, 1f), new Color(1f, 0.33f, 0.25f), new Color(0.95f, 0.40f, 0.85f), new Color(1f, 0.68f, 0.15f) };
         private const float Pixel = 1.5f; // m
 
         public TruckController truck;
@@ -89,7 +88,7 @@ namespace Offroad
             foreach (float radius in new[] { 3.1f, 1.9f }) // dark edge first, colour on top
                 for (int r = 0; r < land.Routes.Length; r++)
                     for (int i = 0; i < land.Routes[r].Count; i++)
-                        Dot(land.Routes[r].X[i], land.Routes[r].Z[i], radius, radius > 2f ? new Color(0.10f, 0.09f, 0.08f) : Colors[r % Colors.Length]);
+                        Dot(land.Routes[r].X[i], land.Routes[r].Z[i], radius, radius > 2f ? new Color(0.10f, 0.09f, 0.08f) : RouteColors.Of(r));
 
             var texture = new Texture2D(w, h, TextureFormat.RGBA32, true) { name = "Map", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear };
             texture.SetPixels32(pixels);
@@ -155,7 +154,7 @@ namespace Offroad
                 Vector2 at = Near(goal.X, goal.Z);
                 at.x = Mathf.Clamp(at.x, Corner.x + 7f, Corner.xMax - 7f);
                 at.y = Mathf.Clamp(at.y, Corner.y + 7f, Corner.yMax - 7f);
-                Spot(at, 12f, run.Tint(goal));
+                Spot(at, 12f, RouteColors.Of(goal));
             }
             Marker(Corner.center, 24f);
             if (Pad.Button(Corner, "", GUIStyle.none)) Toggle();
@@ -194,7 +193,7 @@ namespace Offroad
 
         private void Progress()
         {
-            if (run != null && run.ShowsBar) return;
+            if (run != null && run.Delivery.Stage != Stage.Free) return; // the bar of the job is there
             RouteProgress now = guide.Progress;
             int route = now.On;
             string text = null;
@@ -204,7 +203,7 @@ namespace Offroad
             var bar = new Rect(PageWidth * 0.5f - 170f, 676f, 340f, 32f);
             Matrix4x4 page = Pad.Grow(new Vector2(bar.center.x, bar.yMax), 1.35f);
             GuiStyles.Fill(bar, new Color(0.07f, 0.08f, 0.09f, 0.85f));
-            GuiStyles.Fill(new Rect(bar.x, bar.y, 8f, bar.height), Colors[route % Colors.Length]);
+            GuiStyles.Fill(new Rect(bar.x, bar.y, 8f, bar.height), RouteColors.Of(route));
             GUI.Label(new Rect(bar.x + 18f, bar.y + 4f, bar.width - 20f, 26f), text, GuiStyles.Text);
             GUI.matrix = page;
         }
@@ -224,7 +223,7 @@ namespace Offroad
                 Vector2 start = On(route.X[2], route.Z[2]);
                 var spot = new Rect(start.x - 12f, start.y - 12f, 24f, 24f);
                 GuiStyles.Fill(spot, i == guide.Progress.Chosen ? Color.white : new Color(0.1f, 0.1f, 0.1f));
-                GuiStyles.Fill(new Rect(spot.x + 2f, spot.y + 2f, 20f, 20f), Colors[i % Colors.Length]);
+                GuiStyles.Fill(new Rect(spot.x + 2f, spot.y + 2f, 20f, 20f), RouteColors.Of(i));
                 GUI.Label(new Rect(spot.x + 7f, spot.y + 1f, 20f, 22f), (i + 1).ToString(), GuiStyles.Text);
             }
             if (run != null)
@@ -234,7 +233,7 @@ namespace Offroad
                 {
                     Vector2 at = On(stop.X, stop.Z);
                     bool goal = stop == run.Delivery.Goal;
-                    Spot(at, goal ? 16f : 10f, goal ? new Color(0.95f, 0.55f, 0.15f) : run.Tint(stop));
+                    Spot(at, goal ? 16f : 10f, goal ? new Color(0.95f, 0.55f, 0.15f) : RouteColors.Of(stop));
                     var name = new Rect(at.x + 12f, at.y - 11f, stop.Name.Length * 7.6f + 8f, 21f);
                     if (stop.Route < 0 || name.xMax > map.xMax) name.x = at.x - 12f - name.width;
                     GuiStyles.Fill(name, new Color(0.07f, 0.08f, 0.09f, 0.7f));
@@ -257,7 +256,7 @@ namespace Offroad
                 Route route = land.Routes[i];
                 var card = new Rect(x0, y, wide, 142f);
                 GuiStyles.Fill(card, i == guide.Progress.Chosen ? new Color(1f, 1f, 1f, 0.16f) : new Color(1f, 1f, 1f, 0.07f));
-                GuiStyles.Fill(new Rect(card.x, card.y, 8f, card.height), Colors[i % Colors.Length]);
+                GuiStyles.Fill(new Rect(card.x, card.y, 8f, card.height), RouteColors.Of(i));
                 GUI.Label(new Rect(x0 + 18f, y + 6f, wide - 26f, 26f), $"{i + 1}  {route.Name}", GuiStyles.Title);
                 GUI.Label(new Rect(x0 + 18f, y + 34f, wide - 26f, 38f), route.Note, GuiStyles.Small);
                 GUI.Label(new Rect(x0 + 18f, y + 70f, wide - 26f, 38f), $"{route.Length:0} m long, {route.Width:0.0} m wide, up to {route.SteepestGrade() * 100f:0} % and {route.HighestPoint():0} m high", GuiStyles.Small);
@@ -286,7 +285,7 @@ namespace Offroad
                     bool mine = job == now.Job;
                     var card = new Rect(x0 + i % 2 * (half + 8f), y + i / 2 * 154f, half, 146f);
                     GuiStyles.Fill(card, new Color(1f, 1f, 1f, mine ? 0.16f : 0.07f));
-                    GuiStyles.Fill(new Rect(card.x, card.y, 8f, card.height), run.Tint(job.To.Route < 0 ? job.From : job.To));
+                    GuiStyles.Fill(new Rect(card.x, card.y, 8f, card.height), RouteColors.Of(job.To.Route < 0 ? job.From : job.To));
                     float x = card.x + 18f, w = half - 24f;
                     GUI.Label(new Rect(x, card.y + 4f, w, 28f), job.Name, GuiStyles.Title);
                     GUI.Label(new Rect(x, card.y + 32f, w, 26f), $"{job.From.Name} to {job.To.Name}, {job.Distance:0} m", GuiStyles.Wide);
@@ -307,7 +306,7 @@ namespace Offroad
                 Route route = land.Routes[i];
                 var card = new Rect(x0, y + i * 154f, wide, 146f);
                 GuiStyles.Fill(card, new Color(1f, 1f, 1f, i == guide.Progress.Chosen ? 0.16f : 0.07f));
-                GuiStyles.Fill(new Rect(card.x, card.y, 8f, card.height), Colors[i % Colors.Length]);
+                GuiStyles.Fill(new Rect(card.x, card.y, 8f, card.height), RouteColors.Of(i));
                 float w = wide - 190f;
                 GUI.Label(new Rect(x0 + 18f, card.y + 6f, w, 28f), $"{i + 1}  {route.Name}", GuiStyles.Title);
                 GUI.Label(new Rect(x0 + 18f, card.y + 36f, w, 50f), route.Note, GuiStyles.WideWrap);
@@ -326,7 +325,7 @@ namespace Offroad
                 bool mine = job == now.Job;
                 var card = new Rect(x0, y, wide, 73f);
                 GuiStyles.Fill(card, mine ? new Color(1f, 1f, 1f, 0.16f) : new Color(1f, 1f, 1f, 0.07f));
-                GuiStyles.Fill(new Rect(card.x, card.y, 8f, card.height), run.Tint(job.To.Route < 0 ? job.From : job.To));
+                GuiStyles.Fill(new Rect(card.x, card.y, 8f, card.height), RouteColors.Of(job.To.Route < 0 ? job.From : job.To));
                 GUI.Label(new Rect(x0 + 18f, y + 4f, wide - 120f, 24f), job.Name, GuiStyles.Text);
                 GUI.Label(new Rect(x0 + 18f, y + 26f, wide - 120f, 22f), $"{job.From.Name} to {job.To.Name}, {job.Distance:0} m", GuiStyles.Line);
                 string fragile = job.Cargo.Fragility > 1.5f ? ", fragile" : job.Cargo.Mass > 4000f ? ", heavy" : "";

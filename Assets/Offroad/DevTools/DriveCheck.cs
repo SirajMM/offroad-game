@@ -163,7 +163,7 @@ namespace Offroad
             line.Add(new Vector2(way[way.Count - 1].X, way[way.Count - 1].Z));
             Vector2 start = line[Mathf.Min(6, line.Count - 1)] - line[0];
             _truck.GetComponent<TruckSetup>().Use(SuspensionPreset.All[0]);
-            _truck.MoveTo(new Vector3(from.X, run.map.land.Height(from.X, from.Z), from.Z), Mathf.Atan2(start.x, start.y) * Mathf.Rad2Deg);
+            _truck.MoveTo(new Vector3(from.X, run.land.Height(from.X, from.Z), from.Z), Mathf.Atan2(start.x, start.y) * Mathf.Rad2Deg);
             run.Take(job);
             run.Moved();
             yield return Drive(new DriverInput { Handbrake = true }, 0f, 3f);
@@ -192,9 +192,9 @@ namespace Offroad
                 Vector2 goal = line[Mathf.Min(line.Count - 1, at + Mathf.RoundToInt((5.5f + v * 0.7f) * 2f))];
                 Vector3 rear = t.TransformPoint(0f, 0f, -1.95f), aim = t.InverseTransformDirection(new Vector3(goal.x - rear.x, 0f, goal.y - rear.z));
                 float wanted = Mathf.Atan(2f * 4.65f * Mathf.Sin(Mathf.Atan2(aim.x, aim.z)) / new Vector2(aim.x, aim.z).magnitude) * Mathf.Rad2Deg;
-                Place place = run.map.land.At(t.position.x, t.position.z);
+                Place place = run.land.At(t.position.x, t.position.z);
                 bool field = place.Road <= 0f;
-                float cruise = field ? 7f : run.map.land.Routes[place.Route].Ground == Ground.Rock ? 2.6f : 4.5f;
+                float cruise = field ? 7f : run.land.Routes[place.Route].Ground == Ground.Rock ? 2.6f : 4.5f;
                 float speed = Mathf.Lerp(cruise, 2f, Mathf.Abs(wanted) / 25f);
                 // Slows down in time for a bend or the goal.
                 Vector2 later = line[Mathf.Min(line.Count - 1, at + 36)] - line[Mathf.Min(line.Count - 1, at + 30)], here = line[Mathf.Min(line.Count - 1, at + 4)] - line[Mathf.Max(0, at - 2)];
