@@ -276,6 +276,21 @@ namespace Offroad
             for (int i = 0; i < 4; i++) { yield return Tap(Texts.Auto); modes.Add(input.Switches.Mode); }
             Report("the gear button goes through all modes", modes.SequenceEqual(new[] { GearMode.Low, GearMode.High, GearMode.Neutral, GearMode.Auto }), string.Join(", ", modes));
 
+            // Gears by hand: two buttons more, and the truck takes what they say.
+            bool none = Button(Texts.GearUp) == null;
+            Options.Set(Option.GearsByHand, 1);
+            yield return Wait(0.2f);
+            int began = input.Switches.Hold;
+            yield return Tap(Texts.GearUp);
+            yield return Wait(1.6f);
+            int up = _screens.truck.State.Gear;
+            yield return Tap(Texts.GearDown);
+            yield return Wait(1.6f);
+            Report("gears by hand go up and down one at a time", none && began == 1 && up == 2 && _screens.truck.State.Gear == 1, $"{began}, {up}, {_screens.truck.State.Gear}");
+            Options.Set(Option.GearsByHand, 0);
+            yield return Wait(0.2f);
+            Report("and back to the truck's own choice", input.Switches.Hold == 0 && Button(Texts.GearUp) == null, "");
+
             // Recover: a touch is not enough.
             int tows = 0;
             void Towed() => tows++;

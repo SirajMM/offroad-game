@@ -69,6 +69,8 @@ namespace Offroad.Core
         public bool AllWheelDrive;
         public bool DiffLock;
         public GearMode Mode;
+        /// <summary>The forward gear the driver holds, 1 is the lowest. 0: the gearbox chooses by itself. Counts in <see cref="GearMode.Auto"/> only.</summary>
+        public int Hold;
         /// <summary>Out of gear and off the brakes while no pedal is pressed, for being pulled by a winch.</summary>
         public bool FreeRoll;
 
@@ -78,6 +80,7 @@ namespace Offroad.Core
             DriverInput checkedInput = this;
             checkedInput.Drive = Mathx.Command(Drive);
             if (Mode < GearMode.Auto || Mode > GearMode.Neutral) checkedInput.Mode = GearMode.Auto;
+            if (Hold < 0) checkedInput.Hold = 0;
             return checkedInput;
         }
     }
@@ -147,7 +150,7 @@ namespace Offroad.Core
             Mode = free ? GearMode.Neutral : input.Mode;
             ReadPedals(input, speed);
             SelectAxles(input);
-            UpdateGear(speed, dt);
+            UpdateGear(speed, dt, input.Hold);
 
             float ratio = TotalRatio();
             float throttle = Shifting ? 0f : Throttle;
@@ -206,11 +209,21 @@ namespace Offroad.Core
             }
         }
 
-        private void UpdateGear(float speed, float dt)
+        private void UpdateGear(float speed, float dt, int hold)
         {
             _shiftTimer = MathF.Max(0f, _shiftTimer - dt);
             _cooldown = MathF.Max(0f, _cooldown - dt);
             if (Shifting || _cooldown > 0f || Reversing || Mode != GearMode.Auto) return;
+
+            if (hold > 0)
+            {
+                // The driver's gear, or as near to it as the engine can be turned: further down as the truck gets slower. An engine that is too slow for its gear labours; it cannot stall yet.
+                float shaft = MathF.Abs(speed) / _tyre.Radius * _c.FinalDrive * Mathx.RadPerSecToRpm;
+                int wanted = Math.Min(hold, _c.Gears.Length) - 1;
+                while (wanted < Gear && shaft * _c.Gears[wanted] > _c.MaxRpm) wanted++;
+                if (wanted != Gear) ShiftTo(wanted);
+                return;
+            }
 
             // Uses the truck's own speed, so spinning wheels in mud do not cause an upshift.
             float groundRpm = MathF.Abs(speed) / _tyre.Radius * _c.Gears[Gear] * _c.FinalDrive * Mathx.RadPerSecToRpm;
