@@ -2,7 +2,7 @@ using System;
 using Offroad.Core;
 
 /// <summary>Drives the truck physics without Unity: a 6x6 on a straight slope, with even wheel loads.</summary>
-internal static class Program
+internal static partial class Program
 {
     private static int _failed;
 
@@ -435,8 +435,10 @@ internal static class Program
         Console.WriteLine($"map in {watch.ElapsedMilliseconds} ms");
     }
 
-    private static int Main()
+    private static int Main(string[] args)
     {
+        if (args.Length == 1 && args[0] == "content") { foreach (string line in Content()) Console.WriteLine(line); return 0; }
+
         var idle = new Rig(Surface.Gravel).Run(5f);
         Check("idles steadily and stays still", MathF.Abs(idle.Powertrain.Rpm - 700f) < 80f && MathF.Abs(idle.X) < 0.01f,
             $"{idle.Powertrain.Rpm:0} rpm, moved {idle.X:0.000} m");
@@ -496,6 +498,7 @@ internal static class Program
         RealWorld();
         LandTests();
         JobTests();
+        ContentTests();
 
         var spring = new SuspensionConfig();
         float mass = Rig.Kerb / 6f, z = 0f, vz = 0f;

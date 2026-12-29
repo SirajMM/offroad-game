@@ -1,0 +1,58 @@
+# Jobs, cargo, places and ground, and what is worked out from them, written by the code of commit 6895775 before they moved out of it.
+# A line that changes is a change of the game. How it is compared: ContentTests.cs. Written with: dotnet run -c Release --project Tests.Headless -- content
+maths f7b41bc850c784c8
+cargo logs: Logs, Logs, mass 2905, height 1.25, fragility 0.35, pieces 7
+ride logs: 0.7415877 after 10 s, 0.4823362 after 20 s, lost False, all steps f7b4268444e666ce
+cargo supplies: Supplies, Crates, mass 1800, height 1.29, fragility 1, pieces 8
+ride supplies: 0.26167992 after 10 s, 0 after 20 s, lost True, all steps 9cc6ac123b375944
+cargo rock-samples: Rock samples, Crates, mass 3200, height 1.29, fragility 0.6, pieces 8
+ride rock-samples: 0.55700773 after 10 s, 0.1125766 after 20 s, lost False, all steps 10aeb13432a3825e
+cargo fuel-drums: Fuel drums, Barrels, mass 1850, height 1.28, fragility 0.8, pieces 10
+ride fuel-drums: 0.40934375 after 10 s, 0 after 20 s, lost True, all steps dd42d3785d50b106
+cargo stone-blocks: Stone blocks, Stone, mass 4600, height 1.09, fragility 0.2, pieces 5
+ride stone-blocks: 0.85233647 after 10 s, 0.70419246 after 20 s, lost False, all steps d1ffd508f0056ef2
+cargo radio-parts: Radio parts, RadioParts, mass 650, height 1.25, fragility 2.2, pieces 3
+ride radio-parts: 0 after 10 s, 0 after 20 s, lost True, all steps b6a8e1080f322e40
+place depot: Depot, route none, along 0, at -34 -38
+place logging-camp: Logging camp, route forest-track, along 184, at 150.51079 -45.79877
+place quarry: Quarry, route rock-canyon, along 150, at -193.9555 79.61852
+place radio-station: Radio station, route ridge-ledge, along 380, at -28.809519 303.94733
+place drill-site: Drill site, route sand-pit, along 160, at 200.001 166.76472
+job 0 supplies-camp: Food and tools for the loggers, supplies, depot to logging-camp, 239.9891 m, par 90, pay 350, bonus 90, way f02b0d7cbe98eea4
+job 1 logs-depot: Logs for the depot, logs, logging-camp to depot, 239.9891 m, par 90, pay 370, bonus 90, way 8f29c2e61adab624
+job 2 fuel-drill: Fuel for the drill site, fuel-drums, depot to drill-site, 419.99243 m, par 220, pay 540, bonus 140, way 10c8709a9557dcd9
+job 3 stone-depot: Stone from the quarry, stone-blocks, quarry to depot, 239.98642 m, par 100, pay 470, bonus 120, way 399532f9d341513d
+job 4 radio-ridge: Radio parts for the ridge, radio-parts, depot to radio-station, 700.3266 m, par 200, pay 530, bonus 130, way f189dcf4c925a553
+job 5 fuel-quarry: Fuel for the quarry, fuel-drums, depot to quarry, 239.9864 m, par 110, pay 370, bonus 90, way 0d64f77cff165ba1
+job 6 samples-radio: Rock samples from the drill site, rock-samples, drill-site to radio-station, 558.896 m, par 290, pay 700, bonus 180, way c3c18ccc14217e03
+job 7 logs-radio: Logs for the radio cabin, logs, logging-camp to radio-station, 689.2144 m, par 220, pay 560, bonus 140, way 50e3e9fda2b07c42
+road 0: Earth, earth
+road 1: Gravel, gravel
+road 2: Rock, rock
+road 3: Sand, sand
+road 4: WetEarth, wet-earth
+ground asphalt: grip 0.85, sliding 0.88, rolling 0.008, sinks 0
+drive on asphalt: 88.367 m, -3.2887554 m/s, all steps 0cb818a35d7f1a20
+ground wet-asphalt: grip 0.6, sliding 0.8, rolling 0.01, sinks 0
+drive on wet-asphalt: 97.18253 m, -3.2868035 m/s, all steps b286695e19f158d4
+ground gravel: grip 0.65, sliding 0.9, rolling 0.022, sinks 0
+drive on gravel: 88.04625 m, -3.2812047 m/s, all steps 70592915eebf707b
+ground earth: grip 0.68, sliding 0.95, rolling 0.045, sinks 0
+drive on earth: 78.72168 m, -3.2684212 m/s, all steps c066c3506a1d21af
+ground wet-earth: grip 0.55, sliding 0.82, rolling 0.05, sinks 0.03
+drive on wet-earth: 71.42945 m, -3.2375355 m/s, all steps 879033602799ad14
+ground grass: grip 0.5, sliding 0.8, rolling 0.055, sinks 0.03
+drive on grass: 71.50057 m, -3.2348943 m/s, all steps 345c4ee532281158
+ground rock: grip 0.8, sliding 0.85, rolling 0.02, sinks 0
+drive on rock: 85.819084 m, -3.2821515 m/s, all steps fc9f5f051f370595
+ground sand: grip 0.55, sliding 0.9, rolling 0.09, sinks 0.13
+drive on sand: 37.88957 m, -3.1232 m/s, all steps b185e214f48e9bac
+ground mud: grip 0.5, sliding 0.75, rolling 0.07, sinks 0.14
+drive on mud: 41.35756 m, -3.1249645 m/s, all steps d836d402e6daab02
+ground deep-mud: grip 0.42, sliding 0.7, rolling 0.1, sinks 0.3
+drive on deep-mud: 8.325607 m, -2.8989327 m/s, all steps c14f2af6103c2141
+ground snow: grip 0.2, sliding 0.75, rolling 0.03, sinks 0.04
+drive on snow: 79.27947 m, 0.2854662 m/s, all steps 0883fd7cce415b71
+ground ice: grip 0.1, sliding 0.7, rolling 0.01, sinks 0
+drive on ice: 66.68046 m, 3.8713489 m/s, all steps 589e626db928ca66
+map, every metre: grass 373797, gravel 3017, rock 46397, sand 2032, snow 15000, wet-earth 2146, all f2b320c5abe4aca7

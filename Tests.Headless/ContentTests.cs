@@ -1,0 +1,130 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using Offroad.Core;
+
+/// <summary>Holds jobs, cargo, places and ground, and all that is worked out from them, against a list written before they moved out of the code.</summary>
+internal static partial class Program
+{
+    private const string ContentList = "content.values.txt";
+
+    // The names used in the list. The code had no IDs for these when it was written.
+    private static readonly (string Id, Cargo Cargo)[] Cargos =
+    {
+        ("logs", Cargo.Logs), ("supplies", Cargo.Crates), ("rock-samples", Cargo.Samples), ("fuel-drums", Cargo.Barrels), ("stone-blocks", Cargo.Stone), ("radio-parts", Cargo.RadioParts),
+    };
+    private static readonly string[] Places = { "depot", "logging-camp", "quarry", "radio-station", "drill-site" };
+    private static readonly (string Id, Surface Surface)[] Grounds =
+    {
+        ("asphalt", Surface.Asphalt), ("wet-asphalt", Surface.WetAsphalt), ("gravel", Surface.Gravel), ("earth", Surface.Earth), ("wet-earth", Surface.WetEarth), ("grass", Surface.Grass),
+        ("rock", Surface.Rock), ("sand", Surface.Sand), ("mud", Surface.Mud), ("deep-mud", Surface.DeepMud), ("snow", Surface.Snow), ("ice", Surface.Ice),
+    };
+
+    private static void ContentTests()
+    {
+        string[] was = File.ReadAllLines(Path.Combine(Path.GetDirectoryName(Here()), ContentList)).Where(l => !l.StartsWith("#")).ToArray();
+        List<string> now = Content();
+        // Sums of bits only mean something where sine and the like round as they did when the list was written.
+        bool exact = was[0] == now[0];
+        var differs = new List<string>();
+        for (int i = 1; i < Math.Max(was.Length, now.Count); i++)
+            if (i >= was.Length || i >= now.Count || (exact ? was[i] != now[i] : !Close(was[i], now[i]))) differs.Add($"; was {(i < was.Length ? was[i] : "nothing")}; is {(i < now.Count ? now[i] : "nothing")}");
+        Check("jobs, cargo, places and ground are what they were in the code", differs.Count == 0, $"{now.Count} lines, {(exact ? "to the bit" : "another maths library: numbers close, sums left out")}{string.Join("", differs.Take(5))}");
+    }
+
+    private static bool Close(string a, string b)
+    {
+        string[] x = a.Split(' '), y = b.Split(' ');
+        if (x.Length != y.Length) return false;
+        for (int i = 0; i < x.Length; i++)
+        {
+            string p = x[i].TrimEnd(',', ':'), q = y[i].TrimEnd(',', ':');
+            if (p == q || (p.Length == 16 && q.Length == 16 && ulong.TryParse(p, NumberStyles.HexNumber, null, out _))) continue;
+            if (!float.TryParse(p, NumberStyles.Float, CultureInfo.InvariantCulture, out float m) || !float.TryParse(q, NumberStyles.Float, CultureInfo.InvariantCulture, out float n)
+                || MathF.Abs(m - n) > 0.001f * MathF.Max(1f, MathF.Abs(m))) return false;
+        }
+        return true;
+    }
+
+    private static string Here([System.Runtime.CompilerServices.CallerFilePath] string file = "") => file;
+
+    /// <summary>Numbers are written so that they read back as the same bits; long runs are summed up in a number of their own.</summary>
+    private static List<string> Content()
+    {
+        var lines = new List<string>();
+        void Line(FormattableString text) => lines.Add(FormattableString.Invariant(text));
+        string N(float v) => v.ToString("R", CultureInfo.InvariantCulture);
+        ulong sum = 0;
+        void Fresh() => sum = 14695981039346656037UL;
+        void Add(float v) { foreach (byte b in BitConverter.GetBytes(v)) sum = (sum ^ b) * 1099511628211UL; }
+
+        Fresh();
+        for (int i = 1; i <= 20000; i++) { float v = i * 0.00137f; Add(MathF.Sin(v)); Add(MathF.Cos(v)); Add(MathF.Exp(-v)); Add(MathF.Pow(v, 1.37f)); Add(MathF.Atan(v)); }
+        Line($"maths {sum:x16}");
+
+        foreach ((string id, Cargo c) in Cargos)
+        {
+            Line($"cargo {id}: {c.Name}, {c.Kind}, mass {N(c.Mass)}, height {N(c.Height)}, fragility {N(c.Fragility)}, pieces {c.Pieces}");
+            // A rough ride: sways, brakes and bumps, some a little beyond what the lashings take.
+            var state = new CargoState(c);
+            Fresh();
+            float half = 0f;
+            for (int i = 0; i < 2000; i++)
+            {
+                float t = i * 0.01f;
+                state.Step(0.7f * MathF.Sin(t * 1.3f), 0.53f * MathF.Sin(t * 0.7f), 1f + 1.25f * MathF.Sin(t * 5f), 0.01f);
+                Add(state.Condition); Add(state.Strain);
+                if (i == 1000) half = state.Condition;
+            }
+            Line($"ride {id}: {N(half)} after 10 s, {N(state.Condition)} after 20 s, lost {state.Lost}, all steps {sum:x16}");
+        }
+
+        Land land = Land.Create();
+        var jobs = new Jobs(land);
+        for (int i = 0; i < jobs.Stops.Length; i++)
+        {
+            Stop s = jobs.Stops[i];
+            Line($"place {Places[i]}: {s.Name}, route {(s.Route < 0 ? "none" : land.Routes[s.Route].Id)}, along {N(s.Along)}, at {N(s.X)} {N(s.Z)}");
+        }
+        for (int i = 0; i < jobs.All.Length; i++)
+        {
+            Job j = jobs.All[i];
+            Fresh();
+            foreach (Jobs.Way w in jobs.Path(j.From.X, j.From.Z, j.From.Route, j.From.Along, j.To)) { Add(w.X); Add(w.Z); Add(w.Route); }
+            Line($"job {i} {j.Id}: {j.Name}, {Cargos.First(c => c.Cargo == j.Cargo).Id}, {Places[Array.IndexOf(jobs.Stops, j.From)]} to {Places[Array.IndexOf(jobs.Stops, j.To)]}, {N(j.Distance)} m, par {N(j.Par)}, pay {j.Pay}, bonus {j.Bonus}, way {sum:x16}");
+        }
+
+        foreach (Ground g in (Ground[])Enum.GetValues(typeof(Ground))) Line($"road {(int)g}: {g}, {Name(Land.Of(g))}");
+        foreach ((string id, Surface s) in Grounds)
+        {
+            Line($"ground {id}: grip {N(s.Grip)}, sliding {N(s.SlideRatio)}, rolling {N(s.RollingResistance)}, sinks {N(s.SinkDepth)}");
+            // Drives off, with a push from the side, and brakes.
+            var rig = new Rig(s) { Input = new DriverInput { Drive = 1f, AllWheelDrive = true }, SidePush = 2000f };
+            Fresh();
+            for (int i = 0; i < 1500; i++)
+            {
+                if (i == 1000) rig.Input = new DriverInput { Drive = -1f, AllWheelDrive = true };
+                rig.Run(Rig.Dt);
+                Add(rig.X); Add(rig.V); Add(rig.SideX); Add(rig.Powertrain.Rpm); Add(rig.Wheels[5].Sink);
+            }
+            Line($"drive on {id}: {N(rig.X)} m, {N(rig.V)} m/s, all steps {sum:x16}");
+        }
+
+        var count = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        Fresh();
+        for (float z = land.MinZ; z <= land.MaxZ; z += 1f)
+        for (float x = land.MinX; x <= land.MaxX; x += 1f)
+        {
+            Surface s = land.SurfaceAt(x, z);
+            Add(s.Grip); Add(s.SlideRatio); Add(s.RollingResistance); Add(s.SinkDepth);
+            string name = Name(s);
+            count[name] = count.TryGetValue(name, out int n) ? n + 1 : 1;
+        }
+        Line($"map, every metre: {string.Join(", ", count.Select(c => c.Key + " " + c.Value))}, all {sum:x16}");
+        return lines;
+    }
+
+    private static string Name(Surface s) => Grounds.First(g => g.Surface.Equals(s)).Id;
+}
