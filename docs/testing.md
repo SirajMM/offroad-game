@@ -16,6 +16,19 @@
 | Release check for Android, app and bundle | Both succeed, 0 errors, 0 warnings, 37 MB each. No test code inside; not for passing on, because it is signed with a test key |
 
 **Not run on this very state:** the phone and the emulator. They ran on phase 1.4 before the merge; what is still open there stands in the next section.
+## The sound of the truck, on its branch
+
+29 December 2026, on a computer, branch `feature/engine-sound`.
+
+| Tests | Result |
+|---|---|
+| All tests without Unity, among them the note at three engine speeds, wild values, garbage | All pass |
+| `borders`, `vehicle`, `start`, `scene`, `save-session`, `save-winch` in Unity | 56 of 56 pass |
+| The scripted drive with the sound and without it | The same to the bit, `d65aef70` |
+| The played session and the saved winch | The same lines as on `main` |
+| The built scene | One object more, the sound: 4,544 |
+
+**Not tested:** how it sounds in the game, on a phone, and what it costs there. In these tests Unity has no loudspeaker.
 
 ## Phase 1.4, the map and the start taken apart
 

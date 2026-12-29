@@ -24,3 +24,5 @@ keystore.properties
 .vscode/
 .claude/settings.local.json
 /.utmp/
+Trials/*/bin/
+Trials/*/obj/
