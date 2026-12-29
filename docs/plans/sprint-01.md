@@ -13,7 +13,7 @@ prototype of it exists.
 | 6 | Savings on the graphics chip | Measured on the phone: fewer pixels save 20 %, STP is too dear, far trees matter little. Nothing changed in the game yet | [Performance](../performance.md#ways-to-a-cheaper-picture) |
 | 7 | Truck model of our own | Prototype runs in Unity and follows the simulation; cost on a phone open | [Result](vehicle-asset.md#the-prototype-made-by-our-own-code), `trial/truck-model`, never merged as it is |
 | 8 | Engine sound | Direction agreed by the owner; cost on a phone, volume and surroundings open | `feature/engine-sound` |
-| 9 | Ground and forest | Prototype begun | `trial/ground-look`, never merged as it is |
+| 9 | Ground and forest | Prototype runs in Unity and changes nothing in the drive; cost on a phone open | [Result](sound-and-environment.md#the-prototype-of-ground-and-forest), `trial/ground-look`, never merged as it is |
 | 10 | Unity 6000.3 | As fast as 6000.0, standing and driving; saved games, restarts, truck values pass on the phone; long runs open | [Result](unity-6.3.md) |
 | 11 | A test run that checks nothing fails | Built | `fix/empty-test-run` |
 
@@ -33,7 +33,7 @@ As of 29 December 2026, late afternoon. "Built" is not "finished": nothing below
 | 8 | Unity 6000.3 | As fast, standing and driving; saved games and restarts pass on the phone | Long and hot runs, battery, iOS |
 | 9 | Vertical slice | [Where it stands](vertical-slice.md) | Most of it |
 | 10 | Android build | Development build of all seven branches together, tested on a virtual phone | A real phone |
-| 11 | Real screenshots | Interface and truck, from Unity | Ground |
+| 11 | Real screenshots | Interface, truck and ground, from Unity | From a real phone |
 | 12 | Automated tests | [Below](#tests-of-all-finished-branches-together) | - |
 | 13 | Results from a real phone | Picture, clock, saved games, restarts, both Unity versions | Everything marked "phone" above |
 | 14 | Documents and Git | Each branch carries its own; `main` untouched since it was published | - |
@@ -67,7 +67,7 @@ judge the mean as well.
 
 ## Risks
 
-- **The ground still looks like a prototype** and is the largest gap to the [visual direction](../visual-direction/README.md). A prototype has only begun.
+- **The ground still looks like a prototype** and is the largest gap to the [visual direction](../visual-direction/README.md). A prototype closes part of it; its cost on a phone is not known, and it is not in the game.
 - **Seven finished branches wait beside `main`.** The longer they wait, the more they grow apart. They fit together and were tested as one.
 - **One phone, not always free.** Everything about speed, heat, battery and touch depends on it; a slower phone was never measured.
 - **Memory of the development computer.** Timing checks fail when other projects fill it; such a result is repeated, never explained away.
