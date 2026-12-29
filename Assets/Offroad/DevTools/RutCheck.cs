@@ -194,23 +194,26 @@ namespace Offroad
             for (int i = 0; i < 40; i++) yield return null;
             Camera game = Camera.main;
             if (game == null || SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) yield break;
-            var eye = new GameObject("Eye").AddComponent<Camera>();
-            eye.CopyFrom(game);
+            // The camera of the game itself, because what is drawn round it follows it.
+            var follow = game.GetComponent<TruckCamera>();
+            follow.enabled = false;
             var target = new RenderTexture(1600, 720, 24);
             var copy = new Texture2D(1600, 720, TextureFormat.RGB24, false);
-            eye.targetTexture = target;
             Transform t = truck.transform;
             for (int view = 0; view < 2; view++)
             {
                 Vector3 at = t.position - t.forward * (view == 0 ? 11f : 7f) + Vector3.up * (view == 0 ? 2.2f : 4.5f) + t.right * (view == 0 ? 0.6f : 3f);
-                eye.transform.SetPositionAndRotation(at, Quaternion.LookRotation(t.position - t.forward * (view == 0 ? 3f : 5.5f) - at));
-                eye.Render();
+                game.transform.SetPositionAndRotation(at, Quaternion.LookRotation(t.position - t.forward * (view == 0 ? 3f : 5.5f) - at));
+                for (int i = 0; i < 20; i++) yield return null;
+                game.targetTexture = target;
+                game.Render();
+                game.targetTexture = null;
                 RenderTexture.active = target;
                 copy.ReadPixels(new Rect(0, 0, 1600, 720), 0, 0);
                 RenderTexture.active = null;
                 File.WriteAllBytes(Path.Combine(folder, $"{name}-{view}.png"), copy.EncodeToPNG());
             }
-            Object.Destroy(eye.gameObject);
+            follow.enabled = true;
             Object.Destroy(copy);
             target.Release();
         }
