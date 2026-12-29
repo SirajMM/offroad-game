@@ -81,7 +81,7 @@ namespace Offroad
             // Somewhere on logs, rocks and bumps, turned any way: after a while nothing may move any more.
             var random = new System.Random(3);
             float R(float a, float b) => a + (float)random.NextDouble() * (b - a);
-            int rests = 0;
+            int rests = 0, fell = 0;
             const int spots = 24;
             string moving = "";
             for (int n = 0; n < spots; n++)
@@ -89,6 +89,8 @@ namespace Offroad
                 float z = n % 3 == 0 ? R(6f, 28f) : n % 3 == 1 ? R(44f, 70f) : R(86f, 98f);
                 truck.MoveTo(new Vector3(R(-22f, -18f), 0.6f, z), R(0f, 360f));
                 yield return Wait(truck, 10f);
+                // Set down half on the edge of a high one it may tip over. Then it does not stand; how it comes to lie is asked below.
+                if (truck.transform.up.y < 0.3f) { fell++; continue; }
                 Vector3 at = truck.transform.position;
                 Quaternion turned = truck.transform.rotation;
                 yield return Wait(truck, 1f);
@@ -96,7 +98,7 @@ namespace Offroad
                 if (moved < 1f && turn < 0.05f) rests++;
                 else moving += $" {n}: {moved:0.0} mm, {turn:0.00} degrees;";
             }
-            check.Report("the truck stands still on logs, rocks and bumps", rests == spots, $"{rests} of {spots} places{moving}");
+            check.Report("the truck stands still on logs, rocks and bumps", rests + fell == spots && fell <= 1, $"{rests} of {spots} places, tipped over at {fell}{moving}");
             // Tipped over, the truck has to come to lie. Today's is told beside it: dropped on its roof edge, it sometimes stands up again.
             foreach (float lean in new[] { 60f, 75f, 95f, -70f, -110f })
             {

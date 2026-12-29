@@ -53,7 +53,7 @@ namespace Offroad
                 }
                 line = $"kN, alone/on axles:{line}; the body leans {lean[0]:0.0}/{lean[1]:0.0} degrees";
                 string name = $"one wheel on a block of {high * 100f:0} cm";
-                check.Report($"{name}: the wheels stand square to their axle", wheels[1] < 0.3f && wheels[0] > 0.3f, $"off by {wheels[1]:0.0} degrees, {wheels[0]:0.0} when they move alone");
+                check.Report($"{name}: the wheels stand square to their axle", wheels[1] < 0.1f && (high < 0.1f || wheels[0] > 1f), $"off by {wheels[1]:0.00} degrees, {wheels[0]:0.00} when they move alone");
                 if (high < 0.1f) check.Report($"{name}: the axles carry as the wheels did", apart < 2f && Mathf.Abs(lean[1] - lean[0]) < 0.5f, line);
                 else Debug.Log($"DRIVECHECK beams {name}: {line}");
             }
