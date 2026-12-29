@@ -515,6 +515,7 @@ internal static partial class Program
         RealWorld();
         ReferenceTests();
         TyreLoadTests();
+        TyreContactTests();
         LandTests();
         JobTests();
         ContentTests();

@@ -1,0 +1,81 @@
+using System;
+
+namespace Offroad.Core
+{
+    /// <summary>What a tyre and a wheel of their own weight need. docs/plans/tyre-contact.md says where the values come from.</summary>
+    public class TyreGive
+    {
+        /// <summary>How far the usual load presses the tyre in on level ground, m: that load on 600 kN/m, continued from a source.</summary>
+        public const float AtLoad = 0.034f;
+        /// <summary>N s/m, up and down. Judgement.</summary>
+        public const float Damping = 3000f;
+        /// <summary>Side of the tyre against a wall, N/m and N s/m. Judgement.</summary>
+        public const float SideStiffness = 300000f, SideDamping = 5000f;
+        /// <summary>Wheel with its share of the axle, kg. Judgement.</summary>
+        public const float WheelMass = 400f;
+
+        /// <summary>Stiffness of a bit of tread, N/m³, so that the usual load, kg, presses the tyre in by <see cref="AtLoad"/> on level ground.</summary>
+        public static float TreadRate(TyreConfig c, float usualLoad)
+            => usualLoad * Mathx.Gravity / (c.Width * 4f / 3f * AtLoad * MathF.Sqrt(2f * c.Radius * AtLoad));
+
+        /// <summary>
+        /// The body in the game weighs as much as the whole truck, because it carries the wheels along and to the side. Up and down they move by themselves. So what
+        /// comes to the body through springs and stops counts that much more, and it moves as the body without its wheels would.
+        /// </summary>
+        /// <param name="mass">The whole truck, kg.</param>
+        public static float WithoutWheels(float mass, int wheels) => mass / (mass - wheels * WheelMass);
+
+        /// <summary>What the ground gives upwards, N. The tyre cannot stick to it.</summary>
+        /// <param name="closing">How fast tyre and ground come together, m/s.</param>
+        public static float Push(float treadRate, float volume, float closing) => volume > 0f ? MathF.Max(0f, treadRate * volume + Damping * closing) : 0f;
+
+        /// <summary>What a wall beside the tyre gives, N, away from it.</summary>
+        /// <param name="into">How far the wall stands inside the tyre, m, and how fast that grows, m/s.</param>
+        public static float Side(float into, float speed) => into > 0f ? MathF.Max(0f, SideStiffness * into + SideDamping * speed) : 0f;
+    }
+
+    /// <summary>
+    /// One wheel as a mass between spring and tyre. It moves along the axis of the spring only. Its order in a step: <see cref="Move"/>, then ask the ground
+    /// and work out all forces, then <see cref="Drive"/>.
+    /// </summary>
+    public class GivingWheel
+    {
+        /// <summary>How far it is pushed up from hanging free, m.</summary>
+        public float Compression { get; private set; }
+        /// <summary>Its own speed along the axis, m/s, seen from the ground.</summary>
+        public float Speed { get; private set; }
+        /// <summary>Speed against the body, m/s; positive presses the spring.</summary>
+        public float Pressing { get; private set; }
+
+        /// <summary>Puts it somewhere, moving with the body.</summary>
+        public void Place(float compression, float bodySpeed)
+        {
+            Compression = compression;
+            Speed = bodySpeed;
+            Pressing = 0f;
+        }
+
+        /// <summary>Goes on by one step, after the body did.</summary>
+        /// <param name="bodySpeed">Speed of the body along the axis, above the wheel, m/s.</param>
+        /// <param name="most">As far as it can go up, m.</param>
+        /// <returns>What the end of the travel did to the wheel, N, up. The body takes the opposite.</returns>
+        public float Move(float bodySpeed, float most, float dt)
+        {
+            float next = Compression + (Speed - bodySpeed) * dt, stop = 0f;
+            Compression = Mathx.Clamp(next, 0f, most);
+            if (Compression != next)
+            {
+                stop = TyreGive.WheelMass * (bodySpeed - Speed) / dt;
+                Speed = bodySpeed;
+            }
+            Pressing = Speed - bodySpeed;
+            return stop;
+        }
+
+        /// <param name="ground">What the ground gives along the axis, N.</param>
+        /// <param name="spring">What spring, damper and bar take, N.</param>
+        /// <param name="upright">Height of the axis' unit vector: 1 for a level truck.</param>
+        public void Drive(float ground, float spring, float upright, float dt)
+            => Speed += ((ground - spring) / TyreGive.WheelMass - Mathx.Gravity * upright) * dt;
+    }
+}
