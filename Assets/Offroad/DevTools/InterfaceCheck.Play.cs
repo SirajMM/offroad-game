@@ -281,6 +281,10 @@ namespace Offroad
             bool none = Button(Texts.GearUp) == null;
             Options.Set(Option.GearsByHand, 1);
             yield return Wait(0.2f);
+            // Forwards first: a truck that last went back stays in reverse until then, and there is nothing to change.
+            var gas = new MadeUpFinger(1).Down(At(_screens.Display.Controls.Drive.Area.Rect, 0.5f, 0.6f));
+            yield return Wait(0.6f);
+            gas.Up();
             int began = input.Switches.Hold;
             string touched = Touched(Button(Texts.GearUp));
             yield return Tap(Texts.GearUp);
