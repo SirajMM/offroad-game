@@ -23,8 +23,10 @@ namespace Offroad
         private int[] _x, _z, _stamp;       // which piece each part of the picture shows, and how it was then
         private int _next, _written, _atX, _atZ, _hidden;
 
-        /// <summary>For the tests: whether every part around the truck shows the ruts that are there now, or the picture is hidden.</summary>
-        public bool Right
+        /// <summary>For the tests: counts the pictures in which a part near the truck showed the ruts of another place. Null when nobody asks.</summary>
+        public int? Wrong;
+
+        private bool Right
         {
             get
             {
@@ -98,6 +100,7 @@ namespace Offroad
             }
             // Fades out before the edge, where parts of the picture may still show what is 51 m away.
             Shader.SetGlobalVector(Place, new Vector4(middle.x, middle.z, 23f, _hidden > 0 ? 0f : 1f));
+            if (Wrong != null && !Right) Wrong++;
         }
 
         private void Look(int px, int pz)

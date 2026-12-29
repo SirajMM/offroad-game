@@ -49,6 +49,7 @@ namespace Offroad
             yield return Look(folder, "ruts-off", truck);
 
             ruts.Use(true);
+            ruts.GetComponent<RutPicture>().Wrong = 0;
             yield return Follow(truck, clock, forest, ruts.Store, drive);
             (float far, int pieces, float apart, float cost, int made) first = (drive.Far, ruts.Store.Count, drive.Apart, drive.Mean, drive.Made);
             yield return Follow(truck, clock, forest, ruts.Store, drive);
@@ -88,11 +89,10 @@ namespace Offroad
                     body.linearVelocity = new Vector3(leg == 1 ? 20f : 0f, 0f, 25f);
                     yield return new WaitForFixedUpdate();
                     yield return null;
-                    if (!picture.Right) drive.Wrong++;
                     quick = Mathf.Max(quick, truck.transform.position.z - z);
                 }
             }
-            check.Report("the ground never shows tracks of another place", drive.Wrong == 0, $"wrong at {drive.Wrong} moments, driving, set down 51.2 m on, and flying {quick:0} m at 25 m/s");
+            check.Report("the ground never shows tracks of another place", picture.Wrong == 0, $"wrong in {picture.Wrong} pictures, driving, set down 51.2 m on, and flying {quick:0} m at 25 m/s");
             ruts.Use(false);
             Object.DestroyImmediate(ruts.gameObject);
             yield return Kept(check, folder, truck, clock, forest);
@@ -138,7 +138,7 @@ namespace Offroad
 
         private static bool Same(byte[] a, byte[] b) => System.MemoryExtensions.SequenceEqual<byte>(a, b);
 
-        private class Trip { public float Far, Apart, Deepest, Mean; public int Made, Wrong; }
+        private class Trip { public float Far, Apart, Deepest, Mean; public int Made; }
 
         /// <summary>From the same place along a route with the same throttle, steering for a point ahead on it.</summary>
         private static IEnumerator Follow(TruckController truck, StepStart clock, Route route, RutStore store, Trip trip)
@@ -154,7 +154,6 @@ namespace Offroad
             truck.SteerInput = 0f;
             var step = new WaitForFixedUpdate();
             for (float t = 0f; t < 2f; t += Time.fixedDeltaTime) yield return step;
-            var picture = Object.FindFirstObjectByType<RutPicture>();
             Vector3 was = truck.transform.position;
             float along = Start;
             (trip.Far, trip.Apart, trip.Deepest) = (0f, 0f, 0f);
@@ -162,7 +161,6 @@ namespace Offroad
             for (float t = 0f; t < Seconds; t += Time.fixedDeltaTime)
             {
                 yield return step;
-                if (picture != null && !picture.Right) trip.Wrong++;
                 Vector3 now = truck.transform.position;
                 along += Vector3.Dot(now - was, new Vector3(dx, 0f, dz));
                 trip.Far += new Vector2(now.x - was.x, now.z - was.z).magnitude;
