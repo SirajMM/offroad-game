@@ -18,7 +18,8 @@ Not in this step: solid axles (A7), pressure on the ground (rest of A9), soil (A
 ## The switch
 
 `TruckController.GivingTyres`, a property. Unity does not store properties, so no truck, scene or saved game can have it on by accident; it is `false` in every build until the owner
-agrees. Only tests and development builds may set it. Changing it sets the wheels down anew where the truck stands.
+agrees. Tests set it with `giving-` before the name of a part. In development builds the owner sets it in the settings, Picture, Tyres; it is `TyreTrial` that hands it on, and it is kept
+apart from the saved game. Changing it sets the wheels down anew where the truck stands.
 
 **Off has to mean the same to the bit:** the scripted drive keeps its checksum, on the computer and on the phone.
 
@@ -51,7 +52,9 @@ One step of 10 ms, for each wheel:
 
 ## Known to be simplified
 
-- The body keeps the weight of the whole truck, also up and down, so it bounces a little slower than it should. Right would be the body without its wheels; that comes with the axles.
+- Unity's body weighs as much as the whole truck, because winch, air and collisions move all of it. The pushes of the ground are worked out for the body without its wheels and made larger
+  by as much (`Shared`). The turning resistance of the body is still that of the whole truck; the axles (A7) replace this.
+- The land is felt as it is drawn, at points 1 m apart. `Land.Height` itself has hidden steps of up to 93 mm in the wheel tracks, where bumps are cut off at mud holes and lay-bys.
 - The wheel rolls with its full radius, although it is pressed in by about 3 cm.
 - Stones smaller than the distance between the points can be missed.
 - Tyre pressure does not change the stiffness yet.
@@ -72,5 +75,34 @@ only used where something lies on it.
 | On: same drive twice | Same checksum |
 | On: saving and going on in the middle | No jump above the limits of today |
 | Cost of a step, both ways | Written down for computer and phone |
+
+## Results on a computer
+
+29 December 2026. "Today" are the wheels of the game as they are.
+
+| | Today | Giving way |
+|---|---|---|
+| Tips on a tilt table, 7 logs / empty | 36 / 40 degrees | 36 / 41 degrees |
+| Stops from 50 km/h on gravel | within 14 to 22 m | 17.7 m |
+| Turning circle at the outer front wheel | 10.8 m | 10.8 m |
+| Weight on the wheels, empty / 9,500 kg | - | 93.3 of 93.2 kN / 187.1 of 186.4 kN |
+| At rest on logs, rocks and bumps | - | 24 of 24 places |
+| Ten restarts on rocks | 0.0 cm | 0.0 cm |
+| Tyres changed while driving | - | The truck moves by at most 0.5 degrees and 0.14 m/s more than without the change |
+| A physics step, on gravel / over bumps, in the editor | 40 to 65 µs / 42 to 67 µs | 135 to 194 µs / 174 to 233 µs |
+| The same in mud, most of it for the mud itself | 1.2 to 1.3 ms | 1.4 to 1.5 ms |
+| Garbage in a step | None | None |
+
+**Not measured:** a phone.
+
+Faults found by these tests and repaired, each with a test that stays:
+
+- The weight of the wheels counted twice: the truck tipped only at 50 degrees.
+- The contact lay straight below the hub, not on the tread of a leaning wheel: an overturned truck stood up again.
+- The tyres let go all at once at a certain lean: an overturned truck slid on and on.
+- Other springs from the workshop left the middle of the weight where it was until the next load.
+- Set down after a restart, the grip across a rock was left out of the balance: the truck moved 5 cm in ten restarts.
+
+The check of the winch in deep mud now pulls the truck closer first if the tree is out of reach. It stood 10 cm further back than the cable is long. With the wheels of today it runs as before.
 
 **Way back:** switch off, or take the branch out again; no saved game and no asset knows about it.

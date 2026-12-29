@@ -195,6 +195,8 @@ gives the real differences, what the truck does without a restart, and how exact
 | Part | What it measures |
 |---|---|
 | `timing` | Cost of a physics step, and what slow frames and slow steps do, with four limits. About a minute |
+| `tyres` | The tyres that give way: weight, standing still, garbage, changing them while driving, and what a step costs beside the wheels of today |
+| `giving-` before any name | The same part with these tyres, such as `giving-drive` |
 | `steps` | The same drives with steps of different length |
 | `resume` | Frames, processor, graphics, steps and resolution before leaving and after coming back, with real saves. Press Home and return while it runs |
 | `resumed` | After `resume` was ended in the background: is everything as it was when the app was left? |
