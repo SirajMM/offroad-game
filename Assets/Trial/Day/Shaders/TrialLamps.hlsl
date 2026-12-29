@@ -6,6 +6,17 @@ float4 _LampAt[2];  // where they are
 float4 _LampWay;    // where they look, w: how strong
 float4 _LampRight;  // to the right of that, level
 float4 _LampColour;
+float4 _DialAt;     // middle of the panel with the dials, w: how strongly it is lit from behind
+
+// Bulbs behind the dials: light comes through what is printed on them and through the needles, not through the black between.
+half3 DialLight(float3 p, half3 printed)
+{
+    UNITY_BRANCH
+    if (_DialAt.w <= 0) return 0;
+    float3 d = p - _DialAt.xyz;
+    half through = smoothstep(0.12, 0.45, max(printed.r, printed.g)) * saturate(3 - dot(d, d) * 32);
+    return printed * half3(1.0, 0.80, 0.50) * (through * _DialAt.w);
+}
 
 half3 LampLight(float3 p, half3 n)
 {

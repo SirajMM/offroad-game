@@ -10,7 +10,7 @@ namespace Offroad.Trial
     /// </summary>
     public class Daylight : MonoBehaviour
     {
-        private static readonly int LampAt = Shader.PropertyToID("_LampAt"), LampWay = Shader.PropertyToID("_LampWay"), LampRight = Shader.PropertyToID("_LampRight"), LampColour = Shader.PropertyToID("_LampColour");
+        private static readonly int LampAt = Shader.PropertyToID("_LampAt"), LampWay = Shader.PropertyToID("_LampWay"), LampRight = Shader.PropertyToID("_LampRight"), LampColour = Shader.PropertyToID("_LampColour"), DialAt = Shader.PropertyToID("_DialAt");
         private static readonly int DayHaze = Shader.PropertyToID("_TrialDayHaze"), SunHaze = Shader.PropertyToID("_TrialSunHaze"), SunWay = Shader.PropertyToID("_TrialSunWay");
         private static readonly int SkyLight = Shader.PropertyToID("_TrialSky"), SideLight = Shader.PropertyToID("_TrialSides"), GroundLight = Shader.PropertyToID("_TrialGround");
         // Where the glass is, in the frame of the truck, and how it looks down a little.
@@ -26,6 +26,7 @@ namespace Offroad.Trial
         private Quaternion _sunTurn;
         private Color _sunColour, _skyColour, _sides, _ground, _fog;
         private float _sunStrength, _mirror;
+        private CabDisplay _dials; // only the new truck has them
 
         public DayTime Now { get; private set; }
         public bool Lamps { get; private set; }
@@ -77,6 +78,7 @@ namespace Offroad.Trial
         {
             (Now, Lamps) = (time, lamps);
             _left.enabled = _right.enabled = lamps;
+            Shader.SetGlobalVector(DialAt, Vector4.zero);
             if (!lamps) Shader.SetGlobalVector(LampWay, Vector4.zero);
             if (time == DayTime.Day)
             {
@@ -146,6 +148,12 @@ namespace Offroad.Trial
             Shader.SetGlobalVector(LampRight, right);
             Shader.SetGlobalVector(LampWay, new Vector4(way.x, way.y, way.z, Strength));
             Shader.SetGlobalColor(LampColour, Bulb.linear);
+            if (_dials == null) _dials = truck.GetComponentInChildren<CabDisplay>(true);
+            if (_dials != null)
+            {
+                Vector3 at = t.TransformPoint(_dials.panel);
+                Shader.SetGlobalVector(DialAt, new Vector4(at.x, at.y, at.z, 0.55f));
+            }
             _left.transform.SetPositionAndRotation(a, turn);
             _right.transform.SetPositionAndRotation(b, turn);
         }
