@@ -1,0 +1,15 @@
+# Galaxy S23 Ultra, 29 December 2026: the benchmark drive once on Unity 6000.3.31f1 (first block, 15:53) and once on 6000.0.85f2 (second block, 16:10).
+# Development builds of the same code, plugged in, limit of 60 frames a second, truck with logs, driving by itself. Million cycles = clock x load of the graphics chip / frames.
+# "-" = the clock was no longer being read. The run on 6000.0 was stopped by hand before Sand Pit Climb, because the owner needed the phone.
+
+== 6000.3 | place, frames a second (lowest), worst frame ms, main ms, GPU ms, scale, clock MHz, million cycles a frame
+mud                 60.0 (60)   33   7.8  14.5 0.85  328  4.67
+Ridge Ledge         60.0 (60)   33   7.6  12.6 0.85  251  3.18
+Forest Track        60.0 (60)   33   7.8  13.2 0.85  294  3.68
+Rock Canyon         60.0 (60)   33   8.7  12.8 0.85   -
+Sand Pit Climb      60.0 (60)   33   7.9  12.5 0.85   -
+== 6000.0 | place, frames a second (lowest), worst frame ms, main ms, GPU ms, scale, clock MHz, million cycles a frame
+mud                 60.0 (60)   33   8.2  14.5 0.85  327  4.67
+Ridge Ledge         60.0 (60)   33   7.8  12.6 0.85  251  3.18
+Forest Track        60.0 (60)   50   8.0  13.3 0.85  291  3.87
+Rock Canyon         60.0 (60)   33   8.3  12.6 0.85  254  3.21

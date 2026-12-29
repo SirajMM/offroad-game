@@ -1,0 +1,48 @@
+# Where the slowly growing memory on a phone comes from. Galaxy S23 Ultra (12 GB, Android 17), 29 December 2026, plugged in.
+# Development build of phase 1.4 on Unity 6000.0.85f2, jobs driven by the self-driving test without a break.
+
+# 1. Memory that Android counts (anonymous and swapped out), MB, by kind, from /proc/<pid>/smaps, once a minute. malloc: what C and C++ code asked for
+152420 all 355.2 unnamed 258.4 java 43.6 malloc 35.8 rest 17.4
+152516 all 356.4 unnamed 258.8 java 43.5 malloc 36.8 rest 17.3
+152611 all 358.8 unnamed 259.3 java 43.5 malloc 38.6 rest 17.4
+152707 all 360.3 unnamed 259.5 java 43.5 malloc 39.9 rest 17.4
+152802 all 362.2 unnamed 259.7 java 43.5 malloc 41.6 rest 17.4
+152857 all 363.7 unnamed 259.9 java 43.4 malloc 43.0 rest 17.4
+152953 all 365.2 unnamed 259.9 malloc 44.5 java 43.4 rest 17.4
+153048 all 366.5 unnamed 259.8 malloc 45.9 java 43.4 rest 17.4
+153144 all 368.7 unnamed 260.7 malloc 47.2 java 43.4 rest 17.4
+153239 all 369.6 unnamed 260.5 malloc 48.2 java 43.4 rest 17.4
+153335 all 371.2 unnamed 260.7 malloc 49.6 java 43.4 rest 17.4
+153430 all 372.8 unnamed 260.7 malloc 51.3 java 43.4 rest 17.4
+153526 all 374.3 unnamed 260.9 malloc 52.5 java 43.4 rest 17.5
+153621 all 375.5 unnamed 261.0 malloc 53.6 java 43.4 rest 17.4
+153717 all 376.8 unnamed 261.1 malloc 54.8 java 43.4 rest 17.5
+
+# 2. The same drive from minute 5 on: what C and C++ code asked for and did not give back since the recording began, MB, by the call of the graphics
+# driver that asked for it. Recorded with Android's heapprofd (one sample every 8 KB), 7.5 minutes.
+MB not given back, at each dump 2 minutes apart
+vkCmdBeginDebugUtilsLabel              2.621   4.948   7.422   9.208
+vkCreateBuffer                         1.147   0.762   0.336   0.754
+vkCmdBeginRenderPass2                  0.262   0.336   0.344   0.287
+vkBeginCommandBuffer                   0.098   0.139   0.147   0.180
+vkCmd                                  0.123   0.123   0.106   0.147
+vkCmdPipelineBarrier                   0.090   0.057   0.131   0.115
+vkCmdCopyBufferToImage2                0.066   0.066   0.066   0.066
+vkCmdWriteTimestamp2                   0.025   0.016   0.025   0.041
+vulkan.adreno.so                       0.016   0.033   0.049   0.041
+vkResetCommandPool                     0.008   0.008   0.016   0.016
+vkAllocateMemory                       0.016   0.016   0.016   0.016
+libc++.so                              0.016   0.000   0.016   0.008
+all                                    4.506   6.586   8.716  10.879
+
+# 3. The full way of the first line: vkCmdBeginDebugUtilsLabelEXT < vk::DebugToolsUtils::RecordBegin < GfxDeviceVKBase::BeginProfileEvent < GfxDeviceWorker::RunCommand
+# 4. That function in Unity's own library for Android (symbols of 6000.0.85f2): development 2 entries, release 0. The name of the driver call in the library: 2 and 0.
+
+# 5. The same app, started again, nobody driving, the truck standing: MB by kind, about once a minute
+154051 all 319.7 unnamed 225.3 java 43.4 malloc 33.9 rest 17.2
+154149 all 321.1 unnamed 225.3 java 43.4 malloc 35.3 rest 17.2
+154246 all 322.6 unnamed 225.3 java 43.4 malloc 36.8 rest 17.2
+154343 all 324.1 unnamed 225.3 java 43.4 malloc 38.3 rest 17.2
+154441 all 326.0 unnamed 225.3 java 43.4 malloc 40.0 rest 17.3
+154538 all 327.3 unnamed 225.3 java 43.4 malloc 41.4 rest 17.2
+154635 all 328.8 unnamed 225.3 java 43.4 malloc 42.9 rest 17.2

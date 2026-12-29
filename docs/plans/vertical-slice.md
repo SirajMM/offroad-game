@@ -41,6 +41,18 @@ Each ends with an app on the phone that can be played.
 
 S2 and S3 can run at the same time. After S5 the game grows: [wave 4](../roadmap.md#15-what-comes-next).
 
+## Where it stands
+
+29 December 2026, after the first days of [sprint 01](sprint-01.md). **No step is finished.** "On a branch" means built and tested there, not in the game.
+
+| Step | Done | Left |
+|---|---|---|
+| **S0** Ground to stand on | Phases 1.1 to 1.4 published. Look of the interface and [visual direction](../visual-direction/README.md) agreed. Borders and reference data on branches | 20 minutes unplugged; the Unity version; merging the branches |
+| **S1** Grey but right | Direction of the engine sound agreed, on a branch. Grip that depends on load, on a branch, switched off. Driving display in work | Width of the wheels, solid axles, ruts along the route: not begun |
+| **S2** The truck | Model in work, as a prototype | Everything else |
+| **S3** The place | Prototype of ground and forest planned | Everything else |
+| **S4, S5** | - | Everything |
+
 ## What it needs that nobody here can make up
 
 - **A truck model.** Code cannot build this one. Either somebody makes it for the project under Apache-2.0 or CC0, or one is found whose

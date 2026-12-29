@@ -39,7 +39,8 @@ solved, and name it in the changelog. Numbers are not used again.
 | D24 | Trees, rocks and posts have no IDs; a saved winch finds its anchor by place. Enough while nothing moves | code | `Runtime/Winch.cs` |
 | D25 | Speed is not saved: ending the game stops a truck that runs away or tips over ([details](save-system.md#when-truck-or-ground-have-changed)) | code | `Runtime/GameSave.cs` |
 | D26 | `TruckSetup.Use` writes springs and dampers into the truck without checking them. Only the three built-in settings reach it today | code | `TruckSetup`; with the workshop (F3) |
-| D27 | On a phone the memory outside of Unity's own count grows by 1 to 2 MB a minute, on Unity 6000.0 and 6000.3 ([measured](performance.md#what-fills-the-memory)). In an hour that would be about 100 MB. Not known: whether it ends, where it comes from, whether a release does it too. Next: 20 minutes without a break, then the same with parts of the game switched off | measured, cause open | A phone |
+| D27 | Development builds grow by 1 to 2 MB a minute on a phone: the graphics driver keeps the names that Unity gives to parts of the picture ([measured](performance.md#where-the-growth-comes-from)). A release has no such names; that it does not grow is still to be shown on a phone | measured, release open | Not in our code. Goes away with a measured release |
+| D28 | Branches between the camera and the truck are drawn in full and can hide the truck. The camera only keeps clear of what has a collider, and branches have none. Seen in the pictures of the new driving display | from the code, pictures | `TruckCamera`, needle shader; milestone C10 |
 
 ## Not known
 

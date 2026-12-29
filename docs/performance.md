@@ -71,7 +71,9 @@ in small things such as vSync. The real phone settings come from the scripts bel
 
 ## Known bottlenecks
 
-- **Measured:** the graphics chip limits the speed. Needles, the number of pixels, the land and edge smoothing cost most.
+- **Measured:** needles, the number of pixels, the land and edge smoothing cost the graphics chip most. Without the limit of 60 it is the graphics chip that sets the speed.
+- **Measured, and a correction:** its milliseconds do not say how full it is. The phone lowers its clock until the work just fits
+  ([clock and load](#how-full-the-graphics-chip-really-is)).
 - **From the code:** no LOD for rocks and hills, no occlusion culling, IMGUI garbage, mud sent again 10 times a second,
   long physics catch-up. See [technical-debt.md](technical-debt.md).
 - **Assumed:** weaker phones will be limited by the graphics chip too. No other phone was measured.
@@ -165,6 +167,33 @@ where the graphics chip took 14.9 ms on average. The 20 minutes that were planne
 
 **The physics on a phone, measured for the first time while driving:** a step takes 0.94 ms on average, 1.34 ms at the 95th of 100, 10.9 ms at worst.
 
+### The seven branches of sprint 01 together
+
+29 December 2026, one run, charging, surface 36.5 °C at the start, so 5 °C warmer than the run above ([lines](results/2026-12-29-galaxy-s23-ultra-seven-branches.txt)). Old interface, with the engine sound.
+
+| Place | Frames a second | Worst frame, ms | Graphics chip, ms (phase 1.4) | Main thread, ms (phase 1.4) |
+|---|---|---|---|---|
+| Mud | 60 | 33 | 13.6 (13.3) | 10.2 (8.9) |
+| Ridge Ledge | 60 | 17 | 12.7 (12.3) | 9.1 (7.9) |
+| Forest Track | 60 | 33 | 12.8 (12.4) | 9.3 (7.9) |
+| Rock Canyon | 60 | 17 | 12.8 (12.6) | 9.6 (8.4) |
+| Sand Pit Climb | not measured: our own limit of 600 s ended the run there | | | |
+
+**The main thread takes 1.2 to 1.4 ms more than in phase 1.4,** everywhere. **Explained: a difference in measuring.** The drive of phase 1.4 switched off the part that also
+drew the old buttons, the new one does not. Measured alike on a virtual phone ([lines](results/2026-12-29-emulator-main-thread-by-interface.txt)), main thread in ms, median and mean:
+
+| On screen | `main` before | All branches together |
+|---|---|---|
+| Old buttons | 8.56, 9.31 | 8.80, 9.50 |
+| Nothing | 7.54, 7.90 | 7.62, 7.98 |
+| New interface | - | **8.03, 8.64** |
+
+So the branches cost 0.1 to 0.2 ms, the old buttons about 1.0 to 1.5, and the new interface 0.4 to 0.7. The older figures of the phone left the buttons out. **Not repeated on a phone.**
+
+
+**New interface** (3 s each, about 60 frames a second everywhere): garbage standing, in pause and with no interface 1.18 KB a frame on average; driving with the new display 3.0 and 6.9 KB, with the old interface
+8.7 KB. The part above 1.18 comes in bursts from the driving display. Its own time on the main thread was not measured.
+
 ## Measured on a computer
 
 Views at 2316x1080 in the editor, **before** the phone fixes, so without simpler far trees:
@@ -178,6 +207,49 @@ Views at 2316x1080 in the editor, **before** the phone fixes, so without simpler
 | Sand | 448 | 0.37 million |
 
 The game's own `FixedUpdate` code took 0.17 to 0.18 ms a frame. This says little about a phone.
+
+## How full the graphics chip really is
+
+29 December 2026, Galaxy S23 Ultra, development build, plugged in, truck standing, thermal status 0
+([all lines](results/2026-12-29-galaxy-s23-ultra-graphics-clock.txt)). **This corrects what we wrote before.**
+
+| | Measured |
+|---|---|
+| Time for a picture, as Unity gives it | 13.1 ms of 16.7 |
+| Clock of the chip meanwhile | **295 MHz of 719** |
+| Share of the time it works at that clock | 78 % |
+| Highest clock the phone allowed after a minute | 348 MHz, though it was not warm |
+| Work for one picture | **3.8 million cycles** |
+
+- **The phone saves power:** when a picture needs less, it lowers the clock, and the milliseconds stay about the same. So 13 ms looked like "full" and was not.
+- **What is left at the clock it allows now:** 3.8 of 5.8 million cycles are used, so about a third is free. Whether the phone would allow more for longer was not tried.
+- **How we compare from now on:** in cycles, and only between runs at about the same clock. Our older tables in milliseconds without a limit of 60 stay useful; those
+  with the limit do not show savings.
+- **Budgets** of the [roadmap](roadmap.md) in milliseconds need the clock beside them. A weaker phone has less to give at any clock; none was measured.
+
+## Ways to a cheaper picture
+
+29 December 2026, Galaxy S23 Ultra, a trial that is never merged, each way alone from the same camera place, twice
+([all lines](results/2026-12-29-galaxy-s23-ultra-picture-savings.txt)). In cycles of the graphics chip against today: 85 % of the resolution, MSAA with 2 samples.
+
+| Way | Ridge | Forest | The picture, by eye |
+|---|---|---|---|
+| **Resolution 65 %, same edge smoothing** | **-19 %** | **-21 %** | A little softer; hard to see at the size of a phone |
+| FSR at 65 %, same edge smoothing | -4 % | -2 % | Ground sharper, a little noisy |
+| No edge smoothing | -12 % | -10 % | Steps at branches and ridges |
+| FXAA | -1 % | +1 % | Soft edges |
+| SMAA, low | 0 % | +3 % | Good edges, needles less so |
+| TAA | +12 % | +25 % | Smooth; ground loses detail |
+| STP from 60 % | +30 % | +58 % | The best edges. **19 ms a frame on the ridge: misses 60** |
+| STP from 75 % | +69 % | +99 % | **22 to 25 ms a frame: misses 60** |
+| Needles with simpler light | -12 % | 0 % | Shadows of trees turn into solid shapes: **not usable like this** |
+| Trees beyond 80 m as pictures | -9 % | -6 % | Trees look thinner: **not good enough yet.** Processor 0.4 to 0.7 ms less |
+| No trees beyond 80 m, only to compare | -8 % | -6 % | - |
+
+- **The number of pixels is what counts,** not the far trees: all of them together are 6 to 8 %.
+- **Proposed next:** let the resolution that adapts start at 75 % instead of 85 %, compared by the owner's eye while driving; then look at the ground, which covers most of the picture.
+- **Nothing was changed in the game.** Two runs of each way differ by less than 2 %. Clock 295 MHz on the ridge, 220 in the forest; where a way needed a higher clock, its
+  cycles look a little dearer than they are.
 
 ## What fills the memory
 
@@ -201,11 +273,33 @@ The game's own `FixedUpdate` code took 0.17 to 0.18 ms a frame. This says little
 
 - **By Android's count there is plenty of room:** 324 MB of 4,000 at which Google Play calls it bad, and of the 1,400 we propose.
 - **Unity's part stays level:** 292 MB after each of four rounds. On a computer the same ([lines](results/2026-12-29-computer-memory.txt)).
-- **Outside of Unity's count memory grows, and we do not know why:** 1.1 MB in every round of 43 s, on both Unity versions. While driving, what Android counts went from 354 to 366 MB in 7
-  minutes, 1.7 MB a minute. On a computer it does not grow. Whether it ends is open ([D27](technical-debt.md)).
+- **Outside of Unity's count it grows,** 1.1 to 1.7 MB a minute, standing or driving, on both Unity versions, not on a computer. The cause is known: see below.
 - **22 MB of the models are held a second time** so that scripts can read them. The mud needs it, because it changes. Whether the others do is to be checked before
   anything is switched off.
 - **The content is small.** Textures and models take 70 MB; the vertical slice will multiply that. That is why the limits above come first.
+
+### Where the growth comes from
+
+29 December 2026, Galaxy S23 Ultra, development build, 13 minutes of jobs without a break
+([all lines](results/2026-12-29-galaxy-s23-ultra-memory-growth.txt)).
+
+**The cause is a helper for developers, not the game.** In development builds Unity gives every part of the picture a name (`vkCmdBeginDebugUtilsLabelEXT`), so that tools can
+show it. The phone's graphics driver keeps memory for those names and does not give it back.
+
+| | Measured |
+|---|---|
+| What Android counts, minute 1 to 13 of driving | 355 to 377 MB, 1.7 MB a minute |
+| Of it asked for by C and C++ code | 36 to 55 MB: nearly all of the growth |
+| The same app standing still for 6 minutes | 320 to 329 MB, 1.6 MB a minute, **all of it** asked for by C and C++ code |
+| Not given back within 7.5 minutes, recorded one by one | 10.9 MB, **9.2 of it for those names,** in even steps of 2.3 to 2.5 MB in 2 minutes |
+| All other places together | 1.9, 1.6, 1.3, 1.7 MB: level |
+| The function that asks for the names, in Unity's own library | In the development version, **not in the release version** |
+
+- **Followed from this, not measured:** a release does not grow in this way. To be shown with a release on the phone.
+- **It does not come from driving, mud, jobs or loading:** the truck stands and it grows as fast. It comes with every picture that is drawn.
+- **Nothing is changed in the game.** The garbage collector has nothing to do with it, and calling it would only hide the growth.
+- **What it means for tests:** long sessions with a development build show about 100 MB an hour that players never see. It is taken off, not ignored.
+- Still open: 30 and 60 minutes, standing and driving, with a release.
 
 ## Physics after slow frames
 

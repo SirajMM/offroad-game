@@ -6,7 +6,7 @@ Each task gets a branch of its own from `main` and is offered for `main` by itse
 | | Task | Changes driving or picture | Waits for |
 |---|---|---|---|
 | N1 | Phase 1.4 into `main` | No, the same to the bit | Done on 29 December 2026 |
-| N0 | Find out why [memory grows on a phone](../technical-debt.md) (D27), with 20 minutes without a break | No | The phone for an hour |
+| N0 | [Memory that grows on a phone](#n0-memory-that-grows) (D27): cause found, the proof with a release is left | No | A release on the phone for an hour |
 | N2 | [Unity 6000.3](unity-6.3.md) for the project (0.11) | Driving: millimetres. Picture: to be compared by eye | The rest of the phone comparison, a yes |
 | N3 | Borders between the simulation and its readers (0.12) | No | **Built,** on a branch, not in `main` yet |
 | N4 | Reference data and automatic comparison (A1, A2) | No | A yes |
@@ -17,9 +17,9 @@ N3 and N4 touch different files and can run at the same time. N2 goes alone: it 
 
 ## N0. Memory that grows
 
-- 1 to 2 MB a minute outside of Unity's own count, on both Unity versions, not on a computer. Older than phase 1.4 or not: open, because it was never looked at.
-- **Steps:** 20 minutes without a break; the same standing still; then parts switched off one at a time (test code, sound, buttons, mud), and a build without test functions.
-- **Done when:** the cause has a name, and either it is gone or it is shown that it ends by itself.
+- **The cause has a name since 29 December 2026:** names for parts of the picture, in development builds only ([how it was found](../performance.md#where-the-growth-comes-from)).
+- **Left:** a release on the phone, 30 and 60 minutes, standing and driving. Needs a release installed there.
+- **Done when:** the release was shown not to grow, or to stop growing.
 
 ## N2. Unity 6000.3
 

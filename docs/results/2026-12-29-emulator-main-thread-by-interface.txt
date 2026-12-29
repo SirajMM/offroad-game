@@ -1,0 +1,11 @@
+# 29 December 2026, virtual phone on the computer: time of the main thread and garbage a frame, standing on the test field, by what is drawn on screen.
+# By turns, 7 turns of 180 frames each, one app after the other in the same start of the virtual phone. The part for this was added for the measurement only and is in no branch.
+== main, 5783a4c, 71 s
+DRIVECHECK with old: main ms median 8.56 mean 9.31 95 % 13.46 | KB median 4.23 mean 5.69 worst 67.2
+DRIVECHECK with nothing: main ms median 7.54 mean 7.90 95 % 10.47 | KB median 1.20 mean 1.65 worst 33.3
+DRIVECHECK PASSED
+== all branches together, 4838139, 99 s
+DRIVECHECK with old: main ms median 8.80 mean 9.50 95 % 14.01 | KB median 4.12 mean 5.84 worst 40.9
+DRIVECHECK with nothing: main ms median 7.62 mean 7.98 95 % 10.27 | KB median 1.20 mean 1.22 worst 33.3
+DRIVECHECK with new: main ms median 8.03 mean 8.64 95 % 12.23 | KB median 0.00 mean 0.03 worst 32.1
+DRIVECHECK PASSED

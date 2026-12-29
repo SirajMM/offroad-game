@@ -1,0 +1,220 @@
+# 29 December 2026, 18:20 to 18:35: the seven finished branches together as a development build on a Galaxy S23 Ultra (Android, Vulkan), charging. The scripted drives use the old interface.
+# "phone" was stopped by our own limit of 600 s on the last route, the Sand Pit Climb; that route is not measured. "sound": processor time of each thread was read twice, 20 s apart, during the
+# scripted drive: the two threads that can be the sound's took 1.9 and 1.0 % of a core, the mixer 0.7 %; which thread computes the voice is assumed.
+
+== vehicle 18:20:51
+18:20:52 vehicle: thermal status 0, skin 34.1, battery 56% 31.4 C charging, memory 31 MB
+DRIVECHECK PASS the values of the truck are written down [125 values]
+DRIVECHECK PASS the truck has every value of its description []
+DRIVECHECK PASS every surface in the scene says what it is [261 surfaces, 0 without]
+DRIVECHECK PASS the drive covers ground [110.0 m, last 40 s: -2.495 0.699 16.767, 0.002 m/s, all steps 568420cd]
+DRIVECHECK PASS the same drive gives the same bits again [40 s: -2.495 0.699 16.767, 0.002 m/s, all steps 568420cd]
+DRIVECHECK PASSED
+18:21:16 vehicle: 5 passed, 0 failed, 0 errors, 0 crashes
+
+== interface 18:21:16
+18:21:17 interface: thermal status 0, skin 34.7, battery 56% 31.5 C charging, memory 14 MB
+DRIVECHECK PASS with the old interface the place is built at once, as before []
+DRIVECHECK PASS the loading page is there before the place is [Reading the land, Laying out the field, Raising the hills, Cutting the roads into the hills, Setting up camps and depots, Planting the forest, Putting the truck together, Drawing everything once, Setting the truck on its wheels]
+DRIVECHECK PASS built step by step, everything is the same [15300 lines]
+DRIVECHECK PASS then the menu is open and time stands still [Menu, time 0]
+DRIVECHECK PASS without a saved game there is nothing to go on with []
+DRIVECHECK PASS the truck stands while the menu is open []
+DRIVECHECK PASS the camera swings, and stands with less movement []
+DRIVECHECK PASS the first start drives off at once [Driving]
+DRIVECHECK PASS leaving saves and shows the menu with the real job, place and money [CONTINUE | Logs for the depot | On the test field  ·  $1240]
+DRIVECHECK PASS quit leaves the game []
+DRIVECHECK PASS continue drives on []
+DRIVECHECK PASS letters stand out from their ground, 4.5 to 1 or more [text 11.1, quiet text 6.6, amber 6.2, green 6.6, red 4.6, settings 12.1, settings, quiet 7.1, chosen tab 9.4, on amber 9.3, held button 7.2]
+DRIVECHECK PASS the menu shows the truck free of branches at 2048x1536 [13 places, most hidden: before the Logging camp 0 %, nearest branch 7.8 m]
+DRIVECHECK PASS the same look from behind a tree does find branches [100 % hidden]
+DRIVECHECK PASS the menu shows the truck free of branches at 1920x1080 [13 places, most hidden: before the Logging camp 0 %, nearest branch 6.7 m]
+DRIVECHECK PASS the same look from behind a tree does find branches [100 % hidden]
+DRIVECHECK PASS the menu shows the truck free of branches at 2400x1080 [13 places, most hidden: before the Logging camp 0 %, nearest branch 5.7 m]
+DRIVECHECK PASS the same look from behind a tree does find branches [100 % hidden]
+DRIVECHECK PASS pause stops time and the truck []
+DRIVECHECK PASS the map opens from it and leads back to it, with time still standing [Pause, time 0]
+DRIVECHECK PASS so does the truck setup [Pause]
+DRIVECHECK PASS and the settings [Pause]
+DRIVECHECK PASS drive on lets time run []
+DRIVECHECK PASS the small map opens the large one and leads back to the truck [Driving]
+DRIVECHECK PASS the job card opens the jobs []
+DRIVECHECK PASS back from another app the game is paused [Pause]
+DRIVECHECK PASS every setting takes what is pressed and keeps it [23 presses, wrong: ]
+DRIVECHECK PASS the frame rate is off until somebody asks for it []
+DRIVECHECK PASS a setting that does nothing on a computer is not shown []
+DRIVECHECK PASS settings that cannot be are the usual ones []
+DRIVECHECK PASS the strip shows the chosen unit []
+DRIVECHECK PASS the winch asks what to hook to and takes it [23 m]
+DRIVECHECK PASS three fingers drive, steer and pull while a fourth is free for the camera [steer 1.00, drive 0.50, reel 1.0, camera True]
+DRIVECHECK PASS the fingers on the controls do not turn the camera []
+DRIVECHECK PASS the pedal knows how far it is pressed [0.50, then 1.00]
+DRIVECHECK PASS a finger that slid off lets go, and has to be lifted first [0.00]
+DRIVECHECK PASS when the game loses the screen everything lets go [0.00, 0.0, 0.00]
+DRIVECHECK PASS a page that opens lets go as well [steer -1.00, drive 0.67, then True and 0.00]
+DRIVECHECK PASS unhook lets the cable go []
+DRIVECHECK PASS the brake pedal brakes [-1.00]
+DRIVECHECK PASS the slider steers as far as the thumb goes [0.71, -1.00]
+DRIVECHECK PASS all-wheel drive, lock and parking brake switch, and the truck has them []
+DRIVECHECK PASS the gear button goes through all modes [Low, High, Neutral, Auto]
+DRIVECHECK PASS recover wants to be held, and says so [1]
+DRIVECHECK PASS the load button loads [Carrying]
+DRIVECHECK PASS and unloads; the receipt is shown [Free]
+DRIVECHECK PASS and goes when it is closed []
+DRIVECHECK PASS nothing overlaps, is cut off or lies outside the safe area [308 pages on 7 screens, 0 wrong: ]
+DRIVECHECK cost driving, new interface: 181 frames, garbage KB a frame: median 0.00, mean 3.01, worst 35.5 | draw calls 1326, batches 1326, set pass 63
+DRIVECHECK cost standing, new interface: 181 frames, garbage KB a frame: median 0.00, mean 1.18, worst 35.5 | draw calls 1287, batches 1287, set pass 63
+DRIVECHECK cost standing, no interface: 181 frames, garbage KB a frame: median 0.00, mean 1.18, worst 35.5 | draw calls 1287, batches 1287, set pass 63
+DRIVECHECK cost pause: 181 frames, garbage KB a frame: median 0.00, mean 1.18, worst 35.5 | draw calls 1284, batches 1284, set pass 63
+DRIVECHECK cost main menu: 180 frames, garbage KB a frame: median 0.00, mean 2.35, worst 35.5 | draw calls 1323, batches 1323, set pass 61
+DRIVECHECK cost driving, all pages closed: 180 frames, garbage KB a frame: median 0.00, mean 1.22, worst 36.3 | draw calls 1255, batches 1255, set pass 63
+DRIVECHECK cost driving, old interface: 181 frames, garbage KB a frame: median 7.65, mean 8.66, worst 43.1 | draw calls 1318, batches 1318, set pass 127
+DRIVECHECK cost driving, no interface of any kind: 181 frames, garbage KB a frame: median 0.00, mean 1.18, worst 35.6 | draw calls 1254, batches 1254, set pass 63
+DRIVECHECK PASS the new interface adds no garbage while driving and in the menus [KB a frame: driving 0.00, pause 0.00, menu 0.00, without any interface 0.00]
+DRIVECHECK PASS a new game says exactly what would be lost [START ALL OVER? | This will be gone from the game: | Your money, $1700 | 4 jobs done, and your best pay for each | The job under way: Fuel for the drill site | Where the truck stands, and how it is set up | The old saved game stays on this device as a copy. The game its
+DRIVECHECK PASS a touch, or a finger that slides off, does not start it []
+DRIVECHECK PASS keeping the game leads back []
+DRIVECHECK PASS a full disk, old game not saved yet: no new game, old save untouched [Access to the path '/storage/emulated/0/Android/data/com.offroad.prototype/files/interface-saves/progress.save.new' is denied.]
+DRIVECHECK PASS a full disk, no room for the copy: no new game, old save untouched [The target file '/storage/emulated/0/Android/data/com.offroad.prototype/files/interface-saves/progress-before-2026-12-29-182302.save' is a directory, not a file.]
+DRIVECHECK PASS a full disk, the new game not written: back in the menu with the old one [Menu, CONTINUE | Fuel for the drill site | On the test field  ·  $1700, told: The new game could not be saved, so your old one goes on. Is the storage full?]
+DRIVECHECK PASS after that the old game is saved as before [$1700, job "logs-depot"]
+DRIVECHECK PASS held long enough it keeps the old game as a copy beside it [progress-before-2026-12-29-182305.save]
+DRIVECHECK PASS the copy is a whole save with the old money and job [$1700, 4 done, job "logs-depot"]
+DRIVECHECK PASS the new save has no money and no job [$0, job ""]
+DRIVECHECK PASS and the new one begins in the truck, with nothing [Driving, $0]
+DRIVECHECK PASS at the usual place, standing on its wheels [(0.00, 0.84, -20.00), 0.05 m/s]
+DRIVECHECK PASS the next start offers to go on with it [CONTINUE | No job under way | On the test field  ·  $0]
+DRIVECHECK PASS behind the menu the truck of a saved game has its wheels on the ground [at most 0.3 mm from where they are when time runs]
+DRIVECHECK PASS the old interface comes back whole []
+DRIVECHECK PASS and the new one again []
+DRIVECHECK PASS the new interface is on for it []
+DRIVECHECK PASS 4,000 steps are the same to the bit with the new interface on and in use [40 s: -2.495 0.699 16.767, 0.002 m/s, all steps 568420cd; 40 s: -2.495 0.699 16.767, 0.002 m/s, all steps 568420cd]
+DRIVECHECK PASSED
+18:23:29 interface: 67 passed, 0 failed, 0 errors, 0 crashes
+
+== interface-cost 18:23:29
+18:23:30 interface-cost: thermal status 0, skin 35.7, battery 55% 32.2 C charging, memory 37 MB
+DRIVECHECK cost driving, new interface: 181 frames, garbage KB a frame: median 0.00, mean 6.92, worst 49.0 | draw calls 1313, batches 1313, set pass 76
+DRIVECHECK cost standing, new interface: 181 frames, garbage KB a frame: median 0.00, mean 1.18, worst 35.5 | draw calls 1303, batches 1303, set pass 77
+DRIVECHECK cost standing, no interface: 181 frames, garbage KB a frame: median 0.00, mean 1.18, worst 35.5 | draw calls 1287, batches 1287, set pass 63
+DRIVECHECK cost pause: 181 frames, garbage KB a frame: median 0.00, mean 1.18, worst 35.5 | draw calls 1291, batches 1291, set pass 68
+DRIVECHECK cost main menu: 180 frames, garbage KB a frame: median 0.00, mean 1.98, worst 49.9 | draw calls 1329, batches 1329, set pass 66
+DRIVECHECK cost driving, all pages closed: 181 frames, garbage KB a frame: median 0.00, mean 1.89, worst 35.5 | draw calls 1255, batches 1255, set pass 63
+DRIVECHECK cost driving, old interface: 181 frames, garbage KB a frame: median 7.65, mean 8.68, worst 43.1 | draw calls 1318, batches 1318, set pass 127
+DRIVECHECK cost driving, no interface of any kind: 181 frames, garbage KB a frame: median 0.00, mean 1.18, worst 35.5 | draw calls 1254, batches 1254, set pass 63
+DRIVECHECK PASS the new interface adds no garbage while driving and in the menus [KB a frame: driving 0.00, pause 0.00, menu 0.00, without any interface 0.00]
+DRIVECHECK PASSED
+18:24:06 interface-cost: 1 passed, 0 failed, 0 errors, 0 crashes
+
+== borders 18:24:06
+18:24:07 borders: thermal status 0, skin 36.1, battery 55% 32.5 C charging, memory 24 MB
+DRIVECHECK PASS what others read is what the parts say, in every step [4008 steps, all equal]
+DRIVECHECK PASS also with nobody reading [4001 steps, all equal]
+DRIVECHECK PASS the drive is the same to the bit with every reader switched off [10 parts off, 40 s: -2.495 0.699 16.767, 0.002 m/s, all steps 568420cd]
+DRIVECHECK PASS reading costs no garbage [0 objects made in 10,000 looks; 10000 counted where 10,000 were made on purpose]
+DRIVECHECK PASS pedals, wheel and gears that cannot be do no harm [moved 0.00 m, 739 turns a minute]
+DRIVECHECK PASS a load that cannot be is none [9500 kg]
+DRIVECHECK PASS the winch does not take what is not there or out of reach [61 m away]
+DRIVECHECK PASS cargo has to be driven: no jump to the start of a route with it [moved 0.00 m]
+DRIVECHECK PASS without cargo it goes there [moved 67 m]
+DRIVECHECK PASSED
+18:24:33 borders: 9 passed, 0 failed, 0 errors, 0 crashes
+
+== save-restarts 18:24:33
+18:24:34 save-restarts: thermal status 0, skin 36.5, battery 55% 32.6 C charging, memory 14 MB
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS ten restarts leave nothing behind and time runs [1 map, 1 arrow, 1243 meshes, 273 materials, 954 anchors, 1 and 1 listeners]
+DRIVECHECK PASS the parts are in the order in which they get a tap [TestTrack, TruckInput, OldTouchControls, RouteGuide, RouteMap, DeliveryRun, DeliveryScreen, GameSave, Screens]
+DRIVECHECK PASS after them one job taken is told once and saved once [told 1, saved 1]
+DRIVECHECK PASS left with the map open: saved once, and all is there again [money 77]
+DRIVECHECK PASS the parts may end in any order []
+DRIVECHECK PASS without saving nobody listens and all goes on [0 listeners]
+DRIVECHECK PASS no error in all of this [0]
+DRIVECHECK PASSED
+18:25:04 save-restarts: 8 passed, 0 failed, 0 errors, 0 crashes
+
+== sound 18:25:04
+
+== phone 18:25:47
+18:25:48 phone: thermal status 0, skin 36.5, battery 55% 33.1 C charging, memory 30 MB
+DRIVECHECK phone samsung SM-S918B, Adreno (TM) 740, Vulkan, 11044 MB, screen 2316x1080
+DRIVECHECK ready 3.5 s after the start
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 33 ms, main thread 9.7 ms, GPU 13.2 ms, scale 0.75, at 0 -7, 5 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 10.0 ms, GPU 12.7 ms, scale 0.75, at 0 7, 5 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 33 ms, main thread 10.7 ms, GPU 14.5 ms, scale 0.85, at 0 19, 5 km/h
+DRIVECHECK mud driven, at z 22
+DRIVECHECK meter mud: 32 s, 59.9 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 33.3, 99 % 16.8, late 0.16 % | main thread ms: mean 10.2, median 10.2, 95 % 12.2, worst 24.0 | GPU ms: mean 13.6, median 13.1, 95 % 15.4, worst 17.0
+DRIVECHECK meter mud, physics: a step ms: mean 1.144, median 1.033, 95 % 1.876, worst 2.630 | a frame ms: mean 1.91, median 1.72, 95 % 3.44, worst 4.66 | steps a frame: mean 1.67, most 4 | game time 100.01 % of real time
+DRIVECHECK meter mud, memory: garbage KB a frame: mean 4.9, median 4.1, 95 % 9.5, worst 34.8 | 7 collections | 131 MB used by Unity, 17 MB by scripts | 0 saves, frames with one ms: not measured
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.1 ms, GPU 13.8 ms, scale 0.85, at 39 221, 9 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 8.6 ms, GPU 11.7 ms, scale 0.85, at 27 240, 10 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 8.4 ms, GPU 12.0 ms, scale 0.85, at 1 249, 11 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 8.7 ms, GPU 13.5 ms, scale 0.85, at -31 250, 11 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 8.5 ms, GPU 13.3 ms, scale 0.85, at -63 252, 13 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 8.5 ms, GPU 13.2 ms, scale 0.85, at -99 258, 12 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 6.9 ms, GPU 12.0 ms, scale 0.85, at -127 269, 11 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 8.3 ms, GPU 11.2 ms, scale 0.85, at -148 287, 9 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 8.4 ms, GPU 11.4 ms, scale 0.85, at -148 308, 9 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.1 ms, GPU 13.0 ms, scale 0.85, at -129 322, 10 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 10.3 ms, GPU 12.2 ms, scale 0.85, at -102 320, 11 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 10.3 ms, GPU 13.2 ms, scale 0.85, at -71 310, 12 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 10.1 ms, GPU 11.8 ms, scale 0.85, at -39 305, 12 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.8 ms, GPU 12.8 ms, scale 0.85, at -4 304, 13 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.3 ms, GPU 12.7 ms, scale 0.85, at 33 311, 14 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 8.8 ms, GPU 12.6 ms, scale 0.85, at 67 327, 14 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 8.5 ms, GPU 11.5 ms, scale 0.85, at 101 342, 13 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 8.9 ms, GPU 12.1 ms, scale 0.85, at 137 337, 13 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 10.0 ms, GPU 13.0 ms, scale 0.85, at 158 310, 12 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 10.1 ms, GPU 13.4 ms, scale 0.85, at 148 278, 13 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 10.1 ms, GPU 13.4 ms, scale 0.85, at 119 252, 15 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.7 ms, GPU 13.5 ms, scale 0.85, at 86 230, 14 km/h
+DRIVECHECK PASS autopilot drives Ridge Ledge [736 of 744 m in 225 s, at most 0.5 m off the middle, tilt 11, height 50, bump stops 0.0 s, gear Auto]
+DRIVECHECK meter Ridge Ledge: 228 s, 60.0 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 17.0, 99 % 16.7, late 0.00 % | main thread ms: mean 9.1, median 9.2, 95 % 11.2, worst 17.4 | GPU ms: mean 12.7, median 12.8, 95 % 14.3, worst 16.4
+DRIVECHECK meter Ridge Ledge, physics: a step ms: mean 0.968, median 0.991, 95 % 1.255, worst 4.195 | a frame ms: mean 1.61, median 1.74, 95 % 2.26, worst 5.34 | steps a frame: mean 1.67, most 2 | game time 100.00 % of real time
+DRIVECHECK meter Ridge Ledge, memory: garbage KB a frame: mean 6.0, median 4.6, 95 % 9.2, worst 43.5 | 48 collections | 133 MB used by Unity, 20 MB by scripts | 0 saves, frames with one ms: not measured
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 33 ms, main thread 9.6 ms, GPU 13.8 ms, scale 0.85, at 21 -46, -1 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.0 ms, GPU 11.9 ms, scale 0.85, at 31 -70, 12 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 8.5 ms, GPU 12.6 ms, scale 0.85, at 53 -91, 11 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 8.8 ms, GPU 12.1 ms, scale 0.85, at 87 -98, 13 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.3 ms, GPU 12.5 ms, scale 0.85, at 119 -83, 13 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 8.3 ms, GPU 12.3 ms, scale 0.85, at 145 -61, 11 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.9 ms, GPU 12.5 ms, scale 0.85, at 153 -28, 12 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 10.1 ms, GPU 13.8 ms, scale 0.85, at 143 0, 12 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.7 ms, GPU 14.2 ms, scale 0.85, at 138 29, 14 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.2 ms, GPU 12.0 ms, scale 0.85, at 135 63, 13 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.9 ms, GPU 13.9 ms, scale 0.85, at 105 74, 14 km/h
+DRIVECHECK PASS autopilot drives Forest Track [358 of 366 m in 105 s, at most 0.8 m off the middle, tilt 13, height 15, bump stops 0.0 s, gear Auto]
+DRIVECHECK meter Forest Track: 107 s, 60.0 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 33.3, 99 % 16.7, late 0.02 % | main thread ms: mean 9.3, median 9.4, 95 % 11.5, worst 32.7 | GPU ms: mean 12.8, median 12.7, 95 % 14.7, worst 16.6
+DRIVECHECK meter Forest Track, physics: a step ms: mean 1.068, median 1.057, 95 % 1.560, worst 6.459 | a frame ms: mean 1.78, median 1.89, 95 % 2.73, worst 6.46 | steps a frame: mean 1.67, most 3 | game time 100.03 % of real time
+DRIVECHECK meter Forest Track, memory: garbage KB a frame: mean 7.0, median 5.9, 95 % 9.3, worst 41.6 | 25 collections | 133 MB used by Unity, 19 MB by scripts | 0 saves, frames with one ms: not measured
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.5 ms, GPU 13.0 ms, scale 0.85, at -80 14, 8 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 8.9 ms, GPU 12.9 ms, scale 0.85, at -100 13, 7 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.2 ms, GPU 13.9 ms, scale 0.85, at -119 19, 7 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.2 ms, GPU 12.4 ms, scale 0.85, at -134 32, 7 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.5 ms, GPU 13.2 ms, scale 0.85, at -147 46, 7 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.2 ms, GPU 12.3 ms, scale 0.85, at -165 53, 8 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 8.9 ms, GPU 12.1 ms, scale 0.85, at -182 63, 7 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.3 ms, GPU 13.5 ms, scale 0.85, at -194 80, 8 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.6 ms, GPU 12.3 ms, scale 0.85, at -195 100, 7 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 10.0 ms, GPU 11.7 ms, scale 0.85, at -184 119, 8 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 10.2 ms, GPU 11.9 ms, scale 0.85, at -162 125, 9 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 10.2 ms, GPU 12.2 ms, scale 0.85, at -142 137, 9 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 10.0 ms, GPU 12.5 ms, scale 0.85, at -120 149, 9 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 10.1 ms, GPU 13.7 ms, scale 0.85, at -95 150, 9 km/h
+DRIVECHECK PASS autopilot drives Rock Canyon [308 of 316 m in 139 s, at most 0.7 m off the middle, tilt 10, height 18, bump stops 0.0 s, gear Auto]
+DRIVECHECK meter Rock Canyon: 141 s, 60.0 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.9, 99 % 16.7, late 0.00 % | main thread ms: mean 9.6, median 9.6, 95 % 11.3, worst 23.6 | GPU ms: mean 12.8, median 12.8, 95 % 14.4, worst 16.4
+DRIVECHECK meter Rock Canyon, physics: a step ms: mean 0.989, median 1.015, 95 % 1.265, worst 5.038 | a frame ms: mean 1.65, median 1.79, 95 % 2.26, worst 5.51 | steps a frame: mean 1.67, most 2 | game time 100.01 % of real time
+DRIVECHECK meter Rock Canyon, memory: garbage KB a frame: mean 5.6, median 4.6, 95 % 9.0, worst 41.8 | 26 collections | 134 MB used by Unity, 18 MB by scripts | 0 saves, frames with one ms: not measured
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.9 ms, GPU 13.2 ms, scale 0.85, at 79 118, 11 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.1 ms, GPU 11.7 ms, scale 0.85, at 94 117, 4 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.1 ms, GPU 13.1 ms, scale 0.85, at 104 115, 4 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.4 ms, GPU 13.2 ms, scale 0.85, at 113 112, 4 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.0 ms, GPU 12.3 ms, scale 0.85, at 122 109, 4 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.2 ms, GPU 11.7 ms, scale 0.85, at 131 108, 4 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 8.8 ms, GPU 13.5 ms, scale 0.85, at 141 109, 4 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 8.5 ms, GPU 12.0 ms, scale 0.85, at 150 112, 4 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 8.5 ms, GPU 12.6 ms, scale 0.85, at 159 115, 4 km/h
+18:35:50 phone: 3 passed, 0 failed, 0 errors, 0 crashes
+
+== progress 18:35:50
+The player's progress is unchanged since the backup.

@@ -63,8 +63,30 @@ with both added modules still in the 6000.3 app.**
 
 **No difference in speed that one run could show, and 13 MB more memory.** Single parts of the picture differ by 0.5 ms at most, both ways.
 
-**Open:** the benchmark drive on 6000.3, truck values, restarts and broken starts there, heat and battery. The tests on the phone were ended on 29 December before these ran, on
-the owner's word. **They have to run before an upgrade.**
+**Second run, 29 December, with the clock of the chip beside it** ([lines](../results/2026-12-29-galaxy-s23-ultra-graphics-clock.txt)): 3.83 million cycles a picture on 6000.0 and 3.84 on
+6000.3, both at 295 MHz. The two are the same.
+
+**Tests on 6000.3 on the phone, 29 December** ([lines](../results/2026-12-29-galaxy-s23-ultra-unity-6000.3.txt)):
+
+| | Result |
+|---|---|
+| Truck values, scripted drive | Pass. The drive repeats itself exactly (`bf470b5b`), but is not the one of 6000.0 on the same phone (`568420cd`): after 40 s and 110 m the truck stands 1 mm away |
+| Broken starts | 17 of 17 pass |
+| Saving while standing, files of phases 1.1 and 1.2 | 20 of 20 pass |
+
+**The benchmark drive, 29 December, one run of each** ([lines](../results/2026-12-29-galaxy-s23-ultra-unity-drive.txt)). Both hold 60 frames a second everywhere at 85 % resolution:
+
+| Place | Graphics chip 6000.0 | 6000.3 | Main thread 6000.0 | 6000.3 |
+|---|---|---|---|---|
+| Mud | 14.5 ms, 4.67 M cycles | 14.5 ms, 4.67 M | 8.2 ms | 7.8 ms |
+| Ridge Ledge | 12.6 ms, 3.18 M | 12.6 ms, 3.18 M | 7.8 ms | 7.6 ms |
+| Forest Track | 13.3 ms, 3.87 M | 13.2 ms, 3.68 M | 8.0 ms | 7.8 ms |
+| Rock Canyon | 12.6 ms, 3.21 M | 12.8 ms, not read | 8.3 ms | 8.7 ms |
+| Sand Pit Climb | Not run | 12.5 ms, not read | Not run | 7.9 ms |
+
+**No difference that one run could show.** The longest single picture was 33 ms on both, once 50 ms on 6000.0.
+
+**Open:** long and hot runs, battery, and memory with a release of each. **They have to run before an upgrade.**
 
 ## What an upgrade would bring
 

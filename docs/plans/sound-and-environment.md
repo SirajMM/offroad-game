@@ -98,3 +98,45 @@ wetness from the simulation; everything against a packed version with two pictur
 
 Ground patch with wetness, then one fir through the [way in](vehicle-asset.md#every-file-has-papers), then haze by height, then grass. Each on a `trial/...` branch,
 in the same view, with the time of the graphics chip before and after.
+
+## The prototype of ground and forest
+
+29 December 2026, branch `trial/ground-look`, never merged as it is. Six parts, each with a switch of its own, made by our own code from the pictures the project has. No downloads.
+
+| Part | What it does |
+|---|---|
+| Cover | Ten kinds of tufts, plants, stones, twigs and needles, placed by rule from the kind of ground, slope and firs; none in the wheel tracks. 1,000 to 5,500 pieces in view, at most 157,000 triangles |
+| Mud | Crumbs, torn rims, pools at the lowest place, tyre tread. By calculation nothing is drawn more than 2 cm off the ground the wheels feel |
+| Air | Haze by height and distance in the colour of the sky at the horizon |
+| Rocks | Broken faces, damp foot, some moss, half buried stones |
+| Firs | Light tips, dark insides, sun through the needles |
+| Land | Rock layers, growth and wheel tracks instead of one blurred photo on the hills |
+
+**The drive is the same to the bit** with everything on (`d65aef70`).
+
+Measured in pictures from fixed places as in the [quality standards](../visual-direction/quality-standards.md), today and with everything on:
+
+| Place | Fine detail | Fine detail, lower half | Spread of brightness |
+|---|---|---|---|
+| **Reference boards** | **0.049 to 0.061** | **0.041 to 0.069** | **0.16 to 0.25** |
+| Truck at the mud | 0.034, now 0.039 | 0.040, now 0.047 | 0.19, now 0.21 |
+| Forest | 0.034, now 0.046 | 0.033, now 0.051 | 0.17, now 0.23 |
+| Forest track | 0.033, now 0.041 | 0.039, now 0.050 | 0.14, now 0.18 |
+| Rocks | 0.037, now 0.047 | 0.043, now 0.063 | 0.19, now 0.21 |
+| Canyon | 0.027, now 0.035 | 0.028, now 0.034 | 0.21, now 0.17 |
+| Valley | 0.017, now 0.024 | 0.022, now 0.031 | 0.15, now 0.14 |
+
+**Still far from the boards:** firs of one kind, no undergrowth, no fallen trunks; tufts instead of a carpet of grass; mud too even and too dry; growth that visibly repeats in the wide view; streaks on steep
+walls; small things without shadows. **Not known:** what it costs on a phone, how it looks in motion, plants that bend under wheels.
+
+**As an Android app on a virtual phone** (Vulkan) it draws, the drive is the same as without it, no crash. The first try showed single pixels far too bright on needles and grass: with MSAA a sliver smaller than a
+pixel was read beside itself. Put right with values taken inside the triangle; gone in the second app. Preparing the ground took about 4 s there.
+
+**To solve before it can enter the game:** rocks are drawn up to 11 % of their width away from the shape the wheels touch (7 % today); loose stones up to 8 cm high have no body; the start takes about 2 s longer in the
+editor; phones whose OpenGL ES cannot read a buffer while placing corners would see no cover.
+
+**What has to stay where it is** (from the code): `Scenery.Forest` draws its random numbers for the shapes of the near firs and for the places of all trees from one row, so new shapes made there would move every tree.
+A saved game finds the tree its winch was hooked to by place, within 0.5 m, and its hook within 0.1 m of the bark (`Winch.Restore`). So before the new forest may be called a change of the picture only: tests that every
+tree, winch anchor and collider is the same as today, and that a game saved earlier while winching is taken up again. The prototype leaves `Scenery` as it is; **these tests do not exist yet.** It stays a trial until the
+rocks fit and the loose stones are settled.
+
