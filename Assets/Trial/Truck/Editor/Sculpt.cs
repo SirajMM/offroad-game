@@ -43,7 +43,10 @@ namespace Offroad.Trial
 
         private Matrix4x4 _root = Matrix4x4.identity, _at = Matrix4x4.identity;
         private int _chart = -1;
-        private float _edge = 0.22f;
+        /// <summary>How soon the coat of what follows wears off: more where hands and boots touch it.</summary>
+        public float Worn { get => _plain; set => _edge = _plain = value; }
+        public const float New = 0.22f, Touched = 0.62f;
+        private float _edge = New, _plain = New;
         private Vector2 _chartFrom;
 
         /// <summary>Triangles by part, to see where they go.</summary>
@@ -249,7 +252,7 @@ namespace Offroad.Trial
                         Quad(corner[index[l][i]], corner[index[l][j]], rim[j], rim[i]);
                     }
                 }
-                _edge = 0.22f;
+                _edge = _plain;
             }
             if (walls && !(Level >= 2 && thick < (Level == 2 ? 0.03f : 0.08f)))
                 foreach (Line loop in loops)
