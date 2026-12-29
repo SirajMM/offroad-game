@@ -106,7 +106,7 @@ fixes: simpler far trees and mud, resolution that adapts, buttons for several fi
 | B3 | **(N)** The look, agreed in a preview | Agreed by the owner on 29 December 2026 | - |
 | B4 | **(N)** Base: colours, type, buttons, changing screens, phone and tablet | Built, phone open | B3, T1 |
 | B5 | **(N)** Driving display and controls | Built, phone open | B4, 0.12 |
-| B6 | **(N)** Map, choice of jobs, receipt | Open | B4 |
+| B6 | **(N)** Map, choice of jobs, receipt, truck setup as it is today | Built, phone open | B4 |
 | B7 | **(N)** Garage: choose, look at and change a truck | Open | B4, F3 |
 | B8 | **(N)** Continue and new game, loading, pause, settings, messages | Built, phone open | B4 |
 | B9 | **(N)** Vibration that follows the simulation | Open | 0.12 |

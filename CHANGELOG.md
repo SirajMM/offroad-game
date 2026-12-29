@@ -4,10 +4,13 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **New interface, second step, in development builds only:** map, jobs, routes, truck setup and receipt are now in the new look too, so with it no old page is left. The map
+  is moved with one finger and made larger with two; a job or route chosen in the list is shown on the map, and a place or road touched on the map is chosen in the list. What cannot
+  be done now says why, such as "Unload first". Giving up a job asks once more. The truck setup says in one line what each value does. A new best result is named on the receipt.
+  Releases keep the old pages. Not yet measured on a phone.
 - **A new interface, first step, in development builds only:** main menu, new game that asks first and keeps a copy of the old progress, settings, a loading page that says what is
   being done, pause, a driving display, pedals that show how far they are pressed. For phones and tablets, left-handed too, with larger text and controls. Everything it shows comes
-  from the simulation. Releases keep the old interface, and development builds can switch back to it. Map, list of jobs, truck setup and receipt are still the old pages. Not yet
-  measured on a phone.
+  from the simulation. Releases keep the old interface, and development builds can switch back to it. Not yet measured on a phone.
 - **One place to read the truck, one check for every command** (0.12). Displays, effects and the coming sound read a copy of the truck's state and cannot change how it
   drives. Pedals, steering, winch, load and "Go to start" are checked where they arrive. The scripted drive is the same to the bit.
 - **Plan, agreed by the owner:** a master roadmap with seven workstreams side by side, rules for working like that, a first full-quality delivery as
