@@ -3,6 +3,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Offroad.Core;
 using Offroad.Saving;
 using UnityEngine;
@@ -77,9 +78,12 @@ namespace Offroad
 
         private string Main => Path.Combine(_folder, "progress.save");
 
+        private static readonly string[] Names = { "", "job", "stand", "again", "load", "winch", "changed", "two", "work", "old", "session", "restarts", "files", "cost" };
+
         /// <param name="part">One of job, stand, again, load, winch, changed, two, work, old, session, restarts, files, cost; everything when empty.</param>
         public IEnumerator Run(string part)
         {
+            if (!Names.Contains(part)) { _check.Report($"'save-{part}' is a part", false, "misspelled, or joined with another"); yield break; }
             Object.DontDestroyOnLoad(_check.gameObject);
             Fresh();
             SavedProgress.On = true;
