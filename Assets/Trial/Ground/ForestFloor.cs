@@ -8,7 +8,8 @@ namespace Offroad.Trial
     /// What covers the ground so that none of it lies bare: in the shade of trees bilberries, ferns, moss, dead wood, roots and litter, in the open
     /// rough grass. A second list dresses the roads: loose stones, and tufts and crumbs that break up the line of the edge.
     /// None of it has a body, so hard things stand up less than 8 cm. Higher ones are only where no wheel can be: on banks steeper than 45 degrees,
-    /// and between two trunks closer together than the truck is wide. Soft plants bend under wheels.
+    /// between two trunks closer together than the truck is wide, and the fallen trunks of <see cref="Stands"/>, which keep 6 m from every road.
+    /// Soft plants bend under wheels.
     /// </summary>
     public class ForestFloor
     {
@@ -25,6 +26,10 @@ namespace Offroad.Trial
         private readonly GroundCover _cover;
         private readonly Scatter.Kind[] _own;
         private readonly List<Vector4> _taken = new List<Vector4>();
+        private readonly Dictionary<Vector2Int, List<Stands.Log>> _logs = new Dictionary<Vector2Int, List<Stands.Log>>();
+        private readonly Dictionary<Vector2Int, List<Vector4>> _boulders = new Dictionary<Vector2Int, List<Vector4>>(); // x, z, size, turn
+        private readonly Stands _stands;
+        private readonly List<Vector3> _near = new List<Vector3>(), _solid = new List<Vector3>();
         private bool _shades;
         public readonly Scatter Floor, Roads;
         public int Safe { get; private set; }
@@ -40,12 +45,17 @@ namespace Offroad.Trial
             foreach (Scatter.Kind k in _cover.Kinds) k.Hidden = !cover;
         }
 
-        /// <param name="trees">x, z, size of every tree.</param>
-        public ForestFloor(Land land, GroundMap map, GroundCover cover, List<Vector3> trees, Material plant, Material stone, Material wood, Material moss, Material gravel, Material shade)
+        /// <param name="trees">x, z, size of every tree that has a body.</param>
+        /// <param name="stands">Trees, boulders and trunks without one: they get roots and shade, but no place counts as safe because of them.</param>
+        public ForestFloor(Land land, GroundMap map, GroundCover cover, List<Vector3> trees, Stands stands, Material plant, Material stone, Material wood, Material moss, Material gravel, Material shade)
         {
             _land = land;
             _map = map;
             foreach (Vector3 t in trees) Put(_trunks, t.x, t.y, new Vector4(t.x, t.y, t.z, t.x * 7.3f + t.y * 3.1f));
+            _stands = stands;
+            foreach (Stands.Tree t in stands.Trees) Put(_trunks, t.At.x, t.At.z, new Vector4(t.At.x, t.At.z, t.Size, t.Turn));
+            foreach (Stands.Boulder b in stands.Boulders) Put(_boulders, b.At.x, b.At.z, new Vector4(b.At.x, b.At.z, b.Size, b.Turn));
+            foreach (Stands.Log l in stands.Logs) Put(_logs, l.At.x, l.At.z, l);
             for (int i = 0; i < trees.Count; i++)
                 for (int k = i + 1; k < trees.Count; k++)
                 {
@@ -180,6 +190,15 @@ namespace Offroad.Trial
                         Dark(found, hit, 1.5f, 0f);
                     }
 
+                if (_boulders.TryGetValue(square, out List<Vector4> boulders))
+                    foreach (Vector4 b in boulders) if (Ground(b.x, b.y, out RaycastHit hit)) Dark(found, hit, b.z * 1.7f, b.w);
+                if (_logs.TryGetValue(square, out List<Stands.Log> logs))
+                    foreach (Stands.Log l in logs) found.Add(((int)K.Log, new Piece { At = l.At, Size = l.Size, Turn = l.Turn, LeanX = l.Up.x, LeanZ = l.Up.z, Look = Piece.Looks(0.2f, _map.Hidden(l.At.x, l.At.z), R()) }));
+                _near.Clear();
+                foreach (Vector3 g in _stands.Groups) if (Mathf.Abs(g.x - x0 - 2f) < g.z + 6f && Mathf.Abs(g.y - z0 - 2f) < g.z + 6f) _near.Add(g);
+                _solid.Clear();
+                foreach (Stands.Boulder b in _stands.Boulders) if (Mathf.Abs(b.At.x - x0 - 2f) < 4f && Mathf.Abs(b.At.z - z0 - 2f) < 4f) _solid.Add(new Vector3(b.At.x, b.At.z, b.Size * 0.36f));
+
                 for (float dz = 0f; dz < Scatter.Side - 0.01f; dz += Step)
                 for (float dx = 0f; dx < Scatter.Side - 0.01f; dx += Step)
                 {
@@ -191,7 +210,11 @@ namespace Offroad.Trial
                     float hidden = _map.Hidden(x, z), poor = !field && road == Core.Ground.Sand && edge < 14f ? 0.12f : !field && road == Core.Ground.Rock && edge < 14f ? 0.30f : 1f;
                     // The forest is where trees hide the sky, and the strip between them; right below the boughs little grows.
                     // Thickets stand between them as well: where one bush grows, more do.
-                    float thicket = field ? 0f : Mathf.Clamp01((Land.Noise(x * 0.075f + 7f, z * 0.075f + 53f) + 0.45f * Land.Noise(x * 0.21f, z * 0.21f + 11f) + 0.02f) * 3.2f), forest = Mathf.Clamp01(hidden * 2.4f + 0.55f * thicket), below = Mathf.Clamp01(here.g * 1.5f - 0.35f), patch = Mathf.Clamp01(0.5f + 1.1f * Land.Noise(x * 0.23f + 13f, z * 0.23f + 31f));
+                    float thicket = field ? 0f : Mathf.Clamp01((Land.Noise(x * 0.075f + 7f, z * 0.075f + 53f) + 0.45f * Land.Noise(x * 0.21f, z * 0.21f + 11f) + 0.02f) * 3.2f), grouped = Grouped(x, z), forest, below = Mathf.Clamp01(here.g * 1.5f - 0.35f), patch = Mathf.Clamp01(0.5f + 1.1f * Land.Noise(x * 0.23f + 13f, z * 0.23f + 31f));
+                    if (Inside(x, z)) continue;
+                    // Undergrowth is thickest at the feet of a group.
+                    thicket = Mathf.Max(thicket, grouped);
+                    forest = Mathf.Clamp01(hidden * 2.4f + 0.55f * thicket);
                     float green = Mathf.Clamp01(here.r * 0.9f + 0.45f) * poor * (field ? 0.75f : 1f), beside = Mathf.Clamp01(1.6f - edge * 0.5f);
 
                     float carpet = 0.36f * green * Mathf.Clamp01(forest * 0.95f + 0.12f) * Mathf.Lerp(0.45f, 1f, patch) * (1f - 0.62f * below);
@@ -273,6 +296,21 @@ namespace Offroad.Trial
                     if (dark > 0f) Dark(found, hit, dark * (kind == K.Stone ? 1f : piece.Size), turn);
                 }
             }
+        }
+
+        /// <summary>1 inside a group of trees, 0 from 2.5 m beside it on.</summary>
+        private float Grouped(float x, float z)
+        {
+            float most = 0f;
+            foreach (Vector3 g in _near) most = Mathf.Max(most, Mathf.Clamp01((g.z + 2.5f - Mathf.Sqrt((g.x - x) * (g.x - x) + (g.y - z) * (g.y - z))) / 3f));
+            return most;
+        }
+
+        /// <summary>Nothing grows inside a boulder.</summary>
+        private bool Inside(float x, float z)
+        {
+            foreach (Vector3 s in _solid) if ((s.x - x) * (s.x - x) + (s.y - z) * (s.y - z) < s.z * s.z) return true;
+            return false;
         }
 
         /// <summary>Roots round the foot of a tree, and the dark place where it stands.</summary>

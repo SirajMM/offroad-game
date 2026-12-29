@@ -45,13 +45,15 @@ namespace Offroad.Trial
         public string Told { get; }
 
         /// <param name="firs">The firs of the land; only read.</param>
-        public Grove(List<LODGroup> firs, Land land, TrackLook look, Func<string, Material> make)
+        /// <param name="more">Trees that are only a picture.</param>
+        public Grove(List<LODGroup> firs, List<Stands.Tree> more, Land land, TrackLook look, Func<string, Material> make)
         {
             _kinds = TreeShapes.All();
-            _trees = new Piece[firs.Count];
-            _kind = new int[firs.Count];
-            _reach = new float[firs.Count];
-            _height = new float[firs.Count];
+            int all = firs.Count + more.Count;
+            _trees = new Piece[all];
+            _kind = new int[all];
+            _reach = new float[all];
+            _height = new float[all];
             var each = new int[_kinds.Length];
             for (int i = 0; i < firs.Count; i++)
             {
@@ -68,12 +70,21 @@ namespace Offroad.Trial
                     _kind[i] = field ? (pick < 0.7f ? 0 : 3) : pick < 0.24f ? 0 : pick < 0.54f ? 1 : pick < 0.76f ? 2 : pick < 0.93f ? 3 : 4;
                     _trees[i] = new Piece { At = at, Size = t.localScale.x, Turn = Mathf.Atan2(ahead.x, ahead.z), LeanX = up.x, LeanZ = up.z, Look = _kind[i] + tone * 0.98f };
                 }
+            }
+            for (int i = firs.Count; i < all; i++)
+            {
+                Stands.Tree t = more[i - firs.Count];
+                _kind[i] = t.Kind;
+                _trees[i] = new Piece { At = t.At, Size = t.Size, Turn = t.Turn, LeanX = 0.05f * Mathf.Sin(t.Tone * 40f), LeanZ = 0.05f * Mathf.Cos(t.Tone * 40f), Look = t.Kind + t.Tone * 0.98f };
+            }
+            for (int i = 0; i < all; i++)
+            {
                 TreeShapes.Kind kind = _kinds[_kind[i]];
                 each[_kind[i]]++;
                 _reach[i] = kind.Reach * _trees[i].Size;
                 _height[i] = (kind.Height + 0.5f) * _trees[i].Size;
-                _low = Mathf.Min(_low, at.y);
-                _high = Mathf.Max(_high, at.y + _height[i]);
+                _low = Mathf.Min(_low, _trees[i].At.y);
+                _high = Mathf.Max(_high, _trees[i].At.y + _height[i]);
             }
 
             _needles = make("TrialTree");
@@ -108,7 +119,7 @@ namespace Offroad.Trial
             Bake();
 
             _lists = new List<int>[_kinds.Length * 3 + 1];
-            for (int i = 0; i < _lists.Length; i++) _lists[i] = new List<int>(firs.Count);
+            for (int i = 0; i < _lists.Length; i++) _lists[i] = new List<int>(all);
             void Add(int list, Mesh mesh, Material material, ShadowCastingMode shadow) { if (mesh == null) return; _orders.Add(new Order { Mesh = mesh, Material = material, Shadow = shadow }); _listOf.Add(list); }
             for (int k = 0; k < _kinds.Length; k++)
             {
@@ -121,7 +132,7 @@ namespace Offroad.Trial
                 Add(k * 3 + 2, kind.PlainNeedles, _needles, ShadowCastingMode.ShadowsOnly);
             }
             Add(_kinds.Length * 3, _quad, _far, ShadowCastingMode.Off);
-            _all = new Piece[firs.Count * 4]; // a tree that melts from one step into the next is in both, and in the shadows
+            _all = new Piece[all * 4]; // a tree that melts from one step into the next is in both, and in the shadows
             _buffer = new GraphicsBuffer(GraphicsBuffer.Target.Structured, Mathf.Max(1, _all.Length), 32);
             _arg = new GraphicsBuffer.IndirectDrawIndexedArgs[_orders.Count];
             _args = new GraphicsBuffer(GraphicsBuffer.Target.IndirectArguments, _arg.Length, GraphicsBuffer.IndirectDrawIndexedArgs.size);
@@ -133,7 +144,7 @@ namespace Offroad.Trial
                 _blocks[i].SetBuffer(PiecesId, _buffer);
                 _blocks[i].SetVector(StepsId, _orders[i].Material == _far ? new Vector4(PlainEnds, PlainGone, 1e6f, 2e6f) : step == 0 ? new Vector4(-2f, -1f, NearEnds, NearGone) : new Vector4(NearEnds, NearGone, PlainEnds, PlainGone));
             }
-            var told = new System.Text.StringBuilder($"{firs.Count} trees");
+            var told = new System.Text.StringBuilder($"{all} trees");
             for (int k = 0; k < _kinds.Length; k++) told.Append($", {each[k]} {_kinds[k].Name} ({Count(_kinds[k].Needles) + Count(_kinds[k].Wood)} triangles, plain {Count(_kinds[k].PlainNeedles) + Count(_kinds[k].PlainWood)})");
             told.Append($"; far pictures {_sides.width} x {_sides.height}");
             Told = told.ToString();

@@ -39,6 +39,8 @@ namespace Offroad.Trial
         private Land _hills;
         private float _mist;
         private RockShapes _rocks;
+        private Stands _stands;
+        private readonly List<MeshRenderer> _boulders = new List<MeshRenderer>();
         private readonly List<MudSkin> _muds = new List<MudSkin>();
         private Scatter _clods;
         private readonly List<int> _mudSeen = new List<int>();
@@ -74,6 +76,9 @@ namespace Offroad.Trial
                 Add(_floor?.Floor, GroundPart.Floor | GroundPart.Cover);
                 Add(_floor?.Roads, GroundPart.Road);
                 if (_grove != null && Has(GroundPart.Trees)) { pieces += _grove.Drawn; triangles += _grove.Triangles; }
+                Plane[] planes = GeometryUtility.CalculateFrustumPlanes(_view);
+                foreach (MeshRenderer b in _boulders)
+                    if (b.enabled && GeometryUtility.TestPlanesAABB(planes, b.bounds)) { pieces++; triangles += b.GetComponent<MeshFilter>().sharedMesh.GetIndexCount(0) / 3; }
                 return (pieces, triangles);
             }
         }
@@ -113,7 +118,14 @@ namespace Offroad.Trial
                 firs.Add(tree);
                 trees.Add(new Vector3(tree.transform.position.x, tree.transform.position.z, tree.transform.localScale.x));
             }
-            _map = new GroundMap(land, jobs, trees);
+            var stones = new List<Vector3>();
+            foreach (MeshRenderer r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.InstanceID))
+                if (r.name == "Rock") stones.Add(new Vector3(r.bounds.center.x, r.bounds.center.z, r.bounds.extents.x));
+            _stands = new Stands(land, trees, stones);
+            // Ground, shade and undergrowth go by all trees that are seen.
+            var seen = new List<Vector3>(trees);
+            foreach (Stands.Tree t in _stands.Trees) seen.Add(new Vector3(t.At.x, t.At.z, t.Size));
+            _map = new GroundMap(land, jobs, seen);
             float mapped = Time.realtimeSinceStartup;
             Shader.SetGlobalTexture("_TrialMap", _map.Picture);
             Shader.SetGlobalVector("_TrialMapPlace", _map.Place);
@@ -151,11 +163,11 @@ namespace Offroad.Trial
             {
                 _cover = new GroundCover(land, _map, plant, stone);
                 float laid = Time.realtimeSinceStartup;
-                _floor = new ForestFloor(land, _map, _cover, trees, plant, Textured(look.rock, "_AlbedoA", new Color(0.40f, 0.385f, 0.35f), 0f, 0.75f), Textured(look.trunk, "_BaseMap", new Color(0.62f, 0.54f, 0.46f), 1f, 0.62f),
+                _floor = new ForestFloor(land, _map, _cover, trees, _stands, plant, Textured(look.rock, "_AlbedoA", new Color(0.40f, 0.385f, 0.35f), 0f, 0.75f), Textured(look.trunk, "_BaseMap", new Color(0.62f, 0.54f, 0.46f), 1f, 0.62f),
                     Textured(look.land, "_AlbedoB", new Color(0.55f, 0.62f, 0.25f), 1f, 1f), Textured(look.rock, "_AlbedoA", new Color(0.40f, 0.34f, 0.28f), 1f, 0f), shade);
                 float planted = Time.realtimeSinceStartup;
-                _grove = new Grove(firs, land, look, Make);
-                floorTold = $"; shapes of the floor {(planted - laid) * 1000f:0} ms, {_floor.Safe} places for a stump between trunks; grove {(Time.realtimeSinceStartup - planted) * 1000f:0} ms: {_grove.Told}";
+                _grove = new Grove(firs, _stands.Trees, land, look, Make);
+                floorTold = $"; shapes of the floor {(planted - laid) * 1000f:0} ms, {_floor.Safe} places for a stump between trunks; grove {(Time.realtimeSinceStartup - planted) * 1000f:0} ms: {_grove.Told}; {_stands.Told}";
             }
 
             // Land and field.
@@ -200,6 +212,10 @@ namespace Offroad.Trial
             rock.SetColor("_Tint", new Color(0.35f, 0.37f, 0.42f).gamma);
             float grown = Time.realtimeSinceStartup;
             if (Scatter.Possible) _rocks = new RockShapes(land, _map, look.rock, rock, stone, plant, shade);
+            var mossy = new Material(rock);
+            mossy.SetFloat("_Mossy", 1f);
+            mossy.SetColor("_Tint", new Color(0.30f, 0.31f, 0.33f).gamma);
+            foreach (Stands.Boulder b in _stands.Boulders) _boulders.Add(RockShapes.Boulder(transform, b, land, mossy));
             _fogDensity = RenderSettings.fogDensity;
             _fogColor = RenderSettings.fogColor;
             float end = Time.realtimeSinceStartup;
@@ -289,6 +305,7 @@ namespace Offroad.Trial
             _trunk.SetFloat("_New", firs ? 1f : 0f);
             foreach (MudSkin mud in _muds) mud.Show(Has(GroundPart.Mud));
             _rocks?.Show(Has(GroundPart.Rocks));
+            foreach (MeshRenderer b in _boulders) b.enabled = grove;
             if (Has(GroundPart.Mud) && _mirrors.Count == 0) Mirrors();
             // On the floor of the valley a sixth of the light is lost in 100 m, on the hills a twentieth.
             Shader.SetGlobalVector(AirId, new Vector4(0.0019f, 0f, 1f / 45f, air ? 1f : 0f));

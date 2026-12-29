@@ -195,6 +195,40 @@ namespace Offroad.Trial
             return mesh;
         }
 
+        /// <summary>A boulder for the picture only: no body, so <see cref="Stands"/> keeps it well off the road.</summary>
+        public static MeshRenderer Boulder(Transform parent, Stands.Boulder b, Land land, Material material)
+        {
+            var random = new System.Random(b.Seed);
+            float R(float x, float y) => x + (float)random.NextDouble() * (y - x);
+            float o = R(0f, 50f);
+            Sphere(b.Size > 1.2f ? 3 : 2, out List<Vector3> points, out List<int> triangles);
+            var cuts = new Vector4[7];
+            for (int i = 0; i < cuts.Length; i++)
+            {
+                Vector3 d = new Vector3(R(-1f, 1f), R(-0.4f, 1f), R(-1f, 1f)).normalized;
+                cuts[i] = new Vector4(d.x, d.y, d.z, R(0.36f, 0.46f));
+            }
+            for (int i = 0; i < points.Count; i++)
+            {
+                Vector3 d = points[i];
+                float r = 0.5f * (0.95f + 0.22f * Land.Noise(d.x * 1.6f + o, d.z * 1.6f + d.y * 1.3f) + 0.07f * Land.Noise(d.x * 5f + d.y * 4f, d.z * 5f + o));
+                foreach (Vector4 cut in cuts) { float facing = Vector3.Dot(d, cut); if (facing * r > cut.w) r = Mathf.Lerp(r, cut.w / facing, 0.8f); }
+                points[i] = Vector3.Scale(d * r, new Vector3(1f, 0.78f, 0.86f)) * b.Size;
+            }
+            var round = new Mesh();
+            round.SetVertices(points);
+            round.SetTriangles(triangles, 0);
+            var boulder = new GameObject("Boulder, picture only", typeof(MeshFilter), typeof(MeshRenderer));
+            boulder.transform.SetParent(parent, false);
+            boulder.transform.SetPositionAndRotation(b.At, Quaternion.Euler(0f, b.Turn, 0f));
+            boulder.GetComponent<MeshFilter>().sharedMesh = Break(round, boulder.transform, land, b.Seed, false);
+            Object.Destroy(round);
+            var shown = boulder.GetComponent<MeshRenderer>();
+            shown.sharedMaterial = material;
+            shown.enabled = false;
+            return shown;
+        }
+
         /// <summary>A ball of even triangles; its points are directions.</summary>
         public static void Sphere(int splits, out List<Vector3> points, out List<int> triangles)
         {
