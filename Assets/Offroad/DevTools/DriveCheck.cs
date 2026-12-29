@@ -459,6 +459,13 @@ namespace Offroad
             run.Handle();
             yield return new WaitForSeconds(6f);
             yield return Shot("39-carry");
+            Stop goal = run.jobs.All[1].To;
+            _truck.MoveTo(new Vector3(goal.X, map.land.Height(goal.X, goal.Z), goal.Z), 0f);
+            run.Moved();
+            yield return new WaitForSeconds(4f);
+            run.Handle();
+            yield return new WaitForSeconds(6f);
+            yield return Shot("40-receipt");
             float frames = Time.frameCount, since = Time.realtimeSinceStartup;
             yield return new WaitForSecondsRealtime(4f);
             Debug.Log($"DRIVECHECK screen {Screen.width}x{Screen.height}, {(Time.realtimeSinceStartup - since) / (Time.frameCount - frames) * 1000f:0.0} ms a frame");

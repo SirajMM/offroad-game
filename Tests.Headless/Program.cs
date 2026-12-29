@@ -517,6 +517,7 @@ internal static partial class Program
 
         VehicleTests.Run(Check);
         RouteTests.Run(Check);
+        CircleTests.Run(Check);
         SaveTests.Run(Check);
         AssemblyRules.Run(Check);
         Console.WriteLine(_failed == 0 ? "All passed" : $"{_failed} failed");
