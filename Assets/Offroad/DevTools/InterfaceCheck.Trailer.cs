@@ -64,7 +64,6 @@ namespace Offroad
 
             // The next start: on the flat, and on the 15 degree hill with the full load.
             yield return Same("on the flat");
-            _use.Trailer.SetLoad(_use.Trailer.spec.MostLoad);
             _use.Trailer.Uncouple();
             _use.Trailer.PutDown(new Vector3(-60f, 0f, 100f), 0f);
             _screens.truck.MoveTo(new Vector3(20f, 16f * Mathf.Tan(15f * Mathf.Deg2Rad) + 0.5f, 36f), 0f); // the hill begins at z 20
@@ -74,8 +73,10 @@ namespace Offroad
             yield return Drive(2f, 2f);
             Vector3 waits = _use.Trailer.transform.position;
             yield return Drive(5f, 2f);
-            Report("alone and loaded it stays on the hill", Vector3.Distance(waits, _use.Trailer.transform.position) < 0.02f, $"moved {Vector3.Distance(waits, _use.Trailer.transform.position) * 1000f:0} mm, hook {_use.Away:0.00} m");
+            Report("alone and empty it stays on the hill", Vector3.Distance(waits, _use.Trailer.transform.position) < 0.02f, $"moved {Vector3.Distance(waits, _use.Trailer.transform.position) * 1000f:0} mm, hook {_use.Away:0.00} m");
             _use.Press();
+            yield return Drive(6f, 3f);
+            _use.Trailer.SetLoad(_use.Trailer.spec.MostLoad); // loaded and alone it would tip onto its tail here, see the plan
             yield return Drive(6f, 3f);
             Report("hooked up on the 15 degree hill, loaded", _use.Trailer.Locked && _screens.truck.transform.position.y > 1f, $"height {_screens.truck.transform.position.y:0.0} m, {_use.Away * 1000f:0} mm apart: {_said}");
             yield return Same("on the hill");

@@ -53,6 +53,7 @@ namespace Offroad
                 float on = 0f, weight = (_truck.GetComponent<Rigidbody>().mass + _trailer.Body.mass) * G, hitch = Mathf.Abs(_trailer.CouplingForce.y), wanted = spec.HitchLoad(load);
                 foreach (Wheel w in _truck.Wheels) on += w.Load;
                 foreach (Wheel w in _trailer.Wheels) on += w.Load;
+                check.Report("and presses on the truck, not up", _trailer.PullOnTruck.y < 0f, $"{_trailer.PullOnTruck.y:0} N");
                 check.Report($"the hitch carries its share, {load:0} kg on it", Mathf.Abs(hitch / wanted - 1f) < 0.10f && Mathf.Abs(on / weight - 1f) < 0.01f, $"{hitch:0} N, worked out {wanted:0} N; all wheels carry {on / weight:P1} of the weight");
             }
 

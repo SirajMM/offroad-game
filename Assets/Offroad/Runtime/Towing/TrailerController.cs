@@ -55,7 +55,7 @@ namespace Offroad
         /// <summary>How far the ring is from the hook, m.</summary>
         public float Gap => _truck == null ? float.MaxValue : Vector3.Distance(Eye, _truck.transform.TransformPoint(_hitch));
         public Vector3 Eye => transform.TransformPoint(Vector(spec.Eye));
-        /// <summary>What goes through the coupling in the last step, N, in the axes of the world.</summary>
+        /// <summary>What the coupling does to the trailer in the last step, N, in the axes of the world. The truck gets the opposite.</summary>
         public Vector3 CouplingForce => _joint != null ? _joint.currentForce : Vector3.zero;
 
         public static Vector3 Vector(Point3 p) => new Vector3(p.X, p.Y, p.Z);
@@ -210,7 +210,7 @@ namespace Offroad
         }
 
         /// <summary>What it does to the truck at the hook in the last step, N, in the axes of the world.</summary>
-        public Vector3 PullOnTruck => CouplingForce;
+        public Vector3 PullOnTruck => -CouplingForce;
 
         /// <summary>Everything needed to have it there again. Half coupled counts as uncoupled.</summary>
         public TrailerSave Collect(TruckController truck)
