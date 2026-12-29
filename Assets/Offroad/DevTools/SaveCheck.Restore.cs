@@ -28,8 +28,9 @@ namespace Offroad
 
         private Pose Now()
         {
-            var pose = new Pose { Place = _body.position, Turn = _body.rotation, Mass = _body.mass, Centre = _body.centerOfMass, Pull = _winch.Tension, Spring = new float[6], Load = new float[6], Sink = new float[6], Stretch = new float[18] };
-            for (int i = 0; i < 6; i++)
+            int count = _truck.Wheels.Count;
+            var pose = new Pose { Place = _body.position, Turn = _body.rotation, Mass = _body.mass, Centre = _body.centerOfMass, Pull = _winch.Tension, Spring = new float[count], Load = new float[count], Sink = new float[count], Stretch = new float[count * 3] };
+            for (int i = 0; i < count; i++)
             {
                 Wheel w = _truck.Wheels[i];
                 pose.Spring[i] = _truck.Compression(i) * _truck.suspension.Travel;
