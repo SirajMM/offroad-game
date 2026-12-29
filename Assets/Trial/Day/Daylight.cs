@@ -97,7 +97,7 @@ namespace Offroad.Trial
             {
                 // The sun 9 degrees up, further round than by day: long shadows across the roads, its light through much air.
                 Quaternion turn = Quaternion.Euler(9f, _sunTurn.eulerAngles.y + 38f, 0f);
-                Light(turn, new Color(1f, 0.60f, 0.30f), 2.3f, Linear(0.20f, 0.235f, 0.33f), Linear(0.25f, 0.195f, 0.165f), Linear(0.085f, 0.066f, 0.050f), Linear(0.36f, 0.25f, 0.20f), _mirror);
+                Light(turn, new Color(1f, 0.60f, 0.30f), 2.3f, Linear(0.34f, 0.40f, 0.55f), Linear(0.42f, 0.33f, 0.28f), Linear(0.145f, 0.112f, 0.085f), Linear(0.36f, 0.25f, 0.20f), _mirror);
                 Sky(1.4f, 0.35f, new Vector4(1.02f, 0.60f, 0.40f), new Vector4(0.30f, 0.36f, 0.54f), new Vector4(1.5f, 0.62f, 0.22f), new Vector4(40f, 20f, 8f), 0f);
                 Shader.SetGlobalVector(DayHaze, new Vector4(0.52f, 0.36f, 0.30f, 1f));
                 Shader.SetGlobalVector(SunHaze, new Vector4(0.62f, 0.27f, 0.095f));

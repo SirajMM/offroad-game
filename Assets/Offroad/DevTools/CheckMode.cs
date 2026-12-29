@@ -33,6 +33,10 @@ namespace Offroad
             // The tests know the old interface and start in the truck. InterfaceCheck switches to the new one by itself.
             NewInterface.OpensItself = false;
             NewInterface.Use(false, false);
+            // What the player chose in the settings must not reach a test. Measurements are the exception: they measure what is chosen.
+            if (Parts == "phone" || Parts == "cost" || Parts == "screen" || Parts.StartsWith("play")) return;
+            Options.Keys = "Check.";
+            Options.Forget();
             TyreTrial.Wanted = false; // a test chooses the tyres itself
             RouteRuts.Wanted = false;
             const string giving = "giving-", solid = "axles-", ruts = "ruts-", soil = "soil-";
