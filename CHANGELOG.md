@@ -5,6 +5,8 @@ Newest first. Tags in brackets.
 ## Not released
 
 - **A test run that checks nothing fails now.** Before, a misspelled part, or two parts together that only run alone, ended with "passed" without having tested anything.
+- **One place to read the truck, one check for every command** (0.12). Displays, effects and the coming sound read a copy of the truck's state and cannot change how it
+  drives. Pedals, steering, winch, load and "Go to start" are checked where they arrive. The scripted drive is the same to the bit.
 - **Plan, agreed by the owner:** a master roadmap with seven workstreams side by side, rules for working like that, a first full-quality delivery as
   the measure, and the look of the interface. Nothing of it is built. All earlier milestones stay.
 - **Tried, not part of the game:** Unity 6000.3, the interface in three technologies, an engine sound made from the simulation. Written down: what a

@@ -19,8 +19,8 @@ namespace Offroad
         public Transform drum;
         public Material cableMaterial, hookMaterial, strapMaterial;
 
-        /// <summary>1 reels in, -1 lets out, 0 holds. Set by the input script every frame.</summary>
-        [NonSerialized] public float Reel;
+        /// <summary>1 reels in, -1 lets out, 0 holds. Set every frame.</summary>
+        public float Reel { get => _reel; set => _reel = Mathx.Command(value); }
 
         private const int CablePoints = 18;
         private readonly List<WinchAnchor> _inReach = new List<WinchAnchor>();
@@ -30,7 +30,7 @@ namespace Offroad
         private LineRenderer _cable;
         private Transform _hook, _strap;
         private Vector3 _hookPoint;
-        private float _nextSearch;
+        private float _nextSearch, _reel;
 
         public WinchAnchor Anchor { get; private set; }
         public bool Hooked => Anchor != null;
@@ -99,17 +99,20 @@ namespace Offroad
         public bool HookBest()
         {
             Search();
-            if (_inReach.Count == 0) return false;
-            Hook(_inReach[0]);
-            return true;
+            return _inReach.Count > 0 && Hook(_inReach[0]);
         }
 
-        public void Hook(WinchAnchor anchor)
+        /// <returns>False when there is nothing to hook to or the cable is too short for it.</returns>
+        public bool Hook(WinchAnchor anchor)
         {
-            Vector3 from = transform.TransformPoint(fairlead);
-            _hookPoint = anchor.HookPoint(from);
-            _model.Hook(Vector3.Distance(from, _hookPoint));
+            if (anchor == null) return false;
+            Vector3 from = transform.TransformPoint(fairlead), point = anchor.HookPoint(from);
+            float distance = Vector3.Distance(from, point);
+            if (!(distance <= config.MaxLength)) return false;
+            _hookPoint = point;
+            _model.Hook(distance);
             Attach(anchor);
+            return true;
         }
 
         /// <summary>

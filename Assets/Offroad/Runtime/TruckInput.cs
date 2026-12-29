@@ -157,7 +157,7 @@ namespace Offroad
 
         private void OnGUI()
         {
-            if (truck == null || truck.Powertrain == null || (map != null && map.Open)) return;
+            if (truck == null || truck.WheelCount == 0 || (map != null && map.Open)) return;
             if (_label == null)
             {
                 _label = new GUIStyle(GUI.skin.label);
@@ -165,12 +165,12 @@ namespace Offroad
             }
             _label.fontSize = _button.fontSize = Mathf.RoundToInt(Unit * 0.38f);
 
-            Powertrain p = truck.Powertrain;
+            ref readonly TruckState now = ref truck.State;
             float sink = 0f;
-            foreach (Wheel w in truck.Wheels) sink = Mathf.Max(sink, w.Sink);
+            for (int i = 0; i < truck.WheelCount; i++) sink = Mathf.Max(sink, truck.WheelState(i).Sink);
             bool covered = Pad.OnPhone && setup != null && setup.Open;
             if (!covered) GUI.Label(new Rect(Pad.Left + Unit * 0.4f, ToggleRect(0).yMax + Unit * 0.1f, Screen.width - Unit * 7.7f, Unit * 3f),
-                $"{Mathf.Abs(truck.Speed) * 3.6f:0} km/h   Gear {p.GearLabel}   {p.Rpm:0} rpm\n" +
+                $"{Mathf.Abs(now.Speed) * 3.6f:0} km/h   Gear {now.GearLabel}   {now.EngineRpm:0} rpm\n" +
                 $"Deepest wheel {sink * 100f:0} cm\n" +
                 (showTouchControls ? "" : "WASD drive  Space handbrake  F AWD  G lock  Q gear mode  R recover\nE winch hook  X reel in  Z let out  J jobs  L load  M map  T setup"), _label);
             if (run != null && Pad.Button(ExtraRect(0), "Jobs", _button)) map.OpenJobs();

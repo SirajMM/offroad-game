@@ -28,8 +28,8 @@ namespace Offroad
             var gradient = new Gradient();
             gradient.SetKeys(new[] { new GradientColorKey(Color.white, 0f) }, new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.15f), new GradientAlphaKey(0f, 1f) });
             fade.color = gradient;
-            _owedClods = new float[truck.Wheels.Count];
-            _owedDust = new float[truck.Wheels.Count];
+            _owedClods = new float[truck.WheelCount];
+            _owedDust = new float[truck.WheelCount];
         }
 
         private ParticleSystem Make(string name, Material material, int max, float gravity, float life)
@@ -56,17 +56,17 @@ namespace Offroad
         private void Update()
         {
             float dt = Time.deltaTime, worked = 0f;
-            for (int i = 0; i < truck.Wheels.Count; i++)
+            for (int i = 0; i < truck.WheelCount; i++)
             {
-                Wheel w = truck.Wheels[i];
+                ref readonly WheelState w = ref truck.WheelState(i);
                 if (!truck.TryGetContact(i, out Vector3 point, out Vector3 forward, out bool mud)) continue;
-                float tread = w.AngularSpeed * truck.tyre.Radius, slip = Mathf.Abs(tread - w.VelLong), roll = Mathf.Abs(tread);
+                float tread = w.TreadSpeed, slip = Mathf.Abs(tread - w.GroundSpeed), roll = Mathf.Abs(tread);
                 if (mud)
                 {
                     float rate = slip * 60f + Mathf.Max(0f, roll - 1.5f) * 9f;
                     worked += rate;
                     _owedClods[i] = Mathf.Min(_owedClods[i] + Mathf.Min(rate, 240f) * dt, 20f);
-                    for (; _owedClods[i] >= 1f; _owedClods[i]--) Clod(point, forward, tread, w.VelLong);
+                    for (; _owedClods[i] >= 1f; _owedClods[i]--) Clod(point, forward, tread, w.GroundSpeed);
                 }
                 else
                 {

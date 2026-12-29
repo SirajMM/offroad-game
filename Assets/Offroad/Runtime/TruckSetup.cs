@@ -102,10 +102,10 @@ namespace Offroad
             // Each wheel's travel in use, front to back.
             y += 4f;
             GUI.Label(new Rect(x, y, 130f, 24f), "Springs in use", GuiStyles.Text);
-            for (int i = 0; i < truck.Wheels.Count; i++)
+            for (int i = 0; i < truck.WheelCount; i++)
             {
                 var bar = new Rect(x + 140f + i * 40f + i / 2 * 8f, y - 2f, 30f, 44f);
-                float used = Mathf.Clamp01(truck.Compression(i));
+                float used = Mathf.Clamp01(truck.WheelState(i).Compression);
                 GuiStyles.Fill(bar, new Color(1f, 1f, 1f, 0.15f));
                 GuiStyles.Fill(new Rect(bar.x, bar.yMax - bar.height * used, bar.width, bar.height * used), used > 0.8f ? new Color(0.95f, 0.35f, 0.2f) : new Color(0.45f, 0.8f, 0.4f));
             }

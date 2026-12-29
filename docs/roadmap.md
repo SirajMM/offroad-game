@@ -95,7 +95,7 @@ fixes: simpler far trees and mud, resolution that adapts, buttons for several fi
 | 0.9 | Best results saved by a job's ID, not its place in the list | Done |
 | 0.10 | **(V)** Saved games with a version number, so an update never loses progress | Done, phone open |
 | 0.11 | **(N)** A Unity version that is still supported. 6.0 was, until October 2026 ([T0](plans/technology.md#t0-which-unity-version)) | Open, owner |
-| 0.12 | **(N)** [Borders](#5-borders-between-simulation-and-the-rest) between simulation and everything that reads it | Partly |
+| 0.12 | **(N)** [Borders](#5-borders-between-simulation-and-the-rest) between simulation and everything that reads it | Done: [how](architecture.md#what-others-may-read-and-how-they-give-commands). Ground at a place follows with D1 |
 
 ### B. Interface
 
@@ -212,8 +212,8 @@ Most of this exists; it is written down and gets tests. No new layer.
 
 | Border | Today | To do |
 |---|---|---|
-| **State of the truck**, read by display, sound, effects and vibration | `TruckController.Speed`, `Powertrain` and `Wheels` can be read, but wheels can also be written to | One small struct in Core, filled after each step: speed, engine speed and load, gear, and for each wheel load, slip, sinking, ground, force; winch. Three readers need it, so it is worth it |
-| **Commands of the driver** | `DriverInput`, steering, winch, recover | The checks move from `TruckInput` to where the commands arrive, so that touch, controller and tests all go the same way |
+| **State of the truck**, read by display, sound, effects and vibration | [`TruckState` and `WheelState`](architecture.md#what-others-may-read-and-how-they-give-commands), a copy after each step | - |
+| **Commands of the driver** | `DriverInput`, steering, winch, load, going to a start: checked where they arrive | Springs and dampers, with the workshop |
 | **Ground at a place** | `Land.SurfaceAt`, `MudField` | One question for A, C and E: which ground, how wet, how deep. Together with D1 |
 | **Content** | [Lists in assets](architecture.md#content) with IDs and checks | Parts and prices in the same way |
 | **Saved games** | [Versions, upgrade, repair](save-system.md) | One change of the layout at a time |

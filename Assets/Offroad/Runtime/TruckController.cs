@@ -30,6 +30,7 @@ namespace Offroad
     {
         private const int RaysPerWheel = 5;
         private const float RayArc = 55f; // degrees either side of straight down
+        private const float MostLoad = 100000f; // kg; only keeps nonsense out, a bed carries far less
 
         [Tooltip("What kind of truck this is, the Id of its description. Saved games name it.")]
         public string type;
@@ -61,10 +62,10 @@ namespace Offroad
         public LayerMask groundMask = ~(1 << 2); // everything except Ignore Raycast
         public Surface defaultSurface;
 
-        /// <summary>Set by the input script every frame.</summary>
-        [NonSerialized] public DriverInput Input;
+        /// <summary>What the driver wants, set every frame. Anything may be handed in: what cannot be is made harmless here.</summary>
+        public DriverInput Input { get => _input; set => _input = value.Checked(); }
         /// <summary>-1 left .. 1 right.</summary>
-        [NonSerialized] public float SteerInput;
+        public float SteerInput { get => _steerInput; set => _steerInput = Mathx.Command(value); }
 
         private struct Contact
         {
@@ -80,9 +81,20 @@ namespace Offroad
         private Wheel[] _wheels;
         private Contact[] _contacts;
         private float[] _compression, _springForce, _steerAngle, _spin;
-        private float _steer, _steerPivot, _kerbMass;
+        private float _steer, _steerPivot, _kerbMass, _steerInput;
+        private DriverInput _input;
+        private TruckState _state;
+        private WheelState[] _wheelStates;
 
+        /// <summary>The truck as the last physics step left it: for everybody who shows, plays or counts something.</summary>
+        public ref readonly TruckState State => ref _state;
+        /// <summary>0 until the truck is built. Index is axle * 2 + side, 0 left, 1 right.</summary>
+        public int WheelCount => _wheelStates?.Length ?? 0;
+        public ref readonly WheelState WheelState(int wheel) => ref _wheelStates[wheel];
+
+        /// <summary>The moving parts themselves, for saving and for tests. Everybody else reads <see cref="State"/>.</summary>
         public Powertrain Powertrain => _powertrain;
+        /// <inheritdoc cref="Powertrain"/>
         public IReadOnlyList<Wheel> Wheels => _wheels;
         /// <summary>Forward speed, m/s.</summary>
         public float Speed { get; private set; }
@@ -134,12 +146,40 @@ namespace Offroad
             }
             _steerPivot = fixedAxles > 0 ? pivot / fixedAxles : 0f;
             _powertrain = new Powertrain(powertrain, tyre, drives);
+            _wheelStates = new WheelState[count];
+            Record();
+        }
+
+        /// <summary>Copies what others may know. Last in every step, and after the truck was put somewhere.</summary>
+        private void Record()
+        {
+            _state = new TruckState
+            {
+                Speed = Speed,
+                EngineRpm = _powertrain.Rpm,
+                EngineMaxRpm = powertrain.MaxRpm,
+                EngineLoad = _powertrain.EngineLoad,
+                Throttle = _powertrain.Throttle,
+                Brake = _powertrain.Brake,
+                ClutchSlip = _powertrain.ClutchSlip,
+                ClutchTorque = _powertrain.ClutchLoad,
+                Mode = _powertrain.Mode,
+                Gear = _powertrain.Gear + 1,
+                Reversing = _powertrain.Reversing,
+                Shifting = _powertrain.Shifting,
+                AllWheelDrive = _input.AllWheelDrive,
+                DiffLock = _input.DiffLock,
+                Handbrake = _input.Handbrake,
+                Load = load,
+            };
+            for (int i = 0; i < _wheels.Length; i++)
+                _wheelStates[i] = Core.WheelState.Of(_wheels[i], tyre, Compression(i), _steerAngle[i], _contacts[i].Mud != null);
         }
 
         /// <summary>Weight and balance with this much on the bed.</summary>
         public void SetLoad(float kilograms)
         {
-            load = kilograms;
+            load = kilograms > 0f ? Mathf.Min(kilograms, MostLoad) : 0f; // also when it is not a number
             _body.mass = _kerbMass + load;
             _body.centerOfMass = (centreOfMass * _kerbMass + loadPosition * load) / _body.mass;
             _body.ResetInertiaTensor();
@@ -174,6 +214,7 @@ namespace Offroad
                 _contacts[i] = default; // so that the wheels leave their hollows in ground that is new
             }
             Rest();
+            Record();
         }
 
         /// <summary>
@@ -384,6 +425,7 @@ namespace Offroad
             foreach (Wheel wheel in _wheels) wheel.Reset();
             Array.Clear(_compression, 0, _compression.Length);
             _powertrain.Reset();
+            Record();
         }
 
         private void FixedUpdate()
@@ -423,12 +465,13 @@ namespace Offroad
 
             Vector3 v = _body.linearVelocity;
             _body.AddForce(-0.5f * 1.2f * dragArea * v.magnitude * v);
+            Record();
         }
 
         private void UpdateSteering(float dt)
         {
             float max = Steering.MaxAngle(lowSpeedAngle, highSpeedAngle, Speed, highSpeed);
-            _steer = Mathf.MoveTowards(_steer, Mathf.Clamp(SteerInput, -1f, 1f) * max, steerRate * dt);
+            _steer = Mathf.MoveTowards(_steer, _steerInput * max, steerRate * dt);
             for (int a = 0; a < axles.Length; a++)
             {
                 float centre = _steer * axles[a].steer;
