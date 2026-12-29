@@ -100,16 +100,16 @@ namespace Offroad
             yield return Wait(0.4f);
             Report("pause stops time and the truck", _screens.Now == Shown.Pause && Time.timeScale == 0f && _screens.truck.transform.position == at, "");
             yield return Tap(Texts.MapAndJobs);
-            bool map = _screens.Now == Shown.Map && _screens.map.Open && _screens.map.enabled && Time.timeScale == 0f;
+            bool map = _screens.Now == Shown.Map && _screens.map.Open && _screens.MapPage.Open && _screens.MapPage.Jobs && NothingOld && Time.timeScale == 0f;
             _screens.map.Toggle();
             yield return null;
-            Report("the map opens from it and leads back to it, with time still standing", map && _screens.Now == Shown.Pause && !_screens.map.enabled && Time.timeScale == 0f, $"{_screens.Now}, time {Time.timeScale}");
+            Report("the map opens from it and leads back to it, with time still standing", map && _screens.Now == Shown.Pause && !_screens.MapPage.Open && Time.timeScale == 0f, $"{_screens.Now}, time {Time.timeScale}");
             yield return Tap(Texts.SetUpTruck);
-            bool setup = _screens.Now == Shown.Setup && _screens.setup.Open && _screens.setup.enabled && Time.timeScale == 0f;
+            bool setup = _screens.Now == Shown.Setup && _screens.setup.Open && _screens.SetupPage.Open && NothingOld && Time.timeScale == 0f;
             _screens.setup.Toggle();
             yield return null;
             yield return null;
-            Report("so does the truck setup", setup && _screens.Now == Shown.Pause && !_screens.setup.enabled, $"{_screens.Now}");
+            Report("so does the truck setup", setup && _screens.Now == Shown.Pause && !_screens.SetupPage.Open, $"{_screens.Now}");
             yield return Tap(Texts.Settings);
             bool settings = _screens.Now == Shown.Settings;
             yield return Tap("Back");
@@ -305,12 +305,14 @@ namespace Offroad
             yield return Drive(4f, 4f);
             yield return Tap("Load");
             yield return Drive(6f, 4f);
-            Report("and unloads; the receipt is shown", run.Delivery.Last != null && _screens.receipt.enabled && _screens.receipt.OnlyReceipt, $"{run.Delivery.Stage}");
-            run.Delivery.Dismiss();
-            yield return null;
-            yield return null;
-            Report("and goes when it is closed", !_screens.receipt.enabled, "");
+            Report("and unloads; the receipt is shown", run.Delivery.Last != null && _screens.Now == Shown.Receipt && NothingOld && Time.timeScale == 0f, $"{run.Delivery.Stage}, {_screens.Now}");
+            for (int i = 0; i < 3; i++) yield return null; // drawn once, before a finger can find it
+            yield return Tap(Texts.DriveOn);
+            Report("and goes when it is closed", run.Delivery.Last == null && _screens.Now == Shown.Driving && Time.timeScale == 1f, $"{_screens.Now}");
         }
+
+        /// <summary>No part of the old interface draws anything.</summary>
+        private bool NothingOld => !_screens.oldControls.enabled && !_screens.map.enabled && !_screens.setup.enabled && !_screens.receipt.enabled;
 
         private void Stand(float x, float z)
         {
@@ -452,7 +454,7 @@ namespace Offroad
             _screens.Close();
             yield return null;
             var parts = new MonoBehaviour[] { _screens.oldControls, _screens.map, _screens.setup, _screens.receipt, Find<TruckCamera>() };
-            Report("the old interface comes back whole", !_screens.On && parts.All(p => p.enabled) && !_screens.receipt.OnlyReceipt && _screens.input.Controls == (IDriverControls)_screens.oldControls && !_screens.input.Asleep && Time.timeScale == 1f
+            Report("the old interface comes back whole", !_screens.On && parts.All(p => p.enabled) && _screens.input.Controls == (IDriverControls)_screens.oldControls && !_screens.input.Asleep && Time.timeScale == 1f
                 && Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None).Length == 0 && Mathf.Abs(Camera.main.fieldOfView - 60f) < 0.01f, "");
             _screens.Open(false);
             yield return null;

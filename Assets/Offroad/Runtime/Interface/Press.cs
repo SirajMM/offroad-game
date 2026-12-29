@@ -16,6 +16,11 @@ namespace Offroad
         public static readonly PressLook Calm = new PressLook { Face = Look.Nothing, Edge = Look.Nothing, Mark = Look.Text, LitFace = Look.Panel, LitEdge = Look.Signal, LitMark = Look.Signal };
         public static readonly PressLook Plate = new PressLook { Face = Look.Panel, Edge = Look.Border, Mark = Look.Text, LitFace = Look.Signal, LitEdge = Look.Signal, LitMark = Look.OnSignal };
 
+        /// <summary>An entry of a list; chosen it gets a bright edge.</summary>
+        public static readonly PressLook Card = new PressLook { Face = Look.Card, Edge = Look.Nothing, Mark = Look.Text, LitFace = Look.Card, LitEdge = Look.Signal, LitMark = Look.Text };
+        /// <summary>For what cannot be taken back.</summary>
+        public static readonly PressLook Danger = new PressLook { Face = Look.DeepDanger, Edge = Look.Danger, Mark = Look.Text, LitFace = Look.DeepDanger, LitEdge = Look.Danger, LitMark = Look.Text };
+
         /// <summary>A round one over the picture, with a lamp of this colour.</summary>
         public static PressLook Lamp(Color lit) => new PressLook { Face = Look.Glass, Edge = Look.StrongBorder, Mark = Look.Text, LitFace = Look.Glass, LitEdge = lit, LitMark = lit };
     }
@@ -29,7 +34,7 @@ namespace Offroad
         private Image _face, _edge;
         private Graphic[] _marks = Array.Empty<Graphic>();
         private PressLook _look;
-        private bool _lit, _held;
+        private bool _lit, _held, _shut;
 
         public event Action Pressed;
 
@@ -64,8 +69,22 @@ namespace Offroad
             set { if (_lit != value) { _lit = value; Paint(); } }
         }
 
+        /// <summary>Cannot be used now, and looks like it. The page says why.</summary>
+        public bool Shut
+        {
+            get => _shut;
+            set { if (_shut != value) { _shut = value; Paint(); } }
+        }
+
         private void Paint()
         {
+            if (_shut)
+            {
+                _face.color = Look.Nothing;
+                _edge.color = Look.Border;
+                foreach (Graphic mark in _marks) mark.color = Look.Quiet;
+                return;
+            }
             Color face = _lit ? _look.LitFace : _look.Face;
             if (_held) face = face.a < 0.02f ? Look.Held : Color.Lerp(face, Color.white, face.a > 0.99f ? 0.3f : 0.06f);
             _face.color = face;
@@ -78,7 +97,7 @@ namespace Offroad
 
         public void OnPointerClick(PointerEventData e)
         {
-            if (e.button == PointerEventData.InputButton.Left) Pressed?.Invoke();
+            if (e.button == PointerEventData.InputButton.Left && !_shut) Pressed?.Invoke();
         }
 
         private void Hold(bool held)

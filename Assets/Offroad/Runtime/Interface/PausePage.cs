@@ -57,7 +57,7 @@ namespace Offroad
 
         protected override void Fill()
         {
-            _place.text = _game.Place + "  ·  " + string.Format(Texts.Money, _game.Money);
+            _place.text = _game.Place + "  ·  " + Say.Money(_game.Money);
             Delivery now = _game.Delivery;
             Job job = now.Job;
             _job.text = job != null ? job.Name : Texts.NoJob;
@@ -66,11 +66,11 @@ namespace Offroad
             if (job != null)
             {
                 _way.text = string.Format(Texts.FromTo, job.From.Name, job.To.Name);
-                _whole.text = now.HasCargo ? string.Format(Texts.Percent, Mathf.FloorToInt(now.State.Condition * 100f + 0.01f)) : "–";
+                _whole.text = now.HasCargo ? Say.Whole(now.State.Condition) : "–";
                 _wholeWord.text = now.HasCargo ? Texts.CargoWhole : Texts.StillToLoad;
-                int left = now.HasCargo ? Mathf.Max(0, (int)now.TimeLeft) : Mathf.RoundToInt(job.Par);
-                _time.text = left > 0 ? string.Format(Texts.Time, left / 60, left % 60) : Texts.Late;
-                _pay.text = string.Format(Texts.Money, job.Pay);
+                float left = now.HasCargo ? now.TimeLeft : job.Par;
+                _time.text = left >= 1f ? Say.Time(left) : Texts.Late;
+                _pay.text = Say.Money(job.Pay);
                 _payWord.text = string.Format(Texts.Pay, job.Bonus);
             }
             Arrange();

@@ -16,6 +16,7 @@ namespace Offroad
         public static readonly Color Glass = Hex(0x0A1011, 0.80f);     // round buttons over the picture
         public static readonly Color Dim = Hex(0x070B0C, 0.86f);       // over the world while the game stands still
         public static readonly Color Shut = Hex(0x070B0C, 0.95f);      // the same below a page that is read
+        public static readonly Color Card = Hex(0x1A2222);             // an entry of a list
         public static readonly Color Border = Hex(0x8FA09C, 0.34f);
         public static readonly Color StrongBorder = Hex(0xC3CDC8, 0.62f);
         public static readonly Color Track = Hex(0x3A4544);            // the empty part of a bar

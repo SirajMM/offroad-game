@@ -41,7 +41,7 @@ namespace Offroad
             _new.Press.gameObject.SetActive(goOn);
             _begin.Press.gameObject.SetActive(!goOn);
             _continue.Note(0, _game.JobLine);
-            _continue.Note(1, _game.Place + "  ·  " + string.Format(Texts.Money, _game.Money));
+            _continue.Note(1, _game.Place + "  ·  " + Say.Money(_game.Money));
             _quit.Note(0, _game.Saving ? Texts.QuitNote : Texts.QuitUnsaved);
             Arrange();
         }

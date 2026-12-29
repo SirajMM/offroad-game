@@ -30,7 +30,7 @@ namespace Offroad
         private readonly Press _pause, _load;
         private readonly TMP_Text _loadWord;
         private float _text = 1f;
-        private bool _open, _quiet;
+        private bool _open;
         private int _shownLoad = -1;
 
         public event System.Action Pause, Map, Jobs;
@@ -113,27 +113,11 @@ namespace Offroad
             {
                 if (!value) LetGo();
                 _open = value;
-                Set();
+                _canvas.gameObject.SetActive(value);
+                _marksCanvas.gameObject.SetActive(value);
             }
         }
 
-        /// <summary>Only the strip at the bottom and the marks: an old page covers the left side.</summary>
-        public bool Quiet
-        {
-            set
-            {
-                if (_quiet == value) return;
-                _quiet = value;
-                LetGo();
-                Set();
-            }
-        }
-
-        private void Set()
-        {
-            _canvas.gameObject.SetActive(_open && !_quiet);
-            _marksCanvas.gameObject.SetActive(_open && !_quiet);
-        }
 
         public void LetGo()
         {
@@ -235,7 +219,7 @@ namespace Offroad
         /// <param name="notice">Lower edge of what is written at the top, points; the marks stay below it.</param>
         public void Show(float notice)
         {
-            if (!_open || _quiet) return;
+            if (!_open) return;
             DriverInput switches = _input.Switches;
             _controls.Steering.Show(_truck.SteerInput);
             float drive = _input.Wanted;

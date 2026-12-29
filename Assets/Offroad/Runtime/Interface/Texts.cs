@@ -9,7 +9,7 @@ namespace Offroad
         public const string Continue = "CONTINUE", NewGame = "NEW GAME", Settings = "SETTINGS", Quit = "QUIT";
         public const string NewGameNote = "From the start, with an empty purse", SettingsNote = "Controls, picture, reading", QuitNote = "Your progress is saved", QuitUnsaved = "Nothing is saved right now";
         public const string StartNote = "Take the truck out for the first time";
-        public const string Money = "${0}", JobsDone = "{0} of {1} jobs driven";
+        public const string Money = "${0}", LessMoney = "–${0}", JobsDone = "{0} of {1} jobs driven";
 
         // Where the truck is
         public const string AtPlace = "At the {0}", OnRoad = "On the {0}", OnField = "On the test field", InHills = "Off the road, in the hills";
@@ -45,11 +45,44 @@ namespace Offroad
         public const string Drive = "DRIVE", Brake = "BRAKE · BACK", Load = "LOAD", Unload = "UNLOAD";
         public const string PickUp = "Pick up at the {0}", TakeTo = "Take it to the {0}", At = "At the {0}", StopHere = "Stop here: {0}", LoadingCargo = "Loading...", UnloadingCargo = "Unloading...";
         public const string Free = "FREE DRIVING", FreeNote = "Tap for jobs", OnRoute = "{0:0} of {1:0} m", RouteDone = "Driven to the end";
-        public const string Metres = "{0} m", Percent = "{0} %", Centimetres = "cm", Time = "{0}:{1:00}", Dollars = "${0}";
+        public const string Metres = "{0} m", Percent = "{0} %", Centimetres = "cm", SomeCentimetres = "{0} cm", Tonnes = "{0:0.0} t", Time = "{0}:{1:00}";
         public const string Cable = "CABLE {0} m", Pull = "{0:1} t pull", Loose = "Cable loose", Stalled = "Too heavy, stalled", PullIn = "PULL IN", LetOut = "LET OUT", Unhook = "UNHOOK";
         public const string NothingToHook = "Nothing in reach for the winch. Stand still and point the front at a tree, a rock or a post.";
         public const string UseWinch = "WINCH", Recover = "RECOVER", HoldToRecover = "Hold the button to have the truck put back on its wheels. With cargo that costs a part of the pay.";
         public const string FramesPerSecond = "{0} FPS";
+
+        // Map, jobs and routes
+        public const string Jobs = "JOBS", Routes = "ROUTES", TakeJob = "TAKE JOB", GiveUp = "GIVE UP", UnloadFirst = "UNLOAD FIRST", GoToStart = "GO TO START", Choose = "CHOOSE", IsChosen = "CHOSEN";
+        public const string UnderWay = "Under way", Chosen = "Chosen", Finished = "Finished", Best = "Best {0}", BestLine = "Your best pay for it: {0}", NeverDriven = "Not driven yet", Fragile = ", fragile", Heavy = ", heavy";
+        public const string JobLine = "{0} by road, {1} more within {2}", CarryingJob = "Still on the bed: {0}", CarryingRoute = "The cargo on the bed has to be driven";
+        public const string RouteShort = "{0}, up to {1} steep", RouteLine = "{0} long, {1:0.0} m wide, up to {2} steep and {3} high";
+        public const string RouteNew = "Choose it to follow how far you get", RouteChosen = "Chosen, not driven yet", RouteDriven = "{0} of {1} driven";
+        public const string MapLegend = "North is up, a line every 5 m of height", Larger = "Larger", Smaller = "Smaller";
+
+        // Giving a job up
+        public const string GiveUpTitle = "GIVE UP THIS JOB?", GiveUpCargo = "On the bed: {0}. It is lost then, and there is no pay for the way so far.", GiveUpEmpty = "Nothing is loaded yet, so nothing is lost.";
+        public const string TakeAgain = "You can take the job again later.", KeepJob = "KEEP THE JOB", GiveUpNow = "GIVE IT UP";
+
+        // Receipt
+        public const string Delivered = "DELIVERED", CargoLost = "CARGO LOST", CargoLostNote = "The load came off the bed, so there is no pay. The job can be taken again.";
+        public const string PayRow = "Pay, cargo {0} whole", OnTime = "On time", TooLate = "Late, no bonus", PutBack = "Put back on the wheels", Total = "TOTAL", Purse = "You have {0} now";
+        public const string NewBest = "New best for this job, {0} more than before", OldBest = "Your best for this job stays {0}", NextJob = "NEXT JOB";
+
+        // Truck setup
+        public const string Cargo = "Cargo", CargoNote = "Stays on the bed until the job is delivered or given up", Logs = "Logs on board", LogsNote = "To practise with weight: {0} of {1} logs", SpringsInUse = "SPRINGS IN USE";
+        public const string YourOwn = "Your own, begun from {0}", ReadyMade = "Ready-made: {0}";
+        /// <summary>In the order of <see cref="SetupValue"/>, with the unit of each value.</summary>
+        public static readonly string[] SetupNames = { "Tyre pressure", "Springs", "Wheel travel", "Damping, up", "Damping, down", "Anti-roll bar" },
+            SetupUnits = { "{0:0.0} bar", "{0:0.00} Hz", "{0:0} cm", "{0:0} %", "{0:0} %", "{0:0} %" },
+            SetupNotes =
+            {
+                "Less air: sinks {0} less in soft ground than at road pressure",
+                "Softer rides calmer. Now pressed in by {0}",
+                "How far a wheel can drop into holes and climb over rocks",
+                "Slows a wheel on its way up, over bumps",
+                "Slows it on its way back down, into holes",
+                "More: leans less in bends. Less: keeps wheels on the ground",
+            };
 
         // Settings
         public const string Controls = "CONTROLS", Picture = "PICTURE", Reading = "READING";

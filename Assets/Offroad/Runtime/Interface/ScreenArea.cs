@@ -30,6 +30,8 @@ namespace Offroad
         public Vector2 Size { get; private set; }
         /// <summary>Pixels for one point.</summary>
         public float Scale { get; private set; }
+        /// <summary>What lies outside the safe area, points: left, top, right, bottom. Pictures may go there, words and buttons not.</summary>
+        public Vector4 Beyond { get; private set; }
         /// <summary>A tablet is not a larger phone: controls sit lower and further out, and the map is larger.</summary>
         public bool IsTablet => Size.y > 600f;
         /// <summary>What the canvases are drawn through, or null when they lie on the screen itself.</summary>
@@ -82,6 +84,7 @@ namespace Offroad
             _safe = _through != null ? _givenSafe : Screen.safeArea;
             Scale = _pixels.y / PointsHigh(_pixels, _through == null && Application.isMobilePlatform ? Screen.dpi : 0f);
             Size = _safe.size / Scale;
+            Beyond = new Vector4(_safe.xMin, _pixels.y - _safe.yMax, _pixels.x - _safe.xMax, _safe.yMin) / Scale;
             for (int i = 0; i < _canvases.Count; i++) if (_canvases[i] != null) Fit(_canvases[i], _insides[i]);
         }
 

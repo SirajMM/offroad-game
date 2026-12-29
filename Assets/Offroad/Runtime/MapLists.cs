@@ -71,7 +71,7 @@ namespace Offroad
                     float x = card.x + 18f, w = half - 24f;
                     GUI.Label(new Rect(x, card.y + 4f, w, 28f), job.Name, GuiStyles.Title);
                     GUI.Label(new Rect(x, card.y + 32f, w, 26f), $"{job.From.Name} to {job.To.Name}, {job.Distance:0} m", GuiStyles.Wide);
-                    string fragile = job.Cargo.Fragility > 1.5f ? ", fragile" : job.Cargo.Mass > 4000f ? ", heavy" : "";
+                    string fragile = Say.Care(job.Cargo);
                     GUI.Label(new Rect(x, card.y + 55f, w, 26f), $"{job.Cargo.Name}, {job.Cargo.Mass / 1000f:0.0} t{fragile}", GuiStyles.Wide);
                     GUI.Label(new Rect(x, card.y + 84f, w - 140f, 26f), $"${job.Pay}, +${job.Bonus} on time", GuiStyles.Wide);
                     if (_run.Best(i) > 0) GUI.Label(new Rect(x, card.y + 110f, w - 140f, 26f), $"Best ${_run.Best(i)}", GuiStyles.Wide);
@@ -111,7 +111,7 @@ namespace Offroad
                 GuiStyles.Fill(new Rect(card.x, card.y, 8f, card.height), RouteColors.Of(job.To.Route < 0 ? job.From : job.To));
                 GUI.Label(new Rect(x0 + 18f, y + 4f, wide - 120f, 24f), job.Name, GuiStyles.Text);
                 GUI.Label(new Rect(x0 + 18f, y + 26f, wide - 120f, 22f), $"{job.From.Name} to {job.To.Name}, {job.Distance:0} m", GuiStyles.Line);
-                string fragile = job.Cargo.Fragility > 1.5f ? ", fragile" : job.Cargo.Mass > 4000f ? ", heavy" : "";
+                string fragile = Say.Care(job.Cargo);
                 GUI.Label(new Rect(x0 + 18f, y + 46f, wide - 120f, 22f), $"{job.Cargo.Name}, {job.Cargo.Mass / 1000f:0.0} t{fragile}{(_run.Best(i) > 0 ? $"   Best ${_run.Best(i)}" : "")}", GuiStyles.Line);
                 GUI.Label(new Rect(card.xMax - 94f, y + 6f, 90f, 26f), $"${job.Pay} +{job.Bonus}", GuiStyles.Line);
                 var button = new Rect(card.xMax - 94f, y + 34f, 84f, 32f);
