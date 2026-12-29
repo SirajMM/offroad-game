@@ -190,7 +190,7 @@ Shader "Trial/Mud"
                     // Brown water with silt in it: one looks a little way in, the rest is the surroundings on its surface.
                     half2 stir = SAMPLE_TEXTURE2D_GRAD(_TrialCrumbs, sampler_TrialCrumbs, lUv * 0.55, lx * 0.55 + 0.02, ly * 0.55 + 0.02).rg * 2 - 1;
                     half3 level = normalize(half3(stir.x * 0.05, 1, stir.y * 0.05));
-                    half3 in_ = lerp(result * 0.62, half3(0.060, 0.047, 0.033) * lerp(1, 0.55, _OnRoad) * (sun * saturate(toSun.y) + SoftLight(level) * open), silt * 0.92);
+                    half3 in_ = lerp(result * 0.62, half3(0.060, 0.047, 0.033) * lerp(1, 0.55, _OnRoad) * (sun * saturate(toSun.y) + SoftLight(level, p) * open), silt * 0.92);
                     in_ *= lerp(0.86 + 0.28 * large_, 1, _OnRoad);
                     half skin = 0.03 + 0.97 * pow(1 - saturate(dot(level, view)), 4);
                     half3 mirror = SAMPLE_TEXTURECUBE_LOD(_Mirror, sampler_Mirror, reflect(-view, level), 0).rgb * lerp(0.45, 1, lerp(open, 0.9, _OnRoad)); // the cracks below do not show on the water of a road

@@ -139,7 +139,7 @@ Shader "Trial/Cover"
                 half through = saturate(dot(normalize(o.positionWS - eye), _MainLightPosition.xyz)) * 0.8 + 0.25;
                 color = max(color, 0) * air.a;
                 o.sun = sqrt(color * _MainLightColor.rgb * ((saturate(facing * 0.8 + 0.2) + through * high * half3(0.90, 1.05, 0.50)) * lerp(0.35, 1, high)));
-                o.soft = sqrt(color * SoftLight(n) * (lerp(0.36, 1, high) * shade) + air.rgb);
+                o.soft = sqrt(color * SoftLight(n, o.positionWS) * (lerp(0.36, 1, high) * shade) + air.rgb);
                 #endif
                 return o;
             }
