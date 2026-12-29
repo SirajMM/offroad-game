@@ -18,7 +18,7 @@ namespace Offroad.EditorTools
             NamedBuildTarget android = NamedBuildTarget.Android;
             foreach (PlatformIconKind kind in PlayerSettings.GetSupportedIconKinds(android))
             {
-                // Adaptive: the launcher cuts its own shape out of two layers, and a third one takes the colours of the phone.
+                // Adaptive: the launcher cuts its own shape out of two layers. Unity 6000.0 packs these two; the third, in one colour, is for versions that take it.
                 string name = kind.ToString();
                 string[] layers = name.StartsWith("Adaptive") ? new[] { "background", "foreground", "monochrome" } : new[] { name.StartsWith("Round") ? "round" : "square" };
                 PlatformIcon[] icons = PlayerSettings.GetPlatformIcons(android, kind);
