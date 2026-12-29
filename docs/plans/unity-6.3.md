@@ -66,8 +66,15 @@ with both added modules still in the 6000.3 app.**
 **Second run, 29 December, with the clock of the chip beside it** ([lines](../results/2026-12-29-galaxy-s23-ultra-graphics-clock.txt)): 3.83 million cycles a picture on 6000.0 and 3.84 on
 6000.3, both at 295 MHz. The two are the same.
 
-**Open:** the benchmark drive on 6000.3, truck values, restarts and broken starts there, heat and battery. The tests on the phone were ended on 29 December before these ran, on
-the owner's word. **They have to run before an upgrade.**
+**Tests on 6000.3 on the phone, 29 December** ([lines](../results/2026-12-29-galaxy-s23-ultra-unity-6000.3.txt)):
+
+| | Result |
+|---|---|
+| Truck values, scripted drive | Pass. The drive repeats itself exactly (`bf470b5b`), but is not the one of 6000.0 on the same phone (`568420cd`): after 40 s and 110 m the truck stands 1 mm away |
+| Broken starts | 17 of 17 pass |
+| Saving while standing, files of phases 1.1 and 1.2 | 20 of 20 pass |
+
+**Open:** the benchmark drive back to back with 6000.0, warm and for long, battery, and memory with a release of each. **They have to run before an upgrade.**
 
 ## What an upgrade would bring
 

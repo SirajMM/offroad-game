@@ -1,0 +1,56 @@
+# Galaxy S23 Ultra, 29 December 2026, the game built with Unity 6000.3.31f1 (a trial, never merged): what the self-driving tests wrote.
+# Development build, plugged in. The start test breaks the game on purpose and mends it again; its error lines are the ones it asks for (106, as on 6000.0).
+
+## the truck and the scripted drive
+DRIVECHECK PASS the values of the truck are written down [125 values]
+DRIVECHECK PASS the truck has every value of its description []
+DRIVECHECK PASS every surface in the scene says what it is [261 surfaces, 0 without]
+DRIVECHECK PASS the drive covers ground [110.0 m, last 40 s: -2.496 0.699 16.767, 0.002 m/s, all steps bf470b5b]
+DRIVECHECK PASS the same drive gives the same bits again [40 s: -2.496 0.699 16.767, 0.002 m/s, all steps bf470b5b]
+DRIVECHECK PASSED
+
+## broken starts
+DRIVECHECK PASS the saved look is complete []
+DRIVECHECK PASS an empty look lists every part [28 missing]
+DRIVECHECK PASS start with no look [1 errors, 0 parts running, "The game could not start. The scene has no TrackLook, the list of materials (TestTrack.look, normally Assets/Offroad/Settings/TrackLook.asset). In Unity, choose Offroad > Create Test Scene, which makes it again."]
+DRIVECHECK PASS start with one material missing [1 errors, 0 parts running, "The game could not start. TrackLook(Clone) (TrackLook) is not complete. Missing: mud. In Unity, choose Offroad > Create Test Scene, which makes it again."]
+DRIVECHECK PASS start with signs missing [1 errors, 0 parts running, "The game could not start. TrackLook(Clone) (TrackLook) is not complete. Missing: signs[2], signs[3]. In Unity, choose Offroad > Create Test Scene, which makes it again."]
+DRIVECHECK PASS start with no colour grading [1 errors, 0 parts running, "The game could not start. TrackLook(Clone) (TrackLook) is not complete. Missing: grading. In Unity, choose Offroad > Create Test Scene, which makes it again."]
+DRIVECHECK PASS start with no truck [1 errors, 0 parts running, "The game could not start. The scene has no Vehicle, the description of the truck (TestTrack.vehicle, normally Assets/Offroad/Vehicles/Heavy6x6.asset). In Unity, choose Offroad > Create Test Scene, which sets it again."]
+DRIVECHECK PASS start with an empty truck [1 errors, 0 parts running, "The game could not start.  (Vehicle) has values no truck can be built from: everything. Change them in the Inspector."]
+DRIVECHECK PASS start with a truck that cannot be [1 errors, 0 parts running, "The game could not start. Heavy6x6(Clone) (Vehicle) has values no truck can be built from: Axles[1].Z: from front to back; Tyre.Radius. Change them in the Inspector."]
+DRIVECHECK PASS start with no cargos [1 errors, 0 parts running, "The game could not start. The scene has no list of cargos (TestTrack.cargo, normally Assets/Offroad/Content/Cargo.asset). In Unity, choose Offroad > Create Test Scene, which sets it again."]
+DRIVECHECK PASS start with cargos that cannot be [1 errors, 0 parts running, "The game could not start. Cargo(Clone) (CargoTypes) has values that cannot be: Cargo: the Id logs is there twice. Change them in the Inspector."]
+DRIVECHECK PASS start with no jobs [1 errors, 0 parts running, "The game could not start. The scene has no list of places and jobs (TestTrack.work, normally Assets/Offroad/Content/Work.asset). In Unity, choose Offroad > Create Test Scene, which sets it again."]
+DRIVECHECK PASS start with a job without a goal [1 errors, 0 parts running, "The game could not start. Work(Clone) (Work) has values that cannot be: radio-ridge: To: there is no nowhere. Change them in the Inspector."]
+DRIVECHECK PASS start with no grounds [1 errors, 0 parts running, "The game could not start. The scene has no list of grounds (TestTrack.grounds, normally Assets/Offroad/Content/Grounds.asset). In Unity, choose Offroad > Create Test Scene, which sets it again."]
+DRIVECHECK PASS start with grounds that cannot be [1 errors, 0 parts running, "The game could not start. Grounds(Clone) (GroundTypes) has values that cannot be: gravel: SlideRatio: above 0, at most 1; Grounds: there is no mud, which the map needs. Change them in the Inspector."]
+DRIVECHECK PASS start with an unexpected error [2 errors, 0 parts running, "The game could not start. InvalidOperationException: made by the test"]
+DRIVECHECK PASS starts normally with the look mended [error page False]
+DRIVECHECK PASSED
+
+## saving while standing
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS restored on flat ground [9.5 t, leaning 1 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 0.5 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 0.5 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; money, job, route, switches the same, weight and balance the same; numbers are exact to 0.0038 mm]
+DRIVECHECK PASS restored on the 15 degree hill [9.5 t, leaning 15 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 1.1 N, springs 0.001 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.000 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 1.3 N, springs 0.001 mm, depth 0.000 mm, tyres 0.000 mm; money, job, route, switches the same, weight and balance the same; numbers are exact to 0.0019 mm]
+DRIVECHECK PASS restored on the 25 degree hill [9.5 t, leaning 25 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 1.6 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.000 mm, 0.0000 degrees, jolt 0.0002 g, wheel load 1.6 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; money, job, route, switches the same, weight and balance the same; numbers are exact to 0.0038 mm]
+DRIVECHECK PASS restored facing down the 25 degree hill [9.5 t, leaning 26 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 2.8 N, springs 0.001 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.000 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 2.7 N, springs 0.001 mm, depth 0.000 mm, tyres 0.000 mm; money, job, route, switches the same, weight and balance the same; numbers are exact to 0.0038 mm]
+DRIVECHECK PASS restored across the 25 degree hill, uphill on its left [9.5 t, leaning 26 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 1.5 N, springs 0.001 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.001 mm, 0.0001 degrees, jolt 0.0003 g, wheel load 3.4 N, springs 0.003 mm, depth 0.000 mm, tyres 0.002 mm; money, job, route, switches the same, weight and balance the same; numbers are exact to 0.0038 mm]
+DRIVECHECK PASS restored across the 25 degree hill, uphill on its right [9.5 t, leaning 26 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 2.0 N, springs 0.001 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.002 mm, 0.0001 degrees, jolt 0.0003 g, wheel load 2.9 N, springs 0.004 mm, depth 0.000 mm, tyres 0.002 mm; money, job, route, switches the same, weight and balance the same; numbers are exact to 0.0038 mm]
+DRIVECHECK PASS restored stuck 42 cm deep in mud [9.5 t, leaning 0 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 0.5 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 0.2 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; money, job, route, switches the same, weight and balance the same; numbers are exact to 0.0038 mm]
+DRIVECHECK PASS restored on the rocks [9.5 t, leaning 1 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 0.8 N, springs 0.000 mm, depth 0.000 mm, tyres 0.001 mm; by itself 0.002 mm, 0.0002 degrees, jolt 0.0001 g, wheel load 3.6 N, springs 0.005 mm, depth 0.000 mm, tyres 0.009 mm; money, job, route, switches the same, weight and balance the same; numbers are exact to 0.0038 mm]
+DRIVECHECK PASS restored on the logs [9.5 t, leaning 3 degrees, 4 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 2.6 N, springs 0.001 mm, depth 0.000 mm, tyres 0.001 mm; by itself 0.001 mm, 0.0001 degrees, jolt 0.0003 g, wheel load 2.6 N, springs 0.005 mm, depth 0.000 mm, tyres 0.004 mm; money, job, route, switches the same, weight and balance the same; numbers are exact to 0.0019 mm]
+DRIVECHECK PASS stands on sand [16 degrees]
+DRIVECHECK PASS restored on sand, 16 degrees [9.5 t, leaning 16 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.002 mm, 0.0000 degrees, jolt 0.0003 g, wheel load 10.6 N, springs 0.009 mm, depth 0.003 mm, tyres 0.005 mm; by itself 0.004 mm, 0.0001 degrees, jolt 0.0007 g, wheel load 5.3 N, springs 0.003 mm, depth 0.005 mm, tyres 0.011 mm; money, job, route, switches the same, weight and balance the same; numbers are exact to 0.0153 mm]
+DRIVECHECK PASS stands on snow [4 degrees]
+DRIVECHECK PASS restored on snow, 4 degrees [9.5 t, leaning 4 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.008 mm, 0.0001 degrees, jolt 0.0006 g, wheel load 21.6 N, springs 0.015 mm, depth 0.000 mm, tyres 0.004 mm; by itself 0.004 mm, 0.0000 degrees, jolt 0.0011 g, wheel load 26.1 N, springs 0.008 mm, depth 0.006 mm, tyres 0.007 mm; money, job, route, switches the same, weight and balance the same; numbers are exact to 0.0305 mm]
+DRIVECHECK PASS restored on its side [leaning 85 degrees, the wheels carry 14 %; at most 0.000 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 3.4 N, springs 0.005 mm, depth 0.000 mm, tyres 0.051 mm; by itself 0.000 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 3.6 N, springs 0.002 mm, depth 0.000 mm, tyres 0.012 mm]
+DRIVECHECK PASS restored on its roof [leaning 169 degrees, the wheels carry 0 %; at most 0.006 mm, 0.0001 degrees, jolt 0.0037 g, wheel load 0.0 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.000 mm, 0.0000 degrees, jolt 0.0002 g, wheel load 0.0 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm]
+DRIVECHECK PASS restored hung up on a rock [leaning 1 degrees, the wheels carry 0 %; at most 0.004 mm, 0.0003 degrees, jolt 0.0010 g, wheel load 2.6 N, springs 0.013 mm, depth 0.000 mm, tyres 0.077 mm; by itself 0.309 mm, 0.0796 degrees, jolt 0.0090 g, wheel load 347.9 N, springs 1.506 mm, depth 0.000 mm, tyres 0.907 mm]
+DRIVECHECK PASSED
+
+## files of earlier versions
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS a file of phase 1.1 [not here]
+DRIVECHECK PASS a file of phase 1.2 [not here]
+DRIVECHECK PASSED
