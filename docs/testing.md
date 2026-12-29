@@ -1,5 +1,22 @@
 # Testing
 
+## `main` with phases 1.1 to 1.4, before publishing
+
+29 December 2026, commit `b6d6d6d`; everything after it up to publishing changes documents only. Run once more on a computer, on exactly this state.
+
+| Tests | Result |
+|---|---|
+| Physics, saved files, routes, circles between classes, assembly rules, `Tests.Headless` | 174 of 174 pass |
+| All parts together in Unity: driving, routes, jobs, cargo, winch, restarts, old and damaged files, broken starts | 218 of 218 pass, the same 218 lines as before the merge |
+| The scripted drive, 4,000 steps | Same checksum as before, `d65aef70` on this computer |
+| The built scene, 4,543 objects | Same checksum as before, `8e4af4bd` |
+| References between assets | 158 files with an ID, none twice; 219 references, none missing |
+| Secrets, private paths, licences, file rules (`tools/check_repository.py`) and a search through every line that is published | 0 problems |
+| Development build for Android | Succeeds, 0 errors, 0 warnings, 45 MB |
+| Release check for Android, app and bundle | Both succeed, 0 errors, 0 warnings, 37 MB each. No test code inside; not for passing on, because it is signed with a test key |
+
+**Not run on this very state:** the phone and the emulator. They ran on phase 1.4 before the merge; what is still open there stands in the next section.
+
 ## Phase 1.4, the map and the start taken apart
 
 29 December 2026, commit `37d92ae`, in `main` since that day as `b6d6d6d` with one more test in it. Run on a computer, an emulator and a phone.
