@@ -149,6 +149,7 @@ namespace Offroad
                     if (p == GroundPart.None || p != GroundPart.All && (!asked.Contains("each") || (parts & p) == 0)) continue;
                     _ground.Show(p & parts);
                     yield return Shot(name + "-" + (p == GroundPart.All ? "after" : p.ToString().ToLowerInvariant()));
+                    if (p == GroundPart.All) Debug.Log($"DRIVECHECK ground {name} made of: {_ground.Tell()}");
                     if (_ground.Count.Pieces > 0) Debug.Log($"DRIVECHECK ground {name} {p}: {_ground.Count.Pieces} small things, {_ground.Count.Triangles} triangles");
                 }
             }

@@ -79,6 +79,9 @@ namespace Offroad.Trial
             }
         }
 
+        /// <summary>What the plants are made of in the last picture.</summary>
+        public string Tell() => "cover" + _cover?.Scatter.Tell() + " floor" + _floor?.Floor.Tell() + " roads" + _floor?.Roads.Tell();
+
         public static GroundLook Begin(TruckController truck, Land land, Jobs jobs, TrackLook look)
         {
             var all = new GameObject("Trial: ground look").AddComponent<GroundLook>();
