@@ -7,11 +7,13 @@ namespace Offroad
     /// <summary>The job cargo standing on the truck's bed: shown piece by piece, and thrown off if the truck rolls over.</summary>
     public class CargoBed : MonoBehaviour
     {
-        private const float Floor = 0.84f, Middle = -1.95f;
+        private const float Floor = 0.84f; // of the bed that TruckModel makes
 
         public TruckController truck;
         public TruckSetup setup;
         public TrackLook look;
+        [Tooltip("Middle of the load when there is no job, local metres. Job cargo lies at the same place along the truck.")]
+        public Vector3 empty;
 
         private readonly Dictionary<CargoKind, GameObject[]> _pieces = new Dictionary<CargoKind, GameObject[]>();
         private readonly Dictionary<CargoKind, GameObject> _straps = new Dictionary<CargoKind, GameObject>();
@@ -73,7 +75,7 @@ namespace Offroad
             if (_straps.TryGetValue(cargo.Kind, out GameObject strap)) strap.SetActive(count == pieces.Length);
             float mass = cargo.Mass * count / pieces.Length;
             if (Mathf.Abs(mass - truck.load) < 1f) return;
-            truck.loadPosition = new Vector3(0f, cargo.Height, Middle);
+            truck.loadPosition = new Vector3(0f, cargo.Height, empty.z);
             truck.SetLoad(mass);
         }
 
@@ -83,7 +85,7 @@ namespace Offroad
             foreach (GameObject[] pieces in _pieces.Values) foreach (GameObject piece in pieces) piece.SetActive(false);
             foreach (GameObject strap in _straps.Values) strap.SetActive(false);
             _cargo = setup.Carrying = null;
-            truck.loadPosition = new Vector3(0f, 1.25f, Middle);
+            truck.loadPosition = empty;
             setup.SetLogs(0);
         }
 

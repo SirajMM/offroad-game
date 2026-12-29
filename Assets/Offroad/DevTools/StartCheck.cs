@@ -10,11 +10,14 @@ namespace Offroad
     /// <summary>Takes parts of the look away and checks that the game says so, stops cleanly and starts again once mended.</summary>
     internal static class StartCheck
     {
+        private static Vehicle _vehicle;
+
         public static IEnumerator Run(DriveCheck check)
         {
             Object.DontDestroyOnLoad(check.gameObject);
             var track = Object.FindFirstObjectByType<TestTrack>();
             TrackLook whole = track.look;
+            _vehicle = track.vehicle;
             int routes = Object.FindFirstObjectByType<RouteMap>().land.Routes.Length;
 
             List<string> none = whole.Missing(routes), all = ScriptableObject.CreateInstance<TrackLook>().Missing(routes);
@@ -31,6 +34,19 @@ namespace Offroad
             part = Object.Instantiate(whole);
             part.grading = null;
             yield return Start(check, "no colour grading", part, "Missing: grading.");
+
+            Vehicle usual = _vehicle;
+            _vehicle = null;
+            yield return Start(check, "no truck", whole, "TestTrack.vehicle");
+            _vehicle = ScriptableObject.CreateInstance<Vehicle>();
+            yield return Start(check, "an empty truck", whole, "no truck can be built from");
+            _vehicle = Object.Instantiate(usual);
+            VehicleSpec broken = usual.Copy();
+            broken.Axles[1].Z = 5f;
+            broken.Tyre.Radius = 0f;
+            JsonUtility.FromJsonOverwrite("{\"spec\":" + JsonUtility.ToJson(broken) + "}", _vehicle);
+            yield return Start(check, "a truck that cannot be", whole, "Axles[1].Z: from front to back; Tyre.Radius");
+            _vehicle = usual;
 
             DriveCheck.Expected = "made by the test";
             yield return Start<FailsAtTheEnd>(check, "an unexpected error", whole, "InvalidOperationException: made by the test", 2);
@@ -67,7 +83,9 @@ namespace Offroad
             Application.logMessageReceived += Listen;
             var place = new GameObject("Test track without everything");
             place.SetActive(false);
-            place.AddComponent<T>().look = look;
+            var track = place.AddComponent<T>();
+            track.look = look;
+            track.vehicle = _vehicle;
             place.SetActive(true);
             yield return new WaitForSecondsRealtime(0.5f);
             Application.logMessageReceived -= Listen;

@@ -5,29 +5,33 @@ namespace Offroad.Core
     [Serializable]
     public class TyreConfig
     {
-        public float Radius = 0.55f;
+        /// <summary>m.</summary>
+        public float Radius;
         /// <summary>Bar. Less spreads the load: it sinks less and holds better on soft ground, but rolls harder on a road.</summary>
-        public float Pressure = RoadPressure;
+        public float Pressure;
         public const float RoadPressure = 3.2f, LowestPressure = 1f;
         /// <summary>0 at road pressure, 1 at the lowest.</summary>
         public float Softness => Mathx.Clamp01((RoadPressure - Pressure) / (RoadPressure - LowestPressure));
-        public float Width = 0.40f;
+        /// <summary>m.</summary>
+        public float Width;
         /// <summary>Spin inertia of wheel, tyre and hub, kg m².</summary>
-        public float Inertia = 25f;
+        public float Inertia;
         /// <summary>Tread stiffness along the ground, N/m.</summary>
-        public float Stiffness = 200000f;
+        public float Stiffness;
         /// <summary>Tread damping, N s/m. Fades out as the wheel rolls faster.</summary>
-        public float Damping = 8000f;
+        public float Damping;
         /// <summary>Distance the tyre rolls while its force builds up, m.</summary>
-        public float RelaxationLength = 0.5f;
+        public float RelaxationLength;
         /// <summary>Slip speed over which grip falls from peak to sliding, m/s.</summary>
-        public float SlideSpeed = 3f;
+        public float SlideSpeed;
         /// <summary>Push-back from soft ground, as a share of load, per (sink / radius).</summary>
-        public float SinkResistance = 0.5f;
+        public float SinkResistance;
         /// <summary>Share of the push-back that goes away when rolling in a rut that is already there.</summary>
-        public float RutRelief = 0.5f;
+        public float RutRelief;
         /// <summary>How fast a spinning wheel digs into soft ground, m/s.</summary>
-        public float DigRate = 0.06f;
+        public float DigRate;
+
+        public TyreConfig Copy() => (TyreConfig)MemberwiseClone();
     }
 
     /// <summary>Everything about one wheel. Index is axle * 2 + side (0 left, 1 right).</summary>

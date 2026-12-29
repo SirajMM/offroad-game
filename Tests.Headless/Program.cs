@@ -8,10 +8,11 @@ internal static class Program
 
     private class Rig
     {
-        public const float Kerb = 9500f, Dt = 0.01f;
+        public const float Dt = 0.01f;
+        public static readonly float Kerb = VehicleTests.Heavy.KerbMass;
         public float Mass = Kerb;
-        public readonly PowertrainConfig Config = new PowertrainConfig();
-        public readonly TyreConfig Tyre = new TyreConfig();
+        public readonly PowertrainConfig Config = VehicleTests.Heavy.Powertrain.Copy();
+        public readonly TyreConfig Tyre = VehicleTests.Heavy.Tyre.Copy();
         public readonly Wheel[] Wheels = new Wheel[6];
         public readonly Powertrain Powertrain;
         public DriverInput Input;
@@ -23,15 +24,12 @@ internal static class Program
         {
             SlopeDeg = slopeDeg;
             for (int i = 0; i < 6; i++) Wheels[i] = new Wheel { Surface = surface };
-            Powertrain = new Powertrain(Config, Tyre, new[]
-            {
-                new AxleDrive { AlwaysDriven = false, Handbrake = false }, new AxleDrive(), new AxleDrive(),
-            });
+            Powertrain = new Powertrain(Config, Tyre, Array.ConvertAll(VehicleTests.Heavy.Axles, a => a.Drive));
         }
 
         public Rig HookTo(float ahead)
         {
-            Winch = new WinchModel(new WinchConfig());
+            Winch = new WinchModel(VehicleTests.Heavy.Winch.Motor);
             AnchorX = X + ahead;
             Winch.Hook(ahead);
             return this;
@@ -118,7 +116,7 @@ internal static class Program
         float push(float rut)
         {
             var w = new Wheel { Grounded = true, Load = 15000f, VelLong = 1f, AngularSpeed = 1f / 0.55f, Surface = Surface.Mud, Sink = 0.14f, RutAhead = rut };
-            var t = new TyreConfig();
+            TyreConfig t = VehicleTests.Heavy.Tyre;
             for (int i = 0; i < 200; i++) TyreModel.Step(t, w, 0.0025f);
             return -w.PushBack;
         }
@@ -127,7 +125,7 @@ internal static class Program
 
     private static void WinchTests()
     {
-        var config = new WinchConfig();
+        WinchConfig config = VehicleTests.Heavy.Winch.Motor;
         var none = default(DriverInput);
 
         var loose = new Rig(Surface.Gravel) { Input = none }.HookTo(30f).Run(5f);
@@ -181,8 +179,9 @@ internal static class Program
     /// <summary>Compares the truck with published figures. The README gives the sources.</summary>
     private static void RealWorld()
     {
-        const float laden = 12400f, g = Mathx.Gravity;
-        var c = new PowertrainConfig();
+        const float g = Mathx.Gravity;
+        float laden = VehicleTests.Heavy.DesignMass;
+        PowertrainConfig c = VehicleTests.Heavy.Powertrain;
         float power = 0f, torque = 0f;
         for (int i = 0; i < c.TorqueCurve.Length; i++)
         {
@@ -510,6 +509,7 @@ internal static class Program
         float left = Steering.WheelAngle(30f, 4.6f, -1.05f), right = Steering.WheelAngle(30f, 4.6f, 1.05f);
         Check("inner wheel steers more", right > 30f && left < 30f && MathF.Abs(Steering.WheelAngle(-30f, 4.6f, -1.05f) + right) < 0.01f, $"left {left:0.0}, right {right:0.0}");
 
+        VehicleTests.Run(Check);
         SaveTests.Run(Check);
         AssemblyRules.Run(Check);
         Console.WriteLine(_failed == 0 ? "All passed" : $"{_failed} failed");

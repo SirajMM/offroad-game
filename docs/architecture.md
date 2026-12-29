@@ -36,8 +36,8 @@ There are no prefabs or models. The hills, places and truck are built in code wh
 
 ## Start of the scene
 
-`TestTrack.Awake` first asks `TrackLook.Problem` whether a material, sign or the colour grading is missing. If so, or if
-anything goes wrong while building, `StartError` switches everything off and shows a page; the reason is in the log. Builds
+`TestTrack.Awake` first asks `TrackLook.Problem` whether a material, sign or the colour grading is missing, and
+`Vehicle.Problem` whether a truck can be built from its description. If something is wrong, or if anything goes wrong while building, `StartError` switches everything off and shows a page; the reason is in the log. Builds
 stop on the same check (`Editor/LookCheck`), also from the menu "Offroad > Check Setup".
 
 Then it builds everything in this order and connects the parts through public fields:
@@ -47,19 +47,36 @@ Then it builds everything in this order and connects the parts through public fi
 3. The test field, with its mud, hills, logs and rocks
 4. `LandMesh`: the visible hills and their colliders
 5. Signs, mud holes, rocks and trees along the routes, then the five stops
-6. The truck, with its winch, setup, cargo bed and effects
+6. The truck, built by `VehicleBuilder` from its [description](#trucks), with winch, setup, cargo bed and effects
 7. Input, map, jobs, `GameSave`, camera and colour grading
 8. `WarmUp`, on phones only
 
 After all of it has started and before the first physics step, `GameSave.Start` brings back the
 [saved game](save-system.md#how-it-comes-back).
 
-The scene file holds only the camera, the sun, the sky and one object with `TestTrack` and its `TrackLook`.
+The scene file holds only the camera, the sun, the sky and one object with `TestTrack`, its `TrackLook` and its `Vehicle`.
+
+## Trucks
+
+A truck is a `VehicleSpec`: ID, weights, balance, steering, axles, collision boxes, tyres, engine and gears, winch, bed. The class
+is plain C# in Core. The asset `Assets/Offroad/Vehicles/Heavy6x6.asset` holds one, and is the **only** place for the values of the
+game's truck; the tests without Unity read the same file.
+
+- **New truck:** Create > Offroad > Vehicle, fill in everything, set it at `TestTrack.vehicle`. There are no standard values:
+  what is forgotten or impossible is named on the start page, by "Offroad > Check Setup", and stops a build.
+- **The ID never changes** once players have the truck. Saved games name it.
+- **Play works on a copy.** The asset is only read.
+- **Not in it:** springs and tyre pressure, which are the player's setup (`SuspensionPreset`), and the shape (`TruckModel`).
+- **Changing a value** of the 6x6 changes the driving and needs the owner's agreement. A test compares all 125 with
+  `Tests.Headless/heavy-6x6.values.txt`; change both in the same commit.
+
+Why it is done like this: [decision 22](architecture-decisions.md#22-a-truck-is-a-plain-description-in-core-kept-in-a-unity-asset).
 
 ## Who does what
 
 | Class | Job |
 |---|---|
+| `VehicleSpec` (Core), `Vehicle`, `VehicleBuilder` | What a truck is; the asset that holds it; builds the truck |
 | `TruckController` | Reads the ground under each wheel, runs the physics, applies the forces |
 | `Powertrain`, `TyreModel`, `SuspensionModel`, `Steering` (Core) | The physics itself |
 | `RutField` (Core), `MudField` | Shape of the mud; its picture and wheel marks |
@@ -128,7 +145,8 @@ saving off or use a folder of their own.
 - **A route:** add a `Route` with an ID of its own in `Land.Create`. Its number is also used for sign materials
   (`TrackLook.signs`), map colours (`RouteMap.Colors`), the jobs and the tests, so each of those needs an entry too.
 - **A surface:** add it in `Core/Surface.cs`, with a source for its grip, then use it from a `SurfaceZone` or `Land`.
-- **A second truck:** not supported yet. The only one is written out in `TestTrack.BuildTruck`.
+- **A second truck:** make a [description](#trucks). Its shape still needs code: `TruckModel` knows only the 6x6. Players cannot
+  choose between trucks yet.
 - **Something to save:** see [changing the layout](save-system.md#changing-the-layout).
 
 ## Known weaknesses

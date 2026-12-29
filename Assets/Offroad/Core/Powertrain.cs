@@ -7,46 +7,58 @@ namespace Offroad.Core
     [Serializable]
     public class PowertrainConfig
     {
-        // Engine: full-throttle torque at evenly spaced speeds from 0 to MaxRpm.
-        public float[] TorqueCurve = { 450f, 520f, 640f, 820f, 900f, 890f, 850f, 780f, 680f, 420f };
-        public float IdleRpm = 700f;
-        public float MaxRpm = 2600f;
-        public float EngineInertia = 2.5f;
+        // Engine: full-throttle torque, N m, at evenly spaced speeds from 0 to MaxRpm. Turning speeds in turns a minute, inertia in kg m².
+        public float[] TorqueCurve;
+        public float IdleRpm;
+        public float MaxRpm;
+        public float EngineInertia;
         /// <summary>Engine drag with the throttle closed, N m, at zero and at maximum speed.</summary>
-        public float DragAtZero = 40f;
-        public float DragAtMax = 220f;
+        public float DragAtZero;
+        public float DragAtMax;
 
-        // Automatic clutch.
-        public float ClutchTorque = 1700f;
-        public float ClutchStartRpm = 760f;
-        public float ClutchFullRpm = 1100f;
+        // Automatic clutch: the most it carries, N m, and where it begins and ends to grip.
+        public float ClutchTorque;
+        public float ClutchStartRpm;
+        public float ClutchFullRpm;
 
-        // Gearbox.
-        public float[] Gears = { 7.5f, 4.2f, 2.5f, 1.5f, 1.0f };
-        public float ReverseGear = 7.0f;
-        public float FinalDrive = 6.5f;
-        public float LowRange = 2.2f;
-        public float Efficiency = 0.90f;
-        public float ShiftTime = 0.35f;
-        public float ShiftCooldown = 0.9f;
-        public float UpshiftRpm = 2200f;
-        public float DownshiftRpm = 1000f;
+        // Gearbox: engine turns for each turn behind it, from low to high; times in s.
+        public float[] Gears;
+        public float ReverseGear;
+        public float FinalDrive;
+        public float LowRange;
+        public float Efficiency;
+        public float ShiftTime;
+        public float ShiftCooldown;
+        public float UpshiftRpm;
+        public float DownshiftRpm;
 
-        // Brakes, per wheel.
-        public float BrakeTorque = 9000f;
-        public float HandbrakeTorque = 13000f;
+        // Brakes, N m for each wheel.
+        public float BrakeTorque;
+        public float HandbrakeTorque;
         /// <summary>Hold the truck when it is stopped and no pedal is pressed.</summary>
-        public bool AutoHold = true;
+        public bool AutoHold;
 
-        public int Substeps = 4;
+        /// <summary>Parts a physics step is cut into for tyres and drivetrain.</summary>
+        public int Substeps;
+
+        public PowertrainConfig Copy()
+        {
+            var copy = (PowertrainConfig)MemberwiseClone();
+            copy.TorqueCurve = (float[])TorqueCurve.Clone();
+            copy.Gears = (float[])Gears.Clone();
+            return copy;
+        }
     }
 
     [Serializable]
     public class AxleDrive
     {
         /// <summary>Driven all the time. Other axles are driven only with all-wheel drive on.</summary>
-        public bool AlwaysDriven = true;
-        public bool Handbrake = true;
+        public bool AlwaysDriven;
+        /// <summary>The parking brake works on this axle.</summary>
+        public bool Handbrake;
+
+        public AxleDrive Copy() => (AxleDrive)MemberwiseClone();
     }
 
     public struct DriverInput

@@ -11,7 +11,7 @@ paths:
 
 - `Awake` sets up the object itself; `Start` uses others. `FixedUpdate` is physics, `Update` input and picture,
   `LateUpdate` the camera.
-- When something is built in code, connect it before it becomes active, as `TestTrack.BuildTruck` does.
+- When something is built in code, connect it before it becomes active, as `VehicleBuilder` does.
 - Undo in `OnDisable` or `OnDestroy` what was set up: events, created materials, meshes and textures.
 - `OnApplicationPause` is the last sure moment on a phone. Save there.
 - No `Find...`, `GetComponent` or `Camera.main` in code that runs every frame.

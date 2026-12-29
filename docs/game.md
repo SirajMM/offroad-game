@@ -64,4 +64,8 @@ Checked against published figures, not against a real truck. The truck is like a
 | Rolling resistance: asphalt, gravel | 0.008, 0.022 | [0.006-0.01, 0.02](https://engineeringtoolbox.com/rolling-friction-resistance-d_1303.html) |
 | Tips over sideways | 36 degrees loaded, 40 empty | none found for this truck; [fully loaded highway trucks tip much earlier](https://comt.ca/english/programs/trucking/Stability/UMTRI%20Rollover%20of%20Heavy%20Commercial%20Vehicles%201999.pdf) |
 
+The single values behind these figures (engine curve, gears, clutch, tyre stiffness, balance, winch) are set by judgement so that
+the truck reaches them. They are in `Assets/Offroad/Vehicles/Heavy6x6.asset`; their units are written in `Core/Vehicle.cs` and the
+classes it names.
+
 There was no published figure for mud ruts, tyre pressure in mud, or the winch cable; those are set by judgement.

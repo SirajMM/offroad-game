@@ -4,6 +4,8 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **Trucks are data.** Every value of the truck is in one asset instead of in the code. The truck drives exactly as before: a drive
+  of 4000 physics steps gives the same bits. A truck that cannot be is refused with a list of what is wrong.
 - A permanent rule for choosing technology: compare modern Unity technology with what exists, write the choice down, and
   adopt only what is ready for production.
 - **Saved games** in one checked file with a backup instead of single settings. New in it: the running job with its cargo and

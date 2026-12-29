@@ -13,7 +13,7 @@ namespace Offroad
         [Tooltip("Height of the wheel centre at full compression, local metres.")]
         public float mountHeight;
         [Tooltip("Distance between the wheel centres, metres.")]
-        public float trackWidth = 2.1f;
+        public float trackWidth;
         [Tooltip("1 steers fully, 0 not at all, negative steers against the front.")]
         [Range(-1f, 1f)] public float steer;
         public AxleDrive drive = new AxleDrive();
@@ -22,7 +22,7 @@ namespace Offroad
     }
 
     /// <summary>
-    /// Ray-cast truck. This class reads the ground and applies forces; the physics itself is in
+    /// Ray-cast truck. Its values come from <see cref="VehicleBuilder"/>. This class reads the ground and applies forces; the physics itself is in
     /// Offroad.Core, which has no Unity code and is tested on its own.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
@@ -31,29 +31,31 @@ namespace Offroad
         private const int RaysPerWheel = 5;
         private const float RayArc = 55f; // degrees either side of straight down
 
+        [Tooltip("What kind of truck this is, the Id of its description. Saved games name it.")]
+        public string type;
         public AxleSetup[] axles = Array.Empty<AxleSetup>();
-        public TyreConfig tyre = new TyreConfig();
-        public SuspensionConfig suspension = new SuspensionConfig();
-        public PowertrainConfig powertrain = new PowertrainConfig();
+        public TyreConfig tyre;
+        public SuspensionConfig suspension = SuspensionPreset.All[0].Suspension.Copy();
+        public PowertrainConfig powertrain;
 
         [Header("Body")]
-        public Vector3 centreOfMass = new Vector3(0f, 0.35f, 0.2f);
+        public Vector3 centreOfMass;
         [Tooltip("Weight the springs are made for, kg. A lighter truck rides higher.")]
-        public float designMass = 12400f;
+        public float designMass;
         [Tooltip("Load on the bed, kg, and its middle, local metres.")]
         public float load;
-        public Vector3 loadPosition = new Vector3(0f, 1.25f, -1.95f);
+        public Vector3 loadPosition;
         [Tooltip("Drag coefficient times frontal area, m².")]
-        public float dragArea = 6f;
+        public float dragArea;
         [Tooltip("Raises the sideways tyre force, metres. More is harder to roll over.")]
-        public float rollAssist = 0.1f;
+        public float rollAssist;
 
         [Header("Steering")]
-        public float lowSpeedAngle = 30f;
-        public float highSpeedAngle = 10f;
-        public float highSpeed = 22f;
+        public float lowSpeedAngle;
+        public float highSpeedAngle;
+        public float highSpeed;
         [Tooltip("Degrees per second.")]
-        public float steerRate = 55f;
+        public float steerRate;
 
         [Header("Ground")]
         public LayerMask groundMask = ~(1 << 2); // everything except Ignore Raycast

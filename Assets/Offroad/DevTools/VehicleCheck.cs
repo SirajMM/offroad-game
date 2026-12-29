@@ -26,11 +26,12 @@ namespace Offroad
             for (int n = 0; n < 2; n++)
             {
                 TraceDriver driver = null;
-                string values = null;
+                string values = null, described = null;
                 void Loaded(Scene scene, LoadSceneMode mode)
                 {
                     var truck = UnityEngine.Object.FindFirstObjectByType<TruckController>();
                     values = Values(truck);
+                    described = Values(UnityEngine.Object.FindFirstObjectByType<TestTrack>().vehicle.Copy());
                     UnityEngine.Object.FindFirstObjectByType<TruckInput>().enabled = false;
                     driver = truck.gameObject.AddComponent<TraceDriver>();
                 }
@@ -46,6 +47,7 @@ namespace Offroad
                     File.WriteAllText(Path.Combine(folder, "vehicle-trace.txt"), trace);
                     int lines = values.Split('\n').Length - 1;
                     check.Report("the values of the truck are written down", lines > 100, $"{lines} values");
+                    check.Report("the truck has every value of its description", values == described, "");
                     check.Report("the drive covers ground", driver.Way > 60f, $"{driver.Way:0.0} m, last {driver.Last}");
                 }
                 else check.Report("the same drive gives the same bits again", trace == first, driver.Last);
@@ -93,6 +95,15 @@ namespace Offroad
             return text.ToString();
         }
 
+        /// <summary>The same lines from a description.</summary>
+        public static string Values(VehicleSpec vehicle)
+        {
+            var text = new StringBuilder();
+            foreach (FieldInfo field in typeof(VehicleSpec).GetFields(BindingFlags.Public | BindingFlags.Instance))
+                if (field.FieldType != typeof(string)) Add(text, field.Name, field.GetValue(vehicle));
+            return text.ToString();
+        }
+
         private static void Add(StringBuilder text, string name, object value)
         {
             switch (value)
@@ -100,7 +111,7 @@ namespace Offroad
                 case float f: text.Append(name).Append(" = ").Append(f.ToString("R", CultureInfo.InvariantCulture)).Append('\n'); return;
                 case int _: case bool _: text.Append(name).Append(" = ").Append(Convert.ToString(value, CultureInfo.InvariantCulture)).Append('\n'); return;
                 case Vector3 v: Add(text, name + ".X", v.x); Add(text, name + ".Y", v.y); Add(text, name + ".Z", v.z); return;
-                case float[] list: for (int i = 0; i < list.Length; i++) Add(text, $"{name}[{i}]", list[i]); return;
+                case Array list: for (int i = 0; i < list.Length; i++) Add(text, $"{name}[{i}]", list.GetValue(i)); return;
             }
             foreach (FieldInfo field in value.GetType().GetFields(BindingFlags.Public | BindingFlags.Instance)) Add(text, name + "." + field.Name, field.GetValue(value));
         }

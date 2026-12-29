@@ -5,12 +5,14 @@ using UnityEngine;
 
 namespace Offroad
 {
-    /// <summary>Builds the proving ground, its scenery and the 6x6 truck when the scene starts.</summary>
+    /// <summary>Builds the proving ground, its scenery and the truck when the scene starts.</summary>
     public class TestTrack : MonoBehaviour
     {
         private static readonly Rect Flat = new Rect(-80f, -50f, 160f, 260f); // x and z
 
         public TrackLook look;
+        [Tooltip("The truck to drive.")]
+        public Vehicle vehicle;
         private Land _land;
 
         private void Awake()
@@ -21,7 +23,7 @@ namespace Offroad
                 Application.targetFrameRate = 60;
                 QualitySettings.lodBias = Application.isMobilePlatform ? 1f : 2f;
                 _land = Land.Create();
-                string problem = TrackLook.Problem(look, _land.Routes.Length);
+                string problem = TrackLook.Problem(look, _land.Routes.Length) ?? Vehicle.Problem(vehicle);
                 if (problem == null) Build();
                 else StartError.Show(problem, gameObject.scene);
             }
@@ -47,7 +49,7 @@ namespace Offroad
                 new Vector2(-10f, 70f), new Vector2(9.7f, 80f), new Vector2(-9.5f, 92f), new Vector2(5.5f, 101f), new Vector2(-4.5f, 108f),
             });
             LightFromSky();
-            TruckController truck = BuildTruck(new Vector3(0f, 1.8f, -20f));
+            TruckController truck = VehicleBuilder.Build(vehicle.Copy(), look, new Vector3(0f, 1.8f, -20f));
 
             var input = gameObject.AddComponent<TruckInput>();
             input.truck = truck;
@@ -256,105 +258,6 @@ namespace Offroad
             shape.transform.localScale = size;
             if (material != null) shape.GetComponent<Renderer>().sharedMaterial = material;
             return shape;
-        }
-
-        private TruckController BuildTruck(Vector3 at)
-        {
-            var root = new GameObject("Truck");
-            root.SetActive(false); // set everything up before Awake runs
-            root.transform.position = at;
-
-            var body = root.AddComponent<Rigidbody>();
-            body.mass = 9500f;
-            Transform t = root.transform;
-            Solid(root, new Vector3(0f, 0.25f, 0f), new Vector3(1.1f, 0.30f, 7.6f));
-            Solid(root, new Vector3(0f, 0.95f, 2.8f), new Vector3(1.4f, 0.90f, 1.8f));
-            Solid(root, new Vector3(0f, 0.38f, 3.9f), new Vector3(2.4f, 0.40f, 0.3f));
-            Solid(root, new Vector3(0f, 1.45f, 1.17f), new Vector3(2.0f, 1.80f, 1.5f));
-            Solid(root, new Vector3(0f, 1.15f, -1.95f), new Vector3(2.4f, 0.70f, 3.8f));
-            TruckModel.BuildBody(t, look);
-            var logs = new List<GameObject>();
-            foreach (Vector4 log in TruckModel.CargoLogs)
-                logs.Add(Scenery.Log(t, log, Quaternion.Euler(0f, 90f, 0f), log.w, 3.55f, (int)(log.x * 100f) + 500, look).gameObject);
-
-            var winch = root.AddComponent<Winch>();
-            winch.drum = TruckModel.BuildDrum(t, look);
-            winch.cableMaterial = look.cable;
-            winch.hookMaterial = look.darkMetal;
-            winch.strapMaterial = look.strap;
-
-            var truck = root.AddComponent<TruckController>();
-            truck.axles = new[]
-            {
-                Axle(t, truck.tyre, 2.7f, 1f, false),
-                Axle(t, truck.tyre, -1.3f, 0f, true),
-                Axle(t, truck.tyre, -2.6f, 0f, true),
-            };
-
-            var setup = root.AddComponent<TruckSetup>();
-            setup.truck = truck;
-            setup.logs = logs.ToArray();
-            var bed = root.AddComponent<CargoBed>();
-            bed.truck = truck;
-            bed.setup = setup;
-            bed.look = look;
-            bed.Build();
-
-            foreach (AxleSetup axle in truck.axles)
-            {
-                var beam = TruckModel.BuildAxle(t, look).gameObject.AddComponent<AxleVisual>();
-                beam.left = axle.leftVisual;
-                beam.right = axle.rightVisual;
-            }
-
-            foreach (Transform child in root.GetComponentsInChildren<Transform>(true)) child.gameObject.layer = 2;
-            root.SetActive(true);
-
-            var effects = root.AddComponent<WheelEffects>();
-            effects.truck = truck;
-            effects.clodMaterial = look.clods;
-            effects.dustMaterial = look.dust;
-            effects.body = new[] { Own(root, look.paint), Own(root, look.darkMetal), Own(root, look.brightMetal), Own(root, look.planks) };
-            effects.wheels = new[] { Own(root, look.tyre), Own(root, look.rim) };
-            return truck;
-        }
-
-        /// <summary>Gives the truck its own copy of a material, so getting dirty does not change the saved one.</summary>
-        private static Material Own(GameObject root, Material shared)
-        {
-            var copy = new Material(shared);
-            foreach (Renderer part in root.GetComponentsInChildren<Renderer>()) if (part.sharedMaterial == shared) part.sharedMaterial = copy;
-            return copy;
-        }
-
-        private static void Solid(GameObject root, Vector3 centre, Vector3 size)
-        {
-            var box = root.AddComponent<BoxCollider>();
-            box.center = centre;
-            box.size = size;
-        }
-
-        private AxleSetup Axle(Transform truck, TyreConfig tyre, float z, float steer, bool alwaysDriven)
-        {
-            return new AxleSetup
-            {
-                z = z,
-                steer = steer,
-                mountHeight = 0.05f,
-                drive = new AxleDrive { AlwaysDriven = alwaysDriven, Handbrake = alwaysDriven },
-                leftVisual = Wheel(truck, tyre, true),
-                rightVisual = Wheel(truck, tyre, false),
-            };
-        }
-
-        /// <summary>The controller spins the outer object; the left wheel is turned round inside it to face outwards.</summary>
-        private Transform Wheel(Transform truck, TyreConfig tyre, bool left)
-        {
-            Transform hub = new GameObject(left ? "Wheel L" : "Wheel R").transform;
-            hub.SetParent(truck, false);
-            Transform wheel = TruckModel.BuildWheel(hub, tyre, look, "Look");
-            if (left) wheel.localRotation = Quaternion.Euler(0f, 180f, 0f);
-            return hub;
         }
     }
 }

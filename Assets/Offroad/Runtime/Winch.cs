@@ -9,13 +9,13 @@ namespace Offroad
     [RequireComponent(typeof(Rigidbody))]
     public class Winch : MonoBehaviour
     {
-        public WinchConfig config = new WinchConfig();
+        public WinchConfig config;
         [Tooltip("Where the cable leaves the bumper, local metres.")]
-        public Vector3 fairlead = new Vector3(0f, 0.60f, 4.05f);
+        public Vector3 fairlead;
         [Tooltip("Top of the drum, local metres.")]
-        public Vector3 drumTop = new Vector3(0f, 0.67f, 3.86f);
+        public Vector3 drumTop;
         [Tooltip("Furthest the cable may point away from straight ahead, degrees.")]
-        public float maxAngle = 75f;
+        public float maxAngle;
         public Transform drum;
         public Material cableMaterial, hookMaterial, strapMaterial;
 

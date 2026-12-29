@@ -1,0 +1,169 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1cf3a4fa2c324d21a31282789585fa66, type: 3}
+  m_Name: Heavy6x6
+  m_EditorClassIdentifier: 
+  spec:
+    Id: heavy-6x6
+    Name: Heavy 6x6
+    KerbMass: 9500
+    DesignMass: 12400
+    CentreOfMass:
+      X: 0
+      Y: 0.35
+      Z: 0.2
+    DragArea: 6
+    RollAssist: 0.1
+    Steering:
+      LowSpeedAngle: 30
+      HighSpeedAngle: 10
+      HighSpeed: 22
+      Rate: 55
+    Axles:
+    - Z: 2.7
+      MountHeight: 0.05
+      TrackWidth: 2.1
+      Steer: 1
+      Drive:
+        AlwaysDriven: 0
+        Handbrake: 0
+    - Z: -1.3
+      MountHeight: 0.05
+      TrackWidth: 2.1
+      Steer: 0
+      Drive:
+        AlwaysDriven: 1
+        Handbrake: 1
+    - Z: -2.6
+      MountHeight: 0.05
+      TrackWidth: 2.1
+      Steer: 0
+      Drive:
+        AlwaysDriven: 1
+        Handbrake: 1
+    Boxes:
+    - Centre:
+        X: 0
+        Y: 0.25
+        Z: 0
+      Size:
+        X: 1.1
+        Y: 0.3
+        Z: 7.6
+    - Centre:
+        X: 0
+        Y: 0.95
+        Z: 2.8
+      Size:
+        X: 1.4
+        Y: 0.9
+        Z: 1.8
+    - Centre:
+        X: 0
+        Y: 0.38
+        Z: 3.9
+      Size:
+        X: 2.4
+        Y: 0.4
+        Z: 0.3
+    - Centre:
+        X: 0
+        Y: 1.45
+        Z: 1.17
+      Size:
+        X: 2
+        Y: 1.8
+        Z: 1.5
+    - Centre:
+        X: 0
+        Y: 1.15
+        Z: -1.95
+      Size:
+        X: 2.4
+        Y: 0.7
+        Z: 3.8
+    Tyre:
+      Radius: 0.55
+      Pressure: 3.2
+      Width: 0.4
+      Inertia: 25
+      Stiffness: 200000
+      Damping: 8000
+      RelaxationLength: 0.5
+      SlideSpeed: 3
+      SinkResistance: 0.5
+      RutRelief: 0.5
+      DigRate: 0.06
+    Powertrain:
+      TorqueCurve:
+      - 450
+      - 520
+      - 640
+      - 820
+      - 900
+      - 890
+      - 850
+      - 780
+      - 680
+      - 420
+      IdleRpm: 700
+      MaxRpm: 2600
+      EngineInertia: 2.5
+      DragAtZero: 40
+      DragAtMax: 220
+      ClutchTorque: 1700
+      ClutchStartRpm: 760
+      ClutchFullRpm: 1100
+      Gears:
+      - 7.5
+      - 4.2
+      - 2.5
+      - 1.5
+      - 1
+      ReverseGear: 7
+      FinalDrive: 6.5
+      LowRange: 2.2
+      Efficiency: 0.9
+      ShiftTime: 0.35
+      ShiftCooldown: 0.9
+      UpshiftRpm: 2200
+      DownshiftRpm: 1000
+      BrakeTorque: 9000
+      HandbrakeTorque: 13000
+      AutoHold: 1
+      Substeps: 4
+    Winch:
+      Motor:
+        MaxPull: 100000
+        MaxHold: 130000
+        LineSpeed: 1.2
+        SlackSpeed: 3
+        LetOutSpeed: 1
+        MaxLength: 40
+        MinLength: 2.5
+        Stiffness: 250000
+        Damping: 90000
+      Fairlead:
+        X: 0
+        Y: 0.6
+        Z: 4.05
+      DrumTop:
+        X: 0
+        Y: 0.67
+        Z: 3.86
+      MaxAngle: 75
+    Bed:
+      Load:
+        X: 0
+        Y: 1.25
+        Z: -1.95
+      LogMass: 415

@@ -6,19 +6,21 @@ namespace Offroad.Core
     public class WinchConfig
     {
         /// <summary>Strongest pull of the motor, N. It slows down towards this and stalls there.</summary>
-        public float MaxPull = 100000f;
+        public float MaxPull;
         /// <summary>Load at which the drum brake slips and lets cable out, N.</summary>
-        public float MaxHold = 130000f;
+        public float MaxHold;
         /// <summary>Reeling speed without load, m/s.</summary>
-        public float LineSpeed = 1.2f;
+        public float LineSpeed;
         /// <summary>Speed for taking up loose cable, m/s.</summary>
-        public float SlackSpeed = 3f;
-        public float LetOutSpeed = 1f;
-        public float MaxLength = 40f;
+        public float SlackSpeed;
+        public float LetOutSpeed;
+        public float MaxLength;
         /// <summary>Reeling stops here, so the truck does not hit what it is hooked to, metres.</summary>
-        public float MinLength = 2.5f;
+        public float MinLength;
         /// <summary>Cable stiffness, N/m, and damping, N·s/m.</summary>
-        public float Stiffness = 250000f, Damping = 90000f;
+        public float Stiffness, Damping;
+
+        public WinchConfig Copy() => (WinchConfig)MemberwiseClone();
     }
 
     /// <summary>A cable on a motor-driven drum. It can only pull.</summary>

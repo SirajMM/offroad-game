@@ -411,7 +411,7 @@ internal static class SaveTests
 
     private static void Cable(Action<string, bool, string> check)
     {
-        var config = new WinchConfig();
+        WinchConfig config = VehicleTests.Heavy.Winch.Motor;
         var live = new WinchModel(config);
         live.Hook(20f);
         for (int i = 0; i < 100; i++) live.Step(20f, 0f, 1f, 0.01f);
@@ -434,7 +434,8 @@ internal static class SaveTests
         foreach (float pressure in new[] { 1f, 2.4f, 3.2f })
             foreach (Surface ground in new[] { Surface.Mud, Surface.DeepMud, Surface.Sand, Surface.Snow, Surface.WetEarth, Surface.Grass, Surface.Gravel })
             {
-                var tyre = new TyreConfig { Pressure = pressure };
+                TyreConfig tyre = VehicleTests.Heavy.Tyre.Copy();
+                tyre.Pressure = pressure;
                 var wheel = new Wheel { Grounded = true, Surface = ground, Load = 17000f, SlipSpeed = 9f };
                 for (int i = 0; i < 6000; i++) TyreModel.StepSink(tyre, wheel, 17000f, 0.01f);
                 same &= MathF.Abs(wheel.Sink - TyreModel.MostSink(tyre, ground)) < 0.002f;
@@ -447,7 +448,8 @@ internal static class SaveTests
             foreach (float load in new[] { 2000f, 15000f, 40000f })
                 foreach (float stretch in new[] { -0.15f, -0.02f, 0f, 0.01f, 0.08f })
                 {
-                    var tyre = new TyreConfig { Pressure = 1.4f };
+                    TyreConfig tyre = VehicleTests.Heavy.Tyre.Copy();
+                    tyre.Pressure = 1.4f;
                     var wheel = new Wheel { Grounded = true, Surface = ground, Load = load, Sink = 0.2f, RutAhead = 0.1f, Stretch = (stretch, 0.5f * stretch, -stretch) };
                     (float along, float side) = TyreModel.Standing(tyre, wheel);
                     TyreModel.Step(tyre, wheel, 0.001f);

@@ -286,6 +286,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   look: {fileID: 11400000, guid: eb0c7f0cab16079278dd103bcd109224, type: 2}
+  vehicle: {fileID: 11400000, guid: 9a9481ba25ad478cbd9f9c697083bc2f, type: 2}
 --- !u!4 &340589327
 Transform:
   m_ObjectHideFlags: 0

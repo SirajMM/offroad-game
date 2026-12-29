@@ -10,7 +10,7 @@ namespace Offroad
         public TruckController truck;
         [Tooltip("The logs on the bed, taken off one by one as the load goes down.")]
         public GameObject[] logs;
-        public float logMass = 415f;
+        public float logMass;
 
         public bool Open { get; private set; }
         /// <summary>Set while a job's cargo is on the bed; the practice logs are then left alone.</summary>
