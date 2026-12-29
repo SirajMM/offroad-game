@@ -133,9 +133,7 @@ namespace Offroad.Trial
             Shader.SetGlobalTexture("_TrialBroad", GroundPictures.Broad(512));
             Shader.SetGlobalTexture("_TrialCrumbs", GroundPictures.Crumbs(512));
             float painted = Time.realtimeSinceStartup;
-            Shader.SetGlobalColor("_TrialSky", RenderSettings.ambientSkyColor.linear);
-            Shader.SetGlobalColor("_TrialSides", RenderSettings.ambientEquatorColor.linear);
-            Shader.SetGlobalColor("_TrialGround", RenderSettings.ambientGroundColor.linear);
+            SoftLight();
             Sky();
 
             Material plant = Make("TrialCover"), stone = Make("TrialCover"), clod = Make("TrialCover");
@@ -251,6 +249,20 @@ namespace Offroad.Trial
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// The light of the shade: that of the scene, a good third stronger, because shade came out close to black, and what sunlit earth and grass throw back, warm, from below and from the sides. Only shaders of
+        /// the trial read it; the truck and the ground of today keep the light of the scene.
+        /// </summary>
+        private static void SoftLight()
+        {
+            Light sun = RenderSettings.sun;
+            // Half of what lies round a place is lit; dry earth and grass throw back about a tenth.
+            Color back = sun.color.linear * (sun.intensity * Mathf.Max(0f, -sun.transform.forward.y) * 0.5f) * new Color(0.12f, 0.10f, 0.065f);
+            Shader.SetGlobalVector("_TrialSky", (Vector4)(RenderSettings.ambientSkyColor.linear * 1.40f));
+            Shader.SetGlobalVector("_TrialSides", (Vector4)(RenderSettings.ambientEquatorColor.linear * 1.35f + back * 0.7f));
+            Shader.SetGlobalVector("_TrialGround", (Vector4)(RenderSettings.ambientGroundColor.linear * 1.2f + back));
         }
 
         /// <summary>The colour of the sky picture just above the horizon, all round, so that far hills fade into the very sky behind them.</summary>
