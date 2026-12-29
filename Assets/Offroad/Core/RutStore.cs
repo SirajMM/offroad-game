@@ -157,7 +157,8 @@ namespace Offroad.Core
         /// A wheel has rolled from one place to the next, along the unit vector (hx, hz) or against it. A cell counts one pass when the
         /// middle of the wheel goes over it, so standing still, slow steps and quick ones all count the same.
         /// </summary>
-        public void Roll(float fromX, float fromZ, float x, float z, float hx, float hz, float sink, float radius, float width)
+        /// <param name="whole">Also the hollow before and behind the middle, for a wheel that stands. Rolling, its middle comes over every cell anyway, and a fifth of the work does.</param>
+        public void Roll(float fromX, float fromZ, float x, float z, float hx, float hz, float sink, float radius, float width, bool whole = true)
         {
             if (sink <= 0.002f) return;
             sink = MathF.Min(sink, radius);
@@ -165,6 +166,7 @@ namespace Offroad.Core
             float contact = MathF.Sqrt(2f * radius * sink - sink * sink), half = 0.5f * width + Cell + 0.001f; // 1 mm, or rounding decides about cells that lie exactly on the edge
             double was = (double)fromX * hx + (double)fromZ * hz, now = (double)x * hx + (double)z * hz;
             double low = Math.Min(was, now), high = Math.Max(was, now);
+            if (!whole) contact = MathF.Min(contact, 0.5f * (float)(high - low) + 1.5f * Cell);
             float reach = MathF.Sqrt(contact * contact + half * half) + (float)(high - low);
             int minX = (int)MathF.Floor((x - reach) / Cell), maxX = (int)MathF.Ceiling((x + reach) / Cell);
             int minZ = (int)MathF.Floor((z - reach) / Cell), maxZ = (int)MathF.Ceiling((z + reach) / Cell);

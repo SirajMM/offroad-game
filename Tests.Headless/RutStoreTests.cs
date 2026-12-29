@@ -42,6 +42,14 @@ internal static partial class Program
         }
         check("three passes count as three and are as deep as the wheel sank, at any speed", right, counted + ", of 15");
 
+        // What the game does while a wheel rolls: only the cells near its middle.
+        RutStore full = new RutStore(land), quick = new RutStore(land);
+        for (int i = 1; i <= 400; i++)
+            foreach (RutStore s in new[] { full, quick }) s.Roll(hx * (i - 1) * 0.027f, hz * (i - 1) * 0.027f, hx * i * 0.027f, hz * i * 0.027f, hx, hz, 0.12f + 0.03f * MathF.Sin(i * 0.05f), radius, width, s == full);
+        float off = 0f;
+        for (float a = 1f; a < 9f; a += 0.031f) for (float b = -0.3f; b <= 0.3f; b += 0.031f) off = MathF.Max(off, MathF.Abs(full.Depth(hx * a - hz * b, hz * a + hx * b) - quick.Depth(hx * a - hz * b, hz * a + hx * b)));
+        check("a rolling wheel leaves the same rut with a fifth of the work", off < 0.003f, $"{off * 1000f:0.0} mm apart at most");
+
         var standing = new RutStore(land);
         for (int i = 0; i < 500; i++) standing.Roll(1f, 1f, 1f, 1f, 0f, 1f, 0.1f, radius, width);
         check("a wheel that stands presses but does not pass", standing.Passes(1f, 1f) == 0 && standing.Depth(1f, 1f) > 0.09f, $"{standing.Depth(1f, 1f) * 100f:0.0} cm after 5 s");
@@ -103,7 +111,7 @@ internal static partial class Program
         for (int round = 0; round < 6; round++)
         {
             var watch = System.Diagnostics.Stopwatch.StartNew();
-            Line(roomy, 0.05f, 0.15f, 6, 10f);
+            for (int n = 0; n < 6; n++) for (int i = 1; i <= 200; i++) roomy.Roll(hx * (i - 1) * 0.05f, hz * (i - 1) * 0.05f, hx * i * 0.05f, hz * i * 0.05f, hx, hz, 0.15f, radius, width, false);
             best = Math.Min(best, watch.Elapsed.TotalMilliseconds * 1000.0 / 200.0);
         }
         Console.WriteLine($"ruts: pressing by six wheels takes {best:0.0} us a step on this computer");

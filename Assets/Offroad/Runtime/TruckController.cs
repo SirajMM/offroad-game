@@ -73,7 +73,7 @@ namespace Offroad
             public MudField Mud;
             public bool OnLand;          // the hills, where ruts are kept by Ruts
             public Vector2 Rolled;       // where the wheel last pressed them, and whether it has
-            public bool HasRolled;
+            public bool HasRolled, Whole; // and whether the whole hollow is there
             public float PressedSink;
             public bool IsGround; // and not a thing that lies on it
         }
@@ -603,6 +603,7 @@ namespace Offroad
                 OnLand = zone != null && zone.land != null,
                 Rolled = _contacts[i].Rolled,
                 HasRolled = _contacts[i].HasRolled,
+                Whole = _contacts[i].Whole,
                 PressedSink = _contacts[i].PressedSink,
                 Point = point + (mud != null ? up * w.Sink : Vector3.zero),
                 Normal = best.normal,
@@ -647,11 +648,13 @@ namespace Offroad
             Vector3 under = HubAt(i, _compression[i]) - transform.up * tyre.Radius;
             var at = new Vector2(under.x, under.z);
             // Pressing changes nothing until the wheel has moved half a cell or sunk by what the cells can tell.
-            if (c.HasRolled && (at - c.Rolled).sqrMagnitude < 0.0006f && Mathf.Abs(w.Sink - c.PressedSink) < 0.002f) return;
+            bool stands = Mathf.Abs(w.VelLong) < 0.05f;
+            if (c.HasRolled && (c.Whole || !stands) && (at - c.Rolled).sqrMagnitude < 0.0006f && Mathf.Abs(w.Sink - c.PressedSink) < 0.002f) return;
             Vector2 from = c.HasRolled && (at - c.Rolled).sqrMagnitude < 1f ? c.Rolled : at, heading = new Vector2(c.Forward.x, c.Forward.z);
             float length = heading.magnitude;
             if (length < 0.1f) return;
-            Ruts.Roll(from.x, from.y, at.x, at.y, heading.x / length, heading.y / length, w.Sink, tyre.Radius, tyre.Width);
+            Ruts.Roll(from.x, from.y, at.x, at.y, heading.x / length, heading.y / length, w.Sink, tyre.Radius, tyre.Width, stands || !c.HasRolled);
+            _contacts[i].Whole = stands || !c.HasRolled;
             _contacts[i].Rolled = at;
             _contacts[i].HasRolled = true;
             _contacts[i].PressedSink = w.Sink;

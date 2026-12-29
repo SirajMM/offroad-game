@@ -21,13 +21,32 @@ namespace Offroad
         private Texture2D[] _stage;         // one for each piece written in a frame, so none is changed while it is still being copied
         private ushort[] _half, _cells;     // depth in mm as the picture keeps it
         private int[] _x, _z, _stamp;       // which piece each part of the picture shows, and how it was then
-        private int _next, _written;
+        private int _next, _written, _atX, _atZ, _hidden;
+
+        /// <summary>For the tests: whether every part around the truck shows the ruts that are there now, or the picture is hidden.</summary>
+        public bool Right
+        {
+            get
+            {
+                if (_hidden > 0) return true;
+                Vector3 middle = truck.transform.position;
+                for (float x = -22.4f; x <= 22.4f; x += 1.6f)
+                for (float z = -22.4f; z <= 22.4f; z += 1.6f)
+                {
+                    if (x * x + z * z > 22.4f * 22.4f) continue;
+                    int px = Mathf.FloorToInt((middle.x + x) / 1.6f), pz = Mathf.FloorToInt((middle.z + z) / 1.6f), slot = (pz & (Across - 1)) * Across + (px & (Across - 1));
+                    if ((_x[slot] != px || _z[slot] != pz) && _stamp[slot] != 0) return false;
+                }
+                return true;
+            }
+        }
 
         /// <summary>Pieces written so far, for the tests.</summary>
         public int Written { get; private set; }
 
         private void OnEnable()
         {
+            _hidden = Across * Across;
             if (_picture == null && !Make()) { enabled = false; return; }
             Shader.SetGlobalTexture(Depth, _picture);
         }
@@ -56,6 +75,15 @@ namespace Offroad
             const float side = RutStore.Side * 0.05f;
             int px = Mathf.FloorToInt(middle.x / side), pz = Mathf.FloorToInt(middle.z / side);
             _written = 0;
+            // Set down somewhere else, all parts of the picture are of another place: hidden until each was looked at.
+            if (Mathf.Abs(px - _atX) > 4 || Mathf.Abs(pz - _atZ) > 4) _hidden = Across * Across;
+            else
+            {
+                // The parts that come in at the edge are looked at first, so that a quick truck never drives towards tracks of 51 m ago.
+                for (; _atX != px; _atX += System.Math.Sign(px - _atX)) for (int z = 0; z < Across; z++) Look(px > _atX ? _atX + Across / 2 : _atX - Across / 2 - 1, pz - Across / 2 + z);
+                for (; _atZ != pz; _atZ += System.Math.Sign(pz - _atZ)) for (int x = 0; x < Across; x++) Look(px - Across / 2 + x, pz > _atZ ? _atZ + Across / 2 : _atZ - Across / 2 - 1);
+            }
+            (_atX, _atZ) = (px, pz);
             for (int i = 0; i < truck.WheelCount; i++)
             {
                 if (!truck.TryGetContact(i, out Vector3 at, out _, out _)) continue;
@@ -66,9 +94,10 @@ namespace Offroad
             {
                 _next = (_next + 1) % (Across * Across);
                 Look(px - Across / 2 + _next % Across, pz - Across / 2 + _next / Across);
+                if (_written < MostWritten) _hidden--;
             }
             // Fades out before the edge, where parts of the picture may still show what is 51 m away.
-            Shader.SetGlobalVector(Place, new Vector4(middle.x, middle.z, 23f, 1f));
+            Shader.SetGlobalVector(Place, new Vector4(middle.x, middle.z, 23f, _hidden > 0 ? 0f : 1f));
         }
 
         private void Look(int px, int pz)

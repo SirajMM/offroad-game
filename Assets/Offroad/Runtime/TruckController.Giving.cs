@@ -113,6 +113,7 @@ namespace Offroad
                 OnLand = zone != null && zone.land != null,
                 Rolled = _contacts[i].Rolled,
                 HasRolled = _contacts[i].HasRolled,
+                Whole = _contacts[i].Whole,
                 PressedSink = _contacts[i].PressedSink,
                 Point = point,
                 Normal = normal,

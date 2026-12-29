@@ -31,7 +31,7 @@ namespace Offroad
 
         private void Follow()
         {
-            if (truck != null && Wanted) Use(Options.Is(Option.RouteRuts));
+            if (truck != null && Wanted) Use(Options.Is(Option.Ruts));
         }
 
         /// <summary>Off, the truck knows nothing of them and drives as before. The ruts stay for when they are on again.</summary>

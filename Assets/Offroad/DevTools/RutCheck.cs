@@ -13,7 +13,7 @@ namespace Offroad
     /// </summary>
     internal static class RutCheck
     {
-        private const float Start = 30f, Seconds = 9f;
+        private const float Start = 26f, Seconds = 9f;
 
         public static IEnumerator Run(DriveCheck check, string folder)
         {
@@ -33,9 +33,9 @@ namespace Offroad
             RouteRuts.Wanted = true;
             RouteRuts ruts = RouteRuts.Add(new GameObject("Ruts"), truck);
             bool before = truck.Ruts != null;
-            Options.Set(Option.RouteRuts, 1);
+            Options.Set(Option.Ruts, 1);
             bool chosen = truck.Ruts != null;
-            Options.Set(Option.RouteRuts, 0);
+            Options.Set(Option.Ruts, 0);
             check.Report("the setting switches them, and they are off until somebody asks", !before && chosen && truck.Ruts == null, $"{before}, {chosen}, {truck.Ruts != null}");
             Options.Forget();
             Options.Keys = keys;
@@ -69,13 +69,34 @@ namespace Offroad
             int known = ruts.Store.Count;
             yield return Follow(truck, clock, ledge, null, drive);
             check.Report("gravel keeps none", ruts.Store.Count == known && drive.Far > 10f, $"{ruts.Store.Count - known} new pieces in {drive.Far:0} m");
+            ruts.Use(false);
+            yield return Follow(truck, clock, sand, null, drive);
+            float plain = drive.Far;
+            ruts.Use(true);
             yield return Follow(truck, clock, sand, ruts.Store, drive);
-            check.Report("sand keeps deeper ones", drive.Deepest > 0.06f && drive.Apart < 0.006f, $"{drive.Deepest * 100f:0.0} cm at most, a wheel and its rut {drive.Apart * 1000f:0.0} mm apart at most, {drive.Far:0} m");
+            check.Report("sand keeps deeper ones", drive.Deepest > 0.06f && drive.Apart < 0.006f, $"{drive.Deepest * 100f:0.0} cm at most, a wheel and its rut {drive.Apart * 1000f:0.0} mm apart at most, {plain:0.0} m without ruts, {drive.Far:0.0} m with them");
             yield return Look(folder, "ruts-sand", truck);
+            // Over the end of the picture and back: what it held there before must never show.
+            float quick = 0f;
+            for (int leg = 0; leg < 3; leg++)
+            {
+                forest.Sample(Start, out float x, out float y, out float z, out _, out _);
+                truck.MoveTo(new Vector3(x + leg * 51.2f, y + 60f, z), 0f);
+                var body = truck.GetComponent<Rigidbody>();
+                for (int i = 0; i < 60; i++)
+                {
+                    body.linearVelocity = new Vector3(leg == 1 ? 20f : 0f, 0f, 25f);
+                    yield return new WaitForFixedUpdate();
+                    yield return null;
+                    if (!picture.Right) drive.Wrong++;
+                    quick = Mathf.Max(quick, truck.transform.position.z - z);
+                }
+            }
+            check.Report("the ground never shows tracks of another place", drive.Wrong == 0, $"wrong at {drive.Wrong} moments, driving, set down 51.2 m on, and flying {quick:0} m at 25 m/s");
             ruts.Use(false);
         }
 
-        private class Trip { public float Far, Apart, Deepest, Mean; public int Made; }
+        private class Trip { public float Far, Apart, Deepest, Mean; public int Made, Wrong; }
 
         /// <summary>From the same place along a route with the same throttle, steering for a point ahead on it.</summary>
         private static IEnumerator Follow(TruckController truck, StepStart clock, Route route, RutStore store, Trip trip)
@@ -91,6 +112,7 @@ namespace Offroad
             truck.SteerInput = 0f;
             var step = new WaitForFixedUpdate();
             for (float t = 0f; t < 2f; t += Time.fixedDeltaTime) yield return step;
+            var picture = Object.FindFirstObjectByType<RutPicture>();
             Vector3 was = truck.transform.position;
             float along = Start;
             (trip.Far, trip.Apart, trip.Deepest) = (0f, 0f, 0f);
@@ -98,6 +120,7 @@ namespace Offroad
             for (float t = 0f; t < Seconds; t += Time.fixedDeltaTime)
             {
                 yield return step;
+                if (picture != null && !picture.Right) trip.Wrong++;
                 Vector3 now = truck.transform.position;
                 along += Vector3.Dot(now - was, new Vector3(dx, 0f, dz));
                 trip.Far += new Vector2(now.x - was.x, now.z - was.z).magnitude;
@@ -106,7 +129,7 @@ namespace Offroad
                 route.Sample(along + 8f, out x, out _, out z, out _, out _);
                 Vector3 to = truck.transform.InverseTransformPoint(new Vector3(x, now.y, z));
                 truck.SteerInput = Mathf.Clamp(Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg / 25f, -1f, 1f);
-                truck.Input = new DriverInput { Drive = 0.8f, AllWheelDrive = true, Mode = GearMode.Auto };
+                truck.Input = new DriverInput { Drive = 0.8f, AllWheelDrive = true, DiffLock = true, Mode = GearMode.Auto };
                 if (store == null) continue;
                 for (int i = 0; i < truck.WheelCount; i++)
                 {
