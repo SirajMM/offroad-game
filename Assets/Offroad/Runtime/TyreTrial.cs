@@ -12,6 +12,7 @@ namespace Offroad
         public static bool Wanted = true;
 
         public TruckController truck;
+        private Trial.GroundLook _ground;
         private bool _shown; // the trial of the truck model, in this test app only
 
         private void OnEnable() => Options.Changed += Follow;
@@ -25,6 +26,10 @@ namespace Offroad
             bool shown = Options.Is(Option.NewTruck);
             if (shown != _shown) Trial.TruckPrototype.Show(truck, shown);
             _shown = shown;
+            bool forest = Options.Is(Option.NewForest);
+            if (forest && _ground == null)
+                _ground = Trial.GroundLook.Begin(truck, FindFirstObjectByType<RouteMap>().land, FindFirstObjectByType<DeliveryRun>().jobs, FindFirstObjectByType<TestTrack>().look);
+            if (_ground != null && forest != (_ground.Shown != Trial.GroundPart.None)) _ground.Show(forest ? Trial.GroundPart.All : Trial.GroundPart.None);
         }
     }
 }
