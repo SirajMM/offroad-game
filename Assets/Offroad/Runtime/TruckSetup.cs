@@ -4,7 +4,10 @@ using UnityEngine;
 
 namespace Offroad
 {
-    /// <summary>The workshop panel: suspension, tyre pressure and load, changed while driving.</summary>
+    /// <summary>What a player can turn on the truck, apart from the load.</summary>
+    public enum SetupValue { Pressure, Springs, Travel, DampingUp, DampingDown, AntiRoll }
+
+    /// <summary>The workshop: suspension, tyre pressure and practice load, and the panel of the prototype to change them while driving.</summary>
     public class TruckSetup : MonoBehaviour
     {
         public TruckController truck;
@@ -39,6 +42,52 @@ namespace Offroad
             _preset = preset;
             truck.suspension = suspension;
             truck.tyre.Pressure = pressure;
+        }
+
+        // What a setting is now and how far it goes, in the units of the simulation. The limits are those of Core.
+        public float Get(SetupValue value)
+        {
+            SuspensionConfig s = truck.suspension;
+            switch (value)
+            {
+                case SetupValue.Pressure: return truck.tyre.Pressure;
+                case SetupValue.Springs: return s.Frequency;
+                case SetupValue.Travel: return s.Travel;
+                case SetupValue.DampingUp: return s.BumpDamping;
+                case SetupValue.DampingDown: return s.ReboundDamping;
+                default: return s.AntiRoll;
+            }
+        }
+
+        public static (float Least, float Most) Limits(SetupValue value)
+        {
+            switch (value)
+            {
+                case SetupValue.Pressure: return (TyreConfig.LowestPressure, TyreConfig.RoadPressure);
+                case SetupValue.Springs: return (SetupLimits.LeastFrequency, SetupLimits.MostFrequency);
+                case SetupValue.Travel: return (SetupLimits.LeastTravel, SetupLimits.MostTravel);
+                case SetupValue.DampingUp: return (SetupLimits.LeastDamping, SetupLimits.MostBump);
+                case SetupValue.DampingDown: return (SetupLimits.LeastDamping, SetupLimits.MostRebound);
+                default: return (0f, SetupLimits.MostAntiRoll);
+            }
+        }
+
+        /// <summary>Turns one setting. Too much stops at the limit; what is no number changes nothing.</summary>
+        public void Turn(SetupValue value, float to)
+        {
+            if (float.IsNaN(to)) return;
+            (float least, float most) = Limits(value);
+            to = Mathf.Clamp(to, least, most);
+            SuspensionConfig s = truck.suspension;
+            switch (value)
+            {
+                case SetupValue.Pressure: truck.tyre.Pressure = to; break;
+                case SetupValue.Springs: s.Frequency = to; break;
+                case SetupValue.Travel: s.Travel = to; break;
+                case SetupValue.DampingUp: s.BumpDamping = to; break;
+                case SetupValue.DampingDown: s.ReboundDamping = to; break;
+                default: s.AntiRoll = to; break;
+            }
         }
 
         public void SetLogs(int count)
@@ -85,12 +134,12 @@ namespace Offroad
             y += 74f + Extra * 2f;
 
             SuspensionConfig s = truck.suspension;
-            s.Frequency = Slider(ref y, x, w, "Springs", s.Frequency, SetupLimits.LeastFrequency, SetupLimits.MostFrequency, $"{s.Frequency:0.00} Hz");
-            s.Travel = Slider(ref y, x, w, "Wheel travel", s.Travel, SetupLimits.LeastTravel, SetupLimits.MostTravel, $"{s.Travel * 100f:0} cm");
-            s.BumpDamping = Slider(ref y, x, w, "Damping, up", s.BumpDamping, SetupLimits.LeastDamping, SetupLimits.MostBump, $"{s.BumpDamping * 100f:0} %");
-            s.ReboundDamping = Slider(ref y, x, w, "Damping, down", s.ReboundDamping, SetupLimits.LeastDamping, SetupLimits.MostRebound, $"{s.ReboundDamping * 100f:0} %");
-            s.AntiRoll = Slider(ref y, x, w, "Anti-roll bar", s.AntiRoll, 0f, SetupLimits.MostAntiRoll, $"{s.AntiRoll * 100f:0} %");
-            truck.tyre.Pressure = Slider(ref y, x, w, "Tyre pressure", truck.tyre.Pressure, TyreConfig.LowestPressure, TyreConfig.RoadPressure, $"{truck.tyre.Pressure:0.0} bar");
+            Slider(ref y, x, w, "Springs", SetupValue.Springs, $"{s.Frequency:0.00} Hz");
+            Slider(ref y, x, w, "Wheel travel", SetupValue.Travel, $"{s.Travel * 100f:0} cm");
+            Slider(ref y, x, w, "Damping, up", SetupValue.DampingUp, $"{s.BumpDamping * 100f:0} %");
+            Slider(ref y, x, w, "Damping, down", SetupValue.DampingDown, $"{s.ReboundDamping * 100f:0} %");
+            Slider(ref y, x, w, "Anti-roll bar", SetupValue.AntiRoll, $"{s.AntiRoll * 100f:0} %");
+            Slider(ref y, x, w, "Tyre pressure", SetupValue.Pressure, $"{truck.tyre.Pressure:0.0} bar");
             if (Carrying != null)
             {
                 GUI.Label(new Rect(x, y, w, 26f), $"Cargo             {Carrying.Name}, {Carrying.Mass / 1000f:0.0} t", GuiStyles.Text);
@@ -110,6 +159,14 @@ namespace Offroad
                 GuiStyles.Fill(new Rect(bar.x, bar.yMax - bar.height * used, bar.width, bar.height * used), used > 0.8f ? new Color(0.95f, 0.35f, 0.2f) : new Color(0.45f, 0.8f, 0.4f));
             }
             GUI.matrix = page;
+        }
+
+        private void Slider(ref float y, float x, float w, string name, SetupValue value, string shown)
+        {
+            float now = Get(value);
+            (float least, float most) = Limits(value);
+            float to = Slider(ref y, x, w, name, now, least, most, shown);
+            if (to != now) Turn(value, to); // only what was moved: a value from an old save stays as it is
         }
 
         private static float Slider(ref float y, float x, float w, string name, float value, float min, float max, string shown)

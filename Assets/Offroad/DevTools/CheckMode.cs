@@ -22,6 +22,10 @@ namespace Offroad
         {
             Find();
             SavedProgress.On = !On;
+            if (!On) return;
+            // The tests know the old interface and start in the truck. InterfaceCheck switches to the new one by itself.
+            NewInterface.OpensItself = false;
+            NewInterface.Use(false, false);
         }
 
         private static void Find()

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using Offroad.Core;
 using Offroad.Saving;
 using UnityEngine;
@@ -45,6 +46,8 @@ namespace Offroad
         public double LastText { get; private set; }
         /// <summary>False while the saved progress cannot be read or must not be touched.</summary>
         public bool Saving => _writer != null;
+        /// <summary>The game goes on from progress of an earlier session.</summary>
+        public bool Restored { get; private set; }
 
         private void Start()
         {
@@ -115,6 +118,31 @@ namespace Offroad
             _writer?.Flush();
         }
 
+        /// <summary>
+        /// Puts the progress aside as a copy beside its file and writes an empty one, which the next start of the scene finds. This
+        /// one saves nothing any more after that.
+        /// </summary>
+        /// <returns>Null, or why not; then the progress is as it was.</returns>
+        public string StartOver()
+        {
+            if (_writer == null) return "the saved progress cannot be read or written right now.";
+            SaveNow();
+            string problem = _writer.TakeProblem();
+            if (problem != null) return problem;
+            try
+            {
+                // With its first line, so it is a whole save: under its old name the game would take it again.
+                string copy = Path.Combine(Path.GetDirectoryName(_file.Main), $"progress-before-{DateTime.Now:yyyy-MM-dd-HHmmss}.save");
+                File.Copy(_file.Main, copy, true);
+            }
+            catch (Exception error) when (error is IOException || error is UnauthorizedAccessException) { return error.Message; }
+            _writer.Queue(JsonUtility.ToJson(new SaveData()));
+            _writer.Flush();
+            problem = _writer.TakeProblem();
+            if (problem == null) _writer = null;
+            return problem;
+        }
+
         /// <summary>Finds the newest usable progress and gives it back to the game. Without a clear answer nothing is written.</summary>
         private void Load()
         {
@@ -137,11 +165,13 @@ namespace Offroad
             {
                 data = Parse(found.Text);
                 SaveUpgrade.Run(data);
+                Restored = true;
             }
             else
             {
                 OldProgress old = ReadOld(SavedProgress.OldKeys);
                 data = old.Empty ? new SaveData() : old.Convert(Truck, OldType, Map);
+                Restored = !old.Empty;
             }
             if (found.State == SaveState.Damaged) Notice.Show("Your saved progress was damaged and could not be read. A copy of it was kept.");
             else if (found.Older) Notice.Show("The last save was damaged. The one before it is used.");

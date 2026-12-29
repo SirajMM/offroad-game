@@ -32,7 +32,7 @@ solved, and name it in the changelog. Numbers are not used again.
 |---|---|---|---|
 | D18 | Path length and screen scale are each worked out in three places | code | `Delivery`, `DeliveryRun`, `DeliveryScreen`, `TruckSetup`, `RouteMap` |
 | D19 | Brown dust on snow and wet earth | code | `Runtime/WheelEffects.cs` |
-| D20 | Winch search and route finding make garbage, not every frame | code | `Winch.Search`, `DeliveryRun.Update` |
+| D20 | The search for something to winch to makes garbage, not every frame | code | `Winch.Search` |
 | D21 | Any Unity error counts as a failed driving test | measured | `DriveCheck.StopOnError` |
 | D22 | "Create Test Scene" gives the scene new IDs each time | measured | `Editor/OffroadMenu.cs` |
 | D23 | A restored truck stands in smooth mud: its ruts are not saved, only the depth of its wheels | measured | `Runtime/GameSave.cs`, `MudField` |

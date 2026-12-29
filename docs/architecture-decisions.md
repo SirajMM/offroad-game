@@ -272,3 +272,20 @@ It stays in development builds until its cost is measured on a phone and the pla
 
 The sound reads the copy of the truck's state after each step ([borders](architecture.md#what-others-may-read-and-how-they-give-commands)). Between physics and sound thread only whole
 snapshots are handed over, and the voice glides between them, because the two have clocks of their own.
+
+## 30. The new interface is made with uGUI, by code
+
+29 December 2026, milestones B1, B4, B5 and B8, [trial T1](plans/technology.md#t1-buttons-menus-and-driving-display).
+
+| Way | Judgement |
+|---|---|
+| **uGUI 2.0.0 with TextMesh Pro** | **Chosen.** In the project already, recommended by Unity for games, own materials for dials, Timeline. No garbage and few draw calls in the trial |
+| UI Toolkit | As fast in the trial. Own materials only from Unity 6.3, no Timeline. To be looked at again for long lists after an upgrade |
+| IMGUI, as before | Garbage in every frame and ten times the draw calls. Unity advises against it for players |
+
+**Pages are built by code, not in prefabs:** sizes for phone, tablet, left hand and larger text are worked out in one place, and a test builds every page in 308 shapes and looks for overlaps.
+Weakness: nobody can arrange a page with the mouse. If a designer joins, this has to be decided again.
+
+**The old interface stays** until the new one has passed on a phone and the owner has accepted it: the player can switch in development builds, and both hand in the same commands.
+
+**Typefaces:** Oswald Bold and Liberation Sans, both under the SIL Open Font License, which allows a public repository ([notices](../THIRD_PARTY_NOTICES.md)).

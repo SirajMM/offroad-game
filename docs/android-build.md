@@ -9,7 +9,8 @@ Two builds, both made by `AndroidBuild` in the editor code. There is no real rel
 | Method | `AndroidBuild.Development` | `AndroidBuild.ReleaseCheck` |
 | Files in `Build` | `offroad-development.apk` | `offroad-release-check-NOT-FOR-DISTRIBUTION` `.aab` and `.apk` |
 | App ID, for now | `com.offroad.prototype` | `com.offroad.prototype.releasecheck` |
-| Name on the phone | Off-road | Off-road release check |
+| Name on the phone | WILDGRADE | WILDGRADE release check |
+| Icon | A ridge with a tyre track; `AppIcon`, drawn by `tools/draw_icon.py` | the same |
 | Version | 1.0 | 1.0-check |
 | Unity's Development option: profiler, debug logs | On | Off |
 | Self-driving tests | In | Out |

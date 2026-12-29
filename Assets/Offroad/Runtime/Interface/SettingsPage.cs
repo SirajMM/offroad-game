@@ -1,0 +1,144 @@
+using System;
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Offroad
+{
+    /// <summary>The settings, in three groups. Only what the game really does; each answers at once.</summary>
+    public class SettingsPage : Page
+    {
+        private class Row
+        {
+            public int Group;
+            public Option Option;
+            public bool Interface; // the switch between the old and the new one, which is no setting of the player
+            public TMP_Text Name, Note;
+            public Press[] Choices;
+            public TMP_Text[] Words;
+            public Image Line;
+        }
+
+        private static readonly string[] Groups = { Texts.Controls, Texts.Picture, Texts.Reading };
+        private static readonly Shape[] Signs = { Shape.Wheel, Shape.Screen, Shape.Person };
+
+        private readonly Image _side;
+        private readonly Press _back;
+        private readonly Image _arrow, _mark;
+        private readonly TMP_Text _title;
+        private readonly Entry[] _tabs = new Entry[Groups.Length];
+        private readonly List<Row> _rows = new List<Row>();
+        private int _group;
+
+        public event Action Back;
+        /// <summary>In the editor and development builds only.</summary>
+        public event Action OldInterface;
+
+        public SettingsPage(ScreenArea screen) : base(screen, "Settings", 40)
+        {
+            Image dim = Ui.Draw(Whole, Shape.Fill, Look.Shut, "Dim");
+            dim.raycastTarget = true;
+            _side = Ui.Draw(Inside, Shape.Fill, Look.Border, "Side");
+            _back = Press.Make(Inside, "Back", PressLook.Plate);
+            _arrow = Ui.Draw(_back.transform, Shape.Back, Look.Text);
+            _back.Marks(_arrow);
+            _back.Pressed += () => Back?.Invoke();
+            _title = Ui.Head(Inside, Texts.Settings, Look.Title, Look.Text);
+            for (int i = 0; i < Groups.Length; i++)
+            {
+                int group = i;
+                _tabs[i] = new Entry(Inside, Signs[i], Groups[i], false);
+                _tabs[i].Press.Pressed += () => Turn(group);
+            }
+            _mark = Ui.Draw(Inside, Shape.Fill, Look.Signal, "Mark");
+            Add(0, Option.SteerBySlider, Texts.Steering, Texts.SteeringNote, Texts.SteeringChoices);
+            Add(0, Option.LeftHanded, Texts.Hand, Texts.HandNote, Texts.HandChoices);
+            Add(0, Option.ControlSize, Texts.Size, Texts.SizeNote, Texts.SizeChoices);
+            if (Application.isMobilePlatform) Add(1, Option.AutoResolution, Texts.Resolution, Texts.ResolutionNote, Texts.OffOn); // it does nothing on a computer
+            if (NewInterface.CanChange) Add(1, Option.FrameRate, Texts.FrameRate, Texts.FrameRateNote, Texts.OffOn);
+            Add(2, Option.TextSize, Texts.Letters, Texts.LettersNote, Texts.LetterChoices);
+            Add(2, Option.LessMovement, Texts.Movement, Texts.MovementNote, Texts.MovementChoices);
+            Add(2, Option.Miles, Texts.Units, Texts.UnitsNote, Texts.UnitChoices);
+            if (NewInterface.CanChange) Add(1, 0, Texts.Interface, Texts.InterfaceNote, Texts.InterfaceChoices, true);
+        }
+
+        private void Add(int group, Option option, string name, string note, string[] choices, bool ofInterface = false)
+        {
+            var row = new Row { Group = group, Option = option, Interface = ofInterface, Choices = new Press[choices.Length], Words = new TMP_Text[choices.Length] };
+            row.Name = Ui.Write(Inside, name, 16f, Look.Text);
+            row.Note = Ui.Write(Inside, note, Look.Small, Look.Quiet, TextAlignmentOptions.TopLeft);
+            row.Note.textWrappingMode = TextWrappingModes.Normal;
+            row.Line = Ui.Draw(Inside, Shape.Fill, Look.Border, "Line");
+            for (int i = 0; i < choices.Length; i++)
+            {
+                int choice = i;
+                Press press = Press.Make(Inside, name + " " + choices[i], PressLook.Plate);
+                row.Choices[i] = press;
+                row.Words[i] = Ui.Head(press.transform, choices[i], 13f, Look.Text, TextAlignmentOptions.Capline);
+                press.Marks(row.Words[i]);
+                press.Pressed += () => Choose(row, choice);
+            }
+            _rows.Add(row);
+        }
+
+        private void Turn(int group)
+        {
+            _group = group;
+            Arrange();
+        }
+
+        private void Choose(Row row, int choice)
+        {
+            if (!row.Interface) Options.Set(row.Option, choice); // tells everybody, this page too
+            else if (choice == 0) OldInterface?.Invoke();
+        }
+
+        public override void Arrange()
+        {
+            float text = Options.TextScale, edge = Area.IsTablet ? 40f : 24f, side = 176f * Mathf.Lerp(1f, text, 0.8f), y = edge * 0.75f, width = Area.Size.x, high = Area.Size.y;
+            Ui.At(_back.Rect, edge, y, 48f, 48f);
+            Ui.At(_arrow, 12f, 12f, 24f, 24f);
+            _title.fontSize = Look.Title;
+            Ui.At(_title, edge + 62f, y, 300f, 48f);
+            y += 68f;
+            float top = y;
+            for (int i = 0; i < _tabs.Length; i++)
+            {
+                _tabs[i].Press.Lit = i == _group;
+                float next = _tabs[i].Arrange(edge, y, side, text * 0.92f);
+                if (i == _group) Ui.At(_mark, edge, y, 3f, next - y);
+                y = next + 4f;
+            }
+            float x = edge + side + 24f, right = width - edge, one = Mathf.Min(96f * Mathf.Lerp(1f, text, 0.7f), (right - x) * 0.6f / 3f);
+            Ui.At(_side, x - 12f, top, 1f, high - top - edge);
+            int rows = 0;
+            foreach (Row row in _rows) if (row.Group == _group) rows++;
+            float each = Mathf.Min(88f, (high - top - 8f) / rows);
+            y = top;
+            foreach (Row row in _rows)
+            {
+                bool on = row.Group == _group;
+                row.Name.gameObject.SetActive(on);
+                row.Note.gameObject.SetActive(on);
+                row.Line.gameObject.SetActive(on);
+                foreach (Press press in row.Choices) press.gameObject.SetActive(on);
+                if (!on) continue;
+                int chosen = row.Interface ? 1 : Options.Get(row.Option), n = row.Choices.Length;
+                float from = right - n * one - (n - 1) * 6f, words = from - x - 16f, name = 22f * text;
+                for (int i = 0; i < n; i++)
+                {
+                    row.Choices[i].Lit = i == chosen;
+                    Ui.At(row.Choices[i].Rect, from + i * (one + 6f), y + 4f, one, 48f);
+                    row.Words[i].fontSize = 13f * Mathf.Min(text, 1.15f);
+                }
+                row.Name.fontSize = 16f * text;
+                row.Note.fontSize = Look.Small * text;
+                Ui.At(row.Name, x + 8f, y, words, name);
+                Ui.At(row.Note, x + 8f, y + name + 1f, words, each - name - 8f);
+                Ui.At(row.Line, x + 8f, y + each - 6f, right - x - 8f, 1f);
+                y += each;
+            }
+        }
+    }
+}

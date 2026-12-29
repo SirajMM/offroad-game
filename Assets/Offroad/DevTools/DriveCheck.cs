@@ -72,6 +72,7 @@ namespace Offroad
             if (parts == "scene") { yield return SceneCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "vehicle") { yield return VehicleCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "borders") { yield return BorderCheck.Run(this); Finish(); yield break; }
+            if (parts.StartsWith("interface")) { yield return new InterfaceCheck(this, _folder).Run(parts.Substring(9).TrimStart('-')); Finish(); yield break; }
             if (parts == "keep") { yield return new SaveCheck(this, _folder).Keep(); yield break; }
             if (parts == "kept") { yield return new SaveCheck(this, _folder).Kept(); Finish(); yield break; }
             if (parts == "resumed") { yield return new SaveCheck(this, _folder).Lived(); Finish(); yield break; }
@@ -267,6 +268,26 @@ namespace Offroad
             Picture("40-spill", t.position + new Vector3(-6f, 4f, 8f), t.position);
             Delivery.Receipt slip = run.Delivery.Last;
             Report("rolling over loses the cargo", slip != null && slip.Lost && loose == 8 && _truck.load < 1f && slip.Total == 0, $"{loose} crates on the ground, load {_truck.load:0} kg");
+            // Loose crates lie where the camera looks from; it stays outside the truck. A wall there still pushes it in.
+            var follow = FindFirstObjectByType<TruckCamera>();
+            Vector3 focus = t.position + Vector3.up * follow.height, eye = follow.transform.position;
+            Rigidbody near = null;
+            foreach (Rigidbody piece in FindObjectsByType<Rigidbody>(FindObjectsSortMode.None)) if (piece != body && piece.name.StartsWith("Crate")) near = piece;
+            near.isKinematic = true;
+            near.position = near.transform.position = Vector3.Lerp(focus, eye, 0.35f);
+            Physics.SyncTransforms();
+            yield return null;
+            yield return null;
+            float past = Vector3.Distance(follow.transform.position, focus);
+            GameObject wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            wall.transform.SetPositionAndRotation(Vector3.Lerp(focus, eye, 0.6f), follow.transform.rotation);
+            wall.transform.localScale = new Vector3(6f, 6f, 0.2f);
+            Physics.SyncTransforms();
+            yield return null;
+            yield return null;
+            float before = Vector3.Distance(follow.transform.position, focus);
+            Destroy(wall);
+            Report("the camera looks past lost cargo, but not through a wall", past > follow.distance * 0.8f && before < follow.distance * 0.65f, $"{past:0.0} m behind a crate, {before:0.0} m before a wall, of {follow.distance:0.0} m");
             run.Delivery.Dismiss();
             _truck.Recover();
 

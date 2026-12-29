@@ -101,14 +101,14 @@ fixes: simpler far trees and mud, resolution that adapts, buttons for several fi
 
 | | Milestone | State | Needs |
 |---|---|---|---|
-| B1 | Main menu and a proper touch interface | Open | B4 |
+| B1 | Main menu and a proper touch interface | First step on `feature/interface-base`; the phone is open | B4 |
 | B2 | **(V)** Several languages, controllers, buttons that can be moved, help for players with limited sight or movement | Open | B4, T2 |
 | B3 | **(N)** The look, agreed in a preview | Agreed by the owner on 29 December 2026 | - |
-| B4 | **(N)** Base: colours, type, buttons, changing screens, phone and tablet | Open | B3, T1 |
-| B5 | **(N)** Driving display and controls | Open | B4, 0.12 |
-| B6 | **(N)** Map, choice of jobs, receipt | Open | B4 |
+| B4 | **(N)** Base: colours, type, buttons, changing screens, phone and tablet | Built, phone open | B3, T1 |
+| B5 | **(N)** Driving display and controls | Built, phone open | B4, 0.12 |
+| B6 | **(N)** Map, choice of jobs, receipt, truck setup as it is today | Built, phone open | B4 |
 | B7 | **(N)** Garage: choose, look at and change a truck | Open | B4, F3 |
-| B8 | **(N)** Continue and new game, loading, pause, settings, messages | Open | B4 |
+| B8 | **(N)** Continue and new game, loading, pause, settings, messages | Built, phone open | B4 |
 | B9 | **(N)** Vibration that follows the simulation | Open | 0.12 |
 
 ### C. Graphics

@@ -111,7 +111,7 @@ A tool, not a toy: like the plates and gauges in a working truck. Proposed in th
 | T1, T2 | Trial of the two technologies | Figures from a phone, decision written down |
 | B4 | Base: colours, type, buttons, changing screens, safe areas | Shown on a phone and a tablet |
 | B5 | Driving display and controls | All ten [steps by hand](../testing.md#by-hand-on-a-phone) pass, and again with four fingers; no garbage per frame |
-| B6 | Map, jobs, receipt | The played session gives the same saved file |
+| B6 | Map, jobs, receipt, and the truck setup as it is today | The played session gives the same saved file |
 | B1, B8 | Menu, loading, pause, settings, messages | Start to driving in one tap; every special case above was seen |
 | B7 | Garage | After truck parts are data (F3) |
 | B9, B2 | Vibration, languages, controllers, help | Checked with a person who needs it |

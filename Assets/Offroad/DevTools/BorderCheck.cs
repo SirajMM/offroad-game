@@ -52,7 +52,7 @@ namespace Offroad
             int off = 0;
             foreach (MonoBehaviour part in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
             {
-                if (!(part is WheelEffects || part is TruckInput || part is TruckSoundSource || part is TruckCamera || part is RouteMap || part is RouteGuide || part is DeliveryRun || part is DeliveryScreen || part is GameSave)) continue;
+                if (!(part is WheelEffects || part is TruckInput || part is OldTouchControls || part is TruckSoundSource || part is TruckCamera || part is RouteMap || part is RouteGuide || part is DeliveryRun || part is DeliveryScreen || part is GameSave)) continue;
                 part.enabled = false;
                 off++;
             }

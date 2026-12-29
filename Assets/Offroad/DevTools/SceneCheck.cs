@@ -54,14 +54,15 @@ namespace Offroad
             Shapes.Clear();
         }
 
-        private static string Difference(string a, string b)
+        internal static string Difference(string a, string b)
         {
             string[] was = a.Split('\n'), now = b.Split('\n');
             for (int i = 0; i < was.Length && i < now.Length; i++) if (was[i] != now[i]) return $"{was[i]} became {now[i]}";
             return "";
         }
 
-        private static string Write(Scene scene, out string parts, out int objects)
+        /// <param name="without">An object at the root that does not count.</param>
+        internal static string Write(Scene scene, out string parts, out int objects, GameObject without = null)
         {
             var text = new StringBuilder();
             var game = new StringBuilder();
@@ -78,6 +79,7 @@ namespace Offroad
                 for (int i = 0; i < t.childCount; i++) Add(t.GetChild(i), $"{path}/{i} {t.GetChild(i).name}");
             }
             GameObject[] roots = scene.GetRootGameObjects();
+            if (without != null) roots = roots.Where(r => r != without).ToArray();
             for (int i = 0; i < roots.Length; i++) Add(roots[i].transform, $"{i} {roots[i].name}");
             text.Append("anchors in their order:");
             foreach (WinchAnchor anchor in WinchAnchor.All) { Vector3 p = anchor.transform.position; text.Append(Bits(p.x, p.y, p.z)); }

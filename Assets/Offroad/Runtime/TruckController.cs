@@ -79,6 +79,7 @@ namespace Offroad
         private Rigidbody _body;
         private Powertrain _powertrain;
         private Wheel[] _wheels;
+        private bool _wheelsShown; // since the truck was last set down
         private Contact[] _contacts;
         private float[] _compression, _springForce, _steerAngle, _spin;
         private float _steer, _steerPivot, _kerbMass, _steerInput;
@@ -394,6 +395,7 @@ namespace Offroad
             _body.rotation = transform.rotation = rotation;
             _body.linearVelocity = Vector3.zero;
             _body.angularVelocity = Vector3.zero;
+            _wheelsShown = false;
             Physics.SyncTransforms();
         }
 
@@ -586,6 +588,9 @@ namespace Offroad
         private void Update()
         {
             if (_wheels == null) return;
+            // They glide with the time of the game. Set down behind a menu, where time stands still, they have to be there at once.
+            float follow = _wheelsShown ? 1f - Mathf.Exp(-30f * Time.deltaTime) : 1f;
+            _wheelsShown = true;
             for (int i = 0; i < _wheels.Length; i++)
             {
                 AxleSetup axle = axles[i / 2];
@@ -593,7 +598,7 @@ namespace Offroad
                 if (visual == null) continue;
                 _spin[i] = Mathf.Repeat(_spin[i] + _wheels[i].AngularSpeed * Mathf.Rad2Deg * Time.deltaTime, 360f);
                 Vector3 target = MountPosition(i) + Vector3.down * (suspension.Travel - _compression[i]);
-                visual.localPosition = Vector3.Lerp(visual.localPosition, target, 1f - Mathf.Exp(-30f * Time.deltaTime));
+                visual.localPosition = Vector3.Lerp(visual.localPosition, target, follow);
                 visual.localRotation = Quaternion.Euler(0f, _steerAngle[i], 0f) * Quaternion.Euler(_spin[i], 0f, 0f);
             }
         }

@@ -41,7 +41,8 @@ namespace Offroad.EditorTools
             try
             {
                 Common();
-                PlayerSettings.productName = release ? "Off-road release check" : "Off-road";
+                PlayerSettings.productName = release ? AppIcon.Name + " release check" : AppIcon.Name;
+                AppIcon.Use();
                 PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, release ? Id + ".releasecheck" : Id);
                 if (release) PlayerSettings.bundleVersion += "-check";
                 PlayerSettings.enableFrameTimingStats = !release; // read by the self-driving tests only

@@ -90,35 +90,50 @@ namespace Offroad.Core
 
         public struct Way { public float X, Z; public int Route; }
 
+        private List<Way> _way = new List<Way>(), _best = new List<Way>();
+        private readonly List<Way> _end = new List<Way>();
+
         /// <summary>The shortest way by road: out along the route, round the field, in along the other route.</summary>
         /// <param name="route">The route the truck is on now, or -1.</param>
         public List<Way> Path(float x, float z, int route, float along, Stop to)
         {
-            List<Way> best = null;
+            var way = new List<Way>();
+            Path(x, z, route, along, to, way);
+            return way;
+        }
+
+        /// <summary>The same into a list that is used again and again: makes no garbage once the lists are long enough. One thread at a time.</summary>
+        public void Path(float x, float z, int route, float along, Stop to, List<Way> into)
+        {
+            into.Clear();
+            if (route >= 0 && route == to.Route) { Follow(into, route, along, to.Along); return; }
             float shortest = float.MaxValue;
-            void Try(List<Way> way)
-            {
-                float length = 0f;
-                for (int i = 1; i < way.Count; i++) length += MathF.Sqrt((way[i].X - way[i - 1].X) * (way[i].X - way[i - 1].X) + (way[i].Z - way[i - 1].Z) * (way[i].Z - way[i - 1].Z));
-                if (length < shortest) { shortest = length; best = way; }
-            }
-            if (route >= 0 && route == to.Route) { var way = new List<Way>(); Follow(way, route, along, to.Along); return way; }
             for (int a = 0; a < (route < 0 ? 1 : 2); a++)
             for (int b = 0; b < (to.Route < 0 ? 1 : 2); b++)
             for (int turn = -1; turn <= 1; turn += 2)
             {
-                var way = new List<Way>();
-                if (route < 0) way.Add(new Way { X = x, Z = z, Route = -1 });
-                else Follow(way, route, along, a == 0 ? 0f : Land.Routes[route].Length);
-                var end = new List<Way>();
-                if (to.Route < 0) end.Add(new Way { X = to.X, Z = to.Z, Route = -1 });
-                else Follow(end, to.Route, b == 0 ? 0f : Land.Routes[to.Route].Length, to.Along);
-                Way last = way[way.Count - 1];
-                Round(way, last.X, last.Z, end[0].X, end[0].Z, turn);
-                way.AddRange(end);
-                Try(way);
+                _way.Clear();
+                if (route < 0) _way.Add(new Way { X = x, Z = z, Route = -1 });
+                else Follow(_way, route, along, a == 0 ? 0f : Land.Routes[route].Length);
+                _end.Clear();
+                if (to.Route < 0) _end.Add(new Way { X = to.X, Z = to.Z, Route = -1 });
+                else Follow(_end, to.Route, b == 0 ? 0f : Land.Routes[to.Route].Length, to.Along);
+                Way last = _way[_way.Count - 1];
+                Round(_way, last.X, last.Z, _end[0].X, _end[0].Z, turn);
+                foreach (Way point in _end) _way.Add(point);
+                float length = Length(_way);
+                if (length >= shortest) continue;
+                shortest = length;
+                (_way, _best) = (_best, _way);
             }
-            return best;
+            foreach (Way point in _best) into.Add(point);
+        }
+
+        public static float Length(List<Way> way)
+        {
+            float length = 0f;
+            for (int i = 1; i < way.Count; i++) length += MathF.Sqrt((way[i].X - way[i - 1].X) * (way[i].X - way[i - 1].X) + (way[i].Z - way[i - 1].Z) * (way[i].Z - way[i - 1].Z));
+            return length;
         }
 
         private void Follow(List<Way> way, int number, float from, float to)
@@ -138,7 +153,6 @@ namespace Offroad.Core
             float a = OnRing(x, z), b = OnRing(gx, gz), round = 2f * (East - West + North - South);
             float length = turn > 0 ? b - a : a - b;
             if (length < 0f) length += round;
-            float[] corners = { 0f, East - West, East - West + North - South, 2f * (East - West) + North - South };
             void Add(float at)
             {
                 at = (at % round + round) % round;
@@ -149,15 +163,19 @@ namespace Offroad.Core
                 way.Add(p);
             }
             Add(a);
-            var passed = new List<float>();
-            foreach (float corner in corners)
+            // The corners it passes, the nearest first.
+            Span<float> passed = stackalloc float[] { 0f, East - West, East - West + North - South, 2f * (East - West) + North - South };
+            int count = 0;
+            foreach (float corner in passed)
             {
                 float there = turn > 0 ? corner - a : a - corner;
                 if (there < 0f) there += round;
-                if (there > 0f && there < length) passed.Add(there);
+                if (there <= 0f || there >= length) continue;
+                int at = count++;
+                for (; at > 0 && passed[at - 1] > there; at--) passed[at] = passed[at - 1];
+                passed[at] = there;
             }
-            passed.Sort();
-            foreach (float there in passed) Add(a + turn * there);
+            for (int i = 0; i < count; i++) Add(a + turn * passed[i]);
             Add(b);
         }
 

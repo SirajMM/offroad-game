@@ -14,6 +14,7 @@ namespace Offroad
         private float _yaw = 25f, _pitch = 18f, _targetYaw;
         private Vector3 _focus;
         private bool _started;
+        private readonly RaycastHit[] _hits = new RaycastHit[32];
 
         private void LateUpdate()
         {
@@ -36,8 +37,18 @@ namespace Offroad
             float reach = distance;
             // Layer 2 (Ignore Raycast) holds the truck itself.
             if (Physics.SphereCast(look, 0.3f, back, out RaycastHit hit, distance, ~(1 << 2), QueryTriggerInteraction.Ignore))
-                reach = Mathf.Max(2f, hit.distance);
+                reach = Mathf.Max(2f, hit.rigidbody == null ? hit.distance : PastLoose(look, back));
             transform.SetPositionAndRotation(look + back * reach, rotation);
+        }
+
+        /// <summary>How far it is to the first thing that stands fast. Lost cargo lies in the way for a moment; the camera does not flinch from it.</summary>
+        private float PastLoose(Vector3 look, Vector3 back)
+        {
+            float free = distance;
+            int count = Physics.SphereCastNonAlloc(look, 0.3f, back, _hits, distance, ~(1 << 2), QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+                if (_hits[i].rigidbody == null && _hits[i].distance > 0f) free = Mathf.Min(free, _hits[i].distance); // 0: it was inside from the start, which counts for a single ray neither
+            return free;
         }
 
         private void ReadDrag()

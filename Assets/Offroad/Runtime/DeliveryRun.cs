@@ -14,7 +14,7 @@ namespace Offroad
         public Jobs jobs;
 
         public readonly Delivery Delivery = new Delivery();
-        /// <summary>The way to the goal, from the truck.</summary>
+        /// <summary>The way to the goal, from the truck. Two lists take turns: another one than before means that it was worked out anew. Do not keep it.</summary>
         public List<Jobs.Way> Way { get; private set; }
         public float WayLength { get; private set; }
         /// <summary>A job was taken, went a stage further or ended, or the truck was put back up.</summary>
@@ -24,6 +24,7 @@ namespace Offroad
         private Vector3 _velocity;
         private float _quiet, _nextLook;
         private int[] _best;
+        private List<Jobs.Way> _way = new List<Jobs.Way>(), _spare = new List<Jobs.Way>();
 
         private void Start()
         {
@@ -129,9 +130,10 @@ namespace Offroad
             _nextLook = Time.unscaledTime + 0.5f;
             Vector3 p = truck.transform.position;
             Place place = land.At(p.x, p.z);
-            Way = jobs.Path(p.x, p.z, place.Road > 0f ? place.Route : -1, place.Along, Delivery.Goal);
-            WayLength = 0f;
-            for (int i = 1; i < Way.Count; i++) WayLength += Vector2.Distance(new Vector2(Way[i].X, Way[i].Z), new Vector2(Way[i - 1].X, Way[i - 1].Z));
+            (_way, _spare) = (_spare, _way);
+            jobs.Path(p.x, p.z, place.Road > 0f ? place.Route : -1, place.Along, Delivery.Goal, _way);
+            Way = _way;
+            WayLength = Jobs.Length(_way);
         }
     }
 }

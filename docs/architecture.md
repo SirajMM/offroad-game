@@ -137,8 +137,14 @@ Why it is done like this: [decision 23](architecture-decisions.md#23-jobs-cargo-
 | `DeliveryRun`, `DeliveryScreen`, `CargoBed` | Runs a job; what the player sees of it; shows and spills cargo |
 | `RouteProgress` (Core), `RouteGuide` | When a route counts as driven; follows the truck and puts it at a start |
 | `TestTrack`, `FieldBuilder`, `RouteBuilder`, `GameParts` | Checks and starts everything; the test field; what stands along the routes; makes and connects the parts |
-| `TruckInput`, `Pad`, `GuiStyles` | Keys and touch; buttons for several fingers; the look of panels |
-| `TruckSetup`, `RouteMap`, `MapPicture`, `MapLists` | The setup panel; small map and full page; the picture of the land; the lists of jobs and routes |
+| `TruckInput`, `OldTouchControls`, `Pad`, `GuiStyles` | Keys and what the driver wants; buttons, wheel and pedals of the old interface; several fingers; the look of panels |
+| `Screens`, `ScreenArea`, `Look`, `Texts`, `Options`, `NewInterface` (Interface) | [The new interface](#the-new-interface): which page is open; sizes and safe area; colours and type; all words; the settings; the switch |
+| `MenuPage`, `NewGamePage`, `SettingsPage`, `PausePage`, `LoadingPage`, `MenuCamera` | One page each; the camera behind the menu |
+| `DrivingDisplay`, `Dash`, `JobCard`, `SmallMap`, `WinchPanel`, `WorldMarks`, `SteeringField`, `Pedal` | What is on the screen while driving |
+| `MapPage`, `MapCard`, `MapView`, `MapTouch`, `MapLines`, `AskPanel` | The page with map, jobs and routes; one line of its lists; the map itself; fingers on it; its roads; the question before giving up |
+| `SetupPage`, `ReceiptPage`, `Aside` | The truck setup and the receipt; moves the picture aside so the truck is seen beside the receipt |
+| `Say`, `ScrollList`, `Slide`, `WordButton` | How money, distances, weights and times are written, the same everywhere; a list that scrolls; a slider; a button that can be closed and says why |
+| `TruckSetup`, `RouteMap`, `MapPicture`, `MapLists` | Setup of the truck and its old panel; which list and route the map shows, small map and old full page; the picture of the land; the old lists of jobs and routes |
 | `TruckCamera`, `WheelEffects` | Camera; mud, dust and dirt |
 | `TruckSound`, `TruckVoice` (Core), `TruckSoundSource` | What is heard of the truck; the sound worked out from it; plays it where the truck is, silent while time stands still or hurries ([why](architecture-decisions.md#29-the-trucks-sound-is-worked-out-while-playing)) |
 | `TruckModel`, `Scenery`, `Props`, `MeshBuilder` | Shapes made in code |
@@ -149,6 +155,26 @@ Why it is done like this: [decision 23](architecture-decisions.md#23-jobs-cargo-
 | `StartError`, `Notice` | Page when the game cannot start; short messages to the player |
 | `DriveCheck`, `CheckMode` (DevTools) | Self-driving tests; finding out whether to run them |
 | `StartCheck`, `SaveCheck`, `SceneCheck`, `TimingCheck`, `FrameMeter` (DevTools) | Broken starts; restarts; the built scene as a list; time of physics steps; frames, garbage and saves while something else drives |
+
+## The new interface
+
+In `Runtime/Interface`, made with uGUI ([why](architecture-decisions.md#30-the-new-interface-is-made-with-ugui-by-code)). In development builds only; `NewInterface.InReleases` is the
+one switch for releases and stays off until the owner has accepted it.
+
+- **`Screens` is the only class that knows all pages.** It decides which one is open and whether time runs. Pages raise events and know nothing of each other.
+- **It reads, and hands in commands, never more:** `TruckState`, `WheelState` and `DeliveryRun` in, `TruckInput.Controls` out
+  ([borders](#what-others-may-read-and-how-they-give-commands)). Each value is drawn anew only when it changes, and what moves lies on another canvas than what stands still. A text
+  that changes while driving is laid out once with its longest value (`Ui.Reserve`), because TextMesh Pro asks for memory whenever a text gets longer than it ever was.
+- **The old pages stay for releases, the commands are shared.** With the new interface `RouteMap`, `MapLists`, `TruckSetup` and `DeliveryScreen` draw nothing. Both interfaces take a
+  job, give it up, go to a start and turn a setting through the same methods, so the same job leaves the same saved file, byte for byte (tested). The map is the one picture of `MapPicture`.
+- **What is closed is closed twice:** the page closes the button and says why, and the command refuses it by itself.
+- **Time stands on every page but the driving display.** Lost cargo is shown on the truck for 2.5 s before its receipt opens.
+- **`ScreenArea` lays out in points inside the safe area,** 430 from top to bottom on a phone and 820 on a tablet.
+- **Settings are kept in `PlayerPrefs`,** apart from the saved game: a new game or a damaged save does not touch them.
+- **A new game keeps the old one:** `GameSave.StartOver` puts the progress beside its file as `progress-before-<date>.save`, then writes an empty one and loads the scene again. If the disk
+  refuses at any point, the progress stays as it was. The game cannot bring the copy back yet.
+- **With it the scene is built in steps,** one a frame behind `LoadingPage`, in the same order as [without](#start-of-the-scene). Time stands still until all is there. A truck that was not
+  restored then settles at three times the speed, with the same steps.
 
 ## One physics step
 
@@ -187,7 +213,8 @@ The simulation is written by the simulation only. Everybody else gets a **copy**
   or pushes the truck.
 - The part `borders` of the self-driving test holds the rest: the copy equals the parts in all 4,000 steps of the scripted drive; with every reader
   switched off the drive is the same to the bit; senseless commands do no harm.
-- **Open:** `TruckSetup.Use` still writes springs and dampers directly, unchecked. It gets its check with the workshop (F3).
+- A setting of the truck goes through `TruckSetup.Turn`, which keeps it inside `SetupLimits` and leaves out what is not a number.
+- **Open:** `TruckSetup.Use` still writes the springs and dampers of a ready-made setup directly, unchecked. It gets its check with the workshop (F3).
 
 ## Ground
 

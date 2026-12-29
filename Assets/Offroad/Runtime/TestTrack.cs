@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Offroad.Core;
 using UnityEngine;
 
@@ -19,6 +20,7 @@ namespace Offroad
         [Tooltip("What the ground does under a tyre.")]
         public GroundTypes grounds;
         private Land _land;
+        private LoadingPage _loading;
 
         private void Awake()
         {
@@ -27,15 +29,27 @@ namespace Offroad
                 Time.fixedDeltaTime = 0.01f;
                 Application.targetFrameRate = 60;
                 QualitySettings.lodBias = Application.isMobilePlatform ? 1f : 2f;
+                if (NewInterface.On && NewInterface.OpensItself)
+                {
+                    Time.timeScale = 0f; // nothing moves in a place that is half there
+                    _loading = LoadingPage.Show(StepByStep(), StepCount, Fail);
+                    return;
+                }
                 string problem = Problem(out _land);
                 if (problem == null) Build();
                 else StartError.Show(problem, gameObject.scene);
             }
             catch (Exception error)
             {
-                Debug.LogException(error, this);
-                StartError.Show(error.GetType().Name + ": " + error.Message, gameObject.scene);
+                Fail(error);
             }
+        }
+
+        private void Fail(Exception error)
+        {
+            Time.timeScale = 1f;
+            Debug.LogException(error, this);
+            StartError.Show(error.GetType().Name + ": " + error.Message, gameObject.scene);
         }
 
         /// <summary>What is missing or wrong in the assets this scene needs, or null.</summary>
@@ -52,17 +66,47 @@ namespace Offroad
         /// <summary>Virtual so that a test can let it fail.</summary>
         protected virtual void Build()
         {
+            foreach (string _ in Steps()) { }
+        }
+
+        // The land, the six steps below, and after them drawing everything once and setting the truck down.
+        private const int StepCount = 9;
+
+        /// <summary>The same with a picture after each step, so that the player sees what is going on.</summary>
+        private IEnumerator<string> StepByStep()
+        {
+            yield return Texts.LoadLand;
+            string problem = Problem(out _land);
+            if (problem != null)
+            {
+                Time.timeScale = 1f;
+                StartError.Show(problem, gameObject.scene);
+                yield break;
+            }
+            foreach (string step in Steps()) yield return step;
+        }
+
+        /// <summary>All there is to build, in this order. Says the name of each step before doing it.</summary>
+        private IEnumerable<string> Steps()
+        {
             var field = new FieldBuilder(transform, _land, look);
             var routes = new RouteBuilder(transform, _land, look);
+            yield return Texts.LoadField;
             field.Build();
+            yield return Texts.LoadHills;
             LandMesh.Build(transform, _land, Flat, look.land);
+            yield return Texts.LoadRoutes;
             for (int i = 0; i < _land.Routes.Length; i++) routes.Dress(i);
+            yield return Texts.LoadPlaces;
             var jobs = new Jobs(_land, cargo.Copy(), work.Copy());
             foreach (Stop stop in jobs.Stops) routes.Place(stop);
+            yield return Texts.LoadTrees;
             field.Trees();
             LightFromSky();
+            yield return Texts.LoadTruck;
             TruckController truck = VehicleBuilder.Build(vehicle.Copy(), look, _land.Grounds.Gravel, new Vector3(0f, 1.8f, -20f));
-            GameParts.Build(gameObject, truck, _land, jobs, look);
+            // Together with the truck, so that all of them start in the same picture, in their order.
+            GameParts.Build(gameObject, truck, _land, jobs, look, _loading);
         }
 
         /// <summary>Reflections from the sky picture.</summary>

@@ -9,6 +9,7 @@ Which licence covers which file, what was not made for this project, and what th
 |---|---|
 | Everything not named below: code, shaders, scene, materials, settings, tests, tools, documents, `clod.png`, `puff.png`, pictures in `docs/images` | [Apache License 2.0](LICENSE), copyright 2026 SirajMM and contributors |
 | Files from Poly Haven in `Assets/Offroad/Textures`, listed below, `fir_bough.png` included | CC0 1.0. The project claims no rights in them |
+| The two typefaces in `Assets/Offroad/Interface/Fonts`, and `Heading.asset` and `Text.asset` in `Assets/Offroad/Interface/Resources/Interface`, which hold their letters as pictures | SIL Open Font License 1.1, listed below |
 | Unity's editor, engine and packages | Unity's own terms. They are not in this repository |
 
 Files in `ProjectSettings`, `Packages`, `Assets/DefaultVolumeProfile.asset`, `Assets/UniversalRenderPipelineGlobalSettings.asset`
@@ -35,8 +36,17 @@ every use, credit not required but gladly given. The files in `Assets/Offroad/Te
 
 "Unchanged" was checked by comparing each file's checksum with the one Poly Haven publishes.
 
-`clod.png` and `puff.png` were drawn for this project. Truck, trees, rocks and buildings are shapes made by the project's
-own code. There are no sounds, fonts or bought assets.
+The typefaces of the interface, both under the [SIL Open Font License 1.1](https://openfontlicense.org): free to use, to
+change and to pass on, also inside an app, but not to be sold by themselves. The licence stands beside each file:
+
+| Typeface | Copyright | Files in `Assets/Offroad/Interface/Fonts` | State |
+|---|---|---|---|
+| Liberation Sans | 2010 Google Corporation, reserved font names Arimo, Tinos and Cousine; 2012 Red Hat, Inc., reserved font name Liberation | `LiberationSans.ttf`, `LiberationSans-OFL.txt` | Unchanged, as it comes with TextMesh Pro in Unity's package `com.unity.ugui` |
+| Oswald Bold | 2011-2012 Vernon Adams, reserved font name Oswald | `Oswald-Bold.ttf`, `Oswald-Bold-OFL.txt` | Unchanged, from the examples of the same package |
+
+`clod.png` and `puff.png` were drawn for this project, and so were the app icon (`tools/draw_icon.py`), the icons, buttons and pedals of the interface: the code
+in `Assets/Offroad/Editor/Interface` draws them. Truck, trees, rocks and buildings are shapes made by the project's own code.
+There are no sounds or bought assets.
 
 ## Needed, but not in this repository
 
