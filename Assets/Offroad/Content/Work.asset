@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39d21eef88d74c1bb1681e58426b0a3d, type: 3}
+  m_Name: Work
+  m_EditorClassIdentifier: 
+  list:
+    Places:
+    - Id: depot
+      Name: Depot
+      Kind: 0
+      Route: 
+      X: -34
+      Z: -38
+    - Id: logging-camp
+      Name: Logging camp
+      Kind: 1
+      Route: forest-track
+      X: 0
+      Z: 0
+    - Id: quarry
+      Name: Quarry
+      Kind: 2
+      Route: rock-canyon
+      X: 0
+      Z: 0
+    - Id: radio-station
+      Name: Radio station
+      Kind: 3
+      Route: ridge-ledge
+      X: 0
+      Z: 0
+    - Id: drill-site
+      Name: Drill site
+      Kind: 4
+      Route: sand-pit
+      X: 0
+      Z: 0
+    Jobs:
+    - Id: supplies-camp
+      Name: Food and tools for the loggers
+      Cargo: supplies
+      From: depot
+      To: logging-camp
+    - Id: logs-depot
+      Name: Logs for the depot
+      Cargo: logs
+      From: logging-camp
+      To: depot
+    - Id: fuel-drill
+      Name: Fuel for the drill site
+      Cargo: fuel-drums
+      From: depot
+      To: drill-site
+    - Id: stone-depot
+      Name: Stone from the quarry
+      Cargo: stone-blocks
+      From: quarry
+      To: depot
+    - Id: radio-ridge
+      Name: Radio parts for the ridge
+      Cargo: radio-parts
+      From: depot
+      To: radio-station
+    - Id: fuel-quarry
+      Name: Fuel for the quarry
+      Cargo: fuel-drums
+      From: depot
+      To: quarry
+    - Id: samples-radio
+      Name: Rock samples from the drill site
+      Cargo: rock-samples
+      From: drill-site
+      To: radio-station
+    - Id: logs-radio
+      Name: Logs for the radio cabin
+      Cargo: logs
+      From: logging-camp
+      To: radio-station

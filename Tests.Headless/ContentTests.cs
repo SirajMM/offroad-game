@@ -11,7 +11,7 @@ internal static partial class Program
     private const string ContentList = "content.values.txt";
 
     private static readonly CargoList Cargos = UnityAsset.Read<CargoList>("Content/Cargo", "list");
-    private static readonly string[] Places = { "depot", "logging-camp", "quarry", "radio-station", "drill-site" };
+    private static readonly WorkList Works = UnityAsset.Read<WorkList>("Content/Work", "list");
     private static readonly (string Id, Surface Surface)[] Grounds =
     {
         ("asphalt", Surface.Asphalt), ("wet-asphalt", Surface.WetAsphalt), ("gravel", Surface.Gravel), ("earth", Surface.Earth), ("wet-earth", Surface.WetEarth), ("grass", Surface.Grass),
@@ -57,6 +57,27 @@ internal static partial class Program
         var shared = new List<string>();
         VehicleTests.Shared(Cargos, Cargos.Copy(), "", shared);
         Check("cargo: a copy shares nothing, and unknown ones are not found", shared.Count == 0 && Cargos.Find("nothing") == null && Cargos.Find("logs") != null, string.Join(", ", shared));
+    }
+
+    private static void WorkTests()
+    {
+        Land land = Land.Create();
+        Refused("work", Works.Copy, w => w.Problems(land, Cargos),
+            ("no places", w => w.Places = null, "Places: the list is empty"), ("no jobs", w => w.Jobs = new JobSpec[0], "Jobs: the list is empty"), ("a gap", w => w.Jobs[7] = null, "Jobs 8 of 8"),
+            ("a job twice", w => w.Jobs[1].Id = "supplies-camp", "supplies-camp is there twice"), ("a place twice", w => w.Places[1].Id = "depot", "depot is there twice"), ("an ID with a space", w => w.Places[1].Id = "logging camp", "Places 2 of 5, Id"),
+            ("a job without a name", w => w.Jobs[0].Name = "", "supplies-camp: Name"), ("a place without a name", w => w.Places[2].Name = null, "quarry: Name"), ("buildings that do not exist", w => w.Places[0].Kind = (PlaceKind)5, "depot: Kind"),
+            ("an unknown route", w => w.Places[1].Route = "Forest Track", "logging-camp: Route"), ("a place in the hills", w => w.Places[0].X = land.FlatMaxX + 1f, "depot: X, Z"), ("two places at one lay-by", w => w.Places[1].Route = "rock-canyon", "quarry: too close to logging-camp"),
+            ("an unknown cargo", w => w.Jobs[4].Cargo = "radios", "radio-ridge: Cargo"), ("an unknown start", w => w.Jobs[4].From = "Depot", "radio-ridge: From"), ("an unknown goal", w => w.Jobs[4].To = "", "radio-ridge: To"), ("nowhere to go", w => w.Jobs[4].To = "depot", "radio-ridge: From and To"));
+        var shared = new List<string>();
+        VehicleTests.Shared(Works, Works.Copy(), "", shared);
+        Check("work: a copy shares nothing", shared.Count == 0, string.Join(", ", shared));
+
+        // Another name on the screen, another order of places: nothing else changes.
+        WorkList other = Works.Copy();
+        foreach (PlaceSpec p in other.Places) p.Name = "Elsewhere";
+        Array.Reverse(other.Places);
+        Jobs was = new Jobs(land, Cargos, Works), now = new Jobs(land, Cargos, other);
+        Check("work: names on the screen and the order of places do not matter", was.All.Zip(now.All, (a, b) => a.Id == b.Id && a.From.Id == b.From.Id && a.To.Kind == b.To.Kind && a.From.X == b.From.X && a.To.Z == b.To.Z && a.Distance == b.Distance && a.Pay == b.Pay && a.Par == b.Par && a.Bonus == b.Bonus).All(same => same), $"{now.All.Length} jobs");
     }
 
     private static bool Close(string a, string b)
@@ -107,18 +128,18 @@ internal static partial class Program
         }
 
         Land land = Land.Create();
-        var jobs = new Jobs(land, Cargos);
+        var jobs = new Jobs(land, Cargos, Works);
         for (int i = 0; i < jobs.Stops.Length; i++)
         {
             Stop s = jobs.Stops[i];
-            Line($"place {Places[i]}: {s.Name}, route {(s.Route < 0 ? "none" : land.Routes[s.Route].Id)}, along {N(s.Along)}, at {N(s.X)} {N(s.Z)}");
+            Line($"place {s.Id}: {s.Name}, route {(s.Route < 0 ? "none" : land.Routes[s.Route].Id)}, along {N(s.Along)}, at {N(s.X)} {N(s.Z)}");
         }
         for (int i = 0; i < jobs.All.Length; i++)
         {
             Job j = jobs.All[i];
             Fresh();
             foreach (Jobs.Way w in jobs.Path(j.From.X, j.From.Z, j.From.Route, j.From.Along, j.To)) { Add(w.X); Add(w.Z); Add(w.Route); }
-            Line($"job {i} {j.Id}: {j.Name}, {j.Cargo.Id}, {Places[Array.IndexOf(jobs.Stops, j.From)]} to {Places[Array.IndexOf(jobs.Stops, j.To)]}, {N(j.Distance)} m, par {N(j.Par)}, pay {j.Pay}, bonus {j.Bonus}, way {sum:x16}");
+            Line($"job {i} {j.Id}: {j.Name}, {j.Cargo.Id}, {j.From.Id} to {j.To.Id}, {N(j.Distance)} m, par {N(j.Par)}, pay {j.Pay}, bonus {j.Bonus}, way {sum:x16}");
         }
 
         foreach (Ground g in (Ground[])Enum.GetValues(typeof(Ground))) Line($"road {(int)g}: {g}, {Name(Land.Of(g))}");

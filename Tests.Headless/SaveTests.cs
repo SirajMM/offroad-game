@@ -238,7 +238,7 @@ internal static class SaveTests
 
     private static void Old(Action<string, bool, string> check)
     {
-        var jobs = new Jobs(Land.Create(), UnityAsset.Read<CargoList>("Content/Cargo", "list"));
+        var jobs = new Jobs(Land.Create(), UnityAsset.Read<CargoList>("Content/Cargo", "list"), UnityAsset.Read<WorkList>("Content/Work", "list"));
         string[] ids = jobs.All.Select(j => j.Id).ToArray(), routes = jobs.Land.Routes.Select(r => r.Id).ToArray();
         check("every job and route has an ID of its own", ids.Distinct().Count() == ids.Length && routes.Distinct().Count() == routes.Length && ids.Concat(routes).All(i => !string.IsNullOrEmpty(i)), string.Join(", ", routes));
         check("every job of the old list still exists", OldProgress.Jobs.All(ids.Contains), string.Join(", ", OldProgress.Jobs.Except(ids)));
@@ -331,7 +331,7 @@ internal static class SaveTests
         SaveData back = JsonSerializer.Deserialize<SaveData>(text, Fields);
         check("everything goes in and comes out the same", SaveRepair.Run(back).Count == 0 && JsonSerializer.Serialize(back, Fields) == text, $"{text.Length} letters");
 
-        var jobs = new Jobs(Land.Create(), UnityAsset.Read<CargoList>("Content/Cargo", "list"));
+        var jobs = new Jobs(Land.Create(), UnityAsset.Read<CargoList>("Content/Cargo", "list"), UnityAsset.Read<WorkList>("Content/Work", "list"));
         Offroad.Core.Job job = jobs.All.First(j => j.Id == back.Job.Id);
         var delivery = new Delivery { Money = back.Player.Money, Done = back.Player.JobsDone };
         delivery.Resume(job, back.Job.Loaded, back.Job.Condition, back.Job.Clock, back.Job.Tows);

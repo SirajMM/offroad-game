@@ -12,6 +12,7 @@ namespace Offroad
     {
         private static Vehicle _vehicle;
         private static CargoTypes _cargo;
+        private static Work _work;
 
         public static IEnumerator Run(DriveCheck check)
         {
@@ -20,6 +21,7 @@ namespace Offroad
             TrackLook whole = track.look;
             _vehicle = track.vehicle;
             _cargo = track.cargo;
+            _work = track.work;
             int routes = Object.FindFirstObjectByType<RouteMap>().land.Routes.Length;
 
             List<string> none = whole.Missing(routes), all = ScriptableObject.CreateInstance<TrackLook>().Missing(routes);
@@ -61,6 +63,16 @@ namespace Offroad
             yield return Start(check, "cargos that cannot be", whole, "the Id logs is there twice");
             _cargo = all6;
 
+            Work usualWork = _work;
+            _work = null;
+            yield return Start(check, "no jobs", whole, "TestTrack.work");
+            _work = Object.Instantiate(usualWork);
+            WorkList astray = usualWork.Copy();
+            astray.Jobs[4].To = "nowhere";
+            JsonUtility.FromJsonOverwrite("{\"list\":" + JsonUtility.ToJson(astray) + "}", _work);
+            yield return Start(check, "a job without a goal", whole, "radio-ridge: To: there is no nowhere");
+            _work = usualWork;
+
             DriveCheck.Expected = "made by the test";
             yield return Start<FailsAtTheEnd>(check, "an unexpected error", whole, "InvalidOperationException: made by the test", 2);
             DriveCheck.Expected = null;
@@ -100,6 +112,7 @@ namespace Offroad
             track.look = look;
             track.vehicle = _vehicle;
             track.cargo = _cargo;
+            track.work = _work;
             place.SetActive(true);
             yield return new WaitForSecondsRealtime(0.5f);
             Application.logMessageReceived -= Listen;

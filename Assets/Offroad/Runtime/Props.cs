@@ -180,14 +180,14 @@ namespace Offroad
                 Solid(pile, Vector3.up * 0.6f, new Vector3(1.9f, 1.2f, 4.2f));
             }
 
-            switch (stop.Name)
+            switch (stop.Kind)
             {
-                case "Logging camp":
+                case PlaceKind.LoggingCamp:
                     Hut(root, new Vector3(back, 0f, 5.2f), 0f, new Vector3(2.4f, 2.3f, 3.4f), look);
                     LogPile(clear + 0.3f, -4.2f);
                     Crates(clear + 0.7f, 1.2f, 3);
                     break;
-                case "Quarry":
+                case PlaceKind.Quarry:
                     Hut(root, new Vector3(back, 0f, 6.0f), 0f, new Vector3(2.2f, 2.2f, 2.8f), look);
                     for (int i = 0; i < 7; i++)
                     {
@@ -196,12 +196,12 @@ namespace Offroad
                     }
                     Drums(clear + 0.5f, 0.4f, 5);
                     break;
-                case "Radio station":
+                case PlaceKind.RadioStation:
                     Hut(root, new Vector3(back, 0f, 4.6f), 0f, new Vector3(2.4f, 2.3f, 3.6f), look);
                     Tower(root, new Vector3(back, 0f, -3.2f), 13f, 1.6f, 0.5f, look.signs[1], look, true);
                     Crates(clear + 0.7f, 0.2f, 2);
                     break;
-                case "Drill site":
+                case PlaceKind.DrillSite:
                     Tower(root, new Vector3(back, 0f, 0.5f), 9f, 2.4f, 0.8f, look.signs[3], look, false);
                     Drums(clear + 0.4f, 4.2f, 6);
                     Crates(clear + 0.7f, -4.6f, 3);

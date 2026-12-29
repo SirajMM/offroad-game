@@ -15,8 +15,25 @@ namespace Offroad
     {
         private IEnumerator Earlier()
         {
-            string kept = Path.Combine(Application.dataPath, "../Tests.Headless/saves/phase-1.1.save");
-            if (!File.Exists(kept)) { _check.Report("a file of phase 1.1", !Application.isEditor, "not here"); yield break; }
+            yield return Earlier("1.1", "radio-ridge", 777, 5, 1, 37.5f);
+            yield return Earlier("1.2", "samples-radio", 888, 6, 2, 21.5f);
+
+            string kept = Kept("1.1");
+            if (!File.Exists(kept)) yield break;
+            // A kind of truck this game does not have.
+            Fresh();
+            File.Copy(kept, Main);
+            Edit(f => f.Vehicles[0].Type = "from-elsewhere");
+            yield return Restart();
+            _check.Report("an unknown kind of truck: money, results and job stay, the truck starts as new", _run.Delivery.Money == 777 && _run.Best(1) == 460 && _run.Delivery.Job?.Id == "radio-ridge" && Mathf.Abs(_body.position.z + 20f) < 0.5f && _setup.Preset == 0 && _truck.type == "heavy-6x6", $"at {_body.position.x:0.0} {_body.position.z:0.0}, setup {_setup.Preset}");
+        }
+
+        private static string Kept(string phase) => Path.Combine(Application.dataPath, $"../Tests.Headless/saves/phase-{phase}.save");
+
+        private IEnumerator Earlier(string phase, string job, int money, int done, int route, float driven)
+        {
+            string kept = Kept(phase);
+            if (!File.Exists(kept)) { _check.Report("a file of phase " + phase, !Application.isEditor, "not here"); yield break; }
             byte[] bytes = File.ReadAllBytes(kept);
             Fresh();
             File.Copy(kept, Main);
@@ -27,13 +44,13 @@ namespace Offroad
             DriverInput d = _input.Switches;
             SaveData old = JsonUtility.FromJson<SaveData>(new SaveFile(_folder, "progress").Read(_ => SaveState.Good).Text);
             VehicleSave v = old.Vehicles[0];
-            _check.Report("phase 1.1: truck and job by their IDs", _truck.type == "heavy-6x6" && v.Type == "heavy-6x6" && v.Id == "truck-1" && old.Driving == "truck-1" && now.Job != null && now.Job.Id == "radio-ridge", $"{v.Id}, {v.Type}, {now.Job?.Id}");
-            _check.Report("phase 1.1: money, results and route", now.Money == 777 && now.Done == 5 && _run.Best(1) == 460 && _run.Best(5) == 505 && _run.Best(0) == 0 && _map.Chosen == 1 && _map.Driven == 37.5f, $"{now.Money}, {now.Done} jobs");
-            _check.Report("phase 1.1: damaged cargo on the bed, towed once", now.Stage == Stage.Carrying && now.State.Condition == old.Job.Condition && now.State.Condition < 0.99f && now.Tows == 1 && now.Clock == old.Job.Clock && _body.mass == v.Mass, $"{now.State?.Condition * 100f:0.0} % whole, {now.Clock:0.0} s, {_body.mass:0} kg");
-            _check.Report("phase 1.1: the player's own setup and switches", _setup.Preset == 3 && s.Travel == 0.41f && s.Frequency == 1.71f && s.BumpDamping == 0.33f && s.ReboundDamping == 0.51f && s.AntiRoll == 0.44f && _truck.tyre.Pressure == 1.9f
+            _check.Report($"phase {phase}: truck and job by their IDs", _truck.type == "heavy-6x6" && v.Type == "heavy-6x6" && v.Id == "truck-1" && old.Driving == "truck-1" && now.Job != null && now.Job.Id == job, $"{v.Id}, {v.Type}, {now.Job?.Id}");
+            _check.Report($"phase {phase}: money, results and route", now.Money == money && now.Done == done && _run.Best(1) == 460 && _run.Best(5) == 505 && _run.Best(0) == 0 && _map.Chosen == route && _map.Driven == driven, $"{now.Money}, {now.Done} jobs");
+            _check.Report($"phase {phase}: damaged cargo on the bed, towed once", now.Stage == Stage.Carrying && now.State.Condition == old.Job.Condition && now.State.Condition < 0.99f && now.Tows == 1 && now.Clock == old.Job.Clock && _body.mass == v.Mass, $"{now.State?.Condition * 100f:0.0} % whole, {now.Clock:0.0} s, {_body.mass:0} kg");
+            _check.Report($"phase {phase}: the player's own setup and switches", _setup.Preset == 3 && s.Travel == 0.41f && s.Frequency == 1.71f && s.BumpDamping == 0.33f && s.ReboundDamping == 0.51f && s.AntiRoll == 0.44f && _truck.tyre.Pressure == 1.9f
                 && d.AllWheelDrive && d.DiffLock && d.Handbrake && d.Mode == GearMode.Low, $"{s.Travel} m, {s.Frequency} Hz, {_truck.tyre.Pressure} bar");
             _save.SaveNow();
-            _check.Report("phase 1.1: saving again gives the same file, byte for byte", Same(bytes, File.ReadAllBytes(Main)), $"{bytes.Length} bytes");
+            _check.Report($"phase {phase}: saving again gives the same file, byte for byte", Same(bytes, File.ReadAllBytes(Main)), $"{bytes.Length} bytes");
 
             var place = new Vector3(v.X, v.Y, v.Z);
             float off = (_body.position - place).magnitude; // up to one step of the numbers, 0.004 mm this far out
@@ -41,14 +58,7 @@ namespace Offroad
             Pose before = Now();
             var seen = new Watched();
             yield return Watch(before, seen, 3f);
-            _check.Report("phase 1.1: the truck stands on the hill as it was left", off < 4e-6f && seen.Move < 0.001f && seen.Push < 0.01f, $"put back {off * 1000f:0.000000} mm off, leaning {Vector3.Angle(_truck.transform.up, Vector3.up):0} degrees, then at most {seen}");
-
-            // A kind of truck this game does not have.
-            Fresh();
-            File.Copy(kept, Main);
-            Edit(f => f.Vehicles[0].Type = "from-elsewhere");
-            yield return Restart();
-            _check.Report("an unknown kind of truck: money, results and job stay, the truck starts as new", _run.Delivery.Money == 777 && _run.Best(1) == 460 && _run.Delivery.Job?.Id == "radio-ridge" && Mathf.Abs(_body.position.z + 20f) < 0.5f && _setup.Preset == 0 && _truck.type == "heavy-6x6", $"at {_body.position.x:0.0} {_body.position.z:0.0}, setup {_setup.Preset}");
+            _check.Report($"phase {phase}: the truck stands on the hill as it was left", off < 4e-6f && seen.Move < 0.001f && seen.Push < 0.01f, $"put back {off * 1000f:0.000000} mm off, leaning {Vector3.Angle(_truck.transform.up, Vector3.up):0} degrees, then at most {seen}");
         }
 
         private static string Difference(string a, string b)

@@ -3,16 +3,29 @@ using System.Collections.Generic;
 
 namespace Offroad.Core
 {
-    /// <summary>A place where cargo is loaded and unloaded. Route is -1 on the flat field.</summary>
+    /// <summary>A place on the map, found from its description.</summary>
     public class Stop
     {
-        public string Name;
-        public int Route = -1;
-        public float Along, X, Z;
+        public readonly string Id, Name;
+        public readonly PlaceKind Kind;
+        /// <summary>The number of its route, -1 on the flat field.</summary>
+        public readonly int Route;
+        public readonly float Along, X, Z;
         /// <summary>How close the middle of the truck has to be, m.</summary>
         public const float Reach = 9f;
 
-        public bool Near(float x, float z) => (x - X) * (x - X) + (z - Z) * (z - Z) < Reach * Reach;
+        public Stop(PlaceSpec place, Land land)
+        {
+            Id = place.Id;
+            Name = place.Name;
+            Kind = place.Kind;
+            Route = string.IsNullOrEmpty(place.Route) ? -1 : Array.FindIndex(land.Routes, r => r.Id == place.Route);
+            if (Route < 0) { X = place.X; Z = place.Z; return; }
+            Along = land.Routes[Route].Stops[0].At;
+            land.Routes[Route].Sample(Along, out X, out _, out Z, out _, out _);
+        }
+
+        public bool Near(float x, float z, float times = 1f) => (x - X) * (x - X) + (z - Z) * (z - Z) < Reach * Reach * times * times;
     }
 
     public class Job
@@ -37,31 +50,13 @@ namespace Offroad.Core
         public readonly Stop[] Stops;
         public readonly Job[] All;
 
-        /// <param name="cargo">Checked before: every cargo a job names is in it.</param>
-        public Jobs(Land land, CargoList cargo)
+        /// <param name="work">Checked before, together with the cargo: everything it names exists.</param>
+        public Jobs(Land land, CargoList cargo, WorkList work)
         {
             Land = land;
-            Stop depot = new Stop { Name = "Depot", X = -34f, Z = South };
-            Stop loggers = OnRoute("Logging camp", 0), quarry = OnRoute("Quarry", 1), radio = OnRoute("Radio station", 2), drill = OnRoute("Drill site", 3);
-            Stops = new[] { depot, loggers, quarry, radio, drill };
-            All = new[]
-            {
-                Make("supplies-camp", "Food and tools for the loggers", cargo.Find("supplies"), depot, loggers),
-                Make("logs-depot", "Logs for the depot", cargo.Find("logs"), loggers, depot),
-                Make("fuel-drill", "Fuel for the drill site", cargo.Find("fuel-drums"), depot, drill),
-                Make("stone-depot", "Stone from the quarry", cargo.Find("stone-blocks"), quarry, depot),
-                Make("radio-ridge", "Radio parts for the ridge", cargo.Find("radio-parts"), depot, radio),
-                Make("fuel-quarry", "Fuel for the quarry", cargo.Find("fuel-drums"), depot, quarry),
-                Make("samples-radio", "Rock samples from the drill site", cargo.Find("rock-samples"), drill, radio),
-                Make("logs-radio", "Logs for the radio cabin", cargo.Find("logs"), loggers, radio),
-            };
-        }
-
-        private Stop OnRoute(string name, int route)
-        {
-            LayBy bay = Land.Routes[route].Stops[0];
-            Land.Routes[route].Sample(bay.At, out float x, out _, out float z, out _, out _);
-            return new Stop { Name = name, Route = route, Along = bay.At, X = x, Z = z };
+            Stops = Array.ConvertAll(work.Places, p => new Stop(p, land));
+            Stop At(string id) => Array.Find(Stops, s => s.Id == id);
+            All = Array.ConvertAll(work.Jobs, j => Make(j.Id, j.Name, cargo.Find(j.Cargo), At(j.From), At(j.To)));
         }
 
         private Job Make(string id, string name, Cargo cargo, Stop from, Stop to)

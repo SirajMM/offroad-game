@@ -15,6 +15,8 @@ namespace Offroad
         public Vehicle vehicle;
         [Tooltip("What there is to carry.")]
         public CargoTypes cargo;
+        [Tooltip("Where cargo is loaded and unloaded, and the jobs.")]
+        public Work work;
         private Land _land;
 
         private void Awake()
@@ -37,7 +39,7 @@ namespace Offroad
         }
 
         /// <summary>What is missing or wrong in the assets this scene needs, or null.</summary>
-        public string Problem(Land land) => TrackLook.Problem(look, land.Routes.Length) ?? Vehicle.Problem(vehicle) ?? CargoTypes.Problem(cargo);
+        public string Problem(Land land) => TrackLook.Problem(look, land.Routes.Length) ?? Vehicle.Problem(vehicle) ?? CargoTypes.Problem(cargo) ?? Work.Problem(work, land, cargo);
 
         /// <summary>Virtual so that a test can let it fail.</summary>
         protected virtual void Build()
@@ -45,7 +47,7 @@ namespace Offroad
             BuildGround();
             LandMesh.Build(transform, _land, Flat, look.land);
             for (int i = 0; i < _land.Routes.Length; i++) DressRoute(i);
-            var jobs = new Jobs(_land, cargo.Copy());
+            var jobs = new Jobs(_land, cargo.Copy(), work.Copy());
             foreach (Stop stop in jobs.Stops) BuildStop(stop);
             // Single trees beside the mud, for the winch.
             Scenery.Forest(transform, _land, look, new[]

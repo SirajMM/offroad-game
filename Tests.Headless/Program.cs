@@ -277,7 +277,7 @@ internal static partial class Program
     private static void JobTests()
     {
         Land land = Land.Create();
-        var jobs = new Jobs(land, Cargos);
+        var jobs = new Jobs(land, Cargos, Works);
         foreach (Route route in land.Routes)
         {
             LayBy bay = route.Stops[0];
@@ -500,6 +500,7 @@ internal static partial class Program
         JobTests();
         ContentTests();
         CargoTests();
+        WorkTests();
 
         var spring = new SuspensionConfig();
         float mass = Rig.Kerb / 6f, z = 0f, vz = 0f;
