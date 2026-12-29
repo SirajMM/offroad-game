@@ -57,9 +57,22 @@ Ruts are kept as a depth in millimetres, and the file does not say which way of 
 
 One table of 49 numbers for each soil, worked out when the pressure changes. In a step each wheel looks up one depth and takes four powers. No garbage. Not measured on a phone.
 
+## Driven, in the editor on a computer
+
+| Check | Result |
+|---|---|
+| Sand pit, 9 s at the same throttle, fresh sand and then its own track | 3.2 bar: 8.04 and 8.44 m, 13.0 and 15.4 cm deep. 1.0 bar: 8.20 and 8.49 m, 11.4 and 13.5 cm. Without: 7.36 m |
+| Forest Track, wet earth, the same | 3.2 bar: 22.2 and 24.4 m, 4.5 and 5.3 cm. 1.0 bar: 23.2 and 24.7 m, 3.5 and 4.4 cm |
+| Driving, winch and tilt tests with measured soil | 20 passed, **2 not:** in deep mud rear drive alone gets to z 88 instead of digging in before 72, and all wheels then do not back out again |
+| Switched off | The same drive as before, to the bit |
+
+**Why deep mud holds the truck less than today:** the depth is now that of published clay under a tyre that flattens, 19 cm instead of 34, but the grip is still 0.42, where [clay](../reference-data.md#soil) has
+0.27. Depth and grip have to come from the soil together. Until then this is not ready to be agreed to.
+
 ## Open
 
+- **Grip from the soil's own strength and the pressure on it,** before anything else here, and with it what lugs add that reach firmer ground.
 - Drive by the owner. Phone.
-- `Softness` still gives 12 % more grip on soft ground at low pressure, by hand, and still makes the soft layer thinner. Grip from cohesion and pressure is the next step.
+- `Softness` still gives 12 % more grip on soft ground at low pressure, by hand, and still makes the soft layer thinner.
 - Earth pushed aside in front of the wheel, moisture, slip that digs by the soil's strength.
 - A source for repeated passes of a wheel.
