@@ -168,23 +168,50 @@ namespace Offroad.Core
             float reach = MathF.Sqrt(contact * contact + half * half) + (float)(high - low);
             int minX = (int)MathF.Floor((x - reach) / Cell), maxX = (int)MathF.Ceiling((x + reach) / Cell);
             int minZ = (int)MathF.Floor((z - reach) / Cell), maxZ = (int)MathF.Ceiling((z + reach) / Cell);
+            float way = (float)(high - low) + 0.001f;
+            Piece p = null;
+            int pieceX = int.MinValue, pieceZ = 0;
             for (int gz = minZ; gz <= maxZ; gz++)
-            for (int gx = minX; gx <= maxX; gx++)
             {
-                float dx = gx * Cell - x, dz = gz * Cell - z;
-                if (MathF.Abs(dx * hz - dz * hx) > half) continue;
-                float along = dx * hx + dz * hz;
-                double place = (double)(gx * Cell) * hx + (double)(gz * Cell) * hz;
-                bool passed = place > low && place <= high;
-                int depth = 0;
-                if (MathF.Abs(along) < contact) depth = (int)MathF.Round(1000f * (sink - (radius - MathF.Sqrt(radius * radius - along * along))));
-                if (depth <= 0 && !passed) continue;
-                Piece p = Make(gx >> 5, gz >> 5);
-                p.Used = ++_clock;
-                int i = (gz & 31) * Side + (gx & 31);
-                if (depth > p.Depth[i]) { p.Depth[i] = (short)depth; p.Packed = null; p.Stamp++; }
-                if (passed && p.Passes[i] < 255) { p.Passes[i]++; p.Packed = null; }
+                // Only the cells of this row that lie under the wheel; a cell more on each side, the exact question is asked below.
+                float dz = gz * Cell - z;
+                (float from, float to) = (minX, maxX);
+                Narrow(ref from, ref to, dz * hx, hz, half, x);
+                Narrow(ref from, ref to, -dz * hz, hx, contact + way, x);
+                for (int gx = (int)from, last = (int)to; gx <= last; gx++)
+                {
+                    float dx = gx * Cell - x;
+                    if (MathF.Abs(dx * hz - dz * hx) > half) continue;
+                    float along = dx * hx + dz * hz;
+                    bool passed = false;
+                    if (MathF.Abs(along) <= way)
+                    {
+                        double place = (double)(gx * Cell) * hx + (double)(gz * Cell) * hz;
+                        passed = place > low && place <= high;
+                    }
+                    int depth = MathF.Abs(along) < contact ? (int)(1000f * (sink - (radius - MathF.Sqrt(radius * radius - along * along))) + 0.5f) : 0;
+                    if (depth <= 0 && !passed) continue;
+                    if (gx >> 5 != pieceX || gz >> 5 != pieceZ)
+                    {
+                        (pieceX, pieceZ) = (gx >> 5, gz >> 5);
+                        p = Make(pieceX, pieceZ);
+                        p.Used = ++_clock;
+                    }
+                    int i = (gz & 31) * Side + (gx & 31);
+                    if (depth > p.Depth[i]) { p.Depth[i] = (short)depth; p.Packed = null; p.Stamp++; }
+                    if (passed && p.Passes[i] < 255) { p.Passes[i]++; p.Packed = null; }
+                }
             }
+        }
+
+        /// <summary>Keeps of a row the cells where dx times <paramref name="slope"/> is within <paramref name="most"/> of <paramref name="middle"/>.</summary>
+        private void Narrow(ref float from, ref float to, float middle, float slope, float most, float x)
+        {
+            if (MathF.Abs(slope) < 0.01f) return;
+            float a = (middle - most) / slope, b = (middle + most) / slope;
+            if (a > b) (a, b) = (b, a);
+            from = MathF.Max(from, MathF.Floor((x + a) / Cell) - 1f);
+            to = MathF.Min(to, MathF.Ceiling((x + b) / Cell) + 1f);
         }
 
         // ---- Kept between two sessions ----

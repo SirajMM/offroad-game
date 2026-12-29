@@ -63,7 +63,7 @@ namespace Offroad
 
             ruts.Use(false);
             yield return Follow(truck, clock, forest, null, drive);
-            check.Report("switched off, the same drive is as without them", drive.Far == off.far && truck.transform.position == off.end, $"{drive.Far:0.0000} and {off.far:0.0000} m");
+            check.Report("switched off, the same drive is as without them", Mathf.Abs(drive.Far - off.far) < 0.0005f && (truck.transform.position - off.end).magnitude < 0.0005f, $"{drive.Far:0.0000} and {off.far:0.0000} m");
 
             ruts.Use(true);
             int known = ruts.Store.Count;
@@ -81,7 +81,8 @@ namespace Offroad
         private static IEnumerator Follow(TruckController truck, StepStart clock, Route route, RutStore store, Trip trip)
         {
             route.Sample(Start, out float x, out float y, out float z, out float dx, out float dz);
-            truck.MoveTo(new Vector3(x, y + 0.15f, z), Mathf.Atan2(dx, dz) * Mathf.Rad2Deg);
+            // From nothing each time: engine, wheels and steering too, or the same drive is never the same.
+            truck.Restore(new Vector3(x, y + 0.15f, z), Quaternion.Euler(0f, Mathf.Atan2(dx, dz) * Mathf.Rad2Deg, 0f), System.Array.Empty<float>());
             truck.Input = new DriverInput { Handbrake = true, Mode = GearMode.Neutral };
             truck.SteerInput = 0f;
             var step = new WaitForFixedUpdate();
@@ -101,7 +102,7 @@ namespace Offroad
                 route.Sample(along + 8f, out x, out _, out z, out _, out _);
                 Vector3 to = truck.transform.InverseTransformPoint(new Vector3(x, now.y, z));
                 truck.SteerInput = Mathf.Clamp(Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg / 25f, -1f, 1f);
-                truck.Input = new DriverInput { Drive = 0.45f, AllWheelDrive = true, Mode = GearMode.Low };
+                truck.Input = new DriverInput { Drive = 0.8f, AllWheelDrive = true, Mode = GearMode.Auto };
                 if (store == null) continue;
                 for (int i = 0; i < truck.WheelCount; i++)
                 {

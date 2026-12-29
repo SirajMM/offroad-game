@@ -646,8 +646,8 @@ namespace Offroad
             if (!w.Grounded || !c.OnLand || c.Mud != null || w.Surface.SinkDepth <= 0f) { _contacts[i].HasRolled = false; return; }
             Vector3 under = HubAt(i, _compression[i]) - transform.up * tyre.Radius;
             var at = new Vector2(under.x, under.z);
-            // Pressing changes nothing until the wheel has moved or sunk by what the cells can tell.
-            if (c.HasRolled && (at - c.Rolled).sqrMagnitude < 0.0001f && Mathf.Abs(w.Sink - c.PressedSink) < 0.002f) return;
+            // Pressing changes nothing until the wheel has moved half a cell or sunk by what the cells can tell.
+            if (c.HasRolled && (at - c.Rolled).sqrMagnitude < 0.0006f && Mathf.Abs(w.Sink - c.PressedSink) < 0.002f) return;
             Vector2 from = c.HasRolled && (at - c.Rolled).sqrMagnitude < 1f ? c.Rolled : at, heading = new Vector2(c.Forward.x, c.Forward.z);
             float length = heading.magnitude;
             if (length < 0.1f) return;

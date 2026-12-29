@@ -75,7 +75,8 @@ Shader "Offroad/Ground"
                 float3 a = abs(n);
                 #if defined(_LAND)
                 half2 rutSlope;
-                half rut = Rut(p, rutSlope);
+                half2 crumble = SAMPLE_TEXTURE2D(_AlbedoA, sampler_AlbedoA, p.xz * 0.9).rg + SAMPLE_TEXTURE2D(_AlbedoB, sampler_AlbedoA, p.xz * 0.23).rg - 0.45;
+                half rut = Rut(p, crumble, rutSlope);
                 #endif
 
             #if defined(_TRIPLANAR)
@@ -168,13 +169,13 @@ Shader "Offroad/Ground"
                 if (rut > 0.001)
                 {
                     half pressed = smoothstep(0.15, 0.75, rut * 34 + (patchB - 0.2) * 1.2);
-                    half3 earth = lerp(half3(0.105, 0.078, 0.052), albedo, 0.35) * (0.7 + patchB * 1.3);
+                    half3 earth = lerp(half3(0.070, 0.050, 0.033), albedo, 0.38) * (0.7 + patchB * 1.2);
                     half3 bottom = lerp(earth, albedo * 0.78, saturate(sandy + rocky));
                     bottom = lerp(bottom, albedo * half3(0.62, 0.60, 0.58), snow);
                     albedo = lerp(albedo, bottom, pressed * 0.9);
-                    smoothness = lerp(smoothness, lerp(0.30, 0.52, soaked) * (1 - 0.6 * sandy), pressed * (1 - bare * 0.8));
+                    smoothness = lerp(smoothness, lerp(0.14, 0.30, soaked) * (1 - 0.6 * sandy), pressed * (1 - bare * 0.8));
                     occlusion *= lerp(1, 0.72, pressed);
-                    bump = bump * lerp(1, 0.6, pressed) + half3(rutSlope.x, 0, rutSlope.y) * 1.2;
+                    bump = bump * lerp(1, 0.8, pressed) + half3(rutSlope.x, 0, rutSlope.y);
                 }
                 #endif
 

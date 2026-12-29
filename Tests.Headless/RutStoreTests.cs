@@ -98,6 +98,16 @@ internal static partial class Program
         check("damaged bytes never stop the game", cut == 0 && thrown == 0, $"{bytes.Length} cut lengths and {tried} changed saves; {looksWhole} changed ones look whole, so the file needs its checksum");
         check("a newer layout and another land are told apart", RutStore.Read(newer, land, 9, out _) == RutStore.Found.Newer && RutStore.Read(bytes, land + 1, 9, out _) == RutStore.Found.OtherLand, "");
 
+        // Six wheels in one step, 5 cm further each, across the grid.
+        double best = double.MaxValue;
+        for (int round = 0; round < 6; round++)
+        {
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            Line(roomy, 0.05f, 0.15f, 6, 10f);
+            best = Math.Min(best, watch.Elapsed.TotalMilliseconds * 1000.0 / 200.0);
+        }
+        Console.WriteLine($"ruts: pressing by six wheels takes {best:0.0} us a step on this computer");
+
         long before = GC.GetAllocatedBytesForCurrentThread();
         for (int i = 1; i < 200; i++) first.Roll(33f, i * 0.04f - 0.04f, 33f, i * 0.04f, 0f, 1f, 0.15f, radius, width);
         long made = GC.GetAllocatedBytesForCurrentThread() - before;
