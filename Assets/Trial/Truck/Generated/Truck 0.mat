@@ -50,6 +50,7 @@ Material:
     - _MudLine: -1000
     - _Wheel: 0
     m_Colors:
+    - _DustTint: {r: 0.235, g: 0.195, b: 0.145, a: 1}
     - _MudTint: {r: 0.95, g: 0.82, b: 0.65, a: 1}
     - _Paint: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []
