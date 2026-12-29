@@ -14,7 +14,7 @@ namespace Offroad
     /// <summary>
     /// The new interface: opens every page, presses its buttons with made-up fingers and looks whether what they say comes true. All on
     /// a saved game and on settings of its own. "interface-pages" is about map, jobs, routes, truck setup and receipt; "interface-look" only takes the pictures
-    /// ("interface-look-pages" those of these pages alone); "interface-cost" measures on the real screen, for
+    /// ("interface-look-pages" those of these pages alone); "interface-whole" is one delivery from the menu to the receipt; "interface-cost" measures on the real screen, for
     /// a development build.
     /// </summary>
     internal partial class InterfaceCheck
@@ -53,6 +53,7 @@ namespace Offroad
                 yield return Cost();
             }
             else if (part == "pages") yield return NewPages();
+            else if (part == "whole") yield return Whole();
             else if (part == "look-pages") yield return PagePictures();
             else if (part != "look")
             {

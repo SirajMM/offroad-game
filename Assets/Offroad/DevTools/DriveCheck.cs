@@ -194,19 +194,9 @@ namespace Offroad
             var run = FindFirstObjectByType<DeliveryRun>();
             Job job = run.jobs.All[number];
             Stop from = job.From, to = job.To;
-            var way = run.jobs.Path(from.X, from.Z, from.Route, from.Along, to);
-            var line = new System.Collections.Generic.List<Vector2>();
-            // Points every half metre; the corners on the field are rounded off, as anyone would drive them.
-            for (int i = 1; i < way.Count; i++)
-            {
-                Vector2 a = new Vector2(way[i - 1].X, way[i - 1].Z), b = new Vector2(way[i].X, way[i].Z);
-                int steps = Mathf.CeilToInt(Vector2.Distance(a, b) * 2f);
-                for (int k = 0; k < steps; k++) line.Add(Vector2.Lerp(a, b, k / (float)steps));
-            }
-            line.Add(new Vector2(way[way.Count - 1].X, way[way.Count - 1].Z));
-            Vector2 start = line[Mathf.Min(6, line.Count - 1)] - line[0];
+            var pilot = new JobPilot(_truck, run, from.X, from.Z, from.Route, from.Along, to);
             _truck.GetComponent<TruckSetup>().Use(SuspensionPreset.All[0]);
-            _truck.MoveTo(new Vector3(from.X, run.land.Height(from.X, from.Z), from.Z), Mathf.Atan2(start.x, start.y) * Mathf.Rad2Deg);
+            _truck.MoveTo(new Vector3(from.X, run.land.Height(from.X, from.Z), from.Z), pilot.Yaw);
             run.Take(job);
             run.Moved();
             yield return Drive(new DriverInput { Handbrake = true }, 0f, 3f);
@@ -218,41 +208,17 @@ namespace Offroad
 
             _maxTilt = 0f;
             Time.timeScale = _slow ? 1f : 8f;
-            int at = 0;
-            float time = 0f, stuck = 0f, low = 0f, worst = 0f, crawl = 0f;
+            float worst = 0f, crawl = 0f;
             var step = new WaitForFixedUpdate();
             bool shot = false;
-            while (now.Stage == Stage.Carrying && time < 500f && stuck < 25f && !(at > line.Count - 14 && to.Near(t.position.x, t.position.z)))
+            while (now.Stage == Stage.Carrying && pilot.Clock < 500f && pilot.Stuck < 25f && !pilot.There)
             {
-                Vector2 p = new Vector2(t.position.x, t.position.z);
-                int best = at;
-                float nearest = float.MaxValue;
-                for (int i = at; i < Mathf.Min(line.Count, at + 24); i++)
-                    if ((line[i] - p).sqrMagnitude < nearest) { nearest = (line[i] - p).sqrMagnitude; best = i; }
-                stuck = best > at ? 0f : stuck + Time.fixedDeltaTime;
-                at = best;
                 float v = _truck.Speed;
-                Vector2 goal = line[Mathf.Min(line.Count - 1, at + Mathf.RoundToInt((5.5f + v * 0.7f) * 2f))];
-                Vector3 rear = t.TransformPoint(0f, 0f, -1.95f), aim = t.InverseTransformDirection(new Vector3(goal.x - rear.x, 0f, goal.y - rear.z));
-                float wanted = Mathf.Atan(2f * 4.65f * Mathf.Sin(Mathf.Atan2(aim.x, aim.z)) / new Vector2(aim.x, aim.z).magnitude) * Mathf.Rad2Deg;
-                Place place = run.land.At(t.position.x, t.position.z);
-                bool field = place.Road <= 0f;
-                float cruise = field ? 7f : run.land.Routes[place.Route].Ground == Ground.Rock ? 2.6f : 4.5f;
-                float speed = Mathf.Lerp(cruise, 2f, Mathf.Abs(wanted) / 25f);
-                // Slows down in time for a bend or the goal.
-                Vector2 later = line[Mathf.Min(line.Count - 1, at + 36)] - line[Mathf.Min(line.Count - 1, at + 30)], here = line[Mathf.Min(line.Count - 1, at + 4)] - line[Mathf.Max(0, at - 2)];
-                if (later.sqrMagnitude > 0.1f && Vector2.Angle(later, here) > 40f) speed = Mathf.Min(speed, 3f);
-                speed = Mathf.Min(speed, 1f + (line.Count - at) * 0.5f * 0.25f);
-                float gap = speed - v;
-                low = gap > speed * 0.7f && time > 4f ? 6f : low - Time.fixedDeltaTime;
-                bool slow = low > 0f;
-                _truck.SteerInput = Mathf.Clamp(wanted / 29f, -1f, 1f);
-                _truck.Input = new DriverInput { Drive = Mathf.Clamp(gap * 0.9f, v > 1.5f ? -0.6f : 0f, 1f), AllWheelDrive = !field, DiffLock = slow && !field, Mode = slow ? GearMode.Low : GearMode.Auto };
+                pilot.Steer();
                 Watch();
                 if (now.State != null) worst = Mathf.Max(worst, now.State.Strain);
                 crawl = v < 0.5f ? crawl + Time.fixedDeltaTime : crawl;
-                time += Time.fixedDeltaTime;
-                if (!shot && at > line.Count * 0.55f)
+                if (!shot && pilot.At > pilot.Points * 0.55f)
                 {
                     shot = true;
                     Picture($"job{number + 1}-b", t.position + t.forward * 9f + t.right * 5f + Vector3.up * 3.5f, t.position + Vector3.up);
@@ -268,7 +234,7 @@ namespace Offroad
             Delivery.Receipt slip = now.Last;
             bool paid = slip != null && !slip.Lost && slip.Total == slip.Pay + slip.Bonus && _truck.load < 1f;
             Report($"job {number + 1} {job.Name}", loaded && paid && whole > 0.85f && slip.Bonus > 0,
-                $"{at * 0.5f:0} of {line.Count * 0.5f:0} m in {time:0} s of {job.Par:0}, cargo {whole * 100f:0} % whole, strain {worst:0.00}, tilt {_maxTilt:0}, slow {crawl:0} s, paid {(slip != null ? slip.Total : -1)}");
+                $"{pilot.At * 0.5f:0} of {pilot.Points * 0.5f:0} m in {pilot.Clock:0} s of {job.Par:0}, cargo {whole * 100f:0} % whole, strain {worst:0.00}, tilt {_maxTilt:0}, slow {crawl:0} s, paid {(slip != null ? slip.Total : -1)}");
             run.GiveUp();
             run.Delivery.Dismiss();
         }
