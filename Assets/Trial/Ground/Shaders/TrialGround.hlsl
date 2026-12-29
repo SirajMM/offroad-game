@@ -126,7 +126,8 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
     pick *= smoothstep(0.55, 0.9, n.y); // the sides of the built hills are bare earth
     #endif
     #if defined(_LAND)
-    if (_TrialForest.x > 0.5 && kind > 3.5) pick = max(pick, smoothstep(0.95, 0.86, n.y)); // the photo with stones in it, on banks
+    // On banks the photo with stones in it, and it alone: blended in, both would be read. The earth that is laid over it hides where it begins.
+    if (_TrialForest.x > 0.5 && kind > 3.5 && n.y + (broad.b - 0.42) * 0.08 < 0.90) pick = 1;
     float2 plane = OnSide(p, side_);
     #else
     // The built hills are blocks with flat sides: each side gets the photo from its own direction.
@@ -210,6 +211,7 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
     half bare = max(smoothstep(0.82, 0.68, n.y + (broad.a - 0.45) * 0.22 + slope.y * 0.06), rocky * 0.8 * smoothstep(0.25, 0.55, broad.a + 0.2)), hollow = 1;
     // Banks along a road of wet earth are earth themselves. It is one or the other, never both, so that no point reads the pictures of two.
     bool earthy = _TrialForest.x > 0.5 && kind - 3 + (fine.b - 0.42) * 0.7 > 0.5;
+    half cliff = bare; // where rock was read before, three pictures at least
     // Road and bank meet where the ground turns up, not along the line of the plan.
     if (earthy) bare = smoothstep(0.965, 0.86, n.y + (fine.b - 0.42) * 0.12 + (broad.b - 0.42) * 0.10) * (1 - smoothstep(0.45, 0.8, road) * smoothstep(0.86, 0.95, n.y));
     UNITY_BRANCH
@@ -218,7 +220,10 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
         // Crumbs of a hand's width, and turned against them lumps and stones up to a third of a metre.
         float2 crumbAt = plane / 0.75, lumpAt = float2(plane.x * 0.8 - plane.y * 0.6, plane.x * 0.6 + plane.y * 0.8) / 2.3;
         float2 lx = float2(planeX.x * 0.8 - planeX.y * 0.6, planeX.x * 0.6 + planeX.y * 0.8) / 2.3, ly = float2(planeY.x * 0.8 - planeY.y * 0.6, planeY.x * 0.6 + planeY.y * 0.8) / 2.3;
-        half4 crumb = SAMPLE_TEXTURE2D_GRAD(_TrialCrumbs, sampler_TrialCrumbs, crumbAt, planeX / 0.75 * 0.65, planeY / 0.75 * 0.65), lump = SAMPLE_TEXTURE2D_GRAD(_TrialCrumbs, sampler_TrialCrumbs, lumpAt, lx * 0.65, ly * 0.65);
+        half4 crumb = SAMPLE_TEXTURE2D_GRAD(_TrialCrumbs, sampler_TrialCrumbs, crumbAt, planeX / 0.75 * 0.65, planeY / 0.75 * 0.65), lump = half4(0.5, 0.5, 0.42, 0.75);
+        // Lumps on steep ground only: a gentle slope reads one picture more than it did, a steep one fewer.
+        UNITY_BRANCH
+        if (cliff > 0.01) lump = lerp(lump, SAMPLE_TEXTURE2D_GRAD(_TrialCrumbs, sampler_TrialCrumbs, lumpAt, lx * 0.65, ly * 0.65), saturate(cliff * 4));
         half2 big = lump.rg * 2 - 1;
         big = half2(big.x * 0.8 + big.y * 0.6, -big.x * 0.6 + big.y * 0.8);
         // Dark and full of humus below the turf, browner where the bank is cut, soaked at its foot. The highest lumps are stones that rain has washed out.
