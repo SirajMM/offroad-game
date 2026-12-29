@@ -167,6 +167,23 @@ where the graphics chip took 14.9 ms on average. The 20 minutes that were planne
 
 **The physics on a phone, measured for the first time while driving:** a step takes 0.94 ms on average, 1.34 ms at the 95th of 100, 10.9 ms at worst.
 
+### The seven branches of sprint 01 together
+
+29 December 2026, one run, charging, surface 36.5 °C at the start, so 5 °C warmer than the run above ([lines](results/2026-12-29-galaxy-s23-ultra-seven-branches.txt)). Old interface, with the engine sound.
+
+| Place | Frames a second | Worst frame, ms | Graphics chip, ms (phase 1.4) | Main thread, ms (phase 1.4) |
+|---|---|---|---|---|
+| Mud | 60 | 33 | 13.6 (13.3) | 10.2 (8.9) |
+| Ridge Ledge | 60 | 17 | 12.7 (12.3) | 9.1 (7.9) |
+| Forest Track | 60 | 33 | 12.8 (12.4) | 9.3 (7.9) |
+| Rock Canyon | 60 | 17 | 12.8 (12.6) | 9.6 (8.4) |
+| Sand Pit Climb | not measured: our own limit of 600 s ended the run there | | | |
+
+**The main thread takes 1.2 to 1.4 ms more than in phase 1.4,** everywhere. Not explained: it may be the warmer phone or the new parts. To be found before the branches go into `main`.
+
+**New interface** (3 s each, about 60 frames a second everywhere): garbage standing, in pause and with no interface 1.18 KB a frame on average; driving with the new display 3.0 and 6.9 KB, with the old interface
+8.7 KB. The part above 1.18 comes in bursts from the driving display. Its own time on the main thread was not measured.
+
 ## Measured on a computer
 
 Views at 2316x1080 in the editor, **before** the phone fixes, so without simpler far trees:
