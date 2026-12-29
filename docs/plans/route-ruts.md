@@ -16,6 +16,11 @@ How deep a wheel sinks has **not** changed: 3 cm in wet earth and grass, 4 in sn
 
 A rolling wheel presses only the cells below its middle, a standing one its whole hollow. The rut is the same, for a fifth of the work.
 
+**Saved** in `ruts.save`, a file of its own beside the progress with the same protection: written beside the old one, read back, the one before kept. The format of the saved game has not changed.
+Every 30 s, when the app is left and when it ends. A wheel keeps for itself how deep it stands, so ruts that are lost or half a minute older than the truck only change what the ground looks like and
+how easily it rolls on. Damaged, the ones before are used; from a newer game, they are left alone and the ground is whole. A new game puts them aside as a copy. When ruts get walls that hold a wheel,
+truck and ruts have to be saved together; tried on the branch `trial/rut-storage`.
+
 ## Measured on a computer
 
 | | Result |
@@ -34,7 +39,6 @@ Without Unity: three passes count as three at any speed, a wheel fits its own ru
 
 ## What is missing
 
-- **Saving** (A18). The storage can write itself; the saved game does not keep it yet, so after a restart the ground is whole. The truck stands as it stood.
 - **Shape.** The ground is drawn flat with light and an offset, not with real depth. Wheels go below its surface, as before. Earth pushed aside is not shown.
 - **Soil** (A14): sinking by pressure and passes. The passes are counted for it, nothing uses them yet.
 - **Water in ruts** in the picture of today; the forest trial shows it.

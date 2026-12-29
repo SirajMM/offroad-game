@@ -46,6 +46,8 @@ namespace Offroad
         public double LastText { get; private set; }
         /// <summary>False while the saved progress cannot be read or must not be touched.</summary>
         public bool Saving => _writer != null;
+        /// <summary>The progress is put aside and empty; whoever keeps something beside it does the same.</summary>
+        public event Action StartedOver;
         /// <summary>The game goes on from progress of an earlier session.</summary>
         public bool Restored { get; private set; }
 
@@ -139,7 +141,9 @@ namespace Offroad
             _writer.Queue(JsonUtility.ToJson(new SaveData()));
             _writer.Flush();
             problem = _writer.TakeProblem();
-            if (problem == null) _writer = null;
+            if (problem != null) return problem;
+            _writer = null;
+            StartedOver?.Invoke();
             return problem;
         }
 

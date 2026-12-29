@@ -94,7 +94,49 @@ namespace Offroad
             }
             check.Report("the ground never shows tracks of another place", drive.Wrong == 0, $"wrong at {drive.Wrong} moments, driving, set down 51.2 m on, and flying {quick:0} m at 25 m/s");
             ruts.Use(false);
+            Object.DestroyImmediate(ruts.gameObject);
+            yield return Kept(check, folder, truck, clock, forest);
         }
+
+        /// <summary>The ruts have to be there again after a restart, whole or not at all, and gone in a new game.</summary>
+        private static IEnumerator Kept(DriveCheck check, string folder, TruckController truck, StepStart clock, Route forest)
+        {
+            (bool on, string where) = (SavedProgress.On, SavedProgress.Folder);
+            string own = Path.Combine(folder, "ruts-kept");
+            if (Directory.Exists(own)) Directory.Delete(own, true);
+            Directory.CreateDirectory(own);
+            (SavedProgress.On, SavedProgress.Folder) = (true, own);
+            RouteRuts Open() { RouteRuts r = RouteRuts.Add(new GameObject("Ruts"), truck); r.Use(true); return r; }
+            void Shut(RouteRuts r) { r.Use(false); Object.DestroyImmediate(r.gameObject); }
+            var trip = new Trip();
+            RouteRuts ruts = Open();
+            yield return Follow(truck, clock, forest, ruts.Store, trip);
+            ruts.Save(true);
+            byte[] first = ruts.Store.Write();
+            ruts.Store.Roll(500f, 0f, 500f, 3f, 0f, 1f, 0.1f, truck.tyre.Radius, truck.tyre.Width);
+            byte[] second = ruts.Store.Write();
+            Shut(ruts);
+            ruts = Open();
+            check.Report("after a restart the ruts are there again, to the bit", Same(ruts.Store.Write(), second) && !Same(first, second), $"{ruts.Store.Count} pieces, {second.Length} bytes");
+            ruts.Save(true);
+            Debug.Log($"DRIVECHECK ruts: saving holds up the game for {ruts.LastSave.Took:0.00} ms, {ruts.LastSave.Letters} letters");
+            Shut(ruts);
+            string main = Path.Combine(own, "ruts.save");
+            byte[] bad = File.ReadAllBytes(main);
+            bad[bad.Length / 2] ^= 4;
+            File.WriteAllBytes(main, bad);
+            ruts = Open();
+            check.Report("a damaged file brings the ruts of the save before", Same(ruts.Store.Write(), first), $"{ruts.Store.Count} pieces");
+            ruts.StartOver();
+            Shut(ruts);
+            ruts = Open();
+            check.Report("a new game has whole ground, and the old ruts are kept as a copy", ruts.Store.Count == 0 && Directory.GetFiles(own, "ruts-before-*.save").Length == 1, $"{ruts.Store.Count} pieces");
+            ruts.StartOver();
+            Shut(ruts);
+            (SavedProgress.On, SavedProgress.Folder) = (on, where);
+        }
+
+        private static bool Same(byte[] a, byte[] b) => System.MemoryExtensions.SequenceEqual<byte>(a, b);
 
         private class Trip { public float Far, Apart, Deepest, Mean; public int Made, Wrong; }
 

@@ -60,7 +60,7 @@ namespace Offroad
 
             View(truck, input, land, look);
             if (NewInterface.CanChange && TyreTrial.Wanted) TyreTrial.Add(game, truck);
-            if (NewInterface.CanChange && RouteRuts.Wanted) RouteRuts.Add(game, truck);
+            if (NewInterface.CanChange && RouteRuts.Wanted) save.StartedOver += RouteRuts.Add(game, truck).StartOver;
             if (Debug.isDebugBuild) TruckSoundSource.Add(truck, winch); // until its cost is measured on a phone and the player can set how loud it is
 
             if (!NewInterface.On && !NewInterface.CanChange) return;
