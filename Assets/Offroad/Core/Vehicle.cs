@@ -127,6 +127,8 @@ namespace Offroad.Core
             Need(t.SinkResistance >= 0f && Real(t.SinkResistance), "Tyre.SinkResistance");
             Need(t.RutRelief >= 0f && t.RutRelief <= 1f, "Tyre.RutRelief: 0 to 1");
             Need(t.DigRate >= 0f && Real(t.DigRate), "Tyre.DigRate");
+            Need(t.LoadLoss >= 0f && t.LoadLoss <= 0.5f, "Tyre.LoadLoss: 0 to 0.5");
+            Need(t.LoadLoss == 0f ? t.ReferenceLoad >= 0f && Real(t.ReferenceLoad) : t.ReferenceLoad >= 1000f && t.ReferenceLoad <= 200000f, "Tyre.ReferenceLoad: needed with LoadLoss");
 
             Problems(Powertrain, Need, Real);
 

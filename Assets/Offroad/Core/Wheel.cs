@@ -31,6 +31,16 @@ namespace Offroad.Core
         /// <summary>How fast a spinning wheel digs into soft ground, m/s.</summary>
         public float DigRate;
 
+        // Properties, not fields, on purpose: Unity does not keep them, so they are 0 in every truck. They become fields, and get their place
+        // in the asset, when the owner agrees to them: docs/plans/tyres.md.
+        /// <summary>
+        /// How much grip per kilo a heavily loaded wheel loses on hard ground: grip goes with (load / <see cref="ReferenceLoad"/>) to the
+        /// power of minus this. 0 is no loss. Truck tyres on dry concrete: 0.179, docs/reference-data.md.
+        /// </summary>
+        public float LoadLoss { get; set; }
+        /// <summary>Load at which the grip in the list of grounds counts, N. Only used with <see cref="LoadLoss"/>.</summary>
+        public float ReferenceLoad { get; set; }
+
         public TyreConfig Copy() => (TyreConfig)MemberwiseClone();
     }
 
@@ -88,6 +98,20 @@ namespace Offroad.Core
     /// </summary>
     public static class TyreModel
     {
+        /// <summary>Loads for which the loss of grip is believed, as a share of the reference load. Outside of them it stays as at the limit.</summary>
+        public const float LeastLoad = 0.5f, MostLoad = 4f;
+
+        /// <summary>
+        /// What the load does to the grip of a wheel: 1 at the reference load, less above. A power of the load, because the force still
+        /// grows with every newton of load then, as it does in measurements; a straight line would let it fall again. Soft ground is left
+        /// out: there the soil gives way, not the rubber, and a heavy wheel already pays by sinking deeper.
+        /// </summary>
+        public static float LoadFactor(TyreConfig c, Wheel w)
+        {
+            if (!(c.LoadLoss > 0f) || w.Surface.SinkDepth > 0f) return 1f; // times 1 changes no bit
+            return MathF.Pow(Mathx.Clamp(w.Load / c.ReferenceLoad, LeastLoad, MostLoad), -c.LoadLoss);
+        }
+
         public static void Step(TyreConfig c, Wheel w, float dt)
         {
             if (!w.Grounded || w.Load <= 0f)
@@ -111,7 +135,7 @@ namespace Offroad.Core
 
             float slip = MathF.Sqrt(slipLong * slipLong + slipLat * slipLat);
             float soft = w.Surface.SinkDepth > 0f ? 1f + 0.12f * c.Softness : 1f;
-            float mu = w.Surface.Grip * soft * Mathx.Lerp(w.Surface.SlideRatio, 1f, MathF.Exp(-slip / c.SlideSpeed));
+            float mu = w.Surface.Grip * soft * Mathx.Lerp(w.Surface.SlideRatio, 1f, MathF.Exp(-slip / c.SlideSpeed)) * LoadFactor(c, w);
             float limit = mu * w.Load;
             float force = MathF.Sqrt(fx * fx + fy * fy);
             if (force > limit)
@@ -164,7 +188,7 @@ namespace Offroad.Core
         public static (float Long, float Lat) Standing(TyreConfig c, Wheel w)
         {
             float fx = c.Stiffness * w.DeflectLong, fy = c.Stiffness * w.DeflectLat;
-            float limit = w.Surface.Grip * (w.Surface.SinkDepth > 0f ? 1f + 0.12f * c.Softness : 1f) * w.Load;
+            float limit = w.Surface.Grip * (w.Surface.SinkDepth > 0f ? 1f + 0.12f * c.Softness : 1f) * LoadFactor(c, w) * w.Load;
             float force = MathF.Sqrt(fx * fx + fy * fy);
             if (force > limit) { fx *= limit / force; fy *= limit / force; }
             float bank = c.SinkResistance * (w.Sink - c.RutRelief * MathF.Min(w.RutAhead, w.Sink)) / c.Radius * w.Load;

@@ -52,7 +52,8 @@ easier than it should be. The curve to compare with belongs to another make, so 
 - **Cornering stiffness:** the paper says "nominal conditions"; compared at 40 kN, which is assumed. It is a road tyre with more than twice our pressure, so part of the
   difference is real. The larger finding is the line after it: our tyre is as stiff under 20 kN as under 40.
 - **Stiffness against pressure:** the same road tyre is measured at 1128 N/mm up and down at 8.5 bar, and calculated at 706 at 4.3 bar and 1506 at 12.8. We have nothing
-  to compare: our tyre does not give way up and down at all (milestone A9).
+  to compare: our tyre does not give way up and down at all ([A9](plans/tyres.md#a9-tyres-that-bend)).
+- **Grip that falls with load** is built and [switched off](plans/tyres.md#a8-grip-that-depends-on-load).
 - **Grip against slip:** no curve for a truck tyre was found that could be read. `SlideRatio` and `SlideSpeed` stay judgement.
 
 ## Rolling
