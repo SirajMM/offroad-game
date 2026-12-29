@@ -19,7 +19,11 @@ namespace Offroad
         public float sensitivity = 0.2f;
 
         /// <summary>The driver's eyes in the frame of the truck; none for a truck without a cab inside.</summary>
-        public Vector3? Eyes;
+        public Vector3? Eyes
+        {
+            get => _eyes;
+            set { _eyes = value; Follow(); }
+        }
 
         private const float WheelLens = 58f, CabLens = 66f, Near = 0.06f;
         private float _yaw = 25f, _pitch = 18f, _targetYaw;
@@ -28,6 +32,7 @@ namespace Offroad
         private float _lens, _near;
         private Quaternion _head;
         private View _now;
+        private Vector3? _eyes;
         private Vector3 _focus;
         private bool _started;
         private readonly RaycastHit[] _hits = new RaycastHit[32];
@@ -54,6 +59,7 @@ namespace Offroad
 
         private void Follow()
         {
+            if (_view == null) return;
             View wanted = NewInterface.CanChange ? (View)Options.Get(Option.View) : View.Behind;
             if (wanted == View.Cab && Eyes == null) wanted = View.Behind;
             if (wanted == _now) return;
@@ -97,7 +103,6 @@ namespace Offroad
                 _targetYaw = target.eulerAngles.y;
                 _started = true;
             }
-            if (_now == View.Cab && Eyes == null) Follow(); // the truck was changed for one without
             ReadDrag();
             _head = Quaternion.Slerp(_head, target.rotation, 1f - Mathf.Exp((Options.Is(Option.LessMovement) ? -5f : -12f) * Time.deltaTime));
 
