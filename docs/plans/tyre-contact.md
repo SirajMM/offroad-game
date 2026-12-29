@@ -93,7 +93,8 @@ only used where something lies on it.
 | The same in mud, most of it for the mud itself | 1.2 to 1.3 ms | 1.4 to 1.5 ms |
 | Garbage in a step | None | None |
 
-**Not measured:** a phone.
+**On a phone,** Galaxy S23 Ultra, development build, a slow circle on the test field, 8 s each, 320 steps seen: a whole physics step takes 0.87 ms today and 0.95 to 0.96 ms with
+the tyres that give way (two runs), 95 % of the steps within 1.24 and 1.21 ms. 60 pictures a second in all runs. Not measured there: mud, logs, a long drive.
 
 Faults found by these tests and repaired, each with a test that stays:
 

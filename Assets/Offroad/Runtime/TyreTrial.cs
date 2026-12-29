@@ -17,6 +17,18 @@ namespace Offroad
         private Trial.GroundLook _ground;
         private bool _shown; // the trial of the truck model, in this test app only
 
+        /// <summary>
+        /// The tyres are chosen here and not in Start: behind the loading page the saved game can be given back before this part starts, and a truck that
+        /// was saved on one kind of tyre does not stand on the other.
+        /// </summary>
+        public static TyreTrial Add(GameObject game, TruckController truck)
+        {
+            var trial = game.AddComponent<TyreTrial>();
+            trial.truck = truck;
+            truck.GivingTyres = Options.Is(Option.NewTyres);
+            return trial;
+        }
+
         private void OnEnable() => Options.Changed += Follow;
         private void OnDisable() => Options.Changed -= Follow;
         private void Start()
