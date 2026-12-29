@@ -304,3 +304,15 @@ A real tyre bends round a stone, and a beam with a mass needs something soft bel
 | `WheelCollider` | See [decision 2](#2-rays-and-one-rigid-body-instead-of-wheelcolliders) |
 
 Price: a step takes 0.1 to 0.14 ms longer in the editor, 0.08 to 0.09 ms on a Galaxy S23 Ultra, the latter measured with the tyres only. Both ways stay in the code until the owner has chosen.
+
+## 32. Ruts everywhere are kept in small pieces of our own, and drawn by the ground shader
+
+**On trial, switched off.** 30 December 2026, for D1 and D2. [Plan and figures](plans/route-ruts.md).
+
+| Way | Judgement |
+|---|---|
+| **Pieces of 1.6 m on the processor, made where a wheel presses; one picture round the truck for the shader** | **Chosen.** Physics and picture read the same millimetres, nothing waits for the graphics chip, 4 MB at most, and it can be saved |
+| Depth worked out on the graphics chip | Cheap for large areas, but the physics would have to read it back some pictures later, and phones differ in rounding: the same drive would not be the same |
+| `RutField` for the whole land | It is one closed field of 10 cm: 744 m of route would need it by the hundred, and it lifts a wheel put back into its own rut by up to 19 cm |
+| Unity's `Terrain` with changed heights | The land is not one, and its finest step is far too coarse for a tyre |
+| Real geometry round the truck | Looks best from low down. Comes after the picture was measured on a phone |
