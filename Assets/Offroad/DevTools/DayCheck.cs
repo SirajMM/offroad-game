@@ -42,10 +42,11 @@ namespace Offroad
                 ("side", On(new Vector3(8f, 0f, 1f)) + 1.7f * Vector3.up, t.TransformPoint(new Vector3(0f, 1f, 3f))),
             };
             string before = Seen();
+            view.aspect = (float)Wide / High; // or places in the picture are worked out for the window
             var light = new Dictionary<string, (float Ahead, float Beside)>();
             Color32[] first = null;
             Daylight day = Daylight.Begin(truck);
-            foreach ((string name, DayTime time, bool lamps) in new[] { ("day", DayTime.Day, false), ("evening", DayTime.Evening, true), ("night", DayTime.Night, true), ("night-dark", DayTime.Night, false), ("day-again", DayTime.Day, false) })
+            foreach ((string name, DayTime time, bool lamps) in new[] { ("first", DayTime.Day, false), ("day", DayTime.Day, false), ("evening", DayTime.Evening, true), ("night", DayTime.Night, true), ("night-dark", DayTime.Night, false), ("day-again", DayTime.Day, false) })
             {
                 day.Show(time, lamps);
                 yield return null;
@@ -56,15 +57,16 @@ namespace Offroad
                     view.fieldOfView = place == "cab" ? 62f : 50f;
                     view.nearClipPlane = place == "cab" ? 0.05f : 0.3f;
                     ground.Draw();
-                    Color32[] all = Picture(view, name == "day-again" ? null : Path.Combine(folder, $"day-{name}-{place}.png"));
+                    Color32[] all = Picture(view, name == "first" ? null : Path.Combine(folder, $"day-{name}-{place}.png"));
                     if (place != "behind") continue;
-                    Vector3 ahead = view.WorldToViewportPoint(On(new Vector3(0f, 0f, 13f))), beside = view.WorldToViewportPoint(On(new Vector3(6.5f, 0f, -1f)));
+                    Vector3 ahead = view.WorldToViewportPoint(On(new Vector3(0f, 0f, 13f))), beside = view.WorldToViewportPoint(On(new Vector3(5.5f, 0f, 0f)));
                     light[name] = (Bright(all, ahead), Bright(all, beside));
                     if (name == "day") first = all;
-                    if (name == "day-again") check.Report("the day comes back as it was", Seen() == before && Apart(first, all) < 1.5f, $"{Apart(first, all):0.00} of 255 apart; {Seen()}");
+                    if (name == "day-again") check.Report("the day comes back as it was", Seen() == before && Apart(first, all) < 1.5f, $"{Apart(first, all):0.00} of 255 apart; {(Seen() == before ? "the same settings" : before + " became " + Seen())}");
                 }
             }
             Object.Destroy(day.gameObject);
+            view.ResetAspect();
             Time.timeScale = 1f;
             check.Report("evening is darker than day, night darkest", light["day"].Beside > light["evening"].Beside && light["evening"].Beside > light["night-dark"].Beside,
                 $"beside the truck {light["day"].Beside:0}, {light["evening"].Beside:0}, {light["night-dark"].Beside:0} of 255");
