@@ -8,7 +8,7 @@ namespace Offroad.Trial
     /// Colours are kept as square roots, so that dark ones stay exact. The second set of texture coordinates holds the way from the middle of a
     /// blade to its edge; the shader widens thin blades far away with it, so that they do not flicker.
     /// </summary>
-    public class GroundShapes
+    public partial class GroundShapes
     {
         private readonly List<Vector3> _points = new List<Vector3>(), _normals = new List<Vector3>(), _sides = new List<Vector3>();
         private readonly List<Color> _colors = new List<Color>();
