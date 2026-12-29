@@ -127,6 +127,8 @@ namespace Offroad
                 Vector3 hub = HubAt(i, _compression[i]), at = w.Grounded ? c.Point : hub, all = _first[i] + _second[i];
                 Vector3 along = ahead * Vector3.Dot(all, ahead), side = right * Vector3.Dot(all, right);
                 _body.AddForce(along + side);
+                // Against a stone the ground pushes ahead of the hub. The axle cannot turn round its own length; its rods hold it on the frame.
+                _body.AddTorque(Vector3.Cross(ahead * Vector3.Dot(at - middle, ahead), up * (Vector3.Dot(all, up) * heavier)));
                 _body.AddTorque(Vector3.Cross(at - centre, along * heavier) + Vector3.Cross(hub - centre, along * (1f - heavier)) + Vector3.Cross(at + up * Vector3.Dot(middle - at, up) - centre, side));
             }
             (float push, float turn) = OnBeam(axle, middle);
