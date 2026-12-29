@@ -26,6 +26,7 @@ namespace Offroad.Core
     public class TruckVoice
     {
         private const int Cylinders = 6, PipeRoom = 2048;
+        private const float FadeTime = 0.12f; // s
         private static readonly int[] Order = { 0, 4, 2, 5, 1, 3 }; // 1-5-3-6-2-4, usual for six in a row
         private readonly VoiceConfig _c;
         private readonly float _rate, _dt;
@@ -40,6 +41,7 @@ namespace Offroad.Core
         private float _pipeEnd, _knock, _knockNoise, _load, _boost, _turbinePhase, _gearPhase, _axlePhase, _winchPhase, _treadPhase, _airLeft, _bubble, _bubbleGoal, _hiss, _low, _low2, _dc, _wander, _open;
         private float _stone;
         private bool _braked;
+        private float _heard; // 0 silent, 1 as loud as it is
 
         /// <summary>A tuned resonance: rings after a knock and dies away.</summary>
         private struct Ring
@@ -87,6 +89,13 @@ namespace Offroad.Core
             _random ^= _random >> 17;
             _random ^= _random << 5;
             return (int)_random * (1f / 2147483648f);
+        }
+
+        /// <summary>The same, but fades out while the game stands still behind a page, and back in after it. Costs nothing while it is silent.</summary>
+        public float Next(in TruckSound s, bool runs)
+        {
+            _heard = Mathx.Clamp01(_heard + (runs ? _dt : -_dt) / FadeTime);
+            return _heard > 0f ? Next(s) * _heard * _heard * (3f - 2f * _heard) : 0f;
         }
 
         /// <summary>The next sample, between -1 and 1.</summary>

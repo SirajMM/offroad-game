@@ -21,6 +21,7 @@ namespace Offroad
         private TruckSound _now;
         private TruckVoice _voice;
         private float _mostTorque, _mostPull, _length, _follow;
+        private volatile bool _runs;
 
         /// <summary>Puts the sound where the engine is.</summary>
         public static void Add(TruckController truck, Winch winch)
@@ -61,6 +62,10 @@ namespace Offroad
             GetComponent<AudioSource>().Play();
         }
 
+        // The map and other pages stop time; without this the engine would hold its last note behind them. While the game hurries, as
+        // behind a loading page, there is nothing to hear either.
+        private void Update() => _runs = Time.timeScale == 1f;
+
         private void FixedUpdate()
         {
             TruckSound s = TruckSound.Of(truck.State, _mostTorque);
@@ -79,12 +84,13 @@ namespace Offroad
         {
             TruckVoice voice = _voice;
             if (voice == null) return;
+            bool runs = _runs;
             TruckSound goal;
             lock (_door) goal = _steps[_newest];
             for (int i = 0; i < data.Length; i += channels)
             {
                 _now = TruckSound.Between(_now, goal, _follow); // glides, because sound and physics have clocks of their own
-                float sample = voice.Next(_now) * volume;
+                float sample = voice.Next(_now, runs) * volume;
                 for (int c = 0; c < channels; c++) data[i + c] *= sample;
             }
         }

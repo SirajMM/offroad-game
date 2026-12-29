@@ -40,6 +40,26 @@ internal static class SoundTests
         float keep = 0f;
         for (int i = 0; i < Rate; i++) keep += voice.Next(heard);
         check("the sound makes no garbage", GC.GetAllocatedBytesForCurrentThread() == before && !float.IsNaN(keep), "");
+
+        // Behind a page that stops time: gone soon, without a crack, and back the same way.
+        voice = new TruckVoice(new VoiceConfig(), Rate);
+        var pulling = new TruckSound { EngineRpm = 1800f, GearboxRpm = 1800f, EngineLoad = 1f, Carried = 1f };
+        float Step(int count, bool runs, bool last, out float loudest)
+        {
+            float jump = 0f, was = 0f;
+            loudest = 0f;
+            for (int i = 0; i < count; i++)
+            {
+                float v = voice.Next(pulling, runs);
+                if (i > 0) jump = MathF.Max(jump, MathF.Abs(v - was));
+                if (!last || i > count / 2) loudest = MathF.Max(loudest, MathF.Abs(v));
+                was = v;
+            }
+            return jump;
+        }
+        Step(Rate, true, false, out float loud);
+        float usual = Step(Rate, true, false, out loud), closing = Step(Rate, false, true, out float left), opening = Step(Rate, true, false, out float again);
+        check("silent while the game stands still, without a crack", left == 0f && closing <= usual * 1.1f && opening <= usual * 1.1f && again > loud * 0.7f, $"loudest {loud:0.00}, then {left:0.00}, then {again:0.00}; largest step {usual:0.000}, {closing:0.000}, {opening:0.000}");
     }
 
     private static float[] Hold(TruckSound s, int seconds)
