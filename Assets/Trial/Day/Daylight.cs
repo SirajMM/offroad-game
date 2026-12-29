@@ -27,6 +27,7 @@ namespace Offroad.Trial
         private Color _sunColour, _skyColour, _sides, _ground, _fog;
         private float _sunStrength, _mirror, _shade;
         private RainFall _fall;
+        private (DayTime, float) _mirrors = (DayTime.Day, 0f);
         private CabDisplay _dials; // only the new truck has them
 
         public DayTime Now { get; private set; }
@@ -96,7 +97,7 @@ namespace Offroad.Trial
             {
                 // The sun 9 degrees up, further round than by day: long shadows across the roads, its light through much air.
                 Quaternion turn = Quaternion.Euler(9f, _sunTurn.eulerAngles.y + 38f, 0f);
-                Light(turn, new Color(1f, 0.60f, 0.30f), 2.3f, Linear(0.20f, 0.235f, 0.33f), Linear(0.25f, 0.195f, 0.165f), Linear(0.085f, 0.066f, 0.050f), Linear(0.36f, 0.25f, 0.20f), _mirror * 0.42f);
+                Light(turn, new Color(1f, 0.60f, 0.30f), 2.3f, Linear(0.20f, 0.235f, 0.33f), Linear(0.25f, 0.195f, 0.165f), Linear(0.085f, 0.066f, 0.050f), Linear(0.36f, 0.25f, 0.20f), _mirror);
                 Sky(1.4f, 0.35f, new Vector4(1.02f, 0.60f, 0.40f), new Vector4(0.30f, 0.36f, 0.54f), new Vector4(1.5f, 0.62f, 0.22f), new Vector4(40f, 20f, 8f), 0f);
                 Shader.SetGlobalVector(DayHaze, new Vector4(0.52f, 0.36f, 0.30f, 1f));
                 Shader.SetGlobalVector(SunHaze, new Vector4(0.62f, 0.27f, 0.095f));
@@ -104,13 +105,19 @@ namespace Offroad.Trial
             else
             {
                 // The moon stands where the sun of the picture is. Far brighter against the lamps than a real one, as in films: an eye gets used to the dark, a screen does not.
-                Light(_sunTurn, new Color(0.62f, 0.76f, 1f), 0.30f, Linear(0.036f, 0.050f, 0.080f), Linear(0.026f, 0.034f, 0.052f), Linear(0.013f, 0.015f, 0.019f), Linear(0.010f, 0.014f, 0.022f), _mirror * 0.035f);
+                Light(_sunTurn, new Color(0.62f, 0.76f, 1f), 0.30f, Linear(0.036f, 0.050f, 0.080f), Linear(0.026f, 0.034f, 0.052f), Linear(0.013f, 0.015f, 0.019f), Linear(0.010f, 0.014f, 0.022f), _mirror);
                 Sky(0.9f, 0.45f, new Vector4(0.020f, 0.028f, 0.044f), new Vector4(0.014f, 0.021f, 0.040f), new Vector4(0.030f, 0.038f, 0.052f), new Vector4(1.6f, 1.7f, 1.8f), 0.5f);
                 Shader.SetGlobalVector(DayHaze, new Vector4(0.018f, 0.025f, 0.040f, 1f));
                 Shader.SetGlobalVector(SunHaze, new Vector4(0.006f, 0.008f, 0.011f));
             }
             Wet(time, rain);
             Follow();
+            // Paint, glass and water mirror the sky that is there now, not that of the day made darker: its bright horizon would still show.
+            if (_mirrors == (time, rain)) return;
+            _mirrors = (time, rain);
+            DynamicGI.UpdateEnvironment();
+            var ground = FindFirstObjectByType<GroundLook>();
+            if (ground != null) ground.MirrorsAgain();
         }
 
         /// <summary>Clouds take most of the sun and all colour from what is there at this time; the haze comes nearer.</summary>
@@ -126,7 +133,7 @@ namespace Offroad.Trial
             Color Grey(Color c, float much) { Color l = c.linear; float g = l.r * 0.3f + l.g * 0.59f + l.b * 0.11f; return new Color(Mathf.Lerp(l.r, g * 0.97f, rain * 0.8f) * much, Mathf.Lerp(l.g, g, rain * 0.8f) * much, Mathf.Lerp(l.b, g * 1.05f, rain * 0.8f) * much).gamma; }
             Vector4 cover = time == DayTime.Day ? new Vector4(0.40f, 0.43f, 0.46f, rain) : time == DayTime.Evening ? new Vector4(0.115f, 0.110f, 0.120f, rain) : new Vector4(0.008f, 0.010f, 0.014f, rain);
             Light(_sun.transform.rotation, Color.Lerp(_sun.color, new Color(0.88f, 0.94f, 1f), rain * 0.8f), _sun.intensity * (1f - 0.80f * rain), Grey(RenderSettings.ambientSkyColor, 0.85f), Grey(RenderSettings.ambientEquatorColor, 0.75f),
-                Grey(RenderSettings.ambientGroundColor, 0.7f), Grey(RenderSettings.fogColor, 0.75f), RenderSettings.reflectionIntensity * 0.55f);
+                Grey(RenderSettings.ambientGroundColor, 0.7f), Grey(RenderSettings.fogColor, 0.75f), RenderSettings.reflectionIntensity);
             if (time == DayTime.Day) Sky(1f, 0.8f, Vector4.one, Vector4.one, Vector4.zero, Vector4.zero, 0f);
             _other.SetVector("_Cover", cover);
             Shader.SetGlobalVector(DayHaze, new Vector4(cover.x * 0.85f, cover.y * 0.85f, cover.z * 0.85f, 2f)); // w above 1: this colour itself, not a share of that of the day

@@ -99,6 +99,10 @@ namespace Offroad
                 _shownFar = -1;
                 _name.text = goal.Name;
                 float size = _name.fontSize, wide = _name.GetPreferredValues(goal.Name).x, far = size * 3.6f, high = size + 13f;
+                // Where there is no room for the name, how far it is; the job card has the name too.
+                bool named = 28f + wide + 8f + far + 10f <= _room.width;
+                _name.enabled = named;
+                if (!named) wide = -4f;
                 _goalWide = 28f + wide + 8f + far + 10f;
                 _goal.sizeDelta = new Vector2(_goalWide, high);
                 Ui.At(_pin, 7f, (high - 16f) * 0.5f, 16f, 16f);

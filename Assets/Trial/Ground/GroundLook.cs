@@ -350,6 +350,17 @@ namespace Offroad.Trial
             }
         }
 
+        /// <summary>Draws them anew, once, after the light has changed.</summary>
+        public void MirrorsAgain()
+        {
+            _mirrored = Time.frameCount;
+            foreach (ReflectionProbe probe in _mirrors)
+            {
+                probe.enabled = true;
+                probe.RenderProbe();
+            }
+        }
+
         private void LateUpdate()
         {
             for (int i = 0; i < _wheels.Length && i < _truck.Wheels.Count; i++) Wheel(i);
