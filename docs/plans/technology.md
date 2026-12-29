@@ -72,12 +72,19 @@ not work on OpenGL ES. [Hiding what is covered](https://docs.unity3d.com/6000.0/
 **Trial:** the forest, with today's trees and with four times as many: draw calls, main and render thread, graphics chip. Our three shaders
 have to support its instancing first. **Risk:** it saves processor time, and our bottleneck is the graphics chip.
 
+**Learned on 29 December 2026:** all trees beyond 80 m together cost only 6 to 8 % of a picture today. A way to draw them cheaper cannot save more than that; it becomes
+important when there are four times as many.
+
 ## T4. Sharp picture from fewer pixels
 
 2x edge smoothing at 65 to 85 % resolution today. STP is built in, [needs compute shaders, not OpenGL ES](https://docs.unity3d.com/6000.0/Documentation/Manual/urp/stp/stp-upscaler.html),
 and switches temporal smoothing on, which [does not work with](https://docs.unity3d.com/6000.0/Documentation/Manual/urp/anti-aliasing.html) MSAA.
 FSR 1 and plain scaling are the simpler ways. **Trial:** needles, wire, ruts and wheels, standing and driving, with STP at 60 to 75 %
 against today. Look for smearing behind the wheels. **Decides** how much room the graphics chip has for everything in C and D.
+
+**Tried on 29 December 2026, standing still** ([figures and pictures judged](../performance.md#ways-to-a-cheaper-picture)): **STP is out for this phone,** it costs 30 to 99 % more than
+today. Plain scaling to 65 % with the same edge smoothing saves about 20 % and looks nearly the same. MSAA with 2 samples stays: every other way of smoothing costs as much or
+more. Driving was not compared.
 
 ## T5. Easing off before the phone gets hot
 

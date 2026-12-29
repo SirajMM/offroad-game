@@ -200,6 +200,30 @@ The game's own `FixedUpdate` code took 0.17 to 0.18 ms a frame. This says little
   with the limit do not show savings.
 - **Budgets** of the [roadmap](roadmap.md) in milliseconds need the clock beside them. A weaker phone has less to give at any clock; none was measured.
 
+## Ways to a cheaper picture
+
+29 December 2026, Galaxy S23 Ultra, a trial that is never merged, each way alone from the same camera place, twice
+([all lines](results/2026-12-29-galaxy-s23-ultra-picture-savings.txt)). In cycles of the graphics chip against today: 85 % of the resolution, MSAA with 2 samples.
+
+| Way | Ridge | Forest | The picture, by eye |
+|---|---|---|---|
+| **Resolution 65 %, same edge smoothing** | **-19 %** | **-21 %** | A little softer; hard to see at the size of a phone |
+| FSR at 65 %, same edge smoothing | -4 % | -2 % | Ground sharper, a little noisy |
+| No edge smoothing | -12 % | -10 % | Steps at branches and ridges |
+| FXAA | -1 % | +1 % | Soft edges |
+| SMAA, low | 0 % | +3 % | Good edges, needles less so |
+| TAA | +12 % | +25 % | Smooth; ground loses detail |
+| STP from 60 % | +30 % | +58 % | The best edges. **19 ms a frame on the ridge: misses 60** |
+| STP from 75 % | +69 % | +99 % | **22 to 25 ms a frame: misses 60** |
+| Needles with simpler light | -12 % | 0 % | Shadows of trees turn into solid shapes: **not usable like this** |
+| Trees beyond 80 m as pictures | -9 % | -6 % | Trees look thinner: **not good enough yet.** Processor 0.4 to 0.7 ms less |
+| No trees beyond 80 m, only to compare | -8 % | -6 % | - |
+
+- **The number of pixels is what counts,** not the far trees: all of them together are 6 to 8 %.
+- **Proposed next:** let the resolution that adapts start at 75 % instead of 85 %, compared by the owner's eye while driving; then look at the ground, which covers most of the picture.
+- **Nothing was changed in the game.** Two runs of each way differ by less than 2 %. Clock 295 MHz on the ridge, 220 in the forest; where a way needed a higher clock, its
+  cycles look a little dearer than they are.
+
 ## What fills the memory
 
 29 December 2026, **Galaxy S23 Ultra**, development build of phase 1.4 with the memory check, truck standing, picture 1968 x 918
