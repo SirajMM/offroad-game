@@ -49,12 +49,17 @@ Shader "Trial/Cover"
             {
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;
-                half3 normalWS : TEXCOORD1;
-                centroid half4 color : TEXCOORD2; // a: height in the plant, 0 at the root
-                centroid half4 air : TEXCOORD3; // centroid: with MSAA a thin sliver is else read beside itself, far too bright
-                half shade : TEXCOORD5;
                 #if defined(_STONE)
+                half3 normalWS : TEXCOORD1;
+                centroid half4 color : TEXCOORD2; // a: height above the root
+                centroid half4 air : TEXCOORD3; // centroid: with MSAA a thin sliver is else read beside itself, far too bright
                 float2 uv : TEXCOORD4;
+                half shade : TEXCOORD5;
+                #else
+                // Blades and leaves are too small for light of their own at each point: it is worked out at the corners.
+                // Handed on as square roots, so that a blade stays as dark between root and tip as with light at each point.
+                centroid half3 sun : TEXCOORD1;  // what the sun gives, without its shadow
+                centroid half3 soft : TEXCOORD2; // what the sky gives, and the air before it
                 #endif
             };
 
@@ -99,7 +104,6 @@ Shader "Trial/Cover"
                 Seen o;
                 o.positionWS = piece.at + p;
                 o.positionCS = TransformWorldToHClip(o.positionWS);
-                o.normalWS = n;
                 half3 color = i.color.rgb * i.color.rgb * _Tint.rgb * (0.68 + 0.64 * tone);
                 #if defined(_STONE)
                 color *= 4;
@@ -110,19 +114,34 @@ Shader "Trial/Cover"
                 color = lerp(color, dot(color, half3(0.35, 0.6, 0.05)) * half3(1.75, 1.22, 0.48), dry * dry * dry * 0.6);
                 #endif
                 color = lerp(dot(color, half3(0.3, 0.6, 0.1)), color, 0.82);
-                o.shade = 1 - 0.62 * below;
+                half4 air = AirOrFog(o.positionWS, o.positionCS.z);
+                half shade = 1 - 0.62 * below;
+                #if defined(_STONE)
+                o.normalWS = n;
+                o.shade = shade;
                 o.color = half4(color, i.color.a);
-                o.air = AirOrFog(o.positionWS, o.positionCS.z);
+                o.air = air;
+                #else
+                half high = i.color.a, facing = dot(n, _MainLightPosition.xyz);
+                shade *= UnderTruck(o.positionWS);
+                // Light also comes through leaves, and little gets down to the roots.
+                half through = saturate(dot(normalize(o.positionWS - eye), _MainLightPosition.xyz)) * 0.8 + 0.25;
+                color = max(color, 0) * air.a;
+                o.sun = sqrt(color * _MainLightColor.rgb * ((saturate(facing * 0.8 + 0.2) + through * high * half3(1.0, 1.1, 0.45)) * lerp(0.35, 1, high)));
+                o.soft = sqrt(color * SoftLight(n) * (lerp(0.28, 1, high) * shade) + air.rgb);
+                #endif
                 return o;
             }
 
             half4 Frag(Seen i) : SV_Target
             {
+                #if !defined(_STONE)
+                return half4(i.sun * i.sun * SunAt(i.positionWS) + i.soft * i.soft, 1);
+                #else
                 half3 n = normalize(i.normalWS), color = max(i.color.rgb, 0);
                 half3 sun = _MainLightColor.rgb * SunAt(i.positionWS);
                 half facing = dot(n, _MainLightPosition.xyz);
                 half shade = UnderTruck(i.positionWS) * i.shade;
-                #if defined(_STONE)
                 half3 grain = SAMPLE_TEXTURE2D(_Grain, sampler_Grain, i.uv).rgb;
                 color *= grain;
                 // Moss keeps to the top, and grows out of the hollows of what it lies on.
@@ -137,15 +156,8 @@ Shader "Trial/Cover"
                     half3 view = GetWorldSpaceNormalizeViewDir(i.positionWS), middle = normalize(view + _MainLightPosition.xyz);
                     result += sun * pow(saturate(dot(n, middle)), 40) * _Smooth * 0.5;
                 }
-                #else
-                half high = i.color.a;
-                // Light also comes through leaves, and little gets down to the roots.
-                half3 view = GetWorldSpaceNormalizeViewDir(i.positionWS);
-                half through = saturate(dot(-view, _MainLightPosition.xyz)) * 0.8 + 0.25;
-                half3 light = sun * (saturate(facing * 0.8 + 0.2) + through * high * half3(1.0, 1.1, 0.45)) * lerp(0.35, 1, high) + SoftLight(n) * lerp(0.28, 1, high) * shade;
-                half3 result = color * light;
-                #endif
                 return half4(result * i.air.a + i.air.rgb, 1);
+                #endif
             }
             ENDHLSL
         }

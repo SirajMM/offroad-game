@@ -17,25 +17,26 @@ namespace Offroad.Trial
         private readonly Land _land;
         private readonly GroundMap _map;
         private readonly Dictionary<Collider, int> _floors = new Dictionary<Collider, int>(); // 0 not ground, 1 field, 2 land
-        public readonly Scatter Scatter;
+        /// <summary>The kinds of this layer; <see cref="ForestFloor"/> draws them together with its own.</summary>
+        public readonly Scatter.Kind[] Kinds;
 
         public GroundCover(Land land, GroundMap map, Material plant, Material stone)
         {
             _land = land;
             _map = map;
-            Scatter.Kind Of(Mesh near, Mesh far, float swap, float end, Material m) => new Scatter.Kind { Near = near, Far = far, Swap = swap, End = end, Material = m };
-            var kinds = new Scatter.Kind[10];
-            kinds[(int)K.Grass] = Of(GroundShapes.Grass(1, 26, 3, 0.0042f, 0.17f), GroundShapes.Grass(1, 11, 1, 0.0080f, 0.17f), 6.5f, 32f, plant);
-            kinds[(int)K.Tall] = Of(GroundShapes.Grass(2, 26, 4, 0.0045f, 0.36f), GroundShapes.Grass(2, 10, 2, 0.008f, 0.36f), 9f, 44f, plant);
+            Scatter.Kind Of(Mesh near, Mesh far, float swap, float end, Material m, Mesh plainest = null, float last = float.MaxValue) => new Scatter.Kind { Near = near, Far = far, Plainest = plainest, Swap = swap, Last = last, End = end, Material = m };
+            Scatter.Kind[] kinds = Kinds = new Scatter.Kind[10];
+            kinds[(int)K.Grass] = Of(GroundShapes.Grass(1, 26, 3, 0.0042f, 0.17f), GroundShapes.Grass(1, 24, 2, 0.0048f, 0.17f), 5.5f, 32f, plant, GroundShapes.Grass(1, 11, 1, 0.0080f, 0.17f), 11f);
+            kinds[(int)K.Tall] = Of(GroundShapes.Grass(2, 26, 4, 0.0045f, 0.36f), GroundShapes.Grass(2, 20, 2, 0.0055f, 0.36f), 7f, 44f, plant, GroundShapes.Grass(2, 10, 2, 0.008f, 0.36f), 12f);
             kinds[(int)K.Fern] = Of(GroundShapes.Fern(3, 8, 11), GroundShapes.Fern(3, 6, 4), 8f, 36f, plant);
             kinds[(int)K.Low] = Of(GroundShapes.Low(4, 12, 6), GroundShapes.Low(4, 7, 3), 6f, 26f, plant);
-            kinds[(int)K.YoungFir] = Of(GroundShapes.YoungFir(5, 9, 7, 7), GroundShapes.YoungFir(5, 7, 5, 3), 12f, 50f, plant);
+            kinds[(int)K.YoungFir] = Of(GroundShapes.YoungFir(5, 9, 7, 7), GroundShapes.YoungFir(5, 7, 5, 3), 12f, 50f, plant, GroundShapes.YoungFir(5, 7, 4, 2), 27f);
             kinds[(int)K.Stone] = Of(GroundShapes.Stone(6, 1, 0.75f, 0f), GroundShapes.Stone(6, 0, 0.75f, 0f), 9f, 30f, stone);
             kinds[(int)K.Slab] = Of(GroundShapes.Stone(7, 1, 0.45f, 0f), GroundShapes.Stone(7, 0, 0.45f, 0f), 9f, 30f, stone);
             kinds[(int)K.Twig] = Of(GroundShapes.Twig(8, 5, false), GroundShapes.Twig(8, 3, false), 6f, 20f, plant);
             kinds[(int)K.FirTwig] = Of(GroundShapes.Twig(9, 3, true), GroundShapes.Twig(9, 3, true), 6f, 15f, plant);
             kinds[(int)K.Needles] = Of(GroundShapes.Needles(10, 46), GroundShapes.Needles(10, 20), 4f, 9f, plant);
-            Scatter = new Scatter(kinds, Fill);
+            kinds[(int)K.YoungFir].High = 2.2f;
         }
 
         private static uint Next(ref uint state)
@@ -43,7 +44,9 @@ namespace Offroad.Trial
             unchecked { state = state * 1664525u + 1013904223u; uint h = state; h = (h ^ (h >> 15)) * 2246822519u; return h ^ (h >> 13); }
         }
 
-        private void Fill(float x0, float z0, List<(int, Piece)> found)
+        /// <param name="first">Number of the first kind of this layer in the list.</param>
+        /// <param name="taken">Where dense plants of the forest floor stand already (x, z, radius, share that is left out): grass inside them would hardly be seen.</param>
+        public void Fill(float x0, float z0, int first, List<Vector4> taken, List<(int, Piece)> found)
         {
             unchecked
             {
@@ -95,6 +98,12 @@ namespace Offroad.Trial
                     else if ((pick -= needles) < 0f) kind = K.Needles;
                     else continue;
 
+                    if (kind == K.Grass || kind == K.Tall || kind == K.Low || kind == K.Fern)
+                    {
+                        float left = 1f;
+                        foreach (Vector4 t in taken) if ((t.x - x) * (t.x - x) + (t.y - z) * (t.y - z) < t.z * t.z) left *= 1f - t.w;
+                        if (tone * 7.13f % 1f > left) continue;
+                    }
                     // Where the ground that wheels touch really is: a house, a rock, a trunk or mud there means nothing grows.
                     if (!Physics.Raycast(new Vector3(x, 260f, z), Vector3.down, out RaycastHit hit, 400f, ~(1 << 2), QueryTriggerInteraction.Ignore)) continue;
                     if (Floor(hit.collider) == 0) continue;
@@ -123,7 +132,7 @@ namespace Offroad.Trial
                     }
                     piece.LeanX = up.x * lean;
                     piece.LeanZ = up.z * lean;
-                    found.Add(((int)kind, piece));
+                    found.Add((first + (int)kind, piece));
                 }
             }
         }

@@ -22,14 +22,26 @@ namespace Offroad.Trial
         private readonly Dictionary<Vector2Int, List<Vector4>> _trunks = new Dictionary<Vector2Int, List<Vector4>>(); // x, z, size, turn; per square
         private readonly Dictionary<Vector2Int, List<Vector2>> _between = new Dictionary<Vector2Int, List<Vector2>>();
         private readonly Scatter.Kind _shade;
+        private readonly GroundCover _cover;
+        private readonly Scatter.Kind[] _own;
+        private readonly List<Vector4> _taken = new List<Vector4>();
+        private bool _shades;
         public readonly Scatter Floor, Roads;
         public int Safe { get; private set; }
 
         /// <summary>Whether the round shades below things are drawn.</summary>
-        public bool Shades { set => _shade.Hidden = !value; }
+        public bool Shades { set => _shades = value; }
+
+        /// <summary>Which of the two layers of plants are drawn. They are one list, so that they do not stand inside each other.</summary>
+        public void Show(bool floor, bool cover)
+        {
+            foreach (Scatter.Kind k in _own) k.Hidden = !floor;
+            _shade.Hidden = !floor || !_shades;
+            foreach (Scatter.Kind k in _cover.Kinds) k.Hidden = !cover;
+        }
 
         /// <param name="trees">x, z, size of every tree.</param>
-        public ForestFloor(Land land, GroundMap map, List<Vector3> trees, Material plant, Material stone, Material wood, Material moss, Material gravel, Material shade)
+        public ForestFloor(Land land, GroundMap map, GroundCover cover, List<Vector3> trees, Material plant, Material stone, Material wood, Material moss, Material gravel, Material shade)
         {
             _land = land;
             _map = map;
@@ -46,20 +58,37 @@ namespace Offroad.Trial
 
             Scatter.Kind Of(Mesh near, Mesh far, float swap, float end, Material m, Mesh plainest = null, float last = float.MaxValue) => new Scatter.Kind { Near = near, Far = far, Plainest = plainest, Swap = swap, Last = last, End = end, Material = m };
             var kinds = new Scatter.Kind[13];
-            kinds[(int)K.Carpet] = Of(GroundShapes.Carpet(61, 95, 22, 1f, false), GroundShapes.Carpet(61, 46, 12, 1.75f, true), 7f, 46f, plant, GroundShapes.Carpet(61, 15, 5, 3.0f, true), 17f);
-            kinds[(int)K.Meadow] = Of(GroundShapes.Meadow(62, 60, 2, 0.0050f), GroundShapes.Meadow(62, 34, 1, 0.0080f), 7f, 46f, plant, GroundShapes.Meadow(62, 14, 1, 0.016f), 17f);
+            kinds[(int)K.Carpet] = Of(GroundShapes.Carpet(61, 95, 22, 1f, false), GroundShapes.Carpet(61, 46, 12, 1.75f, true), 8.5f, 46f, plant, GroundShapes.Carpet(61, 15, 5, 3.0f, true), 19f);
+            kinds[(int)K.Meadow] = Of(GroundShapes.Meadow(62, 60, 2, 0.0050f), GroundShapes.Meadow(62, 34, 1, 0.0080f), 8.5f, 46f, plant, GroundShapes.Meadow(62, 14, 1, 0.016f), 19f);
             kinds[(int)K.Fern] = Of(GroundShapes.TallFern(63, 9, 15, false), GroundShapes.TallFern(63, 8, 8, true), 9f, 44f, plant, GroundShapes.TallFern(63, 6, 4, true), 21f);
             kinds[(int)K.Bush] = Of(GroundShapes.Bush(64, 11, 17, 1f, false), GroundShapes.Bush(64, 11, 9, 1.45f, true), 10f, 48f, plant, GroundShapes.Bush(64, 9, 4, 2.3f, true), 24f);
-            kinds[(int)K.Sapling] = Of(GroundShapes.YoungFir(65, 10, 7, 7), GroundShapes.YoungFir(65, 8, 5, 3), 12f, 60f, plant);
+            kinds[(int)K.Sapling] = Of(GroundShapes.YoungFir(65, 10, 7, 7), GroundShapes.YoungFir(65, 8, 5, 3), 13f, 60f, plant, GroundShapes.YoungFir(65, 8, 4, 2), 27f);
             kinds[(int)K.Branch] = Of(GroundShapes.Branch(66, false), GroundShapes.Branch(66, true), 8f, 34f, plant);
             kinds[(int)K.Log] = Of(GroundShapes.DeadLog(67, 8, 11), GroundShapes.DeadLog(67, 4, 6), 13f, 55f, wood);
             kinds[(int)K.Stump] = Of(GroundShapes.Stump(68, 16), GroundShapes.Stump(68, 8), 12f, 50f, wood);
             kinds[(int)K.Roots] = Of(GroundShapes.Roots(69, 7, 6), GroundShapes.Roots(69, 6, 2), 9f, 34f, wood);
             kinds[(int)K.Moss] = Of(GroundShapes.Moss(70, 4, 13), GroundShapes.Moss(70, 2, 8), 8f, 36f, moss);
-            kinds[(int)K.Stone] = Of(GroundShapes.Stone(71, 2, 0.6f, 0.05f), GroundShapes.Stone(71, 1, 0.6f, 0f), 9f, 38f, stone);
+            kinds[(int)K.Stone] = Of(GroundShapes.Stone(71, 2, 0.6f, 0.05f), GroundShapes.Stone(71, 1, 0.6f, 0f), 8f, 38f, stone, GroundShapes.Stone(71, 0, 0.6f, 0f), 18f);
             kinds[(int)K.Litter] = Of(GroundShapes.Litter(72, 70, 26, 1), GroundShapes.Litter(72, 12, 22, 0), 4.5f, 13f, plant);
             kinds[(int)K.Shade] = _shade = Of(GroundShapes.Shadow(), GroundShapes.Shadow(), 60f, 50f, shade);
-            Floor = new Scatter(kinds, Fill);
+            kinds[(int)K.Sapling].High = 2.2f;
+            kinds[(int)K.Bush].High = kinds[(int)K.Log].High = kinds[(int)K.Roots].High = 2.0f;
+            _own = kinds;
+            _cover = cover;
+            var both = new Scatter.Kind[kinds.Length + cover.Kinds.Length];
+            kinds.CopyTo(both, 0);
+            cover.Kinds.CopyTo(both, kinds.Length);
+            Floor = new Scatter(both, (x, z, found) =>
+            {
+                Fill(x, z, found);
+                _taken.Clear();
+                foreach ((int kind, Piece p) in found)
+                {
+                    (float wide, float share) = (K)kind == K.Meadow ? (0.35f, 0.15f) : (K)kind == K.Carpet ? (0.45f, 0.45f) : (K)kind == K.Fern ? (0.35f, 0.5f) : (K)kind == K.Bush ? (0.40f, 0.6f) : (K)kind == K.Moss || (K)kind == K.Stone ? (0.42f, 1f) : (0f, 0f);
+                    if (wide > 0f) _taken.Add(new Vector4(p.At.x, p.At.z, wide * p.Size, share));
+                }
+                cover.Fill(x, z, kinds.Length, _taken, found);
+            });
 
             var edges = new Scatter.Kind[4];
             edges[(int)E.Coarse] = Of(GroundShapes.Pebbles(81, 11, 5, 0.045f), GroundShapes.Pebbles(81, 7, 4, 0.050f), 6f, 28f, gravel);

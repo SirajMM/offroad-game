@@ -37,6 +37,8 @@ namespace Offroad.Trial
             public Mesh Plainest;
             public float Last = float.MaxValue;
             public bool Hidden;
+            /// <summary>No part of it is further from its place than this, m, at size 1.</summary>
+            public float High = 0.9f;
 
             internal int Level(float away) => Hidden || away > End ? 3 : away > Last ? 2 : away > Swap ? 1 : 0;
             internal Mesh Of(int level) => level == 0 ? Near : level == 1 ? Far : Plainest;
@@ -49,7 +51,7 @@ namespace Offroad.Trial
         {
             public Piece[] Pieces = Array.Empty<Piece>();
             public int[] Starts; // per kind, and the end
-            public float Low, High;
+            public float Low, Top; // lowest place, and highest point of anything that stands here
             public bool Old;
         }
 
@@ -66,13 +68,25 @@ namespace Offroad.Trial
         private readonly List<Vector2Int> _gone = new List<Vector2Int>();
         private readonly List<(int Kind, Piece Piece)> _found = new List<(int, Piece)>(1024);
         private readonly Plane[] _planes = new Plane[6];
-        private readonly List<(Square Square, float Away)> _seen = new List<(Square, float)>();
+        private struct Seen { public Square Square; public float Near, Far, Beyond; }
+        private readonly List<Seen> _seen = new List<Seen>();
+        private readonly float[] _low;
+        private readonly int _half, _wide;
         private readonly Piece[] _all = new Piece[Most];
         private readonly GraphicsBuffer _buffer, _orders;
         private readonly GraphicsBuffer.IndirectDrawIndexedArgs[] _order;
         private readonly MaterialPropertyBlock[] _blocks;
-        private long _last;
-        private int _filled;
+        private int _filled, _last = -1, _lastHidden;
+        private float _lastWide;
+        private Vector3 _lastEye, _lastWay, _lastUp;
+
+        /// <summary>For the test only: leaves nothing out, so that it can be seen whether something was missing.</summary>
+        public static bool Everything;
+        private bool _lastEverything;
+        private Vector3 _shapesFrom;
+        /// <summary>How long choosing took the last time, ms, and how often it was done.</summary>
+        public double Took { get; private set; }
+        public int Times { get; private set; }
 
         public bool Ready { get; private set; }
         public int Drawn { get; private set; }
@@ -91,6 +105,9 @@ namespace Offroad.Trial
             int r = Mathf.CeilToInt(_reach / Side) + 1;
             for (int z = -r; z <= r; z++) for (int x = -r; x <= r; x++) if (new Vector2(x, z).magnitude * Side < _reach + Side) _ring.Add(new Vector2Int(x, z));
             _ring.Sort((a, b) => a.sqrMagnitude.CompareTo(b.sqrMagnitude));
+            _half = r;
+            _wide = r * 2 + 1;
+            _low = new float[_wide * _wide];
             _buffer = new GraphicsBuffer(GraphicsBuffer.Target.Structured, Most, 32);
             _order = new GraphicsBuffer.IndirectDrawIndexedArgs[kinds.Length * Levels];
             _orders = new GraphicsBuffer(GraphicsBuffer.Target.IndirectArguments, _order.Length, GraphicsBuffer.IndirectDrawIndexedArgs.size);
@@ -114,26 +131,26 @@ namespace Offroad.Trial
         /// <param name="time">Most time for filling squares in this picture, s.</param>
         public void Draw(Camera view, float time)
         {
-            Vector3 eye = view.transform.position;
+            Transform t = view.transform;
+            Vector3 eye = t.position;
             var here = new Vector2Int(Mathf.FloorToInt(eye.x / Side), Mathf.FloorToInt(eye.z / Side));
             Fill(here, time);
-            GeometryUtility.CalculateFrustumPlanes(view, _planes);
-            _seen.Clear();
-            long now = _filled;
-            foreach (Vector2Int step in _ring)
+            int hidden = 0;
+            foreach (Kind k in _kinds) hidden = unchecked(hidden * 2 + (k.Hidden ? 1 : 0));
+            // What is chosen holds a little beyond the picture, so it is chosen again only after the camera has moved.
+            float wide = view.projectionMatrix.m00;
+            if (Everything != _lastEverything || _filled != _last || hidden != _lastHidden || wide != _lastWide || (eye - _lastEye).sqrMagnitude > Move * Move || Vector3.Dot(t.forward, _lastWay) < TurnCos || Vector3.Dot(t.up, _lastUp) < TurnCos)
             {
-                if (!_squares.TryGetValue(here + step, out Square s) || s.Pieces.Length == 0) continue;
-                var middle = new Vector3((here.x + step.x + 0.5f) * Side, (s.Low + s.High) * 0.5f, (here.y + step.y + 0.5f) * Side);
-                var box = new Bounds(middle, new Vector3(Side + 0.6f, s.High - s.Low + 1.4f, Side + 0.6f));
-                if (!GeometryUtility.TestPlanesAABB(_planes, box)) continue;
-                float away = Mathf.Sqrt(box.SqrDistance(eye));
-                if (away > _reach) continue;
-                _seen.Add((s, away));
-                int level = 0;
-                foreach (Kind k in _kinds) level = unchecked(level * 5 + k.Level(away));
-                now = unchecked(now * 1000003 + s.GetHashCode() * 31 + level);
+                (_last, _lastHidden, _lastWide, _lastEye, _lastWay, _lastUp) = (_filled, hidden, wide, eye, t.forward, t.up);
+                _lastEverything = Everything;
+                double before = Time.realtimeSinceStartupAsDouble;
+                // With everything drawn, shapes are still those chosen last: the test asks what is missing, not where a shape changes.
+                if (!Everything) _shapesFrom = eye;
+                Choose(view, here, _shapesFrom);
+                Gather(_shapesFrom);
+                Took = (Time.realtimeSinceStartupAsDouble - before) * 1000.0;
+                Times++;
             }
-            if (now != _last) { _last = now; Gather(); }
 
             Orders = 0;
             var bounds = new Bounds(eye, Vector3.one * (_reach * 2f + 60f));
@@ -145,6 +162,57 @@ namespace Offroad.Trial
                 Graphics.RenderMeshIndirect(how, k.Of(i % Levels), _orders, 1, i);
                 Orders++;
             }
+        }
+
+        // How far the camera may go and turn before things are chosen again, and how far beyond the picture they are kept for it.
+        private const float Move = 0.25f, TurnCos = 0.99966f, Beyond = 0.30f, BeyondFar = 0.03f; // 1.5 degrees
+
+        /// <summary>The squares that can be seen, from near to far: inside the picture and not behind a hill.</summary>
+        private void Choose(Camera view, Vector2Int here, Vector3 eye)
+        {
+            GeometryUtility.CalculateFrustumPlanes(view, _planes);
+            _seen.Clear();
+            for (int z = 0; z < _wide; z++)
+            for (int x = 0; x < _wide; x++)
+                _low[z * _wide + x] = _squares.TryGetValue(new Vector2Int(here.x + x - _half, here.y + z - _half), out Square s) && s.Pieces.Length >= 12 ? s.Low - 0.45f : float.MinValue;
+            foreach (Vector2Int step in _ring)
+            {
+                if (!_squares.TryGetValue(here + step, out Square s) || s.Pieces.Length == 0) continue;
+                float x = (here.x + step.x) * Side, z = (here.y + step.y) * Side;
+                var box = new Bounds(new Vector3(x + Side * 0.5f, (s.Low + s.Top) * 0.5f, z + Side * 0.5f), new Vector3(Side + 0.6f, s.Top - s.Low + 0.4f, Side + 0.6f));
+                float near = Mathf.Sqrt(box.SqrDistance(eye));
+                if (near > _reach) continue;
+                float beyond = Beyond + near * BeyondFar;
+                var wider = new Bounds(box.center, box.size + Vector3.one * (2f * beyond));
+                if (!Everything && (!GeometryUtility.TestPlanesAABB(_planes, wider) || Behind(eye, here, step, x, z, s.Top, near))) continue;
+                Vector3 e = box.extents, d = box.center - eye;
+                float far = new Vector3(Mathf.Abs(d.x) + e.x, Mathf.Abs(d.y) + e.y, Mathf.Abs(d.z) + e.z).magnitude;
+                _seen.Add(new Seen { Square = s, Near = near, Far = far, Beyond = beyond });
+            }
+        }
+
+        /// <summary>Whether the ground between hides all of a square: looked at along three lines to its top, against the lowest place of each square on the way.</summary>
+        private bool Behind(Vector3 eye, Vector2Int here, Vector2Int step, float x, float z, float top, float near)
+        {
+            if (near < 9f) return false;
+            var middle = new Vector2(x + Side * 0.5f, z + Side * 0.5f);
+            Vector2 way = middle - new Vector2(eye.x, eye.z);
+            float length = way.magnitude;
+            Vector2 across = new Vector2(-way.y, way.x) / length;
+            for (int ray = -1; ray <= 1; ray++)
+            {
+                Vector2 to = middle + across * (ray * 3.1f) - new Vector2(eye.x, eye.z);
+                bool hidden = false;
+                // The lines rise with the eye held a little higher than it is: it may move before this is looked at again.
+                for (float at = 5f; at < length - 4f && !hidden; at += 2f)
+                {
+                    float part = at / length;
+                    int cx = Mathf.FloorToInt((eye.x + to.x * part) / Side) - here.x + _half, cz = Mathf.FloorToInt((eye.z + to.y * part) / Side) - here.y + _half;
+                    hidden = cx >= 0 && cz >= 0 && cx < _wide && cz < _wide && _low[cz * _wide + cx] > Mathf.Lerp(eye.y + 0.3f, top, part);
+                }
+                if (!hidden) return false;
+            }
+            return true;
         }
 
         private void Fill(Vector2Int here, float time)
@@ -165,8 +233,8 @@ namespace Offroad.Trial
                 Array.Clear(s.Starts, 0, s.Starts.Length);
                 s.Pieces = new Piece[_found.Count];
                 s.Low = float.MaxValue;
-                s.High = float.MinValue;
-                foreach ((int kind, Piece p) in _found) { s.Starts[kind + 1]++; s.Low = Mathf.Min(s.Low, p.At.y); s.High = Mathf.Max(s.High, p.At.y); }
+                s.Top = float.MinValue;
+                foreach ((int kind, Piece p) in _found) { s.Starts[kind + 1]++; s.Low = Mathf.Min(s.Low, p.At.y); s.Top = Mathf.Max(s.Top, p.At.y + _kinds[kind].High * Mathf.Max(1f, p.Size)); }
                 for (int k = 0; k < _kinds.Length; k++) s.Starts[k + 1] += s.Starts[k];
                 int at0 = 0;
                 for (int k = 0; k < _kinds.Length; k++) foreach ((int kind, Piece p) in _found) if (kind == k) s.Pieces[at0++] = p;
@@ -177,23 +245,39 @@ namespace Offroad.Trial
             foreach (Vector2Int at in _gone) _squares.Remove(at);
         }
 
-        private void Gather()
+        private void Gather(Vector3 eye)
         {
             int count = 0;
             Triangles = 0;
             for (int i = 0; i < _order.Length; i++)
             {
-                int first = count, k = i / Levels;
+                int first = count, k = i / Levels, level = i % Levels;
                 Kind kind = _kinds[k];
-                foreach ((Square s, float away) in _seen)
+                Mesh mesh = kind.Of(level);
+                if (mesh == null || kind.Hidden) { _order[i] = default; continue; }
+                foreach (Seen seen in _seen)
                 {
-                    if (kind.Level(away) != i % Levels) continue;
-                    int n = Mathf.Min(s.Starts[k + 1] - s.Starts[k], Most - count);
-                    Array.Copy(s.Pieces, s.Starts[k], _all, count, n);
-                    count += n;
+                    Square s = seen.Square;
+                    int from = s.Starts[k], to = Mathf.Min(s.Starts[k + 1], from + Most - count);
+                    if (from >= to || kind.Level(seen.Near) > level || kind.Level(seen.Far) < level) continue;
+                    if (seen.Near > 14f && seen.Far < kind.End * 0.72f && kind.Level(seen.Near) == kind.Level(seen.Far))
+                    {
+                        Array.Copy(s.Pieces, from, _all, count, to - from);
+                        count += to - from;
+                        continue;
+                    }
+                    for (int n = from; n < to; n++)
+                    {
+                        ref Piece p = ref s.Pieces[n];
+                        float away = (p.At - eye).magnitude;
+                        if (kind.Level(away) != level) continue;
+                        // The shader lets them shrink away one after the other; those that are gone need not be drawn.
+                        float own = p.Look * 7.31f;
+                        if (!Everything && away - Beyond > kind.End * (0.72f + 0.28f * (own - Mathf.Floor(own)))) continue;
+                        if (!Everything && seen.Near <= 14f && Outside(p.At, kind.High * Mathf.Max(1f, p.Size) + seen.Beyond)) continue;
+                        _all[count++] = p;
+                    }
                 }
-                Mesh mesh = kind.Of(i % Levels);
-                if (mesh == null) { _order[i] = default; continue; }
                 _blocks[i].SetFloat(FirstId, first);
                 _order[i] = new GraphicsBuffer.IndirectDrawIndexedArgs { indexCountPerInstance = mesh.GetIndexCount(0), instanceCount = (uint)(count - first) };
                 Triangles += (count - first) * (long)mesh.GetIndexCount(0) / 3;
@@ -201,6 +285,21 @@ namespace Offroad.Trial
             Drawn = count;
             _buffer.SetData(_all, 0, 0, count);
             _orders.SetData(_order);
+        }
+
+        private bool Outside(Vector3 at, float radius)
+        {
+            for (int i = 0; i < 4; i++) if (_planes[i].GetDistanceToPoint(at) < -radius) return true; // the sides of the picture
+            return false;
+        }
+
+        /// <summary>Pieces and triangles of each kind for each step of detail, as drawn last.</summary>
+        public string Tell()
+        {
+            var t = new System.Text.StringBuilder();
+            for (int i = 0; i < _order.Length; i++)
+                if (_order[i].instanceCount > 0) t.Append($" {_kinds[i / Levels].Near.name}{i / Levels}/{i % Levels}: {_order[i].instanceCount} x {_order[i].indexCountPerInstance / 3} = {_order[i].instanceCount * _order[i].indexCountPerInstance / 3000}k ({_kinds[i / Levels].Of(i % Levels).vertexCount} corners);");
+            return t.ToString();
         }
 
         public void Dispose()
