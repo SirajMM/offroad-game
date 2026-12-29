@@ -15,7 +15,7 @@ namespace Offroad
     /// Trial, never merged: pictures and cost of the richer ground, part by part. The words after "ground":
     /// nothing: measures every part alone and all together at two places, twice, forwards and backwards;
     /// "pictures" with names of parts and places: before and after from fixed places ("each": every part alone as well); "drive": all of it on, for a person to drive;
-    /// "pictures walk": all of it on while the camera goes along the Forest Track in small steps;
+    /// "pictures walk": all of it on while the camera goes along the Forest Track in small steps ("slowly": 5 cm, "far": 5.5 m);
     /// "vehicle": all of it on during the scripted drive, whose checksum must stay the same.
     /// </summary>
     public class GroundTrial
@@ -203,7 +203,7 @@ namespace Offroad
                 RenderTexture.active = null;
                 File.WriteAllBytes(Path.Combine(_folder, "ground-tread.png"), tread.EncodeToPNG());
             }
-            if (asked.Contains("walk")) { _ground.Show(parts == GroundPart.None ? GroundPart.All : parts); yield return Walk(asked.Contains("slowly")); yield break; }
+            if (asked.Contains("walk")) { _ground.Show(parts == GroundPart.None ? GroundPart.All : parts); yield return Walk(asked.Contains("slowly") ? 0.05f : asked.Contains("far") ? 5.5f : 0.30f); yield break; }
             bool some = _places.Exists(p => asked.Contains(p.Name));
             foreach ((string name, Vector3 eye, Vector3 at) in _places)
             {
@@ -224,10 +224,9 @@ namespace Offroad
         }
 
         /// <summary>The camera goes along the road in small steps, a picture for each, to see what jumps from one to the next.</summary>
-        private IEnumerator Walk(bool slowly)
+        private IEnumerator Walk(float step)
         {
-            float step = slowly ? 0.05f : 0.30f;
-            foreach ((string name, float from) in new[] { ("forest", 104f), ("track", 204f) })
+            foreach ((string name, float from) in step > 1f ? new[] { ("far", 84f) } : new[] { ("forest", 104f), ("track", 204f) })
                 for (int i = 0; i < 36; i++)
                 {
                     float along = from + i * step;

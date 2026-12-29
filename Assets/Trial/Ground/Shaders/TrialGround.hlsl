@@ -218,7 +218,7 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
         stone = Deepen(stone, 0.42) * half3(0.40, 0.365, 0.33) * (0.42 + 0.95 * layers.a) * (0.8 + 0.4 * broad.b);
         // Banks along a road of wet earth are earth themselves: dark, with stones in it, and green where they are less steep. No picture is read for it.
         half earthy = saturate(kind - 3) * _TrialForest.x;
-        half3 bank = lerp(half3(0.085, 0.060, 0.040), half3(0.042, 0.049, 0.021), smoothstep(0.40, 0.62, fine.b * 0.7 + broad.b * 0.5 + n.y * 0.25 - 0.18));
+        half3 bank = lerp(half3(0.066, 0.052, 0.036), half3(0.042, 0.049, 0.021), smoothstep(0.40, 0.62, fine.b * 0.7 + broad.b * 0.5 + n.y * 0.25 - 0.18));
         stone = lerp(stone, bank * (0.35 + 1.6 * stone.g / 0.25), earthy * 0.88);
         // Dust and a little growth lie on the ledges.
         half ledge = saturate((layers.g - 0.56) * 5) * saturate(n.y * 1.6);
@@ -242,7 +242,7 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
     g.pool = 0;
     // Damp earth in the hollows that the road really has, and water where they are deeper than about 5 cm; it stays level.
     half damp = smoothstep(0.03, 0.40, more.r + (fine.b - 0.42) * 0.12) * road * _TrialForest.x;
-    if (_TrialForest.x > 0.5) g.wet = max(damp * 0.22 * (0.4 + 0.6 * wheels), film * (0.30 + 0.25 * mud.a));
+    if (_TrialForest.x > 0.5) g.wet = max(damp * 0.22 * (0.4 + 0.6 * wheels), film * (0.35 + 0.30 * mud.a));
     #if defined(_LAND)
     // It is clear at its edge, where one sees the dark bottom, and brown further in; round it lies a soaked rim. It never climbs a slope.
     half level = more.r + (0.42 - fine.b) * 0.22 + (0.42 - mud.b) * 0.10 - 0.02, flat = smoothstep(0.90, 0.975, n.y) * road * _TrialForest.x * (1 - snow);
@@ -252,7 +252,7 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
     g.normal = normalize(lerp(g.normal, n, rim * 0.65));
     g.normal = normalize(lerp(g.normal, half3(slope.x * 0.012, 1, slope.y * 0.012), water));
     g.wet = lerp(max(g.wet, rim * 0.55), 1, water);
-    g.pool = max(water, 0.35 * max(film, rim));
+    g.pool = max(water, 0.2 * max(film, rim));
     #endif
     // Trees keep the light of the sky from the ground; where no shadows are drawn any more, that of the sun as well.
     half hidden = more.g * _TrialForest.y;
@@ -268,8 +268,8 @@ half3 Mirror(half3 view, half3 n, half rough)
     half3 sky = GlossyEnvironmentReflection(way, rough, 1);
     // Tree tops stand along that line: seen in still water only, worked out from the direction.
     float round_ = way.x / (abs(way.x) + abs(way.z) + 0.001) + (way.z > 0 ? 2 : 0);
-    half tops = abs(frac(round_ * 9) * 2 - 1) * 0.16 + abs(frac(round_ * 23 + 0.3) * 2 - 1) * 0.10;
-    half still = saturate(1.4 - rough * 5);
+    half tops = abs(frac(round_ * 13) * 2 - 1) * 0.15 + abs(frac(round_ * 31 + 0.3) * 2 - 1) * 0.10;
+    half still = saturate(2.2 - rough * 5);
     half open = smoothstep(lerp(0.02, 0.10 + tops, still), lerp(0.34 + rough * 0.3, 0.17 + tops, still), way.y);
     return lerp(half3(0.050, 0.055, 0.040), sky, open);
 }
@@ -286,12 +286,16 @@ half4 Lit(Seen i, Ground g)
     if (g.wet > 0.02)
     {
         half3 view = GetWorldSpaceNormalizeViewDir(i.positionWS), middle = normalize(view + _MainLightPosition.xyz);
-        half edge = 0.03 + lerp(0.5, 0.95, g.pool) * pow(1 - saturate(dot(g.normal, view)), 5);
-        result = result * (1 - edge * g.wet) + Mirror(view, g.normal, lerp(0.45, 0.05, g.pool)) * edge * g.wet * lerp(open, 1, g.pool * 0.6);
+        half edge = lerp(0.018, 0.03, g.pool) + lerp(0.36, 0.95, g.pool) * pow(1 - saturate(dot(g.normal, view)), 5);
+        // A film on mud is broken by grains and never as bright as the sky; only standing water is.
+        result = result * (1 - edge * g.wet) + min(Mirror(view, g.normal, lerp(0.45, 0.05, g.pool)), lerp(1.0, 4, g.pool * g.pool)) * edge * g.wet * lerp(open, 1, g.pool * 0.6);
         half shine = saturate(dot(g.normal, middle));
         shine *= shine; shine *= shine; shine *= shine; shine *= shine; shine *= shine; // to the 32nd
-        shine = lerp(shine, shine * shine * shine * 4, g.pool); // still water shows a small bright sun
-        result += sun * (shine * g.wet * lerp(0.02, 0.45, g.pool * g.pool));
+        half small = shine * shine * shine; small *= small; small *= small;
+        shine = lerp(shine, small * 3, g.pool); // still water shows a small bright sun
+        half whole = g.pool * g.pool; // no bright line where water ends
+        whole *= whole * whole;
+        result += sun * (shine * g.wet * lerp(0.02, 0.45, whole));
     }
     return half4(result * i.air.a + i.air.rgb, 1);
 }

@@ -158,7 +158,7 @@ Shader "Trial/Mud"
                     // Water and shade stay in the hollows that the lugs leave.
                     color = lerp(color, half3(0.048, 0.037, 0.028), rutFloor * 0.55); // pressed smooth, one tone
                     color *= lerp(1, 0.30 + 0.95 * print.b, print.a * (1 - steep * 0.8));
-                    color *= lerp(1, 0.50, wet);
+                    color *= lerp(1, 0.50, wet) * lerp(1, 0.66, _OnRoad); // in the shade of a forest it never dries
                     half3 normal = n + half3(rough.x, 0, rough.y);
                     half open = saturate(1 + min(0, shape.r) * 2.3) * lerp(0.45, 1, gap) * lerp(1, 0.75, steep * pressed);
                     g.albedo = lerp(g.albedo, color, amount);

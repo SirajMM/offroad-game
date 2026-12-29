@@ -39,6 +39,8 @@ namespace Offroad.Trial
         private readonly Material _needles, _wood, _far, _bakeNeedles, _bakeWood;
         private readonly RenderTexture _sides;
         private readonly Mesh _quad;
+        private readonly int _own; // trees of the land; those after them are only a picture
+        private Vector3 _eye;
         private long _last = -1;
         private float _low = float.MaxValue, _high = float.MinValue;
 
@@ -53,6 +55,7 @@ namespace Offroad.Trial
         {
             _kinds = TreeShapes.All();
             int all = firs.Count + more.Count;
+            _own = firs.Count;
             _trees = new Piece[all];
             _kind = new int[all];
             _reach = new float[all];
@@ -195,14 +198,18 @@ namespace Offroad.Trial
         {
             int near = 0, plain = 0, shadows = 0;
             for (int k = 0; k < _kinds.Length; k++) { near += _lists[k * 3].Count; plain += _lists[k * 3 + 1].Count; shadows += _lists[k * 3 + 2].Count; }
-            return $" {near} near, {plain} plain, {_lists[_kinds.Length * 3].Count} far, {shadows} with a shadow";
+            // On a phone shadows end at 45 m.
+            int phone = 0, land = 0;
+            for (int i = 0; i < _trees.Length; i++)
+                if ((i < _own || _trees[i].Size > 0.5f) && new Vector2(_trees[i].At.x - _eye.x, _trees[i].At.z - _eye.z).magnitude < 45f + _height[i]) { phone++; if (i < _own) land++; }
+            return $" with shadows at 45 m: {phone}, {land} of them of the land; {near} near, {plain} plain, {_lists[_kinds.Length * 3].Count} far, {shadows} with a shadow";
         }
 
         public void Draw(Camera view)
         {
             if (!_sides.IsCreated()) Bake();
             GeometryUtility.CalculateFrustumPlanes(view, _planes);
-            Vector3 eye = view.transform.position;
+            Vector3 eye = _eye = view.transform.position;
             float shadow = UniversalRenderPipeline.asset == null ? 0f : UniversalRenderPipeline.asset.shadowDistance;
             foreach (List<int> l in _lists) l.Clear();
             long now = 17;
@@ -212,7 +219,7 @@ namespace Offroad.Trial
                 float dx = at.x - eye.x, dz = at.z - eye.z, away = Mathf.Sqrt(dx * dx + dz * dz), step = away / _trees[i].Size;
                 int k = _kind[i], where = 0;
                 // The sun stands at 48 degrees: a shadow is nearly as long as the tree is high.
-                if (away < shadow + _height[i]) { _lists[k * 3 + 2].Add(i); where = 8; }
+                if (away < shadow + _height[i] && (i < _own || _trees[i].Size > 0.5f)) { _lists[k * 3 + 2].Add(i); where = 8; }
                 if (Seen(at + Vector3.up * (_height[i] * 0.5f), _reach[i], _height[i] * 0.5f))
                 {
                     if (step < NearGone) { _lists[k * 3].Add(i); where |= 1; }
