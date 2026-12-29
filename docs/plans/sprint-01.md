@@ -24,7 +24,7 @@ As of 29 December 2026, late afternoon. "Built" is not "finished": nothing below
 | | Asked for | What there is | What is missing |
 |---|---|---|---|
 | 1 | Phase 1.4 merged | **Done,** tested and published | - |
-| 2 | Playable first interface | Menu, new game, settings, loading, pause, driving display in the real game; real values only. The old one can be switched back to and is what a release uses | Its own tests to the end, Android, speed and touch on a phone, the owner's yes |
+| 2 | Playable first interface | Menu, new game, settings, loading, pause, driving display in the real game; real values only; tested on a computer and as an Android app on a virtual phone. The old one can be switched back to and is what a release uses | Map, jobs, receipt and truck setup in the new look (being built), speed and touch on a phone, the owner's yes |
 | 3 | Simulation: architecture | Borders with a test that holds them; reference data; grip by load, switched off | The owner's yes to switch it on, which changes how the truck drives |
 | 4 | Memory that grows | Cause found, in development builds only as far as the code shows | Proof with a release on the phone, 30 and 60 minutes |
 | 5 | Savings on the graphics chip | Thirteen ways measured one by one | A choice, compared by eye while driving |
@@ -32,7 +32,7 @@ As of 29 December 2026, late afternoon. "Built" is not "finished": nothing below
 | 7 | Engine sound to play | In development builds, direction agreed; fades out while a page stops time | Cost on a phone, volume, wind and ground |
 | 8 | Unity 6000.3 | As fast, standing and driving; saved games and restarts pass on the phone | Long and hot runs, battery, iOS |
 | 9 | Vertical slice | [Where it stands](vertical-slice.md) | Most of it |
-| 10 | Android build | Development build of the six branches together, tested on a virtual phone | The interface in it; a real phone |
+| 10 | Android build | Development build of all seven branches together, tested on a virtual phone | A real phone |
 | 11 | Real screenshots | Interface and truck, from Unity | Ground |
 | 12 | Automated tests | [Below](#tests-of-all-finished-branches-together) | - |
 | 13 | Results from a real phone | Picture, clock, saved games, restarts, both Unity versions | Everything marked "phone" above |
@@ -51,9 +51,23 @@ As of 29 December 2026, late afternoon. "Built" is not "finished": nothing below
 | As an Android app on a virtual phone, 11 groups ([lines](../results/2026-12-29-emulator-all-branches.txt)) | 110 of 111, no crash. **One fails: "reading costs no garbage", -64 bytes.** The check was wrong, and worse than it looked: the counter it used stays at 0 in Unity on a computer even when 10,000 objects are made, so its passes there proved nothing. **Put right** on `feature/truck-state` with Unity's own recorder and a control that makes garbage on purpose: 0 objects in 10,000 looks, on the computer and on the virtual phone |
 | On a real phone | Only the engine sound branch was started there. Not tested together |
 
+**The same evening with the interface, seven branches:**
+
+| Where | Result |
+|---|---|
+| Without Unity | 205 of 205 pass |
+| In Unity on a computer, all 22 groups ([lines](../results/2026-12-29-computer-seven-branches.txt)) | 287 of 288 at first. The restart test holds a fixed list of the game's parts and did not know the two of the new interface; its list was corrected, repeated, passes. Drive the same to the bit |
+| As an Android app on a virtual phone, 13 groups ([lines](../results/2026-12-29-emulator-seven-branches.txt)) | 186 of 186, no crash |
+| The app used by touch there | Menu, Continue, pedal, back, home and back into the app do what they should |
+| On a real phone | **Not tested** |
+
+**Found on the virtual phone and put right:** behind the menu the truck of a saved game was drawn without its wheels, because they glide to their place with the time of the game, which stands still there.
+**Open:** while driving, the new interface has more frames with a burst of garbage than no interface at all (mean 5.9 against 1.2 KB a frame; the median is 0 in both). Its cause is being looked for; the check has to
+judge the mean as well.
+
 ## Risks
 
 - **The ground still looks like a prototype** and is the largest gap to the [visual direction](../visual-direction/README.md). A prototype has only begun.
-- **Eight branches wait beside `main`.** The longer they wait, the more they grow apart. Six of them fit together and were tested as one.
+- **Seven finished branches wait beside `main`.** The longer they wait, the more they grow apart. They fit together and were tested as one.
 - **One phone, not always free.** Everything about speed, heat, battery and touch depends on it; a slower phone was never measured.
 - **Memory of the development computer.** Timing checks fail when other projects fill it; such a result is repeated, never explained away.
