@@ -7,6 +7,7 @@ Shader "Offroad/Trial/Glass"
         _Dirt("Dirt", Range(0, 1)) = 0.2
         [NoScaleOffset] _DirtMap("Mud colour", 2D) = "gray" {}
         [HideInInspector] _MudTint("", Color) = (1, 1, 1, 1)
+        [HideInInspector] _DustTint("", Color) = (1, 1, 1, 1)
         [HideInInspector] _Wheel("", Float) = 0
         [HideInInspector] _Glow("", Float) = 0
         [HideInInspector] _Age("", Float) = 0

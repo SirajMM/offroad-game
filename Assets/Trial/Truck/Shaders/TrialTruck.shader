@@ -12,6 +12,7 @@ Shader "Offroad/Trial/Truck"
         _MudLine("Surface of the mud in the world, m", Float) = -1000
         _Caked("Mud has reached this height on the truck, m", Float) = -10
         _MudTint("Mud", Color) = (0.95, 0.82, 0.65, 1)
+        _DustTint("Dry dust, linear", Vector) = (0.235, 0.195, 0.145, 1)
         [ToggleUI] _Wheel("Is a wheel", Float) = 0
         _Glow("Lamps", Range(0, 8)) = 1
         [NoScaleOffset] _Mask("Shade, wear, dirt, water", 2D) = "red" {}
@@ -74,6 +75,8 @@ Shader "Offroad/Trial/Truck"
                 // Paint goes at the edges first: dark rust round it, bright steel where hands and stones rub.
                 half worn = wear * (0.35 + 0.65 * _Age) + (fine.b - 0.5) * 0.9 + speckle * 0.55;
                 half bare = coat > 0.5 ? smoothstep(0.62, 0.74, worn) : 0, rust = coat > 0.5 ? smoothstep(0.46, 0.66, worn) : 0;
+                // The truck's own paint lies on a grey coat, which shows as a thin line before the steel does.
+                albedo = lerp(albedo, half3(0.150, 0.142, 0.130) * (0.8 + clay.g), coat > 1.5 ? smoothstep(0.38, 0.47, worn) * 0.75 : 0);
                 rust = max(rust * 0.85, leak * leak * 0.34 * _Age * (coat > 0.5));
                 albedo = lerp(albedo, half3(0.105, 0.050, 0.026) * (0.7 + clay.g * 2), rust);
                 albedo = lerp(albedo, half3(0.30, 0.29, 0.27), bare);
@@ -86,6 +89,8 @@ Shader "Offroad/Trial/Truck"
                 half low = 1 - height;
                 half film = saturate(_Dirt * 1.5) * 0.30 * (1 - height * 0.55) + gather * 0.55 * _Dirt + max(0, speckle) * 0.10;
                 film += _Age * (0.06 + (0.30 + 0.30 * metal) * low * low + 0.45 * gather) * saturate(0.9 + speckle);
+                // Dust dries on the side walls of the tyres, which flex but are never rubbed; what sticks out of them is a little cleaner.
+                film += _Wheel * saturate(facing.x * 2 - 1) * (0.14 + 0.30 * _Dirt) * saturate(0.8 + speckle) * (1 - 0.5 * i.shade.g);
                 film = saturate(film * (1 - 0.45 * leak) + leak * 0.10);
                 half mud = smoothstep(0.0, 0.50, _Dirt * 1.5 - height * 1.12 + speckle * 0.50 + gather * (0.25 + 0.8 * _Dirt));
                 // The ground rubs the heads of the tread clean; mud stays in the grooves until the tyre is full of it.
@@ -97,7 +102,7 @@ Shader "Offroad/Trial/Truck"
                 half thick = saturate(mud * 1.6 - 0.6);
 
                 half3 dry = clay * _MudTint.rgb, damp = dry * half3(0.62, 0.60, 0.58); // damp as the ground in the mud hole
-                albedo = lerp(albedo, half3(0.235, 0.195, 0.145), film);
+                albedo = lerp(albedo, _DustTint.rgb, film);
                 albedo = lerp(albedo, lerp(dry, damp, max(wet, caked * 0.6)), mud);
                 smoothness = lerp(smoothness * (1 - film * 0.75), lerp(0.16, 0.62, wet), mud);
                 metal *= (1 - mud) * (1 - film);

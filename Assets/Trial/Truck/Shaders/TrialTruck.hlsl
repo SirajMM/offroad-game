@@ -29,7 +29,7 @@ struct Varyings
 };
 
 CBUFFER_START(UnityPerMaterial)
-half4 _Paint, _MudTint;
+half4 _Paint, _MudTint, _DustTint;
 half _Dirt, _Wheel, _Glow, _Age;
 float _MudLine, _Caked, _DirtLow, _DirtRange;
 CBUFFER_END
