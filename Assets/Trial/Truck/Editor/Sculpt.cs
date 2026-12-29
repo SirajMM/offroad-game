@@ -25,6 +25,9 @@ namespace Offroad.Trial
         public readonly List<int> T = new List<int>();
         public readonly List<Chart> Atlas = new List<Chart>();
 
+        /// <summary>Heads of bolts and which way they look: rust runs down from them.</summary>
+        public readonly List<Vector3> Heads = new List<Vector3>(), HeadsLook = new List<Vector3>();
+
         public readonly int Level;
         public Skin Skin = Skin.Paint;
         /// <summary>Bends flat shapes before they are placed.</summary>
@@ -621,6 +624,8 @@ namespace Offroad.Trial
         /// <summary>Head of a hexagon bolt with its washer.</summary>
         public Sculpt Bolt(Vector3 at, Vector3 along, float radius)
         {
+            Heads.Add(_root.MultiplyPoint3x4(at));
+            HeadsLook.Add(_root.MultiplyVector(along).Unit());
             if (Level > 0) return this;
             Within(at, Facing(along) * Quaternion.AngleAxis((at.x + at.z) * 400f, Vector3.right), () =>
             {
@@ -644,7 +649,6 @@ namespace Offroad.Trial
         /// <summary>Bolts in a circle round an axis.</summary>
         public Sculpt Bolts(Vector3 centre, Vector3 along, float circle, int count, float radius, float from = 0f)
         {
-            if (Level > 0) return this;
             Quaternion facing = Facing(along);
             for (int i = 0; i < count; i++) { float a = (from + i * 360f / count) * Mathf.Deg2Rad; Bolt(centre + facing * new Vector3(0f, Mathf.Cos(a) * circle, Mathf.Sin(a) * circle), along, radius); }
             return this;

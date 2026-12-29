@@ -245,19 +245,25 @@ namespace Offroad.Trial
         public static void RoundLamp(Sculpt s, Vector3 at, float r, float deep, bool ring)
         {
             Vector3 V(float x, float y, float b = 0f) => new Vector3(x, y, b);
-            int most = s.MostSides;
-            s.MostSides = s.Level == 0 ? 18 : 10;
+            int most = s.MostSides, least = s.LeastSides;
+            if (s.Level == 0) s.LeastSides = ring ? 14 : 22; // a lamp with corners is seen at once
+            s.MostSides = s.Level == 0 ? 22 : 10;
             s.Skin = Skin.Black;
             if (s.Level > 1)
             {
                 s.Turned(at, Vector3.forward, V(-deep, r * 0.45f), V(0.004f, r * 1.02f));
-                s.Skin = Skin.Chrome;
+                s.Skin = Skin.Far;
                 s.Turned(at, Vector3.forward, V(0.004f, r * 1.02f), V(0.004f, 0f));
                 s.MostSides = most;
                 return;
             }
-            s.Turned(at, Vector3.forward, V(-deep, 0f), V(-deep, r * 0.45f), V(-deep * 0.35f, r * 0.98f), V(-0.008f, r * 1.04f), V(0.010f, r * 1.04f, 0.003f), V(0.010f, r * 0.95f), V(0f, r * 0.94f));
-            s.Skin = Skin.Chrome;
+            s.Turned(at, Vector3.forward, V(-deep, 0f), V(-deep, r * 0.45f), V(-deep * 0.35f, r * 0.98f), V(-0.008f, r * 1.05f), V(0.004f, r * 1.05f));
+            // Steel ring that holds the glass, with its three screws.
+            s.Skin = Skin.Steel;
+            s.Turned(at, Vector3.forward, V(0.002f, r * 1.05f), V(0.013f, r * 1.02f, 0.004f), V(0.014f, r * 0.965f, 0.003f), V(0.002f, r * 0.935f));
+            s.Skin = Skin.Zinc;
+            foreach (float a in new[] { 90f, 210f, 330f }) s.Bolt(at + new Vector3(Mathf.Cos(a * Mathf.Deg2Rad) * r * 1.0f, Mathf.Sin(a * Mathf.Deg2Rad) * r * 1.0f, 0.012f), Vector3.forward, 0.0055f);
+            s.Skin = Skin.Bowl;
             s.Within(at, Sculpt.Facing(Vector3.forward), () =>
             {
                 var bowl = new Line();
@@ -266,7 +272,14 @@ namespace Offroad.Trial
                 s.Spin(bowl);
             });
             s.Skin = Skin.Bulb;
-            s.Turned(at + Vector3.back * deep * 0.60f, Vector3.forward, V(0f, r * 0.16f), V(deep * 0.30f, r * 0.15f, 0.01f), V(deep * 0.36f, 0f));
+            // A small glass bulb in a steel collar, with a dark cap in front of it that keeps its light from shining out unbent.
+            s.LeastSides = s.Level == 0 ? 8 : 3;
+            s.Turned(at + Vector3.back * deep * 0.50f, Vector3.forward, V(0f, r * 0.085f), V(deep * 0.22f, r * 0.10f, 0.004f), V(deep * 0.30f, r * 0.05f));
+            s.Skin = Skin.Steel;
+            s.Turned(at + Vector3.back * deep * 0.63f, Vector3.forward, V(0f, r * 0.21f), V(deep * 0.09f, r * 0.19f), V(deep * 0.12f, r * 0.08f));
+            s.Skin = Skin.Black;
+            s.Turned(at + Vector3.back * deep * 0.22f, Vector3.forward, V(0f, r * 0.125f), V(deep * 0.06f, r * 0.115f), V(deep * 0.09f, 0f));
+            if (s.Level == 0) s.LeastSides = ring ? 14 : 22;
             s.Skin = Skin.Lens;
             s.Within(at, Sculpt.Facing(Vector3.forward), () =>
             {
@@ -276,6 +289,7 @@ namespace Offroad.Trial
                 s.Spin(glass);
             });
             s.MostSides = most;
+            s.LeastSides = least;
             if (!ring || s.Level > 0) return;
             // Guard of three wires.
             s.Skin = Skin.Black;

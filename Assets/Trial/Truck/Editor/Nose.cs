@@ -228,8 +228,12 @@ namespace Offroad.Trial
             s.Skin = Skin.Black;
             s.FrontOn(front - 0.050f).Extrude(bezel.Grown(0.004f).Flipped(), 0.090f, 0f, false);
             s.FrontOn(front - 0.082f).Plate(bezel.Grown(0.002f), 0.006f, 0f, null, null, null, false, false);
-            Cab.RoundLamp(s, new Vector3(1.088f, 0.690f, front - 0.012f), 0.108f, 0.075f, false);
-            Cab.RoundLamp(s, new Vector3(0.862f, 0.708f, front - 0.020f), 0.082f, 0.060f, false);
+            // Kept on the third step too: without its lamps the front looks blind.
+            s.Kept(2, () =>
+            {
+                Cab.RoundLamp(s, new Vector3(1.088f, 0.690f, front - 0.012f), 0.108f, 0.075f, false);
+                Cab.RoundLamp(s, new Vector3(0.862f, 0.708f, front - 0.020f), 0.082f, 0.060f, false);
+            });
             s.Skin = Skin.Zinc;
             foreach (Vector2 b in new[] { new Vector2(0.690f, 0.375f), new Vector2(1.220f, 0.375f), new Vector2(0.690f, 0.500f) }) s.Bolt(new Vector3(b.x, b.y, front), Vector3.forward, 0.007f);
             // Indicator on the outer corner, side lamp behind it.
@@ -313,12 +317,45 @@ namespace Offroad.Trial
             s.Within(at, Quaternion.LookRotation(along, Vector3.up), () =>
             {
                 Vector3 P(float x, float y, float r = 0f) => new Vector3(x, y, r);
+                // Eye: a thick plate that is welded through the bumper, round at its end.
                 s.Skin = Skin.Black;
-                s.SideOn(0f).Plate(Line.Of(s.Level, true, P(-0.010f, -0.055f, 0.01f), P(0.050f, -0.040f, 0.03f), P(0.050f, 0.040f, 0.03f), P(-0.010f, 0.055f, 0.01f)), 0.028f, 0.003f);
+                s.SideOn(0f).Plate(Line.Of(s.Level, true, P(-0.010f, -0.062f, 0.01f), P(0.062f, -0.046f, 0.04f), P(0.062f, 0.046f, 0.04f), P(-0.010f, 0.062f, 0.01f)), 0.034f, 0.005f);
+                // Bow with ears, and a pin with its head, nut and split pin.
                 s.Skin = colour;
-                s.Bar(new Vector3(-0.044f, 0f, 0.030f), new Vector3(0.052f, 0f, 0.030f), 0.0125f, 0.003f, 10);
-                if (s.Level < 2) s.Pipe(0.0115f, 0.045f, new Vector3(-0.031f, 0.004f, 0.030f), new Vector3(-0.031f, -0.050f, 0.048f), new Vector3(-0.044f, -0.125f, 0.060f), new Vector3(0f, -0.170f, 0.066f), new Vector3(0.044f, -0.125f, 0.060f), new Vector3(0.031f, -0.050f, 0.048f), new Vector3(0.031f, 0.004f, 0.030f));
+                const float pin = 0.034f, lean = 0.24f;
+                foreach (float x in new[] { -0.036f, 0.036f }) s.Bar(new Vector3(x - 0.010f, 0f, pin), new Vector3(x + 0.010f, 0f, pin), 0.024f, 0.004f, s.Level == 0 ? 10 : 6);
+                if (s.Level < 2)
+                {
+                    var bow = new List<Vector3>();
+                    void Add(float x, float y) => bow.Add(new Vector3(x, y, pin - y * lean));
+                    Add(-0.036f, -0.012f);
+                    if (s.Level == 0) Add(-0.043f, -0.055f);
+                    int n = s.Level == 0 ? 9 : 4;
+                    for (int i = 0; i <= n; i++) { float a = Mathf.PI * i / n; Add(-0.052f * Mathf.Cos(a), -0.112f - 0.052f * Mathf.Sin(a)); }
+                    if (s.Level == 0) Add(0.043f, -0.055f);
+                    Add(0.036f, -0.012f);
+                    Forged(s, 0.0145f, bow, new Vector3(0f, lean, 1f).Unit(), t => 1f + 0.12f * Mathf.Sin(t * Mathf.PI), 1f);
+                }
+                s.Skin = Skin.Zinc;
+                s.Bar(new Vector3(-0.060f, 0f, pin), new Vector3(0.062f, 0f, pin), 0.0135f, 0.003f, s.Level == 0 ? 10 : 5);
+                if (s.Level > 0) return;
+                s.Bar(new Vector3(-0.068f, 0f, pin), new Vector3(-0.050f, 0f, pin), 0.022f, 0.003f, 6);
+                s.Bar(new Vector3(0.048f, 0f, pin), new Vector3(0.060f, 0f, pin), 0.021f, 0.003f, 6);
+                s.Bar(new Vector3(0.0635f, -0.022f, pin + 0.004f), new Vector3(0.0635f, 0.020f, pin - 0.003f), 0.0025f, 0f, 4);
             });
+        }
+
+        /// <summary>Forged steel along points in one plane: as thick as said along its way, and flatter or not across the plane.</summary>
+        private static void Forged(Sculpt s, float radius, List<Vector3> way, Vector3 axis, Func<float, float> thick, float flat)
+        {
+            var frames = new List<Sculpt.Frame>();
+            for (int i = 0; i < way.Count; i++)
+            {
+                Vector3 d = (way[Mathf.Min(i + 1, way.Count - 1)] - way[Mathf.Max(i - 1, 0)]).Unit();
+                float k = thick(i / (way.Count - 1f));
+                frames.Add(new Sculpt.Frame(way[i], Vector3.Cross(d, axis).Unit() * k, axis * (k * flat)));
+            }
+            s.Home().Sweep(Line.Circle(s.Level, radius, 0f, 0f, s.Level == 0 ? 8 : s.Level == 1 ? 5 : 4), frames);
         }
 
         private static void Winch(Sculpt s)
@@ -394,13 +431,25 @@ namespace Offroad.Trial
         {
             s.Skin = Skin.Cable;
             s.Bar(new Vector3(0f, 0.600f, 3.960f), new Vector3(0f, 0.600f, 4.062f), 0.012f, 0f, 8);
+            // Pressed sleeve, eye of the hook with the cable's thimble in it.
             s.Skin = Skin.Steel;
-            s.Bar(new Vector3(0f, 0.604f, 4.056f), new Vector3(0f, 0.560f, 4.084f), 0.017f, 0.004f, 10);
+            s.Bar(new Vector3(0f, 0.602f, 4.046f), new Vector3(0f, 0.584f, 4.090f), 0.019f, 0.004f, 10);
             s.Skin = Skin.Hook;
-            s.Home();
-            s.Pipe(0.014f, 0.035f, new Vector3(0f, 0.572f, 4.082f), new Vector3(0f, 0.520f, 4.092f), new Vector3(0.012f, 0.455f, 4.094f), new Vector3(0.062f, 0.400f, 4.094f), new Vector3(0.012f, 0.345f, 4.094f), new Vector3(-0.050f, 0.372f, 4.094f), new Vector3(-0.050f, 0.425f, 4.094f));
-            s.Skin = Skin.Steel;
-            s.Bar(new Vector3(0.020f, 0.468f, 4.094f), new Vector3(-0.046f, 0.424f, 4.094f), 0.006f, 0f, 6);
+            const float z = 4.096f;
+            var ring = new List<Vector3>();
+            int round = s.Level == 0 ? 12 : 6;
+            for (int i = 0; i <= round; i++) { float a = i * Mathf.PI * 2f / round; ring.Add(new Vector3(0f, 0.560f + 0.023f * Mathf.Cos(a), z + 0.023f * Mathf.Sin(a))); }
+            if (s.Level < 2) Forged(s, 0.0095f, ring, Vector3.right, t => 1f, 1.2f);
+            // Forged hook: thin at the neck, thickest where it carries, pointed at its end.
+            var way = new List<Vector3> { new Vector3(0f, 0.542f, z), new Vector3(0f, 0.505f, z) };
+            int n = s.Level == 0 ? 13 : s.Level == 1 ? 6 : 4;
+            for (int i = 0; i <= n; i++) { float a = Mathf.Lerp(68f, -192f, i / (float)n) * Mathf.Deg2Rad; way.Add(new Vector3(0.004f + 0.056f * Mathf.Cos(a), 0.408f + 0.056f * Mathf.Sin(a), z)); }
+            Forged(s, 0.0165f, way, Vector3.forward, t => t < 0.62f ? Mathf.Lerp(0.72f, 1.25f, t / 0.62f) : Mathf.Lerp(1.25f, 0.48f, (t - 0.62f) / 0.38f), 0.72f);
+            // Spring latch that keeps the load in.
+            s.Skin = Skin.Zinc;
+            Vector3 top = new Vector3(0.010f, 0.478f, z), tip = new Vector3(-0.047f, 0.424f, z);
+            s.Place((top + tip) * 0.5f, Sculpt.Facing(tip - top)).Box((tip - top).magnitude, 0.006f, 0.017f, 0.001f);
+            s.Bar(top - Vector3.forward * 0.014f, top + Vector3.forward * 0.014f, 0.005f, 0f, 6);
         }
 
         private static void Bar(Sculpt s)

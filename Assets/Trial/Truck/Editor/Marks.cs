@@ -34,6 +34,27 @@ namespace Offroad.Trial
             return "";
         }
 
+        /// <summary>Words, in the strokes the display in the cab uses. Drawn like Text.</summary>
+        public static void Word(Sculpt s, Vector3 at, string text, float size, bool mirrored = false)
+        {
+            float step = size * 1.70f, t = size * 0.13f, way = mirrored ? -1f : 1f;
+            for (int i = 0; i < text.Length; i++)
+            {
+                string strokes = Trial.Strokes.Of(text[i]);
+                float x = (i - (text.Length - 1) * 0.5f) * step;
+                for (int k = 0; k + 3 < strokes.Length; k += 4)
+                {
+                    var a = new Vector2(x + (strokes[k] - '2') * size * 0.29f, (strokes[k + 1] - '3') * size / 3f);
+                    var b = new Vector2(x + (strokes[k + 2] - '2') * size * 0.29f, (strokes[k + 3] - '3') * size / 3f);
+                    Vector2 d = (b - a).Unit() * t, n = new Vector2(-d.y, d.x);
+                    a -= d;
+                    b += d;
+                    Vector3 P(Vector2 p) => new Vector3(at.x + p.x * way, at.y + p.y, 0f);
+                    s.Place(0f, 0f, at.z).Plate(Line.Of(2, true, P(a - n), P(b - n), P(b + n), P(a + n)), 0.0004f, 0f, null, null, null, false, false);
+                }
+            }
+        }
+
         /// <summary>Writes along x, upright along y, in the frame and the bend that are set. Two triangles for each stroke.</summary>
         /// <param name="size">Half the height of a sign.</param>
         /// <param name="mirrored">For a panel that is turned round to face the driver, so that its x runs to the left.</param>
