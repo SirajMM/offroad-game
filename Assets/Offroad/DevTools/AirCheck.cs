@@ -4,7 +4,7 @@ using System.Linq;
 using Offroad.Core;
 using UnityEngine;
 
-namespace Offroad.Dev
+namespace Offroad
 {
     /// <summary>What the ear in the game is told about wind and trees, and that it reaches the sound card: in the open, between trees, high up and behind a page.</summary>
     internal static class AirCheck
