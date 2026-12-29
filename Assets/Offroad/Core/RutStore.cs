@@ -1,0 +1,325 @@
+using System;
+using System.Collections.Generic;
+
+namespace Offroad.Core
+{
+    /// <summary>
+    /// Ruts anywhere in the world, kept in square pieces that are made when a wheel presses there. For each cell: how deep it is pressed, in mm, and how often a
+    /// wheel has passed. Tried apart from the game first: docs/plans/route-ruts.md.
+    /// </summary>
+    public class RutStore
+    {
+        public const int Side = 32;                 // cells along a piece
+        public const int PieceBytes = Side * Side * 3;
+        /// <summary>Raise it when the layout changes, and convert the older one in <see cref="Read"/>.</summary>
+        public const byte Newest = 1;
+        private const float Deepest = 2f;            // m
+
+        private class Piece
+        {
+            public short[] Depth;                   // mm. Null while the piece is put away
+            public byte[] Passes;
+            public byte[] Packed;                   // null once it has changed
+            public long Used;
+            public int Stamp;                       // goes up with every change
+        }
+
+        public readonly float Cell;
+        /// <summary>Which form of the land the ruts were made on. Ruts of another land do not fit and are left out.</summary>
+        public readonly int Land;
+        /// <summary>
+        /// The most pieces that lie open. Beyond it the one not used for longest is put away packed, at a fraction of the size, and opened
+        /// again when a wheel comes back. Nothing is ever lost by it, so it does not matter which one goes, nor what a restored game knows of it.
+        /// </summary>
+        public readonly int Most;
+        private readonly Dictionary<long, Piece> _pieces = new Dictionary<long, Piece>();
+        private long _clock, _lastKey = long.MinValue;
+        private Piece _last;
+
+        public int Count => _pieces.Count;
+        public int Open { get; private set; }
+        public int PutAway { get; private set; }
+        public int Bytes { get { int n = Open * PieceBytes; foreach (Piece p in _pieces.Values) if (p.Packed != null) n += p.Packed.Length; return n; } }
+        public int Changed { get { int n = 0; foreach (Piece p in _pieces.Values) if (p.Packed == null) n++; return n; } }
+
+        public RutStore(int land, float cell = 0.05f, int most = 1365)
+        {
+            Land = land;
+            Cell = cell;
+            Most = most;
+        }
+
+        private static long Key(int px, int pz) => ((long)px << 32) | (uint)pz;
+
+        private Piece Find(int px, int pz)
+        {
+            long key = Key(px, pz);
+            if (key == _lastKey) return _last;
+            _pieces.TryGetValue(key, out Piece found);
+            if (found != null && found.Depth == null) TakeOut(found);
+            _lastKey = key;
+            _last = found;
+            return found;
+        }
+
+        private Piece Make(int px, int pz)
+        {
+            Piece p = Find(px, pz);
+            if (p != null) return p;
+            p = new Piece();
+            Lay(p);
+            _pieces.Add(Key(px, pz), p);
+            _lastKey = Key(px, pz);
+            _last = p;
+            return p;
+        }
+
+        private readonly int[] _numbers = new int[Side * Side];
+
+        private void TakeOut(Piece p)
+        {
+            Lay(p);
+            int at = 0;
+            Unpack(p.Packed, ref at, p.Packed.Length, _numbers, (int)(Deepest * 1000f));
+            for (int i = 0; i < _numbers.Length; i++) p.Depth[i] = (short)_numbers[i];
+            Unpack(p.Packed, ref at, p.Packed.Length, _numbers, 255);
+            for (int i = 0; i < _numbers.Length; i++) p.Passes[i] = (byte)_numbers[i];
+        }
+
+        /// <summary>Gives a piece its cells, from the one not used for longest when there are enough. All of them have to be written.</summary>
+        private void Lay(Piece p)
+        {
+            p.Used = ++_clock;
+            if (Open >= Most)
+            {
+                Piece oldest = null;
+                foreach (Piece other in _pieces.Values) if (other.Depth != null && (oldest == null || other.Used < oldest.Used)) oldest = other;
+                PackUp(oldest);
+                p.Depth = oldest.Depth;
+                p.Passes = oldest.Passes;
+                oldest.Depth = null;
+                oldest.Passes = null;
+                PutAway++;
+                if (p.Packed != null) return;
+                Array.Clear(p.Depth, 0, p.Depth.Length);
+                Array.Clear(p.Passes, 0, p.Passes.Length);
+                return;
+            }
+            p.Depth = new short[Side * Side];
+            p.Passes = new byte[Side * Side];
+            Open++;
+        }
+
+        private static void PackUp(Piece p)
+        {
+            if (p.Packed != null) return;
+            var one = new List<byte>(400);
+            Pack(one, i => p.Depth[i]);
+            Pack(one, i => p.Passes[i]);
+            p.Packed = one.ToArray();
+        }
+
+        /// <summary>Goes up whenever a piece gets deeper; 0 where no wheel has been. For whoever shows the ruts.</summary>
+        public int Stamp(int px, int pz) => _pieces.TryGetValue(Key(px, pz), out Piece p) ? p.Stamp + 1 : 0;
+
+        /// <summary>Depth of one cell, mm.</summary>
+        public int At(int x, int z) { Piece p = Find(x >> 5, z >> 5); return p == null ? 0 : p.Depth[(z & 31) * Side + (x & 31)]; }
+
+        /// <summary>How deep the ground is pressed at a point of the world, m.</summary>
+        public float Depth(float x, float z)
+        {
+            float gx = x / Cell, gz = z / Cell;
+            int ix = (int)MathF.Floor(gx), iz = (int)MathF.Floor(gz);
+            float tx = gx - ix, tz = gz - iz, a, b, c, d;
+            if ((ix & 31) != 31 && (iz & 31) != 31)
+            {
+                Piece p = Find(ix >> 5, iz >> 5);
+                if (p == null) return 0f;
+                int i = (iz & 31) * Side + (ix & 31);
+                a = p.Depth[i]; b = p.Depth[i + 1]; c = p.Depth[i + Side]; d = p.Depth[i + Side + 1];
+            }
+            else { a = At(ix, iz); b = At(ix + 1, iz); c = At(ix, iz + 1); d = At(ix + 1, iz + 1); }
+            float near = a + (b - a) * tx, far = c + (d - c) * tx;
+            return (near + (far - near) * tz) * 0.001f;
+        }
+
+        /// <summary>Presses the ground under a standing wheel, when the ruts are from an older save than the truck in them.</summary>
+        public void Stand(float x, float z, float hx, float hz, float sink, float radius, float width) => Roll(x, z, x, z, hx, hz, sink, radius, width);
+
+        public int Passes(float x, float z)
+        {
+            int ix = (int)MathF.Round(x / Cell), iz = (int)MathF.Round(z / Cell);
+            Piece p = Find(ix >> 5, iz >> 5);
+            return p == null ? 0 : p.Passes[(iz & 31) * Side + (ix & 31)];
+        }
+
+        /// <summary>
+        /// A wheel has rolled from one place to the next, along the unit vector (hx, hz) or against it. A cell counts one pass when the
+        /// middle of the wheel goes over it, so standing still, slow steps and quick ones all count the same.
+        /// </summary>
+        public void Roll(float fromX, float fromZ, float x, float z, float hx, float hz, float sink, float radius, float width)
+        {
+            if (sink <= 0.002f) return;
+            sink = MathF.Min(sink, radius);
+            // One cell more on each side: between a pressed cell and an untouched one the ground is a slope, and the wheel must fit beside it.
+            float contact = MathF.Sqrt(2f * radius * sink - sink * sink), half = 0.5f * width + Cell + 0.001f; // 1 mm, or rounding decides about cells that lie exactly on the edge
+            double was = (double)fromX * hx + (double)fromZ * hz, now = (double)x * hx + (double)z * hz;
+            double low = Math.Min(was, now), high = Math.Max(was, now);
+            float reach = MathF.Sqrt(contact * contact + half * half) + (float)(high - low);
+            int minX = (int)MathF.Floor((x - reach) / Cell), maxX = (int)MathF.Ceiling((x + reach) / Cell);
+            int minZ = (int)MathF.Floor((z - reach) / Cell), maxZ = (int)MathF.Ceiling((z + reach) / Cell);
+            for (int gz = minZ; gz <= maxZ; gz++)
+            for (int gx = minX; gx <= maxX; gx++)
+            {
+                float dx = gx * Cell - x, dz = gz * Cell - z;
+                if (MathF.Abs(dx * hz - dz * hx) > half) continue;
+                float along = dx * hx + dz * hz;
+                double place = (double)(gx * Cell) * hx + (double)(gz * Cell) * hz;
+                bool passed = place > low && place <= high;
+                int depth = 0;
+                if (MathF.Abs(along) < contact) depth = (int)MathF.Round(1000f * (sink - (radius - MathF.Sqrt(radius * radius - along * along))));
+                if (depth <= 0 && !passed) continue;
+                Piece p = Make(gx >> 5, gz >> 5);
+                p.Used = ++_clock;
+                int i = (gz & 31) * Side + (gx & 31);
+                if (depth > p.Depth[i]) { p.Depth[i] = (short)depth; p.Packed = null; p.Stamp++; }
+                if (passed && p.Passes[i] < 255) { p.Passes[i]++; p.Packed = null; }
+            }
+        }
+
+        // ---- Kept between two sessions ----
+
+        /// <summary>The same ruts always give the same bytes, in whatever order they were made. Only pieces that changed since the last time are packed again.</summary>
+        public byte[] Write()
+        {
+            var keys = new List<long>(_pieces.Keys);
+            keys.Sort();
+            var o = new List<byte>(64 + keys.Count * 200);
+            Head(o, Newest, Land, Cell, keys.Count);
+            foreach (long key in keys)
+            {
+                Piece p = _pieces[key];
+                PackUp(p);
+                Number(o, Fold((int)(key >> 32)));
+                Number(o, Fold((int)key));
+                Number(o, (uint)p.Packed.Length);
+                o.AddRange(p.Packed);
+            }
+            return o.ToArray();
+        }
+
+        public static void Head(List<byte> o, byte version, int land, float cell, int count)
+        {
+            o.Add((byte)'R'); o.Add((byte)'U'); o.Add((byte)'T'); o.Add(version);
+            Number(o, Fold(land));
+            o.Add((byte)MathF.Round(cell * 1000f));
+            Number(o, (uint)count);
+        }
+
+        public enum Found { Good, Damaged, Newer, OtherLand }
+
+        /// <summary>Never throws, whatever the bytes are. Anything but Good leaves the store out; the caller decides what that means.</summary>
+        public static Found Read(byte[] data, int land, int most, out RutStore store)
+        {
+            store = null;
+            int at = 4;
+            if (data == null || data.Length < 7 || data[0] != 'R' || data[1] != 'U' || data[2] != 'T' || data[3] < 1) return Found.Damaged;
+            if (data[3] > Newest) return Found.Newer;
+            if (!Take(data, ref at, out uint folded) || at >= data.Length) return Found.Damaged;
+            float cell = data[at++] * 0.001f;
+            if (cell != 0.05f || !Take(data, ref at, out uint count) || count > 100000) return Found.Damaged;
+            if (Unfold(folded) != land) return Found.OtherLand;
+            var made = new RutStore(land, 0.05f, most);
+            var depth = new int[Side * Side];
+            var passes = new int[Side * Side];
+            long before = long.MinValue;
+            for (uint n = 0; n < count; n++)
+            {
+                if (!Take(data, ref at, out uint fx) || !Take(data, ref at, out uint fz) || !Take(data, ref at, out uint length)) return Found.Damaged;
+                if (length > data.Length - at) return Found.Damaged;
+                int end = at + (int)length, start = at;
+                long key = Key(Unfold(fx), Unfold(fz));
+                if (key <= before) return Found.Damaged;
+                before = key;
+                if (!Unpack(data, ref at, end, depth, (int)(Deepest * 1000f))) return Found.Damaged;
+                if (!Unpack(data, ref at, end, passes, 255)) return Found.Damaged;
+                if (at != end) return Found.Damaged;
+                var p = new Piece { Packed = new byte[length] }; // stays packed until a wheel comes near
+                Array.Copy(data, start, p.Packed, 0, (int)length);
+                made._pieces.Add(key, p);
+            }
+            if (at != data.Length) return Found.Damaged;
+            store = made;
+            return Found.Good;
+        }
+
+        // Each value is guessed from its three neighbours; only what the guess is off by is written, and rows of right guesses as one number.
+
+        public static void Pack(List<byte> o, Func<int, int> value)
+        {
+            uint right = 0;
+            for (int i = 0; i < Side * Side; i++)
+            {
+                int off = value(i) - Guess(value, i);
+                if (off == 0) { right++; continue; }
+                if (right > 0) { o.Add(0); Number(o, right); right = 0; }
+                Number(o, Fold(off));
+            }
+            if (right > 0) { o.Add(0); Number(o, right); }
+        }
+
+        private static bool Unpack(byte[] data, ref int at, int end, int[] into, int most)
+        {
+            Func<int, int> value = i => into[i];
+            uint right = 0;
+            for (int i = 0; i < into.Length; i++)
+            {
+                int off = 0;
+                if (right > 0) right--;
+                else
+                {
+                    if (!Take(data, ref at, out uint n) || at > end) return false;
+                    if (n != 0) off = Unfold(n);
+                    else { if (!Take(data, ref at, out right) || at > end || right == 0 || right > into.Length - i) return false; right--; }
+                }
+                long v = (long)Guess(value, i) + off;
+                if (v < 0 || v > most) return false;
+                into[i] = (int)v;
+            }
+            return right == 0;
+        }
+
+        private static int Guess(Func<int, int> value, int i)
+        {
+            int x = i & 31;
+            if (i == 0) return 0;
+            if (i < Side) return value(i - 1);
+            if (x == 0) return value(i - Side);
+            int left = value(i - 1), under = value(i - Side), across = value(i - Side - 1);
+            return across >= Math.Max(left, under) ? Math.Min(left, under) : across <= Math.Min(left, under) ? Math.Max(left, under) : left + under - across;
+        }
+
+        private static uint Fold(int v) => (uint)((v << 1) ^ (v >> 31));
+        private static int Unfold(uint v) => (int)(v >> 1) ^ -(int)(v & 1);
+
+        public static void Number(List<byte> o, uint v)
+        {
+            while (v >= 128) { o.Add((byte)(v | 128)); v >>= 7; }
+            o.Add((byte)v);
+        }
+
+        private static bool Take(byte[] data, ref int at, out uint v)
+        {
+            v = 0;
+            for (int shift = 0; shift < 35; shift += 7)
+            {
+                if (at >= data.Length) return false;
+                byte b = data[at++];
+                if (shift == 28 && b > 15) return false;
+                v |= (uint)(b & 127) << shift;
+                if (b < 128) return true;
+            }
+            return false;
+        }
+    }
+}
