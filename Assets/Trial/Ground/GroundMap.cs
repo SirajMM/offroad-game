@@ -12,8 +12,11 @@ namespace Offroad.Trial
     public class GroundMap
     {
         public readonly Texture2D Picture;
+        /// <summary>Where water stays on the roads (r), and how much of the sky trees hide (g). Same places as <see cref="Picture"/>.</summary>
+        public readonly Texture2D More;
         public readonly Vector4 Place; // corner, 1 / size
         private readonly Color32[] _cells;
+        private readonly byte[] _more;
         private readonly int _nx, _nz;
         private readonly Land _land;
         private readonly List<Vector4> _ways = new List<Vector4>(); // from x, z to x, z
@@ -43,6 +46,64 @@ namespace Offroad.Trial
             Picture = new Texture2D(_nx, _nz, TextureFormat.RGBA32, true, true) { name = "Ground map", wrapMode = TextureWrapMode.Clamp, anisoLevel = 2 };
             Picture.SetPixels32(_cells);
             Picture.Apply(true, true);
+            _more = new byte[_nx * _nz * 2];
+            Trees(trees);
+            Water();
+            More = new Texture2D(_nx, _nz, TextureFormat.RG16, true, true) { name = "Water and shade", wrapMode = TextureWrapMode.Clamp, anisoLevel = 2 };
+            More.SetPixelData(_more, 0);
+            More.Apply(true, true);
+        }
+
+        /// <summary>Below a tree most of the sky is hidden, and less so up to a few metres beside its crown.</summary>
+        private void Trees(List<Vector3> trees)
+        {
+            var hidden = new float[_nx * _nz];
+            foreach (Vector3 tree in trees)
+            {
+                float reach = 6.5f * tree.z;
+                int cx = Mathf.RoundToInt(tree.x - _land.MinX), cz = Mathf.RoundToInt(tree.y - _land.MinZ), r = Mathf.CeilToInt(reach);
+                for (int z = Mathf.Max(0, cz - r); z <= Mathf.Min(_nz - 1, cz + r); z++)
+                for (int x = Mathf.Max(0, cx - r); x <= Mathf.Min(_nx - 1, cx + r); x++)
+                {
+                    float dx = _land.MinX + x + 0.5f - tree.x, dz = _land.MinZ + z + 0.5f - tree.y, d = Mathf.Clamp01(1f - Mathf.Sqrt(dx * dx + dz * dz) / reach);
+                    hidden[z * _nx + x] = 1f - (1f - hidden[z * _nx + x]) * (1f - 0.80f * d * Mathf.Sqrt(d));
+                }
+            }
+            for (int i = 0; i < hidden.Length; i++) _more[i * 2 + 1] = (byte)Mathf.RoundToInt(hidden[i] * 255f);
+        }
+
+        /// <summary>
+        /// Rain stays in the hollows that the road really has: a place that lies lower than what is round it. Nothing is made up here; a road without
+        /// hollows stays dry.
+        /// </summary>
+        private void Water()
+        {
+            foreach (Route route in _land.Routes)
+            {
+                if (route.Ground != Core.Ground.WetEarth && route.Ground != Core.Ground.Earth) continue;
+                var seen = new HashSet<int>();
+                for (float along = 4f; along < route.Length - 4f; along += 0.7f)
+                {
+                    route.Sample(along, out float x, out _, out float z, out float dx, out float dz);
+                    for (float side = -2.1f; side <= 2.11f; side += 0.7f)
+                    {
+                        int cx = Mathf.FloorToInt(x + dz * side - _land.MinX), cz = Mathf.FloorToInt(z - dx * side - _land.MinZ), i = cz * _nx + cx;
+                        if (cx < 0 || cz < 0 || cx >= _nx || cz >= _nz || !seen.Add(i)) continue;
+                        float px = _land.MinX + cx + 0.5f, pz = _land.MinZ + cz + 0.5f, here = _land.Height(px, pz), round = 0f;
+                        // Along the road and across it, so that a slope is not taken for a hollow.
+                        foreach (float step in new[] { -2.2f, -1.2f, 1.2f, 2.2f }) round += _land.Height(px + dx * step, pz + dz * step) * 0.17f;
+                        foreach (float step in new[] { -1f, 1f }) round += _land.Height(px + dz * step, pz - dx * step) * 0.16f;
+                        _more[i * 2] = (byte)Mathf.RoundToInt(Mathf.Clamp01((round - here) * 9f) * 255f); // full at 11 cm
+                    }
+                }
+            }
+        }
+
+        /// <summary>How much of the sky trees hide here, 0 to 1.</summary>
+        public float Hidden(float x, float z)
+        {
+            int cx = Mathf.Clamp(Mathf.FloorToInt(x - _land.MinX), 0, _nx - 1), cz = Mathf.Clamp(Mathf.FloorToInt(z - _land.MinZ), 0, _nz - 1);
+            return _more[(cz * _nx + cx) * 2 + 1] / 255f;
         }
 
         private Color32 Cell(float x, float z, float litter)
