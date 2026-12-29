@@ -58,6 +58,8 @@ namespace Offroad
             save.guide = guide;
             save.run = run;
 
+            if (NewInterface.CanChange) save.trailer = input.trailer = TrailerUse.Add(game, truck, look);
+
             View(truck, input, land, look);
             if (Debug.isDebugBuild) TruckSoundSource.Add(truck, winch); // until its cost is measured on a phone and the player can set how loud it is
 

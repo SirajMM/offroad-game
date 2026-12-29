@@ -15,6 +15,8 @@ namespace Offroad
         public RouteMap map;
         public DeliveryRun run;
         public DeliveryScreen delivery;
+        /// <summary>Null in releases, while the trailer is on trial.</summary>
+        public TrailerUse trailer;
         public bool showTouchControls;
 
         private bool _allWheelDrive, _diffLock, _handbrake, _asleep;
@@ -111,6 +113,7 @@ namespace Offroad
             if (Input.GetKeyDown(KeyCode.G)) SwitchLock();
             if (Input.GetKeyDown(KeyCode.Q)) NextMode();
             if (Input.GetKeyDown(KeyCode.R)) Recover();
+            if (Input.GetKeyDown(KeyCode.H) && trailer != null) trailer.Press();
             if (Input.GetKeyDown(KeyCode.E) && winch != null)
             {
                 if (winch.Hooked) winch.Unhook();

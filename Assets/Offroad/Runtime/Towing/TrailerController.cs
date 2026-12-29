@@ -1,19 +1,23 @@
 using System;
 using System.Collections.Generic;
 using Offroad.Core;
+using Offroad.Saving;
 using UnityEngine;
 
 namespace Offroad
 {
     /// <summary>
     /// On trial: a trailer with wheels, springs and weight of its own behind the truck. Truck and trailer push each other only through
-    /// the coupling, so nothing in the truck knows about it. Not in the game: only the test "trailer" builds one.
+    /// the coupling, so nothing in the truck knows about it. <see cref="TrailerUse"/> brings it into the game.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
     public class TrailerController : MonoBehaviour
     {
         private const int RaysPerWheel = 5;
-        private const float RayArc = 55f, Reach = 0.5f, ClosingSpeed = 0.2f, Torn = 0.3f; // degrees; m; m/s; m
+        private const float RayArc = 55f, ClosingSpeed = 0.2f, Torn = 0.3f; // degrees; m; m/s; m
+
+        /// <summary>How far ring and hook may be apart to be brought together by hand, and how far the trailer may stand askew, m and degrees.</summary>
+        public const float Reach = 1f, Askew = 70f;
 
         public TrailerSpec spec;
         public Surface defaultSurface;
@@ -37,6 +41,10 @@ namespace Offroad
         private TruckController _truck;
         private Vector3 _hitch; // in the truck's axes
         private float _gap, _brake;
+        private bool _fresh; // just set down: no damper feels where the wheels were before
+
+        /// <summary>The ring came out of the hook by itself, because one of the two was set down somewhere else.</summary>
+        public event Action CameOff;
 
         public IReadOnlyList<Wheel> Wheels => _wheels;
         public Rigidbody Body => _body;
@@ -90,14 +98,19 @@ namespace Offroad
         /// <summary>Stands it straight behind the truck, with this much room between ring and hook.</summary>
         public void StandBehind(TruckController truck, Vector3 hitch, float room)
         {
-            Uncouple();
             Transform t = truck.transform;
-            Vector3 eye = t.TransformPoint(hitch) - t.forward * room;
-            _body.rotation = transform.rotation = t.rotation;
-            _body.position = transform.position = eye - t.rotation * Vector(spec.Eye);
+            Stand(t.TransformPoint(hitch) - t.forward * room - t.rotation * Vector(spec.Eye), t.rotation);
+        }
+
+        /// <summary>Sets it down somewhere, uncoupled and at rest.</summary>
+        public void Stand(Vector3 place, Quaternion turn)
+        {
+            Uncouple();
+            _body.rotation = transform.rotation = turn;
+            _body.position = transform.position = place;
             _body.linearVelocity = _body.angularVelocity = Vector3.zero;
             foreach (Wheel w in _wheels) w.Reset();
-            Array.Clear(_compression, 0, _compression.Length);
+            _fresh = true;
             Physics.SyncTransforms();
         }
 
@@ -110,10 +123,19 @@ namespace Offroad
             if (Coupled || truck == null) return false;
             var tow = truck.GetComponent<Rigidbody>();
             if (Vector3.Distance(Eye, truck.transform.TransformPoint(hitch)) > Reach) return false;
+            if (Vector3.Angle(transform.forward, truck.transform.forward) > Askew) return false;
             if ((tow.linearVelocity - _body.linearVelocity).magnitude > 0.3f) return false;
+            Hang(truck, tow, hitch);
+            _gap = Gap;
+            _joint.linearLimit = new SoftJointLimit { limit = _gap };
+            _joint.xMotion = _joint.yMotion = _joint.zMotion = ConfigurableJointMotion.Limited;
+            return true;
+        }
+
+        private void Hang(TruckController truck, Rigidbody tow, Vector3 hitch)
+        {
             _truck = truck;
             _hitch = hitch;
-            _gap = Gap;
             _joint = gameObject.AddComponent<ConfigurableJoint>();
             _joint.autoConfigureConnectedAnchor = false;
             _joint.connectedBody = tow;
@@ -127,9 +149,6 @@ namespace Offroad
             _joint.lowAngularXLimit = new SoftJointLimit { limit = -spec.MostRoll };
             _joint.highAngularXLimit = new SoftJointLimit { limit = spec.MostRoll };
             _joint.angularZLimit = new SoftJointLimit { limit = spec.MostPitch };
-            _joint.linearLimit = new SoftJointLimit { limit = _gap };
-            _joint.xMotion = _joint.yMotion = _joint.zMotion = ConfigurableJointMotion.Limited;
-            return true;
         }
 
         /// <summary>Sets it down on its leg. Without air from the truck its brakes stay on.</summary>
@@ -149,11 +168,80 @@ namespace Offroad
 
         private void Close(float dt)
         {
-            if (_gap <= 0f) { if (Gap > Torn) Uncouple(); return; } // the truck was set down somewhere else
+            if (_gap <= 0f) { if (Gap > Torn) { Uncouple(); CameOff?.Invoke(); } return; } // the truck was set down somewhere else
             _gap = Mathf.Max(0f, _gap - Mathf.Min(ClosingSpeed, 0.02f + _gap * 2f) * dt); // slower at the end
             if (_gap > 0f) { _joint.linearLimit = new SoftJointLimit { limit = _gap }; return; }
+            Lock();
+        }
+
+        private void Lock()
+        {
+            _gap = 0f;
             _joint.xMotion = _joint.yMotion = _joint.zMotion = ConfigurableJointMotion.Locked;
             _leg.enabled = false; // only now the hook carries the drawbar
+        }
+
+        /// <summary>What it does to the truck at the hook in the last step, N, in the axes of the world.</summary>
+        public Vector3 PullOnTruck => CouplingForce;
+
+        /// <summary>Everything needed to have it there again. Half coupled counts as uncoupled.</summary>
+        public TrailerSave Collect(TruckController truck)
+        {
+            Vector3 place = _body.position;
+            Quaternion turn = _body.rotation;
+            var s = new TrailerSave { Coupled = Locked, Load = Load, Sink = new float[_wheels.Length] };
+            for (int i = 0; i < _wheels.Length; i++) s.Sink[i] = _wheels[i].Sink;
+            if (_body.linearVelocity.sqrMagnitude < 0.05f * 0.05f && _body.angularVelocity.sqrMagnitude < 0.05f * 0.05f)
+            {
+                s.Stretch = new float[_wheels.Length * 3];
+                for (int i = 0; i < _wheels.Length; i++) (s.Stretch[i * 3], s.Stretch[i * 3 + 1], s.Stretch[i * 3 + 2]) = _wheels[i].Stretch;
+            }
+            if (s.Coupled)
+            {
+                var tow = truck.GetComponent<Rigidbody>();
+                Quaternion back = Quaternion.Inverse(tow.rotation);
+                place = back * (place - tow.position);
+                turn = back * turn;
+                Vector3 pull = back * PullOnTruck;
+                (s.PullX, s.PullY, s.PullZ) = (pull.x, pull.y, pull.z);
+            }
+            (s.X, s.Y, s.Z, s.TurnX, s.TurnY, s.TurnZ, s.TurnW) = (place.x, place.y, place.z, turn.x, turn.y, turn.z, turn.w);
+            return s;
+        }
+
+        /// <summary>Has it stand as it did, on the hook of the truck or alone. The truck has to stand where it belongs already.</summary>
+        /// <returns>False when something is in its way; then it is still there, uncoupled.</returns>
+        public bool Restore(TrailerSave s, TruckController truck, Vector3 hitch)
+        {
+            var place = new Vector3(s.X, s.Y, s.Z);
+            Quaternion turn = new Quaternion(s.TurnX, s.TurnY, s.TurnZ, s.TurnW).normalized;
+            Transform t = truck.transform;
+            if (s.Coupled) (place, turn) = (t.position + t.rotation * place, t.rotation * turn);
+            SetLoad(s.Load);
+            Stand(place, turn);
+            for (int i = 0; i < _wheels.Length; i++)
+            {
+                if (s.Sink.Length == _wheels.Length) _wheels[i].Sink = s.Sink[i];
+                if (s.Stretch.Length == _wheels.Length * 3) _wheels[i].Stretch = (s.Stretch[i * 3], s.Stretch[i * 3 + 1], s.Stretch[i * 3 + 2]);
+            }
+            if (Blocked()) return false;
+            if (!s.Coupled) return true;
+            Hang(truck, truck.GetComponent<Rigidbody>(), hitch);
+            if (Gap > Torn) { Uncouple(); return false; }
+            Lock();
+            return true;
+        }
+
+        private bool Blocked()
+        {
+            foreach (BoxCollider part in GetComponents<BoxCollider>())
+            {
+                if (part == _leg) continue; // it stands on the ground
+                foreach (Collider other in Physics.OverlapBox(transform.TransformPoint(part.center), part.size * 0.5f, transform.rotation, groundMask, QueryTriggerInteraction.Ignore))
+                    if (other.attachedRigidbody != _body && Physics.ComputePenetration(part, transform.position, transform.rotation, other, other.transform.position, other.transform.rotation, out _, out float depth) && depth > 0.1f)
+                        return true;
+            }
+            return false;
         }
 
         private void FixedUpdate()
@@ -161,6 +249,7 @@ namespace Offroad
             float dt = Time.fixedDeltaTime, sprung = spec.DesignMass / _wheels.Length;
             if (Coupled) Close(dt);
             for (int i = 0; i < _wheels.Length; i++) Probe(i, sprung, dt);
+            _fresh = false;
             if (_wheels.Length == 4)
                 for (int side = 0; side < 2; side++)
                     FreeWheels.Share(_wheels[side].Grounded, _wheels[side + 2].Grounded, ref _spring[side], ref _spring[side + 2]);
@@ -223,7 +312,7 @@ namespace Offroad
             float previous = _compression[i], allowed = drop == float.MaxValue ? travel : drop + w.Sink;
             w.Grounded = allowed < travel;
             _compression[i] = Mathf.Clamp(travel - allowed, 0f, travel * 1.3f);
-            _spring[i] = w.Grounded ? SuspensionModel.Force(spec.Suspension, sprung, _compression[i], (_compression[i] - previous) / dt) : 0f;
+            _spring[i] = w.Grounded ? SuspensionModel.Force(spec.Suspension, sprung, _compression[i], _fresh ? 0f : (_compression[i] - previous) / dt) : 0f;
             if (!w.Grounded) return;
 
             if (!_zones.TryGetValue(best.collider, out SurfaceZone zone)) _zones[best.collider] = zone = best.collider.GetComponentInParent<SurfaceZone>();

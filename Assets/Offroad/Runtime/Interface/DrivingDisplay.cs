@@ -24,14 +24,14 @@ namespace Offroad
         private readonly SmallMap _map;
         private readonly WinchPanel _cable;
         private readonly WorldMarks _marks;
-        private readonly RoundButton _allWheel, _lock, _mode, _park, _recover;
+        private readonly RoundButton _allWheel, _lock, _mode, _park, _recover, _trailer;
         private readonly HoldPress _putBack;
         private readonly Image _held;
         private readonly Press _pause, _load;
         private readonly TMP_Text _loadWord;
         private float _text = 1f;
         private bool _open;
-        private int _shownLoad = -1;
+        private int _shownLoad = -1, _shownOffer = -1;
 
         public event System.Action Pause, Map, Jobs;
         /// <summary>Something the player should know.</summary>
@@ -61,6 +61,7 @@ namespace Offroad
             _mode = new RoundButton(still, Shape.Gear, Texts.Auto, Look.Signal);
             _park = new RoundButton(still, Shape.Park, Texts.ParkBrake, Look.Signal);
             _recover = new RoundButton(still, Shape.Upright, Texts.Recover, Look.Signal);
+            _trailer = new RoundButton(still, Shape.Box, Texts.HookUp, Look.Good) { Shown = false };
             _held = Ui.Draw(_recover.Press.transform, Shape.Ring, Look.Signal, "Held");
             _held.fillMethod = Image.FillMethod.Radial360;
             _held.fillOrigin = (int)Image.Origin360.Top;
@@ -86,10 +87,11 @@ namespace Offroad
             _cable.Stowed.Press.Pressed += Choose;
             _cable.Unhook.Pressed += _winch.Unhook;
             _putBack.Pressed += _input.Recover;
+            _trailer.Press.Pressed += () => _input.trailer?.Press();
             _putBack.TooShort += () => Tell?.Invoke(Texts.HoldToRecover);
 
             foreach (RectTransform other in new[] { _pause.Rect, _job.Press.Rect, _map.Press.Rect, _load.Rect, _allWheel.Press.Rect, _lock.Press.Rect, _mode.Press.Rect, _park.Press.Rect,
-                _recover.Press.Rect, _cable.Stowed.Press.Rect, _cable.Rect, _dash.Plate, _dash.WheelPlate }) _controls.Keep(other);
+                _recover.Press.Rect, _trailer.Press.Rect, _cable.Stowed.Press.Rect, _cable.Rect, _dash.Plate, _dash.WheelPlate }) _controls.Keep(other);
             for (int i = 0; i < _marks.HookButtons; i++) _controls.Keep(_marks.HookButton(i).Rect);
         }
 
@@ -164,9 +166,11 @@ namespace Offroad
             _park.Arrange(X(x + round + space, round), rowTwo, round, text);
 
             // Winch and the way back onto the wheels above the steering.
-            float top = bottom - steer - 10f, cable = Mathf.Max(wheel * size, 190f * text), cableTop = top - WinchPanel.High(text);
+            bool towing = _input.trailer != null && Options.Is(Option.Trailer); // a third button in this row
+            float top = bottom - steer - 10f, cable = Mathf.Max(wheel * size, 190f * text, towing ? round * 3f + 42f : 0f), cableTop = top - WinchPanel.High(text);
             _cable.Stowed.Arrange(X(edge + 2f, round), top - roundHigh, round, text);
             _recover.Arrange(X(edge + 2f + round + 20f, round), top - roundHigh, round, text);
+            _trailer.Arrange(X(edge + 2f + (round + 20f) * 2f, round), top - roundHigh, round, text);
             Ui.At(_held, 0f, 0f, round, round);
 
             // The strip between them, and what it has no room for: at the side above the winch if that is free, else right above the strip.
@@ -237,6 +241,14 @@ namespace Offroad
             bool stowed = !_winch.Hooked;
             if (_recover.Press.gameObject.activeSelf != stowed) _recover.Shown = stowed;
             _cable.Stowed.Press.Lit = _marks.Choosing;
+            TrailerUse.Offer offer = _input.trailer == null || !stowed ? TrailerUse.Offer.None : _input.trailer.Now; // the cable needs the place
+            if ((int)offer != _shownOffer)
+            {
+                _shownOffer = (int)offer;
+                _trailer.Shown = offer != TrailerUse.Offer.None;
+                _trailer.Say(offer == TrailerUse.Offer.LetGo ? Texts.LetGo : offer == TrailerUse.Offer.StandUp ? Texts.StandUp : Texts.HookUp, _text);
+                _trailer.Press.Lit = offer == TrailerUse.Offer.HookUp || offer == TrailerUse.Offer.LetGo;
+            }
             bool receipt = _run.Delivery.Last != null;
             _marks.Show(!receipt, notice);
             int load = !_run.CanHandle || receipt ? 0 : _run.Delivery.Stage == Stage.ToPickup ? 1 : 2;

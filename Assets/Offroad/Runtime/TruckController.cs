@@ -327,6 +327,9 @@ namespace Offroad
             return null;
         }
 
+        /// <summary>What a trailer does to it at the hook, N, in the axes of the world, and where. Only for setting it down with <see cref="Hold"/>; while driving the coupling itself pushes.</summary>
+        public (Vector3 Force, Vector3 At) Towed { get; set; }
+
         private const float Arm = 2.5f; // m; turning is judged by what it does this far from the middle, about where the axles are
 
         /// <summary>What springs and ground cannot hold, g. Along the ground and round its own axis the truck may slide, that is not a jump.</summary>
@@ -336,7 +339,7 @@ namespace Offroad
         private (Vector3 Push, Vector3 Turn) Unrest(Vector3 pull, Vector3 at)
         {
             Vector3 centre = transform.TransformPoint(_body.centerOfMass);
-            Vector3 force = Physics.gravity * _body.mass + pull, torque = Vector3.Cross(at - centre, pull);
+            Vector3 force = Physics.gravity * _body.mass + pull + Towed.Force, torque = Vector3.Cross(at - centre, pull) + Vector3.Cross(Towed.At - centre, Towed.Force);
             for (int i = 0; i < _wheels.Length; i++)
             {
                 if (!_wheels[i].Grounded) continue;
@@ -354,7 +357,7 @@ namespace Offroad
         /// <summary>Shares out what the ground has to give besides the springs, by the load on each wheel.</summary>
         private void StretchTyres(Vector3 pull)
         {
-            Vector3 rest = -(Physics.gravity * _body.mass + pull);
+            Vector3 rest = -(Physics.gravity * _body.mass + pull + Towed.Force);
             float total = 0f;
             for (int i = 0; i < _wheels.Length; i++)
             {

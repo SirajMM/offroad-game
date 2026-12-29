@@ -144,6 +144,7 @@ namespace Offroad
             _drive.Map += map.Toggle;
             _drive.Jobs += map.OpenJobs;
             _drive.Tell += Tell;
+            if (input.trailer != null) input.trailer.Tell += Tell;
             _mapPage.Back += map.Toggle;
             _mapPage.Drive += () => { _back = Shown.Driving; map.Toggle(); };
             _setupPage.Back += setup.Toggle;
@@ -251,6 +252,7 @@ namespace Offroad
         private void StartOver()
         {
             string problem = save.StartOver();
+            if (problem == null && input.trailer != null) input.trailer.StartOver();
             if (problem != null)
             {
                 Go(Shown.Menu);

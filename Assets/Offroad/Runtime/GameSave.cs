@@ -23,6 +23,8 @@ namespace Offroad
         public TruckInput input;
         public RouteGuide guide;
         public DeliveryRun run;
+        /// <summary>Null in releases, while the trailer is on trial.</summary>
+        public TrailerUse trailer;
         [Tooltip("Longest time without a save while something changes, s.")]
         public float every = 30f;
 
@@ -257,7 +259,9 @@ namespace Offroad
             WinchSave w = v.Winch;
             string loose = !w.Hooked ? null : winch.Restore(new Vector3(w.AnchorX, w.AnchorY, w.AnchorZ), new Vector3(w.HookX, w.HookY, w.HookZ), w.Length);
             // While the cable holds, a little unrest is better than letting it go.
+            if (trailer != null) truck.Towed = (turn * trailer.Pull, place + turn * TrailerBuilder.Hitch);
             string problem = truck.Hold(winch.Pull, winch.PullPoint, v.Stretch, loose == null ? v.Load : Array.Empty<float>(), v.Mass, winch.Hooked ? StartOnCable : StartStill);
+            truck.Towed = default;
             if (problem != null)
             {
                 Debug.LogWarning($"Saved progress: the truck cannot stand as it did, {problem}. It is set down there on the ground of today.");

@@ -50,6 +50,9 @@ namespace Offroad
         public const string NothingToHook = "Nothing in reach for the winch. Stand still and point the front at a tree, a rock or a post.";
         public const string UseWinch = "WINCH", Recover = "RECOVER", HoldToRecover = "Hold the button to have the truck put back on its wheels. With cargo that costs a part of the pay.";
         public const string FramesPerSecond = "{0} FPS";
+        public const string HookUp = "HOOK UP", LetGo = "LET GO", StandUp = "UPRIGHT", BackUp = "Back up until the hook is at the ring of the trailer. {0} m to go.", StopFirst = "Stop first.";
+        public const string NotStraight = "The trailer stands too far askew. Drive forward and back up to it straight.", TrailerOn = "The trailer is hooked up. Its brakes follow yours.";
+        public const string TrailerOff = "The trailer stands on its leg, brakes on.", TrailerUp = "The trailer stands on its wheels again.", TrailerLost = "The trailer has come off the hook.";
 
         // Map, jobs and routes
         public const string Jobs = "JOBS", Routes = "ROUTES", TakeJob = "TAKE JOB", GiveUp = "GIVE UP", UnloadFirst = "UNLOAD FIRST", GoToStart = "GO TO START", Choose = "CHOOSE", IsChosen = "CHOSEN";
@@ -89,6 +92,7 @@ namespace Offroad
         public const string Steering = "Steering", SteeringNote = "What your steering thumb does";
         public const string Hand = "Steer with", HandNote = "The pedals go to the other side";
         public const string Size = "Control size", SizeNote = "Buttons, steering and pedals";
+        public const string Trailer = "Trailer", TrailerNote = "On trial. Stands beside the start; back up to it and press HOOK UP";
         public const string Resolution = "Automatic resolution", ResolutionNote = "Draws less sharply when the phone gets slow. Off: stays as it is now";
         public const string FrameRate = "Show the frame rate", FrameRateNote = "Development only. Pictures drawn in a second";
         public const string Letters = "Text size", LettersNote = "On every page and while driving";
