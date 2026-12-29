@@ -1,7 +1,7 @@
 # Trailers: the first part of A12
 
-**30 December 2026,** for workstream A of the [roadmap](../roadmap.md#a-simulation-engine). **On trial.** Nobody can hook one up in the game: only
-the test `trailer` builds one. The truck knows nothing about it, so it drives as before.
+**30 December 2026,** for workstream A of the [roadmap](../roadmap.md#a-simulation-engine). **On trial and switched off.** A line in the
+settings of development builds puts one beside the start. Switched off, the truck drives to the same bit as before (test `vehicle`, `d65aef70`).
 
 ## What is built
 
@@ -12,6 +12,18 @@ the test `trailer` builds one. The truck knows nothing about it, so it drives as
 - Hooking up closes the last half metre at 0.2 m/s, so nothing jumps. While it stands alone it rests on a leg with its brakes on.
 - Its brakes follow the pedal and the hand brake of the truck, 0.3 s late.
 - A rocker on each side shares the load between its two axles. Without it a small tilt would move much of the load on the hitch.
+
+## In the game
+
+- `Runtime/Towing/TrailerUse.cs` holds the one trailer there is. Within 8 m a third button stands beside WINCH and RECOVER, or key H: HOOK UP, LET GO,
+  or UPRIGHT when it lies on its side. When it cannot be done the game says why: how far to back up, stop first, too far askew.
+- The ring has to be within 1 m of the hook. Nobody needs to get out; that is a decision about the game, not about the coupling.
+- While the winch cable is hooked its panel takes the place of the button.
+- RECOVER takes the truck off the trailer, and the player is told. So does everything else that puts the truck somewhere else.
+- It is kept in a file of its own, `trailer.save`, beside the [progress](../save-system.md): place, load, wheels, and coupled or not. A coupled one is kept as it
+  stands to the truck. The truck is set down with the pull of the trailer, so neither jumps. A broken file puts the trailer beside the start; one of a
+  newer game is left alone.
+- Loaded and alone on a slope of 15 degrees, nose up, it tips back onto its tail: its weight is then behind its axles (worked out: from 12 degrees on). A real one needs a support there.
 
 ## Where the values come from
 
@@ -27,7 +39,7 @@ Names of real products are named here as sources only. The trailer copies no des
 
 ## Measured in Unity
 
-Test `trailer`, 30 December 2026, on a computer. All 14 checks pass; the ones with a figure to compare:
+Test `trailer`, 30 December 2026, on a computer. All its checks pass; the ones with a figure to compare:
 
 | | Measured | Worked out |
 |---|---|---|
@@ -41,8 +53,10 @@ It climbs the 15 degree hill with the full load and is held there, moving 1 mm i
 
 ## What is missing before it can be offered
 
-- Choosing, hooking up and unhooking in the game; the interface; jobs with a trailer.
-- Saving. A saved truck with a trailer behind it would not come back right.
+- Jobs with a trailer, and loading it. It is always empty in the game.
+- An icon of its own; the button borrows the one of a box. How it looks and where it stands need the owner's yes.
+- A sign on the map for a trailer that was left somewhere, and a way to get it back from a place no truck reaches.
+- The old interface has only the key.
 - Finding the ground under a wheel is written a second time in `TrailerController`. It has to become one piece of code with `TruckController`
   before this leaves the trial, together with the new tyres and axles.
 - A model that looks like a trailer, with its lights, cable and hoses.

@@ -4,7 +4,7 @@ Newest first. Tags in brackets.
 
 ## Not released
 
-- **A trailer, on trial, not in the game** (first part of A12): a body of its own with four wheels, springs, brakes and a coupling that turns like a real one. The truck drives as before.
+- **A trailer, on trial and switched off** (first part of A12): a body of its own with four wheels, springs, brakes and a coupling that turns like a real one. It can be hooked up, let go and set upright with a button, and is still there at the next start. The truck drives as before.
   What is missing is in [the plan](docs/plans/trailer.md).
 - **The app is called WILDGRADE and has an icon of its own,** a ridge with a tyre track, drawn for this project. The app ID stays, so an update keeps the progress.
 - **Less garbage while driving, and a steady look at lost cargo** (0.12). The way to the goal, worked out twice a second, is written into lists that are used again, and so are the triangles of mud that
