@@ -27,7 +27,7 @@ Names of real products are named here as sources only. The trailer copies no des
 
 ## Measured in Unity
 
-Test `trailer`, 30 December 2026, on a computer. All 13 checks pass; the ones with a figure to compare:
+Test `trailer`, 30 December 2026, on a computer. All 14 checks pass; the ones with a figure to compare:
 
 | | Measured | Worked out |
 |---|---|---|
