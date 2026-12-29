@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Offroad.Core;
 
 /// <summary>Drives the truck physics without Unity: a 6x6 on a straight slope, with even wheel loads.</summary>
@@ -301,6 +303,21 @@ internal static partial class Program
             bool arrives = job.To.Near(way[^1].X, way[^1].Z) && job.From.Near(way[0].X, way[0].Z);
             Check($"JOB {job.Name}", arrives && gap < 2.5f && job.Distance > 80f && job.Distance < 1200f, $"{job.From.Name} to {job.To.Name}, {job.Cargo.Name} {job.Cargo.Mass / 1000f:0.0} t, {job.Distance:0} m, {job.Par:0} s, pays {job.Pay} + {job.Bonus}");
         }
+
+        // The way is looked for again and again while driving: into the same list it has to be the same way, without garbage.
+        var again = new List<Jobs.Way>();
+        bool same = true;
+        long garbage = 0;
+        for (int turn = 0; turn < 3; turn++)
+            foreach (Job job in jobs.All)
+                foreach (Stop from in jobs.Stops)
+                {
+                    long before = GC.GetAllocatedBytesForCurrentThread();
+                    jobs.Path(from.X, from.Z, from.Route, from.Along, job.To, again);
+                    if (turn > 0) garbage += GC.GetAllocatedBytesForCurrentThread() - before;
+                    same &= again.SequenceEqual(jobs.Path(from.X, from.Z, from.Route, from.Along, job.To));
+                }
+        Check("the way to a goal is found without garbage", same && garbage == 0, $"{garbage} bytes, {jobs.All.Length * jobs.Stops.Length} ways");
 
         CargoState Felt(float forward, float side, float down, float seconds)
         {
