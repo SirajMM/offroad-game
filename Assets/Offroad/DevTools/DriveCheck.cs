@@ -55,6 +55,7 @@ namespace Offroad
         {
             _truck = FindFirstObjectByType<TruckController>();
             string parts = CheckMode.Parts;
+            if (CheckMode.Giving) Report("the tyres give way in this run", _truck != null && _truck.GivingTyres, "");
             if (_truck == null)
             {
                 Debug.Log("DRIVECHECK FAIL the game did not start; the reason is in the log");
@@ -72,6 +73,7 @@ namespace Offroad
             if (parts == "scene") { yield return SceneCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "vehicle") { yield return VehicleCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "borders") { yield return BorderCheck.Run(this); Finish(); yield break; }
+            if (parts == "tyres") { yield return TyreCheck.Run(this); Finish(); yield break; }
             if (parts.StartsWith("interface")) { yield return new InterfaceCheck(this, _folder).Run(parts.Substring(9).TrimStart('-')); Finish(); yield break; }
             if (parts == "keep") { yield return new SaveCheck(this, _folder).Keep(); yield break; }
             if (parts == "kept") { yield return new SaveCheck(this, _folder).Kept(); Finish(); yield break; }
@@ -122,7 +124,8 @@ namespace Offroad
             WinchAnchor ahead = null;
             foreach (WinchAnchor anchor in WinchAnchor.All)
                 if ((anchor.transform.position - new Vector3(5.5f, 0f, 101f)).sqrMagnitude < 1f) ahead = anchor;
-            winch.Hook(ahead);
+            // The tree is as far away as the cable is long. A few centimetres further back it is out of reach; then a player pulls closer with the near one first.
+            for (int i = 0; i < 10 && !winch.Hook(ahead); i++) yield return Reel(winch, 1f, 1f);
             yield return Reel(winch, 1f, 9f);
             winch.DrawCable();
             Picture("11-winch", t.position + new Vector3(-6f, 3f, 9f), t.position + new Vector3(0.5f, 0.6f, 5f));
@@ -271,6 +274,7 @@ namespace Offroad
             // Loose crates lie where the camera looks from; it stays outside the truck. A wall there still pushes it in.
             var follow = FindFirstObjectByType<TruckCamera>();
             Vector3 focus = t.position + Vector3.up * follow.height, eye = follow.transform.position;
+            Debug.Log($"DRIVECHECK the overturned truck lies at {t.position}, up {t.up}, moves {body.linearVelocity.magnitude:0.000} m/s, turns {body.angularVelocity.magnitude:0.000}, camera {Vector3.Distance(eye, focus):0.0} m away");
             Rigidbody near = null;
             foreach (Rigidbody piece in FindObjectsByType<Rigidbody>(FindObjectsSortMode.None)) if (piece != body && piece.name.StartsWith("Crate")) near = piece;
             near.isKinematic = true;

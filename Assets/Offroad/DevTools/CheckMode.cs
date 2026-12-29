@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 [assembly: UnityEngine.Scripting.AlwaysLinkAssembly]
 
@@ -16,6 +17,8 @@ namespace Offroad
         public static bool On => Folder != null;
         public static string Folder { get; private set; }
         public static string Parts { get; private set; } = "";
+        /// <summary>Any test with "giving-" before its name runs with tyres that give way, <see cref="TruckController.GivingTyres"/>.</summary>
+        public static bool Giving { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Read()
@@ -26,6 +29,15 @@ namespace Offroad
             // The tests know the old interface and start in the truck. InterfaceCheck switches to the new one by itself.
             NewInterface.OpensItself = false;
             NewInterface.Use(false, false);
+            TyreTrial.Wanted = false; // a test chooses the tyres itself
+            const string giving = "giving-";
+            Giving = Parts.StartsWith(giving);
+            if (!Giving) return;
+            Parts = Parts.Substring(giving.Length);
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded += (scene, mode) =>
+            {
+                foreach (TruckController truck in Object.FindObjectsByType<TruckController>(FindObjectsSortMode.None)) truck.GivingTyres = true;
+            };
         }
 
         private static void Find()
