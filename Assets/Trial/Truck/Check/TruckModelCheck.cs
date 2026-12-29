@@ -1,0 +1,206 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using Offroad.Core;
+using UnityEngine;
+using UnityEngine.Profiling;
+
+namespace Offroad.Trial
+{
+    /// <summary>
+    /// Pictures of today's truck and of the prototype from the same places, taken by the camera of the game, and the measures of the
+    /// prototype against the description of the vehicle.
+    /// </summary>
+    internal static class TruckModelCheck
+    {
+        public const string Word = "+prototype";
+        private static string _folder;
+        private static TruckController _truck;
+
+        /// <summary>Any part of the tests can run with the prototype shown: "vehicle+prototype".</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
+        private static void Choose() => TruckPrototype.On = CheckMode.On && CheckMode.Parts.EndsWith(Word);
+
+        public static IEnumerator Run(DriveCheck check, string folder)
+        {
+            _folder = folder;
+            _truck = Object.FindFirstObjectByType<TruckController>();
+            Object.FindFirstObjectByType<TruckInput>().enabled = false;
+            Time.timeScale = 5f;
+            Camera view = Camera.main;
+            float near = view.nearClipPlane, angle = view.fieldOfView;
+
+            yield return Place(-60f, -40f);
+            yield return Drive(default, 0.35f, 2f);
+            TruckRig rig = TruckPrototype.Show(_truck, true);
+            check.Report("the prototype is there", rig != null, "");
+            if (rig == null) yield break;
+            foreach (SkinnedMeshRenderer skin in rig.GetComponentsInChildren<SkinnedMeshRenderer>(true)) { skin.updateWhenOffscreen = true; skin.forceMatrixRecalculationPerRender = true; }
+            Measure(check, rig);
+            yield return Freeze();
+            view.fieldOfView = 34f;
+            yield return Both("1-front", new Vector3(5.6f, 0.15f, 9.4f), new Vector3(0.1f, 0.55f, 0.6f));
+            yield return Both("2-side", new Vector3(14.5f, 0.5f, 0.1f), new Vector3(0f, 0.62f, 0.1f));
+            yield return Both("3-rear", new Vector3(5.4f, 0.10f, -9.0f), new Vector3(0f, 0.55f, -0.9f));
+            yield return Both("8-above", new Vector3(-6.6f, 3.4f, 8.2f), new Vector3(0f, 0.55f, 0.3f));
+            view.fieldOfView = 40f;
+            yield return Both("6-close", new Vector3(3.35f, 0.42f, 5.75f), new Vector3(0.78f, 0.10f, 3.05f));
+            yield return Both("9-back-of-cab", new Vector3(3.3f, 2.5f, -2.4f), new Vector3(0.35f, 1.15f, 0.55f));
+            view.nearClipPlane = 0.05f;
+            view.fieldOfView = 68f;
+            yield return Both("7-cab", new Vector3(-0.42f, 1.80f, 0.86f), new Vector3(-0.20f, 1.44f, 1.86f));
+            view.fieldOfView = 34f;
+            view.nearClipPlane = near;
+            Steps(rig);
+            foreach (int step in new[] { 1, 2 })
+            {
+                rig.GetComponent<LODGroup>().ForceLOD(step);
+                yield return null;
+                Take("step-" + step, new Vector3(5.6f, 0.15f, 9.4f), new Vector3(0.1f, 0.55f, 0.6f));
+            }
+            rig.GetComponent<LODGroup>().ForceLOD(-1);
+
+            // Rocks, until the axles are twisted against each other.
+            Time.timeScale = 5f;
+            yield return Place(-20f, 34f);
+            var crawl = new DriverInput { Drive = 0.55f, AllWheelDrive = true, DiffLock = true, Mode = GearMode.Low };
+            float most = 0f, twist = 0f;
+            for (float t = 0f; t < 45f && _truck.transform.position.z < 66f; t += Time.fixedDeltaTime)
+            {
+                Input(crawl);
+                yield return new WaitForFixedUpdate();
+                twist = Mathf.Abs(Roll(0) - Roll(1)) + Mathf.Abs(Roll(1) - Roll(2)) * 0.5f;
+                most = Mathf.Max(most, twist);
+                if (_truck.transform.position.z > 40f && twist > 17f) break;
+            }
+            yield return Freeze();
+            view.fieldOfView = 46f;
+            yield return Both("4-under", new Vector3(3.4f, -0.42f, 5.3f), new Vector3(0f, -0.10f, 0.9f));
+            yield return Both("4b-under-side", new Vector3(3.6f, -0.45f, 0.5f), new Vector3(-0.2f, -0.05f, -1.3f));
+            check.Report("the axles are twisted for the picture", twist > 8f, $"{twist:0} of {most:0} degrees");
+            float off = 0f;
+            for (int i = 0; i < 6; i++) off = Mathf.Max(off, Vector3.Distance(rig.wheels[i].position, Hub(i).position));
+            check.Report("the wheels follow on rocks", off < 0.001f, $"{off * 1000f:0.0} mm");
+
+            // Deep mud, until it is stuck.
+            Time.timeScale = 5f;
+            yield return Place(0f, 57f);
+            yield return Drive(new DriverInput { Drive = 1f, Mode = GearMode.Auto }, 0f, 9f);
+            yield return Drive(new DriverInput { Drive = 1f, AllWheelDrive = true, Mode = GearMode.Low }, 0.4f, 5f);
+            yield return Freeze();
+            view.fieldOfView = 34f;
+            yield return Both("5-mud", new Vector3(5.4f, 0.9f, 8.6f), new Vector3(0.1f, 0.45f, 0.7f));
+            yield return Both("5b-mud-side", new Vector3(8.6f, 1.2f, -5.2f), new Vector3(0f, 0.35f, -0.4f));
+            view.fieldOfView = angle;
+            Time.timeScale = 1f;
+        }
+
+        private static Transform Hub(int i) => i % 2 == 0 ? _truck.axles[i / 2].leftVisual : _truck.axles[i / 2].rightVisual;
+        private static float Roll(int axle) { Vector3 d = _truck.axles[axle].rightVisual.localPosition - _truck.axles[axle].leftVisual.localPosition; return Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg; }
+
+        private static void Measure(DriveCheck check, TruckRig rig)
+        {
+            float axle = 0f, track = 0f;
+            for (int a = 0; a < _truck.axles.Length; a++)
+            {
+                Vector3 l = rig.transform.InverseTransformPoint(rig.wheels[a * 2].position), r = rig.transform.InverseTransformPoint(rig.wheels[a * 2 + 1].position);
+                axle = Mathf.Max(axle, Mathf.Max(Mathf.Abs(l.z - _truck.axles[a].z), Mathf.Abs(r.z - _truck.axles[a].z)));
+                track = Mathf.Max(track, Mathf.Abs(r.x - l.x - _truck.axles[a].trackWidth));
+            }
+            check.Report("axles are where the vehicle has them", axle < 0.01f && rig.wheels.Length == _truck.axles.Length * 2, $"{axle * 1000f:0.0} mm off");
+            check.Report("the track is that of the vehicle", track < 0.01f, $"{track * 1000f:0.0} mm off");
+            // The shape of the wheel itself, from its corners.
+            Mesh shape = rig.wheels[1].GetComponentInChildren<MeshFilter>().sharedMesh;
+            float radius = 0f, low = 0f, high = 0f;
+            foreach (Vector3 p in shape.vertices) { radius = Mathf.Max(radius, new Vector2(p.y, p.z).magnitude); low = Mathf.Min(low, p.x); high = Mathf.Max(high, p.x); }
+            check.Report("the wheel has its radius", Mathf.Abs(radius - _truck.tyre.Radius) < 0.01f, $"{radius:0.000} m, {_truck.tyre.Radius:0.000} m");
+            check.Report("the wheel has its width", Mathf.Abs(high - low - _truck.tyre.Width) < 0.01f, $"{high - low:0.000} m, {_truck.tyre.Width:0.000} m");
+        }
+
+        /// <summary>What each step of detail costs.</summary>
+        private static void Steps(TruckRig rig)
+        {
+            LOD[] lods = rig.GetComponent<LODGroup>().GetLODs();
+            for (int i = 0; i < lods.Length; i++)
+            {
+                long outside = 0, inside = 0, corners = 0, memory = 0;
+                int draws = 0, insideDraws = 0;
+                var materials = new HashSet<Material>();
+                var pictures = new HashSet<Texture>();
+                foreach (Renderer look in lods[i].renderers)
+                {
+                    Mesh mesh = look is SkinnedMeshRenderer skin ? skin.sharedMesh : look.GetComponent<MeshFilter>().sharedMesh;
+                    bool cab = look.name.StartsWith("Cab") || look.name.StartsWith("Steering") || look.name.StartsWith("Needle");
+                    long count = mesh.GetIndexCount(0) / 3;
+                    corners += mesh.vertexCount;
+                    if (cab) { inside += count; insideDraws++; } else { outside += count; draws++; materials.Add(look.sharedMaterial); }
+                    foreach (string slot in look.sharedMaterial.GetTexturePropertyNames()) { Texture t = look.sharedMaterial.GetTexture(slot); if (t != null) pictures.Add(t); }
+                }
+                foreach (Texture t in pictures) memory += Profiler.GetRuntimeMemorySizeLong(t);
+                Debug.Log($"DRIVECHECK INFO step {i}: outside {outside} triangles, {draws} draws, {materials.Count} materials; cab inside {inside} triangles, {insideDraws} draws; {corners} corners; textures {memory / 1048576f:0.0} MB here");
+            }
+        }
+
+        // ---- Driving and pictures, as in DriveCheck
+
+        private static void Input(DriverInput input) => _truck.Input = input;
+
+        private static IEnumerator Place(float x, float z)
+        {
+            _truck.transform.SetPositionAndRotation(new Vector3(x, 0.3f, z), Quaternion.identity);
+            Physics.SyncTransforms();
+            _truck.Recover();
+            yield return Drive(default, 0f, 2f);
+        }
+
+        private static IEnumerator Drive(DriverInput input, float steer, float seconds)
+        {
+            for (float t = 0f; t < seconds; t += Time.fixedDeltaTime)
+            {
+                _truck.Input = input;
+                _truck.SteerInput = steer;
+                yield return new WaitForFixedUpdate();
+            }
+        }
+
+        private static IEnumerator Freeze() { Time.timeScale = 0f; yield return null; yield return null; }
+
+        /// <summary>The same place twice: today's truck, then the prototype.</summary>
+        private static IEnumerator Both(string name, Vector3 from, Vector3 at)
+        {
+            foreach (bool prototype in new[] { false, true })
+            {
+                TruckPrototype.Show(_truck, prototype);
+                yield return null;
+                yield return null;
+                Take(name + (prototype ? "-prototype" : "-today"), from, at);
+            }
+        }
+
+        private static void Take(string name, Vector3 from, Vector3 at)
+        {
+            Camera view = Camera.main;
+            Transform t = _truck.transform;
+            // Turns with the truck but stands upright; heights count from its frame.
+            Quaternion yaw = Quaternion.Euler(0f, t.eulerAngles.y, 0f);
+            bool inside = name.Contains("cab-") && from.z > 0f;
+            view.transform.position = inside ? t.TransformPoint(from) : t.position + yaw * from;
+            view.transform.LookAt(inside ? t.TransformPoint(at) : t.position + yaw * at, inside ? t.up : Vector3.up);
+            var target = new RenderTexture(1920, 1080, 24) { antiAliasing = 4 };
+            view.targetTexture = target;
+            view.Render();
+            view.Render();
+            RenderTexture.active = target;
+            var image = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
+            image.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
+            image.Apply();
+            view.targetTexture = null;
+            RenderTexture.active = null;
+            File.WriteAllBytes(Path.Combine(_folder, name + ".png"), image.EncodeToPNG());
+            Object.Destroy(target);
+            Object.Destroy(image);
+        }
+    }
+}
+#endif
