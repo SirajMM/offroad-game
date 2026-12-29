@@ -18,6 +18,8 @@ namespace Offroad
 
         public bool Open { get; private set; }
         public Texture2D Picture => _picture?.Map;
+        /// <summary>The list beside the map: jobs, or else routes.</summary>
+        public bool Jobs { get => _lists != null && _lists.Jobs; set => _lists.Jobs = value; }
         /// <summary>The full map was opened or closed, and time stopped or let go.</summary>
         public event System.Action Toggled;
 
@@ -43,8 +45,9 @@ namespace Offroad
         /// <summary>Opens the map at the list of jobs, or closes it.</summary>
         public void OpenJobs()
         {
-            if (!Open || _lists.Jobs) Toggle();
-            _lists.Jobs = true;
+            bool change = !Open || Jobs;
+            Jobs = true; // before anybody hears of it
+            if (change) Toggle();
         }
 
         // On screen, on a page 720 high.
