@@ -3,6 +3,7 @@ using System;
 using System.Collections;
 using Offroad.Core;
 using UnityEngine;
+using UnityEngine.Profiling;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
@@ -41,7 +42,7 @@ namespace Offroad
                 else check.Report("the drive is the same to the bit with every reader switched off", off >= 8 && driver.Text.ToString() == with, $"{off} parts off, {driver.Last}");
             }
             Time.timeScale = 1f;
-            check.Report("reading costs no garbage", Garbage(out long bytes), $"{bytes} bytes for 10,000 looks");
+            check.Report("reading costs no garbage", Garbage(out int made, out int control), $"{made} objects made in 10,000 looks; {control} counted where 10,000 were made on purpose");
             yield return Wild(check);
         }
 
@@ -58,27 +59,42 @@ namespace Offroad
             return off;
         }
 
-        private static bool Garbage(out long bytes)
+        private static object _kept;
+
+        // Counted by Unity itself: the counter of .NET stays at 0 in Unity whatever is made, and on Android it can even go down.
+        // Something that does make garbage has to show too, or the count proves nothing.
+        private static bool Garbage(out int made, out int control)
         {
+            const int looks = 10000;
             var truck = Object.FindFirstObjectByType<TruckController>();
             float sum = 0f;
             int letters = 0;
-            Look(100);
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            Look(10000);
-            bytes = GC.GetAllocatedBytesForCurrentThread() - before;
-            return bytes == 0 && !float.IsNaN(sum) && letters > 0;
-
-            void Look(int times)
+            made = Count(() =>
             {
-                for (int n = 0; n < times; n++)
+                for (int n = 0; n < looks; n++)
                 {
                     ref readonly TruckState now = ref truck.State;
                     sum += now.Speed + now.EngineRpm;
                     letters += now.GearLabel.Length;
                     for (int i = 0; i < truck.WheelCount; i++) sum += truck.WheelState(i).Load;
                 }
-            }
+            });
+            control = Count(() => { for (int n = 0; n < looks; n++) _kept = new object(); });
+            return made == 0 && control >= looks && !float.IsNaN(sum) && letters > 0 && _kept != null;
+        }
+
+        /// <summary>How many objects this makes on this thread. Works in the editor and in development builds.</summary>
+        private static int Count(Action what)
+        {
+            what(); // what only the first time makes does not count
+            Recorder recorder = Recorder.Get("GC.Alloc");
+            recorder.enabled = false; // it was on from the start; this empties it
+            recorder.FilterToCurrentThread();
+            recorder.enabled = true;
+            what();
+            recorder.enabled = false;
+            recorder.CollectFromAllThreads();
+            return recorder.sampleBlockCount;
         }
 
         private static IEnumerator Wild(DriveCheck check)
