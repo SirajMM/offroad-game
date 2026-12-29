@@ -70,6 +70,7 @@ namespace Offroad
             if (parts == "scene") { yield return SceneCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "vehicle") { yield return VehicleCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "borders") { yield return BorderCheck.Run(this); Finish(); yield break; }
+            if (parts == "air") { yield return AirCheck.Run(this); Finish(); yield break; }
             if (parts == "keep") { yield return new SaveCheck(this, _folder).Keep(); yield break; }
             if (parts == "kept") { yield return new SaveCheck(this, _folder).Kept(); Finish(); yield break; }
             if (parts == "resumed") { yield return new SaveCheck(this, _folder).Lived(); Finish(); yield break; }

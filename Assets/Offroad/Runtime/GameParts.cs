@@ -55,7 +55,9 @@ namespace Offroad
             save.run = run;
 
             View(truck, input, land, look);
-            if (Debug.isDebugBuild) TruckSoundSource.Add(truck, winch, run); // until its cost is measured on a phone and the player can set how loud it is
+            if (!Debug.isDebugBuild) return; // sound: until its cost is measured on a phone and the player can set how loud it is
+            TruckSoundSource.Add(truck, winch, run);
+            AirSoundSource.Add(Camera.main);
         }
 
         private static void View(TruckController truck, TruckInput input, Land land, TrackLook look)

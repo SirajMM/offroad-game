@@ -4,6 +4,8 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **Wind and forest can be heard,** in development builds, still to be judged by ear. The wind comes in gusts, grows with height and with one's own speed; needles rustle where
+  trees stand. Without recordings, and no wind pushes the truck. The sound can now move into the cab and out again without a crack; no view uses that yet.
 - **The drive can be heard, not only the engine,** in development builds, still to be judged by ear. Gears whine at the pitch at which their teeth meet and knock when the
   load changes direction; tyres sound different on gravel, earth, mud, sand, snow and rock, by speed, load, slip and depth of each wheel; the winch sinks in pitch
   the harder it pulls; springs are heard at their stops. All of it follows the simulation and changes nothing in it.
