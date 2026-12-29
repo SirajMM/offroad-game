@@ -49,8 +49,8 @@ Shader "Trial/Cover"
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;
                 half3 normalWS : TEXCOORD1;
-                half4 color : TEXCOORD2; // a: height in the plant, 0 at the root
-                half4 air : TEXCOORD3;
+                centroid half4 color : TEXCOORD2; // a: height in the plant, 0 at the root
+                centroid half4 air : TEXCOORD3; // centroid: with MSAA a thin sliver is else read beside itself, far too bright
                 #if defined(_STONE)
                 float2 uv : TEXCOORD4;
                 #endif
@@ -110,7 +110,7 @@ Shader "Trial/Cover"
 
             half4 Frag(Seen i) : SV_Target
             {
-                half3 n = normalize(i.normalWS), color = i.color.rgb;
+                half3 n = normalize(i.normalWS), color = max(i.color.rgb, 0);
                 half3 sun = _MainLightColor.rgb * SunAt(i.positionWS);
                 half facing = dot(n, _MainLightPosition.xyz);
                 half shade = UnderTruck(i.positionWS);

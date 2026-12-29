@@ -45,8 +45,8 @@ Shader "Trial/Fir"
                 float3 positionWS : TEXCOORD0;
                 half3 normalWS : TEXCOORD1;
                 float2 uv : TEXCOORD2;
-                half4 air : TEXCOORD3;
-                half4 shape : TEXCOORD4; // how far out on the tree, height, tone of this tree, shade from above
+                centroid half4 air : TEXCOORD3; // centroid: with MSAA a thin sliver is else read beside itself, far too bright
+                centroid half4 shape : TEXCOORD4; // how far out on the tree, height, tone of this tree, shade from above
             };
 
             Seen Vert(Corner i)
@@ -95,6 +95,7 @@ Shader "Trial/Fir"
                     half4 today = UniversalFragmentPBR(input, surface);
                     return half4(today.rgb * i.air.a + i.air.rgb, 1);
                 }
+                i.shape = saturate(i.shape);
                 half shadow = SunAt(i.positionWS);
                 #if defined(_WOOD)
                 half open = lerp(1, 0.35, smoothstep(0.0, 0.25, i.shape.y)) * lerp(0.45, 1, i.shape.w); // in the shade of the boughs, dark at the foot
