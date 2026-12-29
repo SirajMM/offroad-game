@@ -113,7 +113,7 @@ namespace Offroad
             if (Mathf.Abs(truck.State.Speed) > Slow) { Tell?.Invoke(Texts.StopFirst); return; }
             if (now == Offer.LetGo) Trailer.Uncouple();
             else if (now == Offer.StandUp) Trailer.PutDown(Trailer.transform.position, Trailer.transform.eulerAngles.y);
-            else if (!Trailer.Couple(truck, TrailerBuilder.Hitch)) { Tell?.Invoke(Texts.NotStraight); return; }
+            else if (!Trailer.Couple(truck, TrailerBuilder.Hitch)) { Tell?.Invoke(Vector3.Angle(Trailer.transform.forward, truck.transform.forward) > TrailerController.Askew ? Texts.NotStraight : Texts.StopFirst); return; }
             Tell?.Invoke(now == Offer.LetGo ? Texts.TrailerOff : now == Offer.StandUp ? Texts.TrailerUp : Texts.TrailerOn);
             _next = Time.unscaledTime + 3f; // when it hangs on the hook, or stands on its leg
         }

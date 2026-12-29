@@ -71,7 +71,10 @@ namespace Offroad
             _screens.run.Moved();
             yield return Drive(3f, 3f);
             _use.Trailer.StandBehind(_screens.truck, TrailerBuilder.Hitch, 0.05f);
-            yield return Drive(0.1f);
+            yield return Drive(2f, 2f);
+            Vector3 waits = _use.Trailer.transform.position;
+            yield return Drive(5f, 2f);
+            Report("alone and loaded it stays on the hill", Vector3.Distance(waits, _use.Trailer.transform.position) < 0.02f, $"moved {Vector3.Distance(waits, _use.Trailer.transform.position) * 1000f:0} mm, hook {_use.Away:0.00} m");
             _use.Press();
             yield return Drive(6f, 3f);
             Report("hooked up on the 15 degree hill, loaded", _use.Trailer.Locked && _screens.truck.transform.position.y > 1f, $"height {_screens.truck.transform.position.y:0.0} m, {_use.Away * 1000f:0} mm apart: {_said}");
