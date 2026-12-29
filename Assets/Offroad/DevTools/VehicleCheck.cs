@@ -1,0 +1,167 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Reflection;
+using System.Text;
+using Offroad.Core;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Offroad
+{
+    /// <summary>
+    /// Writes down every value of the truck as it was built, and a drive of 40 s bit by bit, so that a change of the code around it
+    /// can be compared exactly. The files land in the folder of the test: vehicle-values.txt and vehicle-trace.txt.
+    /// </summary>
+    internal static class VehicleCheck
+    {
+        public static IEnumerator Run(DriveCheck check, string folder)
+        {
+            UnityEngine.Object.DontDestroyOnLoad(check.gameObject);
+            Time.timeScale = 5f;
+            string first = null;
+            for (int n = 0; n < 2; n++)
+            {
+                TraceDriver driver = null;
+                string values = null;
+                void Loaded(Scene scene, LoadSceneMode mode)
+                {
+                    var truck = UnityEngine.Object.FindFirstObjectByType<TruckController>();
+                    values = Values(truck);
+                    UnityEngine.Object.FindFirstObjectByType<TruckInput>().enabled = false;
+                    driver = truck.gameObject.AddComponent<TraceDriver>();
+                }
+                SceneManager.sceneLoaded += Loaded;
+                yield return SceneManager.LoadSceneAsync(SceneManager.GetActiveScene().buildIndex);
+                SceneManager.sceneLoaded -= Loaded;
+                while (!driver.Done) yield return null;
+                string trace = driver.Text.ToString();
+                if (n == 0)
+                {
+                    first = trace;
+                    File.WriteAllText(Path.Combine(folder, "vehicle-values.txt"), values);
+                    File.WriteAllText(Path.Combine(folder, "vehicle-trace.txt"), trace);
+                    int lines = values.Split('\n').Length - 1;
+                    check.Report("the values of the truck are written down", lines > 100, $"{lines} values");
+                    check.Report("the drive covers ground", driver.Way > 60f, $"{driver.Way:0.0} m, last {driver.Last}");
+                }
+                else check.Report("the same drive gives the same bits again", trace == first, driver.Last);
+            }
+        }
+
+        /// <summary>One line for each value, by the names used in the description of a vehicle.</summary>
+        public static string Values(TruckController truck)
+        {
+            var text = new StringBuilder();
+            var body = truck.GetComponent<Rigidbody>();
+            var winch = truck.GetComponent<Winch>();
+            Add(text, "KerbMass", body.mass);
+            Add(text, "DesignMass", truck.designMass);
+            Add(text, "CentreOfMass", truck.centreOfMass);
+            Add(text, "DragArea", truck.dragArea);
+            Add(text, "RollAssist", truck.rollAssist);
+            Add(text, "Steering.LowSpeedAngle", truck.lowSpeedAngle);
+            Add(text, "Steering.HighSpeedAngle", truck.highSpeedAngle);
+            Add(text, "Steering.HighSpeed", truck.highSpeed);
+            Add(text, "Steering.Rate", truck.steerRate);
+            for (int i = 0; i < truck.axles.Length; i++)
+            {
+                AxleSetup a = truck.axles[i];
+                Add(text, $"Axles[{i}].Z", a.z);
+                Add(text, $"Axles[{i}].MountHeight", a.mountHeight);
+                Add(text, $"Axles[{i}].TrackWidth", a.trackWidth);
+                Add(text, $"Axles[{i}].Steer", a.steer);
+                Add(text, $"Axles[{i}].Drive", a.drive);
+            }
+            BoxCollider[] boxes = truck.GetComponents<BoxCollider>();
+            for (int i = 0; i < boxes.Length; i++)
+            {
+                Add(text, $"Boxes[{i}].Centre", boxes[i].center);
+                Add(text, $"Boxes[{i}].Size", boxes[i].size);
+            }
+            Add(text, "Tyre", truck.tyre);
+            Add(text, "Powertrain", truck.powertrain);
+            Add(text, "Winch.Motor", winch.config);
+            Add(text, "Winch.Fairlead", winch.fairlead);
+            Add(text, "Winch.DrumTop", winch.drumTop);
+            Add(text, "Winch.MaxAngle", winch.maxAngle);
+            Add(text, "Bed.Load", truck.loadPosition);
+            Add(text, "Bed.LogMass", truck.GetComponent<TruckSetup>().logMass);
+            return text.ToString();
+        }
+
+        private static void Add(StringBuilder text, string name, object value)
+        {
+            switch (value)
+            {
+                case float f: text.Append(name).Append(" = ").Append(f.ToString("R", CultureInfo.InvariantCulture)).Append('\n'); return;
+                case int _: case bool _: text.Append(name).Append(" = ").Append(Convert.ToString(value, CultureInfo.InvariantCulture)).Append('\n'); return;
+                case Vector3 v: Add(text, name + ".X", v.x); Add(text, name + ".Y", v.y); Add(text, name + ".Z", v.z); return;
+                case float[] list: for (int i = 0; i < list.Length; i++) Add(text, $"{name}[{i}]", list[i]); return;
+            }
+            foreach (FieldInfo field in value.GetType().GetFields(BindingFlags.Public | BindingFlags.Instance)) Add(text, name + "." + field.Name, field.GetValue(value));
+        }
+    }
+
+    /// <summary>Drives by the number of the physics step, never by time or frames, and keeps what comes out as bits.</summary>
+    [DefaultExecutionOrder(-200)]
+    internal class TraceDriver : MonoBehaviour
+    {
+        public readonly StringBuilder Text = new StringBuilder();
+        public bool Done { get; private set; }
+        public float Way { get; private set; }
+        public string Last { get; private set; }
+
+        private const int Steps = 4000;
+        private TruckController _truck;
+        private Rigidbody _body;
+        private Vector3 _before;
+        private int _step;
+        private uint _sum = 2166136261;
+
+        private void Awake()
+        {
+            _truck = GetComponent<TruckController>();
+            _body = GetComponent<Rigidbody>();
+            _before = _body.position;
+        }
+
+        private void FixedUpdate()
+        {
+            if (Done) return;
+            Keep();
+            if (_step == Steps) { Done = true; return; }
+            float t = _step++ * 0.01f;
+            var input = new DriverInput { Mode = GearMode.Auto };
+            float steer = 0f;
+            if (t < 2f) input.Handbrake = true;
+            else if (t < 14f) { input.Drive = 1f; input.AllWheelDrive = true; steer = Mathf.Sin(t) * 0.3f; }
+            else if (t < 17f) input.Drive = -1f;
+            else if (t < 24f) { input.Drive = -0.7f; steer = 0.8f; input.AllWheelDrive = true; }
+            else if (t < 36f) { input.Drive = 0.9f; input.Mode = GearMode.Low; input.AllWheelDrive = input.DiffLock = true; steer = -0.6f; }
+            else input.Handbrake = true;
+            _truck.Input = input;
+            _truck.SteerInput = steer;
+        }
+
+        private void Keep()
+        {
+            Vector3 p = _body.position, v = _body.linearVelocity, w = _body.angularVelocity;
+            Quaternion q = _body.rotation;
+            Way += (p - _before).magnitude;
+            _before = p;
+            var bits = new List<float> { p.x, p.y, p.z, q.x, q.y, q.z, q.w, v.x, v.y, v.z, w.x, w.y, w.z, _truck.Powertrain.Rpm, _body.mass, _body.inertiaTensor.x, _body.inertiaTensor.y, _body.inertiaTensor.z };
+            foreach (Wheel wheel in _truck.Wheels) { bits.Add(wheel.Load); bits.Add(wheel.Sink); bits.Add(wheel.AngularSpeed); bits.Add(wheel.ForceLong); bits.Add(wheel.ForceLat); }
+            foreach (float f in bits) _sum = (_sum ^ (uint)BitConverter.SingleToInt32Bits(f)) * 16777619;
+            if (_step % 100 != 0) return;
+            Last = $"{_step * 0.01f:0} s: {p.x:0.000} {p.y:0.000} {p.z:0.000}, {v.magnitude:0.000} m/s, all steps {_sum:x8}";
+            Text.Append(Last).Append(" |");
+            foreach (float f in bits) Text.Append(' ').Append(BitConverter.SingleToInt32Bits(f).ToString("x8"));
+            Text.Append('\n');
+        }
+    }
+}
+#endif

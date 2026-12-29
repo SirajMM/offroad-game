@@ -142,3 +142,27 @@ Measured on 29 December 2026 ([performance.md](performance.md#physics-after-slow
 0.333 s for catching up. A longer step changes the driving and is ruled out as a way to save time. A lower limit changes no
 driving value, but below 10 frames a second (0.1 s) or 20 (0.05 s) the game would run in slow motion. **Open:** the cost of a
 step on a phone, then the owner decides.
+
+## 22. A truck is a plain description in Core, kept in a Unity asset
+
+Agreed by the owner on 29 December 2026 with the start of [phase 1.2](plans/phase-1.2.md). The documentation of Unity 6000.0
+was read on that day; the manual page of ScriptableObject was only reachable for 6000.1 and 2022.3, which say the same.
+
+| Way | Judgement |
+|---|---|
+| Numbers in the code, as before | A second truck needs a copy of the code. A designer cannot change anything |
+| **A serializable class in Core, held by a ScriptableObject** | **Chosen.** Unity names this use: [data made during development, read while playing](https://docs.unity3d.com/6000.1/Documentation/Manual/class-ScriptableObject.html). It can be edited in the Inspector, is part of the build and needs no package. Core stays without Unity |
+| ScriptableObject alone, with the values in it | Core and the tests without Unity could not read it |
+| JSON files in the app | On Android a file in `StreamingAssets` [cannot be opened directly](https://docs.unity3d.com/6000.0/Documentation/Manual/StreamingAssets.html), only through `UnityWebRequest`: the start would have to wait for it. No Inspector. Worth another look if players shall make trucks of their own |
+| [Addressables](https://docs.unity3d.com/Packages/com.unity.addressables@2.2/manual/index.html) | Ready for production; for loading and releasing content while playing. With one truck, always needed, it only adds a package and a build step. Comes with the large world |
+| ECS with baked data | The physics of the truck runs on Unity's normal physics. A rewrite without a measured gain |
+
+**Unity's rules that shape it** ([serialization](https://docs.unity3d.com/6000.0/Documentation/Manual/script-serialization-rules.html)):
+only fields, no properties, no `readonly`; an inline object that is null comes back as an empty one, so the description is
+checked for impossible values instead of for null; no lists inside lists.
+
+**Play never changes the asset.** In the editor Unity would keep such a change, in a built app not. The truck therefore gets a
+copy.
+
+**What is not in it:** the five setups for springs and tyre pressure. They are the player's choice and count relative to the
+weight, so they fit every truck. The shape of the truck is still made by code (`TruckModel`).

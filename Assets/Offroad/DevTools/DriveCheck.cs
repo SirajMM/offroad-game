@@ -67,6 +67,7 @@ namespace Offroad
             }
             if (parts.StartsWith("save")) { yield return new SaveCheck(this, _folder).Run(parts.Substring(4).TrimStart('-')); Finish(); yield break; }
             if (parts == "timing" || parts == "steps" || parts == "resume") { yield return TimingCheck.Run(this, parts, new SaveCheck(this, _folder)); Finish(); yield break; }
+            if (parts == "vehicle") { yield return VehicleCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "keep") { yield return new SaveCheck(this, _folder).Keep(); yield break; }
             if (parts == "kept") { yield return new SaveCheck(this, _folder).Kept(); Finish(); yield break; }
             if (parts == "resumed") { yield return new SaveCheck(this, _folder).Lived(); Finish(); yield break; }
