@@ -48,6 +48,7 @@ namespace Offroad
                 if (b is TruckInput || b is RouteMap || b is TruckSetup || b is DeliveryScreen) b.enabled = false;
             while (!WarmUp.Done) yield return null;
             if (asked.Contains("vehicle")) { _ground.Show(GroundPart.All); yield return VehicleCheck.Run(check, _folder); }
+            else if (asked.Contains("missing")) yield return Missing(check);
             else if (asked.Contains("pictures")) yield return Pictures(asked);
             else yield return Cost();
         }
@@ -116,6 +117,71 @@ namespace Offroad
             }
             counted = Mathf.Max(1, counted);
             Debug.Log($"DRIVECHECK trial result {what}: {(Time.realtimeSinceStartup - since) * 1000f / frames:0.00} ms a frame, GPU {gpu / counted:0.00}, main {main / counted:0.00}, render {render / counted:0.00}, worst {worst * 1000f:0}");
+        }
+
+        /// <summary>
+        /// Is anything left out that can be seen? Along all roads, the camera goes a little further than where things were chosen, and the picture
+        /// is compared with one of everything there is.
+        /// </summary>
+        private IEnumerator Missing(DriveCheck check)
+        {
+            const int wide = 960, high = 540, places = 16;
+            _view.GetComponent<TruckCamera>().enabled = false;
+            Time.timeScale = 0f; // no wind between two pictures
+            _ground.Show(GroundPart.Cover | GroundPart.Floor);
+            var target = new RenderTexture(wide, high, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            var copy = new Texture2D(wide, high, TextureFormat.RGB24, false);
+            Color32[] Now()
+            {
+                _view.Render();
+                RenderTexture.active = target;
+                copy.ReadPixels(new Rect(0, 0, wide, high), 0, 0);
+                RenderTexture.active = null;
+                return copy.GetPixels32();
+            }
+            int worst = 0, worstAt = 0, bad = 0;
+            long fewer = 0, more = 0;
+            double took = 0;
+            for (int n = 0; n < _land.Routes.Length * places; n++)
+            {
+                int route = n / places;
+                float along = (n % places + 0.5f) / places * _land.Routes[route].Length;
+                _land.Routes[route].Sample(along, out float x, out _, out float z, out float dx, out float dz);
+                float turn = Mathf.Atan2(dx, dz) * Mathf.Rad2Deg + (n * 67 % 120 - 60), up = n % 3 == 0 ? 1.6f : n % 3 == 1 ? 3.2f : 6f;
+                var eye = new Vector3(x, _land.Height(x, z) + up, z);
+                _view.targetTexture = target;
+                Scatter.Everything = false;
+                _view.transform.SetPositionAndRotation(eye, Quaternion.Euler(6f, turn, 0f));
+                for (int i = 0; i < 900; i++) { _ground.Draw(); if (_ground.Ready) break; }
+                yield return null; // chosen here
+                _ground.Draw();
+                took += _ground.Plants.Took;
+                yield return null;
+                _view.transform.SetPositionAndRotation(eye + Quaternion.Euler(0f, turn, 0f) * new Vector3(0.14f, 0.02f, 0.18f), Quaternion.Euler(6f, turn + (n % 2 == 0 ? 1.4f : -1.4f), 0f));
+                _ground.Draw();
+                fewer += _ground.Plants.Triangles;
+                Color32[] a = Now();
+                yield return null;
+                Scatter.Everything = true;
+                _ground.Draw();
+                more += _ground.Plants.Triangles;
+                Color32[] b = Now();
+                int other = 0;
+                for (int i = 0; i < a.Length; i++) if (Mathf.Abs(a[i].r - b[i].r) + Mathf.Abs(a[i].g - b[i].g) + Mathf.Abs(a[i].b - b[i].b) > 24) other++;
+                if (other > 60) { bad++; Debug.Log($"DRIVECHECK ground missing at route {route}, {along:0} m: {other} points of the picture"); }
+                if (other > worst)
+                {
+                    worst = other;
+                    worstAt = n;
+                    copy.SetPixels32(a); File.WriteAllBytes(Path.Combine(_folder, "missing-without.png"), copy.EncodeToPNG());
+                    copy.SetPixels32(b); File.WriteAllBytes(Path.Combine(_folder, "missing-with.png"), copy.EncodeToPNG());
+                }
+                Scatter.Everything = false;
+                yield return null;
+            }
+            _view.targetTexture = null;
+            int all = _land.Routes.Length * places;
+            check.Report("nothing that can be seen is left out", bad == 0, $"{all} places, {bad} with more than 60 of {wide * high} points different, worst {worst} at {worstAt}; {fewer / all} triangles in place of {more / all}; choosing takes {took / all:0.00} ms");
         }
 
         private IEnumerator Pictures(HashSet<string> asked)

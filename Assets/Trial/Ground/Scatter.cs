@@ -80,6 +80,14 @@ namespace Offroad.Trial
         private float _lastWide;
         private Vector3 _lastEye, _lastWay, _lastUp;
 
+        /// <summary>For the test only: leaves nothing out, so that it can be seen whether something was missing.</summary>
+        public static bool Everything;
+        private bool _lastEverything;
+        private Vector3 _shapesFrom;
+        /// <summary>How long choosing took the last time, ms, and how often it was done.</summary>
+        public double Took { get; private set; }
+        public int Times { get; private set; }
+
         public bool Ready { get; private set; }
         public int Drawn { get; private set; }
         public long Triangles { get; private set; }
@@ -131,11 +139,17 @@ namespace Offroad.Trial
             foreach (Kind k in _kinds) hidden = unchecked(hidden * 2 + (k.Hidden ? 1 : 0));
             // What is chosen holds a little beyond the picture, so it is chosen again only after the camera has moved.
             float wide = view.projectionMatrix.m00;
-            if (_filled != _last || hidden != _lastHidden || wide != _lastWide || (eye - _lastEye).sqrMagnitude > Move * Move || Vector3.Dot(t.forward, _lastWay) < TurnCos || Vector3.Dot(t.up, _lastUp) < TurnCos)
+            if (Everything != _lastEverything || _filled != _last || hidden != _lastHidden || wide != _lastWide || (eye - _lastEye).sqrMagnitude > Move * Move || Vector3.Dot(t.forward, _lastWay) < TurnCos || Vector3.Dot(t.up, _lastUp) < TurnCos)
             {
                 (_last, _lastHidden, _lastWide, _lastEye, _lastWay, _lastUp) = (_filled, hidden, wide, eye, t.forward, t.up);
-                Choose(view, here, eye);
-                Gather(eye);
+                _lastEverything = Everything;
+                double before = Time.realtimeSinceStartupAsDouble;
+                // With everything drawn, shapes are still those chosen last: the test asks what is missing, not where a shape changes.
+                if (!Everything) _shapesFrom = eye;
+                Choose(view, here, _shapesFrom);
+                Gather(_shapesFrom);
+                Took = (Time.realtimeSinceStartupAsDouble - before) * 1000.0;
+                Times++;
             }
 
             Orders = 0;
@@ -170,7 +184,7 @@ namespace Offroad.Trial
                 if (near > _reach) continue;
                 float beyond = Beyond + near * BeyondFar;
                 var wider = new Bounds(box.center, box.size + Vector3.one * (2f * beyond));
-                if (!GeometryUtility.TestPlanesAABB(_planes, wider) || Behind(eye, here, step, x, z, s.Top, near)) continue;
+                if (!Everything && (!GeometryUtility.TestPlanesAABB(_planes, wider) || Behind(eye, here, step, x, z, s.Top, near))) continue;
                 Vector3 e = box.extents, d = box.center - eye;
                 float far = new Vector3(Mathf.Abs(d.x) + e.x, Mathf.Abs(d.y) + e.y, Mathf.Abs(d.z) + e.z).magnitude;
                 _seen.Add(new Seen { Square = s, Near = near, Far = far, Beyond = beyond });
@@ -259,8 +273,8 @@ namespace Offroad.Trial
                         if (kind.Level(away) != level) continue;
                         // The shader lets them shrink away one after the other; those that are gone need not be drawn.
                         float own = p.Look * 7.31f;
-                        if (away - Beyond > kind.End * (0.72f + 0.28f * (own - Mathf.Floor(own)))) continue;
-                        if (seen.Near <= 14f && Outside(p.At, kind.High * Mathf.Max(1f, p.Size) + seen.Beyond)) continue;
+                        if (!Everything && away - Beyond > kind.End * (0.72f + 0.28f * (own - Mathf.Floor(own)))) continue;
+                        if (!Everything && seen.Near <= 14f && Outside(p.At, kind.High * Mathf.Max(1f, p.Size) + seen.Beyond)) continue;
                         _all[count++] = p;
                     }
                 }
