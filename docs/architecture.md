@@ -146,7 +146,9 @@ Why it is done like this: [decision 23](architecture-decisions.md#23-jobs-cargo-
 | `Say`, `ScrollList`, `Slide`, `WordButton` | How money, distances, weights and times are written, the same everywhere; a list that scrolls; a slider; a button that can be closed and says why |
 | `TruckSetup`, `RouteMap`, `MapPicture`, `MapLists` | Setup of the truck and its old panel; which list and route the map shows, small map and old full page; the picture of the land; the old lists of jobs and routes |
 | `TruckCamera`, `WheelEffects` | Camera; mud, dust and dirt |
-| `TruckSound`, `TruckVoice` (Core), `TruckSoundSource` | What is heard of the truck; the sound worked out from it; plays it where the truck is, silent while time stands still or hurries ([why](architecture-decisions.md#29-the-trucks-sound-is-worked-out-while-playing)) |
+| `TruckEar`, `GearTeeth` (Core) | Turn the state after each step into what can be heard: loudness of each ground, teeth a second, blows |
+| `TruckSound`, `DrivingSound`, `Handover` (Core) | What is heard, as plain numbers; hands the newest of them to the sound thread, and neither thread waits |
+| `TruckVoice` with `GearVoice`, `GroundVoice`, `WinchVoice`, `KnockVoice` (Core), `TruckSoundSource` | The sound worked out from it; plays it where the truck is, silent while time stands still or hurries ([why](architecture-decisions.md#29-the-trucks-sound-is-worked-out-while-playing), [the drive](architecture-decisions.md#30-the-sounds-of-driving-are-worked-out-too)) |
 | `TruckModel`, `Scenery`, `Props`, `MeshBuilder` | Shapes made in code |
 | `PhoneQuality`, `WarmUp` | Resolution that adapts; first drawing behind a loading screen |
 | `SaveData`, `SaveUpgrade`, `SaveRepair` (Saving) | What is saved; older layouts; impossible values |

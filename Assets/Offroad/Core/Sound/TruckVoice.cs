@@ -13,15 +13,21 @@ namespace Offroad.Core
         public float PipeTime = 0.0112f, PipeReturn = 0.46f;
         /// <summary>How the engine wanders around its idle speed, as a share.</summary>
         public float Hunting = 0.012f;
-        public float Exhaust = 1f, Knock = 1f, Intake = 1f, Turbo = 1f, Gears = 1f, Ground = 1f, Winch = 1f;
+        public float Exhaust = 1f, Knock = 1f, Intake = 1f, Turbo = 1f, Air = 1f, Gears = 1f, Ground = 1f, Winch = 1f, Blows = 1f;
         /// <summary>1 outside, 0 inside the cab: how much of the high tones arrives.</summary>
         public float Open = 1f;
+
+        /// <summary>How it is heard from the driver's seat: less of the high tones and of the ground, more of what comes through the frame.</summary>
+        public static VoiceConfig Cab() => new VoiceConfig { Open = 0f, Knock = 0.7f, Gears = 1.6f, Ground = 0.7f, Blows = 1.2f };
+
+        /// <summary>The engine without anything else, to compare.</summary>
+        public static VoiceConfig EngineOnly() => new VoiceConfig { Air = 0f, Gears = 0f, Ground = 0f, Winch = 0f, Blows = 0f };
     }
 
     /// <summary>
     /// The sound of the truck, worked out sample by sample from <see cref="TruckSound"/>: six cylinders that push gas through an exhaust,
-    /// knock on a block that rings, breathe through a turbocharger; gears, tyres on the ground, brake air, winch. No recordings. Belongs to
-    /// the sound thread: it shares nothing, calls nothing of Unity and makes no garbage.
+    /// knock on a block that rings, breathe through a turbocharger. Gears, ground, winch and blows have a voice of their own and are added
+    /// here. No recordings. Belongs to the sound thread: it shares nothing, calls nothing of Unity and makes no garbage.
     /// </summary>
     public class TruckVoice
     {
@@ -36,30 +42,15 @@ namespace Offroad.Core
         private readonly float[] _strength = new float[Cylinders], _cycle = new float[Cylinders], _late = new float[Cylinders];
         private readonly float[] _pipe = new float[PipeRoom];
         private readonly Ring[] _block = new Ring[8], _box = new Ring[4];
-        private Ring _stone1, _stone2, _mud1, _mud2, _air1, _suck;
+        private readonly GearVoice _gears;
+        private readonly GroundVoice _ground;
+        private readonly WinchVoice _winch;
+        private readonly KnockVoice _blows;
+        private Ring _air1, _suck;
         private int _pipeAt;
-        private float _pipeEnd, _knock, _knockNoise, _load, _boost, _turbinePhase, _gearPhase, _axlePhase, _winchPhase, _treadPhase, _airLeft, _bubble, _bubbleGoal, _hiss, _low, _low2, _dc, _wander, _open;
-        private float _stone;
+        private float _pipeEnd, _knock, _knockNoise, _load, _boost, _turbinePhase, _airLeft, _hiss, _low, _low2, _dc, _wander, _open;
         private bool _braked;
         private float _heard; // 0 silent, 1 as loud as it is
-
-        /// <summary>A tuned resonance: rings after a knock and dies away.</summary>
-        private struct Ring
-        {
-            private float _a, _b, _gain, _y1, _y2;
-            public static Ring Tuned(float hertz, float seconds, float rate)
-            {
-                float r = MathF.Exp(-1f / (seconds * rate)), w = 2f * MathF.PI * hertz / rate;
-                return new Ring { _a = 2f * r * MathF.Cos(w), _b = -r * r, _gain = (1f - r) * MathF.Sqrt(1f - 2f * r * MathF.Cos(2f * w) + r * r) };
-            }
-            public float Next(float x)
-            {
-                float y = _gain * x + _a * _y1 + _b * _y2;
-                _y2 = _y1;
-                _y1 = y;
-                return y;
-            }
-        }
 
         public TruckVoice(VoiceConfig config, float rate)
         {
@@ -75,12 +66,12 @@ namespace Offroad.Core
             float[] block = { 290f, 465f, 720f, 1080f, 1520f, 2150f, 3050f, 4300f }, box = { 62f, 118f, 205f, 340f };
             for (int i = 0; i < block.Length; i++) _block[i] = Ring.Tuned(block[i], 0.010f / (1f + i * 0.55f), rate);
             for (int i = 0; i < box.Length; i++) _box[i] = Ring.Tuned(box[i], 0.014f / (1f + i * 0.6f), rate);
-            _stone1 = Ring.Tuned(1700f, 0.0016f, rate);
-            _stone2 = Ring.Tuned(3900f, 0.0008f, rate);
-            _mud1 = Ring.Tuned(150f, 0.006f, rate);
-            _mud2 = Ring.Tuned(580f, 0.0025f, rate);
             _air1 = Ring.Tuned(3100f, 0.0006f, rate);
             _suck = Ring.Tuned(165f, 0.004f, rate);
+            _gears = new GearVoice(rate);
+            _ground = new GroundVoice(rate);
+            _winch = new WinchVoice(rate);
+            _blows = new KnockVoice(rate);
         }
 
         private float Noise() // -1 to 1
@@ -95,7 +86,9 @@ namespace Offroad.Core
         public float Next(in TruckSound s, bool runs)
         {
             _heard = Mathx.Clamp01(_heard + (runs ? _dt : -_dt) / FadeTime);
-            return _heard > 0f ? Next(s) * _heard * _heard * (3f - 2f * _heard) : 0f;
+            if (_heard > 0f) return Next(s) * _heard * _heard * (3f - 2f * _heard);
+            _blows.Forget();
+            return 0f;
         }
 
         /// <summary>The next sample, between -1 and 1.</summary>
@@ -161,61 +154,19 @@ namespace Offroad.Core
             _turbinePhase -= MathF.Floor(_turbinePhase);
             float turbo = MathF.Sin(2f * MathF.PI * _turbinePhase) * 0.010f * _boost * _boost + _hiss * 0.055f * _boost * (0.4f + 0.6f * fast);
 
-            // Teeth of the gearbox and of the axles, as loud as what they carry.
-            float shaft = s.WheelTurns * 6.5f;
-            _gearPhase += s.GearboxRpm / 60f * 19f * _dt;
-            _gearPhase -= MathF.Floor(_gearPhase);
-            _axlePhase += shaft * 11f * _dt;
-            _axlePhase -= MathF.Floor(_axlePhase);
-            float gears = (MathF.Sin(2f * MathF.PI * _gearPhase) + 0.45f * MathF.Sin(4f * MathF.PI * _gearPhase) + 0.2f * MathF.Sin(6f * MathF.PI * _gearPhase)) * 0.026f * (0.12f + s.Carried) * MathF.Min(1f, s.GearboxRpm / 500f)
-                + MathF.Sin(2f * MathF.PI * _axlePhase) * 0.022f * (0.15f + s.Carried) * MathF.Min(1f, shaft / 8f);
-
-            float all = exhaust * 0.66f * _c.Exhaust + block * 0.50f * _c.Knock + intake * 0.5f * _c.Intake + turbo * _c.Turbo + gears * _c.Gears;
-            all += Ground(s, noise) * 0.30f * _c.Ground + Winch(s, noise) * _c.Winch;
+            float all = exhaust * 0.66f * _c.Exhaust + block * 0.50f * _c.Knock + intake * 0.5f * _c.Intake + turbo * _c.Turbo;
+            all += _gears.Next(s.Driving) * _c.Gears + _ground.Next(s) * _c.Ground + _winch.Next(s) * _c.Winch + _blows.Next(s.Driving) * _c.Blows;
 
             if (_braked && !s.Braked) _airLeft = 1f;
             _braked = s.Braked;
             _airLeft *= MathF.Exp(-_dt / 0.20f);
-            all += _air1.Next(noise) * 1.6f * _airLeft;
+            all += _air1.Next(noise) * 1.6f * _airLeft * _c.Air;
 
             _dc += (all - _dc) * 2f * MathF.PI * 24f * _dt; // nothing below what a speaker can do
             all -= _dc;
             _open += (all - _open) * MathF.Min(1f, 2f * MathF.PI * 650f * _dt);
             all = Mathx.Lerp(_open * 0.8f, all, _c.Open);
             return MathF.Tanh(all * 0.85f);
-        }
-
-        /// <summary>Stones hit one by one, mud smacks and sucks, the tread hums on hard ground.</summary>
-        private float Ground(in TruckSound s, float noise)
-        {
-            float speed = MathF.Abs(s.Speed), rolling = speed + 0.7f * s.Slip, sound = 0f;
-            if (s.Loose > 0f)
-            {
-                _stone = (Noise() * 0.5f + 0.5f) < rolling * 230f * _dt * s.Loose ? Noise() * (0.35f + 0.65f * MathF.Min(1f, rolling / 8f)) : 0f;
-                sound += _stone1.Next(_stone * 22f) + _stone2.Next(_stone * 20f) * 0.6f;
-                sound += _hiss * 0.10f * MathF.Min(1f, rolling / 14f) * s.Loose;
-            }
-            if (s.Soft > 0f)
-            {
-                if ((Noise() * 0.5f + 0.5f) < (3f + 10f * MathF.Min(1f, s.Slip / 4f)) * _dt) _bubbleGoal = Noise() * 0.5f + 0.5f;
-                _bubble += (_bubbleGoal - _bubble) * 40f * _dt;
-                _bubbleGoal *= 1f - 9f * _dt;
-                float wet = MathF.Min(1f, rolling / 5f) * s.Soft * (0.25f + _bubble) * (0.6f + 2f * s.Sink);
-                sound += (_mud1.Next(noise) * 32f + _mud2.Next(noise) * 9f) * wet;
-            }
-            _treadPhase += speed / 0.21f * _dt;
-            _treadPhase -= MathF.Floor(_treadPhase);
-            return sound + MathF.Sin(2f * MathF.PI * _treadPhase) * 0.035f * MathF.Min(1f, speed / 12f) * (1f - MathF.Min(1f, s.Soft));
-        }
-
-        /// <summary>Its motor sinks in pitch the harder it pulls.</summary>
-        private float Winch(in TruckSound s, float noise)
-        {
-            float reel = MathF.Min(1f, MathF.Abs(s.WinchSpeed) / 0.1f);
-            if (reel <= 0f) return 0f;
-            _winchPhase += (520f - 270f * s.WinchPull) * _dt;
-            _winchPhase -= MathF.Floor(_winchPhase);
-            return reel * ((2f * _winchPhase - 1f) * 0.045f + noise * 0.012f) * (0.6f + 0.6f * s.WinchPull);
         }
     }
 }

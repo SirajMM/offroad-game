@@ -1,0 +1,169 @@
+using System;
+
+namespace Offroad.Core
+{
+    /// <summary>
+    /// Stands next to the simulation and turns what it reads after each physics step into <see cref="TruckSound"/>: how loud each wheel is, how fast
+    /// teeth meet, and what has just struck. It remembers the step before, and gives nothing back. Belongs to the thread of the physics.
+    /// </summary>
+    public class TruckEar
+    {
+        private const float UsualLoad = 20000f; // N on a wheel, at which the levels are meant; judgement
+        private const int MostWheels = 16;
+
+        private readonly PowertrainConfig _c;
+        private readonly GearTeeth _teeth;
+        private readonly float _mostTorque, _mostPull;
+        private readonly float[] _pushed = new float[MostWheels], _rested = new float[MostWheels];
+        private TruckState _truck;
+        private TruckSound _s;
+        private Blow _clunk, _out, _in, _stop, _droop, _cargo;
+        private float _dt, _share, _hitStop, _hitDroop, _torque, _sinceClunk = 10f, _length = -1f, _lengthBefore, _shareBefore, _pull, _cableWork, _sinceCargo = 10f;
+        private int _side, _wheel, _gear;
+        private GearMode _mode;
+        private bool _shifting, _reversing, _began, _hooked;
+
+        /// <param name="mostPull">Of the winch, N.</param>
+        public TruckEar(PowertrainConfig config, float mostPull)
+        {
+            _c = config;
+            _teeth = new GearTeeth(config);
+            _mostPull = mostPull;
+            foreach (float torque in config.TorqueCurve) _mostTorque = MathF.Max(_mostTorque, torque);
+            Array.Fill(_pushed, -1f);
+        }
+
+        /// <summary>First in each step. Then every wheel in its order, winch and cargo if there are any, and <see cref="End"/>.</summary>
+        public void Begin(in TruckState truck, int wheels, float dt)
+        {
+            _truck = truck;
+            _dt = dt;
+            _share = 1f / Math.Max(1, wheels);
+            _wheel = 0;
+            _hitStop = _hitDroop = 0f;
+            _hooked = false;
+            _s = TruckSound.Of(truck, _mostTorque);
+            Drivetrain(truck);
+        }
+
+        private void Drivetrain(in TruckState truck)
+        {
+            // All play lies on one side of the teeth while the engine pulls and on the other while it brakes. Between them it strikes.
+            float torque = truck.ClutchTorque / _mostTorque * (truck.Reversing ? -1f : 1f);
+            if (!(MathF.Abs(torque) < 10f)) torque = 0f;
+            int side = torque > 0.04f ? 1 : torque < -0.04f ? -1 : _side;
+            _sinceClunk += _dt;
+            if (side != _side)
+            {
+                if (_side != 0 && _sinceClunk > 0.25f)
+                {
+                    // While the load trembles around zero the play never opens fully: quieter, or it would rattle.
+                    _clunk.Strike((0.2f + 0.8f * MathF.Min(1f, MathF.Abs(torque - _torque))) * MathF.Min(1f, _sinceClunk / 1.5f));
+                    _sinceClunk = 0f;
+                }
+                _side = side;
+            }
+            if (_began)
+            {
+                if (truck.Shifting && !_shifting) _out.Strike(0.4f + 0.6f * MathF.Min(1f, MathF.Abs(_torque)));
+                else if (!truck.Shifting && (_shifting || truck.Mode != _mode || truck.Reversing != _reversing || truck.Gear != _gear)) _in.Strike(0.7f);
+            }
+            _began = true;
+            _torque = torque;
+            _shifting = truck.Shifting;
+            _reversing = truck.Reversing;
+            _mode = truck.Mode;
+            _gear = truck.Gear;
+        }
+
+        public void Add(in WheelState wheel, SuspensionConfig springs)
+        {
+            _s.Add(wheel, _share);
+            float tread = MathF.Abs(wheel.TreadSpeed);
+            _s.Driving.Tread += tread * _share;
+            if (wheel.Grounded)
+            {
+                GroundKind kind = GroundLevels.Kind(wheel.Ground);
+                // Rolling is as fast as tread and ground go together; the rest slides. A tyre that grips creeps a little, that is not heard.
+                float roll = MathF.Min(tread, MathF.Sqrt(wheel.GroundSpeed * wheel.GroundSpeed + wheel.SideSpeed * wheel.SideSpeed));
+                float slide = MathF.Max(0f, wheel.SlipSpeed - 0.2f), press = Mathx.Clamp(wheel.Load / UsualLoad, 0f, 2.5f);
+                float deep = 0.75f + 0.75f * Mathx.Clamp01(wheel.Sink / 0.3f);
+                float rolls = roll / (roll + 7f) * deep, slides = slide / (slide + 2.2f) * deep;
+                // Squares, because noises of several wheels add up like that; so the load goes in by its root.
+                _s.Driving.Roll.Add(kind, press * rolls * rolls * _share);
+                _s.Driving.Slide.Add(kind, press * slides * slides * _share);
+            }
+            if (_wheel < MostWheels) Spring(_wheel, wheel, springs);
+            _wheel++;
+        }
+
+        private void Spring(int i, in WheelState wheel, SuspensionConfig springs)
+        {
+            float now = wheel.Compression, before = _pushed[i], stop = 1f - springs.BumpStopZone;
+            _pushed[i] = now >= 0f ? now : -1f;
+            _rested[i] += _dt;
+            if (!(before >= 0f && now >= 0f)) return;
+            // The damper of the simulation does not know more than 3 m/s either: a ray that finds a rock jumps.
+            float speed = Mathx.Clamp((now - before) * springs.Travel / _dt, 0f, 3f);
+            if (now >= stop && before < stop && speed > 0.15f) _hitStop = MathF.Max(_hitStop, speed / 2.5f);
+            if (now >= 1f && before < 1f && speed > 0.15f) _hitStop = MathF.Max(_hitStop, 0.4f + speed / 2.5f); // through the rubber
+            // The simulation lets a wheel drop in no time, so how far it dropped says how hard it lands in its strap, not how fast.
+            if (!wheel.Grounded && before > 0.05f && _rested[i] > 0.4f)
+            {
+                _hitDroop = MathF.Max(_hitDroop, before);
+                _rested[i] = 0f;
+            }
+        }
+
+        /// <summary>While the cable is hooked.</summary>
+        /// <param name="length">m of cable that is out.</param>
+        /// <param name="pull">N.</param>
+        /// <param name="reel">1 reels in, -1 lets out, 0 holds.</param>
+        public void Winch(float length, float pull, float reel)
+        {
+            float share = Mathx.Clamp01(pull / _mostPull), on = MathF.Abs(Mathx.Command(reel));
+            if (!(share >= 0f)) share = 0f;
+            if (!(length >= 0f && length < 1000f)) length = 0f;
+            _hooked = true;
+            if (_length < 0f) { _length = _lengthBefore = length; _shareBefore = _pull = share; } // just hooked: nothing has moved yet
+            // While the winch reels, its pull in the simulation jumps up and down from one step to the next. The mean of two steps is what
+            // moves the truck, and what can be heard.
+            float speed = on == 0f ? 0f : MathF.Abs(length - _lengthBefore) / (2f * _dt), mean = 0.5f * (share + _shareBefore), was = _pull;
+            _lengthBefore = _length;
+            _length = length;
+            _shareBefore = share;
+            _pull += (mean - _pull) * MathF.Min(1f, _dt / 0.05f);
+            _cableWork += (MathF.Min(MathF.Abs(_pull - was) / _dt, 5f) - _cableWork) * MathF.Min(1f, _dt / 0.1f);
+            _s.WinchSpeed = speed;
+            _s.WinchPull = _pull;
+            _s.Driving.CableWork = _cableWork;
+            _s.Driving.WinchReel = speed > 0.001f || _pull > 0.9f ? on : 0f; // all in: the motor stops. Too heavy: it hums and stands
+        }
+
+        /// <param name="strain">From <see cref="CargoState.Strain"/>: above 1 the load moves in its lashings.</param>
+        public void Cargo(float strain)
+        {
+            _sinceCargo += _dt;
+            if (!(strain > 1f) || _sinceCargo < 0.35f) return;
+            _cargo.Strike(0.35f + (strain - 1f));
+            _sinceCargo = 0f;
+        }
+
+        public TruckSound End()
+        {
+            _teeth.Hear(_truck, ref _s, _dt);
+            _stop.Strike(_hitStop);
+            _droop.Strike(_hitDroop);
+            _s.Driving.Roll = _s.Driving.Roll.Root();
+            _s.Driving.Slide = _s.Driving.Slide.Root();
+            _s.Driving.Clunk = _clunk;
+            _s.Driving.GearOut = _out;
+            _s.Driving.GearIn = _in;
+            _s.Driving.Stop = _stop;
+            _s.Driving.Droop = _droop;
+            _s.Driving.Cargo = _cargo;
+            if (!_hooked) { _length = -1f; _pull = _cableWork = 0f; } // the next cable starts from new
+            return _s.Checked();
+        }
+    }
+}

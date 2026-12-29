@@ -14,6 +14,9 @@ Newest first. Tags in brackets.
   be done now says why, such as "Unload first". Giving up a job asks once more. The truck setup says in one line what each value does. A new best result is named on the receipt.
   Releases keep the old pages. Not yet measured on a phone.
 - **A test run that checks nothing fails now.** Before, a misspelled part, or two parts together that only run alone, ended with "passed" without having tested anything.
+- **The drive can be heard, not only the engine,** in development builds, still to be judged by ear. Gears whine at the pitch at which their teeth meet and knock when the
+  load changes direction; tyres sound different on gravel, earth, mud, sand, snow and rock, by speed, load, slip and depth of each wheel; the winch sinks in pitch
+  the harder it pulls; springs are heard at their stops. All of it follows the simulation and changes nothing in it.
 - **The truck can be heard,** in development builds for now. Engine, exhaust, turbocharger, gears, tyres on stones and in mud, brake air and winch are worked out from
   the simulation, without recordings. It does not change how the truck drives.
 - **A new interface, first step, in development builds only:** main menu, new game that asks first and keeps a copy of the old progress, settings, a loading page that says what is

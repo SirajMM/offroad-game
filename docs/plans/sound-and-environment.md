@@ -46,6 +46,38 @@ That is for ears, not for a program. All strengths and resonances are judgement.
 **Found on the way:** the first version misfired once a cycle, because one of the six cylinders began before zero. The check of the note found it,
 and it now has a check of its own.
 
+### The sounds of driving
+
+Built on `feature/driving-sounds`, on top of the engine ([decision 30](../architecture-decisions.md#30-the-sounds-of-driving-are-worked-out-too)). Development builds only.
+
+| Part | Follows | Not in it, because the simulation has none |
+|---|---|---|
+| Gears | Teeth that meet in a second in gearbox, transfer case and axles; what they carry. The highest gear goes straight through and is quiet. A knock when the load changes direction, a click and air for each gear | Differentials one by one |
+| Tyres | Rolling and sliding apart, for each wheel by speed, load, slip and depth. Six characters: gravel, earth, mud, sand, snow, hard | **Water:** no wheel ever stands in it |
+| Winch | Pitch by the speed of the cable, loudness by its pull; the cable creaks while the pull changes | - |
+| Springs | Speed at which the stop is reached; a wheel that drops out | How fast a wheel drops: it does so in one step, so only the distance counts |
+| Cargo | `CargoState.Strain` above 1 | Pieces that move. **Not connected yet:** `GameParts` has to hand `run` to `TruckSoundSource.Add` |
+
+Checked without Unity, `Tests.Headless/DrivingSoundTests.cs`, 29 December 2026, on a computer:
+
+| | Measured |
+|---|---|
+| Pitch of the teeth in four gears | At most 0.1 Hz beside the calculated one |
+| Whine from a tenth to nine tenths of the torque | 15 dB louder |
+| Truck stands | Everything but the engine exactly 0 |
+| Grounds, octaves compared with the loudness taken out | The closest two are 3.5 dB apart rolling, 3.3 dB sliding |
+| Like a loop, 1 would be one | 0.09 for the wave, 0.28 for its loudness |
+| Engine in front of everything else | 4.8 dB when spinning in mud, 7 to 13 dB when rolling |
+| Garbage | None |
+| Engine alone against the version before | The same to the bit |
+| Cost, 48 kHz | Engine 116 ns a sample; gears 33, gravel 19 or mud 42, winch 14, blows 3. Over the demo drive 220 against 148 ns |
+
+**Open:** whether it sounds good, which only ears can tell; Unity's own build and the self-driving tests; the cost on a phone; how much of the low tones a phone's loudspeaker gives;
+a view from the cab, without which the sound of the cab is only in the demo.
+
+**Found on the way:** while the winch reels, its pull in the simulation jumps between two values from one step to the next, 0 and 100 kN against a resistance of 50 kN. The mean is right and
+the truck moves evenly. The sound uses the mean of two steps. The cause is in `WinchModel`: the damping answers to the speed of the cable, and that to the pull of the step before.
+
 ### Proposed
 
 1. The owner listens. If the engine is not believable: recordings of a real truck, blended with the worked-out load, instead of more formulas.
