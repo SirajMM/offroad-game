@@ -15,9 +15,12 @@ namespace Offroad.Trial
     public class Grove : IDisposable
     {
         private const int Sides = 8, CellWide = 128, CellHigh = 256;
-        /// <summary>Distances at size 1: from here to there one step melts into the next.</summary>
-        private const float NearEnds = 18f, NearGone = 23f, PlainEnds = 43f, PlainGone = 50f;
-        private static readonly int PiecesId = Shader.PropertyToID("_Pieces"), FirstId = Shader.PropertyToID("_First"), StepsId = Shader.PropertyToID("_Steps");
+        /// <summary>
+        /// Distances at size 1. From <see cref="Bends"/> on the fine shape bends into the plain one, and at <see cref="NearGone"/>, where both are the
+        /// same, they change places. The plain one and the picture of a far tree melt into each other in dots, over a short way.
+        /// </summary>
+        private const float Bends = 14f, NearGone = 21f, NearEnds = NearGone - 0.05f, PlainEnds = 44f, PlainGone = 47f;
+        private static readonly int PiecesId = Shader.PropertyToID("_Pieces"), FirstId = Shader.PropertyToID("_First"), StepsId = Shader.PropertyToID("_Steps"), BendsId = Shader.PropertyToID("_Bends");
 
         private struct Order { public Mesh Mesh; public Material Material; public ShadowCastingMode Shadow; }
 
@@ -142,6 +145,7 @@ namespace Offroad.Trial
                 int step = _listOf[i] == _kinds.Length * 3 ? 2 : _listOf[i] % 3;
                 _blocks[i] = new MaterialPropertyBlock();
                 _blocks[i].SetBuffer(PiecesId, _buffer);
+                _blocks[i].SetVector(BendsId, new Vector4(Bends, NearEnds));
                 _blocks[i].SetVector(StepsId, _orders[i].Material == _far ? new Vector4(PlainEnds, PlainGone, 1e6f, 2e6f) : step == 0 ? new Vector4(-2f, -1f, NearEnds, NearGone) : new Vector4(NearEnds, NearGone, PlainEnds, PlainGone));
             }
             var told = new System.Text.StringBuilder($"{all} trees");

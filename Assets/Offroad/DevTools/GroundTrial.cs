@@ -15,6 +15,7 @@ namespace Offroad
     /// Trial, never merged: pictures and cost of the richer ground, part by part. The words after "ground":
     /// nothing: measures every part alone and all together at two places, twice, forwards and backwards;
     /// "pictures" with names of parts and places: before and after from fixed places ("each": every part alone as well); "drive": all of it on, for a person to drive;
+    /// "pictures walk": all of it on while the camera goes along the Forest Track in small steps;
     /// "vehicle": all of it on during the scripted drive, whose checksum must stay the same.
     /// </summary>
     public class GroundTrial
@@ -202,6 +203,7 @@ namespace Offroad
                 RenderTexture.active = null;
                 File.WriteAllBytes(Path.Combine(_folder, "ground-tread.png"), tread.EncodeToPNG());
             }
+            if (asked.Contains("walk")) { _ground.Show(parts == GroundPart.None ? GroundPart.All : parts); yield return Walk(asked.Contains("slowly")); yield break; }
             bool some = _places.Exists(p => asked.Contains(p.Name));
             foreach ((string name, Vector3 eye, Vector3 at) in _places)
             {
@@ -219,6 +221,28 @@ namespace Offroad
                     if (_ground.Count.Pieces > 0) Debug.Log($"DRIVECHECK ground {name} {p}: {_ground.Count.Pieces} small things, {_ground.Count.Triangles} triangles");
                 }
             }
+        }
+
+        /// <summary>The camera goes along the road in small steps, a picture for each, to see what jumps from one to the next.</summary>
+        private IEnumerator Walk(bool slowly)
+        {
+            float step = slowly ? 0.05f : 0.30f;
+            foreach ((string name, float from) in new[] { ("forest", 104f), ("track", 204f) })
+                for (int i = 0; i < 36; i++)
+                {
+                    float along = from + i * step;
+                    _view.transform.position = On(0, along, -1.6f, 0f) + Vector3.up * 2.2f;
+                    _view.transform.LookAt(On(0, along + 14f, 0.4f, 0.4f));
+                    yield return Shot($"walk-{name}-{i:00}");
+                }
+        }
+
+        private Vector3 On(int route, float along, float side, float up)
+        {
+            _land.Routes[route].Sample(along, out float x, out _, out float z, out float dx, out float dz);
+            x += dz * side;
+            z -= dx * side;
+            return new Vector3(x, _land.Height(x, z) + up, z);
         }
 
         /// <summary>Drives into the first mud and stops there, the same way every time.</summary>
@@ -252,13 +276,6 @@ namespace Offroad
             Add("rut", new Vector3(-0.2f, 1.45f, t.position.z - 8.6f), new Vector3(-0.95f, -0.05f, t.position.z - 7.2f));
             Add("tread", new Vector3(1.05f, 1.3f, t.position.z - 4.9f), new Vector3(0.1f, -0.2f, t.position.z - 5.9f));
             Add("stones", new Vector3(-27.5f, 1.5f, 41f), new Vector3(-20f, 0.35f, 48f));
-            Vector3 On(int route, float along, float side, float up)
-            {
-                _land.Routes[route].Sample(along, out float x, out _, out float z, out float dx, out float dz);
-                x += dz * side;
-                z -= dx * side;
-                return new Vector3(x, _land.Height(x, z) + up, z);
-            }
             Add("forest", On(0, 116f, -1.6f, 2.2f), On(0, 130f, 0.4f, 0.4f)); // the first mud hole
             Add("track", On(0, 214f, -1.6f, 2.2f), On(0, 228f, 0.4f, 0.4f));
             Add("canyon", On(1, 60f, 1.2f, 2.2f), On(1, 74f, 0f, 0.8f));

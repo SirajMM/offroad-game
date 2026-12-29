@@ -6,6 +6,7 @@ namespace Offroad.Trial
     /// <summary>
     /// Spruces of several ages, made by code. The boughs are drawn once by a seed and then built twice, fine and plain, so that both have the same
     /// outline. Trunks are as thick as the bodies that trucks touch today, and boughs begin no lower than those of today.
+    /// The fine shape also knows where each of its corners lies in the plain one: it bends into that before the two change places, so that no dots are needed.
     /// Colours of needles: how open to the sky (r), how young (g), tone (b), how much wind moves them (a).
     /// Colours of wood: tone (r), light inner wood (g), how open (b).
     /// </summary>
@@ -17,7 +18,8 @@ namespace Offroad.Trial
 
         private struct Form { public string Name; public float Height, Crown, Reach, Narrow, Ragged, Hang; public int Boughs, Dry; public bool Dead; }
 
-        private readonly List<Vector3> _points = new List<Vector3>(), _normals = new List<Vector3>();
+        private const float PlainWide = 1.4f;
+        private readonly List<Vector3> _points = new List<Vector3>(), _normals = new List<Vector3>(), _moves = new List<Vector3>(); // moves: from here to the place in the plain shape
         private readonly List<Vector2> _places = new List<Vector2>();
         private readonly List<Color32> _colors = new List<Color32>();
         private readonly List<int> _triangles = new List<int>();
@@ -75,7 +77,7 @@ namespace Offroad.Trial
                 if (!f.Dead)
                 {
                     var green = new TreeShapes();
-                    for (int i = 0; i < boughs.Count; i++) if (!plain || i % 5 != 1 && i % 5 != 3) green.Green(boughs[i], f, plain);
+                    for (int i = 0; i < boughs.Count; i++) if (!plain || Stays(i)) green.Green(boughs[i], f, plain, Stays(i));
                     green.Heart(f, plain);
                     green.Tip(f);
                     needles = green.Build("Needles, " + f.Name, f);
@@ -85,10 +87,14 @@ namespace Offroad.Trial
             return kind;
         }
 
+        /// <summary>Whether a bough is there in the plain shape as well; those that are not draw back into the trunk.</summary>
+        private static bool Stays(int bough) => bough % 5 != 1 && bough % 5 != 3;
+
         private int Point(Vector3 p, Vector3 n, Vector2 place, float r, float g, float b, float a)
         {
             _points.Add(p);
             _normals.Add(n);
+            _moves.Add(Vector3.zero);
             _places.Add(place);
             _colors.Add(new Color(Mathf.Clamp01(r), Mathf.Clamp01(g), Mathf.Clamp01(b), Mathf.Clamp01(a)));
             return _points.Count - 1;
@@ -102,6 +108,7 @@ namespace Offroad.Trial
             mesh.SetVertices(_points);
             mesh.SetNormals(_normals);
             mesh.SetUVs(0, _places);
+            mesh.SetUVs(1, _moves);
             mesh.SetColors(_colors);
             mesh.SetTriangles(_triangles, 0);
             mesh.bounds = new Bounds(Vector3.up * f.Height * 0.5f, new Vector3(f.Reach * 3f, f.Height + 1f, f.Reach * 3f));
@@ -123,10 +130,13 @@ namespace Offroad.Trial
         /// A bough: two sides that hang from its stem like a tent, and below the stem a curtain of twigs, as old spruces have. The curtain keeps the
         /// crown closed when it is seen from the side.
         /// </summary>
-        private void Green(Bough b, Form f, bool plain)
+        private void Green(Bough b, Form f, bool plain, bool stays)
         {
             int steps = plain ? 2 : 3;
-            float wide = plain ? 1.4f : 1f;
+            float wide = plain ? PlainWide : 1f;
+            Vector3 root = Way(b, 0f), half_ = Way(b, 0.5f), end = Way(b, 1f);
+            Vector3 Plain(float t) => t < 0.5f ? Vector3.Lerp(root, half_, t * 2f) : Vector3.Lerp(half_, end, t * 2f - 1f);
+            void Goes(int point, Vector3 to) { if (!plain) _moves[point] = (stays ? to : root) - _points[point]; }
             Vector3 out_ = Out(b.Turn), side = new Vector3(out_.z, 0f, -out_.x);
             int row = -1;
             for (int s = 0; s <= steps; s++)
@@ -138,6 +148,10 @@ namespace Offroad.Trial
                 int first = Point(p - half + sag - roll, (round - side * 0.45f).normalized, new Vector2(0f, t), 0.25f + 0.70f * open, t * t * 0.8f, b.Tone, t);
                 Point(p, round, new Vector2(0.5f, t), 0.18f + 0.82f * open, t * t, b.Tone, t);
                 Point(p + half + sag + roll, (round + side * 0.45f).normalized, new Vector2(1f, t), 0.25f + 0.70f * open, t * t * 0.8f, b.Tone, t);
+                Vector3 later = Plain(t), beside = side * (b.Half * PlainWide), below = Vector3.down * (b.Half * PlainWide * 0.52f);
+                Goes(first, later - beside + below - roll);
+                Goes(first + 1, later);
+                Goes(first + 2, later + beside + below + roll);
                 if (row >= 0) { Quad(row, first, first + 1, row + 1); Quad(row + 1, first + 1, first + 2, row + 2); }
                 row = first;
             }
@@ -151,6 +165,8 @@ namespace Offroad.Trial
                 Vector3 n = (out_ * 0.5f + side * (b.Tone < 0.5f ? 0.6f : -0.6f) + Vector3.up * 0.2f).normalized;
                 int first = Point(p, n, new Vector2(0.5f, t), 0.12f + 0.75f * open, 0.1f, b.Tone, t * 0.6f);
                 Point(p + Vector3.down * (b.Half * 0.95f * f.Hang) + out_ * 0.06f, n, new Vector2(0.98f, t), 0.08f + 0.55f * open, 0.3f * open, b.Tone, t);
+                Goes(first, Plain(t));
+                Goes(first + 1, Plain(t));
                 if (row >= 0) Quad(row, first, first + 1, row + 1);
                 row = first;
             }

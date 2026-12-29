@@ -1,5 +1,5 @@
 // Trial: spruces, drawn many at a time, each step of detail in one order. Light is worked out at the corners; a point of the picture reads the
-// needles and one shadow. Steps of detail melt into each other over a few metres, so that none is seen to change.
+// needles and one shadow. The fine shape bends into the plain one; only from there to the picture of a far tree do two of them melt into each other.
 Shader "Trial/Tree"
 {
     Properties
@@ -26,9 +26,10 @@ Shader "Trial/Tree"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap); float4 _BaseMap_TexelSize;
         TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap);
         float4 _Sizes[8];  // far pictures: width, height and depth below the root of each kind, at size 1
+        float4 _Bends;     // where the fine shape begins to bend into the plain one, and where it has done so, at size 1
         float4 _Steps;     // distance at size 1 where this step begins and has begun, begins to go and is gone
 
-        struct Corner { float3 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; half4 color : COLOR; uint piece : SV_InstanceID; };
+        struct Corner { float3 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; float3 move : TEXCOORD1; half4 color : COLOR; uint piece : SV_InstanceID; };
 
         // Needles far away fall between the points of the picture; the smaller copies are made a little fuller for it.
         half Cut(half a, float2 uv)
@@ -57,6 +58,9 @@ Shader "Trial/Tree"
                 centroid half4 air : TEXCOORD2;  // centroid: with MSAA a thin sliver is else read beside itself, far too bright
                 centroid half4 soft : TEXCOORD3; // light of the sky; a: how much comes in from the step before
                 centroid half4 sun : TEXCOORD4;  // light of the sun, without its shadow; a: how much of this step is left
+                #if defined(_FAR)
+                nointerpolation half3 sides : TEXCOORD6; // the two nearest sides, and how much there is of the second
+                #endif
                 #if defined(_WOOD)
                 half3 normalWS : TEXCOORD5;
                 half4 bark : TEXCOORD6; // tone, bare wood, how open, height above the ground
@@ -83,15 +87,16 @@ Shader "Trial/Tree"
                 float s, c;
                 sincos(piece.turn, s, c);
                 float2 own = float2(to.x * c - to.z * s, to.x * s + to.z * c);
-                float side = round(atan2(own.x, own.y) / 6.2831853 * 8);
-                side = side < 0 ? side + 8 : side;
+                // Half way between two sides both are shown in dots, over 4 degrees, so that the tree does not jump from one to the other.
+                float side = atan2(own.x, own.y) / 6.2831853 * 8 + 8, one = floor(side);
+                o.sides = half3(fmod(one, 8), fmod(one + 1, 8), saturate((side - one - 0.5) * 11 + 0.5));
                 float4 size = _Sizes[kind];
-                o.positionWS = piece.at + right * (i.positionOS.x * size.x * piece.size) + float3(0, (i.positionOS.y * size.y - size.z) * piece.size, 0);
-                o.uv = float2((side + i.positionOS.x + 0.5) / 8, (kind + i.positionOS.y) * size.w);
+                o.positionWS = piece.at + right * (i.positionOS.x * size.x * piece.size) + float3(piece.lean.x, sqrt(saturate(1 - dot(piece.lean, piece.lean))), piece.lean.y) * ((i.positionOS.y * size.y - size.z) * piece.size);
+                o.uv = float2((i.positionOS.x + 0.5) / 8, (kind + i.positionOS.y) * size.w);
                 half3 n = normalize(right * (i.positionOS.x * 1.5) + to * 0.55 + float3(0, 0.55, 0));
                 half open = 1, tip = 0.35;
                 #else
-                float3 p = i.positionOS;
+                float3 p = i.positionOS + i.move * smoothstep(_Bends.x, _Bends.y, away);
                 #if !defined(_WOOD)
                 float gust = sin(_Time.y * 1.1 + piece.at.x * 0.13 + piece.at.z * 0.09 + p.y * 0.25) + 0.4 * sin(_Time.y * 2.9 + i.color.b * 9 + piece.at.x);
                 p += float3(0.020, 0.028, 0.014) * (gust * i.color.a * i.color.a);
@@ -142,7 +147,12 @@ Shader "Trial/Tree"
                 half3 light = i.sun.rgb * (SunAt(i.positionWS) * saturate(dot(n, _MainLightPosition.xyz)) * saturate(i.bark.b * 1.4)) + SoftLight(n) * i.bark.b * (0.55 + 0.9 * picture.g);
                 return half4(albedo * light * i.air.a + i.air.rgb, 1);
                 #else
+                #if defined(_FAR)
+                // One picture is read, whichever side it is; its sharpness must not go by the step from side to side.
+                half4 picture = SAMPLE_TEXTURE2D_GRAD(_BaseMap, sampler_BaseMap, i.uv + float2((noise < i.sides.z ? i.sides.y : i.sides.x) / 8, 0), ddx(i.uv), ddy(i.uv));
+                #else
                 half4 picture = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
+                #endif
                 clip(min(Cut(picture.a, i.uv), min(noise - i.soft.a, i.sun.a - noise)));
                 #if defined(_FAR)
                 // How open it is stands in the picture already.

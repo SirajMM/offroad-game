@@ -100,8 +100,8 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
     if (_TrialForest.x > 0.5 && soaked > 0.02)
     {
         mud = SAMPLE_TEXTURE2D_GRAD(_TrialCrumbs, sampler_TrialCrumbs, turned, tx, ty);
-        soak = soaked * saturate(0.26 + 0.58 * wheels + 0.8 * more.r + (map.a - 0.5) * 1.1 + (0.42 - broad.b) * 0.6 + (0.42 - fine.b) * 0.5);
-        film = smoothstep(0.50, 1.05, soak + (0.42 - mud.b) * 0.6);
+        soak = soaked * saturate(0.24 + 0.66 * wheels + 0.8 * more.r + (map.a - 0.5) * 0.8 + (0.42 - broad.b) * 0.6 + (0.42 - fine.b) * 0.5);
+        film = smoothstep(0.42, 0.95, soak + (0.42 - mud.b) * 0.6);
     }
     #endif
 
@@ -216,6 +216,10 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
         half4 layers = SAMPLE_TEXTURE2D(_TrialBroad, sampler_TrialBroad, wall);
         half3 along = normalize(half3(n.z, 0, -n.x) + half3(0.001, 0, 0));
         stone = Deepen(stone, 0.42) * half3(0.40, 0.365, 0.33) * (0.42 + 0.95 * layers.a) * (0.8 + 0.4 * broad.b);
+        // Banks along a road of wet earth are earth themselves: dark, with stones in it, and green where they are less steep. No picture is read for it.
+        half earthy = saturate(kind - 3) * _TrialForest.x;
+        half3 bank = lerp(half3(0.085, 0.060, 0.040), half3(0.042, 0.049, 0.021), smoothstep(0.40, 0.62, fine.b * 0.7 + broad.b * 0.5 + n.y * 0.25 - 0.18));
+        stone = lerp(stone, bank * (0.35 + 1.6 * stone.g / 0.25), earthy * 0.88);
         // Dust and a little growth lie on the ledges.
         half ledge = saturate((layers.g - 0.56) * 5) * saturate(n.y * 1.6);
         stone = lerp(stone, albedo * 1.1, ledge * 0.55);
@@ -238,7 +242,7 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
     g.pool = 0;
     // Damp earth in the hollows that the road really has, and water where they are deeper than about 5 cm; it stays level.
     half damp = smoothstep(0.03, 0.40, more.r + (fine.b - 0.42) * 0.12) * road * _TrialForest.x;
-    if (_TrialForest.x > 0.5) g.wet = max(damp * 0.22 * (0.4 + 0.6 * wheels), film * 0.50);
+    if (_TrialForest.x > 0.5) g.wet = max(damp * 0.22 * (0.4 + 0.6 * wheels), film * (0.30 + 0.25 * mud.a));
     #if defined(_LAND)
     // It is clear at its edge, where one sees the dark bottom, and brown further in; round it lies a soaked rim. It never climbs a slope.
     half level = more.r + (0.42 - fine.b) * 0.22 + (0.42 - mud.b) * 0.10 - 0.02, flat = smoothstep(0.90, 0.975, n.y) * road * _TrialForest.x * (1 - snow);
@@ -287,7 +291,7 @@ half4 Lit(Seen i, Ground g)
         half shine = saturate(dot(g.normal, middle));
         shine *= shine; shine *= shine; shine *= shine; shine *= shine; shine *= shine; // to the 32nd
         shine = lerp(shine, shine * shine * shine * 4, g.pool); // still water shows a small bright sun
-        result += sun * (shine * g.wet * lerp(0.05, 0.45, g.pool * g.pool));
+        result += sun * (shine * g.wet * lerp(0.02, 0.45, g.pool * g.pool));
     }
     return half4(result * i.air.a + i.air.rgb, 1);
 }
