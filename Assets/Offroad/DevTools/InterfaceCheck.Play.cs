@@ -285,7 +285,8 @@ namespace Offroad
             yield return Wait(0.2f);
             bool nothing = tows == 0 && _screens.Top.Plate.gameObject.activeSelf;
             var hold = new MadeUpFinger(1).Down(At(recover));
-            yield return Wait(0.9f);
+            // The button counts no frame as longer than 0.05 s, so neither does this: on a slow computer the clock alone would be too early.
+            for (float held = 0f; held < 0.9f; held += Mathf.Min(Time.unscaledDeltaTime, 0.05f)) yield return null;
             hold.Up();
             _screens.run.Changed -= Towed;
             Report("recover wants to be held, and says so", nothing && tows == 1, $"{tows}");
