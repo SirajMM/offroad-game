@@ -131,6 +131,7 @@ Why it is done like this: [decision 23](architecture-decisions.md#23-jobs-cargo-
 | `Powertrain`, `TyreModel`, `SuspensionModel`, `Steering` (Core) | The physics itself |
 | `RutField` (Core), `MudField` | Shape of the mud; its picture and wheel marks |
 | `RutStore` (Core), `RouteRuts`, `RutPicture` | [Ruts along the routes](plans/route-ruts.md), on trial and off: storage, switch, picture |
+| `Soil`, `SoilBed`, `SoilBeds` (Core) | [Sinking in measured soils](plans/soil-pressure.md), on trial and off |
 | `WinchModel` (Core), `Winch`, `WinchAnchor` | Winch rules; cable and hook; things to hook to |
 | `Land`, `Route` (Core), `LandMesh`, `SurfaceZone` | Hills and roads; their picture; which ground is where |
 | `CargoList`, `WorkList`, `GroundList` (Core), `CargoTypes`, `Work`, `GroundTypes` | The lists and their checks; the assets that hold them |

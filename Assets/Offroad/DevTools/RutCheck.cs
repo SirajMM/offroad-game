@@ -138,10 +138,10 @@ namespace Offroad
 
         private static bool Same(byte[] a, byte[] b) => System.MemoryExtensions.SequenceEqual<byte>(a, b);
 
-        private class Trip { public float Far, Apart, Deepest, Mean; public int Made; }
+        internal class Trip { public float Far, Apart, Deepest, Mean; public int Made; }
 
         /// <summary>From the same place along a route with the same throttle, steering for a point ahead on it.</summary>
-        private static IEnumerator Follow(TruckController truck, StepStart clock, Route route, RutStore store, Trip trip)
+        internal static IEnumerator Follow(TruckController truck, StepStart clock, Route route, RutStore store, Trip trip)
         {
             route.Sample(Start, out float x, out float y, out float z, out float dx, out float dz);
             // From nothing each time: engine, wheels and steering too, or the same drive is never the same.

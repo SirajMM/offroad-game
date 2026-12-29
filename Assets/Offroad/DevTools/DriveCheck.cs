@@ -83,6 +83,8 @@ namespace Offroad
                 RutCheck.BeforePicture = ground.Draw;
                 parts = "tracks";
             }
+            if (CheckMode.Soil) Report("the wheels stand in measured soils in this run", _truck != null && _truck.SoilGrounds != null, "");
+            if (parts == "soil") { yield return SoilCheck.Run(this); Finish(); yield break; }
             if (parts == "tracks") { yield return RutCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "beams") { yield return AxleCheck.Run(this); Finish(); yield break; }
             if (parts == "spray") { yield return SprayCheck.Run(this, _folder); Finish(); yield break; }

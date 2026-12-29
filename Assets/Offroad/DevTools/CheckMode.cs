@@ -21,6 +21,7 @@ namespace Offroad
         public static bool Giving { get; private set; }
         /// <summary>With "axles-" they stand on solid axles too, <see cref="TruckController.SolidAxles"/>.</summary>
         public static bool Solid { get; private set; }
+        public static bool Soil { get; private set; }
 
         // With "ruts-" before all of that, the wheels leave ruts on the routes: RouteRuts.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -34,13 +35,20 @@ namespace Offroad
             NewInterface.Use(false, false);
             TyreTrial.Wanted = false; // a test chooses the tyres itself
             RouteRuts.Wanted = false;
-            const string giving = "giving-", solid = "axles-", ruts = "ruts-";
-            if (Parts.StartsWith(ruts))
+            const string giving = "giving-", solid = "axles-", ruts = "ruts-", soil = "soil-";
+            // "soil-" is ruts in measured soils, TruckController.SoilGrounds.
+            Soil = Parts.StartsWith(soil);
+            if (Soil || Parts.StartsWith(ruts))
             {
                 Parts = Parts.Substring(ruts.Length);
                 UnityEngine.SceneManagement.SceneManager.sceneLoaded += (scene, mode) =>
                 {
-                    foreach (TruckController truck in Object.FindObjectsByType<TruckController>(FindObjectsSortMode.None)) RouteRuts.Add(new GameObject("Ruts"), truck).Use(true);
+                    foreach (TruckController truck in Object.FindObjectsByType<TruckController>(FindObjectsSortMode.None)) 
+                    {
+                        RouteRuts tracks = RouteRuts.Add(new GameObject("Ruts"), truck);
+                        tracks.Use(true);
+                        tracks.UseSoil(Soil);
+                    }
                 };
             }
             Solid = Parts.StartsWith(solid);

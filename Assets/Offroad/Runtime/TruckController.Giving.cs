@@ -121,6 +121,7 @@ namespace Offroad
                 Right = Vector3.Cross(normal, forward),
             };
             w.Surface = zone != null ? zone.At(point) : defaultSurface;
+            w.Soil = SoilUnder(w.Surface);
             LookAhead(w, _contacts[i], point);
         }
 

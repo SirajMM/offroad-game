@@ -355,3 +355,14 @@ Price: a step takes 0.1 to 0.14 ms longer in the editor, 0.08 to 0.09 ms on a Ga
 | `RutField` for the whole land | It is one closed field of 10 cm: 744 m of route would need it by the hundred, and it lifts a wheel put back into its own rut by up to 19 cm |
 | Unity's `Terrain` with changed heights | The land is not one, and its finest step is far too coarse for a tyre |
 | Real geometry round the truck | Looks best from low down. Comes after the picture was measured on a phone |
+
+## 33. How deep a wheel sinks is read from a table for each soil
+
+**On trial, switched off.** 30 December 2026, first step of A14. [Plan and figures](plans/soil-pressure.md).
+
+| Way | Judgement |
+|---|---|
+| **Bekker's formula with published values, added up under a tyre that flattens, once for each soil and pressure** | **Chosen.** Core without Unity, no garbage, and every value but the one for repeated passes comes from a source or from the tyre we have |
+| The set depths of today, with more shares set by hand | Cheapest, but nothing says what a new truck, load or pressure should do |
+| The same formula at each point of the tread in every step | Needed once earth is pushed aside. The trial found the contact in mud too coarse for it, and it costs a power for each point |
+| Soil as particles, or worked out on the graphics chip | Far beyond a phone for six wheels, and phones differ in rounding |

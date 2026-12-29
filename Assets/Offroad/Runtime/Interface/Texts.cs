@@ -107,6 +107,7 @@ namespace Offroad
             LetterChoices = { "NORMAL", "LARGE", "LARGEST" }, MovementChoices = { "FULL", "LESS" }, UnitChoices = { "KM/H", "MPH" }, InterfaceChoices = { "OLD", "NEW" }, TyreChoices = { "TODAY", "NEW", "NEW + AXLES" },
             LevelChoices = { "SAVING", "USUAL", "FINE" },
             ViewChoices = { "BEHIND", "WHEEL", "CAB" },
-            GearChoices = { "TRUCK", "BY HAND" }, TimeChoices = { "DAY", "EVENING", "NIGHT" };
+            GearChoices = { "TRUCK", "BY HAND" }, TimeChoices = { "DAY", "EVENING", "NIGHT" },
+            RutChoices = { "OFF", "ON", "NEW SOIL" };
     }
 }

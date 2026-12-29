@@ -64,7 +64,7 @@ Nothing here may be cut or made simpler: [vision](vision.md#the-simulation-is-ne
 | A11 | **(N)** Several kinds of differential and transfer case, as data of the truck | Open | A10 |
 | A12 | **(V)** Loose cargo that shifts, trailers with a real coupling, a winch cable that bends around things | Open | A7 |
 | A13 | **(N)** Weight on each wheel and tipping, checked against calculation for every load | Partly: tilt table | A2 |
-| A14 | **(V)** A soil model with sources: moisture, repeated passes, ground pressure | Open | A1, T8 |
+| A14 | **(V)** A soil model with sources: moisture, repeated passes, ground pressure | First step on trial, switched off: pressure and passes ([figures](plans/soil-pressure.md)) | A1, T8 |
 | A15 | One snow formula for grip and picture | Open | D |
 | A16 | **(N)** Water that resists and lifts, and an engine that takes it in | Open | D3 |
 | A17 | **(V)** Physics that stays exact far from the middle of the map | Open | D6 |
