@@ -96,7 +96,9 @@ namespace Offroad
             for (int n = 0; n < LookedAt && _written < MostWritten; n++)
             {
                 _next = (_next + 1) % (Across * Across);
-                Look(px - Across / 2 + _next % Across, pz - Across / 2 + _next / Across);
+                // One part of the picture after the other, whatever piece it stands for now: counted from the truck, a piece could be passed over while it drives.
+                int left = px - Across / 2, low = pz - Across / 2;
+                Look(left + ((_next % Across - left) & (Across - 1)), low + ((_next / Across - low) & (Across - 1)));
                 if (_written < MostWritten) _hidden--;
             }
             // Fades out before the edge, where parts of the picture may still show what is 51 m away.
