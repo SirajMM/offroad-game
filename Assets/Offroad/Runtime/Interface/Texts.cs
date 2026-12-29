@@ -90,6 +90,7 @@ namespace Offroad
         public const string Hand = "Steer with", HandNote = "The pedals go to the other side";
         public const string Size = "Control size", SizeNote = "Buttons, steering and pedals";
         public const string Resolution = "Automatic resolution", ResolutionNote = "Draws less sharply when the phone gets slow. Off: stays as it is now";
+        public const string Level = "Picture quality", LevelNote = "Sharpness and shadows. Driving is the same on each";
         public const string FrameRate = "Show the frame rate", FrameRateNote = "Development only. Pictures drawn in a second";
         public const string Tyres = "Tyres", TyresNote = "New: they give way over stones and logs";
         public const string TruckLook = "Truck", TruckNote = "New: more detail. It drives the same";
@@ -100,6 +101,7 @@ namespace Offroad
         public const string Units = "Speed", UnitsNote = "On the driving display";
         public const string Interface = "Interface", InterfaceNote = "Development only. Back key in the old one: this one again";
         public static readonly string[] SteeringChoices = { "BUTTONS", "SLIDER" }, HandChoices = { "LEFT", "RIGHT" }, SizeChoices = { "SMALL", "NORMAL", "LARGE" }, OffOn = { "OFF", "ON" },
-            LetterChoices = { "NORMAL", "LARGE", "LARGEST" }, MovementChoices = { "FULL", "LESS" }, UnitChoices = { "KM/H", "MPH" }, InterfaceChoices = { "OLD", "NEW" }, TyreChoices = { "TODAY", "NEW", "NEW + AXLES" };
+            LetterChoices = { "NORMAL", "LARGE", "LARGEST" }, MovementChoices = { "FULL", "LESS" }, UnitChoices = { "KM/H", "MPH" }, InterfaceChoices = { "OLD", "NEW" }, TyreChoices = { "TODAY", "NEW", "NEW + AXLES" },
+            LevelChoices = { "SAVING", "USUAL", "FINE" };
     }
 }

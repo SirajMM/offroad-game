@@ -13,6 +13,8 @@ Newest first. Tags in brackets.
 - **Tyres that give way, on trial and switched off** (A6, first part of A9). The whole tread feels the ground instead of one point below the wheel, and tyre and wheel move for themselves between
   ground and spring. Development builds have a line for it in the settings, under Picture. Without it the truck drives as before, to the last bit. Not yet measured on a phone.
 - **Wheels throw up what they drive on, on trial and switched off** (part of C5): clods of damp earth, clouds of sand and snow, instead of dry dust everywhere outside mud. For the picture only.
+- **Three levels of picture quality on phones, on trial in development builds** (G1): saving, usual and fine. They change sharpness, edges, shadows and how early distant things get simpler;
+  nothing is taken out of the world, and the truck drives the same to the bit on each (A3). "Usual" is the picture as it was. Not measured on a phone yet.
 - **The app is called WILDGRADE and has an icon of its own,** a ridge with a tyre track, drawn for this project. The app ID stays, so an update keeps the progress.
 - **Less garbage while driving, and a steady look at lost cargo** (0.12). The way to the goal, worked out twice a second, is written into lists that are used again, and so are the triangles of mud that
   changes between near and far (D29, part of D20). The ways are the same as before. The camera no longer jumps into the truck when lost cargo lies in front of it (D30); walls and ground still hold it back.

@@ -53,7 +53,7 @@ Nothing here may be cut or made simpler: [vision](vision.md#the-simulation-is-ne
 |---|---|---|---|
 | A1 | **(V)** Reference data: engine curves, tyre and soil measurements with sources, instead of values set by judgement | Open | - |
 | A2 | **(V)** Automatic comparison with that data, with limits for how far off each figure may be | Open | A1 |
-| A3 | **(V)** A test that driving is the same on every quality level and at low frame rates | Partly: same with slow frames | G1 |
+| A3 | **(V)** A test that driving is the same on every quality level and at low frame rates | Built: same on the three levels and with slow frames; the phone is open | G1 |
 | A4 | Shorter longest physics catch-up after a slow frame (now up to 33 steps) | Open | Phone |
 | A5 | **(V)** Decide how several threads fit with Core: Jobs and Burst cannot use its classes, and Core may not use Unity. Only once a measurement shows the need | Open | Phone, T6 |
 | A6 | Wheels with width and side contact | On trial, switched off ([figures](plans/tyre-contact.md)) | A2 |
@@ -168,7 +168,7 @@ Runs all the time, across all others.
 
 | | Milestone | State | Needs |
 |---|---|---|---|
-| G1 | Real quality levels (all six use the same settings today) | Open | T4 |
+| G1 | Real quality levels (Unity's six use the same settings) | First step in development builds; the phone is open | T4 |
 | G2 | **(V)** Easing off before the phone gets hot: today the game reacts only when frames are already late | Open | T5 |
 | G3 | **(V)** The missing figures on phones: battery, memory over an hour, garbage, physics time, draw calls | Open | Phone |
 | G4 | **(V)** Speed compared automatically between versions, on the same phones | Partly: a script | Phone |

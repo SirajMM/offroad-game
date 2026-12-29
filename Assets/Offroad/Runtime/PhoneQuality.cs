@@ -10,14 +10,16 @@ namespace Offroad
     /// </summary>
     public class PhoneQuality : MonoBehaviour
     {
-        private const float Highest = 0.85f, Lowest = 0.65f, Step = 0.1f;
+        private const float Step = 0.1f;
         private UniversalRenderPipelineAsset _pipeline;
         private int _frames, _late;
         private float _since, _calm, _patience = 20f, _lastRise = -1000f;
         private bool _back;
+        private int _level;
+        private float _detail;
 
         public static bool On = true;
-        public static float Scale { get; private set; } = Highest;
+        public static float Scale { get; private set; } = PictureLevel.All[1].Highest;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Begin()
@@ -31,10 +33,26 @@ namespace Offroad
         {
             _pipeline = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
             if (_pipeline == null) return;
-            _pipeline.renderScale = Scale;
-            _pipeline.msaaSampleCount = 2;
-            _pipeline.shadowDistance = 45f;
+            _detail = QualitySettings.lodBias;
+            Options.Changed += Follow;
+            _level = -1;
+            Follow();
             _since = Time.unscaledTime + 5f; // loading
+        }
+
+        private void OnDestroy() => Options.Changed -= Follow;
+
+        private void Follow()
+        {
+            // Releases have no such setting yet, so what a development build left behind does not count there.
+            int level = NewInterface.CanChange ? Options.Get(Option.PictureLevel) : 1;
+            if (level == _level) return;
+            _level = level;
+            PictureLevel.All[level].Use(_pipeline, _detail);
+            _patience = 20f;
+            _frames = _late = 0;
+            _since = Mathf.Max(_since, Time.unscaledTime + 1f); // the first pictures at another size are late
+            Use(PictureLevel.All[level].Highest);
         }
 
         private void Update()
@@ -53,13 +71,13 @@ namespace Offroad
             if (Time.unscaledTime - _since < 3f) return;
             float late = (float)_late / _frames;
             _calm = late < 0.02f ? _calm + 3f : 0f;
-            if (late > 0.08f && Scale > Lowest + 0.01f)
+            if (late > 0.08f && Scale > PictureLevel.All[_level].Lowest + 0.01f)
             {
                 // Too much straight after trying more: wait longer before the next try.
                 if (Time.unscaledTime - _lastRise < 15f) _patience = Mathf.Min(_patience * 2f, 240f);
                 Use(Scale - Step);
             }
-            else if (_calm >= _patience && Scale < Highest - 0.01f)
+            else if (_calm >= _patience && Scale < PictureLevel.All[_level].Highest - 0.01f)
             {
                 _lastRise = Time.unscaledTime;
                 Use(Scale + Step);
@@ -72,7 +90,7 @@ namespace Offroad
 
         private void Use(float scale)
         {
-            Scale = Mathf.Clamp(scale, Lowest, Highest);
+            Scale = Mathf.Clamp(scale, PictureLevel.All[_level].Lowest, PictureLevel.All[_level].Highest);
             _pipeline.renderScale = Scale;
             _calm = 0f;
         }
