@@ -54,12 +54,8 @@ namespace Offroad
         private IEnumerator Start()
         {
             _truck = FindFirstObjectByType<TruckController>();
-<<<<<<< HEAD
-            string parts = CheckMode.Parts;
             if (CheckMode.Giving) Report("the tyres give way in this run", _truck != null && _truck.GivingTyres, "");
-=======
             string parts = CheckMode.Parts.Replace(Trial.TruckModelCheck.Word, "");
->>>>>>> trial/truck-model
             if (_truck == null)
             {
                 Debug.Log("DRIVECHECK FAIL the game did not start; the reason is in the log");
@@ -109,11 +105,8 @@ namespace Offroad
 
         private void Finish()
         {
-<<<<<<< HEAD
             if (_checked == 0) Report("something was checked", false, $"parts '{CheckMode.Parts}'");
-=======
             Trial.TruckModelCheck.Shown(this);
->>>>>>> trial/truck-model
             Debug.Log("DRIVECHECK " + (_failed ? "FAILED" : "PASSED"));
             if (Application.isBatchMode) Quit(_failed ? 1 : 0);
         }
