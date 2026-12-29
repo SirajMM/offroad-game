@@ -33,7 +33,10 @@ namespace Offroad
                     block.SetActive(false);
                     truck.MoveTo(place, 0f);
                     yield return Wait(truck, 2f);
-                    Vector3 under = truck.axles[0].leftVisual.position + Vector3.down * truck.tyre.Radius;
+                    // From the simulation: the wheel that is drawn comes after it, and how far depends on how fast pictures are made.
+                    AxleSetup front = truck.axles[0];
+                    var hub = new Vector3(front.trackWidth * -0.5f, front.mountHeight - truck.suspension.Travel * (1f - truck.WheelState(0).Compression), front.z);
+                    Vector3 under = truck.transform.TransformPoint(hub) + Vector3.down * truck.tyre.Radius;
                     block.transform.localScale = new Vector3(0.9f, 1f, 1.2f);
                     block.transform.SetPositionAndRotation(under + Vector3.up * (high - 0.5f), Quaternion.identity);
                     block.SetActive(true);
