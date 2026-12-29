@@ -50,7 +50,14 @@ namespace Offroad
             _check.Report($"phase {phase}: the player's own setup and switches", _setup.Preset == 3 && s.Travel == 0.41f && s.Frequency == 1.71f && s.BumpDamping == 0.33f && s.ReboundDamping == 0.51f && s.AntiRoll == 0.44f && _truck.tyre.Pressure == 1.9f
                 && d.AllWheelDrive && d.DiffLock && d.Handbrake && d.Mode == GearMode.Low, $"{s.Travel} m, {s.Frequency} Hz, {_truck.tyre.Pressure} bar");
             _save.SaveNow();
-            _check.Report($"phase {phase}: saving again gives the same file, byte for byte", Same(bytes, File.ReadAllBytes(Main)), $"{bytes.Length} bytes");
+            if (!_truck.GivingTyres) _check.Report($"phase {phase}: saving again gives the same file, byte for byte", Same(bytes, File.ReadAllBytes(Main)), $"{bytes.Length} bytes");
+            else
+            {
+                // It was saved on tyres that do not give way. On these it stands a little lower, but in the same place.
+                Vector3 off = _body.position - new Vector3(v.X, v.Y, v.Z);
+                float turned = Quaternion.Angle(_body.rotation, new Quaternion(v.TurnX, v.TurnY, v.TurnZ, v.TurnW));
+                _check.Report($"phase {phase}: on other tyres it stands where it stood", new Vector2(off.x, off.z).magnitude < 0.05f && Mathf.Abs(off.y) < 0.12f && turned < 2f, $"{off.x * 100f:0.0} {off.z * 100f:0.0} cm aside, {off.y * 100f:0.0} up, turned {turned:0.0} degrees");
+            }
 
             var place = new Vector3(v.X, v.Y, v.Z);
             float off = (_body.position - place).magnitude; // up to one step of the numbers, 0.004 mm this far out
