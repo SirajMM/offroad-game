@@ -1,0 +1,150 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+using System.Collections;
+using System.IO;
+using Offroad.Core;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace Offroad
+{
+    /// <summary>
+    /// Ruts along the routes, <see cref="RouteRuts"/>, in the real game: as deep as the wheels sank, none on hard ground, easier to roll in the second time, and gone from
+    /// the driving when they are off. How a truck drives with them is tested by all other parts with "ruts-" before their name.
+    /// </summary>
+    internal static class RutCheck
+    {
+        private const float Start = 30f, Seconds = 9f;
+
+        public static IEnumerator Run(DriveCheck check, string folder)
+        {
+            var truck = Object.FindFirstObjectByType<TruckController>();
+            check.Report("ruts on the routes are switched off", truck.Ruts == null, "");
+            Object.FindFirstObjectByType<TruckInput>().enabled = false;
+            Land land = Object.FindFirstObjectByType<RouteGuide>().land;
+            Route Of(string id) => System.Array.Find(land.Routes, r => r.Id == id);
+            var clock = truck.gameObject.AddComponent<StepStart>();
+            truck.gameObject.AddComponent<StepEnd>().start = clock;
+            Time.timeScale = 5f;
+
+            string keys = Options.Keys;
+            bool wanted = RouteRuts.Wanted;
+            Options.Keys = "RutTest.";
+            Options.Forget();
+            RouteRuts.Wanted = true;
+            RouteRuts ruts = RouteRuts.Add(new GameObject("Ruts"), truck);
+            bool before = truck.Ruts != null;
+            Options.Set(Option.RouteRuts, 1);
+            bool chosen = truck.Ruts != null;
+            Options.Set(Option.RouteRuts, 0);
+            check.Report("the setting switches them, and they are off until somebody asks", !before && chosen && truck.Ruts == null, $"{before}, {chosen}, {truck.Ruts != null}");
+            Options.Forget();
+            Options.Keys = keys;
+            RouteRuts.Wanted = wanted;
+
+            Route forest = Of("forest-track"), ledge = Of("ridge-ledge"), sand = Of("sand-pit");
+            var drive = new Trip();
+            yield return Follow(truck, clock, forest, null, drive); // pays for the compiler
+            yield return Follow(truck, clock, forest, null, drive);
+            (float far, Vector3 end, float cost) off = (drive.Far, truck.transform.position, drive.Mean);
+            yield return Look(folder, "ruts-off", truck);
+
+            ruts.Use(true);
+            yield return Follow(truck, clock, forest, ruts.Store, drive);
+            (float far, int pieces, float apart, float cost, int made) first = (drive.Far, ruts.Store.Count, drive.Apart, drive.Mean, drive.Made);
+            yield return Follow(truck, clock, forest, ruts.Store, drive);
+            (float far, float cost, int made) second = (drive.Far, drive.Mean, drive.Made);
+            yield return Look(folder, "ruts-on", truck);
+            Debug.Log($"DRIVECHECK ruts on wet earth, {Seconds:0} s at the same throttle: {off.far:0.00} m without, {first.far:0.00} m the first time, {second.far:0.00} m the second; {off.cost * 1000f:0}, {first.cost * 1000f:0}, {second.cost * 1000f:0} µs a step; {first.made}, {second.made} objects made");
+            check.Report("the wheels leave ruts as deep as they sank", first.pieces > 5 && drive.Deepest > 0.02f && first.apart < 0.006f, $"{first.pieces} pieces, {drive.Deepest * 100f:0.0} cm at most, a wheel and its rut {first.apart * 1000f:0.0} mm apart at most");
+            check.Report("the truck rolls more easily in ruts that are there", first.far >= off.far && second.far >= first.far && second.far < off.far * 1.25f, $"{off.far:0.00}, {first.far:0.00}, {second.far:0.00} m");
+            check.Report("driving in known ruts makes no garbage", second.made < 8, $"{second.made} objects");
+            var picture = ruts.GetComponent<RutPicture>();
+            check.Report("the ground shows them", picture != null && picture.enabled && picture.Written > 5, picture == null ? "no picture" : $"{picture.Written} pieces written");
+
+            ruts.Use(false);
+            yield return Follow(truck, clock, forest, null, drive);
+            check.Report("switched off, the same drive is as without them", drive.Far == off.far && truck.transform.position == off.end, $"{drive.Far:0.0000} and {off.far:0.0000} m");
+
+            ruts.Use(true);
+            int known = ruts.Store.Count;
+            yield return Follow(truck, clock, ledge, null, drive);
+            check.Report("gravel keeps none", ruts.Store.Count == known && drive.Far > 10f, $"{ruts.Store.Count - known} new pieces in {drive.Far:0} m");
+            yield return Follow(truck, clock, sand, ruts.Store, drive);
+            check.Report("sand keeps deeper ones", drive.Deepest > 0.06f && drive.Apart < 0.006f, $"{drive.Deepest * 100f:0.0} cm at most, a wheel and its rut {drive.Apart * 1000f:0.0} mm apart at most, {drive.Far:0} m");
+            yield return Look(folder, "ruts-sand", truck);
+            ruts.Use(false);
+        }
+
+        private class Trip { public float Far, Apart, Deepest, Mean; public int Made; }
+
+        /// <summary>From the same place along a route with the same throttle, steering for a point ahead on it.</summary>
+        private static IEnumerator Follow(TruckController truck, StepStart clock, Route route, RutStore store, Trip trip)
+        {
+            route.Sample(Start, out float x, out float y, out float z, out float dx, out float dz);
+            truck.MoveTo(new Vector3(x, y + 0.15f, z), Mathf.Atan2(dx, dz) * Mathf.Rad2Deg);
+            truck.Input = new DriverInput { Handbrake = true, Mode = GearMode.Neutral };
+            truck.SteerInput = 0f;
+            var step = new WaitForFixedUpdate();
+            for (float t = 0f; t < 2f; t += Time.fixedDeltaTime) yield return step;
+            Vector3 was = truck.transform.position;
+            float along = Start;
+            (trip.Far, trip.Apart, trip.Deepest) = (0f, 0f, 0f);
+            clock.Clear();
+            for (float t = 0f; t < Seconds; t += Time.fixedDeltaTime)
+            {
+                yield return step;
+                Vector3 now = truck.transform.position;
+                along += Vector3.Dot(now - was, new Vector3(dx, 0f, dz));
+                trip.Far += new Vector2(now.x - was.x, now.z - was.z).magnitude;
+                was = now;
+                route.Sample(along, out _, out _, out _, out dx, out dz);
+                route.Sample(along + 8f, out x, out _, out z, out _, out _);
+                Vector3 to = truck.transform.InverseTransformPoint(new Vector3(x, now.y, z));
+                truck.SteerInput = Mathf.Clamp(Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg / 25f, -1f, 1f);
+                truck.Input = new DriverInput { Drive = 0.45f, AllWheelDrive = true, Mode = GearMode.Low };
+                if (store == null) continue;
+                for (int i = 0; i < truck.WheelCount; i++)
+                {
+                    WheelState w = truck.WheelState(i);
+                    if (!w.Grounded || w.Ground.SinkDepth <= 0f) continue;
+                    Vector3 under = truck.WheelMiddle(i) - truck.transform.up * truck.tyre.Radius;
+                    float deep = store.Depth(under.x, under.z);
+                    trip.Deepest = Mathf.Max(trip.Deepest, deep);
+                    trip.Apart = Mathf.Max(trip.Apart, w.Sink - deep); // it may be deeper from the wheel before
+                }
+            }
+            clock.Freeze(true);
+            (trip.Mean, trip.Made) = (clock.Mean, clock.Made);
+            truck.Input = new DriverInput { Handbrake = true, Mode = GearMode.Neutral };
+            for (float t = 0f; t < 2f; t += Time.fixedDeltaTime) yield return step;
+        }
+
+        /// <summary>From behind, low over the tracks, and from above beside the truck.</summary>
+        private static IEnumerator Look(string folder, string name, TruckController truck)
+        {
+            for (int i = 0; i < 40; i++) yield return null;
+            Camera game = Camera.main;
+            if (game == null || SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) yield break;
+            var eye = new GameObject("Eye").AddComponent<Camera>();
+            eye.CopyFrom(game);
+            var target = new RenderTexture(1600, 720, 24);
+            var copy = new Texture2D(1600, 720, TextureFormat.RGB24, false);
+            eye.targetTexture = target;
+            Transform t = truck.transform;
+            for (int view = 0; view < 2; view++)
+            {
+                Vector3 at = t.position - t.forward * (view == 0 ? 11f : 7f) + Vector3.up * (view == 0 ? 2.2f : 4.5f) + t.right * (view == 0 ? 0.6f : 3f);
+                eye.transform.SetPositionAndRotation(at, Quaternion.LookRotation(t.position - t.forward * (view == 0 ? 3f : 5.5f) - at));
+                eye.Render();
+                RenderTexture.active = target;
+                copy.ReadPixels(new Rect(0, 0, 1600, 720), 0, 0);
+                RenderTexture.active = null;
+                File.WriteAllBytes(Path.Combine(folder, $"{name}-{view}.png"), copy.EncodeToPNG());
+            }
+            Object.Destroy(eye.gameObject);
+            Object.Destroy(copy);
+            target.Release();
+        }
+    }
+}
+#endif

@@ -22,6 +22,7 @@ namespace Offroad
         /// <summary>With "axles-" they stand on solid axles too, <see cref="TruckController.SolidAxles"/>.</summary>
         public static bool Solid { get; private set; }
 
+        // With "ruts-" before all of that, the wheels leave ruts on the routes: RouteRuts.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Read()
         {
@@ -32,7 +33,16 @@ namespace Offroad
             NewInterface.OpensItself = false;
             NewInterface.Use(false, false);
             TyreTrial.Wanted = false; // a test chooses the tyres itself
-            const string giving = "giving-", solid = "axles-";
+            RouteRuts.Wanted = false;
+            const string giving = "giving-", solid = "axles-", ruts = "ruts-";
+            if (Parts.StartsWith(ruts))
+            {
+                Parts = Parts.Substring(ruts.Length);
+                UnityEngine.SceneManagement.SceneManager.sceneLoaded += (scene, mode) =>
+                {
+                    foreach (TruckController truck in Object.FindObjectsByType<TruckController>(FindObjectsSortMode.None)) RouteRuts.Add(new GameObject("Ruts"), truck).Use(true);
+                };
+            }
             Solid = Parts.StartsWith(solid);
             Giving = Solid || Parts.StartsWith(giving);
             if (!Giving) return;

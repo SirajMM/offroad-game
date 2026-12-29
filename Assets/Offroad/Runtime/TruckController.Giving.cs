@@ -110,6 +110,9 @@ namespace Offroad
             {
                 Mud = zone != null ? zone.mud : null,
                 IsGround = zone != null,
+                OnLand = zone != null && zone.land != null,
+                Rolled = _contacts[i].Rolled,
+                HasRolled = _contacts[i].HasRolled,
                 PressedSink = _contacts[i].PressedSink,
                 Point = point,
                 Normal = normal,
