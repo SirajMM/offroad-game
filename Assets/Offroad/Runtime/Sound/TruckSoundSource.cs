@@ -22,23 +22,15 @@ namespace Offroad
         private TruckVoice _voice;
         private float _mostTorque, _mostPull, _length, _follow;
 
-        /// <summary>
-        /// A trial until the owner has heard it: only in development builds, and only if nobody has put one on the truck.
-        /// </summary>
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void Begin()
+        /// <summary>Puts the sound where the engine is.</summary>
+        public static void Add(TruckController truck, Winch winch)
         {
-            if (!Debug.isDebugBuild || StartError.Shown || FindFirstObjectByType<TruckSoundSource>() != null) return;
-            var truck = FindFirstObjectByType<TruckController>();
-            if (truck == null) return;
             var holder = new GameObject("Truck sound");
-            holder.SetActive(false); // so that it wakes up with its truck
             holder.transform.SetParent(truck.transform, false);
-            holder.transform.localPosition = new Vector3(0f, 1.2f, 2.4f); // the engine
+            holder.transform.localPosition = new Vector3(0f, 1.2f, 2.4f);
             var sound = holder.AddComponent<TruckSoundSource>();
             sound.truck = truck;
-            sound.winch = truck.GetComponent<Winch>();
-            holder.SetActive(true);
+            sound.winch = winch;
         }
 
         private void Awake()
