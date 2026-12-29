@@ -129,6 +129,9 @@ Measured in pictures from fixed places as in the [quality standards](../visual-d
 **Still far from the boards:** firs of one kind, no undergrowth, no fallen trunks; tufts instead of a carpet of grass; mud too even and too dry; growth that visibly repeats in the wide view; streaks on steep
 walls; small things without shadows. **Not known:** what it costs on a phone, how it looks in motion, plants that bend under wheels.
 
+**As an Android app on a virtual phone** (Vulkan) it draws, the drive is the same as without it, no crash. The first try showed single pixels far too bright on needles and grass: with MSAA a sliver smaller than a
+pixel was read beside itself. Put right with values taken inside the triangle; gone in the second app. Preparing the ground took about 4 s there.
+
 **To solve before it can enter the game:** rocks are drawn up to 11 % of their width away from the shape the wheels touch (7 % today); loose stones up to 8 cm high have no body; the start takes about 2 s longer in the
 editor; phones whose OpenGL ES cannot read a buffer while placing corners would see no cover.
 
