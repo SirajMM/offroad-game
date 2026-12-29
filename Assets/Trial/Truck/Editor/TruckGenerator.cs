@@ -74,9 +74,18 @@ namespace Offroad.Trial
                 wheels[i] = Child(root.transform, "Wheel " + (i / 2 + 1) + (i % 2 == 0 ? " left" : " right"), new Vector3(i % 2 == 0 ? -Plan.HalfTrack : Plan.HalfTrack, Plan.Rest, Plan.AxleZ[i / 2]));
                 wheels[i].localRotation = Quaternion.Euler(0f, i % 2 == 0 ? 180f : 0f, 0f);
             }
-            Transform steering = Child(root.transform, "Steering wheel", Inside.WheelAt), engine = Child(root.transform, "Engine needle", Inside.Dial(0)), speed = Child(root.transform, "Speed needle", Inside.Dial(1)), hook = Child(root.transform, "Stowed hook", Vector3.zero);
+            Transform steering = Child(root.transform, "Steering wheel", Inside.WheelAt), engine = Child(root.transform, "Engine needle", Inside.Dial(0)), speed = Child(root.transform, "Speed needle", Inside.Dial(1)), hook = Child(root.transform, "Stowed hook", Vector3.zero), brake = Child(root.transform, "Brake needle", Inside.SmallDial(0)), pull = Child(root.transform, "Pull needle", Inside.SmallDial(1));
             steering.localRotation = Inside.WheelTilt;
-            engine.localRotation = speed.localRotation = Inside.PanelTilt;
+            engine.localRotation = speed.localRotation = brake.localRotation = pull.localRotation = Inside.PanelTilt;
+            brake.localScale = pull.localScale = Vector3.one * (Inside.SmallRadius / Inside.LargeRadius);
+            // The mesh on it is made while the game runs, from what the simulation says.
+            var display = new GameObject("Display", typeof(MeshFilter), typeof(MeshRenderer)).AddComponent<CabDisplay>();
+            display.transform.SetParent(root.transform, false);
+            display.screen = Inside.ScreenAt;
+            display.screenTurn = Inside.ScreenTurn;
+            display.half = Inside.ScreenHalf;
+            display.panel = Inside.Panel + Inside.PanelTilt * new Vector3(0f, 0f, 0.0075f);
+            display.panelTurn = Inside.PanelTilt;
 
             var bodies = new List<Renderer>();
             var tyres = new List<Renderer>();
@@ -101,7 +110,7 @@ namespace Offroad.Trial
                 if (all.Gear != null) hidden += Bake.CullByPart(all.Gear);
                 still = Bake.Tree((all.Body, one), (all.Cabin, one));
                 RayTree moving = Bake.Tree((all.Body, one), (all.Cabin, one), (all.Gear, one));
-                Baked bodyBake = Bake.Run(all.Body, still, BodyPicture[level]), gearBake = all.Gear == null ? null : Bake.Run(all.Gear, moving, 0), wheelBake = Bake.Run(all.Wheel, wheelTree, 0), hookBake = all.Hook == null ? null : Bake.Run(all.Hook, moving, 0);
+                Baked bodyBake = Bake.Run(all.Body, still, BodyPicture[level], true), gearBake = all.Gear == null ? null : Bake.Run(all.Gear, moving, 0), wheelBake = Bake.Run(all.Wheel, wheelTree, 0), hookBake = all.Hook == null ? null : Bake.Run(all.Hook, moving, 0);
                 // The last step has no picture of its own: its shade is in its corners.
                 bool pictured = bodyBake.Size > 0;
                 Material look = Look("Truck " + level, pictured ? Picture("Body " + level, bodyBake.Size, bodyBake.Picture) : blank, false);
@@ -168,11 +177,19 @@ namespace Offroad.Trial
                     Vector2 clear = new Vector2(2f, 2f) / cabinBake.Size;
                     Add("Cab inside", cabin, all.Cabin, cabinBake, clear, inside, false, null, null, true);
                     // The wheel and the needles move, so they take their shade from where they stand.
-                    foreach ((string name, Transform parent, Sculpt s) in new[] { ("Steering wheel", steering, all.SteeringWheel), ("Needle", engine, all.Needle), ("Needle", speed, all.Needle) })
+                    foreach ((string name, Transform parent, Sculpt s) in new[] { ("Steering wheel", steering, all.SteeringWheel), ("Needle", engine, all.Needle), ("Needle", speed, all.Needle), ("Needle", brake, all.Needle), ("Needle", pull, all.Needle) })
                     {
                         Baked b = Lit(Bake.Run(s, Bake.Tree((all.Cabin, parent.worldToLocalMatrix), (all.Body, parent.worldToLocalMatrix), (s, one)), 0));
-                        if (parent == speed) { var twin = UnityEngine.Object.Instantiate(cabinShown[cabinShown.Count - 1].gameObject, speed, false); twin.name = "Needle " + level; cabinShown.Add(twin.GetComponent<Renderer>()); continue; }
+                        if (parent != steering && parent != engine) { var twin = UnityEngine.Object.Instantiate(cabinShown[cabinShown.Count - 1].gameObject, parent, false); twin.name = "Needle " + level; cabinShown.Add(twin.GetComponent<Renderer>()); continue; }
                         Add(name, parent, s, b, clear, inside, false, null, null, true);
+                    }
+                    if (level == 0)
+                    {
+                        var look0 = display.GetComponent<MeshRenderer>();
+                        look0.sharedMaterial = inside;
+                        look0.shadowCastingMode = ShadowCastingMode.Off;
+                        look0.lightProbeUsage = LightProbeUsage.Off;
+                        display.clear = clear;
                     }
                     cabinLods[level] = new LOD(CabinSteps[level], cabinShown.ToArray());
                 }
@@ -200,10 +217,14 @@ namespace Offroad.Trial
             rig.steeringWheel = steering;
             rig.engineNeedle = engine;
             rig.speedNeedle = speed;
+            rig.brakeNeedle = brake;
+            rig.pullNeedle = pull;
+            rig.pullScale = Inside.PullEnd * 1000f;
+            rig.display = display;
             rig.steeringTilt = Inside.WheelTilt;
             rig.panelTilt = Inside.PanelTilt;
             rig.sweep = Inside.Sweep;
-            rig.engineScale = 2500f;
+            rig.engineScale = 3000f; // the end of the scale drawn in Inside
             rig.speedScale = 120f;
             rig.hook = hook.gameObject;
             rig.body = bodies.ToArray();
@@ -243,10 +264,9 @@ namespace Offroad.Trial
         /// <summary>Daylight in the cab goes from wall to wall. The rays only know what sees the sky at once, so the dark is lifted here.</summary>
         private static Baked Lit(Baked bake)
         {
-            float More(float open) => Mathf.Lerp(0.22f, 1f, Mathf.Pow(Mathf.Clamp01(open), 0.6f));
-            for (int i = 0; i < bake.Open.Length; i++) bake.Open[i] = More(bake.Open[i]);
+            for (int i = 0; i < bake.Open.Length; i++) bake.Open[i] = Bake.Lifted(bake.Open[i]);
             if (bake.Picture != null)
-                for (int i = 0; i < bake.Picture.Length; i++) bake.Picture[i].r = (byte)Mathf.RoundToInt(More(bake.Picture[i].r / 255f) * 255f);
+                for (int i = 0; i < bake.Picture.Length; i++) bake.Picture[i].r = (byte)Mathf.RoundToInt(Bake.Lifted(bake.Picture[i].r / 255f) * 255f);
             return bake;
         }
 

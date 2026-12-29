@@ -34,6 +34,9 @@ namespace Offroad.Trial
         public Transform engineNeedle, speedNeedle;
         public Quaternion steeringTilt, panelTilt;
         public float sweep, engineScale, speedScale;
+        [Tooltip("Small dials: share of the brakes used, pull of the winch.")] public Transform brakeNeedle, pullNeedle;
+        [Tooltip("Pull of the winch at the end of its scale, N.")] public float pullScale;
+        public CabDisplay display;
 
         [Header("Looks")]
         public GameObject hook;
@@ -164,6 +167,14 @@ namespace Offroad.Trial
                 float engine = _truck.Powertrain != null ? _truck.Powertrain.Rpm / engineScale : 0f, speed = Mathf.Abs(_truck.Speed) * 3.6f / speedScale;
                 engineNeedle.localRotation = panelTilt * Quaternion.Euler(0f, 0f, sweep * (Mathf.Clamp01(engine) - 0.5f));
                 speedNeedle.localRotation = panelTilt * Quaternion.Euler(0f, 0f, sweep * (Mathf.Clamp01(speed) - 0.5f));
+                float brake = _truck.Powertrain != null ? _truck.Powertrain.Brake : 0f, pull = _winch != null ? _winch.Tension / pullScale : 0f;
+                brakeNeedle.localRotation = panelTilt * Quaternion.Euler(0f, 0f, sweep * (Mathf.Clamp01(brake) - 0.5f));
+                pullNeedle.localRotation = panelTilt * Quaternion.Euler(0f, 0f, sweep * (Mathf.Clamp01(pull) - 0.5f));
+                // Nobody can read it from outside.
+                Camera eye = Camera.main;
+                bool near = eye != null && (eye.transform.position - display.transform.TransformPoint(display.screen)).sqrMagnitude < 9f;
+                if (display.gameObject.activeSelf != near) display.gameObject.SetActive(near);
+                if (near) display.Read(_truck, _winch);
             }
             Soil();
         }

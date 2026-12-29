@@ -140,9 +140,37 @@ namespace Offroad.Trial
         private static float Hash(int x, int y) { uint h = (uint)(x * 374761393 + y * 668265263); h = (h ^ (h >> 13)) * 1274126177u; return ((h ^ (h >> 16)) & 0xffffff) / 16777215f; }
         private static float Noise(float x, int row) { int i = Mathf.FloorToInt(x); float f = x - i; f = f * f * (3f - 2f * f); return Mathf.Lerp(Hash(i, row), Hash(i + 1, row), f); }
 
-        /// <param name="size">Width of the picture; 0 keeps everything in the corners.</param>
-        public static Baked Run(Sculpt s, RayTree tree, int size)
+        /// <summary>Rust that runs down from the head of a bolt: a thin thread, each of its own length.</summary>
+        private static float Runs(Sculpt s, List<int>[] bins, Vector3 p, Vector3 n)
         {
+            float most = 0f;
+            foreach (int i in bins[Bin(p.z)])
+            {
+                Vector3 d = p - s.Heads[i], look = s.HeadsLook[i];
+                if (d.y > 0.004f || d.y < -0.26f || Vector3.Dot(n, look) < 0.8f || Mathf.Abs(Vector3.Dot(d, look)) > 0.030f) continue;
+                float own = Hash(i, 7), length = 0.05f + 0.20f * own * own, across = Mathf.Abs(d.x * look.z - d.z * look.x);
+                float down = -d.y / length, wide = 0.0095f + 0.004f * Hash(i, 9) - 0.004f * down;
+                if (Hash(i, 11) < 0.25f || down > 1f) continue; // some hold tight and stay clean
+                most = Mathf.Max(most, Mathf.Clamp01(1.6f - across / wide) * Mathf.Clamp01(1.3f - 1.3f * down));
+            }
+            return most > 0.02f ? 0.68f + 0.32f * most : 0f;
+        }
+
+        private static int Bin(float z) => Mathf.Clamp(Mathf.FloorToInt((z + 5f) * 8f), 0, 79);
+
+        /// <summary>Faces that look into the cab. Daylight goes there from wall to wall, which the rays do not know.</summary>
+        private static bool Indoors(Vector3 p, Vector3 n) =>
+            Mathf.Abs(p.x) < 1.16f && p.y > 0.60f && p.y < 2.36f && p.z > 0.42f && p.z < 1.96f && Vector3.Dot(n, new Vector3(0f, 1.45f, 1.15f) - p) > 0.08f;
+
+        /// <summary>Openness as it is inside the cab, where the dark is lifted by light from the other walls.</summary>
+        public static float Lifted(float open) => Mathf.Lerp(0.48f, 1f, Mathf.Pow(Mathf.Clamp01(open), 0.6f));
+
+        /// <param name="size">Width of the picture; 0 keeps everything in the corners.</param>
+        public static Baked Run(Sculpt s, RayTree tree, int size, bool lift = false)
+        {
+            var bins = new List<int>[80];
+            for (int i = 0; i < bins.Length; i++) bins[i] = new List<int>();
+            for (int i = 0; i < s.Heads.Count; i++) if (Mathf.Abs(s.HeadsLook[i].y) < 0.5f) for (int b = Bin(s.Heads[i].z - 0.03f); b <= Bin(s.Heads[i].z + 0.03f); b++) bins[b].Add(i);
             var baked = new Baked { Size = size, Atlas = new Vector2[s.P.Count], Open = new float[s.P.Count], Wear = new float[s.P.Count], Dirt = new float[s.P.Count] };
             var used = new bool[s.Atlas.Count];
             var needed = new bool[s.P.Count];
@@ -166,7 +194,7 @@ namespace Offroad.Trial
             for (int i = 0; i < at.Length; i++)
             {
                 int c = asked[i];
-                baked.Open[c] = seen[i].x;
+                baked.Open[c] = lift && Indoors(at[i], way[i]) ? Lifted(seen[i].x) : seen[i].x;
                 baked.Dirt[c] = Dirty(at[i], way[i], seen[i].y);
                 baked.Wear[c] = s.Edge[c];
             }
@@ -233,12 +261,13 @@ namespace Offroad.Trial
                     if (chart[k] == 0) continue;
                     Vector3 p = place[k], n = face[k];
                     float open = light[k].x, corner = light[k].y, leak = light[k].z;
+                    if (lift && Indoors(p, n)) open = Lifted(open);
                     // Way to the edge of the piece: that is where paint goes first.
                     float edge = 0f;
                     Sculpt.Chart c = s.Atlas[chart[k] - 1];
                     if (c.Edged)
                     {
-                        float reach = Mathf.Max(1.5f, 0.012f * metre * c.Density);
+                        float reach = Mathf.Max(2.6f, 0.020f * metre * c.Density);
                         int cells = Mathf.CeilToInt(reach);
                         float near = reach;
                         for (int dy = -cells; dy <= cells; dy++)
@@ -248,15 +277,16 @@ namespace Offroad.Trial
                             if (nx >= 0 && ny >= 0 && nx < size && ny < size && chart[ny * size + nx] == chart[k]) continue;
                             near = Mathf.Min(near, Mathf.Sqrt(dx * dx + dy * dy) - 0.5f);
                         }
-                        edge = Mathf.Clamp01(1f - near / reach);
+                        edge = Mathf.Clamp01(1f - (near - 0.5f) / reach);
                     }
                     if (leak > 0f)
                     {
                         // Threads of water: thin lines that end at different heights.
                         float across = Mathf.Abs(n.x) > Mathf.Abs(n.z) ? p.z : p.x;
                         float thread = Noise(across * 130f, 1) * 0.65f + Noise(across * 43f, 2) * 0.35f;
-                        leak = Mathf.Clamp01((thread - 0.42f) * 2.6f) * Mathf.Clamp01(leak * 1.5f - 0.5f * Noise(across * 90f, 3));
+                        leak = Mathf.Clamp01((thread - 0.42f) * 2.6f) * Mathf.Clamp01(leak * 1.5f - 0.5f * Noise(across * 90f, 3)) * 0.68f; // above this it is rust from a bolt
                     }
+                    if (Mathf.Abs(n.y) < 0.5f) leak = Mathf.Max(leak, Runs(s, bins, p, n));
                     value[k] = new Vector4(open, edge, Dirty(p, n, corner), leak);
                 }
             });

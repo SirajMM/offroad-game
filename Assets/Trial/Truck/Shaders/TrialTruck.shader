@@ -42,7 +42,7 @@ Shader "Offroad/Trial/Truck"
             TEXTURE2D(_DirtBump);
 
             // Repeats per metre of the eight layers, and how strong their slope is.
-            static const half Repeat[8] = { 1.3, 3.0, 2.2, 3.2, 1.1, 14.0, 4.5, 7.0 };
+            static const half Repeat[8] = { 1.3, 3.0, 2.2, 3.2, 1.1, 14.0, 4.5, 11.0 };
             static const half Slope[8] = { 0.10, 0.55, 0.30, 0.45, 0.80, 0.70, 1.00, 0.50 };
 
             half4 Frag(Varyings i) : SV_Target
@@ -63,23 +63,35 @@ Shader "Offroad/Trial/Truck"
                 half cloud = SAMPLE_TEXTURE2D(_DirtMap, sampler_DirtMap, plane * 0.23 + 0.4).g;
                 half speckle = (clay.g * 0.45 + cloud) * 5 - 0.75; // about -0.5 to 0.5
 
+                // Chips have the size of a thumbnail; they are looked up only where paint wears at all.
+                half chip = 0.5;
+                float2 chipX = ddx(plane) * 5.7, chipY = ddy(plane) * 5.7;
+                UNITY_BRANCH if (coat > 0.5 && wear > 0.03) chip = saturate((SAMPLE_TEXTURE2D_GRAD(_DirtMap, sampler_DirtMap, plane * 5.7, chipX, chipY).g - 0.10) * 6 + 0.5);
+                // Rain draws dust down upright sheet in long faint threads.
+                half thread = facing.y < 0.6 ? SAMPLE_TEXTURE2D(_DirtMap, sampler_DirtMap, float2(plane.x * 2.3, plane.y * 0.11)).g : 0.10;
+                thread = saturate((thread - 0.085) * 9);
+
                 if (coat > 1.5)
                 {
                     // Sun has bleached what faces up, and no panel has quite the same tone all over.
                     half bleached = _Age * (0.25 + 0.75 * saturate(i.normalOS.y)) * 0.35;
-                    albedo = lerp(albedo, dot(albedo, half3(0.3, 0.5, 0.2)) * half3(1.22, 1.20, 1.08), bleached) * _Paint.rgb * (0.92 + 0.35 * cloud);
+                    albedo = lerp(albedo, dot(albedo, half3(0.3, 0.5, 0.2)) * half3(1.22, 1.20, 1.08), bleached) * _Paint.rgb * (0.86 + 1.2 * cloud);
+                    // Rubbed and bleached along every edge: a bend catches the light even where the paint still holds.
+                    albedo *= 1 + 0.38 * smoothstep(0.10, 0.75, wear);
+                    // Polished by sleeves here, chalky from the sun there.
+                    smoothness += (cloud - 0.10) * 2.2 - 0.10 * saturate(i.normalOS.y) * _Age;
                 }
                 albedo *= 1 + (fine.b * 2 - 1) * 0.55;
                 smoothness += (fine.a * 2 - 1) * 0.22;
 
                 // Paint goes at the edges first: dark rust round it, bright steel where hands and stones rub.
-                half worn = wear * (0.35 + 0.65 * _Age) + (fine.b - 0.5) * 0.9 + speckle * 0.55;
-                half bare = coat > 0.5 ? smoothstep(0.62, 0.74, worn) : 0, rust = coat > 0.5 ? smoothstep(0.46, 0.66, worn) : 0;
+                half worn = wear * (0.36 + 0.58 * _Age) + (fine.b - 0.5) * 0.6 + speckle * 0.30 + (chip - 0.5) * 0.70;
+                half bare = coat > 0.5 ? smoothstep(0.66, 0.76, worn) : 0, rust = coat > 0.5 ? smoothstep(0.50, 0.68, worn) : 0;
                 // The truck's own paint lies on a grey coat, which shows as a thin line before the steel does.
-                albedo = lerp(albedo, half3(0.150, 0.142, 0.130) * (0.8 + clay.g), coat > 1.5 ? smoothstep(0.38, 0.47, worn) * 0.75 : 0);
-                rust = max(rust * 0.85, leak * leak * 0.34 * _Age * (coat > 0.5));
+                albedo = lerp(albedo, half3(0.205, 0.198, 0.182) * (0.8 + clay.g), coat > 1.5 ? smoothstep(0.44, 0.52, worn) * 0.80 : 0);
+                rust = max(rust * 0.85, (leak * leak * 0.60 * _Age + 0.75 * smoothstep(0.70, 0.98, leak) * saturate(0.75 + speckle)) * (coat > 0.5));
                 albedo = lerp(albedo, half3(0.105, 0.050, 0.026) * (0.7 + clay.g * 2), rust);
-                albedo = lerp(albedo, half3(0.30, 0.29, 0.27), bare);
+                albedo = lerp(albedo, half3(0.44, 0.425, 0.40), bare);
                 metal = lerp(metal * (1 - rust), 0.85, bare);
                 smoothness = lerp(lerp(smoothness, 0.22, rust), 0.46, bare);
 
@@ -88,7 +100,9 @@ Shader "Offroad/Trial/Truck"
                 // Some of it never goes away any more: that comes with age, in clouds, most of it low and in corners.
                 half low = 1 - height;
                 half film = saturate(_Dirt * 1.5) * 0.30 * (1 - height * 0.55) + gather * 0.55 * _Dirt + max(0, speckle) * 0.10;
-                film += _Age * (0.06 + (0.30 + 0.30 * metal) * low * low + 0.45 * gather) * saturate(0.9 + speckle);
+                film += _Age * (0.06 + (0.42 + 0.22 * metal) * low * low + 0.45 * gather) * saturate(0.9 + speckle);
+                // On the painted panels: threads all over, a veil that thickens towards the sills.
+                film += _Age * (coat > 1.5) * (thread * (0.16 + 0.75 * low) + smoothstep(0.28, 0.75, low) * saturate(0.55 + speckle * 1.4) * 0.95);
                 // Dust dries on the side walls of the tyres, which flex but are never rubbed; what sticks out of them is a little cleaner.
                 film += _Wheel * saturate(facing.x * 2 - 1) * (0.14 + 0.30 * _Dirt) * saturate(0.8 + speckle) * (1 - 0.5 * i.shade.g);
                 film = saturate(film * (1 - 0.45 * leak) + leak * 0.10);
