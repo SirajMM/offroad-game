@@ -19,11 +19,14 @@ namespace Offroad
         public static float Left => OnPhone ? Screen.safeArea.xMin : 0f;
         public static float Right => OnPhone ? Screen.width - Screen.safeArea.xMax : 0f;
 
+        /// <summary>Pixels at the left that an open panel hides on a phone. The panel sets it.</summary>
+        public static float Covered { get; set; }
+
         /// <summary>Draws what follows larger on a phone, growing up and out from a point; returns the page to go back to.</summary>
         public static Matrix4x4 Grow(Vector2 from, float by)
         {
             Matrix4x4 page = GUI.matrix;
-            if (OnPhone && TruckSetup.Covered <= 0f) GUI.matrix = page * Matrix4x4.TRS(from * (1f - by), Quaternion.identity, new Vector3(by, by, 1f));
+            if (OnPhone && Covered <= 0f) GUI.matrix = page * Matrix4x4.TRS(from * (1f - by), Quaternion.identity, new Vector3(by, by, 1f));
             return page;
         }
 

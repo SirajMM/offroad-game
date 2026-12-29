@@ -138,8 +138,8 @@ namespace Offroad
 
         private static float Scale => Screen.height / 720f;
         private static float PageWidth => Screen.width / Scale;
-        private static float LeftEdge => Mathf.Max(TruckSetup.Covered, Pad.Left) / Scale + 12f;
-        private static float Middle => Mathf.Max(PageWidth * 0.5f, TruckSetup.Covered / Scale + 227f);
+        private static float LeftEdge => Mathf.Max(Pad.Covered, Pad.Left) / Scale + 12f;
+        private static float Middle => Mathf.Max(PageWidth * 0.5f, Pad.Covered / Scale + 227f);
         private static Rect Bar => new Rect(Middle - 215f, 636f, 430f, 72f);
         private static Rect Action => Pad.OnPhone ? new Rect(Middle - 120f, 526f, 240f, 76f) : new Rect(Middle - 90f, 574f, 180f, 52f);
         private static Rect Slip => new Rect(PageWidth * 0.5f - 190f, 210f, 380f, Pad.OnPhone ? 300f : 270f);
