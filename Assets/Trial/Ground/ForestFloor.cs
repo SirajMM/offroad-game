@@ -69,7 +69,7 @@ namespace Offroad.Trial
             Scatter.Kind Of(Mesh near, Mesh far, float swap, float end, Material m, Mesh plainest = null, float last = float.MaxValue) => new Scatter.Kind { Near = near, Far = far, Plainest = plainest, Swap = swap, Last = last, End = end, Material = m };
             var kinds = new Scatter.Kind[13];
             kinds[(int)K.Carpet] = Of(GroundShapes.Carpet(61, 95, 22, 1f, false), GroundShapes.Carpet(61, 46, 12, 1.75f, true), 8.5f, 46f, plant, GroundShapes.Carpet(61, 15, 5, 3.0f, true), 19f);
-            kinds[(int)K.Meadow] = Of(GroundShapes.Meadow(62, 60, 2, 0.0050f), GroundShapes.Meadow(62, 34, 1, 0.0080f), 8.5f, 46f, plant, GroundShapes.Meadow(62, 14, 1, 0.016f), 19f);
+            kinds[(int)K.Meadow] = Of(GroundShapes.Meadow(62, 60, 2, 0.0050f), GroundShapes.Meadow(62, 34, 1, 0.0080f), 7.5f, 46f, plant, GroundShapes.Meadow(62, 14, 1, 0.016f), 19f);
             kinds[(int)K.Fern] = Of(GroundShapes.TallFern(63, 9, 15, false), GroundShapes.TallFern(63, 8, 8, true), 9f, 44f, plant, GroundShapes.TallFern(63, 6, 4, true), 21f);
             kinds[(int)K.Bush] = Of(GroundShapes.Bush(64, 11, 17, 1f, false), GroundShapes.Bush(64, 11, 9, 1.45f, true), 10f, 48f, plant, GroundShapes.Bush(64, 9, 4, 2.3f, true), 24f);
             kinds[(int)K.Sapling] = Of(GroundShapes.YoungFir(65, 10, 7, 7), GroundShapes.YoungFir(65, 8, 5, 3), 13f, 60f, plant, GroundShapes.YoungFir(65, 8, 4, 2), 27f);

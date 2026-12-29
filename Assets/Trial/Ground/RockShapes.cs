@@ -201,7 +201,7 @@ namespace Offroad.Trial
             var random = new System.Random(b.Seed);
             float R(float x, float y) => x + (float)random.NextDouble() * (y - x);
             float o = R(0f, 50f);
-            Sphere(b.Size > 1.2f ? 3 : 2, out List<Vector3> points, out List<int> triangles);
+            Sphere(2, out List<Vector3> points, out List<int> triangles);
             var cuts = new Vector4[7];
             for (int i = 0; i < cuts.Length; i++)
             {

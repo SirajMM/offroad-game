@@ -49,7 +49,6 @@ Shader "Trial/Mud"
             TEXTURE2D(_MudAlbedo); TEXTURE2D(_MudNormal);
             TEXTURE2D(_Shape); SAMPLER(sampler_Shape);
             TEXTURE2D(_Print); SAMPLER(sampler_Print);
-            TEXTURE2D(_TrialCrumbs); SAMPLER(sampler_TrialCrumbs);
 
             // Turned against each other, so that the larger clods and the crumbs do not repeat together.
             float2 Small(float2 p) { return p / 0.8; }
@@ -125,7 +124,8 @@ Shader "Trial/Mud"
                 Ground g = (Ground)0;
                 UNITY_BRANCH
                 if (amount < 0.98) g = GroundAt(i, _SizeA, _SizeB, _Tint.rgb, _OnRoad > 0.5 ? abs(i.uv.x - 0.5) * _PatchCells.x * _Patch.w : 9);
-                g.albedo *= lerp(1, 0.50, _OnRoad); // a forest road is soaked round its holes
+                // A forest road is soaked round its holes: darker, and one colour with the road before them.
+                g.albedo = lerp(g.albedo, lerp(dot(g.albedo, half3(0.3, 0.6, 0.1)), g.albedo, 0.65) * half3(0.46, 0.41, 0.36), _OnRoad);
                 half water = 0, wet = 0, silt = 0, large_ = 1;
                 UNITY_BRANCH
                 if (amount > 0.02)
@@ -148,7 +148,7 @@ Shader "Trial/Mud"
                     // Water stands where the ground is lower than its level; the edge follows every crumb.
                     half depth = shape.g - (shape.r + crumbs);
                     water = smoothstep(0.000, 0.004, depth) * saturate(shape.a * 3 - 1.2);
-                    silt = saturate(depth * 45);
+                    silt = saturate(depth * 28);
                     half damp = smoothstep(-0.035, 0.0, depth);
                     wet = saturate(0.42 + 0.45 * pressed + 0.6 * damp - bank * (0.25 + 0.5 * large.b));
                     // Skin of the clods dries first and gets light; between them it stays dark.
@@ -188,7 +188,7 @@ Shader "Trial/Mud"
                     // Brown water with silt in it: one looks a little way in, the rest is the surroundings on its surface.
                     half2 stir = SAMPLE_TEXTURE2D_GRAD(_TrialCrumbs, sampler_TrialCrumbs, lUv * 0.55, lx * 0.55 + 0.02, ly * 0.55 + 0.02).rg * 2 - 1;
                     half3 level = normalize(half3(stir.x * 0.05, 1, stir.y * 0.05));
-                    half3 in_ = lerp(result * 0.62, half3(0.086, 0.064, 0.047) * (sun * saturate(toSun.y) + SoftLight(level) * open), silt * 0.92);
+                    half3 in_ = lerp(result * 0.62, half3(0.060, 0.047, 0.033) * (sun * saturate(toSun.y) + SoftLight(level) * open), silt * 0.92);
                     in_ *= 0.86 + 0.28 * large_;
                     half skin = 0.03 + 0.97 * pow(1 - saturate(dot(level, view)), 4);
                     half3 mirror = SAMPLE_TEXTURECUBE_LOD(_Mirror, sampler_Mirror, reflect(-view, level), 0).rgb * lerp(0.45, 1, open);

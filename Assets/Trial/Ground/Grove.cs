@@ -16,7 +16,7 @@ namespace Offroad.Trial
     {
         private const int Sides = 8, CellWide = 128, CellHigh = 256;
         /// <summary>Distances at size 1: from here to there one step melts into the next.</summary>
-        private const float NearEnds = 24f, NearGone = 30f, PlainEnds = 66f, PlainGone = 78f;
+        private const float NearEnds = 18f, NearGone = 23f, PlainEnds = 43f, PlainGone = 50f;
         private static readonly int PiecesId = Shader.PropertyToID("_Pieces"), FirstId = Shader.PropertyToID("_First"), StepsId = Shader.PropertyToID("_Steps");
 
         private struct Order { public Mesh Mesh; public Material Material; public ShadowCastingMode Shadow; }
@@ -184,6 +184,14 @@ namespace Offroad.Trial
             Graphics.ExecuteCommandBuffer(buffer);
             buffer.Release();
             _sides.GenerateMips();
+        }
+
+        /// <summary>Trees drawn near, plain and far in the last picture.</summary>
+        public string Tell()
+        {
+            int near = 0, plain = 0, shadows = 0;
+            for (int k = 0; k < _kinds.Length; k++) { near += _lists[k * 3].Count; plain += _lists[k * 3 + 1].Count; shadows += _lists[k * 3 + 2].Count; }
+            return $" {near} near, {plain} plain, {_lists[_kinds.Length * 3].Count} far, {shadows} with a shadow";
         }
 
         public void Draw(Camera view)
