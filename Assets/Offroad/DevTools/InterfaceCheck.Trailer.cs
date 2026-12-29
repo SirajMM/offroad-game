@@ -70,10 +70,15 @@ namespace Offroad
             _screens.run.Moved();
             yield return Drive(3f, 3f);
             _use.Trailer.StandBehind(_screens.truck, TrailerBuilder.Hitch, 0.05f);
-            yield return Drive(2f, 2f);
+            string track = "";
             Vector3 waits = _use.Trailer.transform.position;
-            yield return Drive(5f, 2f);
-            Report("alone and empty it stays on the hill", Vector3.Distance(waits, _use.Trailer.transform.position) < 0.02f, $"moved {Vector3.Distance(waits, _use.Trailer.transform.position) * 1000f:0} mm, hook {_use.Away:0.00} m");
+            for (int i = 0; i < 6; i++)
+            {
+                waits = _use.Trailer.transform.position; // it leans onto its leg first
+                yield return Drive(5f, 5f);
+                track += $"{Vector3.Distance(waits, _use.Trailer.transform.position) * 1000f:0.0} ";
+            }
+            Report("alone and empty it stays on the hill", Vector3.Distance(waits, _use.Trailer.transform.position) < 0.005f, $"mm in each 5 s: {track}, nose up {-Mathf.DeltaAngle(0f, _use.Trailer.transform.eulerAngles.x):0.0} degrees, hook {_use.Away:0.00} m");
             _use.Press();
             yield return Drive(6f, 3f);
             _use.Trailer.SetLoad(_use.Trailer.spec.MostLoad); // loaded and alone it would tip onto its tail here, see the plan
