@@ -17,7 +17,7 @@ namespace Offroad.Trial
         private static readonly Vector3 Lamp = new Vector3(0.95f, 0.80f, 3.62f);
         private static readonly Color Bulb = new Color(1f, 0.90f, 0.74f); // halogen, about 3200 K against daylight, as the eye sees it at night
         private const float Dip = 0.6f; // degrees
-        private const float Strength = 1400f;
+        private const float Strength = 2000f;
 
         public TruckController truck;
         private readonly Vector4[] _at = new Vector4[2];

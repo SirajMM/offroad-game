@@ -13,6 +13,9 @@ namespace Offroad
         private readonly Stop _to;
         private readonly List<Vector2> _line = new List<Vector2>(); // points every half metre
         private float _low;
+        private int _turning; // 1 forwards, -1 backwards, 0 the way lies ahead
+        private float _turned, _still;
+        private Vector2 _from;
 
         public int At { get; private set; }
         public int Points => _line.Count;
@@ -38,6 +41,26 @@ namespace Offroad
         /// <summary>Which way the road leaves, degrees.</summary>
         public float Yaw { get { Vector2 start = _line[Mathf.Min(6, _line.Count - 1)] - _line[0]; return Mathf.Atan2(start.x, start.y) * Mathf.Rad2Deg; } }
 
+        /// <summary>The way lies behind: turns round in several moves, a few metres forwards and back, without leaving the road. True while it does.</summary>
+        private bool Turn(Vector2 at, float angle, float v)
+        {
+            if (_turning == 0)
+            {
+                if (Mathf.Abs(angle) < 80f || _turned > 60f) return false;
+                (_turning, _from, _still) = (1, at, 0f);
+            }
+            if (Mathf.Abs(angle) < 35f || _turned > 60f) { _turning = 0; return false; }
+            _turned += Time.fixedDeltaTime;
+            Clock += Time.fixedDeltaTime;
+            Stuck = 0f;
+            _still = Mathf.Abs(v) < 0.15f ? _still + Time.fixedDeltaTime : 0f;
+            if ((at - _from).magnitude > 4.5f && v * _turning > 0f || _still > 2f) (_turning, _from, _still) = (-_turning, at, 0f);
+            _truck.SteerInput = Mathf.Sign(angle) * _turning;
+            float gap = 1.6f * _turning - v;
+            _truck.Input = new DriverInput { Drive = Mathf.Clamp(gap * 0.7f, -0.8f, 0.8f), AllWheelDrive = true, Mode = GearMode.Low };
+            return true;
+        }
+
         /// <summary>Once before each physics step.</summary>
         public void Steer()
         {
@@ -53,7 +76,7 @@ namespace Offroad
             Vector2 goal = _line[Mathf.Min(_line.Count - 1, At + Mathf.RoundToInt((5.5f + v * 0.7f) * 2f))];
             Vector3 rear = t.TransformPoint(0f, 0f, -1.95f), aim = t.InverseTransformDirection(new Vector3(goal.x - rear.x, 0f, goal.y - rear.z));
             float wanted = Mathf.Atan(2f * 4.65f * Mathf.Sin(Mathf.Atan2(aim.x, aim.z)) / new Vector2(aim.x, aim.z).magnitude) * Mathf.Rad2Deg;
-            if (aim.z < 0f) wanted = aim.x < 0f ? -29f : 29f; // behind it: turns round
+            if (Turn(p, Mathf.Atan2(aim.x, aim.z) * Mathf.Rad2Deg, v)) return;
             Place place = _run.land.At(t.position.x, t.position.z);
             bool field = place.Road <= 0f;
             float cruise = field ? 7f : _run.land.Routes[place.Route].Ground == Ground.Rock ? 2.6f : 4.5f;
