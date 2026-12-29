@@ -540,6 +540,7 @@ internal static partial class Program
         BorderTests.Run(Check);
         SoundTests.Run(Check);
         SaveTests.Run(Check);
+        TrailerTests.Run(Check);
         AssemblyRules.Run(Check);
         Console.WriteLine(_failed == 0 ? "All passed" : $"{_failed} failed");
         return _failed == 0 ? 0 : 1;
