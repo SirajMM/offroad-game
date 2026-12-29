@@ -205,17 +205,20 @@ namespace Offroad
             Ui.At(_pause.Rect, edge, topEdge, 48f, 48f);
             _map.Arrange(width - edge - mapWide, topEdge, mapWide, mapHigh);
             float cardX = edge + (mirrored && topEdge + cardHigh > rowOne - 8f ? Mathf.Max(58f, twoWide + 14f) : 58f);
-            float card = Mathf.Min(230f * Mathf.Lerp(1f, text, 0.7f), width - edge - mapWide - 12f - cardX - 60f * text), cardEnd = _job.Arrange(cardX, topEdge, card, text);
+            float beyond = mirrored && aside && sideTop < topEdge + cardHigh + 4f ? Mathf.Max(second.x, mapWide) : mapWide + 60f * text;
+            float card = Mathf.Min(230f * Mathf.Lerp(1f, text, 0.7f), width - edge - beyond - 12f - cardX), cardEnd = _job.Arrange(cardX, topEdge, card, text);
 
-            float from = cardX + card + 12f, to = width - edge - mapWide - 12f;
-            RateAt = new Vector2(to, topEdge + 2f);
-            if (Options.Is(Option.FrameRate)) to -= 60f * text + 8f;
-            // Beside the job if it can be read there, else below it.
+            // What the player is told: beside the job if it can be read there, else below it.
+            float thumb = aside ? second.x : 0f; // what the second plate takes at the side of the steering
+            float from = cardX + card + 12f, to = width - edge - Mathf.Max(mapWide, mirrored ? thumb : twoWide) - 12f;
+            RateAt = new Vector2(width - edge - mapWide - 12f, topEdge);
+            if (TopLine.RateOn) to = Mathf.Min(to, RateAt.x - TopLine.RateWide * text - 10f);
             float lines = Mathf.Min(to - from, 420f), free = topEdge;
             if (lines < 220f)
             {
-                from = Mathf.Max(cardX, X(edge, twoWide) < width * 0.5f ? edge + twoWide + 14f : cardX);
-                to = width - edge - Mathf.Max(mapWide, twoWide) - 14f;
+                thumb = Mathf.Max(thumb, cable);
+                from = Mathf.Max(cardX, edge + (mirrored ? twoWide : thumb) + 14f);
+                to = width - edge - Mathf.Max(mapWide, mirrored ? thumb : twoWide) - 14f;
                 lines = Mathf.Min(to - from, 420f);
                 free = cardEnd + 8f;
             }
@@ -224,12 +227,13 @@ namespace Offroad
             float sideLeft = mirrored ? twoWide : Mathf.Max(cable, twoWide), sideRight = mirrored ? Mathf.Max(cable, twoWide) : twoWide;
             if (aside && mirrored) sideRight = Mathf.Max(sideRight, second.x);
             else if (aside) sideLeft = Mathf.Max(sideLeft, second.x);
-            _marks.Arrange(Rect.MinMaxRect(edge + sideLeft + 14f, cardEnd + 10f, width - edge - sideRight - 14f, _dash.Top - 74f), text);
+            _marks.Arrange(Rect.MinMaxRect(edge + sideLeft + 14f, Mathf.Max(cardEnd, topEdge + mapHigh) + 10f, width - edge - sideRight - 14f, _dash.Top - 74f), text);
             _shownLoad = -1;
         }
 
         /// <summary>Once in each frame while driving.</summary>
-        public void Show()
+        /// <param name="notice">Lower edge of what is written at the top, points; the marks stay below it.</param>
+        public void Show(float notice)
         {
             if (!_open || _quiet) return;
             DriverInput switches = _input.Switches;
@@ -250,7 +254,7 @@ namespace Offroad
             if (_recover.Press.gameObject.activeSelf != stowed) _recover.Shown = stowed;
             _cable.Stowed.Press.Lit = _marks.Choosing;
             bool receipt = _run.Delivery.Last != null;
-            _marks.Show(!receipt);
+            _marks.Show(!receipt, notice);
             int load = !_run.CanHandle || receipt ? 0 : _run.Delivery.Stage == Stage.ToPickup ? 1 : 2;
             if (load == _shownLoad) return;
             _shownLoad = load;

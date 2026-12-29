@@ -9,10 +9,11 @@ namespace Offroad
     /// </summary>
     public static class Look
     {
-        // Colours. One signal colour. Green only for "on and well", red only for danger, and never a colour alone.
+        // Colours. One signal colour. Green only for "on and well", red only for danger, and never a colour alone. The project mixes
+        // light and not numbers, so half see-through is about 0.8 here. Letters on Panel keep 4.5 to 1 before a bright sky.
         public static readonly Color Ground = Hex(0x0A0F10);
-        public static readonly Color Panel = Hex(0x0A1011, 0.90f);
-        public static readonly Color Glass = Hex(0x0A1011, 0.72f);     // round buttons over the picture
+        public static readonly Color Panel = Hex(0x0A1011, 0.94f);
+        public static readonly Color Glass = Hex(0x0A1011, 0.80f);     // round buttons over the picture
         public static readonly Color Dim = Hex(0x070B0C, 0.86f);       // over the world while the game stands still
         public static readonly Color Shut = Hex(0x070B0C, 0.95f);      // the same below a page that is read
         public static readonly Color Border = Hex(0x8FA09C, 0.34f);
@@ -25,7 +26,7 @@ namespace Offroad
         public static readonly Color Good = Hex(0x86CF6E);
         public static readonly Color Danger = Hex(0xFF7058);
         public static readonly Color DeepDanger = Hex(0x8E3222);       // behind words, while something that cannot be taken back is held
-        public static readonly Color Held = Hex(0xFFFFFF, 0.14f);
+        public static readonly Color Held = Hex(0xFFFFFF, 0.03f);
         public static readonly Color Nothing = new Color(0f, 0f, 0f, 0f);
 
         // Letters, points.

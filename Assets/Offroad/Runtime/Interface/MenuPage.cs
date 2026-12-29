@@ -18,7 +18,7 @@ namespace Offroad
             _game = game;
             Color dark = Look.Ground;
             dark.a = 0.94f;
-            _side = Shade.Make(Whole, dark, Vector2.zero, new Vector2(0.62f, 0f));
+            _side = Shade.Make(Whole, dark, new Vector2(0.12f, 0f), new Vector2(0.68f, 0f));
             dark.a = 0.5f;
             _low = Shade.Make(Whole, dark, Vector2.zero, new Vector2(0f, 0.3f));
             _name = new Wordmark(Inside);

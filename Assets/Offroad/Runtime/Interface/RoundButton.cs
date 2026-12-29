@@ -18,7 +18,7 @@ namespace Offroad
         {
             Press = Press.Make(parent, word, PressLook.Lamp(lit), true);
             _icon = Ui.Draw(Press.transform, shape, Look.Text);
-            _plate = Ui.Draw(parent, Shape.Panel, Look.Glass, word + " plate");
+            _plate = Ui.Draw(parent, Shape.Panel, Look.Panel, word + " plate");
             _word = Ui.Head(_plate.transform, word, 11f, Look.Text, TextAlignmentOptions.Capline);
             _word.characterSpacing = 4f;
             Press.Marks(_icon, _word);

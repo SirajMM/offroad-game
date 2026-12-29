@@ -21,7 +21,7 @@ namespace Offroad
             _game = game;
             Image dim = Ui.Draw(Whole, Shape.Fill, new Color(Look.Dim.r, Look.Dim.g, Look.Dim.b, 0.62f), "Dim");
             dim.raycastTarget = true;
-            Shade.Make(Whole, new Color(Look.Ground.r, Look.Ground.g, Look.Ground.b, 0.8f), Vector2.zero, new Vector2(0.6f, 0f));
+            Shade.Make(Whole, new Color(Look.Ground.r, Look.Ground.g, Look.Ground.b, 0.88f), new Vector2(0.14f, 0f), new Vector2(0.66f, 0f));
             _line = Ui.Draw(Inside, Shape.Fill, Look.Signal, "Line");
             _title = Ui.Head(Inside, Texts.Paused, Look.Title, Look.Text);
             _place = Ui.Write(Inside, "", Look.Body, Look.Quiet);
@@ -44,13 +44,13 @@ namespace Offroad
             _rule = Ui.Draw(on, Shape.Fill, Look.Border, "Rule");
             _box = Ui.Draw(on, Shape.Box, Look.Quiet);
             _whole = Ui.Head(on, "", 22f, Look.Text);
-            _wholeWord = Ui.Head(on, Texts.CargoWhole, 11f, Look.Quiet);
+            _wholeWord = Ui.Fitting(Ui.Head(on, Texts.CargoWhole, 11f, Look.Quiet));
             _clock = Ui.Draw(on, Shape.Clock, Look.Quiet);
             _time = Ui.Head(on, "", 22f, Look.Text);
-            _timeWord = Ui.Head(on, Texts.TimeLeft, 11f, Look.Quiet);
+            _timeWord = Ui.Fitting(Ui.Head(on, Texts.TimeLeft, 11f, Look.Quiet));
             _coin = Ui.Draw(on, Shape.Flag, Look.Signal);
             _pay = Ui.Head(on, "", 22f, Look.Signal);
-            _payWord = Ui.Head(on, "", 11f, Look.Quiet);
+            _payWord = Ui.Fitting(Ui.Head(on, "", 11f, Look.Quiet));
             _note = Ui.Write(on, Texts.NoJobNote, Look.Body, Look.Quiet, TextAlignmentOptions.TopLeft);
             _note.textWrappingMode = TextWrappingModes.Normal;
         }
@@ -125,7 +125,7 @@ namespace Offroad
             float size = Mathf.Min(text, 1.15f), column = 98f * size;
             Ui.At(icon, 20f, y + (row - 26f) * 0.5f, 26f, 26f);
             value.fontSize = 22f * size;
-            word.fontSize = 11f * text;
+            Ui.Size(word, 11f * text);
             Ui.At(value, 58f, y, column, row);
             Ui.At(word, 58f + column, y, inside - 38f - column, row);
         }

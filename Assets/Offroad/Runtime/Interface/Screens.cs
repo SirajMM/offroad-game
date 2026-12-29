@@ -169,6 +169,7 @@ namespace Offroad
         {
             Shown before = _now;
             _now = next;
+            _tell = null; // it was about the page that closes
             bool drives = next == Shown.Driving, old = next == Shown.Map || next == Shown.Setup;
             _menu.Show(next == Shown.Menu);
             _new.Show(next == Shown.NewGame);
@@ -177,6 +178,7 @@ namespace Offroad
             _drive.Open = drives || (next == Shown.Setup && _back == Shown.Driving);
             _drive.Quiet = next == Shown.Setup;
             input.Asleep = !drives && !old;
+            if (!drives) input.LetGo(); // the map stops time with the last command still in the truck
             // The map stops time by itself.
             if (next != Shown.Map) Time.timeScale = drives || (next == Shown.Setup && _back == Shown.Driving) ? 1f : 0f;
             map.enabled = next == Shown.Map;
@@ -210,8 +212,8 @@ namespace Offroad
             string problem = save.StartOver();
             if (problem != null)
             {
-                Tell(Texts.CannotStart + problem);
                 Go(Shown.Menu);
+                Tell(Texts.CannotStart + problem);
                 return;
             }
             _straightOn = true;
@@ -306,9 +308,9 @@ namespace Offroad
             _new.Step(seconds);
             _settings.Step(seconds);
             _pause.Step(seconds);
-            _drive.Show();
+            _drive.Show(_top.LowerEdge);
             if (_tell != null && Time.unscaledTime > _tellUntil) _tell = null;
-            _top.Show(_now == Shown.Loading || _now == Shown.Map || _now == Shown.Setup ? null : _tell ?? Notice.Now, Options.Is(Option.FrameRate) && (_now == Shown.Driving || _now == Shown.Menu));
+            _top.Show(_now == Shown.Loading || _now == Shown.Map || _now == Shown.Setup ? null : _tell ?? Notice.Now, TopLine.RateOn && (_now == Shown.Driving || _now == Shown.Menu));
         }
 
         private void Arrange()
@@ -324,7 +326,7 @@ namespace Offroad
 
         private void Tell(string text)
         {
-            _tell = text;
+            _tell = text.Length > 0 ? text : null;
             _tellUntil = Time.unscaledTime + 5f;
         }
 

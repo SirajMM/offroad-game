@@ -50,7 +50,9 @@ namespace Offroad
             text = Ui.Head(plate.transform, word, 12f, Look.Text, TextAlignmentOptions.Capline);
         }
 
-        public static float High(float text) => 10f + 20f * text + 17f * text + 14f + 58f + 10f;
+        // The pull goes below the words and below the button beside them.
+        private static float Bar(float text) => Mathf.Max(15f + 37f * text, 58f);
+        public static float High(float text) => Bar(text) + 9f + 58f + 10f;
 
         /// <param name="bottom">Its lower edge, from the top of the page.</param>
         public void Arrange(float x, float bottom, float width, float text)
@@ -64,7 +66,7 @@ namespace Offroad
             Ui.At(Unhook.Rect, width - 48f - 6f, 6f, 48f, Mathf.Max(48f, y + line + 17f * text - 10f));
             RectTransform cross = (RectTransform)Unhook.transform.Find(Shape.Close.ToString());
             Ui.Middle(cross, 24f, Unhook.Rect.sizeDelta.y * 0.5f, 20f, 20f);
-            y += line + 17f * text + 5f;
+            y = Bar(text);
             Ui.At(_track, 12f, y, width - 24f, 4f);
             Ui.At(_pull, 12f, y, width - 24f, 4f);
             y += 9f;

@@ -55,10 +55,10 @@ namespace Offroad
         public const string Controls = "CONTROLS", Picture = "PICTURE", Reading = "READING";
         public const string Steering = "Steering", SteeringNote = "What your steering thumb does";
         public const string Hand = "Steer with", HandNote = "The pedals go to the other side";
-        public const string Size = "Size of the controls", SizeNote = "Buttons, steering and pedals";
+        public const string Size = "Control size", SizeNote = "Buttons, steering and pedals";
         public const string Resolution = "Automatic resolution", ResolutionNote = "Draws less sharply when the phone gets slow. Off: stays as it is now";
-        public const string FrameRate = "Show the frame rate", FrameRateNote = "Pictures drawn in a second";
-        public const string Letters = "Size of the text", LettersNote = "On every page and while driving";
+        public const string FrameRate = "Show the frame rate", FrameRateNote = "Development only. Pictures drawn in a second";
+        public const string Letters = "Text size", LettersNote = "On every page and while driving";
         public const string Movement = "Movement", MovementNote = "The slow camera in the menu, and pages that fade";
         public const string Units = "Speed", UnitsNote = "On the driving display";
         public const string Interface = "Interface", InterfaceNote = "Development only. Back key in the old one: this one again";

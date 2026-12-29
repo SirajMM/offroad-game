@@ -18,7 +18,8 @@ namespace Offroad
         private readonly Image _pin;
         private readonly Press[] _hooks = new Press[4];
         private readonly Vector2[] _places = new Vector2[4];
-        private Rect _free;
+        private Rect _free, _room;
+        private bool _tight;
         private Stop _shownGoal;
         private int _shownFar = -1;
         private float _goalWide;
@@ -64,15 +65,20 @@ namespace Offroad
         /// <param name="free">Where nothing else is, points from the top left.</param>
         public void Arrange(Rect free, float text)
         {
-            _free = free;
+            _room = _free = free;
             Ui.Size(_name, Look.Small * text);
             Ui.Size(_far, Look.Small * text);
             foreach (Press hook in _hooks) { Ui.At(hook.Rect, 0f, 0f, Hook, Hook); Ui.Round(hook.Face, Hook * 0.5f); Ui.Round(hook.Edge, Hook * 0.5f); }
             _shownGoal = null;
         }
 
-        public void Show(bool open)
+        /// <param name="below">Points from the top that something else needs now.</param>
+        public void Show(bool open, float below)
         {
+            _free = _room;
+            float top = Mathf.Max(_room.yMin, below + 8f);
+            _tight = top > _room.yMax - Hook; // then the goal waits until it has been read; the hooks do not
+            _free.yMin = Mathf.Min(top, _room.yMax - Hook);
             if (_view == null) _view = Camera.main;
             if (_view == null) return;
             ShowGoal(open);
@@ -83,7 +89,7 @@ namespace Offroad
         {
             Stop goal = _run.Delivery.Goal;
             Vector3 truck = _run.truck.transform.position;
-            bool on = open && goal != null && !_choosing && !goal.Near(truck.x, truck.z);
+            bool on = open && !_tight && goal != null && !_choosing && !goal.Near(truck.x, truck.z);
             if (_goal.gameObject.activeSelf != on) _goal.gameObject.SetActive(on);
             if (!on) return;
             if (goal != _shownGoal)
@@ -99,11 +105,12 @@ namespace Offroad
                 Ui.At(_far, 28f + wide + 8f, 0f, far, high);
             }
             var at = new Vector3(goal.X, _run.land.Height(goal.X, goal.Z) + 7f, goal.Z);
-            int metres = Mathf.RoundToInt(Vector3.Distance(at, truck));
+            int metres = Mathf.RoundToInt(_run.WayLength); // along the way, as on the job card; through the air it would be another number
             if (metres != _shownFar)
             {
                 _shownFar = metres;
-                _far.SetText(Texts.Metres, metres);
+                if (metres > 0) _far.SetText(Texts.Metres, metres);
+                else _far.text = "";
             }
             Vector2 p = OnPage(at);
             float half = _goalWide * 0.5f;

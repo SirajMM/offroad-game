@@ -13,9 +13,8 @@ namespace Offroad
         /// <summary>The one main thing to do on a page.</summary>
         public static readonly PressLook Main = new PressLook { Face = Look.Signal, Edge = Look.Nothing, Mark = Look.OnSignal, LitFace = Look.Signal, LitEdge = Look.Nothing, LitMark = Look.OnSignal };
         /// <summary>The others: only words, until they are touched.</summary>
-        public static readonly PressLook Calm = new PressLook { Face = Look.Nothing, Edge = Look.Nothing, Mark = Look.Text, LitFace = Look.Held, LitEdge = Look.Signal, LitMark = Look.Signal };
+        public static readonly PressLook Calm = new PressLook { Face = Look.Nothing, Edge = Look.Nothing, Mark = Look.Text, LitFace = Look.Panel, LitEdge = Look.Signal, LitMark = Look.Signal };
         public static readonly PressLook Plate = new PressLook { Face = Look.Panel, Edge = Look.Border, Mark = Look.Text, LitFace = Look.Signal, LitEdge = Look.Signal, LitMark = Look.OnSignal };
-        public static readonly PressLook Risky = new PressLook { Face = Look.Panel, Edge = Look.Danger, Mark = Look.Danger, LitFace = Look.Panel, LitEdge = Look.Danger, LitMark = Look.Danger };
 
         /// <summary>A round one over the picture, with a lamp of this colour.</summary>
         public static PressLook Lamp(Color lit) => new PressLook { Face = Look.Glass, Edge = Look.StrongBorder, Mark = Look.Text, LitFace = Look.Glass, LitEdge = lit, LitMark = lit };
@@ -65,16 +64,10 @@ namespace Offroad
             set { if (_lit != value) { _lit = value; Paint(); } }
         }
 
-        public void Wear(PressLook look)
-        {
-            _look = look;
-            Paint();
-        }
-
         private void Paint()
         {
             Color face = _lit ? _look.LitFace : _look.Face;
-            if (_held) face = face.a < 0.02f ? Look.Held : Color.Lerp(face, Color.white, 0.22f);
+            if (_held) face = face.a < 0.02f ? Look.Held : Color.Lerp(face, Color.white, face.a > 0.99f ? 0.3f : 0.06f);
             _face.color = face;
             _edge.color = _lit ? _look.LitEdge : _look.Edge;
             foreach (Graphic mark in _marks) mark.color = _lit ? _look.LitMark : _look.Mark;
@@ -87,9 +80,6 @@ namespace Offroad
         {
             if (e.button == PointerEventData.InputButton.Left) Pressed?.Invoke();
         }
-
-        /// <summary>For a key that does the same.</summary>
-        public void Do() => Pressed?.Invoke();
 
         private void Hold(bool held)
         {

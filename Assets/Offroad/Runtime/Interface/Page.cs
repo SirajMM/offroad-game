@@ -53,13 +53,6 @@ namespace Offroad
             else if (Open) Tick();
         }
 
-        /// <summary>No more fading: as it will be.</summary>
-        public void Settle()
-        {
-            _group.alpha = Open ? 1f : 0f;
-            if (!Open) End();
-        }
-
         private void End()
         {
             _group.alpha = 0f;

@@ -4,10 +4,10 @@ using UnityEngine.UI;
 
 namespace Offroad
 {
-    /// <summary>Over every page: what the game has to tell the player, and the frame rate if they want to see it.</summary>
+    /// <summary>Over every page: what the game has to tell the player, and the frame rate in development builds.</summary>
     public class TopLine
     {
-        private readonly Image _plate, _sign;
+        private readonly Image _plate, _sign, _ratePlate;
         private readonly TMP_Text _text, _rate;
         private string _shown = "";
         private float _x, _y, _width, _scale = 1f, _since;
@@ -20,10 +20,17 @@ namespace Offroad
             _text = Ui.Write(_plate.transform, "", Look.Body, Look.Text);
             _text.textWrappingMode = TextWrappingModes.Normal;
             _plate.gameObject.SetActive(false);
-            _rate = Ui.Head(Ui.Apart("Rate", inside), "", 11f, Look.Text, TextAlignmentOptions.CaplineRight);
+            _ratePlate = Ui.Draw(Ui.Apart("Rate", inside), Shape.Panel, Look.Panel, "Rate plate");
+            _rate = Ui.Head(_ratePlate.transform, "", 11f, Look.Text, TextAlignmentOptions.Capline);
             _rate.characterSpacing = 2f;
         }
 
+        /// <summary>The frame rate is for those who build the game, and only when they ask for it.</summary>
+        public static bool RateOn => NewInterface.CanChange && Options.Is(Option.FrameRate);
+
+        /// <summary>Of the notice, points from the top; 0 while there is none.</summary>
+        public float LowerEdge => _shown == null || _shown.Length == 0 ? 0f : _y + _plate.rectTransform.sizeDelta.y;
+        public const float RateWide = 50f; // points at the usual size of text
         public RectTransform Plate => _plate.rectTransform;
         public TMP_Text Rate => _rate;
 
@@ -36,7 +43,8 @@ namespace Offroad
             _width = room.width;
             _scale = text;
             _rate.fontSize = 11f * text;
-            Ui.At(_rate, rate.x - 60f * text, rate.y, 60f * text, 16f * text);
+            Ui.At(_ratePlate, rate.x - RateWide * text, rate.y, RateWide * text, 18f * text);
+            Ui.At(_rate, 0f, 0f, RateWide * text, 18f * text);
             Lay();
         }
 
@@ -62,10 +70,17 @@ namespace Offroad
                     Lay();
                 }
             }
-            if (_rate.gameObject.activeSelf != rate) _rate.gameObject.SetActive(rate);
+            float now = Time.unscaledTime;
+            if (_ratePlate.gameObject.activeSelf != rate)
+            {
+                _ratePlate.gameObject.SetActive(rate);
+                _rate.text = ""; // until something was counted
+                _shownRate = -1;
+                _since = now;
+                _frames = 0;
+            }
             if (!rate) return;
             _frames++;
-            float now = Time.unscaledTime;
             if (now - _since < 0.5f) return;
             int shown = Mathf.RoundToInt(_frames / (now - _since));
             _since = now;
