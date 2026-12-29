@@ -45,6 +45,9 @@ with them by 0.0 cm, also after ten starts in a row.
   was half unloaded is all still there.
 - **The pay slip** on screen. The money is saved.
 
+**Ruts along the routes,** on trial and off: when they are on, they are kept in a second file, `ruts.save`, with the same protection. They are no part of the progress, and a truck stands
+safely with older ruts or none. [Why and when](plans/route-ruts.md#how-it-works).
+
 ## How it comes back
 
 `GameSave.Start` runs after every other part has started and **before the first physics step**:

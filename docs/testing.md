@@ -199,6 +199,8 @@ gives the real differences, what the truck does without a restart, and how exact
 | `giving-` before any name | The same part with these tyres, such as `giving-drive` |
 | `beams` | The same on solid axles, and one wheel on a block beside wheels that move alone |
 | `axles-` before any name | The same part on solid axles, such as `axles-drive` |
+| `tracks` | Ruts along the routes: depth, rolling in them, none on gravel, none of another place in the picture, saved and damaged files, a new game; with pictures |
+| `ruts-` before any name | The same part with these ruts, such as `ruts-axles-route1` |
 | `steps` | The same drives with steps of different length |
 | `resume` | Frames, processor, graphics, steps and resolution before leaving and after coming back, with real saves. Press Home and return while it runs |
 | `resumed` | After `resume` was ended in the background: is everything as it was when the app was left? |
