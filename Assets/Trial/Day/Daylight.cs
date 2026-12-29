@@ -17,7 +17,7 @@ namespace Offroad.Trial
         private static readonly Vector3 Lamp = new Vector3(0.95f, 0.80f, 3.62f);
         private static readonly Color Bulb = new Color(1f, 0.90f, 0.74f); // halogen, about 3200 K against daylight, as the eye sees it at night
         private const float Dip = 0.6f; // degrees
-        private const float Strength = 170f;
+        private const float Strength = 1400f;
 
         public TruckController truck;
         private readonly Vector4[] _at = new Vector4[2];
@@ -99,7 +99,7 @@ namespace Offroad.Trial
             else
             {
                 // The moon stands where the sun of the picture is. Far brighter against the lamps than a real one, as in films: an eye gets used to the dark, a screen does not.
-                Light(_sunTurn, new Color(0.62f, 0.76f, 1f), 0.16f, Linear(0.016f, 0.023f, 0.038f), Linear(0.012f, 0.016f, 0.025f), Linear(0.006f, 0.007f, 0.009f), Linear(0.010f, 0.014f, 0.022f), _mirror * 0.035f);
+                Light(_sunTurn, new Color(0.62f, 0.76f, 1f), 0.30f, Linear(0.036f, 0.050f, 0.080f), Linear(0.026f, 0.034f, 0.052f), Linear(0.013f, 0.015f, 0.019f), Linear(0.010f, 0.014f, 0.022f), _mirror * 0.035f);
                 Sky(0.9f, 0.45f, new Vector4(0.020f, 0.028f, 0.044f), new Vector4(0.014f, 0.021f, 0.040f), new Vector4(0.030f, 0.038f, 0.052f), new Vector4(1.6f, 1.7f, 1.8f), 0.5f);
                 Shader.SetGlobalVector(DayHaze, new Vector4(0.018f, 0.025f, 0.040f, 1f));
                 Shader.SetGlobalVector(SunHaze, new Vector4(0.006f, 0.008f, 0.011f));

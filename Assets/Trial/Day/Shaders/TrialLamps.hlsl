@@ -9,12 +9,12 @@ float4 _LampColour;
 float4 _DialAt;     // middle of the panel with the dials, w: how strongly it is lit from behind
 
 // Bulbs behind the dials: light comes through what is printed on them and through the needles, not through the black between.
-half3 DialLight(float3 p, half3 printed)
+half3 DialLight(float3 p, half3 printed, half metal)
 {
     UNITY_BRANCH
     if (_DialAt.w <= 0) return 0;
     float3 d = p - _DialAt.xyz;
-    half through = smoothstep(0.12, 0.45, max(printed.r, printed.g)) * saturate(3 - dot(d, d) * 32);
+    half through = smoothstep(0.12, 0.45, max(printed.r, printed.g)) * saturate(3 - dot(d, d) * 32) * saturate(1 - metal * 2); // not the rings of chrome
     return printed * half3(1.0, 0.80, 0.50) * (through * _DialAt.w);
 }
 
@@ -33,7 +33,7 @@ half3 LampLight(float3 p, half3 n)
             float3 way = ray * rsqrt(far2);
             float2 off = float2(dot(way, _LampRight.xyz), dot(way, up)) / max(dot(way, _LampWay.xyz), 0.05);
             // Dipped beam: wide, cut off just below level, brightest right under the edge. Above it only what the glass scatters.
-            half wide = exp(-off.x * off.x * 3.2), under = smoothstep(0.012, -0.030, off.y) * exp(-max(0, -off.y) * 4.5);
+            half wide = exp(-off.x * off.x * 3.2), under = smoothstep(0.012, -0.030, off.y) * exp(-max(0, -off.y) * 10);
             half full = exp(-dot(off * float2(1, 1.6), off * float2(1, 1.6)) * 26); // full beam: narrow and far
             half beam = (wide * under + full * 0.75 + wide * exp(-off.y * off.y * 9) * 0.05) * step(0.02, ahead);
             // Rough things send some light back even where the lamp only brushes them.

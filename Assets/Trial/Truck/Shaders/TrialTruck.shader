@@ -128,7 +128,7 @@ Shader "Offroad/Trial/Truck"
                 normal = Bumped(normal, i.positionWS, plane, lumps * mud * 0.9);
 
                 open *= 1 - 0.45 * saturate(-normal.y); // the ground below gives back less than the sky
-                half4 color = Shaded(i, albedo, normal, saturate(smoothness), saturate(metal), open, i.color.rgb * i.stuff.w * _Glow * (1 - mud) + DialLight(i.positionWS, i.color.rgb), 1);
+                half4 color = Shaded(i, albedo, normal, saturate(smoothness), saturate(metal), open, i.color.rgb * i.stuff.w * _Glow * (1 - mud) + DialLight(i.positionWS, i.color.rgb, i.stuff.x), 1);
                 color.rgb = MixFog(color.rgb, i.shade.w);
                 return color;
             }
