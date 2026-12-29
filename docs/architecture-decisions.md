@@ -207,3 +207,18 @@ of Unity 6000.0.
 when running a job and drawing it became two classes.
 
 **`RouteColors` is static** because it holds four fixed colours and no state.
+
+## 25. Workstreams side by side
+
+Set by the owner on 29 December 2026. Seven [workstreams](roadmap.md#2-the-workstreams) move at the same time instead of one phase after the other.
+
+| Way | Judgement |
+|---|---|
+| **Owners by file, few agreed borders, small branches from `main`** | **Chosen.** Uses what is there: assemblies, `GameParts`, content lists, versions of the saved game |
+| An assembly for every workstream | More walls than seven parts of one small game need. Can follow for sound and interface once they are large |
+| Interfaces between all parts | Layers without a user, against our [rule](../.claude/rules/architecture.md#when-to-abstract) |
+| Stacked branches, as in phases 1.1 to 1.4 | Right for one line of work. With several, one that is turned down blocks the rest |
+
+**The one new border** is a small struct with the state of the truck. Display, sound and effects need it, three users from the start.
+
+**Cost:** more care when putting things together, a queue for tests, rules that have to be kept.

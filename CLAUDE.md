@@ -15,11 +15,12 @@ Everyone who works on this project follows this file, people and AI sessions ali
 | [unity](.claude/rules/unity.md) | Lifecycle, serialization, assets, scenes, editor |
 | [mobile-performance](.claude/rules/mobile-performance.md) | CPU, graphics, memory, shaders |
 | [testing](.claude/rules/testing.md) | What to run, what to add, what may be called a pass |
+| [workstreams](.claude/rules/workstreams.md) | Working side by side: who owns what, borders, branches, what "done" means |
 
 Read [docs/architecture.md](docs/architecture.md) before changing code, and
 [docs/architecture-decisions.md](docs/architecture-decisions.md) before going against how something is done.
 
-## The six rules that matter most
+## The seven rules that matter most
 
 1. **Protect what works.** Change existing systems in small, reversible steps. No rewrite without the owner's agreement
    and a measured reason.
@@ -34,12 +35,15 @@ Read [docs/architecture.md](docs/architecture.md) before changing code, and
 6. **Modern technology, chosen on purpose.** Before a new system, large feature or optimization, compare what exists with
    what current Unity offers, from its official documentation, and write down the choice. Production-ready only; never
    because it is new. See the [technology rules](.claude/rules/technology.md).
+7. **Side by side, with borders.** Seven [workstreams](docs/roadmap.md#2-the-workstreams) move at the same time. Each changes only its own files;
+   interface, graphics, sound and gameplay read the simulation and hand in commands, never more. No milestone of the
+   [simulation](docs/roadmap.md#1-the-simulation-every-milestone) is ever dropped.
 
 ## Steps for every task
 
-1. **Look:** read the code it touches and the matching rules. Check documents against the code; the code is right.
+1. **Look:** read the code it touches and the matching rules, and find its workstream and milestone in the [roadmap](docs/roadmap.md). Check documents against the code; the code is right.
 2. **Plan:** say what changes, what could break and how it will be tested.
-3. **Agree first** on: architecture, vehicle feel, packages, project settings, scenes, app identity, signing. When the
+3. **Agree first** on: architecture, vehicle feel, packages, project settings, scenes, visual design, app identity, signing. When the
    owner asked to see or approve something first, stop there until they answer. A step is done only when it really is.
 4. **Build** the smallest change that does the job, in the style of the code around it.
 5. **Test** as the [testing rules](.claude/rules/testing.md) say.
@@ -65,7 +69,8 @@ link to it. Mark facts as **measured**, **from the code** or **assumed**.
 - `main` belongs to the owner: AI sessions commit, merge or push only when the owner asks. Contributors use pull requests.
 - This repository is **public**, on purpose. No addresses, keys, passwords, personal settings or private paths, and no
   bought or restricted assets.
-- Branches: `feature/...`, `fix/...`, `docs/...`, `perf/...`. `main` always builds and passes the tests.
+- Branches: `feature/...`, `fix/...`, `docs/...`, `perf/...`, and `trial/...` for experiments that are never merged. `main` always builds and
+  passes the tests. Parallel work: [branches and folders](.claude/rules/workstreams.md#branches-and-folders).
 - One subject per commit. Say what changed and why.
 - Tag a state that was tested on a phone: `v0.2.0` and so on.
 - Never rewrite history that was pushed.

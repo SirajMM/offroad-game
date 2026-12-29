@@ -33,7 +33,7 @@ you drive badly. Made with Unity 6 and C#, with vehicle physics written from scr
 | Works | Partly | Not yet |
 |---|---|---|
 | Truck physics, suspension setup, winch | Snow, sand and wet earth: grip and sinking, no ruts | Sound |
-| Mud with ruts | Saving: money, results and setup, not a running job | Menu, garage, more trucks |
+| Mud with ruts, saving in the middle of a job | Phone check of saving still open | Menu, garage, more trucks |
 | Four routes, map, eight jobs, cargo damage | Touch buttons: work, simple look | Truck damage, fuel, water, weather |
 
 **Speed:** about 60 frames a second on a Galaxy S23 Ultra, the only phone measured so far.
@@ -69,7 +69,7 @@ dotnet run -c Release
 | [The game](docs/game.md) | Controls, routes, jobs, comparison with real trucks |
 | [Architecture](docs/architecture.md) | How the code is put together, and how to add jobs or routes |
 | [Architecture decisions](docs/architecture-decisions.md) | Why things are the way they are |
-| [Roadmap](docs/roadmap.md) | What comes next |
+| [Roadmap](docs/roadmap.md) | Every milestone, the workstreams, what comes next |
 | [Technical debt](docs/technical-debt.md) | Known weaknesses, with evidence |
 | [Testing](docs/testing.md) | All tests, how to run them, what is missing |
 | [Performance](docs/performance.md) | Phone measurements, limits, how to measure |

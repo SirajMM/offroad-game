@@ -12,7 +12,7 @@ that your employer agrees. For material from others see [third-party notices](TH
 
 - **Measure a phone.** Only one was measured so far. [How to](docs/performance.md#how-to-measure).
 - **Report a bug** or something that behaves unlike a real truck, with a source if you have one.
-- **Take a point** from the [roadmap](docs/roadmap.md) or the [technical debt](docs/technical-debt.md). Say so in an issue
+- **Take a milestone** from the [roadmap](docs/roadmap.md) or the [technical debt](docs/technical-debt.md). Say so in an issue
   first, so nobody does it twice.
 - **Improve a document** that did not help you.
 
@@ -30,7 +30,8 @@ To build for a phone, see [Android build](docs/android-build.md).
 
 ## Make a change
 
-1. Fork, and start a branch from `main`: `feature/...`, `fix/...`, `docs/...` or `perf/...`.
+1. Fork, and start a branch from `main`: `feature/...`, `fix/...`, `docs/...` or `perf/...`. Keep to the files of one
+   [workstream](.claude/rules/workstreams.md).
 2. Keep it small and about one thing. No reformatting or renaming on the side.
 3. Follow the [architecture](.claude/rules/architecture.md), [Unity](.claude/rules/unity.md) and
    [phone speed](.claude/rules/mobile-performance.md) rules. In short:

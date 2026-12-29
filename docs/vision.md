@@ -1,6 +1,6 @@
 # Vision and quality standards
 
-Set by the owner on 28 December 2026. Permanent: every decision, feature and optimization has to bring the game closer to
+Set by the owner on 28 December 2026, extended on 29 December 2026. Permanent: every decision, feature and optimization has to bring the game closer to
 this. It describes the **aim**. What exists today is in the [README](../README.md#what-works), what is missing in the
 [roadmap](roadmap.md).
 
@@ -11,6 +11,8 @@ measure. The long-term aim is one of the most advanced and realistic off-road si
 
 It is **not** a casual truck game, an arcade racer, a low-quality mobile simulator, a physics demonstration or a throwaway
 prototype. The prototype of today is the foundation of the complete game.
+
+It is a **complete game of premium quality**: not only an advanced physics engine, and not a pretty arcade game either.
 
 ## Goals
 
@@ -39,13 +41,39 @@ prototype. The prototype of today is the foundation of the complete game.
 **Driving stays the same on every quality level.** The picture may follow the hardware; handling, grip, sinking and jobs
 may not.
 
+## The simulation is never cut
+
+None of this may be removed, reduced or simplified to save time, money or frame time. It is all planned; what exists today is in
+the [roadmap](roadmap.md#1-the-simulation-every-milestone).
+
+- Vehicle physics of our own; engine torque, gearbox, differentials and drivetrain
+- Tyres that bend, grip and lose grip with their load
+- Suspension and axles that twist over the ground; weight that shifts; the centre of mass
+- An advanced winch
+- Cargo with weight that moves and can be damaged
+- Ground that deforms: mud, snow, sand and wet soil, each in its own way
+- Water that resists and lifts
+- Fuel and mechanical damage
+- A world that stays as the player left it
+
+It is as exact on a cheap phone as on a fast one. When it costs too much, it gets a better method, not a smaller model.
+
+## Everything grows together
+
+Since 29 December 2026 the game is no longer built one part after the other. Simulation, interface, graphics, landscape, sound, gameplay
+and speed are [workstreams](roadmap.md#2-the-workstreams) that move at the same time, with [clear borders](../.claude/rules/workstreams.md).
+
+**One small piece at full quality comes first:** one truck, one landscape, one delivery, with everything as good as the finished game shall be
+([vertical slice](plans/vertical-slice.md)). It sets the standard. It does not shrink the game; more content follows once the standard is met.
+
 ## Way of working
 
 - Look at what exists before changing it, and improve it step by step.
 - Use real engineering sources. No arbitrary physics values: name the source, or say that it is judgement.
 - Check the simulation with numbers, and speed on real phones.
 - No optimization without a measurement, no structure without a need.
-- Never show a stand-in as a finished feature. Write down limits honestly.
+- Never show a stand-in, a drawing or a trial as a finished feature. Write down limits honestly.
+- The interface of the prototype is not the design of the game. New design is shown first, then agreed, then built.
 
 ## Original and legal
 
