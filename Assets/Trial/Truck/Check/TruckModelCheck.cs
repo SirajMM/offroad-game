@@ -68,9 +68,30 @@ namespace Offroad.Trial
             view.nearClipPlane = 0.05f;
             view.fieldOfView = 68f;
             yield return Both("7-cab", new Vector3(-0.42f, 1.80f, 0.86f), new Vector3(-0.20f, 1.44f, 1.86f));
+            // From the driver's eye, then what a reviewer looks at first: lamps, winch, wheel, screen.
+            view.fieldOfView = 66f;
+            yield return Both("10-cab-eye", new Vector3(-0.52f, 1.80f, 0.90f), new Vector3(-0.40f, 1.50f, 1.90f));
+            view.fieldOfView = 30f;
+            yield return Both("11-lamps", new Vector3(1.75f, 1.05f, 5.55f), new Vector3(0.88f, 0.70f, 3.45f));
+            yield return Both("12-winch", new Vector3(-0.95f, 1.05f, 6.05f), new Vector3(0.05f, 0.50f, 3.95f));
+            yield return Both("13-wheel", new Vector3(3.55f, 0.15f, 3.65f), new Vector3(1.10f, -0.22f, 2.65f));
+            yield return Both("14-screen", new Vector3(0.90f, 2.05f, 5.20f), new Vector3(-0.05f, 1.65f, 1.80f));
             view.fieldOfView = 34f;
             view.nearClipPlane = near;
             Steps(check, rig);
+
+            // Driving with everything on, so that the signs in the cab have something to say.
+            Time.timeScale = 1f;
+            yield return Drive(new DriverInput { Drive = 0.8f, AllWheelDrive = true, DiffLock = true, Mode = GearMode.Low }, -0.2f, 4f);
+            yield return Freeze();
+            view.nearClipPlane = 0.05f;
+            view.fieldOfView = 30f;
+            yield return Both("15-cab-signs", new Vector3(-0.42f, 1.78f, 1.02f), new Vector3(-0.30f, 1.44f, 1.62f));
+            view.fieldOfView = 34f;
+            view.nearClipPlane = near;
+            CabDisplay display = rig.display;
+            check.Report("the display shows what the simulation says", display.Drawn > 0 && display.Gear == _truck.Powertrain.GearLabel && Mathf.Abs(display.Speed - Mathf.Abs(_truck.Speed) * 3.6f) <= 0.51f && display.Locked && display.AllDriven, $"gear {display.Gear}, {display.Speed} km/h of {_truck.Speed * 3.6f:0.0}, drawn {display.Drawn} times");
+            if (CheckMode.Parts.Contains("look")) yield break;
             foreach (int step in new[] { 1, 2, 3 })
             {
                 rig.GetComponent<LODGroup>().ForceLOD(step);
@@ -162,7 +183,7 @@ namespace Offroad.Trial
             foreach (Renderer look in rig.GetComponentsInChildren<Renderer>(true))
             {
                 Mesh mesh = look is SkinnedMeshRenderer skin ? skin.sharedMesh : look.GetComponent<MeshFilter>().sharedMesh;
-                if (!seen.Add(mesh)) continue;
+                if (mesh == null || !seen.Add(mesh)) continue; // the display draws its mesh when an eye is near
                 Vector3[] places = mesh.vertices, normals = mesh.normals;
                 meshes++;
                 corners += places.Length;
@@ -303,6 +324,8 @@ namespace Offroad.Trial
             bool inside = name.Contains("cab-") && from.z > 0f;
             view.transform.position = inside ? t.TransformPoint(from) : t.position + yaw * from;
             view.transform.LookAt(inside ? t.TransformPoint(at) : t.position + yaw * at, inside ? t.up : Vector3.up);
+            var rig = _truck.GetComponentInChildren<TruckRig>();
+            if (rig != null) rig.Follow(); // the display is there only for an eye that is near
             var target = new RenderTexture(1920, 1080, 24) { antiAliasing = 4 };
             view.targetTexture = target;
             view.Render();
