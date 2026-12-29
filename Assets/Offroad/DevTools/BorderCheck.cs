@@ -38,7 +38,7 @@ namespace Offroad
                 while (!driver.Done) yield return null;
                 check.Report(n == 0 ? "what others read is what the parts say, in every step" : "also with nobody reading", watch.Steps > 3900 && watch.Wrong == null, $"{watch.Steps} steps, {watch.Wrong ?? "all equal"}");
                 if (n == 0) with = driver.Text.ToString();
-                else check.Report("the drive is the same to the bit with every reader switched off", off >= 8 && driver.Text.ToString() == with, $"{off} parts off, {driver.Last}");
+                else check.Report("the drive is the same to the bit with every reader switched off", off >= 9 && driver.Text.ToString() == with, $"{off} parts off, {driver.Last}");
             }
             Time.timeScale = 1f;
             check.Report("reading costs no garbage", Garbage(out long bytes), $"{bytes} bytes for 10,000 looks");
@@ -51,7 +51,7 @@ namespace Offroad
             int off = 0;
             foreach (MonoBehaviour part in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
             {
-                if (!(part is WheelEffects || part is TruckInput || part is TruckCamera || part is RouteMap || part is RouteGuide || part is DeliveryRun || part is DeliveryScreen || part is GameSave)) continue;
+                if (!(part is WheelEffects || part is TruckInput || part is TruckSoundSource || part is TruckCamera || part is RouteMap || part is RouteGuide || part is DeliveryRun || part is DeliveryScreen || part is GameSave)) continue;
                 part.enabled = false;
                 off++;
             }
