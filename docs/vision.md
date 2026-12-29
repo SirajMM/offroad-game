@@ -41,6 +41,11 @@ It is a **complete game of premium quality**: not only an advanced physics engin
 **Driving stays the same on every quality level.** The picture may follow the hardware; handling, grip, sinking and jobs
 may not.
 
+## How it looks
+
+Photorealistic, natural, original. The standard and the way it is checked are in the [visual direction](visual-direction/README.md), set by the owner on 29 December
+2026. The look of the prototype is not the standard. Picture and simulation grow together: no visual gain may weaken the simulation.
+
 ## The simulation is never cut
 
 None of this may be removed, reduced or simplified to save time, money or frame time. It is all planned; what exists today is in
@@ -73,6 +78,8 @@ and speed are [workstreams](roadmap.md#2-the-workstreams) that move at the same 
 - Check the simulation with numbers, and speed on real phones.
 - No optimization without a measurement, no structure without a need.
 - Never show a stand-in, a drawing or a trial as a finished feature. Write down limits honestly.
+- Every larger change of the picture goes through the eight steps of the [visual direction](visual-direction/README.md): references, technique, prototype, real pictures,
+  comparison, phone, improvement, record.
 - The interface of the prototype is not the design of the game. New design is shown first, then agreed, then built.
 
 ## Original and legal

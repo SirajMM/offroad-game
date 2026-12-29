@@ -7,6 +7,8 @@ Newest first. Tags in brackets.
 - **A test run that checks nothing fails now.** Before, a misspelled part, or two parts together that only run alone, ended with "passed" without having tested anything.
 - **One place to read the truck, one check for every command** (0.12). Displays, effects and the coming sound read a copy of the truck's state and cannot change how it
   drives. Pedals, steering, winch, load and "Go to start" are checked where they arrive. The scripted drive is the same to the bit.
+- **How the game shall look is written down:** standards, interface, vehicles, landscapes, ground, light, budgets and checks for every larger change of the
+  picture, from the owner's reference boards ([visual direction](docs/visual-direction/README.md)). The boards themselves are not in the repository.
 - **Plan, agreed by the owner:** a master roadmap with seven workstreams side by side, rules for working like that, a first full-quality delivery as
   the measure, and the look of the interface. Nothing of it is built. All earlier milestones stay.
 - **Tried, not part of the game:** Unity 6000.3, the interface in three technologies, an engine sound made from the simulation. Written down: what a
