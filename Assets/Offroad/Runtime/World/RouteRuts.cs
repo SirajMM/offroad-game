@@ -42,7 +42,8 @@ namespace Offroad
             var picture = GetComponent<RutPicture>();
             if (on && picture == null) picture = gameObject.AddComponent<RutPicture>();
             if (picture == null) return;
-            picture.ruts = this;
+            picture.truck = truck;
+            picture.ruts = Store;
             picture.enabled = on;
         }
     }

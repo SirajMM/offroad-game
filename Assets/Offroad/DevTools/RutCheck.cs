@@ -82,7 +82,11 @@ namespace Offroad
         {
             route.Sample(Start, out float x, out float y, out float z, out float dx, out float dz);
             // From nothing each time: engine, wheels and steering too, or the same drive is never the same.
-            truck.Restore(new Vector3(x, y + 0.15f, z), Quaternion.Euler(0f, Mathf.Atan2(dx, dz) * Mathf.Rad2Deg, 0f), System.Array.Empty<float>());
+            var place = new Vector3(x, y, z);
+            Quaternion turn = Quaternion.Euler(0f, Mathf.Atan2(dx, dz) * Mathf.Rad2Deg, 0f);
+            truck.Restore(place, turn, System.Array.Empty<float>());
+            string problem = truck.SetDown(place, turn);
+            if (problem != null) Debug.Log($"DRIVECHECK tracks {route.Id}: {problem}");
             truck.Input = new DriverInput { Handbrake = true, Mode = GearMode.Neutral };
             truck.SteerInput = 0f;
             var step = new WaitForFixedUpdate();

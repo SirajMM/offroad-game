@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Offroad
 {
     /// <summary>
-    /// Shows the ruts of <see cref="RouteRuts"/> around the truck. A picture of 51 m a side holds the depth of every cell and wraps round: driving on, only pieces that
+    /// Shows the ruts that the wheels leave on the routes, around the truck. A picture of 51 m a side holds the depth of every cell and wraps round: driving on, only pieces that
     /// are new or changed are written, and the ground shader reads it by place. It only reads the ruts.
     /// </summary>
     public class RutPicture : MonoBehaviour
@@ -14,7 +14,8 @@ namespace Offroad
         private const int MostWritten = 12; // in one frame
         private static readonly int Depth = Shader.PropertyToID("_RutDepth"), Place = Shader.PropertyToID("_RutPlace");
 
-        public RouteRuts ruts;
+        public TruckController truck;
+        public RutStore ruts;
 
         private Texture2D _picture;
         private Texture2D[] _stage;         // one for each piece written in a frame, so none is changed while it is still being copied
@@ -50,8 +51,7 @@ namespace Offroad
 
         private void LateUpdate()
         {
-            if (ruts == null || ruts.Store == null || ruts.truck == null) return;
-            TruckController truck = ruts.truck;
+            if (ruts == null || truck == null) return;
             Vector3 middle = truck.transform.position;
             const float side = RutStore.Side * 0.05f;
             int px = Mathf.FloorToInt(middle.x / side), pz = Mathf.FloorToInt(middle.z / side);
@@ -74,14 +74,14 @@ namespace Offroad
         private void Look(int px, int pz)
         {
             const int mask = Across - 1;
-            int slot = (pz & mask) * Across + (px & mask), stamp = ruts.Store.Stamp(px, pz);
+            int slot = (pz & mask) * Across + (px & mask), stamp = ruts.Stamp(px, pz);
             bool same = _x[slot] == px && _z[slot] == pz;
             if ((same && _stamp[slot] == stamp) || _written >= MostWritten) return;
             bool empty = _stamp[slot] == 0 && stamp == 0; // whole ground before and after
             (_x[slot], _z[slot], _stamp[slot]) = (px, pz, stamp);
             if (empty) return;
             for (int z = 0, i = 0; z < RutStore.Side; z++)
-            for (int x = 0; x < RutStore.Side; x++, i++) _cells[i] = stamp == 0 ? (ushort)0 : _half[Mathf.Clamp(ruts.Store.At(px * RutStore.Side + x, pz * RutStore.Side + z), 0, 2000)];
+            for (int x = 0; x < RutStore.Side; x++, i++) _cells[i] = stamp == 0 ? (ushort)0 : _half[Mathf.Clamp(ruts.At(px * RutStore.Side + x, pz * RutStore.Side + z), 0, 2000)];
             Texture2D stage = _stage[_written++];
             stage.SetPixelData(_cells, 0);
             stage.Apply(false);
