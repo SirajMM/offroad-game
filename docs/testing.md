@@ -189,7 +189,7 @@ gives the real differences, what the truck does without a restart, and how exact
 `resume`, `phone`, `play` and `save-cost` print `meter` lines: frame times with their spread, processor and graphics, cost of a
 physics step and of all steps in a frame, garbage, memory, and the frames with a save.
 
-Join parts with commas. Without `OFFROAD_PARTS`, everything runs. The first run in a new checkout also imports the
+Join the driving parts (`drive`, `winch`, `real`, `route1` to `route4`, `job1` to `job8`, `spill`) with commas; all others run alone. A name that does not fit, or a run that checks nothing, fails. Without `OFFROAD_PARTS`, everything runs. The first run in a new checkout also imports the
 project and can need more than 3.5 GB of memory; later runs need about 2 GB each.
 
 `OffroadMenu.PlayTestScene` creates the scene again, so `TestTrack.unity` shows as changed afterwards. Discard that with

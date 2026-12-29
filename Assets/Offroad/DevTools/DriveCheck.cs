@@ -2,6 +2,7 @@
 using System;
 using System.Collections;
 using System.IO;
+using System.Linq;
 using Offroad.Core;
 using UnityEngine;
 
@@ -17,6 +18,7 @@ namespace Offroad
         private TruckController _truck;
         private float _maxTilt, _maxHeight;
         private bool _failed, _slow;
+        private int _checked;
 
         /// <summary>Text of the one exception a test makes on purpose. Every other one ends the test.</summary>
         public static string Expected;
@@ -76,6 +78,9 @@ namespace Offroad
             if (parts == "cost") { yield return CostParts(); yield break; }
             if (parts == "phone") { yield return PhoneParts(); yield break; }
             if (parts == "screen") { yield return ScreenParts(); yield break; }
+            foreach (string part in parts.Split(',', ' '))
+                if (part != "" && !Joined.Contains(part)) Report($"'{part}' is a part that can be joined with others", false, "misspelled, or it runs only alone");
+            if (_failed) { Finish(); yield break; }
             FindFirstObjectByType<TruckInput>().enabled = false;
             Time.timeScale = _slow ? 1f : 5f;
             if (parts == "" || parts.Contains("drive")) yield return DriveParts();
@@ -90,8 +95,12 @@ namespace Offroad
             Finish();
         }
 
+        // Everything else runs alone.
+        private static readonly string[] Joined = { "drive", "winch", "real", "route1", "route2", "route3", "route4", "job1", "job2", "job3", "job4", "job5", "job6", "job7", "job8", "spill" };
+
         private void Finish()
         {
+            if (_checked == 0) Report("something was checked", false, $"parts '{CheckMode.Parts}'");
             Debug.Log("DRIVECHECK " + (_failed ? "FAILED" : "PASSED"));
             if (Application.isBatchMode) Quit(_failed ? 1 : 0);
         }
@@ -707,6 +716,7 @@ namespace Offroad
         internal void Report(string name, bool ok, string detail)
         {
             _failed |= !ok;
+            _checked++;
             Debug.Log($"DRIVECHECK {(ok ? "PASS" : "FAIL")} {name} [{detail}]");
         }
 
