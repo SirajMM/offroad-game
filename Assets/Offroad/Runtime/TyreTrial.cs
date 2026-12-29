@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 namespace Offroad
@@ -12,12 +13,30 @@ namespace Offroad
         public static bool Wanted = true;
 
         public TruckController truck;
+        private const string Starting = "Trial.ForestStarting";
         private Trial.GroundLook _ground;
         private bool _shown; // the trial of the truck model, in this test app only
 
         private void OnEnable() => Options.Changed += Follow;
         private void OnDisable() => Options.Changed -= Follow;
-        private void Start() => Follow();
+        private void Start()
+        {
+            // The last start with the new forest did not live long: today's look again, so that it cannot stop the game at every start.
+            if (PlayerPrefs.GetInt(Starting, 0) == 1 && Options.Is(Option.NewForest)) Options.Set(Option.NewForest, 0);
+            Follow();
+        }
+
+        private void Mark(int starting)
+        {
+            PlayerPrefs.SetInt(Starting, starting);
+            PlayerPrefs.Save();
+        }
+
+        private IEnumerator Lived()
+        {
+            yield return new WaitForSecondsRealtime(5f); // the game may stand still behind a page
+            Mark(0);
+        }
 
         private void Follow()
         {
@@ -28,7 +47,11 @@ namespace Offroad
             _shown = shown;
             bool forest = Options.Is(Option.NewForest);
             if (forest && _ground == null)
+            {
+                Mark(1);
+                StartCoroutine(Lived());
                 _ground = Trial.GroundLook.Begin(truck, FindFirstObjectByType<RouteMap>().land, FindFirstObjectByType<DeliveryRun>().jobs, FindFirstObjectByType<TestTrack>().look);
+            }
             if (_ground != null && forest != (_ground.Shown != Trial.GroundPart.None)) _ground.Show(forest ? Trial.GroundPart.All : Trial.GroundPart.None);
         }
     }
