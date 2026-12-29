@@ -94,6 +94,7 @@ namespace Offroad
                     _edges[i] = Ui.Draw(moving, Shape.Edge, Look.StrongBorder, "Wheel");
                     _sunk[i] = Ui.Head(moving, "", 12f, Look.Text);
                     _sunk[i].characterSpacing = 0f;
+                    Ui.Reserve(_sunk[i], "000");
                 }
             }
 
@@ -169,6 +170,9 @@ namespace Offroad
             _gear.characterSpacing = 0f;
             _mode = Ui.Head(moving, "", 11f, Look.Quiet, TextAlignmentOptions.Capline);
             _wheels = new Wheels(truck, still, moving);
+            Ui.Reserve(_speed, "0000");
+            Ui.Reserve(_gear, "00");
+            Ui.Reserve(_mode, Texts.Neutral);
         }
 
         public RectTransform Plate => _plate.rectTransform;

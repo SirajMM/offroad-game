@@ -105,6 +105,19 @@ namespace Offroad
             return t;
         }
 
+        /// <summary>
+        /// For text that changes while driving. TextMesh Pro asks for new memory whenever a text gets longer than it ever was, so it is
+        /// made as long as it can become once, while the page is built.
+        /// </summary>
+        public static TMP_Text Reserve(TMP_Text t, string longest)
+        {
+            string now = t.text;
+            t.text = longest;
+            t.ForceMeshUpdate(true);
+            t.text = now;
+            return t;
+        }
+
         /// <summary>Another size of the letters, whichever way they fit in.</summary>
         public static void Size(TMP_Text t, float size)
         {

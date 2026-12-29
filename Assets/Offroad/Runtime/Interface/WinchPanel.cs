@@ -39,6 +39,8 @@ namespace Offroad
             _cable = Ui.Head(values, "", Look.Body, Look.Text);
             _state = Ui.Write(values, "", Look.Small, Look.Quiet);
             _pull = Ui.Draw(values, Shape.Fill, Look.Signal, "Pull");
+            Ui.Reserve(_cable, "CABLE 000 m");
+            Ui.Reserve(_state, Texts.Stalled);
         }
 
         private void Hold(string name, string word, Shape shape, out HoldArea area, out Image plate, out Image icon, out TMP_Text text)

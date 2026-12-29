@@ -36,6 +36,9 @@ namespace Offroad
             _whole = Ui.Write(_row, "", Look.Small, Look.Text);
             _clock = Ui.Draw(_row, Shape.Clock, Look.Quiet);
             _time = Ui.Write(_row, "", Look.Small, Look.Text);
+            Ui.Reserve(_far, "00000 m");
+            Ui.Reserve(_whole, Texts.FreeNote);
+            Ui.Reserve(_time, "000:00");
         }
 
         public static float High(float text) => 24f + 51f * text;

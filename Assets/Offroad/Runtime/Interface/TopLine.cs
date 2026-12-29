@@ -24,6 +24,7 @@ namespace Offroad
             _ratePlate = Ui.Draw(Ui.Apart("Rate", inside), Shape.Panel, Look.Panel, "Rate plate");
             _rate = Ui.Head(_ratePlate.transform, "", 11f, Look.Text, TextAlignmentOptions.Capline);
             _rate.characterSpacing = 2f;
+            Ui.Reserve(_rate, "0000 FPS");
             _ratePlate.gameObject.SetActive(false);
         }
 

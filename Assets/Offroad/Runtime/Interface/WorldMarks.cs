@@ -37,6 +37,7 @@ namespace Offroad
             _pin = Ui.Draw(_goal, Shape.Pin, Look.Signal);
             _name = Ui.Write(_goal, "", Look.Small, Look.Text);
             _far = Ui.Write(_goal, "", Look.Small, Look.Signal, TextAlignmentOptions.Right);
+            Ui.Reserve(_far, "00000 m");
             _goal.gameObject.SetActive(false);
             for (int i = 0; i < _hooks.Length; i++)
             {
