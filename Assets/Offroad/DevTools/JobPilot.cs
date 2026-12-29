@@ -14,7 +14,7 @@ namespace Offroad
         private readonly List<Vector2> _line = new List<Vector2>(); // points every half metre
         private float _low;
         private int _turning; // 1 forwards, -1 backwards, 0 the way lies ahead
-        private float _turned, _still;
+        private float _turned, _still, _side;
         private Vector2 _from;
 
         public int At { get; private set; }
@@ -41,23 +41,30 @@ namespace Offroad
         /// <summary>Which way the road leaves, degrees.</summary>
         public float Yaw { get { Vector2 start = _line[Mathf.Min(6, _line.Count - 1)] - _line[0]; return Mathf.Atan2(start.x, start.y) * Mathf.Rad2Deg; } }
 
-        /// <summary>The way lies behind: turns round in several moves, a few metres forwards and back, without leaving the road. True while it does.</summary>
+        /// <summary>The way lies behind: turns round in several moves, with nose and tail over the road and its lay-by, towards the side that has more room. True while it does.</summary>
         private bool Turn(Vector2 at, float angle, float v)
         {
+            const float most = 150f; // s
+            Transform t = _truck.transform;
+            float Off(float right, float ahead) { Vector3 p = t.TransformPoint(right, 0f, ahead); return _run.land.FromRoad(p.x, p.z); }
             if (_turning == 0)
             {
-                if (Mathf.Abs(angle) < 80f || _turned > 60f) return false;
+                if (Mathf.Abs(angle) < 80f || _turned > most) return false;
                 (_turning, _from, _still) = (1, at, 0f);
+                float right = Off(6f, 2f), left = Off(-6f, 2f);
+                _side = Mathf.Abs(right - left) < 0.5f ? Mathf.Sign(angle) : right < left ? 1f : -1f;
             }
-            if (Mathf.Abs(angle) < 35f || _turned > 60f) { _turning = 0; return false; }
+            if (Mathf.Abs(angle) < 35f || _turned > most) { _turning = 0; return false; }
             _turned += Time.fixedDeltaTime;
             Clock += Time.fixedDeltaTime;
             Stuck = 0f;
             _still = Mathf.Abs(v) < 0.15f ? _still + Time.fixedDeltaTime : 0f;
-            if ((at - _from).magnitude > 4.5f && v * _turning > 0f || _still > 2f) (_turning, _from, _still) = (-_turning, at, 0f);
-            _truck.SteerInput = Mathf.Sign(angle) * _turning;
-            float gap = 1.6f * _turning - v;
-            _truck.Input = new DriverInput { Drive = Mathf.Clamp(gap * 0.7f, -0.8f, 0.8f), AllWheelDrive = true, Mode = GearMode.Low };
+            float gone = (at - _from).magnitude;
+            bool edge = Off(0f, _turning > 0 ? 3.4f : -4.4f) > 0.9f && gone > 0.4f;
+            if (v * _turning > 0f && (edge || gone > 7f) || _still > 1.5f) (_turning, _from, _still) = (-_turning, at, 0f);
+            _truck.SteerInput = _side * _turning;
+            float gap = 1.1f * _turning - v;
+            _truck.Input = new DriverInput { Drive = Mathf.Clamp(gap * 0.9f, -0.8f, 0.8f), AllWheelDrive = true, Mode = GearMode.Low };
             return true;
         }
 

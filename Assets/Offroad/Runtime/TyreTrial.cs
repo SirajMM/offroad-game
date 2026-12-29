@@ -21,7 +21,7 @@ namespace Offroad
         private TruckCamera _view;
         private TruckSoundSource _voice;
         private AirSoundSource _air;
-        private bool _inCab;
+        private bool _inCab, _marked;
         private bool _shown; // the trial of the truck model, in this test app only
 
         /// <summary>
@@ -50,7 +50,17 @@ namespace Offroad
         }
 
         private void OnEnable() => Options.Changed += Follow;
-        private void OnDisable() => Options.Changed -= Follow;
+        private void OnDisable()
+        {
+            Options.Changed -= Follow;
+            if (_marked) Mark(0); // left in the ordinary way
+        }
+
+        private void OnApplicationPause(bool away)
+        {
+            if (away && _marked) Mark(0); // a phone may end a game that is in the background without a word
+        }
+
         private void Start()
         {
             // The last start with the new forest did not live long: today's look again, so that it cannot stop the game at every start.
@@ -63,6 +73,7 @@ namespace Offroad
 
         private void Mark(int starting)
         {
+            _marked = starting == 1;
             PlayerPrefs.SetInt(Starting, starting);
             PlayerPrefs.Save();
         }
