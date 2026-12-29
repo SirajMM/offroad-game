@@ -86,6 +86,7 @@ namespace Offroad.Trial
 
                     float grass = plants * Mathf.Lerp(plants, 1f, 0.6f) * 0.95f, tall = ways ? 0f : plants * plants * 0.15f * Mathf.Clamp01(edge * 1.5f), fern = ways || sand ? 0f : 0.055f * Mathf.Clamp01(plants + litter * 0.8f) * Mathf.Clamp01(litter * 2.5f + 0.15f), low = ways ? 0f : 0.10f * plants * Mathf.Clamp01(1.3f - here.a);
                     float fir = edge < 2.5f || field ? 0f : 0.0045f * Mathf.Clamp01(plants + litter), stones = (rocky ? 0.10f : sand ? 0.012f : 0.030f) + 0.16f * foot + (field ? 0.03f * (1f - plants) : 0f), twig = 0.05f * litter, firTwig = 0.04f * litter, needles = 0.22f * litter;
+                    (float dried, float high, float dense) = GroundMap.Patch(x, z, dry);
                     K kind;
                     if ((pick -= grass) < 0f) kind = K.Grass;
                     else if ((pick -= tall) < 0f) kind = K.Tall;
@@ -96,7 +97,9 @@ namespace Offroad.Trial
                     else if ((pick -= twig) < 0f) kind = K.Twig;
                     else if ((pick -= firTwig) < 0f) kind = K.FirTwig;
                     else if ((pick -= needles) < 0f) kind = K.Needles;
+                    else if (!ways && pick < grass * (dense - 1f)) kind = K.Grass; // what is dense takes places that were free, so that all else stays where it is
                     else continue;
+                    if (kind == K.Grass && !ways && tone * 3.77f % 1f > dense) continue;
 
                     if (kind == K.Grass || kind == K.Tall || kind == K.Low || kind == K.Fern)
                     {
@@ -112,12 +115,12 @@ namespace Offroad.Trial
                     float steep = 1f - up.y;
                     if (steep > 0.30f && kind != K.Grass && kind != K.Stone) continue;
                     if (steep > 0.42f) continue;
-                    var piece = new Piece { At = hit.point, Turn = turn, Look = Mathf.Floor(dry * 15.99f) + tone * 0.98f };
+                    var piece = new Piece { At = hit.point, Turn = turn, Look = Mathf.Floor((kind == K.Stone || kind == K.Slab ? dry : dried) * 15.99f) + tone * 0.98f };
                     float lean = 1f; // lies along the ground
                     switch (kind)
                     {
-                        case K.Grass: piece.Size = Mathf.Lerp(0.65f, 1.35f, size) * (0.5f + 0.6f * plants) * (ways ? 0.7f : 1f); lean = 0.35f; break;
-                        case K.Tall: piece.Size = Mathf.Lerp(0.7f, 1.35f, size); lean = 0.2f; break;
+                        case K.Grass: piece.Size = Mathf.Lerp(0.65f, 1.35f, size) * (0.5f + 0.6f * plants) * (ways ? 0.7f : high); lean = 0.35f; break;
+                        case K.Tall: piece.Size = Mathf.Lerp(0.7f, 1.35f, size) * (0.4f + 0.6f * high); lean = 0.2f; break;
                         case K.Fern: piece.Size = Mathf.Lerp(0.7f, 1.5f, size); lean = 0.4f; break;
                         case K.Low: piece.Size = Mathf.Lerp(0.8f, 1.5f, size); lean = 0.4f; break;
                         case K.YoungFir: piece.Size = Mathf.Lerp(0.5f, 1.6f, size * size); lean = 0f; break;

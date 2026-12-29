@@ -161,6 +161,17 @@ namespace Offroad.Trial
 
         public int Ways => _ways.Count;
 
+        /// <summary>
+        /// Grass grows in patches: how dry it is (0 to 1), how high (0.6 to 1.45) and how dense (0.6 to 1.8, on average 1) at a place. Patches of about
+        /// 9 m and of 2 m, not at the same places for the three.
+        /// </summary>
+        /// <param name="own">How dry this one plant is by itself, 0 to 1.</param>
+        public static (float Dry, float High, float Dense) Patch(float x, float z, float own)
+        {
+            float wide = Land.Noise(x * 0.11f + 91f, z * 0.11f + 17f), small = Land.Noise(x * 0.47f + 5f, z * 0.47f + 63f), other = Land.Noise(x * 0.13f + 33f, z * 0.13f + 71f), near = Land.Noise(x * 0.60f + 77f, z * 0.60f + 29f);
+            return (Mathf.Clamp01(0.08f + 0.42f * own + 0.95f * wide + 0.40f * small), Mathf.Clamp(1f + 0.75f * other + 0.45f * near - 0.35f * wide, 0.6f, 1.45f), Mathf.Clamp(1f + 0.80f * small - 0.75f * other, 0.6f, 1.8f));
+        }
+
         /// <summary>Plants (r), needles (g), closeness of a way (b), tone (a), 0 to 1.</summary>
         public Color At(float x, float z)
         {

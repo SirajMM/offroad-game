@@ -13,7 +13,7 @@ namespace Offroad.Trial
     /// </summary>
     public class ForestFloor
     {
-        private enum K { Carpet, Meadow, Fern, Bush, Sapling, Branch, Log, Stump, Roots, Moss, Stone, Litter, Shade }
+        private enum K { Carpet, Meadow, Fern, Bush, Sapling, Branch, Log, Stump, Roots, Moss, Stone, Litter, Shade, BankRoots }
         private enum E { Coarse, Fine, Tuft, Litter }
 
         private const float Step = 0.5f, EdgeStep = 0.4f, Highest = 0.070f, Wall = 0.70f, TruckWidth = 2.5f;
@@ -67,7 +67,7 @@ namespace Offroad.Trial
                 }
 
             Scatter.Kind Of(Mesh near, Mesh far, float swap, float end, Material m, Mesh plainest = null, float last = float.MaxValue) => new Scatter.Kind { Near = near, Far = far, Plainest = plainest, Swap = swap, Last = last, End = end, Material = m };
-            var kinds = new Scatter.Kind[13];
+            var kinds = new Scatter.Kind[14];
             kinds[(int)K.Carpet] = Of(GroundShapes.Carpet(61, 95, 22, 1f, false), GroundShapes.Carpet(61, 46, 12, 1.75f, true), 8.5f, 46f, plant, GroundShapes.Carpet(61, 15, 5, 3.0f, true), 19f);
             kinds[(int)K.Meadow] = Of(GroundShapes.Meadow(62, 60, 2, 0.0050f), GroundShapes.Meadow(62, 34, 1, 0.0080f), 7.5f, 46f, plant, GroundShapes.Meadow(62, 14, 1, 0.016f), 19f);
             kinds[(int)K.Fern] = Of(GroundShapes.TallFern(63, 9, 15, false), GroundShapes.TallFern(63, 8, 8, true), 9f, 44f, plant, GroundShapes.TallFern(63, 6, 4, true), 21f);
@@ -81,8 +81,9 @@ namespace Offroad.Trial
             kinds[(int)K.Stone] = Of(GroundShapes.Stone(71, 2, 0.6f, 0.05f), GroundShapes.Stone(71, 1, 0.6f, 0f), 8f, 38f, stone, GroundShapes.Stone(71, 0, 0.6f, 0f), 18f);
             kinds[(int)K.Litter] = Of(GroundShapes.Litter(72, 70, 26, 1), GroundShapes.Litter(72, 12, 22, 0), 4.5f, 13f, plant);
             kinds[(int)K.Shade] = _shade = Of(GroundShapes.Shadow(), GroundShapes.Shadow(), 60f, 50f, shade);
+            kinds[(int)K.BankRoots] = Of(GroundShapes.BankRoots(73, 5, 5), GroundShapes.BankRoots(73, 4, 2), 7f, 26f, wood);
             kinds[(int)K.Sapling].High = 2.2f;
-            kinds[(int)K.Bush].High = kinds[(int)K.Log].High = kinds[(int)K.Roots].High = 2.0f;
+            kinds[(int)K.Bush].High = kinds[(int)K.Log].High = kinds[(int)K.Roots].High = kinds[(int)K.BankRoots].High = 2.0f;
             _own = kinds;
             _cover = cover;
             var both = new Scatter.Kind[kinds.Length + cover.Kinds.Length];
@@ -226,6 +227,7 @@ namespace Offroad.Trial
                     float moss = 0.095f * forest * poor * Mathf.Clamp01(1.25f - patch), stone = 0.028f + 0.02f * forest, litter = 0.30f * forest * poor * (0.45f + 0.8f * below);
                     // Rain and light come down on the edge of the road: it is the greenest strip, and there earth and stones show in the banks.
                     float more = field ? 1f : 1f + 0.9f * beside;
+                    (float dried, float high, float dense) = GroundMap.Patch(x, z, dry);
                     carpet *= more;
                     meadow *= more;
                     stone *= more * more;
@@ -241,20 +243,26 @@ namespace Offroad.Trial
                     else if ((pick -= moss) < 0f) kind = K.Moss;
                     else if ((pick -= stone) < 0f) kind = K.Stone;
                     else if ((pick -= litter) < 0f) kind = K.Litter;
-                    else continue;
+                    else if (pick < meadow * (dense - 1f)) kind = K.Meadow; // what is dense takes places that were free, so that all else stays where it is
+                    else
+                    {
+                        if (!field && road == Core.Ground.WetEarth && edge < 4.5f) Bank(x, z, edge, turn, size, tone, hidden, found);
+                        continue;
+                    }
 
+                    if (kind == K.Meadow && tone * 3.77f % 1f > dense) continue;
                     if (!Ground(x, z, out RaycastHit hit)) continue;
                     Vector3 up = hit.normal;
                     bool wall = up.y < Wall; // steeper than 45 degrees: no tyre holds there
                     if (Land.Snow(x, hit.point.y, z) > 0.3f && kind != K.Stone) continue;
                     // On cut banks only what holds on with its roots, and stones that stick in the earth.
                     if (up.y < 0.42f || up.y < 0.56f && (kind == K.Bush || kind == K.Sapling || kind == K.Branch || kind == K.Log || kind == K.Litter)) continue;
-                    var piece = new Piece { At = hit.point, Size = 1f, Turn = turn, Look = Piece.Looks(dry, hidden, tone) };
+                    var piece = new Piece { At = hit.point, Size = 1f, Turn = turn, Look = Piece.Looks(kind == K.Carpet || kind == K.Meadow || kind == K.Fern || kind == K.Bush ? dried * (kind == K.Fern ? 0.5f : 1f) * (1f - 0.5f * hidden) : dry, hidden, tone) };
                     float lean = 1f, dark = 0f;
                     switch (kind)
                     {
                         case K.Carpet: piece.Size = Mathf.Lerp(0.75f, 1.25f, size) * (0.75f + 0.35f * green); lean = wall ? 0.6f : 1f; break;
-                        case K.Meadow: piece.Size = Mathf.Lerp(0.75f, 1.35f, size) * (0.65f + 0.45f * green) * (0.62f + 0.75f * (1f - patch)); lean = wall ? 0.4f : 0.8f; break; // knee-high here, short there
+                        case K.Meadow: piece.Size = Mathf.Lerp(0.75f, 1.35f, size) * (0.65f + 0.45f * green) * (0.66f + 0.55f * (1f - patch)) * high; lean = wall ? 0.4f : 0.8f; break; // knee-high here, short there
                         case K.Fern: piece.Size = Mathf.Lerp(0.65f, 1.25f, size) * (edge < 0.8f ? 0.75f : 1f); lean = 0.4f; dark = 1.15f; break;
                         case K.Bush: piece.Size = Mathf.Lerp(0.6f, 1.2f, size); lean = 0.2f; dark = 1.2f; break;
                         case K.Sapling: piece.Size = Mathf.Lerp(0.45f, 1.6f, size * size); lean = 0f; dark = 1.0f; break;
@@ -296,6 +304,29 @@ namespace Offroad.Trial
                     if (dark > 0f) Dark(found, hit, dark * (kind == K.Stone ? 1f : piece.Size), turn);
                 }
             }
+        }
+
+        /// <summary>What a cut bank beside a road of wet earth shows where nothing grows: thin roots that hang down it, and stones that stick in the earth.</summary>
+        private void Bank(float x, float z, float edge, float turn, float size, float tone, float hidden, List<(int, Piece)> found)
+        {
+            bool roots = tone < 0.52f;
+            if (!roots && tone > 0.85f || !Ground(x, z, out RaycastHit hit) || hit.normal.y > 0.88f || hit.normal.y < 0.35f) return;
+            Vector3 up = hit.normal;
+            var piece = new Piece { At = hit.point, LeanX = up.x, LeanZ = up.z, Look = Piece.Looks(size, hidden, tone * 13f % 1f) };
+            if (roots)
+            {
+                piece.Size = Mathf.Lerp(0.6f, 1.15f, size);
+                float falls = edge < 0.5f ? 9f : Drop(hit, 0.5f * piece.Size);
+                if (falls > 0.08f) return; // where the bank bends away they would hang in the air
+                piece.At -= up * (falls * 0.4f);
+                piece.Turn = Mathf.Atan2(up.x, up.z) + (turn - 3.14f) * 0.08f; // down the slope
+                found.Add(((int)K.BankRoots, piece));
+                return;
+            }
+            piece.Size = Mathf.Lerp(0.07f, 0.42f, size * size * size);
+            piece.Turn = turn;
+            piece.At += up * (Mathf.Min(piece.Size * 0.12f, Highest) - piece.Size * 0.30f - Drop(hit, piece.Size * 0.5f));
+            found.Add(((int)K.Stone, piece));
         }
 
         /// <summary>1 inside a group of trees, 0 from 2.5 m beside it on.</summary>
@@ -382,12 +413,13 @@ namespace Offroad.Trial
                     else if ((pick -= litter) < 0f) kind = E.Litter;
                     else continue;
                     if (!Ground(x, z, out RaycastHit hit) || hit.normal.y < 0.62f || Land.Snow(x, hit.point.y, z) > 0.3f) continue;
+                    (float dried, float high, _) = GroundMap.Patch(x, z, dry);
                     float lean = kind == E.Tuft ? 0.4f : 1f;
                     if ((kind == E.Coarse || kind == E.Fine) && Drop(hit, 0.5f) > 0.028f) continue; // at a break of the ground they would hang in the air
                     found.Add(((int)kind, new Piece
                     {
-                        At = hit.point, Turn = turn, LeanX = hit.normal.x * lean, LeanZ = hit.normal.z * lean, Look = Piece.Looks(dry, hidden, tone),
-                        Size = kind == E.Tuft ? Mathf.Lerp(0.55f, 1.1f, size) : Mathf.Lerp(0.75f, 1.3f, size),
+                        At = hit.point, Turn = turn, LeanX = hit.normal.x * lean, LeanZ = hit.normal.z * lean, Look = Piece.Looks(kind == E.Tuft ? dried : dry, hidden, tone),
+                        Size = kind == E.Tuft ? Mathf.Lerp(0.55f, 1.1f, size) * high : Mathf.Lerp(0.75f, 1.3f, size),
                     }));
                 }
             }

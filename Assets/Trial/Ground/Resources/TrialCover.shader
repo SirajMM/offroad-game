@@ -111,11 +111,12 @@ Shader "Trial/Cover"
                 if (_Own > 0.5) o.uv = i.side.xy * piece.size + tone * 7;
                 #else
                 // Dry ones among the green.
-                color = lerp(color, dot(color, half3(0.35, 0.6, 0.05)) * half3(1.75, 1.22, 0.48), dry * dry * dry * 0.6);
+                color = lerp(color, dot(color, half3(0.35, 0.6, 0.05)) * half3(1.48, 1.20, 0.70), dry * dry * 0.75);
+                color *= lerp(half3(0.84, 0.98, 1.10), half3(1.12, 1.02, 0.86), frac(piece.turn * 5.7)); // no two are the same green
                 #endif
                 color = lerp(dot(color, half3(0.3, 0.6, 0.1)), color, 0.82);
                 half4 air = AirOrFog(o.positionWS, o.positionCS.z);
-                half shade = 1 - 0.62 * below;
+                half shade = 1 - 0.40 * below;
                 #if defined(_STONE)
                 o.normalWS = n;
                 o.shade = shade;
@@ -127,8 +128,8 @@ Shader "Trial/Cover"
                 // Light also comes through leaves, and little gets down to the roots.
                 half through = saturate(dot(normalize(o.positionWS - eye), _MainLightPosition.xyz)) * 0.8 + 0.25;
                 color = max(color, 0) * air.a;
-                o.sun = sqrt(color * _MainLightColor.rgb * ((saturate(facing * 0.8 + 0.2) + through * high * half3(1.0, 1.1, 0.45)) * lerp(0.35, 1, high)));
-                o.soft = sqrt(color * SoftLight(n) * (lerp(0.28, 1, high) * shade) + air.rgb);
+                o.sun = sqrt(color * _MainLightColor.rgb * ((saturate(facing * 0.8 + 0.2) + through * high * half3(0.90, 1.05, 0.50)) * lerp(0.35, 1, high)));
+                o.soft = sqrt(color * SoftLight(n) * (lerp(0.36, 1, high) * shade) + air.rgb);
                 #endif
                 return o;
             }
@@ -146,7 +147,7 @@ Shader "Trial/Cover"
                 color *= grain;
                 // Moss keeps to the top, and grows out of the hollows of what it lies on.
                 half moss = _Moss * saturate((n.y * 0.9 + (0.45 - grain.g) * 1.2 - 0.62 + _Moss * 0.45) * 3);
-                color = lerp(color, half3(0.060, 0.080, 0.020) * (0.45 + 1.9 * grain.g), moss);
+                color = lerp(color, half3(0.046, 0.060, 0.019) * (0.35 + 2.0 * grain.g), moss);
                 half high = i.color.a;
                 color *= lerp(0.5, 1, saturate(high * 2)); // damp where it sits in the ground
                 half3 light = sun * saturate(facing) + SoftLight(n) * lerp(0.35, 1, high) * shade;
