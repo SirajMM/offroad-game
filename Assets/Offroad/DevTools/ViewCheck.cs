@@ -34,16 +34,11 @@ namespace Offroad
                 truck.Input = new DriverInput { Handbrake = true };
                 yield return new WaitForSeconds(2f);
                 truck.Input = new DriverInput { Drive = 0.8f, AllWheelDrive = true, Mode = GearMode.Auto };
-                float lowest = float.MaxValue, far = 0f, apart = 0f;
-                Vector3 last = Quaternion.Inverse(truck.transform.rotation) * (follow.transform.position - truck.transform.position);
-                for (float t = 0f; t < 5f; t += Time.deltaTime)
-                {
-                    yield return new WaitForEndOfFrame();
-                    Vector3 at = follow.transform.position;
-                    lowest = Mathf.Min(lowest, at.y - land.Height(at.x, at.z));
-                    far = Mathf.Max(far, Vector3.Distance(at, truck.transform.position));
-                    apart = Mathf.Max(apart, Vector3.Distance(at, truck.transform.TransformPoint(last)));
-                }
+                var watch = follow.gameObject.AddComponent<ViewWatch>();
+                (watch.truck, watch.land) = (truck.transform, land);
+                yield return new WaitForSeconds(5f);
+                (float lowest, float far, float apart) = (watch.Lowest, watch.Far, watch.Apart);
+                Object.Destroy(watch);
                 Look(view, folder, "view-" + kind.ToString().ToLowerInvariant());
                 Vector3 hub = truck.axles[0].rightVisual.position, seen = view.WorldToViewportPoint(hub);
                 bool shows = kind != View.Wheel || seen.z > 0f && seen.x > 0.1f && seen.x < 0.9f && seen.y > 0.1f && seen.y < 0.9f;
@@ -79,6 +74,28 @@ namespace Offroad
 
         /// <summary>For what is ordered anew for every picture, such as plants on trial.</summary>
         public static System.Action BeforePicture;
+    }
+
+    /// <summary>Looks where the camera is when it has moved, in every frame.</summary>
+    [DefaultExecutionOrder(300)]
+    internal class ViewWatch : MonoBehaviour
+    {
+        public Transform truck;
+        public Land land;
+        public float Lowest { get; private set; } = float.MaxValue;
+        public float Far { get; private set; }
+        /// <summary>How far it strays from its place in the truck, m.</summary>
+        public float Apart { get; private set; }
+        private Vector3? _place;
+
+        private void LateUpdate()
+        {
+            Vector3 at = transform.position, place = truck.InverseTransformPoint(at);
+            _place ??= place;
+            Lowest = Mathf.Min(Lowest, at.y - land.Height(at.x, at.z));
+            Far = Mathf.Max(Far, Vector3.Distance(at, truck.position));
+            Apart = Mathf.Max(Apart, Vector3.Distance(place, _place.Value));
+        }
     }
 }
 #endif
