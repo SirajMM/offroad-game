@@ -80,6 +80,7 @@ namespace Offroad
             {
                 var ground = Trial.GroundLook.Begin(_truck, FindFirstObjectByType<RouteMap>().land, FindFirstObjectByType<DeliveryRun>().jobs, FindFirstObjectByType<TestTrack>().look);
                 ground.Show(Trial.GroundPart.All);
+                RutCheck.BeforePicture = ground.Draw;
                 parts = "tracks";
             }
             if (parts == "tracks") { yield return RutCheck.Run(this, _folder); Finish(); yield break; }
