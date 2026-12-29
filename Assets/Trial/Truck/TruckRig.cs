@@ -25,8 +25,8 @@ namespace Offroad.Trial
         public Link[] links;
         [Tooltip("Left and right for each axle.")] public Transform[] wheels;
         public int axleBone, knuckleBone, drumBone;
-        [Tooltip("The arm on the steering box, and how far it swings for a degree of the wheels.")] public int dropBone;
-        public float dropTurns;
+        [Tooltip("The arm on the steering box; its end and the place on the left swivel that the rod joins, when the truck stands.")] public int dropBone;
+        public Vector3 dropEnd, steerArm;
         public Vector3 kingPin;
 
         [Header("Cab")]
@@ -133,7 +133,7 @@ namespace Offroad.Trial
                     knuckle.localPosition = hub.localPosition - roll * new Vector3(side == 0 ? half : -half, 0f, 0f);
                     knuckle.localRotation = roll * Quaternion.Euler(0f, turn, 0f);
                     steer += turn * 0.5f;
-                    if (side == 1) bones[dropBone].localRotation = Quaternion.Euler(turn * dropTurns, 0f, 0f);
+                    if (side == 1 && dropBone > 0) bones[dropBone].localRotation = Quaternion.Euler(DropAngle(knuckle.localPosition + knuckle.localRotation * (steerArm - rest[knuckleBone + 1]) - rest[dropBone]), 0f, 0f);
                 }
             }
             Transform driven = _truck.axles[_truck.axles.Length - 1].rightVisual;
@@ -166,6 +166,19 @@ namespace Offroad.Trial
                 speedNeedle.localRotation = panelTilt * Quaternion.Euler(0f, 0f, sweep * (Mathf.Clamp01(speed) - 0.5f));
             }
             Soil();
+        }
+
+        /// <summary>
+        /// Turn of the arm on the steering box at which the rod to the swivel keeps its length, for the swivel's joint seen from the box.
+        /// The arm hangs down and swings fore and aft; of the two answers the one nearer to hanging is right.
+        /// </summary>
+        private float DropAngle(Vector3 joint)
+        {
+            float arm = (dropEnd - rest[dropBone]).magnitude, rod = (steerArm - dropEnd).magnitude;
+            float across = Mathf.Sqrt(joint.y * joint.y + joint.z * joint.z);
+            float open = Mathf.Acos(Mathf.Clamp((rod * rod - arm * arm - joint.sqrMagnitude) / (2f * arm * across), -1f, 1f)) * Mathf.Rad2Deg;
+            float way = Mathf.Atan2(joint.z, joint.y) * Mathf.Rad2Deg, a = Mathf.DeltaAngle(0f, way - open), b = Mathf.DeltaAngle(0f, way + open);
+            return Mathf.Abs(a) < Mathf.Abs(b) ? a : b;
         }
 
         private void Soil()

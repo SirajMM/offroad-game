@@ -15,9 +15,13 @@ namespace Offroad.Trial
     public static class TruckGenerator
     {
         private const string Home = "Assets/Trial/Truck/", Made = Home + "Generated/", Prefab = Home + "Resources/Truck prototype.prefab";
-        private static readonly int[] BodyPicture = { 2048, 1024, 512 }, CabinPicture = { 1024, 512 };
+        private static readonly int[] BodyPicture = { 2048, 1024, 512, 0 }, CabinPicture = { 1024, 512 };
         // Part of the height of the screen at which the next step takes over, for a view of 60 degrees and a detail bias of 1.
-        private static readonly float[] Steps = { 0.42f, 0.13f, 0.008f };
+        // With the size below: 17 m, 56 m, 145 m, gone at 900 m.
+        private static readonly float[] Steps = { 0.42f, 0.13f, 0.05f, 0.008f };
+        // The cab inside has steps of its own: the full one only for an eye in the cab or close to a window, 3 m; the simple one to 56 m.
+        private static readonly float[] CabinSteps = { 0.60f, 0.034f };
+        private const float Size = 8.4f, CabinSize = 2.2f;
 
         [MenuItem("Offroad/Trial/Build the truck prototype")]
         public static void Build()
@@ -76,29 +80,36 @@ namespace Offroad.Trial
 
             var bodies = new List<Renderer>();
             var tyres = new List<Renderer>();
-            var lods = new LOD[3];
+            var lods = new LOD[Steps.Length];
+            var cabinLods = new LOD[CabinSteps.Length];
+            Transform cabin = Child(root.transform, "Cab", Vector3.zero);
+            var cabinGroup = cabin.gameObject.AddComponent<LODGroup>();
             var one = Matrix4x4.identity;
-            for (int level = 0; level < 3; level++)
+            for (int level = 0; level < lods.Length; level++)
             {
                 var all = new Assembly(level);
-                var spare = new Sculpt(Mathf.Min(2, level + 1));
+                var spare = new Sculpt(Mathf.Min(lods.Length - 1, level + 1));
                 WheelShape.Build(spare);
                 all.Body.Add(spare, Matrix4x4.TRS(Assembly.SpareAt, Assembly.SpareTurn, Vector3.one));
                 int hidden = 0;
+                // From outside one looks into the simple cab, so only what that one hides may go.
+                hidden += Bake.Cull(all.Body, Bake.Tree((all.Body, one), (level == 0 ? new Assembly(1).Cabin : all.Cabin, one)), 0.45f);
                 RayTree still = Bake.Tree((all.Body, one), (all.Cabin, one));
-                hidden += Bake.Cull(all.Body, still, 0.45f);
                 if (all.Cabin != null) hidden += Bake.Cull(all.Cabin, still, 0.30f);
                 RayTree wheelTree = Bake.Tree((all.Wheel, one));
                 hidden += Bake.Cull(all.Wheel, wheelTree, 0.20f);
-                hidden += Bake.CullByPart(all.Gear);
+                if (all.Gear != null) hidden += Bake.CullByPart(all.Gear);
                 still = Bake.Tree((all.Body, one), (all.Cabin, one));
                 RayTree moving = Bake.Tree((all.Body, one), (all.Cabin, one), (all.Gear, one));
-                Baked bodyBake = Bake.Run(all.Body, still, BodyPicture[level]), gearBake = Bake.Run(all.Gear, moving, 0), wheelBake = Bake.Run(all.Wheel, wheelTree, 0), hookBake = Bake.Run(all.Hook, moving, 0);
-                Material look = Look("Truck " + level, Picture("Body " + level, bodyBake.Size, bodyBake.Picture), false);
-                Vector2 white = new Vector2(2f, 2f) / bodyBake.Size;
+                Baked bodyBake = Bake.Run(all.Body, still, BodyPicture[level]), gearBake = all.Gear == null ? null : Bake.Run(all.Gear, moving, 0), wheelBake = Bake.Run(all.Wheel, wheelTree, 0), hookBake = all.Hook == null ? null : Bake.Run(all.Hook, moving, 0);
+                // The last step has no picture of its own: its shade is in its corners.
+                bool pictured = bodyBake.Size > 0;
+                Material look = Look("Truck " + level, pictured ? Picture("Body " + level, bodyBake.Size, bodyBake.Picture) : blank, false);
+                Vector2 white = pictured ? new Vector2(2f, 2f) / bodyBake.Size : new Vector2(0.5f, 0.5f);
                 var shown = new List<Renderer>();
+                var cabinShown = new List<Renderer>();
 
-                void Add(string name, Transform parent, Sculpt s, Baked bake, Vector2 clear, Material material, bool through, List<Renderer> list, Vector3[] parts = null)
+                void Add(string name, Transform parent, Sculpt s, Baked bake, Vector2 clear, Material material, bool through, List<Renderer> list, Vector3[] parts = null, bool inCab = false)
                 {
                     if (s == null) return;
                     Mesh mesh = Write(name + " " + level, s, bake, clear, through, parts);
@@ -125,7 +136,7 @@ namespace Offroad.Trial
                     renderer.sharedMaterial = material;
                     renderer.lightProbeUsage = LightProbeUsage.Off;
                     if (through) renderer.shadowCastingMode = ShadowCastingMode.Off;
-                    shown.Add(renderer);
+                    (inCab ? cabinShown : shown).Add(renderer);
                     list?.Add(renderer);
                 }
                 Add("Body", root.transform, all.Body, bodyBake, white, look, false, bodies);
@@ -155,21 +166,25 @@ namespace Offroad.Trial
                     inside.SetFloat("_DirtLow", -4f); // the wheels throw nothing in here
                     inside.SetFloat("_Dirt", 0.05f);
                     Vector2 clear = new Vector2(2f, 2f) / cabinBake.Size;
-                    Add("Cab inside", root.transform, all.Cabin, cabinBake, clear, inside, false, null);
+                    Add("Cab inside", cabin, all.Cabin, cabinBake, clear, inside, false, null, null, true);
                     // The wheel and the needles move, so they take their shade from where they stand.
                     foreach ((string name, Transform parent, Sculpt s) in new[] { ("Steering wheel", steering, all.SteeringWheel), ("Needle", engine, all.Needle), ("Needle", speed, all.Needle) })
                     {
                         Baked b = Lit(Bake.Run(s, Bake.Tree((all.Cabin, parent.worldToLocalMatrix), (all.Body, parent.worldToLocalMatrix), (s, one)), 0));
-                        if (parent == speed) { var twin = UnityEngine.Object.Instantiate(shown[shown.Count - 1].gameObject, speed, false); twin.name = "Needle " + level; shown.Add(twin.GetComponent<Renderer>()); continue; }
-                        Add(name, parent, s, b, clear, inside, false, null);
+                        if (parent == speed) { var twin = UnityEngine.Object.Instantiate(cabinShown[cabinShown.Count - 1].gameObject, speed, false); twin.name = "Needle " + level; cabinShown.Add(twin.GetComponent<Renderer>()); continue; }
+                        Add(name, parent, s, b, clear, inside, false, null, null, true);
                     }
+                    cabinLods[level] = new LOD(CabinSteps[level], cabinShown.ToArray());
                 }
                 lods[level] = new LOD(Steps[level], shown.ToArray());
                 Debug.Log($"TRUCK step {level}: {hidden} hidden triangles taken out, {clock.Elapsed.TotalSeconds:0} s");
             }
             group.SetLODs(lods);
             group.localReferencePoint = new Vector3(0f, 0.8f, 0.1f);
-            group.size = 8.4f;
+            group.size = Size;
+            cabinGroup.SetLODs(cabinLods);
+            cabinGroup.localReferencePoint = new Vector3(0f, 1.45f, 1.10f);
+            cabinGroup.size = CabinSize;
 
             rig.bones = bones;
             rig.rest = rest;
@@ -179,7 +194,8 @@ namespace Offroad.Trial
             rig.knuckleBone = Plan.Knuckle;
             rig.drumBone = Plan.DrumBone;
             rig.dropBone = Plan.DropArm;
-            rig.dropTurns = Plan.DropTurns;
+            rig.dropEnd = Plan.DropEnd;
+            rig.steerArm = Plan.SteerArm;
             rig.kingPin = Plan.KingPin;
             rig.steeringWheel = steering;
             rig.engineNeedle = engine;

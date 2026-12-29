@@ -70,14 +70,16 @@ namespace Offroad.Trial
             yield return Both("7-cab", new Vector3(-0.42f, 1.80f, 0.86f), new Vector3(-0.20f, 1.44f, 1.86f));
             view.fieldOfView = 34f;
             view.nearClipPlane = near;
-            Steps(rig);
-            foreach (int step in new[] { 1, 2 })
+            Steps(check, rig);
+            foreach (int step in new[] { 1, 2, 3 })
             {
                 rig.GetComponent<LODGroup>().ForceLOD(step);
+                Cab(rig).gameObject.SetActive(step < 2);
                 yield return null;
                 Take("step-" + step, new Vector3(5.6f, 0.15f, 9.4f), new Vector3(0.1f, 0.55f, 0.6f));
             }
             rig.GetComponent<LODGroup>().ForceLOD(-1);
+            Cab(rig).gameObject.SetActive(true);
 
             // Rocks: one lane after another, until the axles are twisted against each other.
             Time.timeScale = 5f;
@@ -105,6 +107,7 @@ namespace Offroad.Trial
             float lean = 0f;
             for (int a = 0; a < _truck.axles.Length; a++) lean = Mathf.Max(lean, Mathf.Abs(Mathf.DeltaAngle(rig.bones[rig.axleBone + a].localEulerAngles.z, Roll(a))));
             check.Report("the axles lean with their wheels", lean < 0.5f, $"{lean:0.00} degrees off");
+            check.Report("the steering rod reaches both its ends", Rod(rig, out string rod), rod);
             check.Report("no moving part is torn", Torn(rig, out string torn), torn);
             check.Report("the wheels follow on rocks", off < 0.001f, $"{off * 1000f:0.0} mm");
 
@@ -172,6 +175,16 @@ namespace Offroad.Trial
             check.Report("every corner has a place and a normal", bad == 0 && corners > 0, $"{bad} bad of {corners} in {meshes} meshes{first}");
         }
 
+        /// <summary>The rod between the arm on the steering box and the left swivel must not end in the air.</summary>
+        private static bool Rod(TruckRig rig, out string told)
+        {
+            Transform arm = rig.bones[rig.dropBone], swivel = rig.bones[rig.knuckleBone + 1];
+            Vector3 from = arm.localPosition + arm.localRotation * (rig.dropEnd - rig.rest[rig.dropBone]), to = swivel.localPosition + swivel.localRotation * (rig.steerArm - rig.rest[rig.knuckleBone + 1]);
+            float off = Mathf.Abs((to - from).magnitude - (rig.steerArm - rig.dropEnd).magnitude);
+            told = $"{off * 1000f:0.0} mm";
+            return off < 0.005f;
+        }
+
         /// <summary>Triangles that hang on one bone keep their size, however the axles stand.</summary>
         private static bool Torn(TruckRig rig, out string told)
         {
@@ -201,28 +214,48 @@ namespace Offroad.Trial
             return looked > 0 && worst < 0.001f;
         }
 
-        /// <summary>What each step of detail costs.</summary>
-        private static void Steps(TruckRig rig)
+        /// <summary>The cab inside has steps of its own.</summary>
+        private static LODGroup Cab(TruckRig rig)
         {
-            LOD[] lods = rig.GetComponent<LODGroup>().GetLODs();
+            foreach (LODGroup group in rig.GetComponentsInChildren<LODGroup>(true)) if (group.gameObject != rig.gameObject) return group;
+            return null;
+        }
+
+        // Triangles a step may have, with a tenth more than the plan in DESIGN.md names.
+        private static readonly long[] Budget = { 132000, 44000, 11000, 3300 }, CabBudget = { 44000, 5500 };
+
+        /// <summary>What each step of detail costs, and that it stays within the plan.</summary>
+        private static void Steps(DriveCheck check, TruckRig rig)
+        {
+            Count(check, "outside", rig.GetComponent<LODGroup>().GetLODs(), Budget);
+            LODGroup cab = Cab(rig);
+            check.Report("the cab has steps of its own", cab != null, "");
+            if (cab != null) Count(check, "cab inside", cab.GetLODs(), CabBudget);
+        }
+
+        private static void Count(DriveCheck check, string name, LOD[] lods, long[] most)
+        {
+            bool kept = lods.Length == most.Length;
+            string told = "";
             for (int i = 0; i < lods.Length; i++)
             {
-                long outside = 0, inside = 0, corners = 0, memory = 0;
-                int draws = 0, insideDraws = 0;
+                long triangles = 0, corners = 0, memory = 0;
                 var materials = new HashSet<Material>();
                 var pictures = new HashSet<Texture>();
                 foreach (Renderer look in lods[i].renderers)
                 {
                     Mesh mesh = look is SkinnedMeshRenderer skin ? skin.sharedMesh : look.GetComponent<MeshFilter>().sharedMesh;
-                    bool cab = look.name.StartsWith("Cab") || look.name.StartsWith("Steering") || look.name.StartsWith("Needle");
-                    long count = mesh.GetIndexCount(0) / 3;
+                    triangles += mesh.GetIndexCount(0) / 3;
                     corners += mesh.vertexCount;
-                    if (cab) { inside += count; insideDraws++; } else { outside += count; draws++; materials.Add(look.sharedMaterial); }
+                    materials.Add(look.sharedMaterial);
                     foreach (string slot in look.sharedMaterial.GetTexturePropertyNames()) { Texture t = look.sharedMaterial.GetTexture(slot); if (t != null) pictures.Add(t); }
                 }
                 foreach (Texture t in pictures) memory += Profiler.GetRuntimeMemorySizeLong(t);
-                Debug.Log($"DRIVECHECK INFO step {i}: outside {outside} triangles, {draws} draws, {materials.Count} materials; cab inside {inside} triangles, {insideDraws} draws; {corners} corners; textures {memory / 1048576f:0.0} MB here");
+                if (i < most.Length) kept &= triangles <= most[i];
+                told += (i > 0 ? " / " : "") + triangles;
+                Debug.Log($"DRIVECHECK INFO {name}, step {i}: {triangles} triangles, {lods[i].renderers.Length} draws, {materials.Count} materials, {corners} corners; textures {memory / 1048576f:0.0} MB here");
             }
+            check.Report($"triangles {name} are within the plan", kept, told);
         }
 
         // ---- Driving and pictures, as in DriveCheck

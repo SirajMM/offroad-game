@@ -35,16 +35,14 @@ namespace Offroad.Trial
         public static Vector3 ArmAxle(int axle, float side) => new Vector3(side * 0.50f, Rest - 0.12f, AxleZ[axle] + 0.05f);
         public static Vector3 UpperFrame(int axle) => new Vector3(axle == 1 ? -0.30f : 0.30f, 0.27f, AxleZ[axle] + 0.62f);
         public static Vector3 UpperAxle(int axle) => new Vector3(axle == 1 ? -0.13f : 0.13f, Rest + 0.20f, AxleZ[axle]);
-        public static Vector3 DamperHigh(int axle, float side) => axle == 0 ? new Vector3(side * 0.640f, 0.50f, AxleZ[0] - 0.27f) : new Vector3(side * 0.60f, 0.46f, AxleZ[axle] - 0.26f);
-        public static Vector3 DamperLow(int axle, float side) => axle == 0 ? new Vector3(side * 0.645f, Rest + 0.06f, AxleZ[0] - 0.16f) : new Vector3(side * 0.62f, Rest - 0.06f, AxleZ[axle] - 0.16f);
+        public static Vector3 DamperHigh(int axle, float side) => axle == 0 ? new Vector3(side * 0.622f, 0.50f, AxleZ[0] - 0.27f) : new Vector3(side * 0.60f, 0.46f, AxleZ[axle] - 0.26f);
+        public static Vector3 DamperLow(int axle, float side) => axle == 0 ? new Vector3(side * 0.635f, Rest + 0.06f, AxleZ[0] - 0.16f) : new Vector3(side * 0.62f, Rest - 0.06f, AxleZ[axle] - 0.16f);
         /// <summary>Leaf spring of the front axle: half its length, how far from the middle it lies, height of its eyes and of its top over the axle.</summary>
         public const float LeafReach = 0.78f, LeafX = 0.530f, LeafWide = 0.080f, LeafEye = -0.020f, LeafMiddle = -0.095f;
         /// <summary>How far a leaf goes along with the axle, by its share of the way from the axle to the eye: a bar held in the middle and loaded at its end.</summary>
         public static float LeafShare(float way) { float t = Mathf.Clamp01(Mathf.Abs(way)); return 1f - (3f * t * t - t * t * t) * 0.5f; }
         // Steering box on the left rail: the arm swings fore and aft round Drop, the rod pushes the left swivel.
         public static readonly Vector3 Drop = new Vector3(-0.615f, 0.230f, 3.300f), DropEnd = new Vector3(-0.615f, -0.055f, 3.300f), SteerArm = new Vector3(-0.700f, Rest + 0.200f, AxleZ[0] + 0.120f);
-        /// <summary>Degrees the arm swings for a degree of the wheels, so that the rod keeps its length.</summary>
-        public const float DropTurns = 0.53f;
         public static Vector3 TieEnd(float side) => new Vector3(side * 0.74f, Rest - 0.02f, AxleZ[0] - 0.24f);
         public static readonly Vector3 KingPin = new Vector3(0.86f, Rest, AxleZ[0]);
         // The front differential sits to the right, in line with the output of the transfer case.
