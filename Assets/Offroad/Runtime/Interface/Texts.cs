@@ -91,8 +91,8 @@ namespace Offroad
         public const string Size = "Control size", SizeNote = "Buttons, steering and pedals";
         public const string Resolution = "Automatic resolution", ResolutionNote = "Draws less sharply when the phone gets slow. Off: stays as it is now";
         public const string FrameRate = "Show the frame rate", FrameRateNote = "Development only. Pictures drawn in a second";
-        public const string Tyres = "Tyres", TyresNote = "Development only. New: they give way over stones and logs. Being tested";
-        public const string Ruts = "Ruts on the routes", RutsNote = "Development only. Wheels leave them on all soft ground";
+        public const string Tyres = "Tyres", TyresNote = "Development only. New: they give way over stones";
+        public const string Ruts = "Ruts on the routes", RutsNote = "Development only. On all soft ground";
         public const string Letters = "Text size", LettersNote = "On every page and while driving";
         public const string Movement = "Movement", MovementNote = "The slow camera in the menu, and pages that fade";
         public const string Units = "Speed", UnitsNote = "On the driving display";

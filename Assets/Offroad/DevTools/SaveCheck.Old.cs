@@ -54,9 +54,9 @@ namespace Offroad
             else
             {
                 // It was saved on tyres that do not give way. On these it stands a little lower, but in the same place.
-                Vector3 off = _body.position - new Vector3(v.X, v.Y, v.Z);
+                Vector3 away = _body.position - new Vector3(v.X, v.Y, v.Z);
                 float turned = Quaternion.Angle(_body.rotation, new Quaternion(v.TurnX, v.TurnY, v.TurnZ, v.TurnW));
-                _check.Report($"phase {phase}: on other tyres it stands where it stood", new Vector2(off.x, off.z).magnitude < 0.05f && Mathf.Abs(off.y) < 0.12f && turned < 2f, $"{off.x * 100f:0.0} {off.z * 100f:0.0} cm aside, {off.y * 100f:0.0} up, turned {turned:0.0} degrees");
+                _check.Report($"phase {phase}: on other tyres it stands where it stood", new Vector2(away.x, away.z).magnitude < 0.05f && Mathf.Abs(away.y) < 0.12f && turned < 2f, $"{away.x * 100f:0.0} {away.z * 100f:0.0} cm aside, {away.y * 100f:0.0} up, turned {turned:0.0} degrees");
             }
 
             var place = new Vector3(v.X, v.Y, v.Z);
