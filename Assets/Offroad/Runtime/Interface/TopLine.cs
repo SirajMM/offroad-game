@@ -12,6 +12,7 @@ namespace Offroad
         private string _shown = "";
         private float _x, _y, _width, _scale = 1f, _since;
         private int _frames, _shownRate = -1;
+        private bool _counts;
 
         public TopLine(RectTransform inside)
         {
@@ -23,6 +24,7 @@ namespace Offroad
             _ratePlate = Ui.Draw(Ui.Apart("Rate", inside), Shape.Panel, Look.Panel, "Rate plate");
             _rate = Ui.Head(_ratePlate.transform, "", 11f, Look.Text, TextAlignmentOptions.Capline);
             _rate.characterSpacing = 2f;
+            _ratePlate.gameObject.SetActive(false);
         }
 
         /// <summary>The frame rate is for those who build the game, and only when they ask for it.</summary>
@@ -71,10 +73,10 @@ namespace Offroad
                 }
             }
             float now = Time.unscaledTime;
-            if (_ratePlate.gameObject.activeSelf != rate)
+            if (rate != _counts)
             {
-                _ratePlate.gameObject.SetActive(rate);
-                _rate.text = ""; // until something was counted
+                _counts = rate;
+                _ratePlate.gameObject.SetActive(false); // until something was counted
                 _shownRate = -1;
                 _since = now;
                 _frames = 0;
@@ -86,6 +88,7 @@ namespace Offroad
             _since = now;
             _frames = 0;
             if (shown == _shownRate) return;
+            if (_shownRate < 0) _ratePlate.gameObject.SetActive(true);
             _shownRate = shown;
             _rate.SetText(Texts.FramesPerSecond, shown);
         }

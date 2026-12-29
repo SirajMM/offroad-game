@@ -213,7 +213,8 @@ namespace Offroad
             if (problem != null)
             {
                 Go(Shown.Menu);
-                Tell(Texts.CannotStart + problem);
+                Debug.LogWarning("No new game: " + problem);
+                Tell(Texts.CannotStart);
                 return;
             }
             _straightOn = true;

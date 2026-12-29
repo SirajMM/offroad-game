@@ -19,7 +19,7 @@ namespace Offroad
         public const string KeptCopy = "The old saved game stays on this device as a copy. The game itself cannot bring it back yet.";
         public const string LostMoney = "Your money, ${0}", LostJobs = "{0} jobs done, and your best pay for each", LostJob = "1 job done, and your best pay";
         public const string LostUnderway = "The job under way: {0}", LostCargo = "{0}, with the cargo on the bed", LostTruck = "Where the truck stands, and how it is set up";
-        public const string CannotStart = "A new game cannot be started now: ";
+        public const string CannotStart = "The new game could not be saved, so your old one goes on. Is the storage full?";
 
         // While loading
         public const string Loading = "LOADING", LoadLand = "Reading the land", LoadField = "Laying out the field", LoadHills = "Raising the hills", LoadRoutes = "Cutting the roads into the hills",
