@@ -28,6 +28,7 @@ Shader "Trial/Cover"
             #include "../Shaders/TrialLight.hlsl"
 
             #include "../Shaders/TrialPiece.hlsl"
+            #include "Assets/Offroad/Shaders/OffroadRuts.hlsl"
             float _End;
 
             CBUFFER_START(UnityPerMaterial)
@@ -100,6 +101,15 @@ Shader "Trial/Cover"
                         p.y *= 1 - 0.9 * saturate(press * 2);
                         p.xz += from / max(d, 0.05) * press * i.color.a * 0.2;
                     }
+                // In a rut they stay down.
+                float2 inRuts = piece.at.xz - _RutPlace.xy;
+                UNITY_BRANCH
+                if (_RutPlace.w > 0 && dot(inRuts, inRuts) < 484)
+                {
+                    float laid = saturate(RutDepth(piece.at.xz) * 60 - 0.2);
+                    p.y *= 1 - 0.88 * laid;
+                    p.xz += float2(s, c) * (laid * i.color.a * 0.10);
+                }
                 #endif
                 Seen o;
                 o.positionWS = piece.at + p;
