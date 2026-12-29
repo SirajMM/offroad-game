@@ -1,0 +1,130 @@
+# Reference data
+
+What real trucks, tyres and soils do, where that was read, and how far the simulation is from it. Milestones A1 and A2 of the [roadmap](roadmap.md#a-simulation-engine).
+
+**How it works.** The same figures are in `Tests.Headless/reference.values.txt`. `ReferenceTests.cs` calculates each one with the classes and the asset of the game
+and prints how far off it is, with every run of the tests without Unity.
+
+- A figure outside its limits is **shown, not corrected**. Changing the physics is a task of its own and needs the owner's yes.
+- The run fails when a figure cannot be calculated, or when one that was inside its limits has left them.
+- A new figure goes into the file, into `ReferenceTests.cs` and into this document; a test holds the three together.
+
+| Evidence | Means |
+|---|---|
+| read | The figure stands in the source, which was opened and read on 29 December 2026 |
+| excerpt | Seen only in the text a search showed. To be read in full before anything is built on it |
+| judgement | No source found. The limits are an opinion |
+
+"Read" says that the published figure is real, not that it fits our truck exactly: what had to be assumed for the comparison stands under each table.
+Documents that exist only as a file to download were not opened; they are listed [below](#where-better-data-is).
+
+## Engine and drivetrain
+
+| Figure | Published | Limits | Game | | Evidence, source |
+|---|---|---|---|---|---|
+| `engine.peak-torque` | 640 to 1226 N m | the same | 900 | inside | read: 640 at 1500 rpm in the first [Ural-4320](https://en.wikipedia.org/wiki/Ural-4320), 1177 and 1226 in the [Ural-M](https://uralaz.ru/en/models/ural-m/ural-m-onboard-cabover/) |
+| `engine.peak-torque-speed` | 1200 to 1700 rpm | the same | 1156 | **outside, -3.7 %** | excerpt: [6.7 litre truck engine, 286 hp, 951 N m](https://www.scribd.com/document/558067225/Cargo-2429-286hp). Read: 1300 to 1600 in the Ural-M |
+| `engine.share-at-800` | 0.77 of the peak | 10 % | 0.865 | **outside, +1.8 %** | excerpt, the same engine: 733 N m |
+| `engine.share-at-1000` | 0.77 | 10 % | 0.952 | **outside, +12 %** | excerpt, the same: 733 N m |
+| `engine.share-at-1100` | 0.92 | 10 % | 0.983 | inside | excerpt, the same: 877 N m |
+| `engine.share-at-1700` | 1.00 | 10 % | 0.950 | inside | excerpt, the same: 951 N m |
+| `engine.power` | 132 to 228 kW | the same | 166 | inside | read: 132 and 177 kW in the [Ural-4320](https://en.wikipedia.org/wiki/Ural-4320), 310 hp in the Ural-M |
+| `engine.drag-at-1000` | 50 to 165 N m | the same | 109 | inside | judgement. Excerpts from the European Commission's truck calculation show -35 to -115 N m for one engine and -164 N m for another, without saying how large they are |
+| `drive.low-range` | 2.07 times | 10 % | 2.2 | inside | read: 2.15 against 1.04 in the [Ural-M](https://uralaz.ru/en/models/ural-m/ural-m-onboard-cabover/) |
+
+Our engine pulls more at 1000 rpm than a real one of its strength: probably because its turbocharger does not give full pressure yet (judgement). That makes starting off and climbing slowly
+easier than it should be. The curve to compare with belongs to another make, so its shape counts, not its height.
+
+## Tyres
+
+| Figure | Published | Limits | Game | | Evidence, source |
+|---|---|---|---|---|---|
+| `tyre.radius` | 0.59 m | 0.57 to 0.61 | 0.55 | **outside, -3.5 %** | read: size [425/85 R21](https://uralaz.ru/en/models/ural-m/ural-m-onboard-cabover/), which is 0.63 m without load; 3 to 9 % less under load is judgement |
+| `tyre.width` | 0.425 m | 10 % | 0.40 | inside | read, the same size |
+| `tyre.grip-on-dry-road` | 0.749 of the load | 13 % | 0.85 | **outside, +0.2 %** | read: [truck tyres on dry concrete](https://www.mdpi.com/2076-3417/15/22/12269), a curve through measurements by Segel and Ervin, 1981 |
+| `tyre.grip-at-double-load` | 0.883 times | 5 % | 1.000 | **outside, +7.5 %** | read, the same curve: grip goes with load to the power of -0.179 |
+| `tyre.cornering-stiffness` | 289 kN/rad | 40 % | 107 | **outside, -38 %** | read: measured on a [315/80 R22.5](https://www.mdpi.com/2227-7390/11/11/2462/htm) at 8.5 bar |
+| `tyre.cornering-stiffness-at-double-load` | above 1 | 1.2 to 2.0 times | 1.000 | **outside, -17 %** | judgement on how much. That more load gives more side force is read in the [same paper](https://www.mdpi.com/2227-7390/11/11/2462/htm) |
+| `tyre.slip-stiffness` | 8 to 20 loads for a slip of 1 | the same | 5.3 | **outside, -34 %** | judgement |
+| `tyre.relaxation-length` | about the wheel's radius, 0.55 m | 50 % | 0.47 | inside | read: a [rule of thumb by Pacejka](https://en.wikipedia.org/wiki/Relaxation_length), at the usual load |
+
+- **Grip:** the paper does not say at which load the 0.749 counts, nor whether it is the peak or sliding. A load twice as large changes it by 13 %; that is the limit.
+- **Cornering stiffness:** the paper says "nominal conditions"; compared at 40 kN, which is assumed. It is a road tyre with more than twice our pressure, so part of the
+  difference is real. The larger finding is the line after it: our tyre is as stiff under 20 kN as under 40.
+- **Stiffness against pressure:** the same road tyre is measured at 1128 N/mm up and down at 8.5 bar, and calculated at 706 at 4.3 bar and 1506 at 12.8. We have nothing
+  to compare: our tyre does not give way up and down at all (milestone A9).
+- **Grip against slip:** no curve for a truck tyre was found that could be read. `SlideRatio` and `SlideSpeed` stay judgement.
+
+## Rolling
+
+| Figure | Published, of the weight | Game | | Evidence, source |
+|---|---|---|---|---|
+| `rolling.asphalt` | 0.006 to 0.010 | 0.008 | inside | read: [truck tyre on asphalt](https://www.engineeringtoolbox.com/rolling-friction-resistance-d_1303.html) |
+| `rolling.gravel` | 0.02 to 0.08 | 0.022 | inside | read, the same: car tyre, 0.02 rolled, 0.04 to 0.08 loose |
+| `rolling.earth` | 0.04 to 0.08 | 0.049 | inside | read, the same: car tyre, medium hard soil |
+| `rolling.sand` | 0.2 to 0.4 | 0.228 | inside | read, the same: car tyre, loose sand |
+| `rolling.mud` | 0.1 to 0.35 | 0.219 | inside | judgement |
+
+Towed at 1.5 m/s with 12.4 t; asphalt and gravel at 3.2 bar, the rest at 2.4.
+
+## Soil
+
+Values for Bekker's formula: pressure = (kc / width + kphi) x depth^n. Units kN and m.
+
+| Soil | kc | kphi | n | Cohesion, kPa | Friction angle | Source, all read |
+|---|---|---|---|---|---|---|
+| Dry sand | 0.99 | 1520 | 1.10 | - | - | [table B2](https://ar5iv.labs.arxiv.org/html/2506.22579) of a paper on wheel loaders |
+| LETE sand | 102 | 5300 | 0.79 | 1.3 | 31.1 | the same; the last two from the [Chrono project](https://mail-archive.com/projectchrono@googlegroups.com/msg01991.html) |
+| Sand | 1.0 | 1529 | 1.08 | 0.2 | 27.0 | [paper on estimating soil](https://ar5iv.arxiv.org/html/1908.00130), table II |
+| Sandy loam | 11.9 | 674 | 0.81 | - | - | [table B2](https://ar5iv.labs.arxiv.org/html/2506.22579) |
+| Sandy loam | 5.3 | 1515 | 0.7 | 1.7 | 29.0 | [paper on estimating soil](https://ar5iv.arxiv.org/html/1908.00130), table VI |
+| Clay | 13.2 | 692 | 0.5 | 4.14 | 13.0 | the same |
+| Lean clay, WES 32 | 1.52 | 119 | 0.15 | - | - | [table B2](https://ar5iv.labs.arxiv.org/html/2506.22579) |
+| Heavy clay, WES 40 | 1.84 | 103 | 0.11 | - | - | the same |
+| Soft snow | 6.16 | 149 | 1.53 | - | - | the same |
+
+These papers quote older measurements; those were not read. The two sandy loams differ by more than two times, which is how far soils of one name lie apart.
+
+| Figure | From the values above | Limits | Game | | Evidence, source |
+|---|---|---|---|---|---|
+| `soil.sand-grip` | 0.51 to 0.62 | the same | 0.55 | inside | read: sand and LETE sand |
+| `soil.wet-earth-grip` | 0.57 | 15 % | 0.55 | inside | read: sandy loam |
+| `soil.mud-grip` | 0.27 | 30 % | 0.50 | **outside, +43 %** | read: clay |
+| `soil.sand-sinking` | 0.156 m | a third | 0.170 | inside | read: dry sand |
+| `soil.mud-sinking` | 0.355 m | a third | 0.183 | **outside, -23 %** | read: lean clay |
+| `soil.deep-mud-sinking` | 0.437 m | a third | 0.392 | inside | read: heavy clay |
+
+- **Grip** of soil is tan(friction angle) + cohesion / pressure on the ground, with 100 kPa taken for the pressure (judgement).
+- **Sinking** is Bekker's formula added up under a stiff wheel of our size with 20.3 kN on it. A real tyre flattens and sinks less.
+- **Which soil is our mud** is judgement: mud has no published name. Lugs that reach firm ground under the mud grip better than the clay alone, so 0.27 is the low end.
+- **Snow:** ours is packed, the published one is soft and deep. Not compared. Kept here for [A14 and A15](roadmap.md#a-simulation-engine).
+
+## The whole truck
+
+| Figure | Published | Limits | Game | | Evidence, source |
+|---|---|---|---|---|---|
+| `truck.kerb-mass` | 7370 to 9800 kg | the same | 9500 | inside | read: [Ural-M chassis](https://uralaz.ru/en/models/ural-m/ural-m-chassis/) and flatbed |
+| `truck.top-speed` | 75 to 85 km/h | the same | 82 | inside | read: 75 and 82 in the [Ural-4320](https://en.wikipedia.org/wiki/Ural-4320), 85 in the Ural-M |
+| `truck.stop-from-50-mph` | at most 65.8 m | 25.0 to 65.8 | 40.2 | inside | read: [US rule 121](https://www.law.cornell.edu/cfr/text/49/571.121), loaded single truck, 216 feet |
+| `truck.steepest-climb` | at least 60 % | from 60 | 81 | inside | read: [M1083](https://man.fas.org/dod-101/sys/land/m1083.htm), 6x6 with 4.5 t; the [MTVR](https://handwiki.org/wiki/Engineering:Medium_Tactical_Vehicle_Replacement) has 60 % too |
+| `truck.parking-brake` | at least 20 % | from 20 | 45 | inside | read: [US rule 121](https://www.law.cornell.edu/cfr/text/49/571.121), up and down, loaded |
+| `truck.turning-radius` | 11.4 m | 15 % | 10.2 | inside | excerpt: [Ural-4320](https://deagel.com/armies/ural-4320/a002606), wheel not stated |
+| `truck.tipping` | 0.40 to 0.70 g | the same | 0.746 | **outside, +6.6 %** | read: [0.5 g half loaded, 0.7 g light](https://www.mdpi.com/2076-3417/15/22/12269), road trucks; 40 % side slope for the loaded [MTVR](https://handwiki.org/wiki/Engineering:Medium_Tactical_Vehicle_Replacement) |
+
+- **Stopping:** a rule says what a truck must reach, not what it does. The low limit is what grip of 1.02, that of the test road, allows at best.
+- **Climbing and stopping** are worked out with the load moving between the axles, but without the swing of the springs. On asphalt.
+- **Turning** is worked out from the steering angle alone; the driven circle in Unity is 10.8 m.
+- **Tipping** is worked out with the body leaning on its springs; the tilt table in Unity gives 0.74 g.
+
+Further checks against published figures, older than this list, are in `Program.RealWorld` and in [game.md](game.md#compared-with-real-trucks). Their source for grip on
+gravel, snow and ice could not be opened again on 29 December 2026.
+
+## Where better data is
+
+Found, but only as a file to download, behind a payment, or refused to a program. Worth reading by a person before A6, A8 or A9 is switched on:
+
+- University of Michigan, truck tyre [braking and cornering measurements](https://deepblue.lib.umich.edu/bitstream/handle/2027.42/867/79336.0001.001.pdf;sequence=2), and the "Factbook" of heavy truck parts, DOT HS 807 125
+- US Department of Transportation, [48 formulas for the grip of six truck tyres](https://rosap.ntl.bts.gov/view/dot/68266) against load, speed and road
+- University of Pretoria, [large off-road tyres](https://repository.up.ac.za/bitstreams/f083a6c7-7e70-4adb-97fa-270d6b3a70fb/download) of the kind our truck has: the best match for stiffness and relaxation length
+- Segel and Ervin, Vehicle System Dynamics 10, 1981: the measurements behind the grip curve above
+- J. Y. Wong, Theory of Ground Vehicles: soil values with moisture
