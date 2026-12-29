@@ -17,7 +17,7 @@ namespace Offroad
 
         private const float Near = 8f, Slow = 0.3f, Every = 30f; // m; m/s; s between saves
         private const string FileName = "trailer";
-        private static readonly Vector3 Home = new Vector3(-12f, 0.4f, -18f); // beside where a new game starts
+        private static readonly Vector3 Home = new Vector3(-12f, 0f, -18f); // beside where a new game starts
 
         public TruckController truck;
         public TrackLook look;
@@ -82,7 +82,7 @@ namespace Offroad
             if (!good)
             {
                 if (s != null) Debug.LogWarning("Saved trailer: something is in its way now, so it stands at the start.");
-                Trailer.Stand(Home, Quaternion.identity);
+                Trailer.PutDown(Home, 0f);
             }
             _next = 0f;
         }
@@ -112,7 +112,7 @@ namespace Offroad
             if (now == Offer.Closer) { Tell?.Invoke(string.Format(Texts.BackUp, Away.ToString("0.0"))); return; }
             if (Mathf.Abs(truck.State.Speed) > Slow) { Tell?.Invoke(Texts.StopFirst); return; }
             if (now == Offer.LetGo) Trailer.Uncouple();
-            else if (now == Offer.StandUp) Trailer.Stand(Trailer.transform.position + Vector3.up, Quaternion.Euler(0f, Trailer.transform.eulerAngles.y, 0f));
+            else if (now == Offer.StandUp) Trailer.PutDown(Trailer.transform.position, Trailer.transform.eulerAngles.y);
             else if (!Trailer.Couple(truck, TrailerBuilder.Hitch)) { Tell?.Invoke(Texts.NotStraight); return; }
             Tell?.Invoke(now == Offer.LetGo ? Texts.TrailerOff : now == Offer.StandUp ? Texts.TrailerUp : Texts.TrailerOn);
             _next = Time.unscaledTime + 3f; // when it hangs on the hook, or stands on its leg

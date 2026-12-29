@@ -170,7 +170,6 @@ namespace Offroad
             float top = bottom - steer - 10f, cable = Mathf.Max(wheel * size, 190f * text, towing ? round * 3f + 42f : 0f), cableTop = top - WinchPanel.High(text);
             _cable.Stowed.Arrange(X(edge + 2f, round), top - roundHigh, round, text);
             _recover.Arrange(X(edge + 2f + round + 20f, round), top - roundHigh, round, text);
-            _trailer.Arrange(X(edge + 2f + (round + 20f) * 2f, round), top - roundHigh, round, text);
             Ui.At(_held, 0f, 0f, round, round);
 
             // The strip between them, and what it has no room for: at the side above the winch if that is free, else right above the strip.
@@ -185,6 +184,11 @@ namespace Offroad
             RectTransform plate = _dash.WheelPlate;
             bool beside = aside || second.x <= 0f || (mirrored ? plate.anchoredPosition.x + second.x < width - edge - cable - 6f : plate.anchoredPosition.x > edge + cable + 6f);
             _cable.Arrange(X(edge, cable), beside ? top : Mathf.Min(top, _dash.Top - 8f), cable, text);
+            // The same for the third button there, and it leaves the place for loading free.
+            float third = edge + 2f + (round + 20f) * 2f, end = third + round + 14f * text, ends = mirrored ? width - middle : middle, thirdTop = top - roundHigh;
+            if (!aside && second.x > 0f && (mirrored ? plate.anchoredPosition.x + second.x > width - end : plate.anchoredPosition.x < end))
+                thirdTop = Mathf.Min(thirdTop, _dash.Top - 8f - roundHigh - (Mathf.Abs(ends - X(third, round) - round * 0.5f) < 90f + round * 0.5f + 14f * text ? 64f : 0f));
+            _trailer.Arrange(X(third, round), thirdTop, round, text);
             Ui.At(_load.Rect, (mirrored ? width - middle : middle) - 90f, _dash.Top - 10f - 54f, 180f, 54f);
             _loadWord.fontSize = Look.Word * Mathf.Min(text, 1.15f);
             Ui.At(_loadWord, 0f, 0f, 180f, 54f);

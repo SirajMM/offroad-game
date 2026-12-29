@@ -114,6 +114,34 @@ namespace Offroad
             Physics.SyncTransforms();
         }
 
+        /// <summary>Sets it down on its wheels at a place on the ground, looking that way.</summary>
+        public void PutDown(Vector3 near, float yaw)
+        {
+            var heading = Quaternion.Euler(0f, yaw, 0f);
+            var ground = new Vector3[_wheels.Length];
+            Vector3 middle = Vector3.zero, along = Vector3.zero, across = Vector3.zero, mounts = Vector3.zero;
+            for (int i = 0; i < ground.Length; i++)
+            {
+                Vector3 mount = Mount(i), p = near + heading * new Vector3(mount.x, 0f, mount.z);
+                ground[i] = new Vector3(p.x, near.y, p.z);
+                float highest = float.MinValue;
+                foreach (RaycastHit hit in Physics.RaycastAll(new Vector3(p.x, near.y + 20f, p.z), Vector3.down, 60f, groundMask, QueryTriggerInteraction.Ignore))
+                    if (hit.point.y > highest && hit.rigidbody == null) ground[i].y = highest = hit.point.y;
+                middle += ground[i] / ground.Length;
+                mounts += mount / ground.Length;
+            }
+            for (int i = 0; i < ground.Length; i++)
+            {
+                along += (ground[i] - middle) * (Mount(i).z - mounts.z);
+                across += (ground[i] - middle) * (Mount(i).x - mounts.x);
+            }
+            Vector3 up = Vector3.Cross(along, across).normalized;
+            float over = 0f;
+            foreach (Vector3 p in ground) over = Mathf.Max(over, Vector3.Dot(p - middle, up));
+            var turn = Quaternion.LookRotation(along, up);
+            Stand(middle - turn * mounts + up * (spec.Suspension.Travel + spec.Tyre.Radius + over), turn);
+        }
+
         /// <summary>
         /// Hooks it to the truck if ring and hook are close and both stand still. The last bit is closed slowly, as the driver does it
         /// with the jack and by pulling the drawbar round, so that nothing jumps.

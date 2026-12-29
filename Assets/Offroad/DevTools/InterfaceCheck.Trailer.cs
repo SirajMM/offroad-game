@@ -32,7 +32,7 @@ namespace Offroad
             Transform r = _use.Trailer.transform;
             Vector3 home = r.position;
             yield return Drive(4f, 4f);
-            Report("switched on, it stands beside the start", _use.Trailer != null && r.up.y > 0.99f && Vector3.Distance(home, r.position) < 0.01f && Vector3.Distance(r.position, _screens.truck.transform.position) < 20f, $"at {r.position:0.0}");
+            Report("switched on, it stands beside the start", _use.Trailer != null && r.up.y > 0.99f && Vector3.Distance(home, r.position) < 0.01f && Vector3.Distance(r.position, _screens.truck.transform.position) < 20f, $"at {r.position:0.0}, moved {Vector3.Distance(home, r.position) * 1000f:0} mm, upright {r.up.y:0.000}");
             Report("far away there is no button for it", Button(Texts.HookUp) == null, $"{_use.Away:0.0} m");
             yield return Snap("20-trailer-home", false);
 
@@ -66,14 +66,15 @@ namespace Offroad
             yield return Same("on the flat");
             _use.Trailer.SetLoad(_use.Trailer.spec.MostLoad);
             _use.Trailer.Uncouple();
-            _use.Trailer.Stand(new Vector3(-60f, 0.4f, 100f), Quaternion.identity);
-            Stand(20f, 25f);
+            _use.Trailer.PutDown(new Vector3(-60f, 0f, 100f), 0f);
+            _screens.truck.MoveTo(new Vector3(20f, 16f * Mathf.Tan(15f * Mathf.Deg2Rad) + 0.5f, 36f), 0f); // the hill begins at z 20
+            _screens.run.Moved();
             yield return Drive(3f, 3f);
             _use.Trailer.StandBehind(_screens.truck, TrailerBuilder.Hitch, 0.05f);
             yield return Drive(0.1f);
             _use.Press();
             yield return Drive(6f, 3f);
-            Report("hooked up on the 15 degree hill, loaded", _use.Trailer.Locked && _screens.truck.transform.position.y > 1f, $"height {_screens.truck.transform.position.y:0.0} m");
+            Report("hooked up on the 15 degree hill, loaded", _use.Trailer.Locked && _screens.truck.transform.position.y > 1f, $"height {_screens.truck.transform.position.y:0.0} m, {_use.Away * 1000f:0} mm apart: {_said}");
             yield return Same("on the hill");
             Report("with its load", _use.Trailer.Load == _use.Trailer.spec.MostLoad, $"{_use.Trailer.Load:0} kg");
 
@@ -85,7 +86,7 @@ namespace Offroad
 
             // Alone.
             _use.Trailer.SetLoad(0f);
-            _use.Trailer.Stand(new Vector3(-50f, 0.4f, 100f), Quaternion.Euler(0f, 30f, 0f));
+            _use.Trailer.PutDown(new Vector3(-50f, 0f, 100f), 30f);
             Stand(-40f, 70f);
             yield return Drive(4f, 2f);
             Vector3 place = _use.Trailer.transform.position;
@@ -102,10 +103,10 @@ namespace Offroad
             bool lay = r.up.y < 0.7f;
             yield return Tap(Texts.HookUp); // its name stays, what it says changes
             yield return Drive(4f, 2f);
-            Report("lying on its side it can be put upright", lay && r.up.y > 0.99f && !_use.Trailer.Coupled, _said);
+            Report("lying on its side it can be put upright", lay && r.up.y > 0.99f && !_use.Trailer.Coupled, $"lay {lay}, upright {r.up.y:0.000}: {_said}");
 
             // Nothing overlaps with a third button in the row.
-            _use.Trailer.Stand(new Vector3(0f, 0.4f, 44f), Quaternion.identity);
+            _use.Trailer.PutDown(new Vector3(0f, 0f, 44f), 0f);
             Stand(0f, 55f);
             yield return Drive(2f, 2f);
             Report("the button is there for the next check", Button(Texts.HookUp) != null, $"{_use.Away:0.0} m");
