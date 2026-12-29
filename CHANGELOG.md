@@ -4,6 +4,7 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **Less air makes the new tyres softer** (A9, on trial and switched off). The loaded truck sits 5 cm into its tyres at 1 bar instead of 3, after published figures.
 - **Solid axles, on trial and switched off** (first step of A7). Left and right wheel sit on one beam: a stone under one lifts its side, and both lean with it. Springs are 1.0 m apart, with a
   bar that keeps the truck as stiff against leaning as before. Third choice under Tyres in the settings of development builds. Without it the truck drives as before, to the last bit.
   Not yet measured on a phone.

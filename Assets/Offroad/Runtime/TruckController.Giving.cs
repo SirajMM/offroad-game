@@ -17,7 +17,7 @@ namespace Offroad
         private WheelGround _under;
         private float[] _stop;
         private Vector3[] _wall;
-        private float _treadRate;
+        private float _treadRate, _ratedFor; // N/m³, and the pressure it was worked out for, bar
         private (float, float) _balanced; // travel and spring rate that the middle of the body was worked out for
 
         /// <summary>
@@ -50,7 +50,7 @@ namespace Offroad
             _under = new WheelGround();
             _stop = new float[_given.Length];
             _wall = new Vector3[_given.Length];
-            _treadRate = TyreGive.TreadRate(tyre, designMass / _given.Length);
+            _ratedFor = -1f;
             MakeBeams();
         }
 
@@ -77,6 +77,7 @@ namespace Offroad
         /// <summary>Load, direction and place of the contact for a wheel whose hub is here.</summary>
         private void FeelGround(int i, Vector3 hub, Vector3 velocity)
         {
+            if (_ratedFor != tyre.Pressure) (_treadRate, _ratedFor) = (TyreGive.TreadRate(tyre, designMass / _given.Length), tyre.Pressure);
             Wheel w = _wheels[i];
             w.Grounded = false;
             w.Load = 0f;

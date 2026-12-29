@@ -47,6 +47,8 @@ One step of 10 ms, for each wheel:
 |---|---|---|
 | Tyre, up and down | 600 kN/m at the usual load | Continued from a source, `trial/wheels-and-axles` |
 | Wheel with half an axle | 400 kg | Judgement |
+| The same with less air | 314 + 94 x bar, as a share: 5.2 cm in at 1 bar instead of 3.4 | A straight line through [three published points](tyres.md#a9-tyres-that-bend) of another truck tyre, at most 2.3 % off; below 4.3 bar continued |
+| What the body of the tyre carries besides its air | 0.3 bar | Judgement |
 | Damping of the tyre | 3 kN s/m | Judgement |
 | Side of the tyre against a wall | 300 kN/m, 5 kN s/m | Judgement |
 
@@ -57,7 +59,7 @@ One step of 10 ms, for each wheel:
 - The land is felt as it is drawn, at points 1 m apart. `Land.Height` itself has hidden steps of up to 93 mm in the wheel tracks, where bumps are cut off at mud holes and lay-bys.
 - The wheel rolls with its full radius, although it is pressed in by about 3 cm.
 - Stones smaller than the distance between the points can be missed.
-- Tyre pressure does not change the stiffness yet.
+- Low pressure still changes grip, rolling and sinking by the set shares of today (`Softness`). The footprint is worked out, but the soil does not ask for it before A14.
 
 ## Cost
 
