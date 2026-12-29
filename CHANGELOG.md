@@ -4,7 +4,7 @@ Newest first. Tags in brackets.
 
 ## Not released
 
-- **For judging, in development builds only:** the truck can be heard. Engine, exhaust, turbocharger, gears, tyres on stones and in mud, brake air and winch are worked out from
+- **The truck can be heard,** in development builds for now. Engine, exhaust, turbocharger, gears, tyres on stones and in mud, brake air and winch are worked out from
   the simulation, without recordings. It does not change how the truck drives.
 - **One place to read the truck, one check for every command** (0.12). Displays, effects and the coming sound read a copy of the truck's state and cannot change how it
   drives. Pedals, steering, winch, load and "Go to start" are checked where they arrive. The scripted drive is the same to the bit.

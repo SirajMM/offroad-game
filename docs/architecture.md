@@ -140,7 +140,7 @@ Why it is done like this: [decision 23](architecture-decisions.md#23-jobs-cargo-
 | `TruckInput`, `Pad`, `GuiStyles` | Keys and touch; buttons for several fingers; the look of panels |
 | `TruckSetup`, `RouteMap`, `MapPicture`, `MapLists` | The setup panel; small map and full page; the picture of the land; the lists of jobs and routes |
 | `TruckCamera`, `WheelEffects` | Camera; mud, dust and dirt |
-| `TruckSound`, `TruckVoice` (Core), `TruckSoundSource` | What is heard of the truck; the sound worked out from it; plays it where the truck is ([a trial](architecture-decisions.md#29-the-trucks-sound-is-worked-out-while-playing-to-be-judged-by-ear)) |
+| `TruckSound`, `TruckVoice` (Core), `TruckSoundSource` | What is heard of the truck; the sound worked out from it; plays it where the truck is ([why](architecture-decisions.md#29-the-trucks-sound-is-worked-out-while-playing)) |
 | `TruckModel`, `Scenery`, `Props`, `MeshBuilder` | Shapes made in code |
 | `PhoneQuality`, `WarmUp` | Resolution that adapts; first drawing behind a loading screen |
 | `SaveData`, `SaveUpgrade`, `SaveRepair` (Saving) | What is saved; older layouts; impossible values |

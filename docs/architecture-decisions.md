@@ -257,9 +257,10 @@ winch too, because `Winch` hands out values that can only be read already.
 
 **Cost:** a new value of a wheel has to be added in one more place before others can see it. That is wanted.
 
-## 29. The truck's sound is worked out while playing, to be judged by ear
+## 29. The truck's sound is worked out while playing
 
-29 December 2026, milestone E1. **Not agreed yet:** the owner listens first. Until then it plays in development builds only.
+29 December 2026, milestone E1. **Agreed by the owner** on the same day, after listening to 66 seconds of it: this is the direction.
+It stays in development builds until its cost is measured on a phone and the player can set how loud it is.
 
 | Way | Judgement |
 |---|---|
