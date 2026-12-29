@@ -26,7 +26,7 @@ namespace Offroad
     /// Offroad.Core, which has no Unity code and is tested on its own.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
-    public class TruckController : MonoBehaviour
+    public partial class TruckController : MonoBehaviour
     {
         private const int RaysPerWheel = 5;
         private const float RayArc = 55f; // degrees either side of straight down
@@ -148,6 +148,8 @@ namespace Offroad
             _steerPivot = fixedAxles > 0 ? pivot / fixedAxles : 0f;
             _powertrain = new Powertrain(powertrain, tyre, drives);
             _wheelStates = new WheelState[count];
+            MakeGiving();
+            if (_given != null) SetLoad(load);
             Record();
         }
 
@@ -183,6 +185,7 @@ namespace Offroad
             load = kilograms > 0f ? Mathf.Min(kilograms, MostLoad) : 0f; // also when it is not a number
             _body.mass = _kerbMass + load;
             _body.centerOfMass = (centreOfMass * _kerbMass + loadPosition * load) / _body.mass;
+            if (_given != null) _body.centerOfMass = WithoutWheels(_body.centerOfMass);
             _body.ResetInertiaTensor();
         }
 
@@ -235,6 +238,7 @@ namespace Offroad
             if (stretch.Count == _wheels.Length * 3)
             {
                 for (int i = 0; i < _wheels.Length; i++) _wheels[i].Stretch = (stretch[i * 3], stretch[i * 3 + 1], stretch[i * 3 + 2]);
+                if (_given != null) Rest(); // the stretched tread carries along the springs too
                 (Vector3 push, Vector3 turn) = Unrest(pull, at);
                 if (Mathf.Max(push.magnitude, turn.magnitude) < most) return Blocked();
                 // Hung up on a rock: what the rock carries is not known, but nothing has changed if every wheel carries what it did.
@@ -339,10 +343,22 @@ namespace Offroad
             Vector3 force = Physics.gravity * _body.mass + pull, torque = Vector3.Cross(at - centre, pull);
             for (int i = 0; i < _wheels.Length; i++)
             {
-                if (!_wheels[i].Grounded) continue;
+                if (!_wheels[i].Grounded)
+                {
+                    if (_given == null) continue;
+                    force += SharedAtRest(i, Vector3.zero, Vector3.zero, out Vector3 hangs);
+                    torque += hangs;
+                    continue;
+                }
                 Contact c = _contacts[i];
                 (float along, float side) = TyreModel.Standing(tyre, _wheels[i]);
                 Vector3 first = c.Normal * _wheels[i].Load + c.Forward * along, second = c.Right * side;
+                if (_given != null)
+                {
+                    force += SharedAtRest(i, first, second, out Vector3 turns);
+                    torque += turns;
+                    continue;
+                }
                 force += first + second;
                 torque += Vector3.Cross(c.Point - centre, first) + Vector3.Cross(c.Point + transform.up * rollAssist - centre, second);
             }
@@ -358,8 +374,9 @@ namespace Offroad
             float total = 0f;
             for (int i = 0; i < _wheels.Length; i++)
             {
+                if (_given != null) rest -= _wall[i];
                 if (!_wheels[i].Grounded) continue;
-                rest -= _contacts[i].Normal * _springForce[i];
+                rest -= _contacts[i].Normal * _wheels[i].Load; // at rest the same as the spring, but for the weight of a wheel that has one
                 total += _springForce[i];
             }
             for (int i = 0; i < _wheels.Length; i++)
@@ -403,6 +420,11 @@ namespace Offroad
         private void Rest()
         {
             float sprungMass = designMass / _wheels.Length;
+            if (_given != null)
+            {
+                RestGiving(sprungMass);
+                return;
+            }
             for (int i = 0; i < _wheels.Length; i++)
             {
                 const float still = 1e9f; // so much time that no damper works
@@ -426,6 +448,7 @@ namespace Offroad
             _body.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
             foreach (Wheel wheel in _wheels) wheel.Reset();
             Array.Clear(_compression, 0, _compression.Length);
+            if (_given != null) foreach (GivingWheel wheel in _given) wheel.Place(0f, 0f);
             _powertrain.Reset();
             Record();
         }
@@ -438,16 +461,26 @@ namespace Offroad
             float sprungMass = designMass / _wheels.Length;
 
             UpdateSteering(dt);
-            for (int i = 0; i < _wheels.Length; i++) ProbeGround(i, sprungMass, dt);
-            ApplyAntiRoll(sprungMass);
+            if (_given == null)
+            {
+                for (int i = 0; i < _wheels.Length; i++) ProbeGround(i, sprungMass, dt);
+                ApplyAntiRoll(sprungMass);
+            }
+            else
+            {
+                FollowSprings();
+                for (int i = 0; i < _wheels.Length; i++) ProbeGiving(i, sprungMass, dt);
+                BarOfGiving(sprungMass);
+            }
 
             for (int i = 0; i < _wheels.Length; i++)
             {
                 Wheel w = _wheels[i];
-                w.Load = w.Grounded ? _springForce[i] : 0f;
+                if (_given == null) w.Load = w.Grounded ? _springForce[i] : 0f;
                 TyreModel.StepSink(tyre, w, _kerbMass / _wheels.Length * Mathx.Gravity, dt);
                 if (!w.Grounded) continue;
                 Vector3 velocity = _body.GetPointVelocity(_contacts[i].Point);
+                if (_given != null) velocity += transform.up * _given[i].Pressing;
                 w.VelLong = Vector3.Dot(velocity, _contacts[i].Forward);
                 w.VelLat = Vector3.Dot(velocity, _contacts[i].Right);
             }
@@ -456,6 +489,11 @@ namespace Offroad
 
             for (int i = 0; i < _wheels.Length; i++)
             {
+                if (_given != null)
+                {
+                    PushGiving(i, dt);
+                    continue;
+                }
                 Wheel w = _wheels[i];
                 if (!w.Grounded) continue;
                 Contact c = _contacts[i];
@@ -544,12 +582,18 @@ namespace Offroad
                 Right = Vector3.Cross(best.normal, forward),
             };
             w.Surface = zone != null ? zone.At(best.point) : defaultSurface;
+            LookAhead(w, _contacts[i], point);
+        }
+
+        /// <param name="point">Under the hub, m.</param>
+        private void LookAhead(Wheel w, in Contact c, Vector3 point)
+        {
             w.RutAhead = 0f;
-            if (mud == null) return;
+            if (c.Mud == null) return;
             // Which way the wheel is going: by travel, or by spin when it is stuck.
             float travel = Mathf.Abs(w.VelLong) > 0.05f ? w.VelLong : w.AngularSpeed;
             float reach = tyre.Radius + 0.15f; // just past the wheel's own hollow
-            w.RutAhead = mud.DepthAt(point + forward * (travel < 0f ? -reach : reach));
+            w.RutAhead = c.Mud.DepthAt(point + c.Forward * (travel < 0f ? -reach : reach));
         }
 
         private void LeaveRut(int i)

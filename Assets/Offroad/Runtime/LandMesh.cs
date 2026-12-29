@@ -97,7 +97,8 @@ namespace Offroad
             }
             if (triangles.Count == 0) return;
 
-            var mesh = new Mesh { name = "Land", vertices = vertices, normals = normals, colors = colors, triangles = triangles.ToArray() };
+            int[] corners = triangles.ToArray();
+            var mesh = new Mesh { name = "Land", vertices = vertices, normals = normals, colors = colors, triangles = corners };
             mesh.RecalculateBounds();
             var piece = new GameObject(fine ? "Land, fine" : "Land", typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));
             piece.transform.SetParent(root, false);
@@ -105,6 +106,7 @@ namespace Offroad
             piece.GetComponent<MeshFilter>().sharedMesh = mesh;
             piece.GetComponent<MeshRenderer>().sharedMaterial = material;
             piece.GetComponent<MeshCollider>().sharedMesh = mesh;
+            piece.AddComponent<LandPiece>().Keep(vertices, corners, n, step);
         }
     }
 }
