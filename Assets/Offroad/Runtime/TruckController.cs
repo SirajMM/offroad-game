@@ -341,7 +341,13 @@ namespace Offroad
         {
             Vector3 centre = transform.TransformPoint(_body.centerOfMass);
             Vector3 force = Physics.gravity * _body.mass + pull, torque = Vector3.Cross(at - centre, pull);
-            for (int i = 0; i < _wheels.Length; i++)
+            if (_beams != null)
+                for (int a = 0; a < _beams.Length; a++)
+                {
+                    force += OnBodyAtRest(a, out Vector3 turns);
+                    torque += turns;
+                }
+            else for (int i = 0; i < _wheels.Length; i++)
             {
                 if (!_wheels[i].Grounded)
                 {
