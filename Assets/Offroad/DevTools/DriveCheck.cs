@@ -54,8 +54,12 @@ namespace Offroad
         private IEnumerator Start()
         {
             _truck = FindFirstObjectByType<TruckController>();
+<<<<<<< HEAD
             string parts = CheckMode.Parts;
             if (CheckMode.Giving) Report("the tyres give way in this run", _truck != null && _truck.GivingTyres, "");
+=======
+            string parts = CheckMode.Parts.Replace(Trial.TruckModelCheck.Word, "");
+>>>>>>> trial/truck-model
             if (_truck == null)
             {
                 Debug.Log("DRIVECHECK FAIL the game did not start; the reason is in the log");
@@ -71,6 +75,7 @@ namespace Offroad
             if (parts.StartsWith("save")) { yield return new SaveCheck(this, _folder).Run(parts.Substring(4).TrimStart('-')); Finish(); yield break; }
             if (parts == "timing" || parts == "steps" || parts == "resume") { yield return TimingCheck.Run(this, parts, new SaveCheck(this, _folder)); Finish(); yield break; }
             if (parts == "scene") { yield return SceneCheck.Run(this, _folder); Finish(); yield break; }
+            if (parts == "truckmodel") { yield return Trial.TruckModelCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "vehicle") { yield return VehicleCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "borders") { yield return BorderCheck.Run(this); Finish(); yield break; }
             if (parts == "tyres") { yield return TyreCheck.Run(this); Finish(); yield break; }
@@ -104,7 +109,11 @@ namespace Offroad
 
         private void Finish()
         {
+<<<<<<< HEAD
             if (_checked == 0) Report("something was checked", false, $"parts '{CheckMode.Parts}'");
+=======
+            Trial.TruckModelCheck.Shown(this);
+>>>>>>> trial/truck-model
             Debug.Log("DRIVECHECK " + (_failed ? "FAILED" : "PASSED"));
             if (Application.isBatchMode) Quit(_failed ? 1 : 0);
         }

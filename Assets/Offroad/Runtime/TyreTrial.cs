@@ -12,6 +12,7 @@ namespace Offroad
         public static bool Wanted = true;
 
         public TruckController truck;
+        private bool _shown; // the trial of the truck model, in this test app only
 
         private void OnEnable() => Options.Changed += Follow;
         private void OnDisable() => Options.Changed -= Follow;
@@ -19,7 +20,11 @@ namespace Offroad
 
         private void Follow()
         {
-            if (truck != null) truck.GivingTyres = Options.Is(Option.NewTyres);
+            if (truck == null) return;
+            truck.GivingTyres = Options.Is(Option.NewTyres);
+            bool shown = Options.Is(Option.NewTruck);
+            if (shown != _shown) Trial.TruckPrototype.Show(truck, shown);
+            _shown = shown;
         }
     }
 }

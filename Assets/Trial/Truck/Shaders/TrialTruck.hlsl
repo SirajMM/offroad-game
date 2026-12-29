@@ -1,0 +1,85 @@
+#ifndef TRIAL_TRUCK_INCLUDED
+#define TRIAL_TRUCK_INCLUDED
+
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+struct Attributes
+{
+    float3 positionOS : POSITION;
+    float3 normalOS : NORMAL;
+    half4 color : COLOR;          // colour as a square root, smoothness
+    float2 metres : TEXCOORD0;    // place on the surface
+    float2 atlas : TEXCOORD1;     // place in the baked picture
+    half4 stuff : TEXCOORD2;      // metal, layer of the fine structure, kind of coat, glow
+    half4 shade : TEXCOORD3;      // open to the sky, worn, dirty: for parts that are not in the picture
+};
+
+struct Varyings
+{
+    float4 positionCS : SV_POSITION;
+    float3 positionWS : TEXCOORD0;
+    half3 normalWS : TEXCOORD1;
+    float4 uv : TEXCOORD2;
+    float3 positionOS : TEXCOORD3;
+    half3 normalOS : TEXCOORD4;
+    half4 color : TEXCOORD5;
+    nointerpolation half4 stuff : TEXCOORD6;
+    half4 shade : TEXCOORD7;      // fog in the last
+};
+
+CBUFFER_START(UnityPerMaterial)
+half4 _Paint, _MudTint, _DustTint;
+half _Dirt, _Wheel, _Glow, _Age;
+float _MudLine, _Caked, _DirtLow, _DirtRange;
+CBUFFER_END
+
+Varyings Vert(Attributes i)
+{
+    Varyings o = (Varyings)0;
+    o.positionWS = TransformObjectToWorld(i.positionOS);
+    o.positionCS = TransformWorldToHClip(o.positionWS);
+    o.normalWS = TransformObjectToWorldNormal(i.normalOS);
+    o.positionOS = i.positionOS;
+    o.normalOS = i.normalOS;
+    o.uv = float4(i.metres, i.atlas);
+    o.color = half4(i.color.rgb * i.color.rgb, i.color.a);
+    o.stuff = i.stuff;
+    o.shade = half4(i.shade.rgb, ComputeFogFactor(o.positionCS.z));
+    return o;
+}
+
+// Turns a slope on the surface into the world, from how the surface runs over the screen.
+half3 Bumped(half3 normal, float3 position, float2 uv, half2 slope)
+{
+    float3 px = ddx(position), py = ddy(position);
+    float2 ux = ddx(uv), uy = ddy(uv);
+    float3 a = cross(py, normal), b = cross(normal, px), t = a * ux.x + b * uy.x, s = a * ux.y + b * uy.y;
+    float least = rsqrt(max(max(dot(t, t), dot(s, s)), 1e-20));
+    return normalize(normal + (half3)(t * (least * slope.x) + s * (least * slope.y)));
+}
+
+half4 Shaded(Varyings i, half3 albedo, half3 normal, half smoothness, half metallic, half occlusion, half3 emission, half alpha)
+{
+    InputData input = (InputData)0;
+    input.positionWS = i.positionWS;
+    input.positionCS = i.positionCS;
+    input.normalWS = normal;
+    input.viewDirectionWS = GetWorldSpaceNormalizeViewDir(i.positionWS);
+    input.shadowCoord = TransformWorldToShadowCoord(i.positionWS);
+    input.fogCoord = i.shade.w;
+    input.bakedGI = SampleSH(normal);
+    input.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS);
+    input.shadowMask = half4(1, 1, 1, 1);
+
+    SurfaceData surface = (SurfaceData)0;
+    surface.albedo = albedo;
+    surface.smoothness = smoothness;
+    surface.metallic = metallic;
+    surface.occlusion = occlusion;
+    surface.normalTS = half3(0, 0, 1);
+    surface.emission = emission;
+    surface.alpha = alpha;
+    return UniversalFragmentPBR(input, surface);
+}
+#endif

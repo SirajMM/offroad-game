@@ -92,6 +92,7 @@ namespace Offroad
         public const string Resolution = "Automatic resolution", ResolutionNote = "Draws less sharply when the phone gets slow. Off: stays as it is now";
         public const string FrameRate = "Show the frame rate", FrameRateNote = "Development only. Pictures drawn in a second";
         public const string Tyres = "Tyres", TyresNote = "Development only. New: they give way over stones and logs. Still being tested";
+        public const string TruckLook = "Truck", TruckNote = "Development only. New: the more detailed truck. Looks only, it drives the same";
         public const string Letters = "Text size", LettersNote = "On every page and while driving";
         public const string Movement = "Movement", MovementNote = "The slow camera in the menu, and pages that fade";
         public const string Units = "Speed", UnitsNote = "On the driving display";
