@@ -1,17 +1,18 @@
 # Jobs, cargo, places and ground, and what is worked out from them, written by the code of commit 6895775 before they moved out of it.
+# Left out since: the number of pieces, which was kept twice; the bed knows it (7, 8, 8, 10, 5, 3 as before).
 # A line that changes is a change of the game. How it is compared: ContentTests.cs. Written with: dotnet run -c Release --project Tests.Headless -- content
 maths f7b41bc850c784c8
-cargo logs: Logs, Logs, mass 2905, height 1.25, fragility 0.35, pieces 7
+cargo logs: Logs, Logs, mass 2905, height 1.25, fragility 0.35
 ride logs: 0.7415877 after 10 s, 0.4823362 after 20 s, lost False, all steps f7b4268444e666ce
-cargo supplies: Supplies, Crates, mass 1800, height 1.29, fragility 1, pieces 8
+cargo supplies: Supplies, Crates, mass 1800, height 1.29, fragility 1
 ride supplies: 0.26167992 after 10 s, 0 after 20 s, lost True, all steps 9cc6ac123b375944
-cargo rock-samples: Rock samples, Crates, mass 3200, height 1.29, fragility 0.6, pieces 8
+cargo rock-samples: Rock samples, Crates, mass 3200, height 1.29, fragility 0.6
 ride rock-samples: 0.55700773 after 10 s, 0.1125766 after 20 s, lost False, all steps 10aeb13432a3825e
-cargo fuel-drums: Fuel drums, Barrels, mass 1850, height 1.28, fragility 0.8, pieces 10
+cargo fuel-drums: Fuel drums, Barrels, mass 1850, height 1.28, fragility 0.8
 ride fuel-drums: 0.40934375 after 10 s, 0 after 20 s, lost True, all steps dd42d3785d50b106
-cargo stone-blocks: Stone blocks, Stone, mass 4600, height 1.09, fragility 0.2, pieces 5
+cargo stone-blocks: Stone blocks, Stone, mass 4600, height 1.09, fragility 0.2
 ride stone-blocks: 0.85233647 after 10 s, 0.70419246 after 20 s, lost False, all steps d1ffd508f0056ef2
-cargo radio-parts: Radio parts, RadioParts, mass 650, height 1.25, fragility 2.2, pieces 3
+cargo radio-parts: Radio parts, RadioParts, mass 650, height 1.25, fragility 2.2
 ride radio-parts: 0 after 10 s, 0 after 20 s, lost True, all steps b6a8e1080f322e40
 place depot: Depot, route none, along 0, at -34 -38
 place logging-camp: Logging camp, route forest-track, along 184, at 150.51079 -45.79877

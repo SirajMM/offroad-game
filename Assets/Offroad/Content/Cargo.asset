@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86f7b11f19b44a74a61d9cb94bb2a525, type: 3}
+  m_Name: Cargo
+  m_EditorClassIdentifier: 
+  list:
+    All:
+    - Id: logs
+      Name: Logs
+      Kind: 0
+      Mass: 2905
+      Height: 1.25
+      Fragility: 0.35
+    - Id: supplies
+      Name: Supplies
+      Kind: 1
+      Mass: 1800
+      Height: 1.29
+      Fragility: 1
+    - Id: rock-samples
+      Name: Rock samples
+      Kind: 1
+      Mass: 3200
+      Height: 1.29
+      Fragility: 0.6
+    - Id: fuel-drums
+      Name: Fuel drums
+      Kind: 2
+      Mass: 1850
+      Height: 1.28
+      Fragility: 0.8
+    - Id: stone-blocks
+      Name: Stone blocks
+      Kind: 3
+      Mass: 4600
+      Height: 1.09
+      Fragility: 0.2
+    - Id: radio-parts
+      Name: Radio parts
+      Kind: 4
+      Mass: 650
+      Height: 1.25
+      Fragility: 2.2

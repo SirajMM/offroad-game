@@ -11,6 +11,7 @@ namespace Offroad
     internal static class StartCheck
     {
         private static Vehicle _vehicle;
+        private static CargoTypes _cargo;
 
         public static IEnumerator Run(DriveCheck check)
         {
@@ -18,6 +19,7 @@ namespace Offroad
             var track = Object.FindFirstObjectByType<TestTrack>();
             TrackLook whole = track.look;
             _vehicle = track.vehicle;
+            _cargo = track.cargo;
             int routes = Object.FindFirstObjectByType<RouteMap>().land.Routes.Length;
 
             List<string> none = whole.Missing(routes), all = ScriptableObject.CreateInstance<TrackLook>().Missing(routes);
@@ -47,6 +49,17 @@ namespace Offroad
             JsonUtility.FromJsonOverwrite("{\"spec\":" + JsonUtility.ToJson(broken) + "}", _vehicle);
             yield return Start(check, "a truck that cannot be", whole, "Axles[1].Z: from front to back; Tyre.Radius");
             _vehicle = usual;
+
+            CargoTypes all6 = _cargo;
+            _cargo = null;
+            yield return Start(check, "no cargos", whole, "TestTrack.cargo");
+            _cargo = Object.Instantiate(all6);
+            CargoList wrong = all6.Copy();
+            wrong.All[1].Id = wrong.All[0].Id;
+            wrong.All[2].Mass = 0f;
+            JsonUtility.FromJsonOverwrite("{\"list\":" + JsonUtility.ToJson(wrong) + "}", _cargo);
+            yield return Start(check, "cargos that cannot be", whole, "the Id logs is there twice");
+            _cargo = all6;
 
             DriveCheck.Expected = "made by the test";
             yield return Start<FailsAtTheEnd>(check, "an unexpected error", whole, "InvalidOperationException: made by the test", 2);
@@ -86,6 +99,7 @@ namespace Offroad
             var track = place.AddComponent<T>();
             track.look = look;
             track.vehicle = _vehicle;
+            track.cargo = _cargo;
             place.SetActive(true);
             yield return new WaitForSecondsRealtime(0.5f);
             Application.logMessageReceived -= Listen;

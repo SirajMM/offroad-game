@@ -13,6 +13,8 @@ namespace Offroad
         public TrackLook look;
         [Tooltip("The truck to drive.")]
         public Vehicle vehicle;
+        [Tooltip("What there is to carry.")]
+        public CargoTypes cargo;
         private Land _land;
 
         private void Awake()
@@ -23,7 +25,7 @@ namespace Offroad
                 Application.targetFrameRate = 60;
                 QualitySettings.lodBias = Application.isMobilePlatform ? 1f : 2f;
                 _land = Land.Create();
-                string problem = TrackLook.Problem(look, _land.Routes.Length) ?? Vehicle.Problem(vehicle);
+                string problem = Problem(_land);
                 if (problem == null) Build();
                 else StartError.Show(problem, gameObject.scene);
             }
@@ -34,13 +36,16 @@ namespace Offroad
             }
         }
 
+        /// <summary>What is missing or wrong in the assets this scene needs, or null.</summary>
+        public string Problem(Land land) => TrackLook.Problem(look, land.Routes.Length) ?? Vehicle.Problem(vehicle) ?? CargoTypes.Problem(cargo);
+
         /// <summary>Virtual so that a test can let it fail.</summary>
         protected virtual void Build()
         {
             BuildGround();
             LandMesh.Build(transform, _land, Flat, look.land);
             for (int i = 0; i < _land.Routes.Length; i++) DressRoute(i);
-            var jobs = new Jobs(_land);
+            var jobs = new Jobs(_land, cargo.Copy());
             foreach (Stop stop in jobs.Stops) BuildStop(stop);
             // Single trees beside the mud, for the winch.
             Scenery.Forest(transform, _land, look, new[]

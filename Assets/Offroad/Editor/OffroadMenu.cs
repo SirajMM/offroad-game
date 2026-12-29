@@ -10,6 +10,7 @@ namespace Offroad.EditorTools
     {
         private const string SceneFolder = "Assets/Offroad/Scenes";
         private const string VehiclePath = "Assets/Offroad/Vehicles/Heavy6x6.asset";
+        private const string ContentFolder = "Assets/Offroad/Content";
         internal const string ScenePath = SceneFolder + "/TestTrack.unity";
 
         [MenuItem("Offroad/Create Test Scene")]
@@ -24,6 +25,7 @@ namespace Offroad.EditorTools
             var track = new GameObject("Test track").AddComponent<TestTrack>();
             track.look = look;
             track.vehicle = AssetDatabase.LoadAssetAtPath<Vehicle>(VehiclePath);
+            track.cargo = AssetDatabase.LoadAssetAtPath<CargoTypes>(ContentFolder + "/Cargo.asset");
             OffroadLook.LightScene();
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };

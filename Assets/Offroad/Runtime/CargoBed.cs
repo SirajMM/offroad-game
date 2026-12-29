@@ -63,6 +63,9 @@ namespace Offroad
             _straps[kind].SetActive(false);
         }
 
+        /// <summary>How many pieces a look is made of.</summary>
+        public int Pieces(CargoKind kind) => _pieces[kind].Length;
+
         /// <summary>Puts part of a cargo on the bed, 0 to 1. The weight grows with it.</summary>
         public void Show(Cargo cargo, float part)
         {
@@ -94,7 +97,8 @@ namespace Offroad
         {
             if (_cargo == null) return;
             var body = truck.GetComponent<Rigidbody>();
-            foreach (GameObject piece in _pieces[_cargo.Kind])
+            GameObject[] pieces = _pieces[_cargo.Kind];
+            foreach (GameObject piece in pieces)
             {
                 if (!piece.activeSelf) continue;
                 GameObject loose = Instantiate(piece, piece.transform.position + truck.transform.up * 0.25f, piece.transform.rotation);
@@ -104,7 +108,7 @@ namespace Offroad
                 box.center = size.center;
                 box.size = size.size * 0.96f;
                 var fall = loose.AddComponent<Rigidbody>();
-                fall.mass = _cargo.Mass / _cargo.Pieces;
+                fall.mass = _cargo.Mass / pieces.Length;
                 fall.linearVelocity = body.GetPointVelocity(piece.transform.position);
                 Destroy(loose, 90f);
             }

@@ -11,7 +11,7 @@ using Offroad.Core;
 internal static class VehicleTests
 {
     /// <summary>The truck of the game. Everything that needs a truck in these tests uses these values, so there is only one place for them.</summary>
-    public static readonly VehicleSpec Heavy = Read("Heavy6x6");
+    public static readonly VehicleSpec Heavy = UnityAsset.Read<VehicleSpec>("Vehicles/Heavy6x6", "spec");
 
     private const BindingFlags Fields = BindingFlags.Public | BindingFlags.Instance;
 
@@ -28,7 +28,7 @@ internal static class VehicleTests
         check("the truck has exactly the values it had in the code", gone.Length == 0 && added.Length == 0 && now.Count == list.Length, $"{now.Count} values{string.Join("", gone.Select(l => "; was " + l))}{string.Join("", added.Select(l => "; is " + l))}");
 
         string folder = Path.Combine(Folder(), "../Assets/Offroad/Vehicles");
-        VehicleSpec[] all = Directory.GetFiles(folder, "*.asset").Select(f => Read(Path.GetFileNameWithoutExtension(f))).ToArray();
+        VehicleSpec[] all = Directory.GetFiles(folder, "*.asset").Select(f => UnityAsset.Read<VehicleSpec>("Vehicles/" + Path.GetFileNameWithoutExtension(f), "spec")).ToArray();
         string wrong = string.Join("; ", all.SelectMany(v => v.Problems().Select(p => v.Id + " " + p)));
         check("a truck can be built from every description", all.Length > 0 && wrong == "", $"{string.Join(", ", all.Select(v => v.Id))}{wrong}");
         check("no two have the same ID, and saved games find theirs", all.Select(v => v.Id).Distinct().Count() == all.Length && all.Any(v => v.Id == "heavy-6x6"), "");
@@ -44,7 +44,7 @@ internal static class VehicleTests
         var missed = new List<string>();
         int tried = 0;
         foreach (float bad in new[] { float.NaN, float.PositiveInfinity, -1e9f })
-            tried = Spoil(bad, missed);
+            tried = Spoil(Heavy.Copy, v => v.Problems(), bad, missed);
         check("a number that cannot be is found, wherever it is", missed.Count == 0 && tried > 100, $"{tried} numbers, 3 ways{string.Join("", missed.Select(m => ", missed: " + m))}");
 
         int found = 0;
@@ -73,16 +73,17 @@ internal static class VehicleTests
         check("descriptions no truck can be built from are refused", not.Count == 0, $"{found} kinds{string.Join("", not.Select(n => ", not: " + n))}");
     }
 
-    private static int Spoil(float bad, List<string> missed)
+    /// <summary>Puts a bad value into every number of a description in turn. Returns how many there are.</summary>
+    public static int Spoil<T>(Func<T> fresh, Func<T, List<string>> problems, float bad, List<string> missed)
     {
         int count = 0;
         while (true)
         {
-            VehicleSpec v = Heavy.Copy();
+            T v = fresh();
             int left = count;
             string name = Set(v, "", bad, ref left);
             if (name == null) return count;
-            if (v.Problems().Count == 0) missed.Add($"{name} = {bad}");
+            if (problems(v).Count == 0) missed.Add($"{name} = {bad}");
             count++;
         }
     }
@@ -103,7 +104,7 @@ internal static class VehicleTests
         foreach (FieldInfo field in thing.GetType().GetFields(Fields))
         {
             if (field.FieldType == typeof(float)) { if (left-- == 0) { field.SetValue(thing, value); return path + "." + field.Name; } continue; }
-            if (field.FieldType == typeof(string) || field.FieldType == typeof(bool) || field.FieldType == typeof(int)) continue;
+            if (field.FieldType == typeof(string) || field.FieldType == typeof(bool) || field.FieldType == typeof(int) || field.FieldType.IsEnum) continue;
             object part = field.GetValue(thing);
             string inside = Set(part, path + "." + field.Name, value, ref left);
             if (inside == null) continue;
@@ -113,9 +114,9 @@ internal static class VehicleTests
         return null;
     }
 
-    private static int Shared(object a, object b, string path, List<string> shared)
+    public static int Shared(object a, object b, string path, List<string> shared)
     {
-        if (a is string || a.GetType().IsPrimitive) return 0;
+        if (a is string || a.GetType().IsPrimitive || a.GetType().IsEnum) return 0;
         int count = 1;
         if (!a.GetType().IsValueType && ReferenceEquals(a, b)) shared.Add(path);
         if (a is Array list) { for (int i = 0; i < list.Length; i++) count += Shared(list.GetValue(i), ((Array)b).GetValue(i), $"{path}[{i}]", shared); return count; }
@@ -128,61 +129,5 @@ internal static class VehicleTests
         if (value is string || value.GetType().IsPrimitive) lines.Add($"{path} = {(value is float f ? f.ToString("R", CultureInfo.InvariantCulture) : Convert.ToString(value, CultureInfo.InvariantCulture))}");
         else if (value is Array list) for (int i = 0; i < list.Length; i++) Write(lines, $"{path}[{i}]", list.GetValue(i));
         else foreach (FieldInfo field in value.GetType().GetFields(Fields)) Write(lines, path == "" ? field.Name : path + "." + field.Name, field.GetValue(value));
-    }
-
-    /// <summary>
-    /// Reads the part of Unity's text format that a description needs: names, numbers, lists. Strict on purpose: a name the class does
-    /// not know, or a field that is not in the file, is an error, because Unity would drop or empty it without a word.
-    /// </summary>
-    public static VehicleSpec Read(string name)
-    {
-        string[] lines = File.ReadAllLines(Path.Combine(Folder(), "../Assets/Offroad/Vehicles", name + ".asset"));
-        int at = Array.IndexOf(lines, "  spec:") + 1;
-        if (at == 0) throw new FormatException(name + " has no description");
-        var spec = (VehicleSpec)Block(typeof(VehicleSpec), lines, ref at, 4, name);
-        if (at != lines.Length) throw new FormatException($"{name}, line {at + 1}: {lines[at]}");
-        return spec;
-    }
-
-    private static int Indent(string line) => line.Length - line.TrimStart().Length;
-
-    private static object Block(Type type, string[] lines, ref int at, int indent, string path)
-    {
-        object thing = Activator.CreateInstance(type);
-        var open = type.GetFields(Fields).ToDictionary(f => f.Name);
-        while (at < lines.Length && Indent(lines[at]) == indent && !lines[at].TrimStart().StartsWith("- "))
-        {
-            string[] pair = lines[at].Trim().Split(new[] { ':' }, 2);
-            if (!open.Remove(pair[0], out FieldInfo field)) throw new FormatException($"{path} has no {pair[0]}, or has it twice");
-            string text = pair[1].Trim(), inside = path + "." + pair[0];
-            at++;
-            Type kind = field.FieldType;
-            object value = Simple(kind, text);
-            if (value == null && kind.IsArray)
-            {
-                Type part = kind.GetElementType();
-                var list = new ArrayList();
-                while (at < lines.Length && Indent(lines[at]) == indent && lines[at].TrimStart().StartsWith("- "))
-                {
-                    string first = lines[at].TrimStart().Substring(2);
-                    if (part == typeof(float)) { list.Add(Simple(part, first)); at++; continue; }
-                    lines[at] = new string(' ', indent + 2) + first;
-                    list.Add(Block(part, lines, ref at, indent + 2, inside));
-                }
-                value = list.ToArray(part);
-            }
-            field.SetValue(thing, value ?? Block(kind, lines, ref at, indent + 2, inside));
-        }
-        if (open.Count > 0) throw new FormatException($"{path} lacks {string.Join(", ", open.Keys)}");
-        return thing;
-    }
-
-    private static object Simple(Type type, string text)
-    {
-        if (type == typeof(string)) return text;
-        if (type == typeof(float)) return float.Parse(text, CultureInfo.InvariantCulture);
-        if (type == typeof(int)) return int.Parse(text, CultureInfo.InvariantCulture);
-        if (type == typeof(bool)) return text == "1";
-        return null;
     }
 }

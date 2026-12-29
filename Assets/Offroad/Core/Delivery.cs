@@ -3,25 +3,6 @@ using System.Collections.Generic;
 
 namespace Offroad.Core
 {
-    public enum CargoKind { Logs, Crates, Barrels, Stone, RadioParts }
-
-    public class Cargo
-    {
-        public string Name;
-        public CargoKind Kind;
-        public float Mass;      // kg
-        public float Height;    // m, its middle above the truck's origin
-        public float Fragility; // how fast it breaks once it shifts; 1 is a normal crate
-        public int Pieces;
-
-        public static readonly Cargo Logs = new Cargo { Name = "Logs", Kind = CargoKind.Logs, Mass = 2905f, Height = 1.25f, Fragility = 0.35f, Pieces = 7 };
-        public static readonly Cargo Crates = new Cargo { Name = "Supplies", Kind = CargoKind.Crates, Mass = 1800f, Height = 1.29f, Fragility = 1f, Pieces = 8 };
-        public static readonly Cargo Samples = new Cargo { Name = "Rock samples", Kind = CargoKind.Crates, Mass = 3200f, Height = 1.29f, Fragility = 0.6f, Pieces = 8 };
-        public static readonly Cargo Barrels = new Cargo { Name = "Fuel drums", Kind = CargoKind.Barrels, Mass = 1850f, Height = 1.28f, Fragility = 0.8f, Pieces = 10 };
-        public static readonly Cargo Stone = new Cargo { Name = "Stone blocks", Kind = CargoKind.Stone, Mass = 4600f, Height = 1.09f, Fragility = 0.2f, Pieces = 5 };
-        public static readonly Cargo RadioParts = new Cargo { Name = "Radio parts", Kind = CargoKind.RadioParts, Mass = 650f, Height = 1.25f, Fragility = 2.2f, Pieces = 3 };
-    }
-
     /// <summary>A place where cargo is loaded and unloaded. Route is -1 on the flat field.</summary>
     public class Stop
     {
@@ -56,7 +37,8 @@ namespace Offroad.Core
         public readonly Stop[] Stops;
         public readonly Job[] All;
 
-        public Jobs(Land land)
+        /// <param name="cargo">Checked before: every cargo a job names is in it.</param>
+        public Jobs(Land land, CargoList cargo)
         {
             Land = land;
             Stop depot = new Stop { Name = "Depot", X = -34f, Z = South };
@@ -64,14 +46,14 @@ namespace Offroad.Core
             Stops = new[] { depot, loggers, quarry, radio, drill };
             All = new[]
             {
-                Make("supplies-camp", "Food and tools for the loggers", Cargo.Crates, depot, loggers),
-                Make("logs-depot", "Logs for the depot", Cargo.Logs, loggers, depot),
-                Make("fuel-drill", "Fuel for the drill site", Cargo.Barrels, depot, drill),
-                Make("stone-depot", "Stone from the quarry", Cargo.Stone, quarry, depot),
-                Make("radio-ridge", "Radio parts for the ridge", Cargo.RadioParts, depot, radio),
-                Make("fuel-quarry", "Fuel for the quarry", Cargo.Barrels, depot, quarry),
-                Make("samples-radio", "Rock samples from the drill site", Cargo.Samples, drill, radio),
-                Make("logs-radio", "Logs for the radio cabin", Cargo.Logs, loggers, radio),
+                Make("supplies-camp", "Food and tools for the loggers", cargo.Find("supplies"), depot, loggers),
+                Make("logs-depot", "Logs for the depot", cargo.Find("logs"), loggers, depot),
+                Make("fuel-drill", "Fuel for the drill site", cargo.Find("fuel-drums"), depot, drill),
+                Make("stone-depot", "Stone from the quarry", cargo.Find("stone-blocks"), quarry, depot),
+                Make("radio-ridge", "Radio parts for the ridge", cargo.Find("radio-parts"), depot, radio),
+                Make("fuel-quarry", "Fuel for the quarry", cargo.Find("fuel-drums"), depot, quarry),
+                Make("samples-radio", "Rock samples from the drill site", cargo.Find("rock-samples"), drill, radio),
+                Make("logs-radio", "Logs for the radio cabin", cargo.Find("logs"), loggers, radio),
             };
         }
 

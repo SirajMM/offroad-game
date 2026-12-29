@@ -79,7 +79,7 @@ namespace Offroad.Core
                 found.Add("a whole part is missing");
                 return found;
             }
-            Need(IsId(Id), "Id: small letters, digits and dashes");
+            Need(Ids.Valid(Id), "Id: " + Ids.Rule);
             Need(!string.IsNullOrWhiteSpace(Name), "Name");
             Need(KerbMass >= 100f && KerbMass <= 100000f, "KerbMass");
             Need(DesignMass >= KerbMass && DesignMass <= 200000f, "DesignMass: at least KerbMass");
@@ -167,13 +167,6 @@ namespace Offroad.Core
             if (gears) for (int i = 1; i < p.Gears.Length; i++) need(p.UpshiftRpm * p.Gears[i] / p.Gears[i - 1] > p.DownshiftRpm, $"Powertrain.Gears[{i}]: too far from the one before, it would shift back at once");
             need(p.BrakeTorque > 0f && p.HandbrakeTorque > 0f && real(p.BrakeTorque + p.HandbrakeTorque), "Powertrain: brakes");
             need(p.Substeps >= 1 && p.Substeps <= 50, "Powertrain.Substeps: 1 to 50");
-        }
-
-        private static bool IsId(string id)
-        {
-            if (string.IsNullOrEmpty(id)) return false;
-            foreach (char c in id) if (!(c >= 'a' && c <= 'z') && !(c >= '0' && c <= '9') && c != '-') return false;
-            return true;
         }
     }
 

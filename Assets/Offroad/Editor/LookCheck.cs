@@ -38,7 +38,7 @@ namespace Offroad.EditorTools
                 foreach (GameObject root in scene.GetRootGameObjects())
                 {
                     var track = root.GetComponentInChildren<TestTrack>(true);
-                    if (track != null) return TrackLook.Problem(track.look, Land.Create().Routes.Length) ?? Vehicle.Problem(track.vehicle);
+                    if (track != null) return track.Problem(Land.Create());
                 }
                 return $"{OffroadMenu.ScenePath} has no TestTrack. Choose Offroad > Create Test Scene.";
             }

@@ -277,7 +277,7 @@ internal static partial class Program
     private static void JobTests()
     {
         Land land = Land.Create();
-        var jobs = new Jobs(land);
+        var jobs = new Jobs(land, Cargos);
         foreach (Route route in land.Routes)
         {
             LayBy bay = route.Stops[0];
@@ -304,7 +304,7 @@ internal static partial class Program
 
         CargoState Felt(float forward, float side, float down, float seconds)
         {
-            var state = new CargoState(Cargo.Crates);
+            var state = new CargoState(Cargos.Find("supplies"));
             for (float t = 0f; t < seconds; t += 0.01f) state.Step(forward, side, down, 0.01f);
             return state;
         }
@@ -499,6 +499,7 @@ internal static partial class Program
         LandTests();
         JobTests();
         ContentTests();
+        CargoTests();
 
         var spring = new SuspensionConfig();
         float mass = Rig.Kerb / 6f, z = 0f, vz = 0f;

@@ -10,11 +10,7 @@ internal static partial class Program
 {
     private const string ContentList = "content.values.txt";
 
-    // The names used in the list. The code had no IDs for these when it was written.
-    private static readonly (string Id, Cargo Cargo)[] Cargos =
-    {
-        ("logs", Cargo.Logs), ("supplies", Cargo.Crates), ("rock-samples", Cargo.Samples), ("fuel-drums", Cargo.Barrels), ("stone-blocks", Cargo.Stone), ("radio-parts", Cargo.RadioParts),
-    };
+    private static readonly CargoList Cargos = UnityAsset.Read<CargoList>("Content/Cargo", "list");
     private static readonly string[] Places = { "depot", "logging-camp", "quarry", "radio-station", "drill-site" };
     private static readonly (string Id, Surface Surface)[] Grounds =
     {
@@ -32,6 +28,35 @@ internal static partial class Program
         for (int i = 1; i < Math.Max(was.Length, now.Count); i++)
             if (i >= was.Length || i >= now.Count || (exact ? was[i] != now[i] : !Close(was[i], now[i]))) differs.Add($"; was {(i < was.Length ? was[i] : "nothing")}; is {(i < now.Count ? now[i] : "nothing")}");
         Check("jobs, cargo, places and ground are what they were in the code", differs.Count == 0, $"{now.Count} lines, {(exact ? "to the bit" : "another maths library: numbers close, sums left out")}{string.Join("", differs.Take(5))}");
+    }
+
+    /// <summary>What cannot be is refused, with a word that tells what it is.</summary>
+    private static void Refused<T>(string name, Func<T> fresh, Func<T, List<string>> problems, params (string What, Action<T> Change, string Expected)[] cases)
+    {
+        List<string> none = problems(fresh());
+        var not = new List<string>();
+        foreach ((string what, Action<T> change, string expected) in cases)
+        {
+            T thing = fresh();
+            change(thing);
+            List<string> found = problems(thing);
+            if (!found.Any(p => p.Contains(expected))) not.Add($"{what} ({string.Join("; ", found)})");
+        }
+        int numbers = 0;
+        foreach (float bad in new[] { float.NaN, float.PositiveInfinity, -1e9f }) numbers = VehicleTests.Spoil(fresh, problems, bad, not);
+        Check($"{name}: the game's list is right, wrong ones are refused", none.Count == 0 && not.Count == 0, $"{cases.Length} kinds, {numbers} numbers in 3 ways{string.Join("", none.Select(n => ", WRONG: " + n))}{string.Join("", not.Select(n => ", NOT REFUSED: " + n))}");
+    }
+
+    private static void CargoTests()
+    {
+        Refused("cargo", Cargos.Copy, c => c.Problems(),
+            ("no list", c => c.All = null, "empty"), ("an empty list", c => c.All = new Cargo[0], "empty"), ("a gap", c => c.All[2] = null, "Cargo 3 of 6"),
+            ("no ID", c => c.All[0].Id = "", "Cargo 1 of 6, Id"), ("an ID with a capital", c => c.All[1].Id = "Supplies", "Cargo 2 of 6, Id"), ("an ID twice", c => c.All[1].Id = "logs", "logs is there twice"),
+            ("no name", c => c.All[0].Name = " ", "logs: Name"), ("a look that does not exist", c => c.All[0].Kind = (CargoKind)9, "logs: Kind"),
+            ("no weight", c => c.All[3].Mass = 0f, "fuel-drums: Mass"), ("under the bed", c => c.All[3].Height = 0f, "fuel-drums: Height"));
+        var shared = new List<string>();
+        VehicleTests.Shared(Cargos, Cargos.Copy(), "", shared);
+        Check("cargo: a copy shares nothing, and unknown ones are not found", shared.Count == 0 && Cargos.Find("nothing") == null && Cargos.Find("logs") != null, string.Join(", ", shared));
     }
 
     private static bool Close(string a, string b)
@@ -64,9 +89,9 @@ internal static partial class Program
         for (int i = 1; i <= 20000; i++) { float v = i * 0.00137f; Add(MathF.Sin(v)); Add(MathF.Cos(v)); Add(MathF.Exp(-v)); Add(MathF.Pow(v, 1.37f)); Add(MathF.Atan(v)); }
         Line($"maths {sum:x16}");
 
-        foreach ((string id, Cargo c) in Cargos)
+        foreach (Cargo c in Cargos.All)
         {
-            Line($"cargo {id}: {c.Name}, {c.Kind}, mass {N(c.Mass)}, height {N(c.Height)}, fragility {N(c.Fragility)}, pieces {c.Pieces}");
+            Line($"cargo {c.Id}: {c.Name}, {c.Kind}, mass {N(c.Mass)}, height {N(c.Height)}, fragility {N(c.Fragility)}");
             // A rough ride: sways, brakes and bumps, some a little beyond what the lashings take.
             var state = new CargoState(c);
             Fresh();
@@ -78,11 +103,11 @@ internal static partial class Program
                 Add(state.Condition); Add(state.Strain);
                 if (i == 1000) half = state.Condition;
             }
-            Line($"ride {id}: {N(half)} after 10 s, {N(state.Condition)} after 20 s, lost {state.Lost}, all steps {sum:x16}");
+            Line($"ride {c.Id}: {N(half)} after 10 s, {N(state.Condition)} after 20 s, lost {state.Lost}, all steps {sum:x16}");
         }
 
         Land land = Land.Create();
-        var jobs = new Jobs(land);
+        var jobs = new Jobs(land, Cargos);
         for (int i = 0; i < jobs.Stops.Length; i++)
         {
             Stop s = jobs.Stops[i];
@@ -93,7 +118,7 @@ internal static partial class Program
             Job j = jobs.All[i];
             Fresh();
             foreach (Jobs.Way w in jobs.Path(j.From.X, j.From.Z, j.From.Route, j.From.Along, j.To)) { Add(w.X); Add(w.Z); Add(w.Route); }
-            Line($"job {i} {j.Id}: {j.Name}, {Cargos.First(c => c.Cargo == j.Cargo).Id}, {Places[Array.IndexOf(jobs.Stops, j.From)]} to {Places[Array.IndexOf(jobs.Stops, j.To)]}, {N(j.Distance)} m, par {N(j.Par)}, pay {j.Pay}, bonus {j.Bonus}, way {sum:x16}");
+            Line($"job {i} {j.Id}: {j.Name}, {j.Cargo.Id}, {Places[Array.IndexOf(jobs.Stops, j.From)]} to {Places[Array.IndexOf(jobs.Stops, j.To)]}, {N(j.Distance)} m, par {N(j.Par)}, pay {j.Pay}, bonus {j.Bonus}, way {sum:x16}");
         }
 
         foreach (Ground g in (Ground[])Enum.GetValues(typeof(Ground))) Line($"road {(int)g}: {g}, {Name(Land.Of(g))}");
