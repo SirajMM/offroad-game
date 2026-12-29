@@ -142,7 +142,7 @@ namespace Offroad
             {
                 (Texts.Controls, Option.SteerBySlider, Texts.Steering, Texts.SteeringChoices), (Texts.Controls, Option.LeftHanded, Texts.Hand, Texts.HandChoices), (Texts.Controls, Option.ControlSize, Texts.Size, Texts.SizeChoices),
                 (Texts.Picture, Option.FrameRate, Texts.FrameRate, Texts.OffOn), (Texts.TrialTruck, Option.NewTyres, Texts.Tyres, Texts.TyreChoices), (Texts.TrialTruck, Option.View, Texts.View, Texts.ViewChoices), (Texts.TrialTruck, Option.GearsByHand, Texts.Gears, Texts.GearChoices),
-                (Texts.TrialTruck, Option.NewTruck, Texts.TruckLook, Texts.InterfaceChoices), (Texts.TrialPlace, Option.DayTime, Texts.DayTime, Texts.TimeChoices), (Texts.TrialPlace, Option.NewForest, Texts.ForestLook, Texts.InterfaceChoices), (Texts.TrialPlace, Option.Ruts, Texts.Ruts, Texts.RutChoices), (Texts.Reading, Option.TextSize, Texts.Letters, Texts.LetterChoices),
+                (Texts.TrialTruck, Option.NewTruck, Texts.TruckLook, Texts.InterfaceChoices), (Texts.TrialPlace, Option.DayTime, Texts.DayTime, Texts.TimeChoices), (Texts.TrialPlace, Option.Rain, Texts.Rain, Texts.OffOn), (Texts.TrialPlace, Option.NewForest, Texts.ForestLook, Texts.InterfaceChoices), (Texts.TrialPlace, Option.Ruts, Texts.Ruts, Texts.RutChoices), (Texts.Reading, Option.TextSize, Texts.Letters, Texts.LetterChoices),
                 (Texts.Reading, Option.LessMovement, Texts.Movement, Texts.MovementChoices), (Texts.Reading, Option.Miles, Texts.Units, Texts.UnitChoices),
             };
             string first = "";

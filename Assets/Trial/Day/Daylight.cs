@@ -11,8 +11,8 @@ namespace Offroad.Trial
     public class Daylight : MonoBehaviour
     {
         private static readonly int LampAt = Shader.PropertyToID("_LampAt"), LampWay = Shader.PropertyToID("_LampWay"), LampRight = Shader.PropertyToID("_LampRight"), LampColour = Shader.PropertyToID("_LampColour"), DialAt = Shader.PropertyToID("_DialAt");
+        private static readonly int RainNow = Shader.PropertyToID("_TrialRain"), RainMist = Shader.PropertyToID("_TrialRainMist");
         private static readonly int DayHaze = Shader.PropertyToID("_TrialDayHaze"), SunHaze = Shader.PropertyToID("_TrialSunHaze"), SunWay = Shader.PropertyToID("_TrialSunWay");
-        private static readonly int SkyLight = Shader.PropertyToID("_TrialSky"), SideLight = Shader.PropertyToID("_TrialSides"), GroundLight = Shader.PropertyToID("_TrialGround");
         // Where the glass is, in the frame of the truck, and how it looks down a little.
         private static readonly Vector3 Lamp = new Vector3(0.95f, 0.80f, 3.62f);
         private static readonly Color Bulb = new Color(1f, 0.90f, 0.74f); // halogen, about 3200 K against daylight, as the eye sees it at night
@@ -25,11 +25,13 @@ namespace Offroad.Trial
         private Material _today, _other;
         private Quaternion _sunTurn;
         private Color _sunColour, _skyColour, _sides, _ground, _fog;
-        private float _sunStrength, _mirror;
+        private float _sunStrength, _mirror, _shade;
+        private RainFall _fall;
         private CabDisplay _dials; // only the new truck has them
 
         public DayTime Now { get; private set; }
         public bool Lamps { get; private set; }
+        public float Rain { get; private set; }
 
         public static Daylight Begin(TruckController truck)
         {
@@ -45,6 +47,7 @@ namespace Offroad.Trial
             (_sunTurn, _sunColour, _sunStrength) = (_sun.transform.rotation, _sun.color, _sun.intensity);
             (_skyColour, _sides, _ground) = (RenderSettings.ambientSkyColor, RenderSettings.ambientEquatorColor, RenderSettings.ambientGroundColor);
             (_fog, _mirror) = (RenderSettings.fogColor, RenderSettings.reflectionIntensity);
+            _shade = _sun.shadowStrength;
             _other = new Material(Resources.Load<Shader>("TrialSky")) { name = "Trial sky" };
             _other.SetTexture("_MainTex", _today.GetTexture("_MainTex"));
             _other.SetFloat("_Rotation", _today.GetFloat("_Rotation"));
@@ -72,11 +75,13 @@ namespace Offroad.Trial
         {
             if (_sun != null) Show(DayTime.Day, false);
             Destroy(_other);
+            if (_fall != null) Destroy(_fall.gameObject);
         }
 
-        public void Show(DayTime time, bool lamps)
+        /// <param name="rain">0 to 1.</param>
+        public void Show(DayTime time, bool lamps, float rain = 0f)
         {
-            (Now, Lamps) = (time, lamps);
+            (Now, Lamps, Rain) = (time, lamps, rain);
             _left.enabled = _right.enabled = lamps;
             Shader.SetGlobalVector(DialAt, Vector4.zero);
             if (!lamps) Shader.SetGlobalVector(LampWay, Vector4.zero);
@@ -104,7 +109,28 @@ namespace Offroad.Trial
                 Shader.SetGlobalVector(DayHaze, new Vector4(0.018f, 0.025f, 0.040f, 1f));
                 Shader.SetGlobalVector(SunHaze, new Vector4(0.006f, 0.008f, 0.011f));
             }
+            Wet(time, rain);
             Follow();
+        }
+
+        /// <summary>Clouds take most of the sun and all colour from what is there at this time; the haze comes nearer.</summary>
+        private void Wet(DayTime time, float rain)
+        {
+            _sun.shadowStrength = _shade * (1f - 0.75f * rain);
+            _other.SetVector("_Cover", Vector4.zero);
+            Shader.SetGlobalFloat(RainNow, rain);
+            Shader.SetGlobalFloat(RainMist, 0.006f * rain);
+            if (rain > 0f && _fall == null) _fall = RainFall.Begin(truck);
+            if (_fall != null) _fall.Now = rain;
+            if (!(rain > 0f)) return;
+            Color Grey(Color c, float much) { Color l = c.linear; float g = l.r * 0.3f + l.g * 0.59f + l.b * 0.11f; return new Color(Mathf.Lerp(l.r, g * 0.97f, rain * 0.8f) * much, Mathf.Lerp(l.g, g, rain * 0.8f) * much, Mathf.Lerp(l.b, g * 1.05f, rain * 0.8f) * much).gamma; }
+            Vector4 cover = time == DayTime.Day ? new Vector4(0.40f, 0.43f, 0.46f, rain) : time == DayTime.Evening ? new Vector4(0.115f, 0.110f, 0.120f, rain) : new Vector4(0.008f, 0.010f, 0.014f, rain);
+            Light(_sun.transform.rotation, Color.Lerp(_sun.color, new Color(0.88f, 0.94f, 1f), rain * 0.8f), _sun.intensity * (1f - 0.80f * rain), Grey(RenderSettings.ambientSkyColor, 0.85f), Grey(RenderSettings.ambientEquatorColor, 0.75f),
+                Grey(RenderSettings.ambientGroundColor, 0.7f), Grey(RenderSettings.fogColor, 0.75f), RenderSettings.reflectionIntensity * 0.55f);
+            if (time == DayTime.Day) Sky(1f, 0.8f, Vector4.one, Vector4.one, Vector4.zero, Vector4.zero, 0f);
+            _other.SetVector("_Cover", cover);
+            Shader.SetGlobalVector(DayHaze, new Vector4(cover.x * 0.85f, cover.y * 0.85f, cover.z * 0.85f, 2f)); // w above 1: this colour itself, not a share of that of the day
+            Shader.SetGlobalVector(SunHaze, Vector4.zero);
         }
 
         private static Color Linear(float r, float g, float b) => new Color(r, g, b).gamma; // amounts of light
@@ -116,9 +142,7 @@ namespace Offroad.Trial
             (RenderSettings.ambientSkyColor, RenderSettings.ambientEquatorColor, RenderSettings.ambientGroundColor) = (sky, sides, ground);
             (RenderSettings.fogColor, RenderSettings.reflectionIntensity) = (fog, mirror);
             Shader.SetGlobalVector(SunWay, -_sun.transform.forward);
-            Shader.SetGlobalColor(SkyLight, sky.linear);
-            Shader.SetGlobalColor(SideLight, sides.linear);
-            Shader.SetGlobalColor(GroundLight, ground.linear);
+            GroundLook.SoftLight(); // the ground and the trees read it from there
         }
 
         private void Sky(float most, float grey, Vector4 low, Vector4 high, Vector4 glow, Vector4 disc, float stars)

@@ -95,8 +95,10 @@ namespace Offroad
             if (_ground != null && forest != (_ground.Shown != Trial.GroundPart.None)) _ground.Show(forest ? Trial.GroundPart.All : Trial.GroundPart.None);
             // After the ground, which sets the haze anew.
             var time = (Trial.DayTime)Options.Get(Option.DayTime);
-            if (_day == null && time != Trial.DayTime.Day) _day = Trial.Daylight.Begin(truck);
-            if (_day != null) _day.Show(time, time != Trial.DayTime.Day);
+            bool rain = Options.Is(Option.Rain);
+            if (_day == null && (rain || time != Trial.DayTime.Day)) _day = Trial.Daylight.Begin(truck);
+            if (_day != null) _day.Show(time, time != Trial.DayTime.Day, rain ? 1f : 0f);
+            if (_air != null) _air.Rain = rain ? 1f : 0f;
         }
     }
 }

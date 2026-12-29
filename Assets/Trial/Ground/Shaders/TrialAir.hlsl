@@ -9,6 +9,7 @@ float4 _TrialHazeX, _TrialHazeZ; // how it changes towards x and z
 float4 _TrialDayHaze;  // what is left of that colour at another time of the day, w: 1 when it is not day
 float4 _TrialSunHaze;  // colour of the glow round the sun
 float4 _TrialSunWay;   // towards the sun
+float _TrialRainMist; // light lost per metre between the drops
 float4 _TrialMist;     // damp air between trees: share of light lost per metre at the height y, that height, 1 / metres over which it thins out
 
 // rgb: light that the air adds; a: share of what lies behind it that gets through.
@@ -25,10 +26,11 @@ half4 AirAt(float3 positionWS)
         float over = max(0, _WorldSpaceCameraPos.y - _TrialMist.y) * _TrialMist.z, up = max(ray.y, 0) * _TrialMist.z;
         lost += _TrialMist.x * exp(-over) * (up > 0.001 ? (1 - exp(-up)) / up : 1);
     }
+    lost += _TrialRainMist;
     half through = exp(-lost * max(0, far - 18)); // the first metres stay clear
     float3 way = ray / far;
     half3 haze = max(0, _TrialHaze.rgb + _TrialHazeX.rgb * way.x + _TrialHazeZ.rgb * way.z);
-    haze *= lerp(1, _TrialDayHaze.rgb, _TrialDayHaze.w);
+    haze = _TrialDayHaze.w > 1.5 ? _TrialDayHaze.rgb : haze * lerp(1, _TrialDayHaze.rgb, _TrialDayHaze.w);
     half towards = saturate(dot(way, _TrialSunWay.xyz));
     towards *= towards;
     haze += _TrialSunHaze.rgb * (towards * towards);

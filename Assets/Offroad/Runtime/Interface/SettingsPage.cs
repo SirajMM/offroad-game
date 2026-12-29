@@ -64,6 +64,7 @@ namespace Offroad
             if (NewInterface.CanChange) Add(3, Option.NewTruck, Texts.TruckLook, Texts.TruckNote, Texts.InterfaceChoices);
             if (NewInterface.CanChange) Add(4, Option.NewForest, Texts.ForestLook, Texts.ForestNote, Texts.InterfaceChoices);
             if (NewInterface.CanChange) Add(4, Option.DayTime, Texts.DayTime, Texts.DayTimeNote, Texts.TimeChoices);
+            if (NewInterface.CanChange) Add(4, Option.Rain, Texts.Rain, Texts.RainNote, Texts.OffOn);
             if (NewInterface.CanChange) Add(4, Option.Ruts, Texts.Ruts, Texts.RutsNote, Texts.RutChoices);
             Add(2, Option.TextSize, Texts.Letters, Texts.LettersNote, Texts.LetterChoices);
             Add(2, Option.LessMovement, Texts.Movement, Texts.MovementNote, Texts.MovementChoices);

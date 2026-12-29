@@ -49,13 +49,14 @@ namespace Offroad
             view.transform.SetPositionAndRotation(places[0].Eye, Quaternion.LookRotation(places[0].To - places[0].Eye));
             for (int i = 0; i < 60; i++) { ground.Draw(); yield return null; }
             Daylight day = Daylight.Begin(truck);
-            foreach ((string name, DayTime time, bool lamps) in new[] { ("first", DayTime.Day, false), ("day", DayTime.Day, false), ("evening", DayTime.Evening, true), ("night", DayTime.Night, true), ("night-dark", DayTime.Night, false), ("day-again", DayTime.Day, false) })
+            foreach ((string name, DayTime time, bool lamps) in new[] { ("first", DayTime.Day, false), ("day", DayTime.Day, false), ("evening", DayTime.Evening, true), ("night", DayTime.Night, true), ("night-dark", DayTime.Night, false), ("rain", DayTime.Day, false), ("rain-night", DayTime.Night, true), ("day-again", DayTime.Day, false) })
             {
-                day.Show(time, lamps);
+                bool rain = name.StartsWith("rain");
+                day.Show(time, lamps, rain ? 1f : 0f);
                 yield return null;
                 foreach ((string place, Vector3 eye, Vector3 to) in places)
                 {
-                    if ((time == DayTime.Day || !lamps) && place != "behind") continue;
+                    if ((time == DayTime.Day || !lamps) && !rain && place != "behind") continue;
                     view.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(to - eye));
                     view.fieldOfView = place == "cab" ? 62f : 50f;
                     view.nearClipPlane = place == "cab" ? 0.05f : 0.3f;
@@ -74,6 +75,7 @@ namespace Offroad
             Time.timeScale = 1f;
             check.Report("evening is darker than day, night darkest", light["day"].Beside > light["evening"].Beside && light["evening"].Beside > light["night-dark"].Beside,
                 $"beside the truck {light["day"].Beside:0}, {light["evening"].Beside:0}, {light["night-dark"].Beside:0} of 255");
+            check.Report("rain takes light from the day", light["rain"].Beside < light["day"].Beside * 0.85f, $"{light["rain"].Beside:0} of {light["day"].Beside:0}");
             check.Report("the headlights light the road ahead", light["night"].Ahead > 2f * light["night-dark"].Ahead + 10f, $"{light["night"].Ahead:0} with them, {light["night-dark"].Ahead:0} without");
             check.Report("and nothing beside the truck", Mathf.Abs(light["night"].Beside - light["night-dark"].Beside) < 3f, $"{light["night"].Beside:0.0}, {light["night-dark"].Beside:0.0}");
         }

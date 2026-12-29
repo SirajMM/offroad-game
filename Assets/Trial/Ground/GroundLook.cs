@@ -255,7 +255,7 @@ namespace Offroad.Trial
         /// The light of the shade: that of the scene, a good third stronger, because shade came out close to black, and what sunlit earth and grass throw back, warm, from below and from the sides. Only shaders of
         /// the trial read it; the truck and the ground of today keep the light of the scene.
         /// </summary>
-        private static void SoftLight()
+        public static void SoftLight()
         {
             Light sun = RenderSettings.sun;
             // Half of what lies round a place is lit; dry earth and grass throw back about a tenth.

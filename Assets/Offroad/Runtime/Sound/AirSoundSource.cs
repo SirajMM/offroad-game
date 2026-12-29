@@ -12,6 +12,8 @@ namespace Offroad
     {
         [Range(0f, 1f)] public float volume = 0.8f;
         public bool Inside { private get; set; }
+        /// <summary>0 to 1.</summary>
+        public float Rain { private get; set; }
 
         private const float Calm = 2.2f, High = 7.5f, Reach = 38f, Crowd = 9f; // m/s in the valleys and on the snow, m, trees that make a forest; judgement
         private readonly Handover<AirSound> _steps = new Handover<AirSound>();
@@ -65,7 +67,7 @@ namespace Offroad
                 _trees = Mathf.Clamp01(near / Crowd);
             }
             float wind = Mathf.Lerp(Calm, High, Mathf.Clamp01(at.y / Land.SnowLine));
-            Now = new AirSound { Wind = wind + 0.8f * _speed, Trees = _trees, Inside = Inside ? 1f : 0f };
+            Now = new AirSound { Wind = wind + 0.8f * _speed, Trees = _trees, Inside = Inside ? 1f : 0f, Rain = Rain };
             _steps.Give(Now);
         }
 

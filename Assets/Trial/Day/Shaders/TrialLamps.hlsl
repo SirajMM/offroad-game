@@ -1,5 +1,6 @@
 #ifndef TRIAL_LAMPS_INCLUDED
 #define TRIAL_LAMPS_INCLUDED
+float _TrialRain; // how hard it rains, 0 to 1
 // Trial: the two headlights of the truck, worked out in each shader instead of as lights of Unity: the same on grass, trees and ground that are drawn by the thousand, and without another variant of
 // any shader. No shadows. With the lamps off (_LampWay.w = 0) nothing is worked out.
 float4 _LampAt[2];  // where they are

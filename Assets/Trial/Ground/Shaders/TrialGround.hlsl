@@ -1,6 +1,7 @@
 #ifndef TRIAL_GROUND_INCLUDED
 #define TRIAL_GROUND_INCLUDED
 #include "TrialLight.hlsl"
+#include "../../Day/Shaders/TrialRain.hlsl"
 #if defined(_LAND)
 #include "Assets/Offroad/Shaders/OffroadRuts.hlsl"
 #endif
@@ -326,6 +327,14 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
     g.wet = lerp(max(g.wet, rim * 0.55), 1, water);
     g.pool = max(water, 0.2 * max(film, rim));
     #endif
+    // Rain: darker earth with a film on it, and rings where drops meet water.
+    if (_TrialRain > 0)
+    {
+        half falls = _TrialRain * (1 - snow);
+        g.albedo *= lerp(1, 0.68, falls * (1 - g.wet));
+        g.wet = max(g.wet, falls * (0.30 + 0.25 * saturate(broad.b * 2 - 0.5)));
+        if (g.pool > 0.5) g.normal = normalize(g.normal + half3(Rings(p.xz), 0).xzy * falls);
+    }
     // Trees keep the light of the sky from the ground; where no shadows are drawn any more, that of the sun as well.
     half hidden = more.g * _TrialForest.y;
     g.open *= 1 - 0.36 * hidden;

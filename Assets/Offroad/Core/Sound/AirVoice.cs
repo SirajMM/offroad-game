@@ -11,9 +11,11 @@ namespace Offroad.Core
         public float Trees;
         /// <summary>1 on the driver's seat: the cab keeps most of it out.</summary>
         public float Inside;
+        /// <summary>How hard it rains, 0 to 1.</summary>
+        public float Rain;
 
         /// <summary>Not a number, or out of range, is silent.</summary>
-        internal AirSound Checked() => new AirSound { Wind = Wind > 0f ? MathF.Min(Wind, 40f) : 0f, Trees = Mathx.Clamp01(Trees > 0f ? Trees : 0f), Inside = Mathx.Clamp01(Inside > 0f ? Inside : 0f) };
+        internal AirSound Checked() => new AirSound { Wind = Wind > 0f ? MathF.Min(Wind, 40f) : 0f, Trees = Mathx.Clamp01(Trees > 0f ? Trees : 0f), Inside = Mathx.Clamp01(Inside > 0f ? Inside : 0f), Rain = Mathx.Clamp01(Rain > 0f ? Rain : 0f) };
     }
 
     /// <summary>
@@ -26,14 +28,16 @@ namespace Offroad.Core
         private readonly float _dt, _even, _beat, _soon, _kNeedleLow, _kNeedleHigh;
         private readonly int _block;
         private Dice _dice = new Dice(521288629);
-        private Side _left = new Side { Dice = new Dice(1812433253) }, _right = new Side { Dice = new Dice(2736577883) };
-        private float _gust, _gustGoal = 0.5f, _late, _heard, _wind, _trees, _inside;
+        private Side _left = new Side { Dice = new Dice(1812433253), Drops = new Dice(907633409) }, _right = new Side { Dice = new Dice(2736577883), Drops = new Dice(3141592653) };
+        private float _gust, _gustGoal = 0.5f, _late, _heard, _wind, _trees, _inside, _rain;
+        private readonly float _dropChance, _ringTurn, _ringKeep;
         private int _wait;
 
         private struct Side
         {
-            public Dice Dice;
-            public Glide Open, Needles;
+            public Dice Dice, Drops;
+            public Glide Open, Needles, Falling, Roof;
+            public float Ring, Swing;
             public float Low1, Low2, High, Soft, Cut, Own;
         }
 
@@ -43,6 +47,9 @@ namespace Offroad.Core
             _even = MathF.Sqrt(rate / 48000f);
             _block = Math.Max(8, (int)(rate / 300f));
             _beat = _block / rate;
+            _dropChance = 140f / rate; // drops a second that are heard one by one on the roof
+            _ringTurn = 2f * MathF.Cos(2f * MathF.PI * 520f / rate);
+            _ringKeep = MathF.Exp(-1f / (0.006f * rate)); // sheet metal with a lining: a dull tap
             _soon = 1f - MathF.Exp(-_beat / 0.25f);
             _kNeedleLow = 1f - MathF.Exp(-2f * MathF.PI * 1100f / rate);
             _kNeedleHigh = 1f - MathF.Exp(-2f * MathF.PI * MathF.Min(4200f, rate * 0.3f) / rate);
@@ -64,6 +71,7 @@ namespace Offroad.Core
             _wait = _block - 1;
             _wind += (air.Wind - _wind) * _soon;
             _trees += (air.Trees - _trees) * _soon;
+            _rain += (air.Rain - _rain) * _soon;
             _inside += (air.Inside - _inside) * MathF.Min(1f, _beat / 0.06f);
             // A gust every few seconds, no two alike.
             if (_dice.Share() < _beat / 2.6f) _gustGoal = _dice.Share();
@@ -82,6 +90,8 @@ namespace Offroad.Core
             side.Cut = 1f - MathF.Exp(-2f * MathF.PI * (140f + 22f * MathF.Min(blows, 25f)) * (1f - 0.55f * _inside) * _dt);
             side.Open.To(open * (1f - 0.72f * _inside), _block);
             side.Needles.To(needles * (1f - 0.985f * _inside), _block);
+            side.Falling.To(0.10f * _rain * (1f - 0.93f * _inside) * (0.85f + 0.3f * _late), _block);
+            side.Roof.To(0.045f * _rain * _inside, _block);
         }
 
         private float One(ref Side side)
@@ -91,7 +101,19 @@ namespace Offroad.Core
             side.Low2 += (side.Low1 - side.Low2) * side.Cut;
             side.High += (noise - side.High) * _kNeedleHigh;
             side.Soft += (side.High - side.Soft) * _kNeedleLow;
-            return MathF.Tanh(side.Low2 * 9f * side.Open.Next() + (side.High - side.Soft) * 3f * side.Needles.Next());
+            float heard = side.Low2 * 9f * side.Open.Next() + (side.High - side.Soft) * 3f * side.Needles.Next();
+            float falling = side.Falling.Next(), roof = side.Roof.Next();
+            if (_rain > 0.001f)
+            {
+                // On the ground thousands of drops are one hiss; on the roof one hears them singly.
+                heard += (noise - side.High * 0.6f) * falling;
+                float tap = side.Drops.Share() < _dropChance ? side.Drops.Next() : 0f;
+                float ring = (side.Ring * _ringTurn - side.Swing * _ringKeep) * _ringKeep + tap;
+                side.Swing = side.Ring;
+                side.Ring = ring;
+                heard += (ring * 0.45f + side.High * 0.25f) * roof;
+            }
+            return MathF.Tanh(heard);
         }
     }
 }

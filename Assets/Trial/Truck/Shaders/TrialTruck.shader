@@ -127,6 +127,10 @@ Shader "Offroad/Trial/Truck"
                 half2 lumps = UnpackNormal(SAMPLE_TEXTURE2D(_DirtBump, sampler_DirtMap, plane * 0.9)).xy;
                 normal = Bumped(normal, i.positionWS, plane, lumps * mud * 0.9);
 
+                // Rain: dirt darkens, and what faces up has a film of water on it.
+                half wetted = _TrialRain * saturate(open * 1.8 - 0.7) * saturate(normal.y * 0.7 + 0.45);
+                albedo *= 1 - 0.28 * wetted * (1 - metal);
+                smoothness = lerp(smoothness, max(smoothness, 0.72), wetted);
                 open *= 1 - 0.45 * saturate(-normal.y); // the ground below gives back less than the sky
                 half4 color = Shaded(i, albedo, normal, saturate(smoothness), saturate(metal), open, i.color.rgb * i.stuff.w * _Glow * (1 - mud) + DialLight(i.positionWS, i.color.rgb, i.stuff.x), 1);
                 color.rgb = MixFog(color.rgb, i.shade.w);

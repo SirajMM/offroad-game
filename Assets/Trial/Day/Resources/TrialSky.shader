@@ -13,6 +13,7 @@ Shader "Offroad/Trial/Sky"
         _Glow("Colour round the sun", Vector) = (0, 0, 0, 0)
         _Disc("Colour of the sun", Vector) = (0, 0, 0, 0)
         _Stars("Stars", Float) = 0
+        _Cover("Rain clouds", Vector) = (0, 0, 0, 0)
     }
     SubShader
     {
@@ -29,7 +30,7 @@ Shader "Offroad/Trial/Sky"
             TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
             half4 _MainTex_HDR;
             CBUFFER_START(UnityPerMaterial)
-            float4 _Low, _High, _Glow, _Disc;
+            float4 _Low, _High, _Glow, _Disc, _Cover;
             float _Rotation, _Exposure, _Most, _Grey, _Stars;
             CBUFFER_END
             float4 _TrialSunWay;
@@ -78,6 +79,8 @@ Shader "Offroad/Trial/Sky"
                 half towards = saturate(dot(way, _TrialSunWay.xyz)), low = exp(-max(0, way.y) * 3.5);
                 sky += _Glow.rgb * (pow(towards, 6) * 0.35 * low + pow(towards, 60) * 0.65 + pow(towards, 900) * 1.5);
                 sky += _Disc.rgb * smoothstep(0.99986, 0.99993, towards) * smoothstep(-0.01, 0.01, way.y);
+                // Rain clouds: one grey cover, a little uneven from the clouds of the picture, lighter towards the horizon.
+                if (_Cover.w > 0) return half4(lerp(sky, _Cover.rgb * (0.80 + 0.30 * saturate(even * 0.9)) * lerp(1.15, 0.80, high), _Cover.w), 1);
                 // Clouds are grey in the picture and clear sky is blue.
                 if (_Stars > 0) sky += Star(way) * _Stars * smoothstep(1.35, 1.9, raw.b / max(raw.r, 0.001)) * smoothstep(0.02, 0.25, way.y);
                 return half4(sky, 1);
