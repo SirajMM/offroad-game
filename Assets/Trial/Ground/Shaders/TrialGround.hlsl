@@ -58,14 +58,28 @@ Seen See(Corner i)
 // Photos hold little contrast; what lies deep between stones is darker than they show.
 half3 Deepen(half3 c, half middle) { return c * lerp(0.5, 1.18, saturate(c.g / middle * 0.62)); }
 
+// The side of the ground that a photo is laid on, so that none is stretched by more than 1.4: 0 from above, 1 along x, 2 along z.
+float2 OnSide(float3 v, int side) { return side == 0 ? v.xz : side == 1 ? v.zy : v.xy; }
+half3 FromSide(half2 slope, int side) { return side == 0 ? half3(slope.x, 0, slope.y) : side == 1 ? half3(0, slope.y, slope.x) : half3(slope, 0); }
+
 // lane: metres to the middle of a road that the map of the field does not know, 9 where there is none.
 Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
 {
     float3 p = i.positionWS, n = normalize(i.normalWS);
     float away = distance(p, _WorldSpaceCameraPos);
     half4 map = SAMPLE_TEXTURE2D(_TrialMap, sampler_TrialMap, (p.xz - _TrialMapPlace.xy) * _TrialMapPlace.zw);
-    half4 broad = SAMPLE_TEXTURE2D(_TrialBroad, sampler_TrialBroad, (abs(n.y) > 0.5 ? p.xz : float2(p.x + p.z, p.y)) / 21);
+    float3 px = ddx(p), py = ddy(p);
+    // Along a wall x and z change against each other or together: the one is taken that changes, or the picture would be drawn out into stripes.
+    half other = n.x * n.z > 0 ? -1 : 1;
+    bool wall_ = abs(n.y) <= 0.5;
+    half4 broad = SAMPLE_TEXTURE2D_GRAD(_TrialBroad, sampler_TrialBroad, (wall_ ? float2(p.x + p.z * other, p.y) : p.xz) / 21, (wall_ ? float2(px.x + px.z * other, px.y) : px.xz) / 21, (wall_ ? float2(py.x + py.z * other, py.y) : py.xz) / 21);
     half2 slope = broad.rg * 2 - 1;
+    int side_ = 0;
+    #if defined(_LAND)
+    // The line between two sides wanders, so that it is not seen as a line.
+    half3 facing_ = abs(n) + half3(0, (broad.b - 0.42) * 0.22, (broad.a - 0.45) * 0.22);
+    side_ = facing_.y > max(facing_.x, facing_.z) ? 0 : facing_.x > facing_.z ? 1 : 2;
+    #endif
     half far = smoothstep(14, 60, away);
     half2 more = 0;
     half4 fine = half4(0.5, 0.5, 0.42, 0.5);
@@ -73,7 +87,7 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
     if (dot(_TrialForest.xyz, 1) > 0.5)
     {
         more = SAMPLE_TEXTURE2D(_TrialMore, sampler_TrialMap, (p.xz - _TrialMapPlace.xy) * _TrialMapPlace.zw).rg;
-        fine = SAMPLE_TEXTURE2D(_TrialBroad, sampler_TrialBroad, p.xz / 4.3 + 0.37);
+        fine = SAMPLE_TEXTURE2D_GRAD(_TrialBroad, sampler_TrialBroad, OnSide(p, side_) / 4.3 + 0.37, OnSide(px, side_) / 4.3, OnSide(py, side_) / 4.3);
     }
 
     half pressed = 0;
@@ -121,13 +135,20 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
     pick *= smoothstep(0.55, 0.9, n.y); // the sides of the built hills are bare earth
     #endif
     #if defined(_LAND)
-    float2 plane = p.xz;
+    // On banks the photo with stones in it, and it alone: blended in, both would be read. The earth that is laid over it hides where it begins.
+    if (_TrialForest.x > 0.5 && kind > 3.5 && n.y + (broad.b - 0.42) * 0.08 < 0.90) pick = 1;
+    float2 plane = OnSide(p, side_);
     #else
     // The built hills are blocks with flat sides: each side gets the photo from its own direction.
     float2 plane = abs(n.y) > 0.7 ? p.xz : abs(n.x) > abs(n.z) ? p.zy : p.xy;
     half upright = saturate((n.y - 0.6) * 4);
     #endif
-    float2 uvA = plane / sizeA, uvB = plane / sizeB, ax = ddx(uvA), ay = ddy(uvA), bx = ddx(uvB), by = ddy(uvB);
+    #if defined(_LAND)
+    float2 planeX = OnSide(px, side_), planeY = OnSide(py, side_);
+    #else
+    float2 planeX = ddx(plane), planeY = ddy(plane);
+    #endif
+    float2 uvA = plane / sizeA, uvB = plane / sizeB, ax = planeX / sizeA, ay = planeY / sizeA, bx = planeX / sizeB, by = planeY / sizeB;
     half3 albedo = 0;
     half2 bump = 0;
     UNITY_BRANCH
@@ -150,6 +171,7 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
     albedo *= tint * (0.60 + 0.72 * lerp(map.a, 0.5, road * 0.6)) * (0.98 + 0.52 * patchy);
 
     albedo = lerp(dot(albedo, half3(0.3, 0.6, 0.1)), albedo, 0.58);
+    half grit = albedo.g; // the photos alone, before anything grows on them
 
     // Moss and short growth between the tufts; further off the ground takes on their colour, where they are no longer drawn.
     half free = 1 - saturate(road * 1.3 - saturate(1 - side / 0.55) * 0.8 * (1 - rocky - sandy));
@@ -162,6 +184,9 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
     // From afar a meadow is clumps with shade between them, not one smooth colour.
     tufts *= lerp(1, (0.30 + 1.45 * fine.b) * lerp(half3(0.86, 0.90, 0.95), half3(1.05, 1, 0.9), fine.a), _TrialForest.z);
     slope += (fine.rg * 2 - 1) * (_TrialForest.z * far * 0.6);
+    #if defined(_LAND)
+    if (_TrialForest.x > 0.5) albedo *= lerp(1, half3(0.52, 0.46, 0.39), saturate(map.r * 1.8) * free * (1 - grown)); // where things grow there is no pale sand between them
+    #endif
     albedo = lerp(albedo, lerp(floorColor, tufts, smoothstep(9, 34, away)), grown);
     // Needles that have fallen from the firs.
     half litter = saturate(map.g * 1.6 - 0.2 + (broad.b - 0.4) * 0.6) * free;
@@ -191,13 +216,46 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
     albedo *= lerp(1, 0.74, wheels);
     #endif
     bump *= lerp(1, 0.6, wheels) * lerp(1, 0.55, grown);
-    half3 normal = n + half3(bump.x, 0, bump.y) + half3(slope.x, 0, slope.y) * lerp(0.22, 0.85, far) * (1 - road * 0.8);
+    half3 normal = n + FromSide(bump, side_) + half3(slope.x, 0, slope.y) * lerp(0.22, 0.85, far) * (1 - road * 0.8);
 
     #if defined(_LAND)
-    normal += half3(rutSlope.x, 0, rutSlope.y) * 1.2;
-    half bare = max(smoothstep(0.82, 0.68, n.y + (broad.a - 0.45) * 0.22 + slope.y * 0.06), rocky * 0.8 * smoothstep(0.25, 0.55, broad.a + 0.2));
+    half bare = max(smoothstep(0.82, 0.68, n.y + (broad.a - 0.45) * 0.22 + slope.y * 0.06), rocky * 0.8 * smoothstep(0.25, 0.55, broad.a + 0.2)), hollow = 1;
+    // Banks along a road of wet earth are earth themselves. It is one or the other, never both, so that no point reads the pictures of two.
+    bool earthy = _TrialForest.x > 0.5 && kind - 3 + (fine.b - 0.42) * 0.7 > 0.5;
+    half cliff = bare; // where rock was read before, three pictures at least
+    // Road and bank meet where the ground turns up, not along the line of the plan.
+    if (earthy) bare = smoothstep(0.965, 0.86, n.y + (fine.b - 0.42) * 0.12 + (broad.b - 0.42) * 0.10) * (1 - smoothstep(0.45, 0.8, road) * smoothstep(0.86, 0.95, n.y));
     UNITY_BRANCH
-    if (bare > 0.01)
+    if (earthy && bare > 0.01)
+    {
+        // Crumbs of a hand's width, and turned against them lumps and stones up to a third of a metre.
+        float2 crumbAt = plane / 0.75, lumpAt = float2(plane.x * 0.8 - plane.y * 0.6, plane.x * 0.6 + plane.y * 0.8) / 2.3;
+        float2 lx = float2(planeX.x * 0.8 - planeX.y * 0.6, planeX.x * 0.6 + planeX.y * 0.8) / 2.3, ly = float2(planeY.x * 0.8 - planeY.y * 0.6, planeY.x * 0.6 + planeY.y * 0.8) / 2.3;
+        half4 crumb = SAMPLE_TEXTURE2D_GRAD(_TrialCrumbs, sampler_TrialCrumbs, crumbAt, planeX / 0.75 * 0.65, planeY / 0.75 * 0.65), lump = half4(0.5, 0.5, 0.42, 0.75);
+        // Lumps on steep ground only: a gentle slope reads one picture more than it did, a steep one fewer.
+        UNITY_BRANCH
+        if (cliff > 0.01) lump = lerp(lump, SAMPLE_TEXTURE2D_GRAD(_TrialCrumbs, sampler_TrialCrumbs, lumpAt, lx * 0.65, ly * 0.65), saturate(cliff * 4));
+        half2 big = lump.rg * 2 - 1;
+        big = half2(big.x * 0.8 + big.y * 0.6, -big.x * 0.6 + big.y * 0.8);
+        // Dark and full of humus below the turf, browner where the bank is cut, soaked at its foot. The highest lumps are stones that rain has washed out.
+        half cutIn = saturate((0.84 - n.y) * 4 + (broad.b - 0.42) * 0.9);
+        half3 earth = lerp(half3(0.050, 0.038, 0.027), half3(0.098, 0.071, 0.047), cutIn) * (0.66 + 0.70 * fine.b) * (0.30 + 1.15 * crumb.b) * (0.22 + 6.2 * grit);
+        half stony = smoothstep(0.66, 0.72, lump.b + (fine.a - 0.5) * 0.16 + (grit - 0.12) * 0.5) * saturate(0.35 + cutIn);
+        earth = lerp(earth, half3(0.088, 0.082, 0.073) * (0.25 + 5.6 * grit), stony * 0.9);
+        half green = smoothstep(0.50, 0.66, fine.b * 0.50 + broad.b * 0.36 + crumb.b * 0.42 + (n.y - 0.75) * 0.60 + more.g * 0.12 - 0.07 - 0.12 * saturate(road)) * (1 - 0.65 * stony);
+        earth = lerp(earth, lerp(half3(0.034, 0.042, 0.017), half3(0.052, 0.056, 0.027), crumb.b) * (0.15 + 1.20 * crumb.b) * (0.50 + 4.2 * grit), green * 0.85);
+        half foot = smoothstep(0.02, 0.45, road + (crumb.b - 0.42) * 0.3);
+        earth *= lerp(1, 0.82, foot) * lerp(0.55, 1, lump.a);
+        hollow = lerp(1, lerp(0.62, 1, crumb.a) * lerp(0.72, 1, lump.a), bare);
+        half close = 1 - 0.7 * far;
+        half3 broken = n + FromSide((crumb.rg * 2 - 1) * lerp(1.25, 0.35, stony) * close + big * lerp(0.85, 1.05, stony) + bump * 0.9, side_);
+        // Turf ends in lumps, not in a soft line.
+        half shown = smoothstep(0.30, 0.62, bare + (crumb.b - 0.42) * 0.55);
+        albedo = lerp(albedo, earth, shown);
+        normal = lerp(normal, broken, shown);
+        soaked *= 1 - shown;
+    }
+    else if (bare > 0.01)
     {
         half3 w = abs(n);
         w = w * w * w;
@@ -224,14 +282,10 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
             knock += half3(b.x, b.y, 0) * w.z;
         }
         // Layers, all tilted by the same geology, broken into blocks.
-        float2 wall = float2((p.x * 0.7 - p.z * 0.7) / 24, (p.y + p.x * 0.10 + p.z * 0.06 + slope.x * 0.5) / 11);
-        half4 layers = SAMPLE_TEXTURE2D(_TrialBroad, sampler_TrialBroad, wall);
+        float2 wall = float2((p.x + p.z * other) * 0.7 / 24, (p.y + p.x * 0.10 + p.z * 0.06 + slope.x * 0.5) / 11);
+        half4 layers = SAMPLE_TEXTURE2D_GRAD(_TrialBroad, sampler_TrialBroad, wall, float2((px.x + px.z * other) * 0.7 / 24, px.y / 11), float2((py.x + py.z * other) * 0.7 / 24, py.y / 11));
         half3 along = normalize(half3(n.z, 0, -n.x) + half3(0.001, 0, 0));
         stone = Deepen(stone, 0.42) * half3(0.40, 0.365, 0.33) * (0.42 + 0.95 * layers.a) * (0.8 + 0.4 * broad.b);
-        // Banks along a road of wet earth are earth themselves: dark, with stones in it, and green where they are less steep. No picture is read for it.
-        half earthy = saturate(kind - 3) * _TrialForest.x;
-        half3 bank = lerp(half3(0.066, 0.052, 0.036), half3(0.042, 0.049, 0.021), smoothstep(0.40, 0.62, fine.b * 0.7 + broad.b * 0.5 + n.y * 0.25 - 0.18));
-        stone = lerp(stone, bank * (0.35 + 1.6 * stone.g / 0.25), earthy * 0.88);
         // Dust and a little growth lie on the ledges.
         half ledge = saturate((layers.g - 0.56) * 5) * saturate(n.y * 1.6);
         stone = lerp(stone, albedo * 1.1, ledge * 0.55);
@@ -253,6 +307,9 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
     g.albedo = albedo;
     g.normal = normalize(normal);
     g.open = lerp(1, 0.62 + 0.38 * broad.b * 1.6, 0.6) * lerp(1, 0.8, grown * (1 - far));
+    #if defined(_LAND)
+    g.open *= hollow;
+    #endif
     g.wet = soaked * wheels * 0.30 * saturate(broad.b * 2 - 0.3);
     g.pool = 0;
     // Damp earth in the hollows that the road really has, and water where they are deeper than about 5 cm; it stays level.
@@ -271,7 +328,7 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
     #endif
     // Trees keep the light of the sky from the ground; where no shadows are drawn any more, that of the sun as well.
     half hidden = more.g * _TrialForest.y;
-    g.open *= 1 - 0.66 * hidden;
+    g.open *= 1 - 0.36 * hidden;
     g.sun = 1 - 0.62 * hidden * smoothstep(34, 60, away);
     return g;
 }

@@ -1,7 +1,7 @@
 // Trial: where a thing meets the ground less light arrives. A flat round that darkens what lies below it; no picture is read.
 Shader "Trial/Shade"
 {
-    Properties { _Deep("How dark in the middle", Range(0, 1)) = 0.62 }
+    Properties { _Deep("How dark in the middle", Range(0, 1)) = 0.50 }
     SubShader
     {
         Tags { "RenderPipeline" = "UniversalPipeline" "RenderType" = "Transparent" "Queue" = "AlphaTest+20" }

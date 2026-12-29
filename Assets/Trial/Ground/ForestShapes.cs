@@ -33,7 +33,7 @@ namespace Offroad.Trial
             for (int i = 0; i < leaves; i++)
             {
                 float turn = s.R(0f, 6.283f), r = Mathf.Sqrt(s.R(0f, 1f)) * 0.19f, dome = 1f - r * r * 17f, y = top * dome * Mathf.Sqrt(s.R(0.05f, 1f)) * shrubs[i % 8].y, tone = s.R(0.65f, 1.35f), pick = s.R(0f, 1f);
-                Color c = pick < 0.05f ? C(0.17f * tone, 0.060f * tone, 0.022f * tone, 1f) : pick < 0.16f ? C(0.120f * tone, 0.105f * tone, 0.035f * tone, 1f) : C(0.052f * tone, 0.092f * tone, 0.026f * tone, 1f);
+                Color c = pick < 0.05f ? C(0.120f * tone, 0.056f * tone, 0.024f * tone, 1f) : pick < 0.16f ? C(0.120f * tone, 0.105f * tone, 0.035f * tone, 1f) : C(0.052f * tone, 0.092f * tone, 0.026f * tone, 1f);
                 float high = Mathf.Clamp01(y / top);
                 Vector3 away = Quaternion.Euler(s.R(-30f, 25f), s.R(0f, 360f), 0f) * Vector3.forward;
                 s.Leaf(Out(turn) * r + new Vector3(shrubs[i % 8].x, y, shrubs[i % 8].z), away, s.R(0.022f, 0.038f) * larger, 0.55f, Dim(c, 0.35f + 0.65f * high, high), plain);
@@ -41,7 +41,7 @@ namespace Offroad.Trial
             for (int i = 0; i < blades; i++)
             {
                 float turn = s.R(0f, 6.283f), r = Mathf.Sqrt(s.R(0f, 1f)) * 0.66f, tone = s.R(0.7f, 1.3f);
-                Color high = s.R(0f, 1f) < 0.25f ? C(0.17f * tone, 0.125f * tone, 0.055f * tone, 1f) : C(0.070f * tone, 0.100f * tone, 0.030f * tone, 1f);
+                Color high = s.R(0f, 1f) < 0.25f ? C(0.140f * tone, 0.118f * tone, 0.066f * tone, 1f) : C(0.062f * tone, 0.100f * tone, 0.030f * tone, 1f);
                 s.Blade(Out(turn) * r + Vector3.down * 0.02f, s.R(0f, 360f), s.R(0.10f, 0.24f), s.R(0.1f, 0.7f), s.R(0.2f, 1.2f), 0.0045f * larger, plain ? 1 : 2, Dim(high, 0.25f, 0f), high, top);
             }
             return s.Build("Carpet");
@@ -55,8 +55,8 @@ namespace Offroad.Trial
             {
                 float turn = s.R(0f, 6.283f), r = Mathf.Sqrt(s.R(0f, 1f)) * 0.17f, tone = s.R(0.7f, 1.3f);
                 Vector3 tuft = Out(i % 5 * 2.4f + 0.7f) * (0.21f * Mathf.Sqrt(i % 5));
-                bool dry = s.R(0f, 1f) < 0.38f;
-                Color high = dry ? C(0.200f * tone, 0.155f * tone, 0.080f * tone, 1f) : C(0.072f * tone, 0.098f * tone, 0.030f * tone, 1f);
+                bool dry = s.R(0f, 1f) < 0.24f; // whole patches are drier than others; that is up to the place, not to the shape
+                Color high = dry ? C(0.165f * tone, 0.140f * tone, 0.086f * tone, 1f) : C(0.062f * tone, 0.094f * tone, 0.031f * tone, 1f);
                 s.Blade(tuft + Out(turn) * r + Vector3.down * 0.02f, turn * 57.3f + s.R(-70f, 70f), s.R(0.12f, 0.34f) * (1.1f - r * 1.6f), s.R(0.05f, 0.6f), s.R(0.3f, 1.4f), half * s.R(0.8f, 1.3f), parts, Dim(high, 0.25f, 0f), high, 0.26f);
             }
             return s.Build("Meadow");
@@ -66,11 +66,12 @@ namespace Offroad.Trial
         public static Mesh TallFern(int seed, int fronds, int pairs, bool plain)
         {
             var s = new GroundShapes(seed);
+            // Every fern has this one shape: a brown frond in it would be seen in each, at the same place. A few are only paler.
             float start = s.R(0f, 6.283f);
             for (int i = 0; i < fronds; i++)
             {
                 float tone = s.R(0.75f, 1.2f), length = s.R(0.55f, 0.85f), turn = start + (i + s.R(-0.3f, 0.3f)) * 6.283f / fronds, angle = s.R(0.12f, 0.45f), bend = s.R(1.0f, 1.7f) / pairs, step = length / pairs;
-                Color high = s.R(0f, 1f) < 0.10f ? C(0.20f * tone, 0.11f * tone, 0.035f * tone, 1f) : C(0.060f * tone, 0.108f * tone, 0.026f * tone, 1f);
+                Color high = s.R(0f, 1f) < 0.10f ? C(0.080f * tone, 0.112f * tone, 0.030f * tone, 1f) : C(0.060f * tone, 0.108f * tone, 0.026f * tone, 1f);
                 Vector3 out_ = Out(turn), side = Vector3.Cross(Vector3.up, out_), p = Vector3.zero;
                 for (int k = 0; k < pairs; k++)
                 {
@@ -111,7 +112,7 @@ namespace Offroad.Trial
                 for (int l = 0; l < leaves; l++)
                 {
                     float t = Mathf.Lerp(0.18f, 1f, (l + s.R(0f, 1f)) / leaves), tone = s.R(0.7f, 1.3f);
-                    Color c = s.R(0f, 1f) < 0.08f ? C(0.21f * tone, 0.13f * tone, 0.03f * tone, 1f) : C(0.060f * tone, 0.105f * tone, 0.030f * tone, 1f);
+                    Color c = s.R(0f, 1f) < 0.08f ? C(0.135f * tone, 0.112f * tone, 0.034f * tone, 1f) : C(0.060f * tone, 0.105f * tone, 0.030f * tone, 1f);
                     Vector3 at = root + way * (length * t), away = Quaternion.Euler(s.R(-10f, 35f), s.R(0f, 360f), 0f) * Vector3.forward;
                     s.Leaf(at + away * s.R(0.01f, 0.07f), away, s.R(0.038f, 0.062f) * larger, 0.62f, Dim(c, 0.4f + 0.6f * t, Mathf.Clamp01(at.y / top)), plain);
                 }
@@ -211,6 +212,20 @@ namespace Offroad.Trial
                 if (parts > 2 && s.R(0f, 1f) < 0.6f) s.Root(Out(turn + bend * 0.12f) * (0.15f + length * 0.35f), turn + (bend > 0f ? -0.6f : 0.6f), length * 0.5f, -bend, thick * 0.5f, RootHeight * 0.5f, parts - 1);
             }
             return s.Build("Roots");
+        }
+
+        /// <summary>Thin roots that come out below the turf of a cut bank and hang down it, towards +z. No more than 3.5 cm high.</summary>
+        public static Mesh BankRoots(int seed, int roots, int parts)
+        {
+            var s = new GroundShapes(seed);
+            for (int i = 0; i < roots; i++)
+            {
+                float thick = s.R(0.010f, 0.030f), length = s.R(0.7f, 1.7f), bend = s.R(-0.7f, 0.7f), turn = s.R(-0.45f, 0.45f);
+                var from = new Vector3((i + s.R(0.1f, 0.9f)) / roots * 1.3f - 0.65f, 0f, s.R(-0.75f, -0.45f));
+                s.Root(from, turn, length, bend, thick, 0.014f + thick * 0.7f, parts);
+                if (parts > 2) s.Root(from + Out(turn) * (length * 0.35f), turn + (bend > 0f ? -0.7f : 0.7f), length * 0.45f, -bend, thick * 0.55f, 0.012f, 2);
+            }
+            return s.Build("Bank roots");
         }
 
         private void Root(Vector3 from, float turn, float length, float bend, float half, float high, int parts)

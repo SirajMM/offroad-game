@@ -79,7 +79,7 @@ namespace Offroad.Trial
                 Vector3 root = Quaternion.Euler(0f, turn + s.R(-60f, 60f), 0f) * Vector3.forward * away + Vector3.down * 0.02f;
                 bool dry = s.R(0f, 1f) < 0.16f;
                 float tone = s.R(0.75f, 1.25f);
-                Color high = dry ? C(0.26f * tone, 0.21f * tone, 0.10f * tone, 1f) : C(0.098f * tone, 0.130f * tone, 0.036f * tone, 1f);
+                Color high = dry ? C(0.185f * tone, 0.160f * tone, 0.098f * tone, 1f) : C(0.074f * tone, 0.112f * tone, 0.036f * tone, 1f);
                 float length = height * s.R(0.45f, 1.1f);
                 s.Blade(root, turn, length, s.R(0.05f, 0.45f), s.R(0.3f, 1.5f), half * s.R(0.8f, 1.3f), parts, Dim(high, 0.22f, 0f), high, height);
             }
@@ -122,7 +122,7 @@ namespace Offroad.Trial
             for (int i = 0; i < fronds; i++)
             {
                 float tone = s.R(0.8f, 1.25f), length = s.R(0.36f, 0.58f);
-                Color high = s.R(0f, 1f) < 0.12f ? C(0.27f * tone, 0.17f * tone, 0.05f * tone, 1f) : C(0.085f * tone, 0.15f * tone, 0.03f * tone, 1f);
+                Color high = s.R(0f, 1f) < 0.12f ? C(0.105f * tone, 0.135f * tone, 0.036f * tone, 1f) : C(0.085f * tone, 0.15f * tone, 0.03f * tone, 1f);
                 s.Frond(Vector3.zero, start + i * 360f / fronds + s.R(-18f, 18f), length, s.R(0.25f, 0.6f), s.R(1.1f, 1.7f), length * 0.27f, pairs, Dim(high, 0.35f, 0f), high, 0.4f, 1.6f);
             }
             return s.Build("Fern");
@@ -142,7 +142,7 @@ namespace Offroad.Trial
                 {
                     float t = (l + 0.6f) / leaves, size = s.R(0.016f, 0.030f), tone = s.R(0.7f, 1.35f);
                     Vector3 at = up * (length * t), away = Quaternion.Euler(s.R(-35f, 20f), s.R(0f, 360f), 0f) * Vector3.forward, flat = Vector3.Cross(Vector3.up, away).normalized;
-                    Color c = s.R(0f, 1f) < 0.1f ? C(0.30f * tone, 0.10f * tone, 0.03f * tone, 1f) : C(0.075f * tone, 0.135f * tone, 0.035f * tone, 1f);
+                    Color c = s.R(0f, 1f) < 0.1f ? C(0.150f * tone, 0.085f * tone, 0.032f * tone, 1f) : C(0.075f * tone, 0.135f * tone, 0.035f * tone, 1f);
                     c = Dim(c, 0.35f + 0.65f * t, t);
                     Vector3 n = (Vector3.Cross(away, flat).normalized * Mathf.Sign(Vector3.Cross(away, flat).y) + Vector3.up * 0.4f).normalized;
                     int a = s.Point(at, n, c), b = s.Point(at + away * size + flat * (size * 0.42f), n, c), d = s.Point(at + away * size - flat * (size * 0.42f), n, c), e = s.Point(at + away * (size * 2f), n, c);

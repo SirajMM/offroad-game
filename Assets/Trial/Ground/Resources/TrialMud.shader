@@ -133,11 +133,11 @@ Shader "Trial/Mud"
                     half steep = saturate((1 - n.y) * 5), pressed = saturate(-shape.r / 0.08), bank = shape.b, rutFloor = pressed * (1 - steep);
                     half4 small = SAMPLE_TEXTURE2D_GRAD(_TrialCrumbs, sampler_TrialCrumbs, sUv, sx, sy), large = SAMPLE_TEXTURE2D_GRAD(_TrialCrumbs, sampler_TrialCrumbs, lUv, lx, ly);
                     half2 photo = UnpackNormal(SAMPLE_TEXTURE2D_GRAD(_MudNormal, sampler_NormalA, mudUv, mx, my)).xy;
-                    // Walls and banks are broken into clods; the floor is pressed smooth.
-                    half broken = saturate(0.20 + steep * 0.9 + bank * 1.1) * (1 - rutFloor * 0.8);
+                    // Walls and banks are broken into clods; the floor is pressed smooth. In a road every wheel churns it.
+                    half broken = saturate(0.20 + 0.55 * _OnRoad + steep * 0.9 + bank * 1.1) * (1 - rutFloor * 0.8);
                     half crumbs = (large.b - 0.42) * 0.042 + (small.b - 0.42) * 0.014;
                     crumbs *= broken;
-                    half2 rough = (Unturn(large.rg * 2 - 1) * 1.15 + (small.rg * 2 - 1) * 0.75) * broken + photo * lerp(0.75, 0.40, rutFloor);
+                    half2 rough = (Unturn(large.rg * 2 - 1) * 1.15 + (small.rg * 2 - 1) * 0.75) * broken + photo * lerp(0.75, 0.40, rutFloor) * lerp(1, 0.45, _OnRoad);
                     rough *= lerp(1, 0.6, smoothstep(5, 18, away));
                     // The tread, in the direction the tyre rolled.
                     half4 print = SAMPLE_TEXTURE2D_GRAD(_Print, sampler_Print, (i.uv * _PatchCells.xy - 0.5) / (_PatchCells.xy - 1), tx, ty);
@@ -146,15 +146,17 @@ Shader "Trial/Mud"
                     crumbs += (print.b - 0.5) * 0.032 * print.a * (1 - steep * 0.8); // lugs press 1.9 cm deep
 
                     // Water stands where the ground is lower than its level; the edge follows every crumb.
-                    half depth = shape.g - (shape.r + crumbs);
+                    half depth = shape.g - (shape.r + crumbs * lerp(1, 0.6, _OnRoad));
                     water = smoothstep(0.000, 0.004, depth) * saturate(shape.a * 3 - 1.2);
-                    silt = saturate(depth * 28);
+                    silt = saturate(depth * lerp(28, 70, _OnRoad));
                     half damp = smoothstep(-0.035, 0.0, depth);
                     wet = saturate(0.42 + 0.45 * pressed + 0.6 * damp - bank * (0.25 + 0.5 * large.b));
                     // Skin of the clods dries first and gets light; between them it stays dark.
                     large_ = saturate(large.b * 2 - 0.4);
                     half gap = lerp(1, large.a * lerp(1, small.a, 0.6), 0.25 + 0.75 * broken);
                     half3 color = Deepen(mud, 0.09) * half3(0.86, 0.82, 0.87) * lerp(0.80, 1.22, saturate(large.b * 0.8 + bank * 0.3)) * lerp(0.52, 1, gap);
+                    // Churned mud is one dark mass with lumps in it: the photo of drying mud, seen flat along the road, makes streaks.
+                    color = lerp(color, half3(0.080, 0.059, 0.042) * (0.25 + 1.30 * large.b) * (0.45 + 1.1 * small.b) * lerp(0.62, 1, gap), _OnRoad * 0.82);
                     // Water and shade stay in the hollows that the lugs leave.
                     color = lerp(color, half3(0.048, 0.037, 0.028), rutFloor * 0.55); // pressed smooth, one tone
                     color *= lerp(1, 0.30 + 0.95 * print.b, print.a * (1 - steep * 0.8));
@@ -163,7 +165,7 @@ Shader "Trial/Mud"
                     half open = saturate(1 + min(0, shape.r) * 2.3) * lerp(0.45, 1, gap) * lerp(1, 0.75, steep * pressed);
                     g.albedo = lerp(g.albedo, color, amount);
                     g.normal = normalize(lerp(g.normal, normal, amount));
-                    if (_TrialForest.y > 0.5) open *= 1 - 0.66 * SAMPLE_TEXTURE2D_LOD(_TrialMore, sampler_TrialMap, (p.xz - _TrialMapPlace.xy) * _TrialMapPlace.zw, 0).g;
+                    if (_TrialForest.y > 0.5) open *= 1 - 0.36 * SAMPLE_TEXTURE2D_LOD(_TrialMore, sampler_TrialMap, (p.xz - _TrialMapPlace.xy) * _TrialMapPlace.zw, 0).g;
                     g.open = lerp(g.open, open, amount);
                     g.wet = lerp(g.wet, wet, amount);
                     water *= amount;
@@ -180,7 +182,7 @@ Shader "Trial/Mud"
                 if (film > 0.02 && water < 0.98)
                 {
                     half3 around = SAMPLE_TEXTURECUBE_LOD(_Mirror, sampler_Mirror, reflect(-view, normalize(lerp(n, g.normal, 0.6))), 3.5).rgb;
-                    result = lerp(result, result * (1 - edge) + around * edge * open, film) + sun * (shine * film * 0.14 * large_);
+                    result = lerp(result, result * (1 - edge) + around * edge * open * lerp(1, 0.35, _OnRoad), film) + sun * (shine * film * lerp(0.14, 0.03, _OnRoad) * large_);
                 }
                 UNITY_BRANCH
                 if (water > 0.01)
@@ -188,10 +190,10 @@ Shader "Trial/Mud"
                     // Brown water with silt in it: one looks a little way in, the rest is the surroundings on its surface.
                     half2 stir = SAMPLE_TEXTURE2D_GRAD(_TrialCrumbs, sampler_TrialCrumbs, lUv * 0.55, lx * 0.55 + 0.02, ly * 0.55 + 0.02).rg * 2 - 1;
                     half3 level = normalize(half3(stir.x * 0.05, 1, stir.y * 0.05));
-                    half3 in_ = lerp(result * 0.62, half3(0.060, 0.047, 0.033) * (sun * saturate(toSun.y) + SoftLight(level, p) * open), silt * 0.92);
-                    in_ *= 0.86 + 0.28 * large_;
+                    half3 in_ = lerp(result * 0.62, half3(0.060, 0.047, 0.033) * lerp(1, 0.55, _OnRoad) * (sun * saturate(toSun.y) + SoftLight(level) * open), silt * 0.92);
+                    in_ *= lerp(0.86 + 0.28 * large_, 1, _OnRoad);
                     half skin = 0.03 + 0.97 * pow(1 - saturate(dot(level, view)), 4);
-                    half3 mirror = SAMPLE_TEXTURECUBE_LOD(_Mirror, sampler_Mirror, reflect(-view, level), 0).rgb * lerp(0.45, 1, open);
+                    half3 mirror = SAMPLE_TEXTURECUBE_LOD(_Mirror, sampler_Mirror, reflect(-view, level), 0).rgb * lerp(0.45, 1, lerp(open, 0.9, _OnRoad)); // the cracks below do not show on the water of a road
                     half glint = saturate(dot(level, middle));
                     glint = pow(glint, 600) * 6;
                     result = lerp(result, in_ * (1 - skin) + mirror * skin + sun * glint, water);
