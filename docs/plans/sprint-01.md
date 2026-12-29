@@ -16,3 +16,44 @@ prototype of it exists.
 | 9 | Ground and forest | Planned | `trial/ground-look` |
 | 10 | Unity 6000.3 | As fast as 6000.0, standing and driving; saved games, restarts, truck values pass on the phone; long runs open | [Result](unity-6.3.md) |
 | 11 | A test run that checks nothing fails | Built | `fix/empty-test-run` |
+
+## The fifteen things asked for
+
+As of 29 December 2026, late afternoon. "Built" is not "finished": nothing below is in `main` except the first line.
+
+| | Asked for | What there is | What is missing |
+|---|---|---|---|
+| 1 | Phase 1.4 merged | **Done,** tested and published | - |
+| 2 | Playable first interface | Menu, new game, settings, loading, pause, driving display in the real game; real values only. The old one can be switched back to and is what a release uses | Its own tests to the end, Android, speed and touch on a phone, the owner's yes |
+| 3 | Simulation: architecture | Borders with a test that holds them; reference data; grip by load, switched off | The owner's yes to switch it on, which changes how the truck drives |
+| 4 | Memory that grows | Cause found, in development builds only as far as the code shows | Proof with a release on the phone, 30 and 60 minutes |
+| 5 | Savings on the graphics chip | Thirteen ways measured one by one | A choice, compared by eye while driving |
+| 6 | Truck model of our own | Shape, wheels and cab, seen in a drawing tool of our own | Everything in Unity: materials, moving parts, levels of detail, cost |
+| 7 | Engine sound to play | In development builds, direction agreed | Cost on a phone, volume, wind and ground |
+| 8 | Unity 6000.3 | As fast, standing and driving; saved games and restarts pass on the phone | Long and hot runs, battery, iOS |
+| 9 | Vertical slice | [Where it stands](vertical-slice.md) | Most of it |
+| 10 | Android build | Development build of the six branches together, tested on a virtual phone | The interface in it; a real phone |
+| 11 | Real screenshots | Interface, from Unity | Truck and ground |
+| 12 | Automated tests | [Below](#tests-of-all-finished-branches-together) | - |
+| 13 | Results from a real phone | Picture, clock, saved games, restarts, both Unity versions | Everything marked "phone" above |
+| 14 | Documents and Git | Each branch carries its own; `main` untouched since it was published | - |
+| 15 | Risks and what comes next | [Below](#risks) | - |
+
+## Tests of all finished branches together
+
+29 December 2026, one state made of the six branches `feature/truck-state`, `feature/reference-data`, `feature/engine-sound`, `fix/empty-test-run`, `docs/visual-direction` and
+`docs/sprint-01`, put together for the test only.
+
+| Where | Result |
+|---|---|
+| Without Unity | 204 of 204 pass |
+| In Unity on a computer, all 22 groups ([lines](../results/2026-12-29-computer-all-branches.txt)) | 222 of 223 at first. The one that failed measures what saving costs; the computer had no memory left and stood still for up to 2 s. **Repeated with memory free it passes:** at most 0.06 ms |
+| As an Android app on a virtual phone, 11 groups ([lines](../results/2026-12-29-emulator-all-branches.txt)) | 110 of 111, no crash. **One fails: "reading costs no garbage", -64 bytes.** The check is wrong for Android, where that counter can go down by itself; it has to be put right on `feature/truck-state` |
+| On a real phone | Only the engine sound branch was started there. Not tested together |
+
+## Risks
+
+- **The ground still looks like a prototype** and is the largest gap to the [visual direction](../visual-direction/README.md). No work on it has begun.
+- **Eight branches wait beside `main`.** The longer they wait, the more they grow apart. Six of them fit together and were tested as one.
+- **One phone, not always free.** Everything about speed, heat, battery and touch depends on it; a slower phone was never measured.
+- **Memory of the development computer.** Timing checks fail when other projects fill it; such a result is repeated, never explained away.
