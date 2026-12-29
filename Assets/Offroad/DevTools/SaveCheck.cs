@@ -33,6 +33,7 @@ namespace Offroad
         private TruckInput _input;
         private TruckSetup _setup;
         private RouteMap _map;
+        private RouteGuide _guide;
 
         public SaveCheck(DriveCheck check, string folder)
         {
@@ -50,6 +51,7 @@ namespace Offroad
             _input = Object.FindFirstObjectByType<TruckInput>();
             _setup = _truck.GetComponent<TruckSetup>();
             _map = Object.FindFirstObjectByType<RouteMap>();
+            _guide = Object.FindFirstObjectByType<RouteGuide>();
         }
 
         private void Fresh()
@@ -146,7 +148,7 @@ namespace Offroad
             for (int i = 0; i < 12; i++) _run.Delivery.State.Step(0f, 0f, 3.4f, 0.01f);
             _setup.Use(3, new SuspensionConfig { Travel = 0.41f, Frequency = 1.71f, BumpDamping = 0.33f, ReboundDamping = 0.51f, AntiRoll = 0.44f }, 1.9f);
             _input.Restore(true, true, true, GearMode.Low);
-            _map.Resume(1, 37.5f, false);
+            _guide.Progress.Resume(1, 37.5f, false);
             _run.SetProgress(777, 5, id => id == "logs-depot" ? 460 : 0);
             yield return Settle(3f);
             float condition = _run.Delivery.State.Condition, clock = _run.Delivery.Clock, mass = _body.mass;
@@ -164,10 +166,10 @@ namespace Offroad
             foreach (Transform part in _truck.GetComponentsInChildren<Transform>()) if (part.name.StartsWith("Case")) pieces++;
             _check.Report("setup and switches come back", _setup.Preset == 3 && s.Travel == 0.41f && s.Frequency == 1.71f && s.BumpDamping == 0.33f && s.ReboundDamping == 0.51f && s.AntiRoll == 0.44f && _truck.tyre.Pressure == 1.9f && _setup.Logs == 0
                 && d.AllWheelDrive && d.DiffLock && d.Handbrake && d.Mode == GearMode.Low, $"{pieces} pieces on the bed");
-            _check.Report("place and route come back", (_body.position - at).magnitude < 0.02f && _map.Chosen == 1 && _map.Driven == 37.5f && !_map.Finished, $"{(_body.position - at).magnitude * 100f:0.0} cm away");
+            _check.Report("place and route come back", (_body.position - at).magnitude < 0.02f && _guide.Progress.Chosen == 1 && _guide.Progress.Driven == 37.5f && !_guide.Progress.Finished, $"{(_body.position - at).magnitude * 100f:0.0} cm away");
 
             // Delivered once, saved, started again: paid once.
-            _truck.MoveTo(new Vector3(job.To.X, _map.land.Height(job.To.X, job.To.Z), job.To.Z), 90f);
+            _truck.MoveTo(new Vector3(job.To.X, _guide.land.Height(job.To.X, job.To.Z), job.To.Z), 90f);
             _run.Moved();
             yield return Settle(4f);
             _run.Handle();
@@ -184,7 +186,7 @@ namespace Offroad
             _check.Report("stopped while unloading, unloaded again: paid once", still && slip > 0 && paid == 777 + slip && _run.Delivery.Money == paid && _run.Delivery.Done == 6 && _run.Delivery.Job == null && _truck.load < 1f, $"{slip} added once");
 
             _run.Take(job);
-            _truck.MoveTo(new Vector3(job.From.X, _map.land.Height(job.From.X, job.From.Z), job.From.Z), 90f);
+            _truck.MoveTo(new Vector3(job.From.X, _guide.land.Height(job.From.X, job.From.Z), job.From.Z), 90f);
             _run.Moved();
             yield return Settle(3f);
             _run.Handle();
@@ -234,7 +236,7 @@ namespace Offroad
             Vector3 Ground(float right, float ahead)
             {
                 Vector3 p = new Vector3(x, 0f, z) + heading * new Vector3(right, 0f, ahead);
-                p.y = _map.land.Height(p.x, p.z);
+                p.y = _guide.land.Height(p.x, p.z);
                 foreach (RaycastHit hit in Physics.RaycastAll(new Vector3(p.x, 100f, p.z), Vector3.down, 120f, _truck.groundMask, QueryTriggerInteraction.Ignore))
                     if (hit.point.y > p.y && hit.collider.GetComponentInParent<SurfaceZone>() != null) p.y = hit.point.y;
                 return p;
@@ -292,7 +294,7 @@ namespace Offroad
             yield return Same("on the logs" + with);
             foreach (int number in new[] { 3, 2 }) // sand, then the ridge up to the snow
             {
-                Route route = _map.land.Routes[number];
+                Route route = _guide.land.Routes[number];
                 float best = 0f, steepest = -1f;
                 for (float along = 12f; along < route.Length - 12f; along += 1f)
                 {
@@ -302,7 +304,7 @@ namespace Offroad
                     foreach (float d in new[] { -4f, 0f, 4f })
                     {
                         route.Sample(along + d, out float sx, out _, out float sz, out _, out _);
-                        all &= _map.land.SurfaceAt(sx, sz).Grip == (number == 3 ? _map.land.Grounds.Of(Ground.Sand) : _map.land.Grounds.Snow).Grip;
+                        all &= _guide.land.SurfaceAt(sx, sz).Grip == (number == 3 ? _guide.land.Grounds.Of(Ground.Sand) : _guide.land.Grounds.Snow).Grip;
                     }
                     float grade = Mathf.Abs(qy - py) + (all ? 10f : 0f);
                     if (grade > steepest) { steepest = grade; best = along; }
@@ -310,7 +312,7 @@ namespace Offroad
                 route.Sample(best, out float x, out _, out float z, out float dx, out float dz);
                 yield return Put(x, z, Mathf.Atan2(dx, dz) * Mathf.Rad2Deg, 6f);
                 float slope = Vector3.Angle(_truck.transform.up, Vector3.up);
-                _check.Report($"stands on {(number == 3 ? "sand" : "snow")}", steepest > 10f && _truck.Wheels[0].Surface.Grip == (number == 3 ? _map.land.Grounds.Of(Ground.Sand) : _map.land.Grounds.Snow).Grip, $"{slope:0} degrees");
+                _check.Report($"stands on {(number == 3 ? "sand" : "snow")}", steepest > 10f && _truck.Wheels[0].Surface.Grip == (number == 3 ? _guide.land.Grounds.Of(Ground.Sand) : _guide.land.Grounds.Snow).Grip, $"{slope:0} degrees");
                 yield return Same($"on {(number == 3 ? "sand" : "snow")}, {slope:0} degrees{with}");
             }
         }

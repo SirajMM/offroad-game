@@ -94,7 +94,7 @@ namespace Offroad
             // Something else each time in everything that is not physics.
             _case++;
             _run.SetProgress(1000 + _case, _case, id => id == "logs-depot" ? 400 + _case : 0);
-            _map.Resume(_case % 4, 10f + _case, _case % 2 == 0);
+            _guide.Progress.Resume(_case % 4, 10f + _case, _case % 2 == 0);
             _input.Restore(_case % 2 == 0, _case % 3 == 0, _case % 4 == 0, _winch.Hooked ? GearMode.Neutral : (GearMode)(_case % 2));
             yield return Settle(0.5f);
 
@@ -107,7 +107,7 @@ namespace Offroad
             if (down < 4 || still > 0.05f || lean > 45f || _rolled > 1.5f) { _check.Report("restored " + where, false, $"the test is not valid: {down} wheels down, {still:0.00} m/s, leaning {lean:0}, rolled {_rolled:0.0} m"); yield break; }
             DriverInput was = _input.Switches;
             Delivery job = _run.Delivery;
-            var things = (job.Money, job.Done, Best: _run.Best(1), Id: job.Job?.Id, job.Stage, Whole: job.State?.Condition, job.Tows, _map.Chosen, _map.Driven, _map.Finished);
+            var things = (job.Money, job.Done, Best: _run.Best(1), Id: job.Job?.Id, job.Stage, Whole: job.State?.Condition, job.Tows, _guide.Progress.Chosen, _guide.Progress.Driven, _guide.Progress.Finished);
             float clock = job.Clock;
             _save.SaveNow();
             yield return Restart();
@@ -115,7 +115,7 @@ namespace Offroad
             Pose placed = Now(); // before any physics
             DriverInput now = _input.Switches;
             job = _run.Delivery;
-            bool same = things.Equals((job.Money, job.Done, _run.Best(1), job.Job?.Id, job.Stage, job.State?.Condition, job.Tows, _map.Chosen, _map.Driven, _map.Finished)) && Mathf.Abs(job.Clock - clock) < 0.05f
+            bool same = things.Equals((job.Money, job.Done, _run.Best(1), job.Job?.Id, job.Stage, job.State?.Condition, job.Tows, _guide.Progress.Chosen, _guide.Progress.Driven, _guide.Progress.Finished)) && Mathf.Abs(job.Clock - clock) < 0.05f
                 && now.AllWheelDrive == was.AllWheelDrive && now.DiffLock == was.DiffLock && now.Handbrake == was.Handbrake && now.Mode == was.Mode;
             bool weight = Mathf.Abs(placed.Mass - before.Mass) < 0.01f && (placed.Centre - before.Centre).magnitude < 1e-4f;
             var seen = new Watched();

@@ -437,7 +437,7 @@ namespace Offroad
             setup.Close();
             map.Toggle();
             yield return Shot("33-map");
-            map.GoTo(2);
+            map.guide.GoTo(2);
             map.Toggle();
             yield return new WaitForSeconds(2f);
             yield return Shot("34-route");
@@ -531,11 +531,11 @@ namespace Offroad
         private IEnumerator FollowRoute(int number)
         {
             Transform t = _truck.transform;
-            var map = FindFirstObjectByType<RouteMap>();
-            Route route = map.land.Routes[number];
+            var guide = FindFirstObjectByType<RouteGuide>();
+            Route route = guide.land.Routes[number];
             bool soft = route.Ground == Ground.Sand || route.Ground == Ground.WetEarth;
             _truck.GetComponent<TruckSetup>().Use(SuspensionPreset.All[route.Ground == Ground.Rock ? 2 : soft ? 3 : 0]);
-            map.GoTo(number);
+            guide.GoTo(number);
             yield return Drive(default, 0f, 2f);
             _maxTilt = _maxHeight = 0f;
             Time.timeScale = _slow ? 1f : 8f;
@@ -568,13 +568,13 @@ namespace Offroad
                 _truck.Input = new DriverInput { Drive = Mathf.Clamp(gap * 0.9f, _truck.Speed > 1.5f ? -0.6f : 0f, 1f), AllWheelDrive = true, DiffLock = gear == GearMode.Low, Mode = gear };
                 Watch();
                 for (int i = 0; i < 6; i++) if (_truck.Compression(i) > 1f) { bottomed += Time.fixedDeltaTime; break; }
-                if (map.land.Height(p.x, p.z) > p.y + 1.5f) falls++;
+                if (guide.land.Height(p.x, p.z) > p.y + 1.5f) falls++;
                 time += Time.fixedDeltaTime;
                 if (!_slow && shots < 2 && along > route.Length * (shots == 0 ? 0.30f : 0.62f))
                 {
                     route.Sample(along + 14f, out float cx, out float cy, out float cz, out _, out _);
                     Vector3 eye = new Vector3(cx, cy + 2.6f, cz) + t.right * (shots == 0 ? 1.5f : -1.5f);
-                    eye.y = Mathf.Max(eye.y, map.land.Height(eye.x, eye.z) + 1.2f);
+                    eye.y = Mathf.Max(eye.y, guide.land.Height(eye.x, eye.z) + 1.2f);
                     Picture($"route{number + 1}-{(shots == 0 ? "a" : "b")}", eye, p + Vector3.up);
                     Picture($"route{number + 1}-{(shots == 0 ? "c" : "d")}", p - t.forward * 11f + Vector3.up * 5f, p + t.forward * 8f);
                     shots++;

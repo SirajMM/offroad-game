@@ -45,7 +45,7 @@ namespace Offroad
             SaveData old = JsonUtility.FromJson<SaveData>(new SaveFile(_folder, "progress").Read(_ => SaveState.Good).Text);
             VehicleSave v = old.Vehicles[0];
             _check.Report($"phase {phase}: truck and job by their IDs", _truck.type == "heavy-6x6" && v.Type == "heavy-6x6" && v.Id == "truck-1" && old.Driving == "truck-1" && now.Job != null && now.Job.Id == job, $"{v.Id}, {v.Type}, {now.Job?.Id}");
-            _check.Report($"phase {phase}: money, results and route", now.Money == money && now.Done == done && _run.Best(1) == 460 && _run.Best(5) == 505 && _run.Best(0) == 0 && _map.Chosen == route && _map.Driven == driven, $"{now.Money}, {now.Done} jobs");
+            _check.Report($"phase {phase}: money, results and route", now.Money == money && now.Done == done && _run.Best(1) == 460 && _run.Best(5) == 505 && _run.Best(0) == 0 && _guide.Progress.Chosen == route && _guide.Progress.Driven == driven, $"{now.Money}, {now.Done} jobs");
             _check.Report($"phase {phase}: damaged cargo on the bed, towed once", now.Stage == Stage.Carrying && now.State.Condition == old.Job.Condition && now.State.Condition < 0.99f && now.Tows == 1 && now.Clock == old.Job.Clock && _body.mass == v.Mass, $"{now.State?.Condition * 100f:0.0} % whole, {now.Clock:0.0} s, {_body.mass:0} kg");
             _check.Report($"phase {phase}: the player's own setup and switches", _setup.Preset == 3 && s.Travel == 0.41f && s.Frequency == 1.71f && s.BumpDamping == 0.33f && s.ReboundDamping == 0.51f && s.AntiRoll == 0.44f && _truck.tyre.Pressure == 1.9f
                 && d.AllWheelDrive && d.DiffLock && d.Handbrake && d.Mode == GearMode.Low, $"{s.Travel} m, {s.Frequency} Hz, {_truck.tyre.Pressure} bar");
@@ -73,7 +73,7 @@ namespace Offroad
         {
             var track = Object.FindFirstObjectByType<TestTrack>();
             Vehicle asset = track.vehicle;
-            TruckController second = VehicleBuilder.Build(asset.Copy(), track.look, _map.land.Grounds.Gravel, new Vector3(-60f, 1.8f, -30f));
+            TruckController second = VehicleBuilder.Build(asset.Copy(), track.look, _guide.land.Grounds.Gravel, new Vector3(-60f, 1.8f, -30f));
             yield return Settle(1f); // it puts its own usual logs on its bed
             string asNew = VehicleCheck.Values(second);
             _setup.Use(3, new SuspensionConfig { Travel = 0.41f }, 1.2f);

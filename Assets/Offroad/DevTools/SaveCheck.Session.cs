@@ -45,7 +45,7 @@ namespace Offroad
 
             _map.Toggle();
             yield return Note("map opened");
-            _map.Choose(1);
+            _guide.Progress.Choose(1);
             _map.Toggle();
             yield return Note("route 2 chosen, map closed");
             _map.OpenJobs();
@@ -56,24 +56,24 @@ namespace Offroad
             _map.OpenJobs();
             yield return Note("jobs again from the open map, which was at the jobs: closed");
 
-            _map.GoTo(0);
+            _guide.GoTo(0);
             yield return Settle(3f);
             yield return Note("at the start of route 1");
             yield return Drive(new DriverInput { Drive = 0.5f, AllWheelDrive = true, Mode = GearMode.Low }, 6f);
             yield return Drive(new DriverInput { Handbrake = true }, 2f);
             yield return Note("driven a little");
-            Route route = _map.land.Routes[0];
+            Route route = _guide.land.Routes[0];
             _truck.MoveTo(At(route, route.Length - 5f), 0f);
             yield return Settle(1f);
             yield return Note("put near its end: not driven, so not finished");
-            _map.GoTo(0);
+            _guide.GoTo(0);
             for (float at = 20f; at < route.Length; at += 20f)
             {
                 _truck.MoveTo(At(route, at), 0f);
                 yield return Settle(0.1f);
             }
             yield return Note("all along it");
-            _map.Choose(0);
+            _guide.Progress.Choose(0);
             yield return Note("chosen again");
 
             _run.GiveUp();
@@ -130,7 +130,7 @@ namespace Offroad
         private Vector3 At(Route route, float along)
         {
             route.Sample(along, out float x, out _, out float z, out _, out _);
-            return new Vector3(x, _map.land.Height(x, z), z);
+            return new Vector3(x, _guide.land.Height(x, z), z);
         }
 
         /// <summary>A restart after which the parts are listened to. Only what happens is saved, not that time passes.</summary>
@@ -157,7 +157,7 @@ namespace Offroad
             string bits = "";
             foreach (float f in new[] { p.x, p.y, p.z, now.State?.Condition ?? 0f, now.Clock }) bits += " " + BitConverter.SingleToInt32Bits(f).ToString("x8");
             Line($"{what}: changed {_changes}, closed {_closings}, saved {_save.Writes}; {now.Money} from {now.Done}, {now.Job?.Id ?? "no job"} {now.Stage}, {_truck.load:0} kg, towed {now.Tows}; "
-                + $"route {_map.Chosen} {_map.Driven:0.00} {_map.Finished}; open {_map.Open} {_setup.Open}, time {Time.timeScale};{bits}; listeners {Listeners(_run, "Changed")} {Listeners(_setup, "Closed")}");
+                + $"route {_guide.Progress.Chosen} {_guide.Progress.Driven:0.00} {_guide.Progress.Finished}; open {_map.Open} {_setup.Open}, time {Time.timeScale};{bits}; listeners {Listeners(_run, "Changed")} {Listeners(_setup, "Closed")}");
         }
 
         private void Line(string text) => _lines.Append(text).Append('\n');

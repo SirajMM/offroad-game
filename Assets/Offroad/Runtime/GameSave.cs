@@ -20,7 +20,7 @@ namespace Offroad
         public TruckSetup setup;
         public Winch winch;
         public TruckInput input;
-        public RouteMap map;
+        public RouteGuide guide;
         public DeliveryRun run;
         [Tooltip("Longest time without a save while something changes, s.")]
         public float every = 30f;
@@ -206,13 +206,13 @@ namespace Offroad
 
             if (v != null && v.Placed && v.Map == Map) Place(v);
             if (v != null) input.Restore(v.AllWheelDrive, v.DiffLock, v.Handbrake, (GearMode)v.Gears);
-            int route = Array.FindIndex(map.land.Routes, r => r.Id == _data.Route.Id);
-            map.Resume(route, route >= 0 ? _data.Route.Driven : 0f, route >= 0 && _data.Route.Finished);
+            int route = Array.FindIndex(guide.land.Routes, r => r.Id == _data.Route.Id);
+            guide.Progress.Resume(route, route >= 0 ? _data.Route.Driven : 0f, route >= 0 && _data.Route.Finished);
         }
 
         private void Place(VehicleSave v)
         {
-            Land land = map.land;
+            Land land = guide.land;
             var place = new Vector3(v.X, v.Y, v.Z);
             // The land may have changed since. The test hills stand on it, up to 14 m high.
             if (v.X < land.MinX || v.X > land.MaxX || v.Z < land.MinZ || v.Z > land.MaxZ || v.Y > land.Height(v.X, v.Z) + 30f)
@@ -296,9 +296,9 @@ namespace Offroad
             job.Clock = now.Clock;
             job.Tows = now.Tows;
 
-            _data.Route.Id = map.Chosen >= 0 ? map.land.Routes[map.Chosen].Id : "";
-            _data.Route.Driven = Mathf.Round(map.Driven * 10f) / 10f;
-            _data.Route.Finished = map.Finished;
+            _data.Route.Id = guide.Progress.Chosen >= 0 ? guide.land.Routes[guide.Progress.Chosen].Id : "";
+            _data.Route.Driven = Mathf.Round(guide.Progress.Driven * 10f) / 10f;
+            _data.Route.Finished = guide.Progress.Finished;
         }
 
         /// <summary>

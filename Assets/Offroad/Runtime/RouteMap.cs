@@ -4,8 +4,7 @@ using UnityEngine;
 namespace Offroad
 {
     /// <summary>
-    /// Small map in the corner and a full map with the routes. Choosing a route shows the way along it, and
-    /// "Go to start" puts the truck there. The game waits while the full map is open.
+    /// Small map in the corner and a full map with the routes and jobs. The game waits while the full map is open.
     /// </summary>
     public class RouteMap : MonoBehaviour
     {
@@ -13,14 +12,12 @@ namespace Offroad
         private const float Pixel = 1.5f; // m
 
         public TruckController truck;
-        public Winch winch;
+        public RouteGuide guide;
         public Land land;
         public DeliveryRun run;
 
         private Texture2D _map, _arrow;
-        private int _chosen = -1, _on = -1;
-        private float _along, _furthest;
-        private bool _finished, _jobs;
+        private bool _jobs;
 
         public bool Open { get; private set; }
         public Texture2D Picture => _map;
@@ -42,48 +39,6 @@ namespace Offroad
         {
             if (!Open || _jobs) Toggle();
             _jobs = true;
-        }
-
-        public void Choose(int route)
-        {
-            _chosen = route;
-            _furthest = 0f;
-            _finished = false;
-        }
-
-        /// <summary>The chosen route or -1, how far of it was driven, m, and whether to its end.</summary>
-        public int Chosen => _chosen;
-        public float Driven => _furthest;
-        public bool Finished => _finished;
-
-        /// <summary>Goes on with a route from an earlier session.</summary>
-        public void Resume(int route, float driven, bool finished)
-        {
-            _chosen = route;
-            _furthest = driven;
-            _finished = finished;
-        }
-
-        /// <summary>Puts the truck at the start of a route, facing along it.</summary>
-        public void GoTo(int route)
-        {
-            Choose(route);
-            if (winch != null) winch.Unhook();
-            land.Routes[route].Sample(6f, out float x, out _, out float z, out float dx, out float dz);
-            if (run != null) run.Moved();
-            truck.MoveTo(new Vector3(x, land.Height(x, z), z), Mathf.Atan2(dx, dz) * Mathf.Rad2Deg);
-        }
-
-        private void Update()
-        {
-            Vector3 p = truck.transform.position;
-            Place place = land.At(p.x, p.z);
-            _on = place.Road > 0f ? place.Route : -1;
-            _along = place.Along;
-            if (_on < 0 || _on != _chosen) return;
-            // Progress only counts when it is driven, not when the far end is simply close by.
-            if (_along > _furthest && _along < _furthest + 25f) _furthest = _along;
-            if (_furthest > land.Routes[_chosen].Length - 12f) _finished = true;
         }
 
         // Drawing the map itself.
@@ -240,10 +195,11 @@ namespace Offroad
         private void Progress()
         {
             if (run != null && run.ShowsBar) return;
-            int route = _on >= 0 ? _on : -1;
+            RouteProgress now = guide.Progress;
+            int route = now.On;
             string text = null;
-            if (_finished && _chosen >= 0) { text = $"{land.Routes[_chosen].Name} finished"; route = _chosen; }
-            else if (route >= 0) text = $"{land.Routes[route].Name}   {_along:0} of {land.Routes[route].Length:0} m";
+            if (now.Finished && now.Chosen >= 0) { text = $"{land.Routes[now.Chosen].Name} finished"; route = now.Chosen; }
+            else if (route >= 0) text = $"{land.Routes[route].Name}   {now.Along:0} of {land.Routes[route].Length:0} m";
             if (text == null) return;
             var bar = new Rect(PageWidth * 0.5f - 170f, 676f, 340f, 32f);
             Matrix4x4 page = Pad.Grow(new Vector2(bar.center.x, bar.yMax), 1.35f);
@@ -267,7 +223,7 @@ namespace Offroad
                 Route route = land.Routes[i];
                 Vector2 start = On(route.X[2], route.Z[2]);
                 var spot = new Rect(start.x - 12f, start.y - 12f, 24f, 24f);
-                GuiStyles.Fill(spot, i == _chosen ? Color.white : new Color(0.1f, 0.1f, 0.1f));
+                GuiStyles.Fill(spot, i == guide.Progress.Chosen ? Color.white : new Color(0.1f, 0.1f, 0.1f));
                 GuiStyles.Fill(new Rect(spot.x + 2f, spot.y + 2f, 20f, 20f), Colors[i % Colors.Length]);
                 GUI.Label(new Rect(spot.x + 7f, spot.y + 1f, 20f, 22f), (i + 1).ToString(), GuiStyles.Text);
             }
@@ -300,13 +256,13 @@ namespace Offroad
             {
                 Route route = land.Routes[i];
                 var card = new Rect(x0, y, wide, 142f);
-                GuiStyles.Fill(card, i == _chosen ? new Color(1f, 1f, 1f, 0.16f) : new Color(1f, 1f, 1f, 0.07f));
+                GuiStyles.Fill(card, i == guide.Progress.Chosen ? new Color(1f, 1f, 1f, 0.16f) : new Color(1f, 1f, 1f, 0.07f));
                 GuiStyles.Fill(new Rect(card.x, card.y, 8f, card.height), Colors[i % Colors.Length]);
                 GUI.Label(new Rect(x0 + 18f, y + 6f, wide - 26f, 26f), $"{i + 1}  {route.Name}", GuiStyles.Title);
                 GUI.Label(new Rect(x0 + 18f, y + 34f, wide - 26f, 38f), route.Note, GuiStyles.Small);
                 GUI.Label(new Rect(x0 + 18f, y + 70f, wide - 26f, 38f), $"{route.Length:0} m long, {route.Width:0.0} m wide, up to {route.SteepestGrade() * 100f:0} % and {route.HighestPoint():0} m high", GuiStyles.Small);
-                if (Pad.Button(new Rect(x0 + 18f, y + 108f, 110f, 28f), carrying ? "Carrying" : "Go to start", GuiStyles.Button) && !carrying) { GoTo(i); Toggle(); return; }
-                if (Pad.Button(new Rect(x0 + 136f, y + 108f, 110f, 28f), i == _chosen ? "Chosen" : "Choose", i == _chosen ? GuiStyles.Chosen : GuiStyles.Button)) Choose(i);
+                if (Pad.Button(new Rect(x0 + 18f, y + 108f, 110f, 28f), carrying ? "Carrying" : "Go to start", GuiStyles.Button) && !carrying) { guide.GoTo(i); Toggle(); return; }
+                if (Pad.Button(new Rect(x0 + 136f, y + 108f, 110f, 28f), i == guide.Progress.Chosen ? "Chosen" : "Choose", i == guide.Progress.Chosen ? GuiStyles.Chosen : GuiStyles.Button)) guide.Progress.Choose(i);
                 y += 150f;
             }
             GUI.Label(new Rect(x0, y + 4f, wide, 24f), "Lines every 5 m of height. North is up.", GuiStyles.Small);
@@ -350,14 +306,14 @@ namespace Offroad
             {
                 Route route = land.Routes[i];
                 var card = new Rect(x0, y + i * 154f, wide, 146f);
-                GuiStyles.Fill(card, new Color(1f, 1f, 1f, i == _chosen ? 0.16f : 0.07f));
+                GuiStyles.Fill(card, new Color(1f, 1f, 1f, i == guide.Progress.Chosen ? 0.16f : 0.07f));
                 GuiStyles.Fill(new Rect(card.x, card.y, 8f, card.height), Colors[i % Colors.Length]);
                 float w = wide - 190f;
                 GUI.Label(new Rect(x0 + 18f, card.y + 6f, w, 28f), $"{i + 1}  {route.Name}", GuiStyles.Title);
                 GUI.Label(new Rect(x0 + 18f, card.y + 36f, w, 50f), route.Note, GuiStyles.WideWrap);
                 GUI.Label(new Rect(x0 + 18f, card.y + 88f, w, 50f), $"{route.Length:0} m long, {route.Width:0.0} m wide, up to {route.SteepestGrade() * 100f:0} % and {route.HighestPoint():0} m high", GuiStyles.WideWrap);
-                if (Pad.Button(new Rect(card.xMax - 168f, card.y + 8f, 160f, 62f), carrying ? "Carrying" : "Go to start", GuiStyles.Big) && !carrying) { GoTo(i); Toggle(); return; }
-                if (Pad.Button(new Rect(card.xMax - 168f, card.y + 76f, 160f, 62f), i == _chosen ? "Chosen" : "Choose", i == _chosen ? GuiStyles.BigChosen : GuiStyles.Big)) Choose(i);
+                if (Pad.Button(new Rect(card.xMax - 168f, card.y + 8f, 160f, 62f), carrying ? "Carrying" : "Go to start", GuiStyles.Big) && !carrying) { guide.GoTo(i); Toggle(); return; }
+                if (Pad.Button(new Rect(card.xMax - 168f, card.y + 76f, 160f, 62f), i == guide.Progress.Chosen ? "Chosen" : "Choose", i == guide.Progress.Chosen ? GuiStyles.BigChosen : GuiStyles.Big)) guide.Progress.Choose(i);
             }
         }
 
