@@ -91,7 +91,7 @@ namespace Offroad
             if (part == "" || part == "winch") { yield return Hangs(); yield return Places(); }
             if (part == "" || part == "changed") yield return Changes();
             if (part == "" || part == "two") { yield return Apart(); yield return Two(); }
-            if (part == "" || part == "work") yield return Work();
+            if (part == "" || part == "work") { yield return Work(); yield return Shuffled(); }
             if (part == "" || part == "old") yield return Earlier();
             Time.timeScale = 1f;
             if (part == "" || part == "files") { yield return Trouble(); yield return Pausing(); yield return Cost(24); }
