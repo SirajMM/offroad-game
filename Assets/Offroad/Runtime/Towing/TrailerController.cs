@@ -129,14 +129,19 @@ namespace Offroad
             _joint.angularZLimit = new SoftJointLimit { limit = spec.MostPitch };
             _joint.linearLimit = new SoftJointLimit { limit = _gap };
             _joint.xMotion = _joint.yMotion = _joint.zMotion = ConfigurableJointMotion.Limited;
-            _leg.enabled = false;
             return true;
         }
 
         /// <summary>Sets it down on its leg. Without air from the truck its brakes stay on.</summary>
         public void Uncouple()
         {
-            if (_joint != null) Destroy(_joint);
+            if (_joint != null)
+            {
+                // It is gone only at the end of the frame, and until then it must not pull: the truck may already stand somewhere else.
+                _joint.xMotion = _joint.yMotion = _joint.zMotion = ConfigurableJointMotion.Free;
+                _joint.angularXMotion = _joint.angularZMotion = ConfigurableJointMotion.Free;
+                Destroy(_joint);
+            }
             _joint = null;
             _truck = null;
             _leg.enabled = true;
@@ -148,6 +153,7 @@ namespace Offroad
             _gap = Mathf.Max(0f, _gap - ClosingSpeed * dt);
             if (_gap > 0f) { _joint.linearLimit = new SoftJointLimit { limit = _gap }; return; }
             _joint.xMotion = _joint.yMotion = _joint.zMotion = ConfigurableJointMotion.Locked;
+            _leg.enabled = false; // only now the hook carries the drawbar
         }
 
         private void FixedUpdate()

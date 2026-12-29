@@ -49,7 +49,7 @@ namespace Offroad
             foreach (float load in new[] { 0f, spec.MostLoad })
             {
                 _trailer.SetLoad(load);
-                yield return Drive(new DriverInput { Handbrake = true }, 0f, 5f);
+                yield return Drive(new DriverInput { FreeRoll = true }, 0f, 6f); // off the brakes, so that the tyres do not push against each other
                 float on = 0f, weight = (_truck.GetComponent<Rigidbody>().mass + _trailer.Body.mass) * G, hitch = Mathf.Abs(_trailer.CouplingForce.y), wanted = spec.HitchLoad(load);
                 foreach (Wheel w in _truck.Wheels) on += w.Load;
                 foreach (Wheel w in _trailer.Wheels) on += w.Load;
@@ -95,10 +95,16 @@ namespace Offroad
 
             // Pushed back with the wheels turned it folds until the bodies touch, and holds.
             yield return Hitched(-45f, 150f);
+            // Set down somewhere else while it is coupled: the ring comes out, and nothing is flung about.
+            _truck.MoveTo(t.position + new Vector3(20f, 0.3f, 0f), 0f);
+            float flung = 0f;
+            for (int i = 0; i < 200; i++) { yield return Drive(new DriverInput { Handbrake = true }, 0f, Time.fixedDeltaTime); flung = Mathf.Max(flung, _trailer.Body.linearVelocity.magnitude); }
+            check.Report("comes off without a jerk when the truck is set down elsewhere", !_trailer.Coupled && flung < 1f, $"at most {flung:0.00} m/s");
+            yield return Hitched(-45f, 150f);
             _widestGap = _mostTilt = 0f;
             for (float clock = 0f; clock < 25f; clock += 0.1f) yield return Drive(new DriverInput { Drive = -Mathf.Clamp01(1.2f + _truck.Speed), Mode = GearMode.Low }, 0.6f, 0.1f);
             float fold = Mathf.Abs(Fold());
-            check.Report("folds when it is pushed back, until the bodies touch", _trailer.Locked && fold > 40f && fold < 85f && _mostTilt < 15f && _widestGap < 0.05f, $"{fold:0} degrees, the hook held within {_widestGap * 1000f:0} mm, tilt {_mostTilt:0}");
+            check.Report("folds when it is pushed back, until the bodies touch", _trailer.Locked && Mathf.Abs(fold - 93f) < 4f && _mostTilt < 15f && _widestGap < 0.05f, $"{fold:0} degrees, where the drawbar meets the corner of the frame by the measures: 93; the hook held within {_widestGap * 1000f:0} mm, tilt {_mostTilt:0}");
             check.TakePicture("trailer-4-folded", t.position + new Vector3(2f, 10f, -12f), r.position + Vector3.up * 0.5f);
             for (float clock = 0f; clock < 30f; clock += 0.1f) yield return Drive(new DriverInput { Drive = Mathf.Clamp01((2.5f - _truck.Speed) * 1.5f), Mode = GearMode.Low }, 0f, 0.1f);
             check.Report("and comes straight again when it is pulled", _trailer.Locked && Mathf.Abs(Fold()) < 8f, $"{Fold():0.0} degrees");
