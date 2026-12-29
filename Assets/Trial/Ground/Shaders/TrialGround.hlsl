@@ -330,7 +330,10 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
     // Rain: darker earth with a film on it, and rings where drops meet water.
     if (_TrialRain > 0)
     {
-        half falls = _TrialRain * (1 - snow);
+        half falls = _TrialRain;
+        #if defined(_LAND)
+        falls *= 1 - snow;
+        #endif
         g.albedo *= lerp(1, 0.68, falls * (1 - g.wet));
         g.wet = max(g.wet, falls * (0.30 + 0.25 * saturate(broad.b * 2 - 0.5)));
         if (g.pool > 0.5) g.normal = normalize(g.normal + half3(Rings(p.xz), 0).xzy * falls);
