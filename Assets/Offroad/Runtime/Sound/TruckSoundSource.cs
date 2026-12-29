@@ -23,6 +23,10 @@ namespace Offroad
         private TruckVoice _voice;
         private float _follow;
         private volatile bool _runs;
+        private volatile bool _inside;
+
+        /// <summary>The player looks from the driver's seat, and hears from there too.</summary>
+        public bool Inside { set => _inside = value; }
 
         /// <summary>Puts the sound where the engine is.</summary>
         public static void Add(TruckController truck, Winch winch, DeliveryRun run = null)
@@ -81,6 +85,7 @@ namespace Offroad
             TruckVoice voice = _voice;
             if (voice == null) return;
             bool runs = _runs;
+            voice.Inside = _inside ? 1f : 0f;
             ref readonly TruckSound goal = ref _steps.Take();
             _now.Braked = goal.Braked;
             _now.Driving = goal.Driving;

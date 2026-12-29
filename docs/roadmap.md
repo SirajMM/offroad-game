@@ -144,7 +144,7 @@ fixes: simpler far trees and mud, resolution that adapts, buttons for several fi
 
 | | Milestone | State | Needs |
 |---|---|---|---|
-| E1 | Sound: engine, tyres, ground, surroundings | The voice of the truck is built and its direction agreed; phone cost, volume and surroundings open | 0.12, recordings |
+| E1 | Sound: engine, tyres, ground, surroundings | The voice of the truck is built and its direction agreed; wind, forest and the way into the cab built, to be judged by ear; phone cost and volume open | 0.12, recordings |
 | E2 | **(V)** Sound that follows the simulation: engine load and speed, each surface, echo, inside and outside the cab | Open | E1 |
 | E3 | **(N)** Gearbox, differentials, springs, cargo, winch | Open | E1, A10 |
 | E4 | **(N)** Mud, water, wind, weather, places | Open | E1, D3, D5 |

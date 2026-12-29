@@ -543,6 +543,7 @@ internal static partial class Program
         BorderTests.Run(Check);
         SoundTests.Run(Check);
         DrivingSoundTests.Run(Check);
+        AirSoundTests.Run(Check);
         SaveTests.Run(Check);
         AssemblyRules.Run(Check);
         Console.WriteLine(_failed == 0 ? "All passed" : $"{_failed} failed");

@@ -34,7 +34,9 @@ namespace Offroad.Core
         private const int Cylinders = 6, PipeRoom = 2048;
         private const float FadeTime = 0.12f; // s
         private static readonly int[] Order = { 0, 4, 2, 5, 1, 3 }; // 1-5-3-6-2-4, usual for six in a row
-        private readonly VoiceConfig _c;
+        private const float DoorTime = 0.10f; // s, from outside into the cab and back
+        private readonly VoiceConfig _c, _cab = VoiceConfig.Cab();
+        private float _in;
         private readonly float _rate, _dt;
         private uint _random = 2463534242;
         private double _crank;
@@ -91,10 +93,16 @@ namespace Offroad.Core
             return 0f;
         }
 
+        /// <summary>Where the ear is: 0 as this voice was set up, 1 on the driver's seat. Glides there, so that a change of the view does not crack.</summary>
+        public float Inside { get; set; }
+
+        private float Heard(float outside, float inside) => Mathx.Lerp(outside, inside, _in);
+
         /// <summary>The next sample, between -1 and 1.</summary>
         public float Next(in TruckSound s)
         {
             float noise = Noise();
+            if (_in != Inside) _in = Mathx.MoveTowards(_in, Mathx.Clamp01(Inside), _dt / DoorTime);
             _wander += (Noise() * 40f - _wander) * 3f * _dt;
             float turns = MathF.Max(0f, s.EngineRpm) / 60f, fast = MathF.Min(1f, turns / 40f);
             float share = MathF.Max(-1f, MathF.Min(1f, _wander));
@@ -154,8 +162,8 @@ namespace Offroad.Core
             _turbinePhase -= MathF.Floor(_turbinePhase);
             float turbo = MathF.Sin(2f * MathF.PI * _turbinePhase) * 0.010f * _boost * _boost + _hiss * 0.055f * _boost * (0.4f + 0.6f * fast);
 
-            float all = exhaust * 0.66f * _c.Exhaust + block * 0.50f * _c.Knock + intake * 0.5f * _c.Intake + turbo * _c.Turbo;
-            all += _gears.Next(s.Driving) * _c.Gears + _ground.Next(s) * _c.Ground + _winch.Next(s) * _c.Winch + _blows.Next(s.Driving) * _c.Blows;
+            float all = exhaust * 0.66f * _c.Exhaust + block * 0.50f * Heard(_c.Knock, _cab.Knock) + intake * 0.5f * _c.Intake + turbo * _c.Turbo;
+            all += _gears.Next(s.Driving) * Heard(_c.Gears, _cab.Gears) + _ground.Next(s) * Heard(_c.Ground, _cab.Ground) + _winch.Next(s) * _c.Winch + _blows.Next(s.Driving) * Heard(_c.Blows, _cab.Blows);
 
             if (_braked && !s.Braked) _airLeft = 1f;
             _braked = s.Braked;
@@ -165,7 +173,7 @@ namespace Offroad.Core
             _dc += (all - _dc) * 2f * MathF.PI * 24f * _dt; // nothing below what a speaker can do
             all -= _dc;
             _open += (all - _open) * MathF.Min(1f, 2f * MathF.PI * 650f * _dt);
-            all = Mathx.Lerp(_open * 0.8f, all, _c.Open);
+            all = Mathx.Lerp(_open * 0.8f, all, Heard(_c.Open, _cab.Open));
             return MathF.Tanh(all * 0.85f);
         }
     }
