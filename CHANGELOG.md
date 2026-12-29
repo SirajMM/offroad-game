@@ -5,7 +5,8 @@ Newest first. Tags in brackets.
 ## Not released
 
 - **Sinking by load and air pressure, on trial and switched off** (first step of A14, rest of A9). In sand, wet earth, grass and mud the wheels sink as published measurements of soils say; less air
-  spreads the load and sinks less, and each further wheel presses the track a little deeper. Third choice of the ruts line in the settings of development builds. Without it the truck drives as before.
+  spreads the load and sinks less, and each further wheel presses the track a little deeper. Grip in
+  sand, wet earth and mud follows from their strength. Deep mud does not yet hold the truck as it should. Third choice of the ruts line in the settings of development builds. Without it the truck drives as before.
 - **Ruts along the routes, on trial and switched off** (first step of D1 and D2). On wet earth, grass, sand and snow the wheels leave ruts as deep as they sank, see them drawn on the ground, and roll
   more easily in them the second time. They are kept in a file beside the progress. A line under Settings in development builds. Not measured on a phone. Without it the truck drives as before, to the last bit.
 - **Less air makes the new tyres softer** (A9, on trial and switched off). The loaded truck sits 5 cm into its tyres at 1 bar instead of 3, after published figures.
