@@ -45,6 +45,14 @@ Depth in cm under the usual 20.3 kN, worked out by the headless tests:
 `TruckController.SoilGrounds`, a property that Unity does not store, empty in every build. Third choice of the line "Ruts on the routes" in the settings of development builds. Tests set it with `soil-` before
 the name of a part. No saved game and no asset knows about it; the ruts are kept in the [same file](route-ruts.md) as without it.
 
+## Ruts that are there already
+
+Ruts are kept as a depth in millimetres, and the file does not say which way of sinking made them. Nothing is converted, in either direction:
+
+- **Older ruts, new soil:** a wheel goes at least as deep as the rut, a little deeper by its own load, and never below the soft layer. In a rut deeper than its own depth there is no push. Tested from 1 mm to 5 m.
+- **New ruts, today's way:** the rut leads the wheel down as every rut does, with the same end.
+- A file that is damaged or from a newer game is handled as [before](route-ruts.md).
+
 ## Cost
 
 One table of 49 numbers for each soil, worked out when the pressure changes. In a step each wheel looks up one depth and takes four powers. No garbage. Not measured on a phone.
