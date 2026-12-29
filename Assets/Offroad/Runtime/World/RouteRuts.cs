@@ -117,7 +117,8 @@ namespace Offroad
             var file = new SaveFile(Folder, FileName);
             try
             {
-                if (File.Exists(file.Main)) File.Copy(file.Main, Path.Combine(Folder, $"ruts-before-{DateTime.Now:yyyy-MM-dd-HHmmss}.save"), true);
+                string last = File.Exists(file.Main) ? file.Main : file.Backup; // only the backup, when the newest was damaged and nothing has changed since
+                if (File.Exists(last)) File.Copy(last, Path.Combine(Folder, $"ruts-before-{DateTime.Now:yyyy-MM-dd-HHmmss}.save"), true);
                 foreach (string path in new[] { file.Unfinished, file.Backup, file.Main }) File.Delete(path);
             }
             catch (Exception error) when (error is IOException || error is UnauthorizedAccessException) { Debug.LogWarning("The old ruts stay: " + error.Message); }

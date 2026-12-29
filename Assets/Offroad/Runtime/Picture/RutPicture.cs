@@ -11,7 +11,7 @@ namespace Offroad
     {
         private const int Cells = 1024, Across = Cells / RutStore.Side; // cells and pieces along the picture
         private const int LookedAt = 128;   // pieces looked at in one frame, besides those under the wheels
-        private const int MostWritten = 12; // in one frame
+        private const int MostWritten = 24; // in one frame
         private static readonly int Depth = Shader.PropertyToID("_RutDepth"), Place = Shader.PropertyToID("_RutPlace");
 
         public TruckController truck;
@@ -84,6 +84,7 @@ namespace Offroad
                 // The parts that come in at the edge are looked at first, so that a quick truck never drives towards tracks of 51 m ago.
                 for (; _atX != px; _atX += System.Math.Sign(px - _atX)) for (int z = 0; z < Across; z++) Look(px > _atX ? _atX + Across / 2 : _atX - Across / 2 - 1, pz - Across / 2 + z);
                 for (; _atZ != pz; _atZ += System.Math.Sign(pz - _atZ)) for (int x = 0; x < Across; x++) Look(px - Across / 2 + x, pz > _atZ ? _atZ + Across / 2 : _atZ - Across / 2 - 1);
+                if (_written >= MostWritten) _hidden = Across * Across; // more came in than one frame may write
             }
             (_atX, _atZ) = (px, pz);
             for (int i = 0; i < truck.WheelCount; i++)
