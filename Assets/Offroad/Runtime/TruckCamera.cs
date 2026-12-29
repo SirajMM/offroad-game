@@ -43,9 +43,14 @@ namespace Offroad
             (_lens, _near) = (_view.fieldOfView, _view.nearClipPlane);
         }
 
-        private void OnEnable() => Options.Changed += Follow;
+        // It sleeps while a page is open, and the settings are one: what was chosen there counts when it wakes.
+        private void OnEnable()
+        {
+            Options.Changed += Follow;
+            Follow();
+        }
+
         private void OnDisable() => Options.Changed -= Follow;
-        private void Start() => Follow();
 
         private void Follow()
         {
