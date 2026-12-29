@@ -256,3 +256,18 @@ staying without looking, because support for 6000.0 ended in October 2026. Resul
 winch too, because `Winch` hands out values that can only be read already.
 
 **Cost:** a new value of a wheel has to be added in one more place before others can see it. That is wanted.
+
+## 29. The truck's sound is worked out while playing, to be judged by ear
+
+29 December 2026, milestone E1. **Not agreed yet:** the owner listens first. Until then it plays in development builds only.
+
+| Way | Judgement |
+|---|---|
+| **Our own voice in plain C# on Unity's sound thread, fed by the state of the truck** | **Built.** Follows load, speed, gears, slip and ground exactly, never repeats, no licence, a few kilobytes. Weakness: a trained ear tells a worked-out engine from a recorded one ([study](plans/sound-and-environment.md#three-ways-to-an-engine)) |
+| Recorded loops | Most real at one engine speed, but no free recordings of a heavy diesel held at several speeds were found, and none may be bought without a yes |
+| Both: our engine with recorded layers for tyres, stones, doors, surroundings | The likely end, once free recordings (CC0) are agreed. The voice stays as it is |
+| FMOD, Wwise | Their files may not be passed on in a public repository |
+| Burst for the voice | Not needed so far; to be decided with the cost on a phone |
+
+The sound reads the copy of the truck's state after each step ([borders](architecture.md#what-others-may-read-and-how-they-give-commands)). Between physics and sound thread only whole
+snapshots are handed over, and the voice glides between them, because the two have clocks of their own.
