@@ -48,6 +48,9 @@ namespace Offroad
                     int lines = values.Split('\n').Length - 1;
                     check.Report("the values of the truck are written down", lines > 100, $"{lines} values");
                     check.Report("the truck has every value of its description", values == described, "");
+                    string zones = Zones(out int count, out int bare);
+                    File.WriteAllText(Path.Combine(folder, "vehicle-grounds.txt"), zones);
+                    check.Report("every surface in the scene says what it is", bare == 0 && count > 200, $"{count} surfaces, {bare} without");
                     check.Report("the drive covers ground", driver.Way > 60f, $"{driver.Way:0.0} m, last {driver.Last}");
                 }
                 else check.Report("the same drive gives the same bits again", trace == first, driver.Last);
@@ -92,6 +95,24 @@ namespace Offroad
             Add(text, "Winch.MaxAngle", winch.maxAngle);
             Add(text, "Bed.Load", truck.loadPosition);
             Add(text, "Bed.LogMass", truck.GetComponent<TruckSetup>().logMass);
+            return text.ToString();
+        }
+
+        /// <summary>What every obstacle, rock, building and road is made of, one line for each kind of thing.</summary>
+        private static string Zones(out int count, out int bare)
+        {
+            var kinds = new SortedDictionary<string, int>(StringComparer.Ordinal);
+            count = bare = 0;
+            foreach (SurfaceZone zone in UnityEngine.Object.FindObjectsByType<SurfaceZone>(FindObjectsSortMode.None))
+            {
+                Surface s = zone.surface;
+                count++;
+                if (zone.land == null && s.Grip <= 0f) bare++;
+                string line = FormattableString.Invariant($"{zone.name}: {(zone.land != null ? "the land" : $"grip {s.Grip:R}, sliding {s.SlideRatio:R}, rolling {s.RollingResistance:R}, sinks {s.SinkDepth:R}")}");
+                kinds[line] = kinds.TryGetValue(line, out int n) ? n + 1 : 1;
+            }
+            var text = new StringBuilder();
+            foreach (KeyValuePair<string, int> kind in kinds) text.Append(kind.Value).Append(" x ").Append(kind.Key).Append('\n');
             return text.ToString();
         }
 
