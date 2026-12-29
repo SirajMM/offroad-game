@@ -281,6 +281,8 @@ namespace Offroad
             Add("stones", new Vector3(-27.5f, 1.5f, 41f), new Vector3(-20f, 0.35f, 48f));
             Add("forest", On(0, 116f, -1.6f, 2.2f), On(0, 130f, 0.4f, 0.4f)); // the first mud hole
             Add("track", On(0, 214f, -1.6f, 2.2f), On(0, 228f, 0.4f, 0.4f));
+            Add("hole", On(0, 121f, 0f, 1.9f), On(0, 131f, 0f, 0f)); // the same from the seat of the truck
+            Add("bank", On(0, 218f, 0.6f, 1.6f), On(0, 221f, -4f, 0.6f)); // the left bank, close by
             Add("canyon", On(1, 60f, 1.2f, 2.2f), On(1, 74f, 0f, 0.8f));
             Add("ridge", On(2, 90f, -1f, 3f), On(2, 106f, 0f, 0.6f));
             Add("valley", On(2, 150f, 0f, 7f), new Vector3(0f, 2f, 60f));
