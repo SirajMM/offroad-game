@@ -183,7 +183,7 @@ namespace Offroad.Trial
                         float x = x0 + (ix + R()) * step, z = z0 + (iz + R()) * step, pick = R();
                         if (!mud.At(x, z, out Vector3 at, out float bank, out float under) || pick > bank * 1.5f - 0.12f || under > 0f) continue;
                         float size = Mathf.Lerp(0.025f, 0.11f, Mathf.Pow(R(), 2.2f)), flat = pick < 0.4f ? 0.7f : 0.55f;
-                        at.y += Mathf.Min(0.019f, size * flat * 0.42f) - size * flat * 0.5f;
+                        at.y += Mathf.Min(0.012f, size * flat * 0.42f) - size * flat * 0.5f;
                         found.Add((flat > 0.6f ? 0 : 1, new Piece { At = at, Size = size, Turn = R() * 6.283f, LeanX = R() * 0.5f - 0.25f, LeanZ = R() * 0.5f - 0.25f, Look = Mathf.Floor(R() * 15.9f) + R() * 0.98f }));
                     }
                 }

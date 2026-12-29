@@ -102,16 +102,16 @@ Shader "Trial/Fir"
                 half3 result = albedo * (_MainLightColor.rgb * shadow * saturate(dot(n, _MainLightPosition.xyz)) + SoftLight(n) * open);
                 #else
                 half out_ = i.shape.x, tip = out_ * out_;
-                half open = lerp(0.34, 1.15, smoothstep(0.10, 0.90, out_)) * lerp(0.75, 1, i.shape.y);
+                half open = lerp(0.50, 1.25, smoothstep(0.10, 0.90, out_)) * lerp(0.75, 1, i.shape.y);
                 // Young needles at the ends are lighter and more yellow. No two trees are quite the same green.
                 albedo *= lerp(half3(0.62, 0.62, 0.66), half3(1.45, 1.48, 1.25), tip) * lerp(half3(0.72, 0.80, 0.84), half3(1.18, 1.10, 0.92), i.shape.z);
-                albedo = lerp(dot(albedo, half3(0.3, 0.6, 0.1)), albedo, 0.74) * 1.3;
+                albedo = lerp(dot(albedo, half3(0.3, 0.6, 0.1)), albedo, 0.66) * 1.3;
                 half facing = dot(n, _MainLightPosition.xyz);
                 half behind = saturate(dot(-view, _MainLightPosition.xyz));
                 behind = behind * behind * 0.9 + 0.12;
                 half3 sun = _MainLightColor.rgb;
                 half3 result = albedo * (sun * shadow * saturate(facing * 0.75 + 0.25) * lerp(0.4, 1, out_) + SoftLight(n) * open)
-                             + albedo * half3(1.30, 1.28, 0.62) * sun * (behind * tip * (0.30 + 0.70 * shadow));
+                             + albedo * half3(1.30, 1.28, 0.62) * sun * (behind * lerp(0.12, 1, tip) * (0.30 + 0.70 * shadow));
                 #endif
                 return half4(result * i.air.a + i.air.rgb, 1);
             }

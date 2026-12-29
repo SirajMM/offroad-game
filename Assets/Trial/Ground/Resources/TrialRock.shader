@@ -62,8 +62,8 @@ Shader "Trial/Rock"
                 // Layers and cracks through the block, tilted as in the hills.
                 half4 layers = SAMPLE_TEXTURE2D(_TrialBroad, sampler_TrialBroad, float2((p.x * 0.7 - p.z * 0.7) / 5.5, (p.y + p.x * 0.10 + p.z * 0.06) / 3.2));
                 half3 along = normalize(half3(n.z, 0, -n.x) + half3(0.001, 0, 0));
-                half3 normal = normalize(n + knock * 1.7 + (along * (layers.r * 2 - 1) + half3(0, layers.g * 2 - 1, 0)) * 0.55);
-                half3 albedo = Deepen(stone, 0.40) * _Tint.rgb * (0.95 + 0.65 * tone) * (0.62 + 0.62 * layers.a) * (1 + 0.35 * edge * layers.b);
+                half3 normal = normalize(n + knock * 1.25 + (along * (layers.r * 2 - 1) + half3(0, layers.g * 2 - 1, 0)) * 0.55);
+                half3 albedo = lerp(0.34, Deepen(stone, 0.40), 0.75) * _Tint.rgb * (0.95 + 0.65 * tone) * (0.76 + 0.40 * layers.a) * (1 + 0.35 * edge * layers.b);
                 // Moss and lichen where rain stays, on the side away from the sun.
                 half moss = smoothstep(0.80, 1.15, normal.y * 0.7 - n.x * 0.10 + layers.b * 0.55 + (stone.g - 0.4) * 0.7) * smoothstep(0.02, 0.2, high) * (1 - edge * 0.6);
                 albedo = lerp(albedo, half3(0.075, 0.088, 0.026) * (0.5 + 1.6 * stone.g), moss * 0.65);

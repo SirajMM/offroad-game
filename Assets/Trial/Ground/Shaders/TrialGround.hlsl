@@ -75,7 +75,8 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
     half wheels = smoothstep(0.66, 0.24, abs(side - 1.05 + (broad.b - 0.4) * 0.12)) * road;
 
     // Two photos, and for most of the ground only one of them is read.
-    half pick = smoothstep(0.36, 0.60, map.a * 0.75 + (broad.b - 0.42) * 0.55 + 0.10 * road - soaked * 0.25 - map.g * 0.3);
+    half patchy = (broad.b - 0.42) * (1 - road * 0.75); // wheels even a road out, so that its tracks stay plain to see
+    half pick = smoothstep(0.36, 0.60, map.a * 0.75 + patchy * 0.55 + 0.10 * road - soaked * 0.25 - map.g * 0.3);
     #if !defined(_LAND)
     pick *= smoothstep(0.55, 0.9, n.y); // the sides of the built hills are bare earth
     #endif
@@ -106,25 +107,25 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
         albedo = lerp(albedo, gravel, rise);
         bump = lerp(bump, stones, rise);
     }
-    albedo *= tint * (0.60 + 0.72 * map.a) * (0.76 + 0.52 * broad.b);
+    albedo *= tint * (0.60 + 0.72 * lerp(map.a, 0.5, road * 0.6)) * (0.98 + 0.52 * patchy);
 
-    albedo = lerp(dot(albedo, half3(0.3, 0.6, 0.1)), albedo, 0.72);
+    albedo = lerp(dot(albedo, half3(0.3, 0.6, 0.1)), albedo, 0.58);
 
     // Moss and short growth between the tufts; further off the ground takes on their colour, where they are no longer drawn.
     half free = 1 - saturate(road * 1.3 - saturate(1 - side / 0.55) * 0.8 * (1 - rocky - sandy));
-    half grown = saturate(map.r * 1.5 - 0.15 + (broad.b - 0.45) * 0.9) * free;
+    half grown = saturate(map.r * 1.5 - 0.15 + (broad.b - 0.45) * 0.9 + 0.55 * road * saturate(1 - side / 0.55) * (1 - rocky - sandy)) * free;
     #if !defined(_LAND)
     grown *= upright;
     #endif
-    half3 floorColor = lerp(albedo, albedo.g * half3(0.66, 0.74, 0.32), 0.65) * 0.62;
-    half3 tufts = lerp(half3(0.060, 0.070, 0.022), half3(0.122, 0.106, 0.052), saturate(broad.a * 1.1 + map.a - 0.75)) * (0.62 + 0.62 * broad.b);
+    half3 floorColor = lerp(albedo, albedo.g * half3(0.62, 0.69, 0.36), 0.65) * 0.62;
+    half3 tufts = lerp(half3(0.058, 0.067, 0.027), half3(0.114, 0.101, 0.057), saturate(broad.a * 1.1 + map.a - 0.75)) * (0.62 + 0.62 * broad.b);
     albedo = lerp(albedo, lerp(floorColor, tufts, smoothstep(9, 34, away)), grown);
     // Needles that have fallen from the firs.
     half litter = saturate(map.g * 1.6 - 0.2 + (broad.b - 0.4) * 0.6) * free;
     albedo = lerp(albedo, (0.45 + 5 * albedo.g) * half3(0.105, 0.060, 0.030), litter * 0.75);
 
     #if defined(_LAND)
-    albedo *= lerp(1, 0.66, wheels) * lerp(1, 0.62, soaked);
+    albedo *= lerp(1, 0.56, wheels) * lerp(1, 0.62, soaked);
     albedo = lerp(albedo, (0.26 + albedo.g * 1.3) * half3(0.92, 0.72, 0.47) * lerp(1, 0.84, wheels) * (0.8 + 0.4 * broad.b), sandy * 0.9);
     #else
     albedo *= lerp(1, 0.74, wheels);
@@ -204,7 +205,7 @@ half4 Lit(Seen i, Ground g)
     #endif
     half3 sun = _MainLightColor.rgb * SunAt(i.positionWS);
     half facing = saturate(dot(g.normal, _MainLightPosition.xyz)), open = g.open * UnderTruck(i.positionWS);
-    half3 result = g.albedo * (sun * facing + (SoftLight(g.normal) * 1.15 + 0.03) * open);
+    half3 result = g.albedo * (sun * facing + (SoftLight(g.normal) * 1.35 + 0.03) * open);
     UNITY_BRANCH
     if (g.wet > 0.02)
     {

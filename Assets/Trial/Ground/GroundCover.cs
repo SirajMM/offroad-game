@@ -118,7 +118,7 @@ namespace Offroad.Trial
                         default:
                             piece.Size = Mathf.Lerp(0.035f, 0.20f, Mathf.Pow(size, 4f)) * (ways ? 0.6f : 1f + foot);
                             if (field) piece.Size *= 0.8f;
-                            piece.At += up * (piece.Size * Mathf.Lerp(-0.12f, 0.10f, dry));
+                            piece.At += up * Mathf.Min(piece.Size * Mathf.Lerp(-0.12f, 0.10f, dry), 0.08f - piece.Size * 0.375f); // wheels pass through it: no more than 8 cm stand up
                             break;
                     }
                     piece.LeanX = up.x * lean;

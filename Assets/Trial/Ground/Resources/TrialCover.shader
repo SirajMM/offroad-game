@@ -102,6 +102,7 @@ Shader "Trial/Cover"
                 // Dry ones among the green.
                 color = lerp(color, dot(color, half3(0.35, 0.6, 0.05)) * half3(1.75, 1.22, 0.48), dry * dry * dry * 0.6);
                 #endif
+                color = lerp(dot(color, half3(0.3, 0.6, 0.1)), color, 0.82);
                 o.color = half4(color, i.color.a);
                 o.air = AirOrFog(o.positionWS, o.positionCS.z);
                 return o;
