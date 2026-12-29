@@ -7,6 +7,7 @@ float4 _TrialHaze;   // colour of the sky near the horizon, all round
 float4 _TrialHazeX, _TrialHazeZ; // how it changes towards x and z
 float4 _TrialSunHaze;  // colour of the glow round the sun
 float4 _TrialSunWay;   // towards the sun
+float4 _TrialMist;     // damp air between trees: share of light lost per metre at the height y, that height, 1 / metres over which it thins out
 
 // rgb: light that the air adds; a: share of what lies behind it that gets through.
 half4 AirAt(float3 positionWS)
@@ -15,7 +16,14 @@ half4 AirAt(float3 positionWS)
     float far = max(length(ray), 0.01);
     float start = _TrialAir.x * exp(-(_WorldSpaceCameraPos.y - _TrialAir.y) * _TrialAir.z), rise = ray.y * _TrialAir.z;
     float mean = abs(rise) > 0.001 ? (1 - exp(-rise)) / rise : 1;
-    half through = exp(-max(0, start * mean) * max(0, far - 18)); // the first metres stay clear
+    float lost = max(0, start * mean);
+    if (_TrialMist.x > 0)
+    {
+        // Below its height it is even, so that it does not get thick in holes.
+        float over = max(0, _WorldSpaceCameraPos.y - _TrialMist.y) * _TrialMist.z, up = max(ray.y, 0) * _TrialMist.z;
+        lost += _TrialMist.x * exp(-over) * (up > 0.001 ? (1 - exp(-up)) / up : 1);
+    }
+    half through = exp(-lost * max(0, far - 18)); // the first metres stay clear
     float3 way = ray / far;
     half3 haze = max(0, _TrialHaze.rgb + _TrialHazeX.rgb * way.x + _TrialHazeZ.rgb * way.z);
     half towards = saturate(dot(way, _TrialSunWay.xyz));

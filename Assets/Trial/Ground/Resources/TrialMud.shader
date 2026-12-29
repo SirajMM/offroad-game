@@ -163,6 +163,7 @@ Shader "Trial/Mud"
                     half open = saturate(1 + min(0, shape.r) * 2.3) * lerp(0.45, 1, gap) * lerp(1, 0.75, steep * pressed);
                     g.albedo = lerp(g.albedo, color, amount);
                     g.normal = normalize(lerp(g.normal, normal, amount));
+                    if (_TrialForest.y > 0.5) open *= 1 - 0.66 * SAMPLE_TEXTURE2D_LOD(_TrialMore, sampler_TrialMap, (p.xz - _TrialMapPlace.xy) * _TrialMapPlace.zw, 0).g;
                     g.open = lerp(g.open, open, amount);
                     g.wet = lerp(g.wet, wet, amount);
                     water *= amount;

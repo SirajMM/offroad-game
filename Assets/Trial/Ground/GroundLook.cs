@@ -6,7 +6,19 @@ using UnityEngine;
 namespace Offroad.Trial
 {
     [Flags]
-    public enum GroundPart { None = 0, Cover = 1, Mud = 2, Air = 4, Rocks = 8, Firs = 16, Land = 32, All = 63 }
+    public enum GroundPart
+    {
+        None = 0, Cover = 1, Mud = 2, Air = 4, Rocks = 8, Firs = 16, Land = 32,
+        /// <summary>What covers the ground beside the road: undergrowth, dead wood, roots, moss, litter, stones.</summary>
+        Floor = 64,
+        /// <summary>Spruces of several kinds and ages in the place of the firs.</summary>
+        Trees = 128,
+        /// <summary>Edge, tracks, loose stones and water of the roads. Needs the new land and shows it.</summary>
+        Road = 256,
+        /// <summary>Less light below trees and at the foot of things, and damp air between the trees. Needs the new land and shows it.</summary>
+        Shade = 512,
+        All = 1023
+    }
 
     /// <summary>
     /// Trial, never merged: a richer look of ground and forest, laid over the finished scene from outside. Each part can be shown alone.
@@ -15,13 +27,17 @@ namespace Offroad.Trial
     [DefaultExecutionOrder(1000)] // after the camera has moved
     public class GroundLook : MonoBehaviour
     {
-        private static readonly int AirId = Shader.PropertyToID("_TrialAir"), TruckId = Shader.PropertyToID("_TrialTruck"), TruckWayId = Shader.PropertyToID("_TrialTruckWay"), WheelsId = Shader.PropertyToID("_TrialWheels");
+        private static readonly int AirId = Shader.PropertyToID("_TrialAir"), TruckId = Shader.PropertyToID("_TrialTruck"), TruckWayId = Shader.PropertyToID("_TrialTruckWay"), ForestId = Shader.PropertyToID("_TrialForest"), MistId = Shader.PropertyToID("_TrialMist"), WheelsId = Shader.PropertyToID("_TrialWheels");
 
         private TruckController _truck;
         private TrackLook _look;
         private Camera _view;
         private GroundMap _map;
         private GroundCover _cover;
+        private ForestFloor _floor;
+        private Grove _grove;
+        private Land _hills;
+        private float _mist;
         private RockShapes _rocks;
         private readonly List<MudSkin> _muds = new List<MudSkin>();
         private Scatter _clods;
@@ -56,6 +72,9 @@ namespace Offroad.Trial
                 Add(_cover?.Scatter, GroundPart.Cover);
                 Add(_clods, GroundPart.Mud);
                 Add(_rocks?.Debris, GroundPart.Rocks);
+                Add(_floor?.Floor, GroundPart.Floor);
+                Add(_floor?.Roads, GroundPart.Road);
+                if (_grove != null && Has(GroundPart.Trees)) { pieces += _grove.Drawn; triangles += _grove.Triangles; }
                 return (pieces, triangles);
             }
         }
@@ -79,6 +98,7 @@ namespace Offroad.Trial
             float start = Time.realtimeSinceStartup;
             _truck = truck;
             _look = look;
+            _hills = land;
             _view = Camera.main;
 
             var firs = new List<LODGroup>();
@@ -93,6 +113,7 @@ namespace Offroad.Trial
             float mapped = Time.realtimeSinceStartup;
             Shader.SetGlobalTexture("_TrialMap", _map.Picture);
             Shader.SetGlobalVector("_TrialMapPlace", _map.Place);
+            Shader.SetGlobalTexture("_TrialMore", _map.More);
             Shader.SetGlobalTexture("_TrialBroad", GroundPictures.Broad(512));
             Shader.SetGlobalTexture("_TrialCrumbs", GroundPictures.Crumbs(512));
             float painted = Time.realtimeSinceStartup;
@@ -109,7 +130,29 @@ namespace Offroad.Trial
             clod.SetTexture("_Grain", look.mud.GetTexture("_MudAlbedo"));
             clod.SetColor("_Tint", new Color(0.86f, 0.62f, 0.43f).gamma);
             clod.SetFloat("_Smooth", 0.35f);
-            if (Scatter.Possible) _cover = new GroundCover(land, _map, plant, stone);
+            // Wood, moss and the stones of the forest: the same shader, each with a picture that is there already.
+            Material Textured(Material from, string picture, Color tint, float own, float mossy)
+            {
+                Material m = Make("TrialCover");
+                m.EnableKeyword("_STONE");
+                m.SetTexture("_Grain", from.GetTexture(picture));
+                m.SetColor("_Tint", tint.gamma);
+                m.SetFloat("_Own", own);
+                m.SetFloat("_Moss", mossy);
+                return m;
+            }
+            Material shade = Make("TrialShade");
+            string floorTold = "";
+            if (Scatter.Possible)
+            {
+                _cover = new GroundCover(land, _map, plant, stone);
+                float laid = Time.realtimeSinceStartup;
+                _floor = new ForestFloor(land, _map, trees, plant, Textured(look.rock, "_AlbedoA", new Color(0.40f, 0.385f, 0.35f), 0f, 0.75f), Textured(look.trunk, "_BaseMap", new Color(0.62f, 0.54f, 0.46f), 1f, 0.62f),
+                    Textured(look.land, "_AlbedoB", new Color(0.55f, 0.62f, 0.25f), 1f, 1f), Textured(look.rock, "_AlbedoA", new Color(0.40f, 0.34f, 0.28f), 1f, 0f), shade);
+                float planted = Time.realtimeSinceStartup;
+                _grove = new Grove(firs, land, look, Make);
+                floorTold = $"; shapes of the floor {(planted - laid) * 1000f:0} ms, {_floor.Safe} places for a stump between trunks; grove {(Time.realtimeSinceStartup - planted) * 1000f:0} ms: {_grove.Told}";
+            }
 
             // Land and field.
             Material field = Make("TrialLand"), hills = Make("TrialLand");
@@ -152,11 +195,11 @@ namespace Offroad.Trial
             rock.SetFloat("_SizeA", look.rock.GetFloat("_SizeA"));
             rock.SetColor("_Tint", new Color(0.35f, 0.37f, 0.42f).gamma);
             float grown = Time.realtimeSinceStartup;
-            if (Scatter.Possible) _rocks = new RockShapes(land, look.rock, rock, stone);
+            if (Scatter.Possible) _rocks = new RockShapes(land, _map, look.rock, rock, stone, plant, shade);
             _fogDensity = RenderSettings.fogDensity;
             _fogColor = RenderSettings.fogColor;
             float end = Time.realtimeSinceStartup;
-            Told = $"prepared in {(end - start) * 1000f:0} ms: map of {trees.Count} trees and {_map.Ways} ways {(mapped - start) * 1000f:0}, pictures {(painted - mapped) * 1000f:0}, rocks {(end - grown) * 1000f:0}; {_rocks?.Told}";
+            Told = $"prepared in {(end - start) * 1000f:0} ms: map of {trees.Count} trees and {_map.Ways} ways {(mapped - start) * 1000f:0}, pictures {(painted - mapped) * 1000f:0}, rocks {(end - grown) * 1000f:0}; {_rocks?.Told}{floorTold}";
         }
 
         private static void Copy(Material from, Material to, params string[] pictures)
@@ -226,9 +269,18 @@ namespace Offroad.Trial
         {
             Shown = parts;
             bool air = Has(GroundPart.Air), firs = Has(GroundPart.Firs);
-            foreach ((Renderer r, Material today, Material fresh) in _land) r.sharedMaterial = Has(GroundPart.Land) ? fresh : today;
+            bool road = Has(GroundPart.Road), shade = Has(GroundPart.Shade), grove = Has(GroundPart.Trees) && _grove != null;
+            foreach ((Renderer r, Material today, Material fresh) in _land) r.sharedMaterial = Has(GroundPart.Land) || road || shade ? fresh : today;
+            Shader.SetGlobalVector(ForestId, new Vector4(road ? 1f : 0f, shade ? 1f : 0f, Has(GroundPart.Floor) ? 1f : 0f, 0f));
+            _mist = shade ? 0.0052f : 0f;
+            if (_floor != null) _floor.Shades = shade;
+            if (_rocks != null) _rocks.Shades = shade;
             // The haze needs a shader that knows it; without the new light it draws them as today.
-            foreach ((Renderer r, Material today, Material fresh) in _trees) r.sharedMaterial = air || firs ? fresh : today;
+            foreach ((Renderer r, Material today, Material fresh) in _trees)
+            {
+                r.sharedMaterial = air || firs ? fresh : today;
+                r.forceRenderingOff = grove; // only not drawn; their bodies stay
+            }
             _needles.SetFloat("_New", firs ? 1f : 0f);
             _trunk.SetFloat("_New", firs ? 1f : 0f);
             foreach (MudSkin mud in _muds) mud.Show(Has(GroundPart.Mud));
@@ -279,6 +331,11 @@ namespace Offroad.Trial
             Shader.SetGlobalVector(TruckWayId, new Vector4(t.forward.x, t.forward.z, 3.3f, 1.2f));
             Shader.SetGlobalVectorArray(WheelsId, _wheels);
 
+            // Damp air lies on the forest at the height of whoever looks, and is gone on the high passes.
+            Vector3 eye = _view.transform.position;
+            float ground = _hills.Natural(eye.x, eye.z);
+            Shader.SetGlobalVector(MistId, new Vector4(_mist * Mathf.Clamp01(1.25f - ground / Land.SnowLine), ground + 5f, 1f / 12f, 0f));
+
             Ready = true;
             float time = Application.isMobilePlatform ? 0.0012f : 0.004f;
             if (Has(GroundPart.Mud))
@@ -299,6 +356,9 @@ namespace Offroad.Trial
             }
             if (Has(GroundPart.Cover)) Put(_cover?.Scatter, time);
             if (Has(GroundPart.Rocks)) Put(_rocks?.Debris, time);
+            if (Has(GroundPart.Floor)) Put(_floor?.Floor, time);
+            if (Has(GroundPart.Road)) Put(_floor?.Roads, time);
+            if (Has(GroundPart.Trees)) _grove?.Draw(_view);
             for (int i = 0; i < _mirrors.Count; i++)
                 if (_mirrors[i].enabled)
                 {
@@ -344,6 +404,9 @@ namespace Offroad.Trial
             _cover?.Scatter.Dispose();
             _clods?.Dispose();
             _rocks?.Debris.Dispose();
+            _floor?.Floor.Dispose();
+            _floor?.Roads.Dispose();
+            _grove?.Dispose();
             foreach (MudSkin mud in _muds) mud.Dispose();
         }
     }

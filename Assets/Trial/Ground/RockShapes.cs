@@ -14,12 +14,15 @@ namespace Offroad.Trial
 
         private readonly List<Rock> _rocks = new List<Rock>();
         private readonly Material _today, _new;
-        private readonly Dictionary<Vector2Int, List<Piece>> _debris = new Dictionary<Vector2Int, List<Piece>>();
+        private readonly Dictionary<Vector2Int, List<(int, Piece)>> _debris = new Dictionary<Vector2Int, List<(int, Piece)>>();
+        private readonly GroundMap _map;
+        private readonly Scatter.Kind _shade;
         public readonly Scatter Debris;
         public string Told { get; private set; }
 
-        public RockShapes(Land land, Material today, Material rock, Material stone)
+        public RockShapes(Land land, GroundMap map, Material today, Material rock, Material stone, Material plant, Material shade)
         {
+            _map = map;
             _today = today;
             _new = rock;
             float furthest = 0f, sum = 0f, before = 0f, beforeSum = 0f;
@@ -54,13 +57,18 @@ namespace Offroad.Trial
             {
                 new Scatter.Kind { Near = loose[0], Far = GroundShapes.Stone(21, 0, 0.7f, 0f), Swap = 14f, End = 55f, Material = stone },
                 new Scatter.Kind { Near = loose[1], Far = GroundShapes.Stone(22, 0, 0.5f, 0f), Swap = 14f, End = 55f, Material = stone },
+                new Scatter.Kind { Near = GroundShapes.Grass(23, 34, 3, 0.0042f, 0.26f), Far = GroundShapes.Grass(23, 14, 1, 0.0085f, 0.26f), Swap = 7f, End = 38f, Material = plant },
+                _shade = new Scatter.Kind { Near = GroundShapes.Shadow(), Far = GroundShapes.Shadow(), Swap = 70f, End = 60f, Material = shade },
             };
             Debris = new Scatter(kinds, (x, z, found) =>
             {
-                if (!_debris.TryGetValue(new Vector2Int(Mathf.RoundToInt(x / Scatter.Side), Mathf.RoundToInt(z / Scatter.Side)), out List<Piece> here)) return;
-                foreach (Piece p in here) found.Add((p.Look % 1f < 0.5f ? 0 : 1, p));
+                if (!_debris.TryGetValue(new Vector2Int(Mathf.RoundToInt(x / Scatter.Side), Mathf.RoundToInt(z / Scatter.Side)), out List<(int, Piece)> here)) return;
+                found.AddRange(here);
             });
         }
+
+        /// <summary>Whether the round shades at the foot of rocks are drawn.</summary>
+        public bool Shades { set => _shade.Hidden = !value; }
 
         private static Mesh Loose(int seed) => GroundShapes.Stone(seed, 1, seed % 2 == 0 ? 0.5f : 0.7f, 0f);
 
@@ -76,11 +84,27 @@ namespace Offroad.Trial
                 float x = rock.x + Mathf.Cos(turn) * away, z = rock.z + Mathf.Sin(turn) * away, flat = i % 2 == 0 ? 0.7f : 0.5f;
                 bool field = x > land.FlatMinX && x < land.FlatMaxX && z > land.FlatMinZ && z < land.FlatMaxZ;
                 float up = Mathf.Min(0.06f, size * flat * 0.5f * R(0.3f, 0.9f));
-                var piece = new Piece { At = new Vector3(x, (field ? 0f : land.Height(x, z)) + up - size * flat * 0.5f, z), Size = size, Turn = R(0f, 6.283f), LeanX = R(-0.25f, 0.25f), LeanZ = R(-0.25f, 0.25f), Look = Mathf.Floor(R(0f, 15.9f)) + (i % 2 == 0 ? 0f : 0.5f) + R(0f, 0.48f) };
-                var square = new Vector2Int(Mathf.FloorToInt(x / Scatter.Side), Mathf.FloorToInt(z / Scatter.Side));
-                if (!_debris.TryGetValue(square, out List<Piece> here)) _debris[square] = here = new List<Piece>();
-                here.Add(piece);
+                var piece = new Piece { At = new Vector3(x, (field ? 0f : land.Height(x, z)) + up - size * flat * 0.5f, z), Size = size, Turn = R(0f, 6.283f), LeanX = R(-0.25f, 0.25f), LeanZ = R(-0.25f, 0.25f), Look = Mathf.Floor(R(0f, 15.9f)) + R(0f, 0.98f) };
+                Put(i % 2, piece);
             }
+            float On(float x, float z) => x > land.FlatMinX && x < land.FlatMaxX && z > land.FlatMinZ && z < land.FlatMaxZ ? 0f : land.Height(x, z);
+            // The foot of a rock is dark, and grass is thickest there: rain runs down to it and nothing treads on it.
+            float gx = On(rock.x + half, rock.z) - On(rock.x - half, rock.z), gz = On(rock.x, rock.z + half) - On(rock.x, rock.z - half);
+            Vector3 upright = new Vector3(-gx, 2f * half, -gz).normalized;
+            Put(3, new Piece { At = new Vector3(rock.x, On(rock.x, rock.z) + 0.02f, rock.z), Size = half * 2.9f, LeanX = upright.x, LeanZ = upright.z });
+            float grows = _map.At(rock.x, rock.z).r;
+            for (int i = 0; i < Mathf.RoundToInt((4f + half * 13f) * Mathf.Clamp01(0.25f + grows)); i++)
+            {
+                float turn = R(0f, 6.283f), away = half * R(0.88f, 1.18f), x = rock.x + Mathf.Cos(turn) * away, z = rock.z + Mathf.Sin(turn) * away;
+                Put(2, new Piece { At = new Vector3(x, On(x, z), z), Size = R(0.55f, 1.25f), Turn = R(0f, 6.283f), LeanX = upright.x * 0.3f, LeanZ = upright.z * 0.3f, Look = Piece.Looks(R(0f, 1f), 0f, R(0f, 1f)) });
+            }
+        }
+
+        private void Put(int kind, Piece piece)
+        {
+            var square = new Vector2Int(Mathf.FloorToInt(piece.At.x / Scatter.Side), Mathf.FloorToInt(piece.At.z / Scatter.Side));
+            if (!_debris.TryGetValue(square, out List<(int, Piece)> here)) _debris[square] = here = new List<(int, Piece)>();
+            here.Add((kind, piece));
         }
 
         private static (float Most, float Mean) Off(Mesh mesh, MeshCollider solid)
@@ -143,38 +167,30 @@ namespace Offroad.Trial
                 points[i] = old[i] * best;
             }
             float low = Mathf.Max(1f, 0.45f / size); // on a small stone the damp foot is low as well
-            var corner = new List<Vector3>();
-            var normal = new List<Vector3>();
-            var color = new List<Color32>();
-            var triangle = new List<int>();
-            var known = new Dictionary<long, int>();
+            // Every corner faces as the plane it lies on. Triangles inside a plane are flat; those from one plane to the next bend over from the one to
+            // the other, as an edge that weather has worn.
+            var worn = new bool[old.Length];
             for (int t = 0; t < sides.Length; t += 3)
             {
                 int a = sides[t], b = sides[t + 1], c = sides[t + 2];
-                bool whole = on[a] >= 0 && on[a] == on[b] && on[b] == on[c];
-                Vector3 face = whole ? (Vector3)planes[on[a]] : Vector3.Cross(points[b] - points[a], points[c] - points[a]).normalized;
-                foreach (int i in new[] { a, b, c })
-                {
-                    long key = whole ? i * 64L + on[a] : -1L - corner.Count;
-                    if (!known.TryGetValue(key, out int at))
-                    {
-                        known[key] = at = corner.Count;
-                        corner.Add(points[i]);
-                        normal.Add(face);
-                        Vector3 world = place.TransformPoint(points[i]);
-                        bool field = world.x > land.FlatMinX && world.x < land.FlatMaxX && world.z > land.FlatMinZ && world.z < land.FlatMaxZ;
-                        float high = world.y - (field ? 0f : land.Height(world.x, world.z)), up = place.TransformDirection(face).y;
-                        float tone = whole ? Mathf.Repeat(on[a] * 0.618f, 1f) : 0.7f;
-                        color.Add(new Color(Mathf.Clamp01(high * low), whole ? 0f : 1f, tone, Mathf.Clamp01(0.62f + 0.38f * up)));
-                    }
-                    triangle.Add(at);
-                }
+                if (on[a] >= 0 && on[a] == on[b] && on[b] == on[c]) continue;
+                worn[a] = worn[b] = worn[c] = true;
+            }
+            var normal = new Vector3[old.Length];
+            var color = new Color32[old.Length];
+            for (int i = 0; i < old.Length; i++)
+            {
+                Vector3 face = on[i] >= 0 ? (Vector3)planes[on[i]] : old[i].normalized, world = place.TransformPoint(points[i]);
+                normal[i] = Vector3.Slerp(face, old[i].normalized, worn[i] ? 0.12f : 0.03f).normalized;
+                bool field = world.x > land.FlatMinX && world.x < land.FlatMaxX && world.z > land.FlatMinZ && world.z < land.FlatMaxZ;
+                float high = world.y - (field ? 0f : land.Height(world.x, world.z)), up = place.TransformDirection(face).y;
+                color[i] = new Color(Mathf.Clamp01(high * low), worn[i] ? 0.8f : 0f, on[i] >= 0 ? Mathf.Repeat(on[i] * 0.618f, 1f) : 0.6f, Mathf.Clamp01(0.62f + 0.38f * up));
             }
             var mesh = new Mesh { name = "Rock, broken" };
-            mesh.SetVertices(corner);
+            mesh.SetVertices(points);
             mesh.SetNormals(normal);
             mesh.SetColors(color);
-            mesh.SetTriangles(triangle, 0);
+            mesh.SetTriangles(sides, 0);
             mesh.RecalculateBounds();
             return mesh;
         }
