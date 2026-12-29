@@ -1,5 +1,27 @@
 # Testing
 
+## Phase 1.2, trucks as data
+
+29 December 2026, commit `f0f63ab` on the branch `feature/vehicle-data`. Not in `main`. Not run on a phone.
+
+| Tests | Result | Needs |
+|---|---|---|
+| Physics, saved files, descriptions of trucks, assembly rules, `Tests.Headless` | 148 of 148 pass | .NET 10 |
+| Same driving as before: 125 values, a drive of 4000 steps | Equal, bit by bit | Unity |
+| Driving, routes, jobs, cargo | 38 of 38 pass, figures as before | Unity |
+| Restarts, `save-` parts of phase 1.1 | 97 of 97 pass | Unity |
+| The two-axle truck, trucks from one asset | 19 of 19 pass | Unity |
+| A file written by phase 1.1 | 8 of 8 pass | Unity |
+| Broken starts | 11 of 11 pass | Unity |
+| Android 17 ([lines](results/2026-12-29-emulator-vehicle-data.txt)) | 97 of 97 pass, one of them an update from the app of phase 1.1 with a running job: nothing moved or lost | [An emulator](#on-an-emulator) |
+| Development build and release check | Both succeed; the release has no test code and starts on the emulator | Unity, Android tools |
+| **Open:** everything on the S23 Ultra | Not run | A phone |
+
+"As before" for the 38 means: every printed figure had come out before the change too. Three of them (tilt table 40 or 41 degrees,
+climbing without the winch 2.5 or 2.6 m, strain on job 6 0.91 or 0.94) differ from run to run, then as now.
+
+## Phase 1.1 and earlier
+
 Results of 29 December 2026 for commit `1d0c39f` on the branch `feature/saving`, the **candidate for phase 1.1**. It is not in
 `main` yet: the check on a phone is **pending, not passed**. Later commits on the branch change documents only. Lines marked with
 another commit are older.

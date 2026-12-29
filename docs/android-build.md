@@ -67,6 +67,9 @@ Two builds of the same code are not identical byte for byte. Note the commit, no
 
 ## Last builds
 
+29 December 2026, commit `f0f63ab` (phase 1.2, not in `main`): all three without errors or warnings, 46, 37 and 37 MB, test code
+only in the development app. The table below is the last build that ran on a phone.
+
 28 December 2026, commit `9652f46`, from a clean checkout on Linux, with only the tools listed above:
 
 | | Development APK | Release check AAB | Release check APK |

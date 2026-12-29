@@ -1,0 +1,122 @@
+# Commit f0f63ab (phase 1.2), development build, on the Android 17 emulator, 29 December 2026. The emulator translates ARM code on a
+# computer: valid for how things work, NOT for how fast a phone is. In start and save-files the errors are the ones the test causes.
+# First: the app of phase 1.1 (1d0c39f) parks a truck with a job across a hill and is ended; the app is updated; the new one starts.
+DRIVECHECK PASS ended in the background: all is as it was when the app was left [left with 100 1 radio-ridge Carrying 650 34.044 5.334 29.385; back with 100 1 radio-ridge Carrying 650 34.044 5.334 29.385; then moves 0.000 mm]
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS two trucks of one kind share nothing [pressure 2.4, travel 0.45, standing True; 126 and 126 lines]
+DRIVECHECK PASS the name of the asset does not matter to saved games [heavy-6x6]
+DRIVECHECK PASS the test truck is a truck []
+DRIVECHECK PASS progress made with another truck: the money stays, this one stands at the start [500, at 0.0 -20.0]
+DRIVECHECK PASS it is built with every value of its description [104 values, 4 wheels, 5.2 t]
+DRIVECHECK PASS its four wheels carry it [51.0 of 51.0 kN, the heaviest 14.6 kN, springs 17 % in]
+DRIVECHECK PASS it drives off and stops [107 m in 12 s, 51 km/h]
+DRIVECHECK PASS it steers to the right with both axles [62 degrees in 4 s]
+DRIVECHECK PASS it climbs the 25 degree hill with all wheels [7.0 m up]
+DRIVECHECK PASS loaded Supplies [1800 kg]
+DRIVECHECK PASS cargo adds its weight to this truck [7.0 t]
+DRIVECHECK PASS restored two axles, on the 25 degree hill, with cargo [7.0 t, leaning 26 degrees, 4 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 3.1 N, springs 0.002 mm, depth 0.000 mm, tyres 0.001 mm; by itself 0.000 mm, 0.0000 degrees, jolt 0.0002 g, wheel load 2.4 N, springs 0.001 mm, depth 0.000 mm, tyres 0.001 mm; money, job, route, switches the same, weight and balance the same; numbers are exact to 0.0038 mm]
+DRIVECHECK PASS restored two axles, on the rocks [5.2 t, leaning 0 degrees, 4 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 0.2 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.000 mm, 0.0001 degrees, jolt 0.0002 g, wheel load 0.7 N, springs 0.002 mm, depth 0.000 mm, tyres 0.002 mm; money, job, route, switches the same, weight and balance the same; numbers are exact to 0.0038 mm]
+DRIVECHECK PASS its own winch holds it on the 35 degree hill [28 kN]
+DRIVECHECK PASS restored two axles, hanging on the winch on the 35 degree hill [5.2 t, leaning 35 degrees, 4 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 2.6 N, springs 0.002 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.001 mm, 0.0004 degrees, jolt 0.0009 g, wheel load 4.7 N, springs 0.008 mm, depth 0.000 mm, tyres 0.008 mm; cable 27.58 kN, differs by at most 0.3 N, by itself 0.7 N; money, job, route, switches the same, weight and balance the same; numbers are exact to 0.0038 mm]
+DRIVECHECK PASS the file names its kind [test-4x4, truck-1, 1]
+DRIVECHECK PASS playing with a truck never changes its description []
+DRIVECHECK PASS the usual truck is back, whole [heavy-6x6]
+DRIVECHECK PASSED
+10:11:00 save-two: thermal status 0, skin 30.1, battery 100% 25 C charging, memory 
+10:12:00 save-two: 19 passed, 0 failed, 0 errors, 0 crashes
+DRIVECHECK PASS the values of the truck are written down [125 values]
+DRIVECHECK PASS the truck has every value of its description []
+DRIVECHECK PASS the drive covers ground [110.0 m, last 40 s: -2.495 0.699 16.767, 0.002 m/s, all steps c04afabb]
+DRIVECHECK PASS the same drive gives the same bits again [40 s: -2.495 0.699 16.767, 0.002 m/s, all steps c04afabb]
+DRIVECHECK PASSED
+10:12:00 vehicle: thermal status 0, skin 30.1, battery 100% 25 C charging, memory 
+10:12:38 vehicle: 4 passed, 0 failed, 0 errors, 0 crashes
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS changed since: longer wheel travel, 45 to 60 cm [put 15.0 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 15.0 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.2]
+DRIVECHECK PASS changed since: shorter wheel travel, 45 to 30 cm [put 15.0 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 15.0 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.2]
+DRIVECHECK PASS changed since: harder springs, 1.6 to 2.4 Hz [put 4.0 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 4.0 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.8]
+DRIVECHECK PASS changed since: softer springs, 1.6 to 1.0 Hz [put 11.3 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 11.4 cm, 6 wheels down, ends at 0.00 m/s, tilted by 2.0]
+DRIVECHECK PASS changed since: stiffest anti-roll bar [put 0.5 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 0.5 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.7]
+DRIVECHECK PASS changed since: tyres let down, 2.4 to 1.0 bar [put 0.0 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 0.0 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS loaded Stone blocks [4600 kg]
+DRIVECHECK PASS changed since: the job with its 4.6 t is gone [put 3.1 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 3.1 cm, 6 wheels down, ends at 0.00 m/s, tilted by 1.2]
+DRIVECHECK PASS changed since: tyre values of another place [put 0.0 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 0.0 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: tyre values far too large [put 0.0 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 0.0 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: tyre values of 4 wheels [put 0.0 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 0.0 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: no tyre values [put 0.0 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 0.0 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: wheel depth of other ground [put 0.6 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 0.6 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: the ground is 15 cm higher [put 13.6 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 13.6 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: the ground is 15 cm lower [put 13.6 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 13.6 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: the ground is 50 cm higher [put 45.4 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 45.4 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: the ground is 50 cm lower [put 45.3 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 45.3 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: the hill is 10 degrees flatter [put 5.5 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 5.5 cm, 6 wheels down, ends at 0.00 m/s, tilted by 10.2]
+DRIVECHECK PASS changed since: the hill is icy now [put 0.3 cm away; then jolt 1.70 g (first step 0.33), up 0.79 m/s, down 3.32 m/s, moves 2316.7 cm, 6 wheels down, ends at 7.82 m/s, tilted by 25.4]
+DRIVECHECK PASS changed since: a rock lies where the truck stood [put 400.0 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 400.0 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: the winch post is gone, on the 35 degree hill [put 0.8 cm away; then jolt 4.90 g (first step 0.04), up 0.10 m/s, down 2.37 m/s, moves 568.7 cm, 4 wheels down, ends at 0.15 m/s, tilted by 12.1]
+DRIVECHECK PASSED
+10:12:38 save-changed: thermal status 0, skin 30.1, battery 100% 25 C charging, memory 
+10:17:00 save-changed: 22 passed, 0 failed, 0 errors, 0 crashes
+DRIVECHECK PASS the saved look is complete []
+DRIVECHECK PASS an empty look lists every part [28 missing]
+DRIVECHECK PASS start with no look [1 errors, 0 parts running, "The game could not start. The scene has no TrackLook, the list of materials (TestTrack.look, normally Assets/Offroad/Settings/TrackLook.asset). In Unity, choose Offroad > Create Test Scene, which makes it again."]
+DRIVECHECK PASS start with one material missing [1 errors, 0 parts running, "The game could not start. TrackLook(Clone) (TrackLook) is not complete. Missing: mud. In Unity, choose Offroad > Create Test Scene, which makes it again."]
+DRIVECHECK PASS start with signs missing [1 errors, 0 parts running, "The game could not start. TrackLook(Clone) (TrackLook) is not complete. Missing: signs[2], signs[3]. In Unity, choose Offroad > Create Test Scene, which makes it again."]
+DRIVECHECK PASS start with no colour grading [1 errors, 0 parts running, "The game could not start. TrackLook(Clone) (TrackLook) is not complete. Missing: grading. In Unity, choose Offroad > Create Test Scene, which makes it again."]
+DRIVECHECK PASS start with no truck [1 errors, 0 parts running, "The game could not start. The scene has no Vehicle, the description of the truck (TestTrack.vehicle, normally Assets/Offroad/Vehicles/Heavy6x6.asset). In Unity, choose Offroad > Create Test Scene, which sets it again."]
+DRIVECHECK PASS start with an empty truck [1 errors, 0 parts running, "The game could not start.  (Vehicle) has values no truck can be built from: everything. Change them in the Inspector."]
+DRIVECHECK PASS start with a truck that cannot be [1 errors, 0 parts running, "The game could not start. Heavy6x6(Clone) (Vehicle) has values no truck can be built from: Axles[1].Z: from front to back; Tyre.Radius. Change them in the Inspector."]
+DRIVECHECK PASS start with an unexpected error [2 errors, 0 parts running, "The game could not start. InvalidOperationException: made by the test"]
+DRIVECHECK PASS starts normally with the look mended [error page False]
+DRIVECHECK PASSED
+10:17:00 start: thermal status 0, skin 30.1, battery 100% 25 C charging, memory 
+10:17:30 start: 11 passed, 0 failed, 65 errors, 0 crashes
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS restored hanging on the winch on the 35 degree hill [12.4 t, leaning 35 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 2.8 N, springs 0.001 mm, depth 0.000 mm, tyres 0.001 mm; by itself 0.042 mm, 0.0010 degrees, jolt 0.0032 g, wheel load 10.8 N, springs 0.025 mm, depth 0.000 mm, tyres 0.019 mm; cable 73.37 kN, differs by at most 0.5 N, by itself 2.1 N; money, job, route, switches the same, weight and balance the same; numbers are exact to 0.0038 mm]
+DRIVECHECK PASS the winch pulls on after the restart [15.9 to 15.2 m]
+DRIVECHECK PASS without its anchor the winch is off, the brake on and the player told [The winch cable could not be hooked again. The parking brake is on.]
+DRIVECHECK PASS a loose cable round a tree comes back [10.0 m]
+DRIVECHECK PASS a loose cable round a rock comes back [8.9 m]
+DRIVECHECK PASS a truck saved below the ground stands on its wheels [at -60 0.9 -40, 6 wheels down, at most 0.0 m/s, tilt 0]
+DRIVECHECK PASS a truck saved half inside the ground stands on its wheels [at -60 0.9 -40, 6 wheels down, at most 0.0 m/s, tilt 0]
+DRIVECHECK PASS a truck saved 60 m up in the air stands on its wheels [at 0 0.9 -20, 6 wheels down, at most 4.1 m/s, tilt 0]
+DRIVECHECK PASS a truck saved outside the land stands on its wheels [at 0 0.9 -20, 6 wheels down, at most 4.1 m/s, tilt 0]
+DRIVECHECK PASS a truck saved inside a hill stands on its wheels [at 34 11.0 45, 6 wheels down, at most 0.0 m/s, tilt 0]
+DRIVECHECK PASS a truck saved with other wheels stands on its wheels [at -60 0.9 -40, 6 wheels down, at most 0.0 m/s, tilt 0]
+DRIVECHECK PASS a truck saved sunk into hard ground stands on its wheels [at -60 0.9 -40, 6 wheels down, at most 0.0 m/s, tilt 0]
+DRIVECHECK PASSED
+10:17:30 save-winch: thermal status 0, skin 30.1, battery 100% 25 C charging, memory 
+10:18:37 save-winch: 13 passed, 0 failed, 0 errors, 0 crashes
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS restored on flat ground [9.5 t, leaning 1 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 0.5 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 0.5 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; money, job, route, switches the same, weight and balance the same; numbers are exact to 0.0038 mm]
+DRIVECHECK PASS restored on the 15 degree hill [9.5 t, leaning 15 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 1.1 N, springs 0.001 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.000 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 1.3 N, springs 0.001 mm, depth 0.000 mm, tyres 0.000 mm; money, job, route, switches the same, weight and balance the same; numbers are exact to 0.0019 mm]
+DRIVECHECK PASS restored on the 25 degree hill [9.5 t, leaning 25 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 1.6 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.000 mm, 0.0000 degrees, jolt 0.0002 g, wheel load 1.6 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; money, job, route, switches the same, weight and balance the same; numbers are exact to 0.0038 mm]
+DRIVECHECK PASS restored facing down the 25 degree hill [9.5 t, leaning 26 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 2.8 N, springs 0.001 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.000 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 2.7 N, springs 0.001 mm, depth 0.000 mm, tyres 0.000 mm; money, job, route, switches the same, weight and balance the same; numbers are exact to 0.0038 mm]
+DRIVECHECK PASS restored across the 25 degree hill, uphill on its left [9.5 t, leaning 26 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 1.5 N, springs 0.001 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.001 mm, 0.0001 degrees, jolt 0.0003 g, wheel load 3.4 N, springs 0.003 mm, depth 0.000 mm, tyres 0.002 mm; money, job, route, switches the same, weight and balance the same; numbers are exact to 0.0038 mm]
+DRIVECHECK PASS restored across the 25 degree hill, uphill on its right [9.5 t, leaning 26 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 2.0 N, springs 0.001 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.002 mm, 0.0001 degrees, jolt 0.0003 g, wheel load 2.9 N, springs 0.004 mm, depth 0.000 mm, tyres 0.002 mm; money, job, route, switches the same, weight and balance the same; numbers are exact to 0.0038 mm]
+DRIVECHECK PASS restored stuck 42 cm deep in mud [9.5 t, leaning 0 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 0.5 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 0.2 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; money, job, route, switches the same, weight and balance the same; numbers are exact to 0.0038 mm]
+DRIVECHECK PASS restored on the rocks [9.5 t, leaning 1 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 0.8 N, springs 0.000 mm, depth 0.000 mm, tyres 0.001 mm; by itself 0.002 mm, 0.0002 degrees, jolt 0.0001 g, wheel load 3.6 N, springs 0.005 mm, depth 0.000 mm, tyres 0.009 mm; money, job, route, switches the same, weight and balance the same; numbers are exact to 0.0038 mm]
+DRIVECHECK PASS restored on the logs [9.5 t, leaning 3 degrees, 4 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 0.3 N, springs 0.000 mm, depth 0.000 mm, tyres 0.001 mm; by itself 0.001 mm, 0.0001 degrees, jolt 0.0003 g, wheel load 2.6 N, springs 0.004 mm, depth 0.000 mm, tyres 0.003 mm; money, job, route, switches the same, weight and balance the same; numbers are exact to 0.0019 mm]
+DRIVECHECK PASS stands on sand [16 degrees]
+DRIVECHECK PASS restored on sand, 16 degrees [9.5 t, leaning 16 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.006 mm, 0.0001 degrees, jolt 0.0003 g, wheel load 9.3 N, springs 0.006 mm, depth 0.005 mm, tyres 0.005 mm; by itself 0.004 mm, 0.0000 degrees, jolt 0.0004 g, wheel load 20.8 N, springs 0.010 mm, depth 0.003 mm, tyres 0.003 mm; money, job, route, switches the same, weight and balance the same; numbers are exact to 0.0153 mm]
+DRIVECHECK PASS stands on snow [4 degrees]
+DRIVECHECK PASS restored on snow, 4 degrees [9.5 t, leaning 4 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.008 mm, 0.0001 degrees, jolt 0.0010 g, wheel load 23.1 N, springs 0.010 mm, depth 0.007 mm, tyres 0.004 mm; by itself 0.004 mm, 0.0000 degrees, jolt 0.0005 g, wheel load 13.6 N, springs 0.007 mm, depth 0.004 mm, tyres 0.005 mm; money, job, route, switches the same, weight and balance the same; numbers are exact to 0.0305 mm]
+DRIVECHECK PASS restored on its side [leaning 85 degrees, the wheels carry 14 %; at most 0.000 mm, 0.0000 degrees, jolt 0.0002 g, wheel load 8.9 N, springs 0.013 mm, depth 0.000 mm, tyres 0.110 mm; by itself 0.000 mm, 0.0000 degrees, jolt 0.0002 g, wheel load 2.5 N, springs 0.001 mm, depth 0.000 mm, tyres 0.013 mm]
+DRIVECHECK PASS restored on its roof [leaning 169 degrees, the wheels carry 0 %; at most 0.005 mm, 0.0000 degrees, jolt 0.0022 g, wheel load 0.0 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.000 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 0.0 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm]
+DRIVECHECK PASS restored hung up on a rock [leaning 1 degrees, the wheels carry 0 %; at most 0.000 mm, 0.0003 degrees, jolt 0.0012 g, wheel load 2.2 N, springs 0.011 mm, depth 0.000 mm, tyres 0.063 mm; by itself 0.317 mm, 0.0814 degrees, jolt 0.0087 g, wheel load 355.2 N, springs 1.542 mm, depth 0.000 mm, tyres 0.725 mm]
+DRIVECHECK PASSED
+10:18:37 save-stand: thermal status 0, skin 30.1, battery 100% 25 C charging, memory 
+10:20:09 save-stand: 17 passed, 0 failed, 0 errors, 0 crashes
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS a damaged save: the one before it counts, and the player is told [The last save was damaged. The one before it is used.]
+DRIVECHECK PASS a save out of reach: nothing is saved, and the player is told [Your progress cannot be read right now. The game keeps trying. Until then nothing is saved.]
+DRIVECHECK PASS once it can be read again, the progress is back by itself [700]
+DRIVECHECK PASS a save from a newer game stays as it is []
+DRIVECHECK PASS a parked truck is not written again and again [0 writes in 6 autosaves]
+DRIVECHECK PASS a pause has saved when it returns, and what follows writes nothing more [1 writes]
+DRIVECHECK PASS loaded Supplies [1800 kg]
+DRIVECHECK PASS what saving costs parked [main thread mean 0.33, median 0.18, 95 % 2.55, worst 2.55 ms; middle frame with a save 16.7 ms, of all 16.7; 2 files, 2402 bytes]
+DRIVECHECK PASS what saving costs while driving [main thread mean 0.17, median 0.17, 95 % 0.20, worst 0.20 ms; middle frame with a save 16.7 ms, of all 16.7; 2 files, 1975 bytes]
+DRIVECHECK PASSED
+10:20:10 save-files: thermal status 0, skin 30.1, battery 100% 25 C charging, memory 
+10:21:40 save-files: 10 passed, 0 failed, 10 errors, 0 crashes
+# Release check app: starts and draws, 0 test lines although a test was asked for, 0 errors, saves when left.
