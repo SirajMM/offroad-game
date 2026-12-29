@@ -114,7 +114,14 @@ namespace Offroad
             return RectTransformUtility.WorldToScreenPoint(_screen.Pages, piece.TransformPoint(new Vector3(Mathf.LerpUnclamped(r.xMin, r.xMax, x), Mathf.LerpUnclamped(r.yMin, r.yMax, y))));
         }
 
-        private Press Button(string name) => Object.FindObjectsByType<Press>(FindObjectsSortMode.None).FirstOrDefault(p => p.name == name);
+        // A page that fades away still has its buttons for some frames, but takes no finger: several pages have a "Back".
+        private Press Button(string name) => Object.FindObjectsByType<Press>(FindObjectsSortMode.None).FirstOrDefault(p => p.name == name && !Fades(p));
+
+        private static bool Fades(Press press)
+        {
+            var page = press.GetComponentInParent<CanvasGroup>();
+            return page != null && !page.blocksRaycasts;
+        }
 
         private IEnumerator Tap(RectTransform piece)
         {
