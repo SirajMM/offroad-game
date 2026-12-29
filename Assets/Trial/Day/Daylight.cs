@@ -105,7 +105,7 @@ namespace Offroad.Trial
             else
             {
                 // The moon stands where the sun of the picture is. Far brighter against the lamps than a real one, as in films: an eye gets used to the dark, a screen does not.
-                Light(_sunTurn, new Color(0.62f, 0.76f, 1f), 0.30f, Linear(0.036f, 0.050f, 0.080f), Linear(0.026f, 0.034f, 0.052f), Linear(0.013f, 0.015f, 0.019f), Linear(0.010f, 0.014f, 0.022f), _mirror);
+                Light(_sunTurn, new Color(0.62f, 0.76f, 1f), 0.50f, Linear(0.058f, 0.078f, 0.118f), Linear(0.042f, 0.054f, 0.080f), Linear(0.021f, 0.024f, 0.030f), Linear(0.010f, 0.014f, 0.022f), _mirror);
                 Sky(0.9f, 0.45f, new Vector4(0.020f, 0.028f, 0.044f), new Vector4(0.014f, 0.021f, 0.040f), new Vector4(0.030f, 0.038f, 0.052f), new Vector4(1.6f, 1.7f, 1.8f), 0.5f);
                 Shader.SetGlobalVector(DayHaze, new Vector4(0.018f, 0.025f, 0.040f, 1f));
                 Shader.SetGlobalVector(SunHaze, new Vector4(0.006f, 0.008f, 0.011f));
@@ -133,8 +133,8 @@ namespace Offroad.Trial
             if (!(rain > 0f)) return;
             Color Grey(Color c, float much) { Color l = c.linear; float g = l.r * 0.3f + l.g * 0.59f + l.b * 0.11f; return new Color(Mathf.Lerp(l.r, g * 0.97f, rain * 0.8f) * much, Mathf.Lerp(l.g, g, rain * 0.8f) * much, Mathf.Lerp(l.b, g * 1.05f, rain * 0.8f) * much).gamma; }
             Vector4 cover = time == DayTime.Day ? new Vector4(0.40f, 0.43f, 0.46f, rain) : time == DayTime.Evening ? new Vector4(0.115f, 0.110f, 0.120f, rain) : new Vector4(0.008f, 0.010f, 0.014f, rain);
-            Light(_sun.transform.rotation, Color.Lerp(_sun.color, new Color(0.88f, 0.94f, 1f), rain * 0.8f), _sun.intensity * (1f - 0.80f * rain), Grey(RenderSettings.ambientSkyColor, 0.85f), Grey(RenderSettings.ambientEquatorColor, 0.75f),
-                Grey(RenderSettings.ambientGroundColor, 0.7f), Grey(RenderSettings.fogColor, 0.75f), RenderSettings.reflectionIntensity);
+            Light(_sun.transform.rotation, Color.Lerp(_sun.color, new Color(0.88f, 0.94f, 1f), rain * 0.8f), _sun.intensity * (1f - 0.80f * rain), Grey(RenderSettings.ambientSkyColor, 1.10f), Grey(RenderSettings.ambientEquatorColor, 0.95f),
+                Grey(RenderSettings.ambientGroundColor, 0.85f), Grey(RenderSettings.fogColor, 0.75f), RenderSettings.reflectionIntensity);
             if (time == DayTime.Day) Sky(1f, 0.8f, Vector4.one, Vector4.one, Vector4.zero, Vector4.zero, 0f);
             _other.SetVector("_Cover", cover);
             Shader.SetGlobalVector(DayHaze, new Vector4(cover.x * 0.85f, cover.y * 0.85f, cover.z * 0.85f, 2f)); // w above 1: this colour itself, not a share of that of the day

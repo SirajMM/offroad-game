@@ -16,7 +16,8 @@ half3 DialLight(float3 p, half3 printed, half metal)
     if (_DialAt.w <= 0) return 0;
     float3 d = p - _DialAt.xyz;
     half through = smoothstep(0.12, 0.45, max(printed.r, printed.g)) * saturate(3 - dot(d, d) * 32) * saturate(1 - metal * 2); // not the rings of chrome
-    return printed * half3(1.0, 0.80, 0.50) * (through * _DialAt.w);
+    half round_ = 0.010 / (1 + 30 * dot(d, d)); // a little of it falls on what is near
+    return half3(1.0, 0.80, 0.50) * ((printed * through + round_ * saturate(1.5 - dot(d, d))) * _DialAt.w);
 }
 
 half3 LampLight(float3 p, half3 n)
