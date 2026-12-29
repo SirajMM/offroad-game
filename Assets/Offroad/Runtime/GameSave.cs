@@ -13,7 +13,8 @@ namespace Offroad
     [DefaultExecutionOrder(100)] // starts after the parts it restores, before the first physics step
     public class GameSave : MonoBehaviour
     {
-        private const string Truck = "truck-1", Type = "heavy-6x6", Map = "proving-ground";
+        private const string Truck = "truck-1", Map = "proving-ground";
+        private const string OldType = "heavy-6x6"; // the only truck there was up to version 0.1
 
         public TruckController truck;
         public TruckSetup setup;
@@ -140,7 +141,7 @@ namespace Offroad
             else
             {
                 OldProgress old = ReadOld(SavedProgress.OldKeys);
-                data = old.Empty ? new SaveData() : old.Convert(Truck, Type, Map);
+                data = old.Empty ? new SaveData() : old.Convert(Truck, OldType, Map);
             }
             if (found.State == SaveState.Damaged) Notice.Show("Your saved progress was damaged and could not be read. A copy of it was kept.");
             else if (found.Older) Notice.Show("The last save was damaged. The one before it is used.");
@@ -184,7 +185,7 @@ namespace Offroad
             run.SetProgress(player.Money, player.JobsDone, id => player.Best.Find(b => b.Job == id)?.Pay ?? 0);
 
             VehicleSave v = _data.Vehicle(_data.Driving);
-            if (v != null && v.Type != Type)
+            if (v != null && v.Type != truck.type)
             {
                 Debug.LogWarning($"Saved progress: there is no truck of type \"{v.Type}\".");
                 v = null;
@@ -272,7 +273,7 @@ namespace Offroad
             VehicleSave v = _data.Vehicle(Truck);
             if (v == null) _data.Vehicles.Add(v = new VehicleSave { Id = Truck });
             _data.Driving = Truck;
-            v.Type = Type;
+            v.Type = truck.type;
             v.Map = Map;
             CollectPlace(v);
             DriverInput driver = input.Switches;

@@ -100,7 +100,8 @@ adds up weight, springs, tyres and cable **before the first physics step**:
 | The winch's anchor is gone, or the truck had to be moved | Cable loose, parking brake on, the player is told |
 | Another number of wheels | Depth and tyre values are dropped, the rest as above |
 | Values that are no numbers or out of all limits | Repaired or dropped when reading |
-| An unknown vehicle type, job or route | Left out. Money and results stay |
+| An unknown vehicle type | Money, results, job and route stay; today's truck stands at the start with the standard setup. The next save puts it in the place of the unknown one |
+| An unknown job or route | Left out. Money and results stay |
 | A file from a newer game | Not touched, nothing is saved |
 
 On the cable up to 0.25 g may be left over: swinging a little is better than letting go of a truck on a cliff. The reason is
