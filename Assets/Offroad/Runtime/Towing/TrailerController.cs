@@ -176,7 +176,8 @@ namespace Offroad
             }
 
             // The brakes hang on the pedal and the hand brake of the truck, and are on when nothing is connected.
-            float asked = !Coupled || _truck.State.Handbrake ? 1f : _truck.State.Brake;
+            // While the ring is drawn into the hook they are let go: dragged there on locked wheels, the tyres would push on the hitch for good.
+            float asked = !Coupled ? 1f : !Locked ? 0f : _truck.State.Handbrake ? 1f : _truck.State.Brake;
             _brake = Mathf.MoveTowards(_brake, asked, dt / Mathf.Max(spec.BrakeDelay, dt));
             FreeWheels.Step(spec.Tyre, _wheels, _brake * spec.BrakeTorque, dt, _truck != null ? _truck.powertrain.Substeps : 4);
 

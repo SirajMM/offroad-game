@@ -36,7 +36,7 @@ namespace Offroad
             check.TakePicture("trailer-1-alone", r.position + new Vector3(7f, 2.6f, 4f), r.position + new Vector3(0f, 0.5f, 1.5f));
 
             // Hooked up, empty and loaded.
-            float gap = _trailer.Gap, jerk = 0f;
+            float gap = Vector3.Distance(_trailer.Eye, t.TransformPoint(TrailerBuilder.Hitch)), jerk = 0f;
             bool hooked = _trailer.Couple(_truck, TrailerBuilder.Hitch);
             Vector3 before = _trailer.Body.linearVelocity;
             for (int i = 0; i < 400; i++)
@@ -57,11 +57,7 @@ namespace Offroad
             }
 
             // Pulled along the flat: what goes through the hitch against mass times acceleration and rolling resistance.
-            _truck.MoveTo(new Vector3(-50f, 0.3f, -40f), 0f);
-            _trailer.StandBehind(_truck, TrailerBuilder.Hitch, 0.05f);
-            yield return Drive(new DriverInput { Handbrake = true }, 0f, 2f);
-            _trailer.Couple(_truck, TrailerBuilder.Hitch);
-            yield return Drive(new DriverInput { Handbrake = true }, 0f, 2f);
+            yield return Hitched(-50f, -28f);
             _widestGap = _mostTilt = 0f;
             yield return Drive(new DriverInput { Drive = 1f }, 0f, 5f);
             float pulled = 0f, needed = 0f, v = Along(r);
@@ -83,44 +79,32 @@ namespace Offroad
             Vector3 from = t.position;
             for (float clock = 0f; _truck.Speed > 0.3f && clock < 15f; clock += 0.02f) { yield return Drive(new DriverInput { Drive = -1f }, 0f, 0.02f); folded = Mathf.Max(folded, Mathf.Abs(Fold())); }
             float stop = Vector3.Distance(from, t.position), best = speed * speed / (2f * 0.70f * G), worst = speed * speed / (2f * 0.51f * G) * 1.15f + speed * spec.BrakeDelay;
-            check.Report("stops with the trailer loaded, and in line", speed * 3.6f >= 39f && stop > best * 0.95f && stop < worst && folded < 5f, $"{stop:0.0} m from {speed * 3.6f:0} km/h, published grip gives {best:0}-{worst:0} m, folded {folded:0.0} degrees");
+            check.Report("stops with the trailer loaded, and in line", _trailer.Locked && speed * 3.6f >= 39f && stop > best * 0.95f && stop < worst && folded < 5f, $"{stop:0.0} m from {speed * 3.6f:0} km/h, published grip gives {best:0}-{worst:0} m, folded {folded:0.0} degrees");
 
             // Round and round at walking pace: how much further in the trailer runs, against the geometry of the drawbar.
             foreach (float side in new[] { 1f, -1f })
             {
-                _truck.MoveTo(new Vector3(-38f, 0.3f, 150f), 0f);
-                _trailer.StandBehind(_truck, TrailerBuilder.Hitch, 0.05f);
-                yield return Drive(new DriverInput { Handbrake = true }, 0f, 2f);
-                _trailer.Couple(_truck, TrailerBuilder.Hitch);
-                yield return Drive(new DriverInput { Handbrake = true }, 0f, 2f);
+                yield return Hitched(-38f, 150f);
                 yield return Circle(side, 40f, null, null);
                 float[] hook = new float[2], axle = new float[2];
                 yield return Circle(side, 30f, hook, axle);
                 float rh = hook[0] / Mathf.Max(hook[1], 0.01f), ra = axle[0] / Mathf.Max(axle[1], 0.01f), wanted = Mathf.Sqrt(Mathf.Max(0f, rh * rh - spec.Eye.Z * spec.Eye.Z));
-                check.Report("the trailer cuts the corner to the " + (side > 0f ? "right" : "left"), hook[1] > 1f && Mathf.Abs(ra - wanted) < 0.35f, $"hook on {rh:0.00} m, axles on {ra:0.00} m, worked out {wanted:0.00} m, folded {Fold():0} degrees");
+                check.Report("the trailer cuts the corner to the " + (side > 0f ? "right" : "left"), _trailer.Locked && hook[1] > 1f && Mathf.Abs(ra - wanted) < 0.35f, $"hook on {rh:0.00} m, axles on {ra:0.00} m, worked out {wanted:0.00} m, folded {Fold():0} degrees");
                 if (side > 0f) check.TakePicture("trailer-3-turn", t.position + new Vector3(9f, 9f, -9f), r.position + Vector3.up * 0.5f);
             }
 
             // Pushed back with the wheels turned it folds until the bodies touch, and holds.
-            _truck.MoveTo(new Vector3(-45f, 0.3f, 150f), 0f);
-            _trailer.StandBehind(_truck, TrailerBuilder.Hitch, 0.05f);
-            yield return Drive(new DriverInput { Handbrake = true }, 0f, 2f);
-            _trailer.Couple(_truck, TrailerBuilder.Hitch);
-            yield return Drive(new DriverInput { Handbrake = true }, 0f, 2f);
+            yield return Hitched(-45f, 150f);
             _widestGap = _mostTilt = 0f;
             for (float clock = 0f; clock < 25f; clock += 0.1f) yield return Drive(new DriverInput { Drive = -Mathf.Clamp01(1.2f + _truck.Speed), Mode = GearMode.Low }, 0.6f, 0.1f);
             float fold = Mathf.Abs(Fold());
             check.Report("folds when it is pushed back, until the bodies touch", _trailer.Locked && fold > 40f && fold < 85f && _mostTilt < 15f && _widestGap < 0.05f, $"{fold:0} degrees, the hook held within {_widestGap * 1000f:0} mm, tilt {_mostTilt:0}");
             check.TakePicture("trailer-4-folded", t.position + new Vector3(2f, 10f, -12f), r.position + Vector3.up * 0.5f);
             for (float clock = 0f; clock < 30f; clock += 0.1f) yield return Drive(new DriverInput { Drive = Mathf.Clamp01((2.5f - _truck.Speed) * 1.5f), Mode = GearMode.Low }, 0f, 0.1f);
-            check.Report("and comes straight again when it is pulled", Mathf.Abs(Fold()) < 8f, $"{Fold():0.0} degrees");
+            check.Report("and comes straight again when it is pulled", _trailer.Locked && Mathf.Abs(Fold()) < 8f, $"{Fold():0.0} degrees");
 
             // Up the 15 degree hill, held there, and down again. The hill is 9.6 m wide.
-            _truck.MoveTo(new Vector3(20f, 0.3f, 8f), 0f);
-            _trailer.StandBehind(_truck, TrailerBuilder.Hitch, 0.05f);
-            yield return Drive(new DriverInput { Handbrake = true }, 0f, 2f);
-            _trailer.Couple(_truck, TrailerBuilder.Hitch);
-            yield return Drive(new DriverInput { Handbrake = true }, 0f, 2f);
+            yield return Hitched(20f, 13f);
             _widestGap = _mostTilt = 0f;
             var climb = new DriverInput { Drive = 1f, AllWheelDrive = true, DiffLock = true, Mode = GearMode.Low };
             for (float clock = 0f; r.position.z < 32f && clock < 60f; clock += 0.1f) yield return Drive(climb, 0f, 0.1f);
@@ -129,7 +113,7 @@ namespace Offroad
             Vector3 held = r.position;
             check.TakePicture("trailer-5-hill", r.position + new Vector3(10f, 2f, -3f), r.position + new Vector3(0f, 1f, 2f));
             yield return Drive(new DriverInput { Handbrake = true }, 0f, 8f);
-            check.Report("climbs 15 degrees with the full load and is held there", reached > 2f && Vector3.Distance(held, r.position) < 0.05f, $"trailer at {reached:0.0} m height, slid {Vector3.Distance(held, r.position) * 1000f:0} mm in 8 s, pull {_trailer.CouplingForce.magnitude / 1000f:0} kN");
+            check.Report("climbs 15 degrees with the full load and is held there", _trailer.Locked && reached > 2f && Vector3.Distance(held, r.position) < 0.05f, $"trailer at {reached:0.0} m height, slid {Vector3.Distance(held, r.position) * 1000f:0} mm in 8 s, pull {_trailer.CouplingForce.magnitude / 1000f:0} kN");
             yield return Drive(climb, 0f, 25f);
             check.Report("over the top without coming off", _trailer.Locked && _widestGap < 0.05f && t.position.z > 85f, $"z {t.position.z:0}, hook within {_widestGap * 1000f:0} mm, tilt {_mostTilt:0}");
 
@@ -142,6 +126,18 @@ namespace Offroad
             yield return Drive(new DriverInput { Drive = 1f }, 0f, 5f);
             check.Report("stays where it is set down", !_trailer.Coupled && Vector3.Distance(left, r.position) < 0.03f && t.position.z > was + 5f && Tilt(r) < 6f, $"trailer moved {Vector3.Distance(left, r.position) * 1000f:0} mm, truck {t.position.z - was:0} m, tilt {Tilt(r):0.0}");
             Time.timeScale = 1f;
+        }
+
+        /// <summary>Truck and trailer coupled and at rest, heading north.</summary>
+        private static IEnumerator Hitched(float x, float z)
+        {
+            _trailer.Uncouple();
+            _truck.MoveTo(new Vector3(x, 0.3f, z), 0f); // it is let fall a little
+            yield return Drive(new DriverInput { Handbrake = true }, 0f, 2f);
+            _trailer.StandBehind(_truck, TrailerBuilder.Hitch, 0.05f);
+            yield return Drive(new DriverInput { Handbrake = true }, 0f, 2f);
+            _trailer.Couple(_truck, TrailerBuilder.Hitch);
+            yield return Drive(new DriverInput { Handbrake = true }, 0f, 2f);
         }
 
         /// <summary>Drives a circle at walking pace; adds way and turn of the hook and of the middle of the trailer's axles.</summary>
