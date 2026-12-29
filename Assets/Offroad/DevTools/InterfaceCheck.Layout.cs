@@ -5,14 +5,13 @@ using System.Collections.Generic;
 using System.Linq;
 using Offroad.Core;
 using TMPro;
-using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 namespace Offroad
 {
-    /// <summary>Whether everything has its place on every screen, and what it costs.</summary>
+    /// <summary>Whether everything has its place on every screen.</summary>
     internal partial class InterfaceCheck
     {
         private static readonly (int w, int h, int edge)[] Sizes =
@@ -130,16 +129,18 @@ namespace Offroad
             Rect safe = Rect.MinMaxRect(OnScreen((RectTransform)_screens.Top.Plate.parent).xMin - 1f, -1f, OnScreen((RectTransform)_screens.Top.Plate.parent).xMax + 1f, _screen.Height + 1f);
             var boxes = new List<(RectTransform t, Rect r)>();
             var words = new List<(TMP_Text t, Rect r)>();
+            GameObject question = GameObject.Find("Question"); // covers the page, so only it counts
             foreach (Graphic g in Object.FindObjectsByType<Graphic>(FindObjectsSortMode.None))
             {
-                if (!g.isActiveAndEnabled) continue;
+                if (!g.isActiveAndEnabled || (question != null && !g.transform.IsChildOf(question.transform))) continue;
                 if (g is TMP_Text text)
                 {
                     if (string.IsNullOrEmpty(text.text)) continue;
                     text.ForceMeshUpdate();
                     if (text.textInfo.characterCount == 0) continue;
                     if (!Letters(text, out Bounds letters)) continue;
-                    words.Add((text, OnScreen(text.rectTransform, letters)));
+                    Rect line = OnScreen(text.rectTransform, letters);
+                    if (Seen(g, line, out line)) words.Add((text, line));
                     if (text.isTextTruncated && text.overflowMode != TextOverflowModes.Ellipsis) Wrong($"{name}: \"{text.text}\" is cut off");
                     if (text.overflowMode == TextOverflowModes.Ellipsis && text.isTextTruncated) Wrong($"{name}: \"{text.text}\" ends in dots");
                     continue;
@@ -149,8 +150,9 @@ namespace Offroad
                 if (r.width > _screen.Width * 0.8f && r.height > _screen.Height * 0.8f) continue; // what darkens the picture
                 bool plate = image.sprite == Look.Of(Shape.Panel) && g.color.a > 0.05f;
                 if (!g.raycastTarget && !plate) continue;
-                boxes.Add((g.rectTransform, r));
-                if (g.raycastTarget && g.GetComponent<MonoBehaviour>() != null && (r.width < 47.5f * point || r.height < 47.5f * point)) Wrong($"{name}: {g.name} is only {r.width / point:0} x {r.height / point:0} points");
+                if (!Seen(g, r, out Rect seen)) continue;
+                boxes.Add((g.rectTransform, seen));
+                if (g.raycastTarget && (r.width < 47.5f * point || r.height < 47.5f * point)) Wrong($"{name}: {g.name} is only {r.width / point:0} x {r.height / point:0} points");
             }
             // The truck stays free. With larger text or controls there is not always another place.
             Rect truck = Truck();
@@ -174,6 +176,20 @@ namespace Offroad
                 for (int k = i + 1; k < words.Count; k++) if (Over(words[i].r, words[k].r)) Wrong($"{name}: \"{words[i].t.text}\" over \"{words[k].t.text}\"");
                 foreach (var box in boxes) if (Over(words[i].r, box.r) && !Inside(Grown(box.r, 1.5f * point), words[i].r) && !(words[i].t.name == "Text" && box.t == words[i].t.transform.parent && box.t.GetComponent<HoldArea>() != null)) Wrong($"{name}: \"{words[i].t.text}\" half over {box.t.name}");
             }
+        }
+
+        /// <summary>The part of it that is not cut off by the list or map it lies in. False when nothing is left.</summary>
+        private bool Seen(Graphic g, Rect all, out Rect seen)
+        {
+            seen = all;
+            foreach (RectMask2D mask in g.GetComponentsInParent<RectMask2D>())
+            {
+                if (mask.transform == g.transform) continue;
+                Rect r = OnScreen(mask.rectTransform);
+                seen = Rect.MinMaxRect(Mathf.Max(seen.xMin, r.xMin), Mathf.Max(seen.yMin, r.yMin), Mathf.Min(seen.xMax, r.xMax), Mathf.Min(seen.yMax, r.yMax));
+                if (seen.width < 1.5f || seen.height < 1.5f) return false;
+            }
+            return true;
         }
 
         /// <summary>Around the letters themselves; the line they stand on is higher.</summary>
@@ -202,86 +218,6 @@ namespace Offroad
         private static Rect Grown(Rect r, float by) => Rect.MinMaxRect(r.xMin - by, r.yMin - by, r.xMax + by, r.yMax + by);
         private static bool Inside(Rect whole, Rect part) => part.xMin >= whole.xMin && part.yMin >= whole.yMin && part.xMax <= whole.xMax && part.yMax <= whole.yMax;
         private static bool Over(Rect a, Rect b) => Mathf.Min(a.xMax, b.xMax) - Mathf.Max(a.xMin, b.xMin) > 1.5f && Mathf.Min(a.yMax, b.yMax) - Mathf.Max(a.yMin, b.yMin) > 1.5f;
-
-        /// <summary>
-        /// Garbage and draw calls of whole frames, with the old interface, the new one and none. In the editor TextMesh Pro makes a string
-        /// for its own window with every number, so there the numbers only count in a development build.
-        /// </summary>
-        private IEnumerator Cost()
-        {
-            _screens.run.Resume(_screens.run.jobs.All[4], true, 0.94f, 61f, 0);
-            Stand(0f, 30f);
-            yield return Drive(2f, 4f);
-            var gas = new MadeUpFinger(1).Down(At(Controls.Drive.Area.Rect, 0.5f, 0.5f));
-            bool made = _screen.Pages != null;
-            if (made) _screen.Pages.enabled = true; // in the game the pages are drawn in every frame
-            yield return Measure("driving, new interface");
-            float garbage = _garbage;
-            gas.Up();
-            Time.timeScale = 0f; // the same picture with and without
-            yield return Measure("standing, new interface");
-            _screens.Display.Open = false;
-            yield return Measure("standing, no interface");
-            _screens.Display.Open = true;
-            Time.timeScale = 1f;
-            for (int i = 0; i < 3; i++) yield return null; // drawn once, before a finger can find it
-            yield return Tap("Pause");
-            yield return Wait(0.4f);
-            yield return Measure("pause");
-            float still = _garbage;
-            yield return Tap(Texts.Leave);
-            yield return Wait(0.4f);
-            yield return Measure("main menu");
-            float menu = _garbage;
-            yield return Tap(Texts.Continue);
-            yield return Wait(1.2f);
-            _screens.Display.Open = false;
-            _screens.Top.Plate.root.gameObject.SetActive(false);
-            yield return Measure("driving, all pages closed");
-            _screens.Top.Plate.root.gameObject.SetActive(true);
-            _screen.Leave();
-            _screens.Close();
-            yield return Measure("driving, old interface");
-            // Neither of them, nor Unity's event system: what the game itself makes.
-            var old = new MonoBehaviour[] { _screens.oldControls, _screens.map, _screens.setup, _screens.receipt };
-            foreach (MonoBehaviour part in old) part.enabled = false;
-            yield return Measure("driving, no interface of any kind");
-            float none = _garbage;
-            foreach (MonoBehaviour part in old) part.enabled = true;
-            _screens.Open(false);
-            yield return null;
-            if (made) yield return Use(_width, _height, _edge);
-#if UNITY_EDITOR
-            Report("garbage of the pages, in the editor only to be told", true, $"KB a frame: driving {garbage:0.0}, pause {still:0.0}, menu {menu:0.0}, nothing {none:0.0}");
-#else
-            Report("the new interface adds no garbage while driving and in the menus", garbage <= none + 0.05f && still <= none + 0.05f && menu <= none + 0.05f, $"KB a frame: driving {garbage:0.00}, pause {still:0.00}, menu {menu:0.00}, without any interface {none:0.00}");
-#endif
-        }
-
-        private float _garbage;
-
-        private IEnumerator Measure(string what)
-        {
-            using var garbage = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame");
-            using var calls = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count");
-            using var batches = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Batches Count");
-            using var passes = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count");
-            var bytes = new List<long>(600);
-            double drawn = 0, batched = 0, set = 0;
-            for (int i = 0; i < 8; i++) yield return null;
-            float until = Time.realtimeSinceStartup + 3f;
-            while (Time.realtimeSinceStartup < until && bytes.Count < 600)
-            {
-                yield return null;
-                bytes.Add(garbage.LastValue);
-                drawn += calls.LastValue;
-                batched += batches.LastValue;
-                set += passes.LastValue;
-            }
-            bytes.Sort();
-            _garbage = bytes[bytes.Count / 2] / 1024f;
-            Debug.Log($"DRIVECHECK cost {what}: {bytes.Count} frames, garbage KB a frame: median {_garbage:0.00}, mean {bytes.Average() / 1024.0:0.00}, worst {bytes[bytes.Count - 1] / 1024f:0.0} | draw calls {drawn / bytes.Count:0}, batches {batched / bytes.Count:0}, set pass {set / bytes.Count:0}");
-        }
     }
 }
 #endif

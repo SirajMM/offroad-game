@@ -99,7 +99,6 @@ namespace Offroad
     internal class MadeUpFinger
     {
         private readonly PointerEventData _data;
-        private GameObject _click, _drag;
         private static readonly List<RaycastResult> Hits = new List<RaycastResult>();
 
         public MadeUpFinger(int number) => _data = new PointerEventData(EventSystem.current) { pointerId = number, button = PointerEventData.InputButton.Left };
@@ -123,26 +122,43 @@ namespace Offroad
             _data.pointerPressRaycast = _data.pointerCurrentRaycast;
             _data.dragging = false;
             _data.useDragThreshold = true;
-            _data.pointerPress = On == null ? null : ExecuteEvents.ExecuteHierarchy(On, _data, ExecuteEvents.pointerDownHandler);
-            _click = On == null ? null : ExecuteEvents.GetEventHandler<IPointerClickHandler>(On);
-            _drag = On == null ? null : ExecuteEvents.GetEventHandler<IDragHandler>(On);
-            if (_drag != null) ExecuteEvents.Execute(_drag, _data, ExecuteEvents.initializePotentialDrag);
+            _data.eligibleForClick = true;
+            GameObject down = On == null ? null : ExecuteEvents.ExecuteHierarchy(On, _data, ExecuteEvents.pointerDownHandler);
+            _data.pointerClick = On == null ? null : ExecuteEvents.GetEventHandler<IPointerClickHandler>(On);
+            _data.pointerPress = down != null ? down : _data.pointerClick;
+            _data.pointerDrag = On == null ? null : ExecuteEvents.GetEventHandler<IDragHandler>(On);
+            if (_data.pointerDrag != null) ExecuteEvents.Execute(_data.pointerDrag, _data, ExecuteEvents.initializePotentialDrag);
             return this;
         }
 
         public void Move(Vector2 to)
         {
             Look(to);
-            if (_drag != null) ExecuteEvents.Execute(_drag, _data, ExecuteEvents.dragHandler);
+            if (_data.pointerDrag == null) return;
+            if (!_data.dragging && (!_data.useDragThreshold || (to - _data.pressPosition).magnitude >= EventSystem.current.pixelDragThreshold))
+            {
+                ExecuteEvents.Execute(_data.pointerDrag, _data, ExecuteEvents.beginDragHandler);
+                _data.dragging = true;
+            }
+            if (!_data.dragging) return;
+            if (_data.pointerPress != _data.pointerDrag)
+            {
+                // The button below a list that moves is let go without being pressed.
+                if (_data.pointerPress != null) ExecuteEvents.Execute(_data.pointerPress, _data, ExecuteEvents.pointerUpHandler);
+                _data.eligibleForClick = false;
+                _data.pointerPress = null;
+            }
+            ExecuteEvents.Execute(_data.pointerDrag, _data, ExecuteEvents.dragHandler);
         }
 
         public void Up()
         {
             if (_data.pointerPress != null) ExecuteEvents.Execute(_data.pointerPress, _data, ExecuteEvents.pointerUpHandler);
             GameObject now = On == null ? null : ExecuteEvents.GetEventHandler<IPointerClickHandler>(On);
-            if (_click != null && now == _click) ExecuteEvents.Execute(_click, _data, ExecuteEvents.pointerClickHandler);
-            _click = _drag = null;
-            _data.pointerPress = null;
+            if (_data.pointerClick != null && now == _data.pointerClick && _data.eligibleForClick) ExecuteEvents.Execute(_data.pointerClick, _data, ExecuteEvents.pointerClickHandler);
+            if (_data.pointerDrag != null && _data.dragging) ExecuteEvents.Execute(_data.pointerDrag, _data, ExecuteEvents.endDragHandler);
+            _data.dragging = false;
+            _data.pointerPress = _data.pointerClick = _data.pointerDrag = null;
         }
     }
 }

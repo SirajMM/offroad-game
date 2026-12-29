@@ -13,7 +13,8 @@ namespace Offroad
 {
     /// <summary>
     /// The new interface: opens every page, presses its buttons with made-up fingers and looks whether what they say comes true. All on
-    /// a saved game and on settings of its own. "interface-look" only takes the pictures; "interface-cost" measures on the real screen, for
+    /// a saved game and on settings of its own. "interface-pages" is about map, jobs, routes, truck setup and receipt; "interface-look" only takes the pictures
+    /// ("interface-look-pages" those of these pages alone); "interface-cost" measures on the real screen, for
     /// a development build.
     /// </summary>
     internal partial class InterfaceCheck
@@ -51,6 +52,8 @@ namespace Offroad
                 yield return Tap(Texts.NewGame);
                 yield return Cost();
             }
+            else if (part == "pages") yield return NewPages();
+            else if (part == "look-pages") yield return PagePictures();
             else if (part != "look")
             {
                 yield return Loading();
@@ -66,7 +69,11 @@ namespace Offroad
                 yield return Switching();
                 yield return SameDrive();
             }
-            else yield return Pictures();
+            else
+            {
+                yield return Pictures();
+                yield return PagePictures();
+            }
             Options.Forget();
             Options.Keys = "Interface.";
             NewInterface.OpensItself = false;
@@ -119,6 +126,7 @@ namespace Offroad
             yield return null;
         }
 
+        /// <summary>A button of the page that is open, by its name.</summary>
         private IEnumerator Tap(string name)
         {
             Press press = Button(name);
@@ -135,8 +143,8 @@ namespace Offroad
         private IEnumerator Drive(float seconds, float speed = 1f)
         {
             float until = Time.time + seconds;
-            while (Time.time < until) { if (Time.timeScale > 0f) Time.timeScale = speed; yield return null; }
-            Time.timeScale = 1f;
+            while (Time.time < until && Time.timeScale > 0f) { Time.timeScale = speed; yield return null; }
+            if (Time.timeScale > 0f) Time.timeScale = 1f; // else a page came and stopped it
         }
     }
 }
