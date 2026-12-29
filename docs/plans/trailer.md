@@ -25,6 +25,20 @@ the test `trailer` builds one. The truck knows nothing about it, so it drives as
 
 Names of real products are named here as sources only. The trailer copies no design.
 
+## Measured in Unity
+
+Test `trailer`, 30 December 2026, on a computer. All 13 checks pass; the ones with a figure to compare:
+
+| | Measured | Worked out |
+|---|---|---|
+| Load on the hitch, empty and loaded | 3,036 and 6,240 N | 3,278 and 6,514 N |
+| Pull while the truck speeds up | 8,471 N | 8,435 N, from weight, acceleration and rolling resistance |
+| Circle of the trailer's axles, hook on 13.38 m | 12.61 m, both ways round | 12.64 m |
+| Folded as far as it goes | 93 degrees | 93, where the drawbar meets the corner of the frame |
+| Stops from 40 km/h, loaded | 11.2 m, folded 0.0 degrees | 9 to 18 m by published grip |
+
+It climbs the 15 degree hill with the full load and is held there, moving 1 mm in 8 s. Mud, rough routes and a phone are not tried.
+
 ## What is missing before it can be offered
 
 - Choosing, hooking up and unhooking in the game; the interface; jobs with a trailer.
