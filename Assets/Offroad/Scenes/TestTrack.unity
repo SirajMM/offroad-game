@@ -289,6 +289,7 @@ MonoBehaviour:
   vehicle: {fileID: 11400000, guid: 9a9481ba25ad478cbd9f9c697083bc2f, type: 2}
   cargo: {fileID: 11400000, guid: 90e94fb7c3ee4fa3aeddf12e07da1f1e, type: 2}
   work: {fileID: 11400000, guid: 0ea49bf048a0436d8f82abce850242cb, type: 2}
+  grounds: {fileID: 11400000, guid: ea07c79b1495495a908966bcb30624d9, type: 2}
 --- !u!4 &340589327
 Transform:
   m_ObjectHideFlags: 0

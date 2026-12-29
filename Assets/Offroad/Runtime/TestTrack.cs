@@ -17,6 +17,8 @@ namespace Offroad
         public CargoTypes cargo;
         [Tooltip("Where cargo is loaded and unloaded, and the jobs.")]
         public Work work;
+        [Tooltip("What the ground does under a tyre.")]
+        public GroundTypes grounds;
         private Land _land;
 
         private void Awake()
@@ -26,8 +28,7 @@ namespace Offroad
                 Time.fixedDeltaTime = 0.01f;
                 Application.targetFrameRate = 60;
                 QualitySettings.lodBias = Application.isMobilePlatform ? 1f : 2f;
-                _land = Land.Create();
-                string problem = Problem(_land);
+                string problem = Problem(out _land);
                 if (problem == null) Build();
                 else StartError.Show(problem, gameObject.scene);
             }
@@ -39,7 +40,15 @@ namespace Offroad
         }
 
         /// <summary>What is missing or wrong in the assets this scene needs, or null.</summary>
-        public string Problem(Land land) => TrackLook.Problem(look, land.Routes.Length) ?? Vehicle.Problem(vehicle) ?? CargoTypes.Problem(cargo) ?? Work.Problem(work, land, cargo);
+        /// <param name="land">Null when its grounds are wrong.</param>
+        public string Problem(out Land land)
+        {
+            land = null;
+            string problem = GroundTypes.Problem(grounds);
+            if (problem != null) return problem;
+            land = Land.Create(grounds.Copy());
+            return TrackLook.Problem(look, land.Routes.Length) ?? Vehicle.Problem(vehicle) ?? CargoTypes.Problem(cargo) ?? Work.Problem(work, land, cargo);
+        }
 
         /// <summary>Virtual so that a test can let it fail.</summary>
         protected virtual void Build()
@@ -56,7 +65,7 @@ namespace Offroad
                 new Vector2(-10f, 70f), new Vector2(9.7f, 80f), new Vector2(-9.5f, 92f), new Vector2(5.5f, 101f), new Vector2(-4.5f, 108f),
             });
             LightFromSky();
-            TruckController truck = VehicleBuilder.Build(vehicle.Copy(), look, new Vector3(0f, 1.8f, -20f));
+            TruckController truck = VehicleBuilder.Build(vehicle.Copy(), look, _land.Grounds.Gravel, new Vector3(0f, 1.8f, -20f));
 
             var input = gameObject.AddComponent<TruckInput>();
             input.truck = truck;
@@ -102,8 +111,8 @@ namespace Offroad
             Ground(-6f, 6f, 90f, 210f);
 
             // Straight ahead: mud, then deep mud.
-            MudField.Create("Mud", new Vector3(0f, 0f, 25f), 12f, 40f, look.mud, Surface.Mud);
-            MudField.Create("Deep mud", new Vector3(0f, 0f, 70f), 12f, 40f, look.mud, Surface.DeepMud);
+            MudField.Create("Mud", new Vector3(0f, 0f, 25f), 12f, 40f, look.mud, _land.Grounds.Mud);
+            MudField.Create("Deep mud", new Vector3(0f, 0f, 70f), 12f, 40f, look.mud, _land.Grounds.DeepMud);
 
             // Right: hills of 15, 25 and 35 degrees.
             for (int i = 0; i < 3; i++) Hill(20f + i * 14f, 20f, 15f + i * 10f, 24f);
@@ -121,33 +130,33 @@ namespace Offroad
                 capsule.direction = 0;
                 capsule.radius = 0.25f;
                 capsule.height = 10f;
-                solid.AddComponent<SurfaceZone>().surface = Surface.Rock;
+                solid.AddComponent<SurfaceZone>().surface = _land.Grounds.Rock;
             }
             var random = new System.Random(7);
             float R(float a, float b) => a + (float)random.NextDouble() * (b - a);
             for (int i = 0; i < 90; i++)
             {
                 float size = R(0.6f, 1.7f);
-                Scenery.Rock(transform, new Vector3(R(-26f, -14f), -size * 0.10f, R(42f, 72f)), size, i, look.rock);
+                Scenery.Rock(transform, new Vector3(R(-26f, -14f), -size * 0.10f, R(42f, 72f)), size, i, look.rock, _land.Grounds.Rock);
             }
             for (int i = 0; i < 8; i++)
             {
                 GameObject bump = Shape(PrimitiveType.Cylinder, "Bump", new Vector3(i % 2 == 0 ? -21.1f : -18.9f, -0.2f, 84f + i * 2.2f),
                     new Vector3(1.4f, 0.8f, 1.4f), Quaternion.Euler(0f, 0f, 90f), look.ground);
-                bump.AddComponent<SurfaceZone>().surface = Surface.Gravel;
+                bump.AddComponent<SurfaceZone>().surface = _land.Grounds.Gravel;
             }
             // Boulders along the edges and loose stones; the stones are only for looks.
             for (int i = 0; i < 40; i++)
             {
                 float size = R(1.2f, 4.5f);
                 float x = (i % 2 == 0 ? -1f : 1f) * R(70f, 77f), z = R(-45f, 205f);
-                if (_land.FromRoad(x, z) > size + 3f) Scenery.Rock(transform, new Vector3(x, -size * 0.12f, z), size, 200 + i, look.rock);
+                if (_land.FromRoad(x, z) > size + 3f) Scenery.Rock(transform, new Vector3(x, -size * 0.12f, z), size, 200 + i, look.rock, _land.Grounds.Rock);
             }
             for (int i = 0; i < 160; i++)
             {
                 float size = R(0.10f, 0.32f), x = R(-40f, 40f), z = R(-40f, 110f);
                 if (Mathf.Abs(x) < 7f || (x > 13f && z > 15f && z < 80f)) continue;
-                Scenery.Rock(transform, new Vector3(x, 0f, z), size, 400 + i, look.rock, false);
+                Scenery.Rock(transform, new Vector3(x, 0f, z), size, 400 + i, look.rock, _land.Grounds.Rock, false);
             }
         }
 
@@ -155,14 +164,14 @@ namespace Offroad
         {
             if (stop.Route < 0)
             {
-                Props.Place(transform, stop, new Vector3(stop.X, 0f, stop.Z), Quaternion.Euler(0f, 90f, 0f), 4f, look.planks, look); // away from the road is south
+                Props.Place(transform, stop, new Vector3(stop.X, 0f, stop.Z), Quaternion.Euler(0f, 90f, 0f), 4f, look.planks, look, _land.Grounds.Rock); // away from the road is south
                 return;
             }
             Route route = _land.Routes[stop.Route];
             LayBy bay = route.Stops[0];
             route.Sample(stop.Along, out float x, out float y, out float z, out float dx, out float dz);
             var outward = new Vector3(dz, 0f, -dx) * bay.Side;
-            Props.Place(transform, stop, new Vector3(x, y, z), Quaternion.LookRotation(Vector3.Cross(outward, Vector3.up)), route.Width * 0.5f + 2.6f, look.signs[stop.Route], look);
+            Props.Place(transform, stop, new Vector3(x, y, z), Quaternion.LookRotation(Vector3.Cross(outward, Vector3.up)), route.Width * 0.5f + 2.6f, look.signs[stop.Route], look, _land.Grounds.Rock);
         }
 
         /// <summary>Signs, mud holes and boulders of one route.</summary>
@@ -186,7 +195,7 @@ namespace Offroad
                 route.Sample(hole.At - hole.Length * 0.5f, out float ax, out _, out float az, out _, out _);
                 route.Sample(hole.At + hole.Length * 0.5f, out float bx, out _, out float bz, out _, out _);
                 float yaw = Mathf.Atan2(bx - ax, bz - az) * Mathf.Rad2Deg;
-                MudField.Create(route.Name + " mud", new Vector3((ax + bx) * 0.25f + x * 0.5f, y, (az + bz) * 0.25f + z * 0.5f), route.Width + 0.8f, hole.Length, look.mud, hole.Deep ? Surface.DeepMud : Surface.Mud, yaw);
+                MudField.Create(route.Name + " mud", new Vector3((ax + bx) * 0.25f + x * 0.5f, y, (az + bz) * 0.25f + z * 0.5f), route.Width + 0.8f, hole.Length, look.mud, hole.Deep ? _land.Grounds.DeepMud : _land.Grounds.Mud, yaw);
             }
             if (route.Ground != Offroad.Core.Ground.Rock) return;
             var random = new System.Random(21);
@@ -200,7 +209,7 @@ namespace Offroad
                 route.Sample(at, out float x, out float road, out float z, out float dx, out float dz);
                 x += dz * offset;
                 z -= dx * offset;
-                Scenery.Rock(transform, new Vector3(x, (big ? road : _land.Height(x, z)) - size * 0.10f, z), size, 700 + (int)at, look.rock);
+                Scenery.Rock(transform, new Vector3(x, (big ? road : _land.Height(x, z)) - size * 0.10f, z), size, 700 + (int)at, look.rock, _land.Grounds.Rock);
             }
         }
 
@@ -217,7 +226,7 @@ namespace Offroad
         }
 
         private void Ground(float x0, float x1, float z0, float z1)
-            => Block("Ground", new Vector3((x0 + x1) * 0.5f, -0.5f, (z0 + z1) * 0.5f), new Vector3(x1 - x0, 1f, z1 - z0), Quaternion.identity, look.ground, Surface.Gravel);
+            => Block("Ground", new Vector3((x0 + x1) * 0.5f, -0.5f, (z0 + z1) * 0.5f), new Vector3(x1 - x0, 1f, z1 - z0), Quaternion.identity, look.ground, _land.Grounds.Gravel);
 
         /// <summary>A solid mound with a ramp up, a flat top and a ramp down.</summary>
         private void Hill(float x, float z, float degrees, float length)
@@ -231,7 +240,7 @@ namespace Offroad
             var solid = mound.gameObject.AddComponent<MeshCollider>();
             solid.convex = true;
             solid.sharedMesh = mound.GetComponent<MeshFilter>().sharedMesh;
-            mound.gameObject.AddComponent<SurfaceZone>().surface = Surface.Gravel;
+            mound.gameObject.AddComponent<SurfaceZone>().surface = _land.Grounds.Gravel;
         }
 
         private void WinchPost(Vector3 at)

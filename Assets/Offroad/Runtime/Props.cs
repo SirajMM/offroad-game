@@ -63,7 +63,7 @@ namespace Offroad
         }
 
         /// <summary>A plank cabin with a door towards -x, windows and a sheet-metal roof.</summary>
-        public static void Hut(Transform parent, Vector3 at, float yaw, Vector3 size, TrackLook look)
+        public static void Hut(Transform parent, Vector3 at, float yaw, Vector3 size, TrackLook look, Surface hard)
         {
             Transform hut = new GameObject("Hut").transform;
             hut.SetParent(parent, false);
@@ -92,11 +92,11 @@ namespace Offroad
             trim.Show("Door", hut, look.cutWood);
             glass.Show("Window", hut, look.glass);
             stone.Show("Base", hut, look.rock);
-            Solid(hut, new Vector3(0f, 0.25f + size.y * 0.5f, 0f), size + Vector3.up * 0.5f);
+            Solid(hut, hard, new Vector3(0f, 0.25f + size.y * 0.5f, 0f), size + Vector3.up * 0.5f);
         }
 
         /// <summary>A lattice tower on four legs.</summary>
-        public static void Tower(Transform parent, Vector3 at, float height, float foot, float head, Material material, TrackLook look, bool aerial)
+        public static void Tower(Transform parent, Vector3 at, float height, float foot, float head, Material material, TrackLook look, Surface hard, bool aerial)
         {
             Transform tower = new GameObject(aerial ? "Radio mast" : "Derrick").transform;
             tower.SetParent(parent, false);
@@ -129,22 +129,22 @@ namespace Offroad
             }
             else bars.Tube(0.03f, new Vector3(0f, height, 0f), new Vector3(0f, -0.3f, 0f)); // the drill string
             bars.Show("Lattice", tower, material);
-            Solid(tower, Vector3.up * height * 0.5f, new Vector3(foot, height, foot));
+            Solid(tower, hard, Vector3.up * height * 0.5f, new Vector3(foot, height, foot));
         }
 
-        public static void Solid(Transform part, Vector3 centre, Vector3 size)
+        public static void Solid(Transform part, Surface surface, Vector3 centre, Vector3 size)
         {
             var box = part.gameObject.AddComponent<BoxCollider>();
             box.center = centre;
             box.size = size;
-            part.gameObject.AddComponent<SurfaceZone>().surface = Surface.Rock;
+            part.gameObject.AddComponent<SurfaceZone>().surface = surface;
         }
 
         /// <summary>
         /// One place with its buildings. Local x points away from the road, z along it, and the middle of the road
         /// is at 0. Everything stands beyond <paramref name="clear"/> metres from there.
         /// </summary>
-        public static void Place(Transform parent, Stop stop, Vector3 at, Quaternion facing, float clear, Material sign, TrackLook look)
+        public static void Place(Transform parent, Stop stop, Vector3 at, Quaternion facing, float clear, Material sign, TrackLook look, Surface hard)
         {
             Transform root = new GameObject(stop.Name).transform;
             root.SetParent(parent, false);
@@ -156,7 +156,7 @@ namespace Offroad
                 for (int i = 0; i < count; i++)
                 {
                     Transform drum = Barrel(root, new Vector3(x + i / 3 * 0.62f, 0.44f, z + i % 3 * 0.62f), look.signs[(i * 7 + 1) % 3 == 0 ? 1 : 0], look);
-                    Solid(drum, Vector3.zero, new Vector3(0.55f, 0.88f, 0.55f));
+                    Solid(drum, hard, Vector3.zero, new Vector3(0.55f, 0.88f, 0.55f));
                 }
             }
             void Crates(float x, float z, int count)
@@ -165,7 +165,7 @@ namespace Offroad
                 {
                     Transform crate = Crate(root, new Vector3(x + (i == 2 ? 0.1f : 0f), i < 2 ? 0.44f : 1.32f, z + (i == 2 ? 0.45f : i * 1.0f)), new Vector3(0.95f, 0.88f, 0.9f), look);
                     crate.localRotation = Quaternion.Euler(0f, i * 13f - 8f, 0f);
-                    Solid(crate, Vector3.zero, new Vector3(0.95f, 0.88f, 0.9f));
+                    Solid(crate, hard, Vector3.zero, new Vector3(0.95f, 0.88f, 0.9f));
                 }
             }
             void LogPile(float x, float z)
@@ -177,37 +177,37 @@ namespace Offroad
                 Transform pile = new GameObject("Log pile").transform;
                 pile.SetParent(root, false);
                 pile.localPosition = new Vector3(x + 0.72f, 0f, z);
-                Solid(pile, Vector3.up * 0.6f, new Vector3(1.9f, 1.2f, 4.2f));
+                Solid(pile, hard, Vector3.up * 0.6f, new Vector3(1.9f, 1.2f, 4.2f));
             }
 
             switch (stop.Kind)
             {
                 case PlaceKind.LoggingCamp:
-                    Hut(root, new Vector3(back, 0f, 5.2f), 0f, new Vector3(2.4f, 2.3f, 3.4f), look);
+                    Hut(root, new Vector3(back, 0f, 5.2f), 0f, new Vector3(2.4f, 2.3f, 3.4f), look, hard);
                     LogPile(clear + 0.3f, -4.2f);
                     Crates(clear + 0.7f, 1.2f, 3);
                     break;
                 case PlaceKind.Quarry:
-                    Hut(root, new Vector3(back, 0f, 6.0f), 0f, new Vector3(2.2f, 2.2f, 2.8f), look);
+                    Hut(root, new Vector3(back, 0f, 6.0f), 0f, new Vector3(2.2f, 2.2f, 2.8f), look, hard);
                     for (int i = 0; i < 7; i++)
                     {
                         Transform block = Block(root, new Vector3(clear + 0.7f + i % 2 * 1.02f, 0.25f + (i > 4 ? 0.5f : 0f), -5.6f + (i > 4 ? i - 5 : i / 2) * 0.85f), look);
-                        Solid(block, Vector3.zero, new Vector3(0.95f, 0.5f, 0.75f));
+                        Solid(block, hard, Vector3.zero, new Vector3(0.95f, 0.5f, 0.75f));
                     }
                     Drums(clear + 0.5f, 0.4f, 5);
                     break;
                 case PlaceKind.RadioStation:
-                    Hut(root, new Vector3(back, 0f, 4.6f), 0f, new Vector3(2.4f, 2.3f, 3.6f), look);
-                    Tower(root, new Vector3(back, 0f, -3.2f), 13f, 1.6f, 0.5f, look.signs[1], look, true);
+                    Hut(root, new Vector3(back, 0f, 4.6f), 0f, new Vector3(2.4f, 2.3f, 3.6f), look, hard);
+                    Tower(root, new Vector3(back, 0f, -3.2f), 13f, 1.6f, 0.5f, look.signs[1], look, hard, true);
                     Crates(clear + 0.7f, 0.2f, 2);
                     break;
                 case PlaceKind.DrillSite:
-                    Tower(root, new Vector3(back, 0f, 0.5f), 9f, 2.4f, 0.8f, look.signs[3], look, false);
+                    Tower(root, new Vector3(back, 0f, 0.5f), 9f, 2.4f, 0.8f, look.signs[3], look, hard, false);
                     Drums(clear + 0.4f, 4.2f, 6);
                     Crates(clear + 0.7f, -4.6f, 3);
                     break;
                 default:
-                    Hut(root, new Vector3(clear + 3.0f, 0f, 5.5f), 0f, new Vector3(5.0f, 3.0f, 9.0f), look);
+                    Hut(root, new Vector3(clear + 3.0f, 0f, 5.5f), 0f, new Vector3(5.0f, 3.0f, 9.0f), look, hard);
                     LogPile(clear + 1.2f, -4.0f);
                     Drums(clear + 0.8f, -9.2f, 6);
                     Crates(clear + 0.8f, -13.0f, 3);

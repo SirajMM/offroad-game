@@ -238,7 +238,7 @@ internal static class SaveTests
 
     private static void Old(Action<string, bool, string> check)
     {
-        var jobs = new Jobs(Land.Create(), UnityAsset.Read<CargoList>("Content/Cargo", "list"), UnityAsset.Read<WorkList>("Content/Work", "list"));
+        var jobs = new Jobs(Land.Create(On.List), UnityAsset.Read<CargoList>("Content/Cargo", "list"), UnityAsset.Read<WorkList>("Content/Work", "list"));
         string[] ids = jobs.All.Select(j => j.Id).ToArray(), routes = jobs.Land.Routes.Select(r => r.Id).ToArray();
         check("every job and route has an ID of its own", ids.Distinct().Count() == ids.Length && routes.Distinct().Count() == routes.Length && ids.Concat(routes).All(i => !string.IsNullOrEmpty(i)), string.Join(", ", routes));
         check("every job of the old list still exists", OldProgress.Jobs.All(ids.Contains), string.Join(", ", OldProgress.Jobs.Except(ids)));
@@ -331,7 +331,7 @@ internal static class SaveTests
         SaveData back = JsonSerializer.Deserialize<SaveData>(text, Fields);
         check("everything goes in and comes out the same", SaveRepair.Run(back).Count == 0 && JsonSerializer.Serialize(back, Fields) == text, $"{text.Length} letters");
 
-        var jobs = new Jobs(Land.Create(), UnityAsset.Read<CargoList>("Content/Cargo", "list"), UnityAsset.Read<WorkList>("Content/Work", "list"));
+        var jobs = new Jobs(Land.Create(On.List), UnityAsset.Read<CargoList>("Content/Cargo", "list"), UnityAsset.Read<WorkList>("Content/Work", "list"));
         Offroad.Core.Job job = jobs.All.First(j => j.Id == back.Job.Id);
         var delivery = new Delivery { Money = back.Player.Money, Done = back.Player.JobsDone };
         delivery.Resume(job, back.Job.Loaded, back.Job.Condition, back.Job.Clock, back.Job.Tows);
@@ -432,7 +432,7 @@ internal static class SaveTests
     {
         bool same = true;
         foreach (float pressure in new[] { 1f, 2.4f, 3.2f })
-            foreach (Surface ground in new[] { Surface.Mud, Surface.DeepMud, Surface.Sand, Surface.Snow, Surface.WetEarth, Surface.Grass, Surface.Gravel })
+            foreach (Surface ground in new[] { On.Mud, On.DeepMud, On.Sand, On.Snow, On.WetEarth, On.Grass, On.Gravel })
             {
                 TyreConfig tyre = VehicleTests.Heavy.Tyre.Copy();
                 tyre.Pressure = pressure;
@@ -444,7 +444,7 @@ internal static class SaveTests
 
         // The balance of a restored truck is worked out before the first step, so both ways must give the same force.
         float most = 0f;
-        foreach (Surface ground in new[] { Surface.Mud, Surface.Sand, Surface.Grass, Surface.Ice })
+        foreach (Surface ground in new[] { On.Mud, On.Sand, On.Grass, On.Ice })
             foreach (float load in new[] { 2000f, 15000f, 40000f })
                 foreach (float stretch in new[] { -0.15f, -0.02f, 0f, 0.01f, 0.08f })
                 {

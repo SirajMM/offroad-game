@@ -301,7 +301,7 @@ namespace Offroad
                     foreach (float d in new[] { -4f, 0f, 4f })
                     {
                         route.Sample(along + d, out float sx, out _, out float sz, out _, out _);
-                        all &= _map.land.SurfaceAt(sx, sz).Grip == (number == 3 ? Surface.Sand : Surface.Snow).Grip;
+                        all &= _map.land.SurfaceAt(sx, sz).Grip == (number == 3 ? _map.land.Grounds.Of(Ground.Sand) : _map.land.Grounds.Snow).Grip;
                     }
                     float grade = Mathf.Abs(qy - py) + (all ? 10f : 0f);
                     if (grade > steepest) { steepest = grade; best = along; }
@@ -309,7 +309,7 @@ namespace Offroad
                 route.Sample(best, out float x, out _, out float z, out float dx, out float dz);
                 yield return Put(x, z, Mathf.Atan2(dx, dz) * Mathf.Rad2Deg, 6f);
                 float slope = Vector3.Angle(_truck.transform.up, Vector3.up);
-                _check.Report($"stands on {(number == 3 ? "sand" : "snow")}", steepest > 10f && _truck.Wheels[0].Surface.Grip == (number == 3 ? Surface.Sand : Surface.Snow).Grip, $"{slope:0} degrees");
+                _check.Report($"stands on {(number == 3 ? "sand" : "snow")}", steepest > 10f && _truck.Wheels[0].Surface.Grip == (number == 3 ? _map.land.Grounds.Of(Ground.Sand) : _map.land.Grounds.Snow).Grip, $"{slope:0} degrees");
                 yield return Same($"on {(number == 3 ? "sand" : "snow")}, {slope:0} degrees{with}");
             }
         }

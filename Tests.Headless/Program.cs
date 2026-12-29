@@ -115,7 +115,7 @@ internal static partial class Program
 
         float push(float rut)
         {
-            var w = new Wheel { Grounded = true, Load = 15000f, VelLong = 1f, AngularSpeed = 1f / 0.55f, Surface = Surface.Mud, Sink = 0.14f, RutAhead = rut };
+            var w = new Wheel { Grounded = true, Load = 15000f, VelLong = 1f, AngularSpeed = 1f / 0.55f, Surface = On.Mud, Sink = 0.14f, RutAhead = rut };
             TyreConfig t = VehicleTests.Heavy.Tyre;
             for (int i = 0; i < 200; i++) TyreModel.Step(t, w, 0.0025f);
             return -w.PushBack;
@@ -128,22 +128,22 @@ internal static partial class Program
         WinchConfig config = VehicleTests.Heavy.Winch.Motor;
         var none = default(DriverInput);
 
-        var loose = new Rig(Surface.Gravel) { Input = none }.HookTo(30f).Run(5f);
+        var loose = new Rig(On.Gravel) { Input = none }.HookTo(30f).Run(5f);
         Check("a loose winch cable does not pull", loose.MaxTension == 0f && MathF.Abs(loose.X) < 0.01f, $"{loose.MaxTension:0} N");
 
-        var flat = new Rig(Surface.Gravel) { Input = none, Reel = 1f }.HookTo(30f).Run(10f);
+        var flat = new Rig(On.Gravel) { Input = none, Reel = 1f }.HookTo(30f).Run(10f);
         Check("winch pulls the truck along at a steady crawl", flat.V > 0.6f && flat.V < config.LineSpeed, $"{flat.V:0.00} m/s, {flat.Winch.Tension / 1000f:0} kN");
         flat.Run(40f);
         Check("winch stops before the hook", flat.AnchorX - flat.X > 2f && MathF.Abs(flat.V) < 0.05f, $"{flat.AnchorX - flat.X:0.0} m away");
 
-        var stuck = new Rig(Surface.DeepMud) { Input = new DriverInput { Drive = 1f, Mode = GearMode.Low } }.Run(15f);
+        var stuck = new Rig(On.DeepMud) { Input = new DriverInput { Drive = 1f, Mode = GearMode.Low } }.Run(15f);
         float at = stuck.X;
         stuck.Input = none;
         stuck.Reel = 1f;
         stuck.HookTo(35f).Run(30f);
         Check("winch frees a truck dug into deep mud", stuck.X - at > 10f, $"moved {stuck.X - at:0.0} m, peak {stuck.MaxTension / 1000f:0} kN");
 
-        var steep = new Rig(Surface.Gravel, 35f) { Input = new DriverInput { Handbrake = true } }.Run(0.5f).HookTo(38f);
+        var steep = new Rig(On.Gravel, 35f) { Input = new DriverInput { Handbrake = true } }.Run(0.5f).HookTo(38f);
         steep.Input = none;
         steep.Reel = 1f;
         steep.Run(30f);
@@ -159,7 +159,7 @@ internal static partial class Program
         steep.Run(5f);
         Check("letting out lowers it gently", steep.X < held - 3f && steep.V > -1.3f, $"{steep.X - held:0.0} m at {steep.V:0.00} m/s");
 
-        var down = new Rig(Surface.Gravel, -20f) { Reel = 1f }.HookTo(35f);
+        var down = new Rig(On.Gravel, -20f) { Reel = 1f }.HookTo(35f);
         float fastest = 0f;
         for (int i = 0; i < 40; i++) fastest = MathF.Max(fastest, down.Run(1f).V);
         Check("reeling in downhill does not run away", fastest < 2.5f && down.AnchorX - down.X > 1f, $"fastest {fastest:0.0} m/s, stops {down.AnchorX - down.X:0.0} m away");
@@ -191,17 +191,17 @@ internal static partial class Program
         }
         Check("REAL engine power and torque of a Ural 6x6 (180-310 hp, 640-1226 N m)", power > 180f && power < 310f && torque > 640f && torque < 1226f, $"{power:0} hp, {torque:0} N m");
 
-        var top = new Rig(Surface.Asphalt) { Mass = laden, Input = new DriverInput { Drive = 1f } }.Run(150f);
+        var top = new Rig(On.Asphalt) { Mass = laden, Input = new DriverInput { Drive = 1f } }.Run(150f);
         Check("REAL top speed of a loaded Ural (75-85 km/h)", top.V * 3.6f > 72f && top.V * 3.6f < 88f, $"{top.V * 3.6f:0} km/h");
 
-        var climb = new Rig(Surface.Gravel, 31f) { Mass = laden, Input = new DriverInput { Drive = 1f, AllWheelDrive = true, DiffLock = true, Mode = GearMode.Low } }.Run(20f);
+        var climb = new Rig(On.Gravel, 31f) { Mass = laden, Input = new DriverInput { Drive = 1f, AllWheelDrive = true, DiffLock = true, Mode = GearMode.Low } }.Run(20f);
         Check("REAL climbs a 60 % grade loaded", climb.X > 5f, $"{climb.X:0.0} m, {climb.V * 3.6f:0.0} km/h");
 
-        var park = new Rig(Surface.Asphalt, 10.2f) { Mass = laden, Input = new DriverInput { Handbrake = true, Mode = GearMode.Neutral } }.Run(60f);
-        var parkUp = new Rig(Surface.Asphalt, -10.2f) { Mass = laden, Input = new DriverInput { Handbrake = true, Mode = GearMode.Neutral } }.Run(60f);
+        var park = new Rig(On.Asphalt, 10.2f) { Mass = laden, Input = new DriverInput { Handbrake = true, Mode = GearMode.Neutral } }.Run(60f);
+        var parkUp = new Rig(On.Asphalt, -10.2f) { Mass = laden, Input = new DriverInput { Handbrake = true, Mode = GearMode.Neutral } }.Run(60f);
         Check("REAL parking brake holds 18 % up and down (UN R13)", MathF.Abs(park.X) < 0.05f && MathF.Abs(parkUp.X) < 0.05f, $"moved {park.X:0.000} and {parkUp.X:0.000} m");
 
-        Rig OnSnow(float percent) => new Rig(Surface.Snow, MathF.Atan(percent / 100f) * 180f / MathF.PI) { Mass = laden, Input = new DriverInput { Drive = 0.4f, AllWheelDrive = true, DiffLock = true, Mode = GearMode.Low } }.Run(20f);
+        Rig OnSnow(float percent) => new Rig(On.Snow, MathF.Atan(percent / 100f) * 180f / MathF.PI) { Mass = laden, Input = new DriverInput { Drive = 0.4f, AllWheelDrive = true, DiffLock = true, Mode = GearMode.Low } }.Run(20f);
         Rig gentle = OnSnow(9f), sheer = OnSnow(20f);
         Check("REAL climbs 9 % of packed snow, but not 20 % without chains", gentle.X > 8f && sheer.X < 1f, $"{gentle.X:0.0} m and {sheer.X:0.0} m");
         // A stop can never be better than peak grip allows, and should not be much worse than sliding grip.
@@ -215,12 +215,12 @@ internal static partial class Program
             float best = v * v / (2f * peak * g), worst = v * v / (2f * sliding * g);
             Check($"REAL stops from {kmh:0} km/h on {name}", rig.X > best * 0.90f && rig.X < worst * 1.20f, $"{rig.X:0} m, published grip gives {best:0}-{worst:0} m");
         }
-        Stop("dry asphalt", Surface.Asphalt, 60f, 0.51f, 0.90f); // 0.51 g is the 5 m/s² expected of truck brakes
-        Stop("wet asphalt", Surface.WetAsphalt, 60f, 0.45f, 0.70f);
-        Stop("gravel", Surface.Gravel, 50f, 0.51f, 0.70f);
-        Stop("wet earth", Surface.WetEarth, 40f, 0.40f, 0.62f);
-        Stop("packed snow", Surface.Snow, 40f, 0.15f, 0.26f);
-        Stop("ice", Surface.Ice, 30f, 0.07f, 0.12f);
+        Stop("dry asphalt", On.Asphalt, 60f, 0.51f, 0.90f); // 0.51 g is the 5 m/s² expected of truck brakes
+        Stop("wet asphalt", On.WetAsphalt, 60f, 0.45f, 0.70f);
+        Stop("gravel", On.Gravel, 50f, 0.51f, 0.70f);
+        Stop("wet earth", On.WetEarth, 40f, 0.40f, 0.62f);
+        Stop("packed snow", On.Snow, 40f, 0.15f, 0.26f);
+        Stop("ice", On.Ice, 30f, 0.07f, 0.12f);
 
         // Resistance: tow it slowly and read the force.
         void Drag(string name, Surface surface, float pressure, float low, float high)
@@ -237,15 +237,15 @@ internal static partial class Program
             float k = sum / (laden * g);
             Check($"REAL rolling resistance on {name} ({low}-{high})", k >= low * 0.95f && k <= high * 1.05f, $"{k:0.000}");
         }
-        Drag("asphalt", Surface.Asphalt, 3.2f, 0.006f, 0.010f);
-        Drag("gravel", Surface.Gravel, 3.2f, 0.02f, 0.04f);
-        Drag("firm earth", Surface.Earth, 2.4f, 0.04f, 0.08f);
-        Drag("loose sand", Surface.Sand, 2.4f, 0.2f, 0.4f);
-        Drag("mud", Surface.Mud, 2.4f, 0.1f, 0.35f);
+        Drag("asphalt", On.Asphalt, 3.2f, 0.006f, 0.010f);
+        Drag("gravel", On.Gravel, 3.2f, 0.02f, 0.04f);
+        Drag("firm earth", On.Earth, 2.4f, 0.04f, 0.08f);
+        Drag("loose sand", On.Sand, 2.4f, 0.2f, 0.4f);
+        Drag("mud", On.Mud, 2.4f, 0.1f, 0.35f);
 
         Rig sand(float bar)
         {
-            var rig = new Rig(Surface.DeepMud) { Mass = laden, Input = new DriverInput { Drive = 0.5f, AllWheelDrive = true, DiffLock = true, Mode = GearMode.Low } };
+            var rig = new Rig(On.DeepMud) { Mass = laden, Input = new DriverInput { Drive = 0.5f, AllWheelDrive = true, DiffLock = true, Mode = GearMode.Low } };
             rig.Tyre.Pressure = bar;
             return rig.Run(15f);
         }
@@ -276,7 +276,7 @@ internal static partial class Program
 
     private static void JobTests()
     {
-        Land land = Land.Create();
+        Land land = Land.Create(On.List);
         var jobs = new Jobs(land, Cargos, Works);
         foreach (Route route in land.Routes)
         {
@@ -346,7 +346,7 @@ internal static partial class Program
     private static void LandTests()
     {
         var watch = System.Diagnostics.Stopwatch.StartNew();
-        Land land = Land.Create();
+        Land land = Land.Create(On.List);
         long built = watch.ElapsedMilliseconds;
         float edge = 0f;
         for (float t = 0f; t <= 1f; t += 0.002f)
@@ -439,17 +439,17 @@ internal static partial class Program
     {
         if (args.Length == 1 && args[0] == "content") { foreach (string line in Content()) Console.WriteLine(line); return 0; }
 
-        var idle = new Rig(Surface.Gravel).Run(5f);
+        var idle = new Rig(On.Gravel).Run(5f);
         Check("idles steadily and stays still", MathF.Abs(idle.Powertrain.Rpm - 700f) < 80f && MathF.Abs(idle.X) < 0.01f,
             $"{idle.Powertrain.Rpm:0} rpm, moved {idle.X:0.000} m");
 
-        var hill = new Rig(Surface.Gravel, 20f) { Input = new DriverInput { Handbrake = true, Mode = GearMode.Neutral } }.Run(60f);
+        var hill = new Rig(On.Gravel, 20f) { Input = new DriverInput { Handbrake = true, Mode = GearMode.Neutral } }.Run(60f);
         Check("handbrake holds a 20 degree hill for a minute", MathF.Abs(hill.X) < 0.05f, $"moved {hill.X:0.000} m");
 
-        var side = new Rig(Surface.Gravel) { SidePush = 0.4f * Rig.Kerb * Mathx.Gravity }.Run(30f);
+        var side = new Rig(On.Gravel) { SidePush = 0.4f * Rig.Kerb * Mathx.Gravity }.Run(30f);
         Check("does not creep sideways on a side slope", MathF.Abs(side.SideX) < 0.10f, $"moved {side.SideX:0.000} m");
 
-        var road = new Rig(Surface.Asphalt) { Input = new DriverInput { Drive = 1f } }.Run(60f);
+        var road = new Rig(On.Asphalt) { Input = new DriverInput { Drive = 1f } }.Run(60f);
         Check("reaches a believable top speed", road.V * 3.6f > 65f && road.V * 3.6f < 90f && road.Powertrain.Gear == 4,
             $"{road.V * 3.6f:0} km/h in gear {road.Powertrain.GearLabel}");
         Check("the limiter protects the engine", road.MaxRpm < road.Config.MaxRpm * 1.03f, $"peak {road.MaxRpm:0} rpm");
@@ -465,15 +465,15 @@ internal static partial class Program
         road.Run(4f);
         Check("reverses after stopping", road.V < -1f && road.Powertrain.Reversing, $"{road.V * 3.6f:0.0} km/h");
 
-        var lowAwd = new Rig(Surface.Gravel, 30f) { Input = new DriverInput { Drive = 1f, AllWheelDrive = true, DiffLock = true, Mode = GearMode.Low } }.Run(10f);
+        var lowAwd = new Rig(On.Gravel, 30f) { Input = new DriverInput { Drive = 1f, AllWheelDrive = true, DiffLock = true, Mode = GearMode.Low } }.Run(10f);
         Check("climbs 30 degrees in low with AWD and lock", lowAwd.X > 5f, $"{lowAwd.X:0.0} m");
-        var rear = new Rig(Surface.Gravel, 30f) { Input = new DriverInput { Drive = 1f, Mode = GearMode.Low } }.Run(10f);
+        var rear = new Rig(On.Gravel, 30f) { Input = new DriverInput { Drive = 1f, Mode = GearMode.Low } }.Run(10f);
         Check("cannot climb it on the rear axles alone", rear.X < 0.5f, $"{rear.X:0.0} m");
 
         float oneSide(bool locked)
         {
-            var rig = new Rig(Surface.Gravel, 8f) { Input = new DriverInput { Drive = 0.8f, AllWheelDrive = true, DiffLock = locked, Mode = GearMode.Low } };
-            for (int i = 0; i < 6; i += 2) rig.Wheels[i].Surface = Surface.Ice;
+            var rig = new Rig(On.Gravel, 8f) { Input = new DriverInput { Drive = 0.8f, AllWheelDrive = true, DiffLock = locked, Mode = GearMode.Low } };
+            for (int i = 0; i < 6; i += 2) rig.Wheels[i].Surface = On.Ice;
             return rig.Run(8f).X;
         }
         float open = oneSide(false), lockedX = oneSide(true);
@@ -481,16 +481,16 @@ internal static partial class Program
 
         Rig mud(bool awd, Surface s)
             => new Rig(s) { Input = new DriverInput { Drive = 1f, AllWheelDrive = awd, DiffLock = awd, Mode = GearMode.Low } }.Run(15f);
-        Rig mudRear = mud(false, Surface.Mud), mudAwd = mud(true, Surface.Mud), deepRear = mud(false, Surface.DeepMud), deepAwd = mud(true, Surface.DeepMud);
+        Rig mudRear = mud(false, On.Mud), mudAwd = mud(true, On.Mud), deepRear = mud(false, On.DeepMud), deepAwd = mud(true, On.DeepMud);
         Check("AWD beats rear drive in mud", mudAwd.X > mudRear.X, $"rear {mudRear.X:0.0} m, AWD {mudAwd.X:0.0} m");
         Check("deep mud is slower than mud", deepAwd.X < mudAwd.X, $"rear {deepRear.X:0.0} m, AWD {deepAwd.X:0.0} m");
-        var gentle = new Rig(Surface.DeepMud) { Input = new DriverInput { Drive = 0.4f, AllWheelDrive = true, DiffLock = true, Mode = GearMode.Low } }.Run(15f);
+        var gentle = new Rig(On.DeepMud) { Input = new DriverInput { Drive = 0.4f, AllWheelDrive = true, DiffLock = true, Mode = GearMode.Low } }.Run(15f);
         Check("AWD and a gentle foot get through deep mud", gentle.X > 8f, $"{gentle.X:0.0} m");
         float dug = 0f;
         foreach (Wheel w in deepRear.Wheels) dug = MathF.Max(dug, w.Sink);
-        Check("spinning wheels dig in when stuck in deep mud", deepRear.X < 3f && dug > Surface.DeepMud.SinkDepth * 1.3f, $"{dug * 100f:0} cm deep");
+        Check("spinning wheels dig in when stuck in deep mud", deepRear.X < 3f && dug > On.DeepMud.SinkDepth * 1.3f, $"{dug * 100f:0} cm deep");
 
-        var descend = new Rig(Surface.Gravel, -15f) { Input = new DriverInput { AllWheelDrive = true, Mode = GearMode.Low }, V = 1f }.Run(15f);
+        var descend = new Rig(On.Gravel, -15f) { Input = new DriverInput { AllWheelDrive = true, Mode = GearMode.Low }, V = 1f }.Run(15f);
         Check("engine braking in low controls a 15 degree descent", descend.V > 0f && descend.V * 3.6f < 12f, $"{descend.V * 3.6f:0.0} km/h");
 
         Ruts();
@@ -501,6 +501,7 @@ internal static partial class Program
         ContentTests();
         CargoTests();
         WorkTests();
+        GroundTests();
 
         var spring = new SuspensionConfig();
         float mass = Rig.Kerb / 6f, z = 0f, vz = 0f;

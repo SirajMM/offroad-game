@@ -73,7 +73,7 @@ namespace Offroad
         {
             var track = Object.FindFirstObjectByType<TestTrack>();
             Vehicle asset = track.vehicle;
-            TruckController second = VehicleBuilder.Build(asset.Copy(), track.look, new Vector3(-60f, 1.8f, -30f));
+            TruckController second = VehicleBuilder.Build(asset.Copy(), track.look, _map.land.Grounds.Gravel, new Vector3(-60f, 1.8f, -30f));
             yield return Settle(1f); // it puts its own usual logs on its bed
             string asNew = VehicleCheck.Values(second);
             _setup.Use(3, new SuspensionConfig { Travel = 0.41f }, 1.2f);

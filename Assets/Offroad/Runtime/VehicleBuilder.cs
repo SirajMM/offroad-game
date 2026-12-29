@@ -8,7 +8,8 @@ namespace Offroad
     /// <summary>Builds a truck from its description. The values are its own: nothing goes back to the asset they came from.</summary>
     public static class VehicleBuilder
     {
-        public static TruckController Build(VehicleSpec v, TrackLook look, Vector3 at)
+        /// <param name="ground">Counts for everything that does not say what it is made of.</param>
+        public static TruckController Build(VehicleSpec v, TrackLook look, Surface ground, Vector3 at)
         {
             var root = new GameObject("Truck");
             root.SetActive(false); // set everything up before Awake runs
@@ -40,6 +41,7 @@ namespace Offroad
 
             var truck = root.AddComponent<TruckController>();
             truck.type = v.Id;
+            truck.defaultSurface = ground;
             truck.tyre = v.Tyre;
             truck.powertrain = v.Powertrain;
             truck.centreOfMass = Vector(v.CentreOfMass);

@@ -118,7 +118,7 @@ namespace Offroad
         }
 
         /// <summary>A lumpy boulder; its shape is also its collider.</summary>
-        public static void Rock(Transform parent, Vector3 at, float size, int seed, Material material, bool solid = true)
+        public static void Rock(Transform parent, Vector3 at, float size, int seed, Material material, Surface surface, bool solid = true)
         {
             var random = new System.Random(seed);
             float ox = (float)random.NextDouble() * 50f, oy = (float)random.NextDouble() * 50f;
@@ -154,7 +154,7 @@ namespace Offroad
             if (!solid) return;
             collider.sharedMesh = Hull(Outside);
             collider.convex = true;
-            rock.AddComponent<SurfaceZone>().surface = Surface.Rock;
+            rock.AddComponent<SurfaceZone>().surface = surface;
             if (size < 1.2f) return;
             var anchor = rock.AddComponent<WinchAnchor>();
             anchor.solid = collider;

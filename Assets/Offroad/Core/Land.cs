@@ -29,16 +29,18 @@ namespace Offroad.Core
         public readonly float MinX, MinZ, MaxX, MaxZ;
         public readonly float FlatMinX, FlatMinZ, FlatMaxX, FlatMaxZ;
         public readonly Route[] Routes;
+        public readonly Grounds Grounds;
 
         private readonly int _nx, _nz, _bx, _bz;
         private readonly float[] _height;
         private readonly int[][] _near; // route * 65536 + point, per bucket
 
-        public Land(float flatMinX, float flatMinZ, float flatMaxX, float flatMaxZ, float reach, Route[] routes)
+        public Land(float flatMinX, float flatMinZ, float flatMaxX, float flatMaxZ, float reach, Route[] routes, Grounds grounds)
         {
             FlatMinX = flatMinX; FlatMinZ = flatMinZ; FlatMaxX = flatMaxX; FlatMaxZ = flatMaxZ;
             MinX = flatMinX - reach; MinZ = flatMinZ - reach; MaxX = flatMaxX + reach; MaxZ = flatMaxZ + reach;
             Routes = routes;
+            Grounds = grounds;
             _nx = (int)MathF.Ceiling((MaxX - MinX) / Cell) + 1;
             _nz = (int)MathF.Ceiling((MaxZ - MinZ) / Cell) + 1;
             _height = new float[_nx * _nz];
@@ -52,7 +54,8 @@ namespace Offroad.Core
         }
 
         /// <summary>The routes and hills of the test track.</summary>
-        public static Land Create()
+        /// <param name="grounds">Checked before.</param>
+        public static Land Create(GroundList grounds)
         {
             return new Land(-78f, -48f, 78f, 208f, 230f, new[]
             {
@@ -73,7 +76,7 @@ namespace Offroad.Core
                 {
                     70f, 118f, 98f, 116f, 128f, 108f, 160f, 116f, 188f, 138f, 200f, 170f, 184f, 200f, 154f, 206f, 124f, 194f, 98f, 178f, 70f, 176f,
                 }) { Id = "sand-pit", Width = 4.4f, MaxGrade = 0.33f, Ground = Ground.Sand, Roughness = 0.06f, Stops = new[] { new LayBy(160f, 18f, 1) } },
-            });
+            }, new Grounds(grounds));
         }
 
         // The untouched land.
@@ -352,25 +355,13 @@ namespace Offroad.Core
         public Surface SurfaceAt(float x, float z)
         {
             Place p = At(x, z);
-            if (Snow(x, p.Height, z) > 0.5f) return Surface.Snow;
+            if (Snow(x, p.Height, z) > 0.5f) return Grounds.Snow;
             if (p.Road < 0.5f)
             {
                 float slope = MathF.Abs(Height(x + 1f, z) - p.Height) + MathF.Abs(Height(x, z + 1f) - p.Height);
-                return slope > 0.85f ? Surface.Rock : Surface.Grass;
+                return slope > 0.85f ? Grounds.Rock : Grounds.Grass;
             }
-            return Of(Routes[p.Route].Ground);
-        }
-
-        public static Surface Of(Ground ground)
-        {
-            switch (ground)
-            {
-                case Ground.Gravel: return Surface.Gravel;
-                case Ground.Rock: return Surface.Rock;
-                case Ground.Sand: return Surface.Sand;
-                case Ground.WetEarth: return Surface.WetEarth;
-                default: return Surface.Earth;
-            }
+            return Grounds.Of(Routes[p.Route].Ground);
         }
     }
 }

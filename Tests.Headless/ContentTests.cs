@@ -12,12 +12,6 @@ internal static partial class Program
 
     private static readonly CargoList Cargos = UnityAsset.Read<CargoList>("Content/Cargo", "list");
     private static readonly WorkList Works = UnityAsset.Read<WorkList>("Content/Work", "list");
-    private static readonly (string Id, Surface Surface)[] Grounds =
-    {
-        ("asphalt", Surface.Asphalt), ("wet-asphalt", Surface.WetAsphalt), ("gravel", Surface.Gravel), ("earth", Surface.Earth), ("wet-earth", Surface.WetEarth), ("grass", Surface.Grass),
-        ("rock", Surface.Rock), ("sand", Surface.Sand), ("mud", Surface.Mud), ("deep-mud", Surface.DeepMud), ("snow", Surface.Snow), ("ice", Surface.Ice),
-    };
-
     private static void ContentTests()
     {
         string[] was = File.ReadAllLines(Path.Combine(Path.GetDirectoryName(Here()), ContentList)).Where(l => !l.StartsWith("#")).ToArray();
@@ -61,7 +55,7 @@ internal static partial class Program
 
     private static void WorkTests()
     {
-        Land land = Land.Create();
+        Land land = Land.Create(On.List);
         Refused("work", Works.Copy, w => w.Problems(land, Cargos),
             ("no places", w => w.Places = null, "Places: the list is empty"), ("no jobs", w => w.Jobs = new JobSpec[0], "Jobs: the list is empty"), ("a gap", w => w.Jobs[7] = null, "Jobs 8 of 8"),
             ("a job twice", w => w.Jobs[1].Id = "supplies-camp", "supplies-camp is there twice"), ("a place twice", w => w.Places[1].Id = "depot", "depot is there twice"), ("an ID with a space", w => w.Places[1].Id = "logging camp", "Places 2 of 5, Id"),
@@ -78,6 +72,19 @@ internal static partial class Program
         Array.Reverse(other.Places);
         Jobs was = new Jobs(land, Cargos, Works), now = new Jobs(land, Cargos, other);
         Check("work: names on the screen and the order of places do not matter", was.All.Zip(now.All, (a, b) => a.Id == b.Id && a.From.Id == b.From.Id && a.To.Kind == b.To.Kind && a.From.X == b.From.X && a.To.Z == b.To.Z && a.Distance == b.Distance && a.Pay == b.Pay && a.Par == b.Par && a.Bonus == b.Bonus).All(same => same), $"{now.All.Length} jobs");
+    }
+
+    private static void GroundTests()
+    {
+        Refused("grounds", On.List.Copy, g => g.Problems(),
+            ("no list", g => g.All = null, "Grounds: the list is empty"), ("a gap", g => g.All[3] = null, "Grounds 4 of 12"), ("one twice", g => g.All[11].Id = "snow", "snow is there twice"), ("an ID with an underscore", g => g.All[9].Id = "deep_mud", "Grounds 10 of 12, Id"),
+            ("one the map needs is gone", g => g.All = g.All.Where(a => a.Id != "sand").ToArray(), "there is no sand"), ("more grip when sliding", g => g.All[0].Surface.SlideRatio = 1.01f, "asphalt: SlideRatio"),
+            ("no grip", g => g.All[11].Surface.Grip = 0f, "ice: Grip"), ("a bottomless swamp", g => g.All[9].Surface.SinkDepth = 3f, "deep-mud: SinkDepth"));
+        var shared = new List<string>();
+        VehicleTests.Shared(On.List, On.List.Copy(), "", shared);
+        Check("grounds: a copy shares nothing", shared.Count == 0, string.Join(", ", shared));
+        // The ground shader is given this number.
+        Check("the order of the roads is the one the shader knows", string.Join(" ", Enum.GetNames(typeof(Ground))) == "Earth Gravel Rock Sand WetEarth", "");
     }
 
     private static bool Close(string a, string b)
@@ -127,7 +134,7 @@ internal static partial class Program
             Line($"ride {c.Id}: {N(half)} after 10 s, {N(state.Condition)} after 20 s, lost {state.Lost}, all steps {sum:x16}");
         }
 
-        Land land = Land.Create();
+        Land land = Land.Create(On.List);
         var jobs = new Jobs(land, Cargos, Works);
         for (int i = 0; i < jobs.Stops.Length; i++)
         {
@@ -142,9 +149,11 @@ internal static partial class Program
             Line($"job {i} {j.Id}: {j.Name}, {j.Cargo.Id}, {j.From.Id} to {j.To.Id}, {N(j.Distance)} m, par {N(j.Par)}, pay {j.Pay}, bonus {j.Bonus}, way {sum:x16}");
         }
 
-        foreach (Ground g in (Ground[])Enum.GetValues(typeof(Ground))) Line($"road {(int)g}: {g}, {Name(Land.Of(g))}");
-        foreach ((string id, Surface s) in Grounds)
+        foreach (Ground g in (Ground[])Enum.GetValues(typeof(Ground))) Line($"road {(int)g}: {g}, {Name(land.Grounds.Of(g))}");
+        foreach (GroundType ground in On.List.All)
         {
+            string id = ground.Id;
+            Surface s = ground.Surface;
             Line($"ground {id}: grip {N(s.Grip)}, sliding {N(s.SlideRatio)}, rolling {N(s.RollingResistance)}, sinks {N(s.SinkDepth)}");
             // Drives off, with a push from the side, and brakes.
             var rig = new Rig(s) { Input = new DriverInput { Drive = 1f, AllWheelDrive = true }, SidePush = 2000f };
@@ -172,5 +181,5 @@ internal static partial class Program
         return lines;
     }
 
-    private static string Name(Surface s) => Grounds.First(g => g.Surface.Equals(s)).Id;
+    private static string Name(Surface s) => On.List.All.First(g => g.Surface.Equals(s)).Id;
 }

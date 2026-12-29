@@ -255,7 +255,7 @@ namespace Offroad
             yield return Parked(false);
             yield return Changed("the hill is 10 degrees flatter", null, () => { Transform hill = Below(X, Z); hill.RotateAround(new Vector3(X, 5f, Z), Vector3.right, 10f); });
             yield return Parked(false);
-            yield return Changed("the hill is icy now", null, () => Below(X, Z).GetComponent<SurfaceZone>().surface = Surface.Ice, false);
+            yield return Changed("the hill is icy now", null, () => Below(X, Z).GetComponent<SurfaceZone>().surface = UnityEngine.Object.FindFirstObjectByType<TestTrack>().grounds.Copy().Get("ice"), false);
 
             yield return Parked(false);
             Vector3 stood = _body.position;

@@ -59,7 +59,7 @@ namespace Offroad
 
         [Header("Ground")]
         public LayerMask groundMask = ~(1 << 2); // everything except Ignore Raycast
-        public Surface defaultSurface = Surface.Gravel;
+        public Surface defaultSurface;
 
         /// <summary>Set by the input script every frame.</summary>
         [NonSerialized] public DriverInput Input;

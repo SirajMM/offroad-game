@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b99310f682e494080d0cd8f7520430b, type: 3}
+  m_Name: Grounds
+  m_EditorClassIdentifier: 
+  list:
+    All:
+    - Id: asphalt
+      Surface:
+        Grip: 0.85
+        SlideRatio: 0.88
+        RollingResistance: 0.008
+        SinkDepth: 0
+    - Id: wet-asphalt
+      Surface:
+        Grip: 0.6
+        SlideRatio: 0.8
+        RollingResistance: 0.01
+        SinkDepth: 0
+    - Id: gravel
+      Surface:
+        Grip: 0.65
+        SlideRatio: 0.9
+        RollingResistance: 0.022
+        SinkDepth: 0
+    - Id: earth
+      Surface:
+        Grip: 0.68
+        SlideRatio: 0.95
+        RollingResistance: 0.045
+        SinkDepth: 0
+    - Id: wet-earth
+      Surface:
+        Grip: 0.55
+        SlideRatio: 0.82
+        RollingResistance: 0.05
+        SinkDepth: 0.03
+    - Id: grass
+      Surface:
+        Grip: 0.5
+        SlideRatio: 0.8
+        RollingResistance: 0.055
+        SinkDepth: 0.03
+    - Id: rock
+      Surface:
+        Grip: 0.8
+        SlideRatio: 0.85
+        RollingResistance: 0.02
+        SinkDepth: 0
+    - Id: sand
+      Surface:
+        Grip: 0.55
+        SlideRatio: 0.9
+        RollingResistance: 0.09
+        SinkDepth: 0.13
+    - Id: mud
+      Surface:
+        Grip: 0.5
+        SlideRatio: 0.75
+        RollingResistance: 0.07
+        SinkDepth: 0.14
+    - Id: deep-mud
+      Surface:
+        Grip: 0.42
+        SlideRatio: 0.7
+        RollingResistance: 0.1
+        SinkDepth: 0.3
+    - Id: snow
+      Surface:
+        Grip: 0.2
+        SlideRatio: 0.75
+        RollingResistance: 0.03
+        SinkDepth: 0.04
+    - Id: ice
+      Surface:
+        Grip: 0.1
+        SlideRatio: 0.7
+        RollingResistance: 0.01
+        SinkDepth: 0
