@@ -12,7 +12,7 @@ describe the state before this phase; **measured** means in the Unity editor on 
 | 4 | Jobs | `feature/delivery-screen` | Done, all equal |
 | 5 | Map | `feature/map-parts` | Done, all equal; the standing time is mended; part `save-restarts` |
 | 6 | Start | `feature/start-parts` | Done, all equal |
-| 7 | Test against circles, documents, builds, emulator | `docs/phase-1.4-results` | Done ([results](../testing.md#phase-14-the-map-and-the-start-taken-apart)). **The phone is open** |
+| 7 | Test against circles, documents, builds, emulator | `docs/phase-1.4-results` | Done ([results](../testing.md#phase-14-the-map-and-the-start-taken-apart)). The S23 Ultra passed, 20 minutes without a break are open |
 
 **Different from the plan:** the colours of the routes got a small class of their own (`RouteColors`). The order of calls is held by the
 order of the parts and by the played session, not written down as a list of its own. That a job cannot be left by "Go to start" while

@@ -1,0 +1,9 @@
+# Several fingers at once on a Galaxy S23 Ultra, 29 December 2026: from a touchscreen the test plugs in. The line about the mouse says nothing: it was not aimed at a button.
+DRIVECHECK PASS touch: drive and steer with two fingers [drive 1.0, steer -1.0, 2 fingers]
+DRIVECHECK PASS touch: letting go of one does not stop the other [drive 1.0, steer 0.0, 1 fingers]
+DRIVECHECK PASS touch: a button pressed while another finger drives [all-wheel drive on, drive 1.0]
+DRIVECHECK PASS touch: three fingers [3 fingers, drive 1.0, steer -1.0]
+DRIVECHECK PASS touch: the third finger turns the view while two drive [view 16 degrees further, drive 1.0, 3 fingers]
+DRIVECHECK PASS touch: all fingers up, nothing stays pressed [0 fingers, drive 0.0, steer 0.0]
+DRIVECHECK mouse on this device: present True, moves the pointer True, its button arrives True, counts as a finger False; drives False, presses buttons False
+DRIVECHECK PASSED

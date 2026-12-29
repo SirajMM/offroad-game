@@ -157,6 +157,12 @@ Code `37d92ae`, 29 December 2026, one run so far, plugged in, battery 90 %, star
 **No slower than phase 0.3,** with saving, data and the parts taken apart in between. 22 of 69 lines are above the 13 ms limit for the graphics chip. Ready 3.7 s after
 the start, thermal status 0 all the way. Memory 638 MB at the start, 657 MB at the end of the drive, 676 MB a little later.
 
+**Longer driving:** 8 minutes of jobs at a surface of 39 °C, warmer than above ([lines](results/2026-12-29-galaxy-s23-ultra-phase-1.4.txt)): 60 frames a second in seven of the minutes, 56 in the third,
+where the graphics chip took 14.9 ms on average. The 20 minutes that were planned did not come about.
+
+**What each part of the picture costs,** in the forest ([lines](results/2026-12-29-galaxy-s23-ultra-picture-cost.txt)): trees beyond 80 m 1.8 ms, edge smoothing 1.6 ms, land 0.6 ms, needles 0.3 ms, of
+13.1 ms.
+
 **The physics on a phone, measured for the first time while driving:** a step takes 0.94 ms on average, 1.34 ms at the 95th of 100, 10.9 ms at worst.
 
 ## Measured on a computer
@@ -175,26 +181,31 @@ The game's own `FixedUpdate` code took 0.17 to 0.18 ms a frame. This says little
 
 ## What fills the memory
 
-29 December 2026, **on a computer**, 1280 x 720 ([all lines](results/2026-12-29-computer-memory.txt)). The parts of the content are the same on a phone; the picture and
-the driver are not. **Open: the same on the S23 Ultra,** where Android books 314 of 676 MB under graphics.
+29 December 2026, **Galaxy S23 Ultra**, development build of phase 1.4 with the memory check, truck standing, picture 1968 x 918
+([all lines](results/2026-12-29-galaxy-s23-ultra-memory.txt)).
 
-| Kind | MB | |
+| As Android sees it | MB | |
 |---|---|---|
-| The picture itself, 18 buffers | 51.2 | 46 MB of it is colour and depth, held four times for smooth edges |
-| Models | 39.9 | Land 13.0, mud 9.5, truck and things 9.1, rocks 7.6, trees 0.7 |
-| Shaders | 25.0 | Two of Unity's own make 19 MB |
-| Textures | 23.6 | Land 10.0, the rest below 4 each |
-| Scripts | 11.0 | |
-| Physics | 11.3 | |
-| Objects and their parts | 5.1 | 4,500 objects |
-| Shadows | 4.0 | |
-| Sound | 1.2 | No sound in the game yet |
-| **Counted by Unity, altogether** | **250** | The rest is Unity itself and its measuring |
+| **What Android counts against its limits** | **324** | Memory without a file behind it, and what was swapped out |
+| Everything (PSS) | 676 | Of it 319 belong to the graphics chip, 58 to 62 are program code |
 
-- **It grows once and then stays:** 250 MB when ready, 261 after the first round, 261 after the fourth. The 11 MB are models. **No leak** in this test.
-- **23 MB of the models are held a second time** so that scripts can read them. The mud needs it, because it changes. Whether the others do is to be checked before anything is
-  switched off.
-- **The content is small.** With today's prototype, textures and models take about 65 MB; the vertical slice will multiply that. That is why the limits above come first.
+| As Unity sees it | MB | On a computer |
+|---|---|---|
+| The picture itself, 16 buffers | 47.5 | 51.2 |
+| Models | 45.6: land 16.1, truck and things 10.3, rocks 9.4, mud 9.1, trees 0.7 | 39.9 |
+| Textures | 24.0: land 7.4, the rest below 6 each | 23.6 |
+| Shaders | 17.6 | 25.0 |
+| Objects and their parts | 5.1 | 5.1 |
+| Shadows | 4.0 | 4.0 |
+| **Counted by Unity, altogether** | **292** | 261 |
+
+- **By Android's count there is plenty of room:** 324 MB of 4,000 at which Google Play calls it bad, and of the 1,400 we propose.
+- **Unity's part stays level:** 292 MB after each of four rounds. On a computer the same ([lines](results/2026-12-29-computer-memory.txt)).
+- **Outside of Unity's count memory grows, and we do not know why:** 1.1 MB in every round of 43 s, on both Unity versions. While driving, what Android counts went from 354 to 366 MB in 7
+  minutes, 1.7 MB a minute. On a computer it does not grow. Whether it ends is open ([D27](technical-debt.md)).
+- **22 MB of the models are held a second time** so that scripts can read them. The mud needs it, because it changes. Whether the others do is to be checked before
+  anything is switched off.
+- **The content is small.** Textures and models take 70 MB; the vertical slice will multiply that. That is why the limits above come first.
 
 ## Physics after slow frames
 

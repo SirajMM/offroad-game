@@ -2,7 +2,7 @@
 
 ## Phase 1.4, the map and the start taken apart
 
-29 December 2026, commit `37d92ae`. On branches, **not in `main`**, not run on a phone.
+29 December 2026, commit `37d92ae`. On branches, **not in `main`**. Run on a computer, an emulator and a phone.
 
 | Tests | Result | Needs |
 |---|---|---|
@@ -16,7 +16,14 @@
 | Development build and release check | Both succeed; the release has no test code and starts on the emulator | Unity, Android tools |
 | "Go to start" pressed with a mouse, by clicks from outside the game | 5 of 5 pass: works without cargo, does nothing with cargo (moved 0.000 m, map stays open), works again after giving up the job; "Choose" beside it works with cargo | [A desktop test build](#with-a-mouse), sway |
 | Galaxy S23 Ultra: update from the app of 28 December, and the [benchmark drive](performance.md#phase-14) | Nothing of the progress lost; all four routes driven, no crash | A phone |
-| **Open:** restarts, leaving and ending the app, several fingers, on the S23 Ultra | Not run yet | A phone |
+| Galaxy S23 Ultra: restarts with job, cargo and winch, damaged and old files, changed trucks and ground, broken starts, truck values ([lines](results/2026-12-29-galaxy-s23-ultra-phase-1.4.txt)) | 177 of 177 pass, no crash | A phone |
+| The same: away for 4, 20 and 180 s, five times quickly, ended by Android, swiped away | Money and picture as before; the truck moved 0.00 cm, after 180 s too | A phone |
+| The same: ended hard while saving, 10 times | 10 of 10 whole | A phone |
+| The same: up to three fingers at once | 6 of 6 pass | A phone, test code of `perf/memory-by-category` |
+| The same: screen off and phone locked for 10 s | Paused, saved, went on at 60 frames a second, truck moved 0.00 cm | A phone. [Not the same as in a release](#on-a-phone) |
+| The same: the played session of `save-session`, twice | Gives the same both times, 28 lines | A phone |
+| The same: jobs one after the other, 8 minutes without a break | 4 of 4 delivered, 60 frames a second in seven minutes, 56 in one. 26 saves; a frame of 33 ms fell together with one of them | A phone |
+| **Open** on the S23 Ultra: 20 minutes without a break and unplugged, unlocking with a release build, a mouse | Ended early on 29 December | A phone |
 
 The one change on purpose: when the scene ends while the map is open, time runs again. Without that line three tests of
 `save-restarts` fail.

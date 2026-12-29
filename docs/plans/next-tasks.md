@@ -6,13 +6,20 @@ Each task gets a branch of its own from `main` and is offered for `main` by itse
 | | Task | Changes driving or picture | Waits for |
 |---|---|---|---|
 | N1 | Phase 1.4 into `main` | No, the same to the bit | A yes |
-| N2 | [Unity 6000.3](unity-6.3.md) for the project (0.11) | Driving: millimetres. Picture: to be compared by eye | N1, a yes |
+| N0 | Find out why [memory grows on a phone](../technical-debt.md) (D27), with 20 minutes without a break | No | The phone for an hour |
+| N2 | [Unity 6000.3](unity-6.3.md) for the project (0.11) | Driving: millimetres. Picture: to be compared by eye | N1, the rest of the phone comparison, a yes |
 | N3 | Borders between the simulation and its readers (0.12) | No | N1 |
 | N4 | Reference data and automatic comparison (A1, A2) | No | - |
 | N5 | A limit for memory and picture cost, checked by a test (G7) | No | Budgets agreed |
 | N6 | First piece of the real interface: the driving display (B5) | The display only | N3, the technology chosen. The look is agreed |
 
 N3 and N4 touch different files and can run at the same time. N2 goes alone: it changes packages and settings that everybody shares.
+
+## N0. Memory that grows
+
+- 1 to 2 MB a minute outside of Unity's own count, on both Unity versions, not on a computer. Older than phase 1.4 or not: open, because it was never looked at.
+- **Steps:** 20 minutes without a break; the same standing still; then parts switched off one at a time (test code, sound, buttons, mud), and a build without test functions.
+- **Done when:** the cause has a name, and either it is gone or it is shown that it ends by itself.
 
 ## N2. Unity 6000.3
 

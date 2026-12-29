@@ -1,0 +1,405 @@
+# Phase 1.4 (code 37d92ae) on a Galaxy S23 Ultra, Android 17, plugged in, 29 December 2026: restarts, broken starts, leaving, ending and killing the app.
+# Development build, installed over the app of 28 December. The errors in the parts start and save-files are made on purpose.
+# save-job
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS progress from before there was a file is taken over once [1240, 3 jobs]
+DRIVECHECK PASS loaded Radio parts [650 kg]
+DRIVECHECK PASS money, jobs and best results come back []
+DRIVECHECK PASS the job goes on with its cargo, damage, tow and time [88.3 % whole, 7.6 s]
+DRIVECHECK PASS weight and balance are the same [10150 kg, middle 0.408 m high]
+DRIVECHECK PASS setup and switches come back [3 pieces on the bed]
+DRIVECHECK PASS place and route come back [0.0 cm away]
+DRIVECHECK PASS stopped while unloading, unloaded again: paid once [545 added once]
+DRIVECHECK PASS stopped while loading: the bed is empty and loading starts again []
+DRIVECHECK PASS spilled cargo is gone after a restart, and so is the job []
+DRIVECHECK PASSED
+# save-stand
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS restored on flat ground [9.5 t, leaning 1 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 0.5 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 0.5 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; money, job, route, switches th
+DRIVECHECK PASS restored on the 15 degree hill [9.5 t, leaning 15 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 1.1 N, springs 0.001 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.000 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 1.3 N, springs 0.001 mm, depth 0.000 mm, tyres 0.000 mm; money, job, route, swi
+DRIVECHECK PASS restored on the 25 degree hill [9.5 t, leaning 25 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 1.6 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.000 mm, 0.0000 degrees, jolt 0.0002 g, wheel load 1.6 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; money, job, route, swi
+DRIVECHECK PASS restored facing down the 25 degree hill [9.5 t, leaning 26 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 2.8 N, springs 0.001 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.000 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 2.7 N, springs 0.001 mm, depth 0.000 mm, tyres 0.000 mm; money, job, r
+DRIVECHECK PASS restored across the 25 degree hill, uphill on its left [9.5 t, leaning 26 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 1.5 N, springs 0.001 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.001 mm, 0.0001 degrees, jolt 0.0003 g, wheel load 3.4 N, springs 0.003 mm, depth 0.000 mm, tyres 0.002 mm
+DRIVECHECK PASS restored across the 25 degree hill, uphill on its right [9.5 t, leaning 26 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 2.0 N, springs 0.001 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.002 mm, 0.0001 degrees, jolt 0.0003 g, wheel load 2.9 N, springs 0.004 mm, depth 0.000 mm, tyres 0.002 m
+DRIVECHECK PASS restored stuck 42 cm deep in mud [9.5 t, leaning 0 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 0.5 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 0.2 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; money, job, route, sw
+DRIVECHECK PASS restored on the rocks [9.5 t, leaning 1 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 0.8 N, springs 0.000 mm, depth 0.000 mm, tyres 0.001 mm; by itself 0.002 mm, 0.0002 degrees, jolt 0.0001 g, wheel load 3.6 N, springs 0.005 mm, depth 0.000 mm, tyres 0.009 mm; money, job, route, switches the 
+DRIVECHECK PASS restored on the logs [9.5 t, leaning 3 degrees, 4 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 0.3 N, springs 0.000 mm, depth 0.000 mm, tyres 0.001 mm; by itself 0.001 mm, 0.0001 degrees, jolt 0.0003 g, wheel load 2.6 N, springs 0.004 mm, depth 0.000 mm, tyres 0.003 mm; money, job, route, switches the s
+DRIVECHECK PASS stands on sand [16 degrees]
+DRIVECHECK PASS restored on sand, 16 degrees [9.5 t, leaning 16 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.006 mm, 0.0001 degrees, jolt 0.0003 g, wheel load 9.3 N, springs 0.006 mm, depth 0.005 mm, tyres 0.005 mm; by itself 0.004 mm, 0.0000 degrees, jolt 0.0004 g, wheel load 20.8 N, springs 0.010 mm, depth 0.003 mm, tyres 0.003 mm; money, job, route, swit
+DRIVECHECK PASS stands on snow [4 degrees]
+DRIVECHECK PASS restored on snow, 4 degrees [9.5 t, leaning 4 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.008 mm, 0.0001 degrees, jolt 0.0010 g, wheel load 23.1 N, springs 0.010 mm, depth 0.007 mm, tyres 0.004 mm; by itself 0.004 mm, 0.0000 degrees, jolt 0.0005 g, wheel load 13.6 N, springs 0.007 mm, depth 0.004 mm, tyres 0.005 mm; money, job, route, switc
+DRIVECHECK PASS restored on its side [leaning 85 degrees, the wheels carry 14 %; at most 0.000 mm, 0.0000 degrees, jolt 0.0003 g, wheel load 12.0 N, springs 0.008 mm, depth 0.000 mm, tyres 0.069 mm; by itself 0.000 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 3.6 N, springs 0.002 mm, depth 0.000 mm, tyres 0.012 mm]
+DRIVECHECK PASS restored on its roof [leaning 169 degrees, the wheels carry 0 %; at most 0.006 mm, 0.0001 degrees, jolt 0.0037 g, wheel load 0.0 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.000 mm, 0.0000 degrees, jolt 0.0002 g, wheel load 0.0 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm]
+DRIVECHECK PASS restored hung up on a rock [leaning 1 degrees, the wheels carry 0 %; at most 0.004 mm, 0.0003 degrees, jolt 0.0010 g, wheel load 2.6 N, springs 0.013 mm, depth 0.000 mm, tyres 0.077 mm; by itself 0.309 mm, 0.0796 degrees, jolt 0.0090 g, wheel load 347.9 N, springs 1.506 mm, depth 0.000 mm, tyres 0.907 mm]
+DRIVECHECK PASSED
+# save-winch
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS restored hanging on the winch on the 35 degree hill [12.4 t, leaning 35 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 2.8 N, springs 0.001 mm, depth 0.000 mm, tyres 0.001 mm; by itself 0.042 mm, 0.0010 degrees, jolt 0.0032 g, wheel load 10.8 N, springs 0.025 mm, depth 0.000 mm, tyres 0.019 mm;
+DRIVECHECK PASS the winch pulls on after the restart [15.9 to 15.2 m]
+DRIVECHECK PASS without its anchor the winch is off, the brake on and the player told [The winch cable could not be hooked again. The parking brake is on.]
+DRIVECHECK PASS a loose cable round a tree comes back [10.0 m]
+DRIVECHECK PASS a loose cable round a rock comes back [8.9 m]
+DRIVECHECK PASS a truck saved below the ground stands on its wheels [at -60 0.9 -40, 6 wheels down, at most 0.0 m/s, tilt 0]
+DRIVECHECK PASS a truck saved half inside the ground stands on its wheels [at -60 0.9 -40, 6 wheels down, at most 0.0 m/s, tilt 0]
+DRIVECHECK PASS a truck saved 60 m up in the air stands on its wheels [at 0 0.9 -20, 6 wheels down, at most 4.1 m/s, tilt 0]
+DRIVECHECK PASS a truck saved outside the land stands on its wheels [at 0 0.9 -20, 6 wheels down, at most 4.1 m/s, tilt 0]
+DRIVECHECK PASS a truck saved inside a hill stands on its wheels [at 34 11.0 45, 6 wheels down, at most 0.0 m/s, tilt 0]
+DRIVECHECK PASS a truck saved with other wheels stands on its wheels [at -60 0.9 -40, 6 wheels down, at most 0.0 m/s, tilt 0]
+DRIVECHECK PASS a truck saved sunk into hard ground stands on its wheels [at -60 0.9 -40, 6 wheels down, at most 0.0 m/s, tilt 0]
+DRIVECHECK PASSED
+# save-restarts
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS ten restarts leave nothing behind and time runs [1 map, 1 arrow, 1243 meshes, 273 materials, 954 anchors, 1 and 1 listeners]
+DRIVECHECK PASS the parts are in the order in which they get a tap [TestTrack, TruckInput, RouteGuide, RouteMap, DeliveryRun, DeliveryScreen, GameSave]
+DRIVECHECK PASS after them one job taken is told once and saved once [told 1, saved 1]
+DRIVECHECK PASS left with the map open: saved once, and all is there again [money 77]
+DRIVECHECK PASS the parts may end in any order []
+DRIVECHECK PASS without saving nobody listens and all goes on [0 listeners]
+DRIVECHECK PASS no error in all of this [0]
+DRIVECHECK PASSED
+# save-old
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS a file of phase 1.1 [not here]
+DRIVECHECK PASS a file of phase 1.2 [not here]
+DRIVECHECK PASSED
+# save-cost
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS loaded Supplies [1800 kg]
+DRIVECHECK meter saving parked: 33 s, 58.4 frames a second, scale 0.85 | frame ms: mean 17.1, median 16.7, 95 % 16.7, worst 116.6, 99 % 33.3, late 2.14 % | main thread ms: mean 8.9, median 8.1, 95 % 14.5, worst 52.7 | GPU ms: mean 13.5, median 14.4, 95 % 14.9, worst 17.7
+DRIVECHECK meter saving parked, physics: a step ms: mean 0.910, median 0.562, 95 % 2.701, worst 31.639 | a frame ms: mean 1.56, median 0.95, 95 % 5.18, worst 36.37 | steps a frame: mean 1.71, most 11 | game time 99.98 % of real time
+DRIVECHECK meter saving parked, memory: garbage KB a frame: mean 5.0, median 3.1, 95 % 22.7, worst 41.6 | 7 collections | 132 MB used by Unity, 16 MB by scripts | 119 saves, frames with one ms: mean 17.1, median 16.7, 95 % 16.7, worst 50.0
+DRIVECHECK PASS what saving costs parked [main thread mean 0.11, median 0.10, 95 % 0.18, worst 0.66 ms; middle frame with a save 16.7 ms, of all 16.7; 2 files, 2448 bytes]
+DRIVECHECK meter saving while driving: 33 s, 60.0 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 33.3, 99 % 16.7, late 0.10 % | main thread ms: mean 9.6, median 9.7, 95 % 11.4, worst 23.9 | GPU ms: mean 13.3, median 13.4, 95 % 14.5, worst 16.7
+DRIVECHECK meter saving while driving, physics: a step ms: mean 0.871, median 0.862, 95 % 1.207, worst 6.200 | a frame ms: mean 1.45, median 1.41, 95 % 2.12, worst 7.18 | steps a frame: mean 1.67, most 3 | game time 100.00 % of real time
+DRIVECHECK meter saving while driving, memory: garbage KB a frame: mean 5.1, median 3.1, 95 % 22.0, worst 44.0 | 7 collections | 133 MB used by Unity, 17 MB by scripts | 119 saves, frames with one ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.8
+DRIVECHECK PASS what saving costs while driving [main thread mean 0.16, median 0.16, 95 % 0.19, worst 0.89 ms; middle frame with a save 16.7 ms, of all 16.7; 2 files, 2814 bytes]
+DRIVECHECK PASSED
+# start
+DRIVECHECK PASS the saved look is complete []
+DRIVECHECK PASS an empty look lists every part [28 missing]
+DRIVECHECK PASS start with no look [1 errors, 0 parts running, "The game could not start. The scene has no TrackLook, the list of materials (TestTrack.look, normally Assets/Offroad/Settings/TrackLook.asset). In Unity, choose Offroad > Create Test Scene, which makes it again."]
+DRIVECHECK PASS start with one material missing [1 errors, 0 parts running, "The game could not start. TrackLook(Clone) (TrackLook) is not complete. Missing: mud. In Unity, choose Offroad > Create Test Scene, which makes it again."]
+DRIVECHECK PASS start with signs missing [1 errors, 0 parts running, "The game could not start. TrackLook(Clone) (TrackLook) is not complete. Missing: signs[2], signs[3]. In Unity, choose Offroad > Create Test Scene, which makes it again."]
+DRIVECHECK PASS start with no colour grading [1 errors, 0 parts running, "The game could not start. TrackLook(Clone) (TrackLook) is not complete. Missing: grading. In Unity, choose Offroad > Create Test Scene, which makes it again."]
+DRIVECHECK PASS start with no truck [1 errors, 0 parts running, "The game could not start. The scene has no Vehicle, the description of the truck (TestTrack.vehicle, normally Assets/Offroad/Vehicles/Heavy6x6.asset). In Unity, choose Offroad > Create Test Scene, which sets it again."]
+DRIVECHECK PASS start with an empty truck [1 errors, 0 parts running, "The game could not start.  (Vehicle) has values no truck can be built from: everything. Change them in the Inspector."]
+DRIVECHECK PASS start with a truck that cannot be [1 errors, 0 parts running, "The game could not start. Heavy6x6(Clone) (Vehicle) has values no truck can be built from: Axles[1].Z: from front to back; Tyre.Radius. Change them in the Inspector."]
+DRIVECHECK PASS start with no cargos [1 errors, 0 parts running, "The game could not start. The scene has no list of cargos (TestTrack.cargo, normally Assets/Offroad/Content/Cargo.asset). In Unity, choose Offroad > Create Test Scene, which sets it again."]
+DRIVECHECK PASS start with cargos that cannot be [1 errors, 0 parts running, "The game could not start. Cargo(Clone) (CargoTypes) has values that cannot be: Cargo: the Id logs is there twice. Change them in the Inspector."]
+DRIVECHECK PASS start with no jobs [1 errors, 0 parts running, "The game could not start. The scene has no list of places and jobs (TestTrack.work, normally Assets/Offroad/Content/Work.asset). In Unity, choose Offroad > Create Test Scene, which sets it again."]
+DRIVECHECK PASS start with a job without a goal [1 errors, 0 parts running, "The game could not start. Work(Clone) (Work) has values that cannot be: radio-ridge: To: there is no nowhere. Change them in the Inspector."]
+DRIVECHECK PASS start with no grounds [1 errors, 0 parts running, "The game could not start. The scene has no list of grounds (TestTrack.grounds, normally Assets/Offroad/Content/Grounds.asset). In Unity, choose Offroad > Create Test Scene, which sets it again."]
+DRIVECHECK PASS start with grounds that cannot be [1 errors, 0 parts running, "The game could not start. Grounds(Clone) (GroundTypes) has values that cannot be: gravel: SlideRatio: above 0, at most 1; Grounds: there is no mud, which the map needs. Change them in the Inspector."]
+DRIVECHECK PASS start with an unexpected error [2 errors, 0 parts running, "The game could not start. InvalidOperationException: made by the test"]
+DRIVECHECK PASS starts normally with the look mended [error page False]
+DRIVECHECK PASSED
+# life
+14:14:43 Home for 4 s
+DRIVECHECK PASS loaded Radio parts [650 kg]
+DRIVECHECK resume 22.10 s: ready
+DRIVECHECK resume 35.41 s: pause True, resolution 0.85, 4 saves, money 100
+DRIVECHECK meter before leaving: 13 s, 59.9 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 33.3, 99 % 16.7, late 0.13 % | main thread ms: mean 9.2, median 9.5, 95 % 11.0, worst 13.9 | GPU ms: mean 11.4, median 11.4, 95 % 11.5, worst 13.0
+DRIVECHECK resume 35.44 s: focus False
+DRIVECHECK resume 39.52 s: focus True
+DRIVECHECK resume 39.53 s: pause False, resolution 0.85, 4 saves, money 100
+DRIVECHECK resume 40.64 s: after 60 frames the truck has moved 0.00 cm
+DRIVECHECK meter back, up to frame 60: 1 s, 53.1 frames a second, scale 0.85 | frame ms: mean 16.9, median 16.7, 95 % 16.7, worst 33.3, 99 % 33.3, late 1.67 % | main thread ms: mean 6.1, median 5.2, 95 % 10.5, worst 32.9 | GPU ms: mean 10.6, median 11.1, 95 % 14.6, worst 14.7
+DRIVECHECK meter back, up to frame 300: 4 s, 59.7 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7, 99 % 16.7, late 0.00 % | main thread ms: mean 7.6, median 7.1, 95 % 10.4, worst 12.3 | GPU ms: mean 11.3, median 11.2, 95 % 11.4, worst 12.7
+DRIVECHECK meter back, up to frame 900: 10 s, 59.9 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.8, 99 % 16.7, late 0.00 % | main thread ms: mean 9.6, median 9.8, 95 % 11.3, worst 12.9 | GPU ms: mean 11.4, median 11.4, 95 % 11.5, worst 13.3
+14:15:10 Home for 20 s
+DRIVECHECK resume 62.39 s: pause True, resolution 0.85, 5 saves, money 101
+DRIVECHECK meter before leaving: 8 s, 59.8 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.9, 99 % 16.7, late 0.00 % | main thread ms: mean 9.5, median 9.7, 95 % 11.2, worst 13.8 | GPU ms: mean 11.4, median 11.4, 95 % 11.5, worst 13.3
+DRIVECHECK resume 62.43 s: focus False
+DRIVECHECK resume 82.53 s: focus True
+DRIVECHECK resume 82.54 s: pause False, resolution 0.85, 5 saves, money 101
+DRIVECHECK resume 83.66 s: after 60 frames the truck has moved 0.00 cm
+DRIVECHECK meter back, up to frame 60: 1 s, 53.0 frames a second, scale 0.85 | frame ms: mean 16.9, median 16.7, 95 % 16.7, worst 33.3, 99 % 33.3, late 1.67 % | main thread ms: mean 6.1, median 5.1, 95 % 12.5, worst 27.6 | GPU ms: mean 10.8, median 11.1, 95 % 14.7, worst 14.7
+DRIVECHECK meter back, up to frame 300: 4 s, 59.8 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.8, 99 % 16.7, late 0.00 % | main thread ms: mean 7.5, median 7.9, 95 % 10.8, worst 12.3 | GPU ms: mean 11.3, median 11.2, 95 % 11.8, worst 13.4
+DRIVECHECK meter back, up to frame 900: 10 s, 59.9 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.9, 99 % 16.8, late 0.00 % | main thread ms: mean 9.3, median 9.7, 95 % 11.2, worst 12.7 | GPU ms: mean 11.4, median 11.4, 95 % 11.5, worst 13.0
+14:15:53 Home for 180 s
+DRIVECHECK resume 105.06 s: pause True, resolution 0.85, 7 saves, money 102
+DRIVECHECK meter before leaving: 7 s, 59.8 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 33.3, 99 % 16.7, late 0.23 % | main thread ms: mean 9.4, median 9.7, 95 % 11.2, worst 14.1 | GPU ms: mean 11.4, median 11.4, 95 % 11.5, worst 13.1
+DRIVECHECK resume 105.08 s: focus False
+DRIVECHECK resume 285.19 s: focus True
+DRIVECHECK resume 285.20 s: pause False, resolution 0.85, 7 saves, money 102
+DRIVECHECK meter back, up to frame 60: 1 s, 53.8 frames a second, scale 0.85 | frame ms: mean 16.9, median 16.7, 95 % 16.7, worst 33.4, 99 % 33.4, late 1.67 % | main thread ms: mean 6.0, median 5.1, 95 % 15.2, worst 18.8 | GPU ms: mean 10.7, median 11.1, 95 % 14.6, worst 15.7
+DRIVECHECK meter back, up to frame 300: 4 s, 59.7 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7, 99 % 16.7, late 0.00 % | main thread ms: mean 8.1, median 9.1, 95 % 10.9, worst 12.5 | GPU ms: mean 11.3, median 11.4, 95 % 11.4, worst 13.3
+DRIVECHECK meter back, up to frame 900: 10 s, 59.9 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 17.0, 99 % 16.9, late 0.00 % | main thread ms: mean 9.6, median 9.8, 95 % 11.2, worst 14.5 | GPU ms: mean 11.4, median 11.4, 95 % 11.5, worst 13.3
+14:19:16 five times quickly
+DRIVECHECK resume 308.19 s: pause True, resolution 0.85, 9 saves, money 103
+DRIVECHECK meter before leaving: 8 s, 59.8 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 17.1, 99 % 16.7, late 0.00 % | main thread ms: mean 9.4, median 9.7, 95 % 11.2, worst 13.4 | GPU ms: mean 11.4, median 11.4, 95 % 11.5, worst 13.3
+DRIVECHECK resume 308.22 s: focus False
+DRIVECHECK resume 309.82 s: focus True
+DRIVECHECK resume 309.83 s: pause False, resolution 0.85, 9 saves, money 103
+DRIVECHECK resume 310.91 s: after 60 frames the truck has moved 0.00 cm
+DRIVECHECK meter back, up to frame 60: 1 s, 54.6 frames a second, scale 0.85 | frame ms: mean 17.2, median 16.7, 95 % 16.7, worst 50.0, 99 % 50.0, late 1.67 % | main thread ms: mean 5.9, median 5.1, 95 % 9.2, worst 34.0 | GPU ms: mean 11.0, median 11.0, 95 % 11.1, worst 13.1
+DRIVECHECK resume 311.91 s: pause True, resolution 0.85, 10 saves, money 104
+DRIVECHECK meter before leaving: 1 s, 58.2 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7, 99 % 16.7, late 0.00 % | main thread ms: mean 5.3, median 5.2, 95 % 6.5, worst 7.2 | GPU ms: mean 11.2, median 11.1, 95 % 11.6, worst 12.1
+DRIVECHECK resume 311.94 s: focus False
+DRIVECHECK resume 313.54 s: focus True
+DRIVECHECK resume 313.55 s: pause False, resolution 0.85, 10 saves, money 104
+DRIVECHECK resume 314.61 s: after 60 frames the truck has moved 0.00 cm
+DRIVECHECK meter back, up to frame 60: 1 s, 55.6 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7, 99 % 16.7, late 0.00 % | main thread ms: mean 5.6, median 5.1, 95 % 10.0, worst 18.9 | GPU ms: mean 11.1, median 11.1, 95 % 11.2, worst 11.7
+DRIVECHECK resume 315.63 s: pause True, resolution 0.85, 11 saves, money 105
+DRIVECHECK meter before leaving: 1 s, 58.1 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7, 99 % 16.7, late 0.00 % | main thread ms: mean 5.1, median 5.0, 95 % 6.5, worst 6.9 | GPU ms: mean 11.1, median 11.1, 95 % 11.2, worst 12.5
+DRIVECHECK resume 315.65 s: focus False
+DRIVECHECK resume 317.29 s: focus True
+DRIVECHECK resume 317.29 s: pause False, resolution 0.85, 11 saves, money 105
+DRIVECHECK resume 318.38 s: after 60 frames the truck has moved 0.00 cm
+DRIVECHECK meter back, up to frame 60: 1 s, 54.5 frames a second, scale 0.85 | frame ms: mean 17.2, median 16.7, 95 % 16.7, worst 50.0, 99 % 50.0, late 1.67 % | main thread ms: mean 6.2, median 5.2, 95 % 11.9, worst 35.3 | GPU ms: mean 11.1, median 11.1, 95 % 11.2, worst 12.2
+DRIVECHECK resume 319.36 s: pause True, resolution 0.85, 12 saves, money 106
+DRIVECHECK meter before leaving: 1 s, 57.4 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7, 99 % 16.7, late 0.00 % | main thread ms: mean 5.5, median 5.3, 95 % 7.0, worst 14.1 | GPU ms: mean 11.2, median 11.2, 95 % 11.8, worst 12.4
+DRIVECHECK resume 319.38 s: focus False
+DRIVECHECK resume 321.20 s: focus True
+DRIVECHECK resume 321.21 s: pause False, resolution 0.85, 12 saves, money 106
+DRIVECHECK resume 322.29 s: after 60 frames the truck has moved 0.00 cm
+DRIVECHECK meter back, up to frame 60: 1 s, 54.5 frames a second, scale 0.85 | frame ms: mean 17.2, median 16.7, 95 % 16.7, worst 50.0, 99 % 50.0, late 1.67 % | main thread ms: mean 5.6, median 5.2, 95 % 8.2, worst 20.6 | GPU ms: mean 11.1, median 11.1, 95 % 12.3, worst 12.7
+DRIVECHECK resume 323.28 s: pause True, resolution 0.85, 13 saves, money 107
+DRIVECHECK meter before leaving: 1 s, 58.7 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7, 99 % 16.7, late 0.00 % | main thread ms: mean 5.4, median 5.1, 95 % 7.4, worst 8.0 | GPU ms: mean 11.1, median 11.1, 95 % 11.2, worst 12.1
+DRIVECHECK resume 323.32 s: focus False
+DRIVECHECK resume 325.02 s: focus True
+DRIVECHECK resume 325.03 s: pause False, resolution 0.85, 13 saves, money 107
+DRIVECHECK resume 326.11 s: after 60 frames the truck has moved 0.00 cm
+DRIVECHECK meter back, up to frame 60: 1 s, 54.7 frames a second, scale 0.85 | frame ms: mean 16.9, median 16.7, 95 % 16.7, worst 33.3, 99 % 33.3, late 1.67 % | main thread ms: mean 6.2, median 5.2, 95 % 16.0, worst 26.7 | GPU ms: mean 11.1, median 11.1, 95 % 11.5, worst 12.1
+DRIVECHECK meter back, up to frame 300: 4 s, 59.8 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 17.0, 99 % 16.9, late 0.00 % | main thread ms: mean 8.2, median 9.0, 95 % 11.0, worst 12.9 | GPU ms: mean 11.3, median 11.3, 95 % 11.4, worst 13.3
+DRIVECHECK meter back, up to frame 900: 10 s, 59.9 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 17.1, 99 % 16.7, late 0.00 % | main thread ms: mean 9.6, median 9.9, 95 % 11.2, worst 13.6 | GPU ms: mean 11.4, median 11.4, 95 % 11.5, worst 13.6
+14:19:59 ended by Android in the background
+14:20:01 it is gone
+DRIVECHECK PASS ended in the background: all is as it was when the app was left [left with 108 1 radio-ridge Carrying 650 34.044 5.334 29.385; back with 108 1 radio-ridge Carrying 650 34.044 5.334 29.385; then moves 0.000 mm]
+DRIVECHECK PASSED
+14:20:44 swiped away
+14:20:46 it is gone
+DRIVECHECK PASS ended in the background: all is as it was when the app was left [left with 100 1 radio-ridge Carrying 650 34.044 5.334 29.385; back with 100 1 radio-ridge Carrying 650 34.044 5.334 29.385; then moves 0.000 mm]
+DRIVECHECK PASSED
+# kill
+DRIVECHECK PASS killed while saving: the progress is whole [save 396, money 492, files progress.save progress.save.bak progress.save.new ]
+DRIVECHECK PASS killed while saving: the progress is whole [save 402, money 499, files progress.save progress.save.bak ]
+DRIVECHECK PASS killed while saving: the progress is whole [save 191, money 287, files progress.save progress.save.bak ]
+DRIVECHECK PASS killed while saving: the progress is whole [save 257, money 355, files progress.save progress.save.bak ]
+DRIVECHECK PASS killed while saving: the progress is whole [save 294, money 392, files progress.save progress.save.bak ]
+DRIVECHECK PASS killed while saving: the progress is whole [save 257, money 353, files progress.save progress.save.bak ]
+DRIVECHECK PASS killed while saving: the progress is whole [save 194, money 290, files progress.save progress.save.bak ]
+DRIVECHECK PASS killed while saving: the progress is whole [save 223, money 320, files progress.save progress.save.bak progress.save.new progress.save.new: it does not begin like a save]
+DRIVECHECK PASS killed while saving: the progress is whole [save 371, money 469, files progress.save progress.save.bak progress.save.new ]
+DRIVECHECK PASS killed while saving: the progress is whole [save 391, money 487, files progress.save progress.save.bak ]
+# save-load
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS loaded Stone blocks [4600 kg]
+DRIVECHECK PASS restored on flat ground, 4.6 t on the bed [14.1 t, leaning 0 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 0.6 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.001 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 1.3 N, springs 0.001 mm, depth 0.000 mm, tyres 0.001 mm; money, job,
+DRIVECHECK PASS restored on the 15 degree hill, 4.6 t on the bed [14.1 t, leaning 16 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 1.6 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.002 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 3.5 N, springs 0.003 mm, depth 0.000 mm, tyres 0.001 mm; mon
+DRIVECHECK PASS restored on the 25 degree hill, 4.6 t on the bed [14.1 t, leaning 26 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.001 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 1.9 N, springs 0.001 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.001 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 2.7 N, springs 0.003 mm, depth 0.000 mm, tyres 0.001 mm; mon
+DRIVECHECK PASS restored facing down the 25 degree hill, 4.6 t on the bed [14.1 t, leaning 26 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.001 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 1.8 N, springs 0.001 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.000 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 2.0 N, springs 0.001 mm, depth 0.000 mm, tyres 0.00
+DRIVECHECK PASS restored across the 25 degree hill, uphill on its left, 4.6 t on the bed [14.1 t, leaning 27 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.008 mm, 0.0006 degrees, jolt 0.0001 g, wheel load 5.7 N, springs 0.016 mm, depth 0.000 mm, tyres 0.010 mm; by itself 0.242 mm, 0.0074 degrees, jolt 0.0094 g, wheel load 52.0 N, springs 0.141 mm, depth 0.00
+DRIVECHECK PASS restored across the 25 degree hill, uphill on its right, 4.6 t on the bed [14.1 t, leaning 27 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.008 mm, 0.0006 degrees, jolt 0.0001 g, wheel load 7.4 N, springs 0.015 mm, depth 0.000 mm, tyres 0.010 mm; by itself 0.241 mm, 0.0073 degrees, jolt 0.0095 g, wheel load 53.5 N, springs 0.139 mm, depth 0.0
+DRIVECHECK PASS restored stuck 44 cm deep in mud, 4.6 t on the bed [14.1 t, leaning 1 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 0.4 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.001 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 0.7 N, springs 0.001 mm, depth 0.000 mm, tyres 0.000 mm; mo
+DRIVECHECK PASS restored on the rocks, 4.6 t on the bed [14.1 t, leaning 2 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.003 mm, 0.0003 degrees, jolt 0.0000 g, wheel load 2.9 N, springs 0.010 mm, depth 0.000 mm, tyres 0.006 mm; by itself 0.126 mm, 0.0040 degrees, jolt 0.0033 g, wheel load 26.7 N, springs 0.075 mm, depth 0.000 mm, tyres 0.094 mm; money, job, 
+DRIVECHECK PASS restored on the logs, 4.6 t on the bed [14.1 t, leaning 3 degrees, 4 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0001 degrees, jolt 0.0000 g, wheel load 1.3 N, springs 0.004 mm, depth 0.000 mm, tyres 0.003 mm; by itself 0.102 mm, 0.0022 degrees, jolt 0.0058 g, wheel load 25.5 N, springs 0.065 mm, depth 0.000 mm, tyres 0.073 mm; money, job, r
+DRIVECHECK PASS stands on sand [18 degrees]
+DRIVECHECK PASS restored on sand, 18 degrees, 4.6 t on the bed [14.1 t, leaning 18 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 4.1 N, springs 0.002 mm, depth 0.000 mm, tyres 0.002 mm; by itself 0.002 mm, 0.0000 degrees, jolt 0.0009 g, wheel load 4.8 N, springs 0.002 mm, depth 0.002 mm, tyres 0.010 mm; money
+DRIVECHECK PASS stands on snow [5 degrees]
+DRIVECHECK PASS restored on snow, 5 degrees, 4.6 t on the bed [14.1 t, leaning 5 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 8.3 N, springs 0.004 mm, depth 0.001 mm, tyres 0.006 mm; by itself 0.004 mm, 0.0003 degrees, jolt 0.0010 g, wheel load 10.0 N, springs 0.008 mm, depth 0.002 mm, tyres 0.008 mm; money,
+DRIVECHECK PASSED
+# save-changed
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS changed since: longer wheel travel, 45 to 60 cm [put 15.0 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 15.0 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.2]
+DRIVECHECK PASS changed since: shorter wheel travel, 45 to 30 cm [put 15.0 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 15.0 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.2]
+DRIVECHECK PASS changed since: harder springs, 1.6 to 2.4 Hz [put 4.0 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 4.0 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.8]
+DRIVECHECK PASS changed since: softer springs, 1.6 to 1.0 Hz [put 11.3 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 11.4 cm, 6 wheels down, ends at 0.00 m/s, tilted by 2.0]
+DRIVECHECK PASS changed since: stiffest anti-roll bar [put 0.5 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 0.5 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.7]
+DRIVECHECK PASS changed since: tyres let down, 2.4 to 1.0 bar [put 0.0 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 0.0 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS loaded Stone blocks [4600 kg]
+DRIVECHECK PASS changed since: the job with its 4.6 t is gone [put 3.1 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 3.1 cm, 6 wheels down, ends at 0.00 m/s, tilted by 1.2]
+DRIVECHECK PASS changed since: tyre values of another place [put 0.0 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 0.0 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: tyre values far too large [put 0.0 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 0.0 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: tyre values of 4 wheels [put 0.0 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 0.0 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: no tyre values [put 0.0 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 0.0 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: wheel depth of other ground [put 0.6 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 0.6 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: the ground is 15 cm higher [put 13.6 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 13.6 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: the ground is 15 cm lower [put 13.6 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 13.6 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: the ground is 50 cm higher [put 45.4 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 45.4 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: the ground is 50 cm lower [put 45.3 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 45.3 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: the hill is 10 degrees flatter [put 5.5 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 5.5 cm, 6 wheels down, ends at 0.00 m/s, tilted by 10.2]
+DRIVECHECK PASS changed since: the hill is icy now [put 0.3 cm away; then jolt 1.70 g (first step 0.33), up 0.79 m/s, down 3.32 m/s, moves 2316.7 cm, 6 wheels down, ends at 7.82 m/s, tilted by 25.4]
+DRIVECHECK PASS changed since: a rock lies where the truck stood [put 400.0 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 400.0 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: the winch post is gone, on the 35 degree hill [put 0.8 cm away; then jolt 4.90 g (first step 0.04), up 0.10 m/s, down 2.37 m/s, moves 568.7 cm, 4 wheels down, ends at 0.15 m/s, tilted by 12.1]
+DRIVECHECK PASSED
+# save-again
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS ten restarts on the 25 degree hill do not move it on and on [cm after each: 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0; turned 0.0 degrees]
+DRIVECHECK PASS ten restarts on the rocks do not move it on and on [cm after each: 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0; turned 0.0 degrees]
+DRIVECHECK PASS backs out of deep mud after a restart too [14.6 m in 12 s, 14.6 m with its own ruts still there]
+DRIVECHECK PASS saved while driving: stands there after the restart [37 km/h, 0 cm away]
+DRIVECHECK PASSED
+# save-files
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS a damaged save: the one before it counts, and the player is told [The last save was damaged. The one before it is used.]
+DRIVECHECK PASS a save out of reach: nothing is saved, and the player is told [Your progress cannot be read right now. The game keeps trying. Until then nothing is saved.]
+DRIVECHECK PASS once it can be read again, the progress is back by itself [700]
+DRIVECHECK PASS a save from a newer game stays as it is []
+DRIVECHECK PASS a parked truck is not written again and again [0 writes in 6 autosaves]
+DRIVECHECK PASS a pause has saved when it returns, and what follows writes nothing more [1 writes]
+DRIVECHECK PASS loaded Supplies [1800 kg]
+DRIVECHECK meter saving parked: 7 s, 60.0 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.8, 99 % 16.8, late 0.00 % | main thread ms: mean 9.8, median 9.7, 95 % 11.9, worst 17.2 | GPU ms: mean 14.8, median 14.8, 95 % 15.2, worst 16.9
+DRIVECHECK meter saving parked, physics: a step ms: mean 0.677, median 0.686, 95 % 0.957, worst 1.275 | a frame ms: mean 1.13, median 1.17, 95 % 1.58, worst 1.93 | steps a frame: mean 1.66, most 2 | game time 100.17 % of real time
+DRIVECHECK meter saving parked, memory: garbage KB a frame: mean 6.3, median 4.5, 95 % 23.9, worst 24.4 | 2 collections | 132 MB used by Unity, 17 MB by scripts | 23 saves, frames with one ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7
+DRIVECHECK PASS what saving costs parked [main thread mean 0.13, median 0.13, 95 % 0.18, worst 0.18 ms; middle frame with a save 16.7 ms, of all 16.7; 2 files, 2403 bytes]
+DRIVECHECK meter saving while driving: 7 s, 60.0 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.9, 99 % 16.8, late 0.00 % | main thread ms: mean 9.8, median 9.8, 95 % 11.5, worst 19.3 | GPU ms: mean 14.1, median 14.2, 95 % 15.0, worst 16.2
+DRIVECHECK meter saving while driving, physics: a step ms: mean 0.695, median 0.714, 95 % 0.966, worst 1.127 | a frame ms: mean 1.15, median 1.21, 95 % 1.63, worst 1.93 | steps a frame: mean 1.66, most 2 | game time 100.19 % of real time
+DRIVECHECK meter saving while driving, memory: garbage KB a frame: mean 6.5, median 4.5, 95 % 22.7, worst 45.1 | 2 collections | 133 MB used by Unity, 17 MB by scripts | 23 saves, frames with one ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.8
+DRIVECHECK PASS what saving costs while driving [main thread mean 0.12, median 0.12, 95 % 0.14, worst 0.14 ms; middle frame with a save 16.7 ms, of all 16.7; 2 files, 1978 bytes]
+DRIVECHECK PASSED
+# save-two
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS two trucks of one kind share nothing [pressure 2.4, travel 0.45, standing True; 126 and 126 lines]
+DRIVECHECK PASS the name of the asset does not matter to saved games [heavy-6x6]
+DRIVECHECK PASS the test truck is a truck []
+DRIVECHECK PASS progress made with another truck: the money stays, this one stands at the start [500, at 0.0 -20.0]
+DRIVECHECK PASS it is built with every value of its description [104 values, 4 wheels, 5.2 t]
+DRIVECHECK PASS its four wheels carry it [51.0 of 51.0 kN, the heaviest 14.6 kN, springs 17 % in]
+DRIVECHECK PASS it drives off and stops [107 m in 12 s, 51 km/h]
+DRIVECHECK PASS it steers to the right with both axles [62 degrees in 4 s]
+DRIVECHECK PASS it climbs the 25 degree hill with all wheels [7.0 m up]
+DRIVECHECK PASS loaded Supplies [1800 kg]
+DRIVECHECK PASS cargo adds its weight to this truck [7.0 t]
+DRIVECHECK PASS restored two axles, on the 25 degree hill, with cargo [7.0 t, leaning 26 degrees, 4 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 3.1 N, springs 0.002 mm, depth 0.000 mm, tyres 0.001 mm; by itself 0.000 mm, 0.0000 degrees, jolt 0.0002 g, wheel load 2.4 N, springs 0.001 mm, depth 0.000 mm, tyres 0.001 mm;
+DRIVECHECK PASS restored two axles, on the rocks [5.2 t, leaning 0 degrees, 4 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 0.2 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.000 mm, 0.0001 degrees, jolt 0.0002 g, wheel load 0.7 N, springs 0.002 mm, depth 0.000 mm, tyres 0.002 mm; money, job, route, sw
+DRIVECHECK PASS its own winch holds it on the 35 degree hill [28 kN]
+DRIVECHECK PASS restored two axles, hanging on the winch on the 35 degree hill [5.2 t, leaning 35 degrees, 4 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.001 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 1.9 N, springs 0.001 mm, depth 0.000 mm, tyres 0.001 mm; by itself 0.004 mm, 0.0004 degrees, jolt 0.0009 g, wheel load 5.0 N, springs 0.009 mm, depth 0.000 mm, tyres 
+DRIVECHECK PASS the file names its kind [test-4x4, truck-1, 1]
+DRIVECHECK PASS playing with a truck never changes its description []
+DRIVECHECK PASS the usual truck is back, whole [heavy-6x6]
+DRIVECHECK PASSED
+# save-work
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS a new job, cargo and place are there [286 m, par 70 s, pays 330 + 80; 24 parts at the place]
+DRIVECHECK PASS a place with another name keeps its buildings [27 parts]
+DRIVECHECK PASS loaded Test honey [1234 kg]
+DRIVECHECK PASS the new job goes on after a restart [93.0 % whole, 10734 kg]
+DRIVECHECK PASS the new job is paid [387, for 93 % of 330 and 80]
+DRIVECHECK PASS play never changes the lists []
+DRIVECHECK PASS loaded Test honey [1234 kg]
+DRIVECHECK PASS a job the game no longer has: money and all results stay, the bed is empty [687, best 387]
+DRIVECHECK PASS loaded Rock samples [3200 kg]
+DRIVECHECK PASS other order, other names: the same job goes on [samples-radio, was number 7, is 2]
+DRIVECHECK PASS other order, other names: weight, damage and clock [3200 kg, 97.2 % whole, 6.6 s]
+DRIVECHECK PASS other order, other names: money and best results by job [500, 4 jobs]
+DRIVECHECK PASS paid exactly once, also over a restart [860, for 97.2 % of 700 and 180]
+DRIVECHECK PASS back in the usual order: best results by job [samples-radio 860]
+DRIVECHECK PASSED
+# vehicle
+DRIVECHECK PASS the values of the truck are written down [125 values]
+DRIVECHECK PASS the truck has every value of its description []
+DRIVECHECK PASS every surface in the scene says what it is [261 surfaces, 0 without]
+DRIVECHECK PASS the drive covers ground [110.0 m, last 40 s: -2.495 0.699 16.767, 0.002 m/s, all steps 568420cd]
+DRIVECHECK PASS the same drive gives the same bits again [40 s: -2.495 0.699 16.767, 0.002 m/s, all steps 568420cd]
+DRIVECHECK PASSED
+# lock and away, corrected test
+15:06:15 locked for 10 s
+DRIVECHECK PASS loaded Radio parts [650 kg]
+DRIVECHECK resume 22.03 s: ready
+DRIVECHECK resume 35.43 s: pause True, resolution 0.85, 3 saves, money 100
+DRIVECHECK meter before leaving: 13 s, 59.7 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 33.3, 99 % 16.8, late 0.12 % | main thread ms: mean 9.0, median 9.4, 95 % 11.2, worst 12.9 | GPU ms: mean 11.3, median 11.4, 95 % 11.5, worst 13.3
+DRIVECHECK resume 35.47 s: focus False
+DRIVECHECK resume 45.55 s: focus True
+DRIVECHECK resume 45.56 s: pause False, resolution 0.85, 4 saves, money 100
+DRIVECHECK resume 46.74 s: after 60 frames the truck has moved 0.00 cm
+DRIVECHECK meter back, up to frame 60: 1 s, 49.9 frames a second, scale 0.85 | frame ms: mean 18.3, median 16.7, 95 % 33.3, worst 50.0, 99 % 50.0, late 8.33 % | main thread ms: mean 7.9, median 5.3, 95 % 29.4, worst 48.0 | GPU ms: mean 10.3, median 11.0, 95 % 11.3, worst 12.4
+DRIVECHECK meter back, up to frame 300: 4 s, 59.8 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.8, 99 % 16.7, late 0.00 % | main thread ms: mean 6.7, median 6.8, 95 % 8.8, worst 11.2 | GPU ms: mean 6.2, median 6.2, 95 % 6.5, worst 7.9
+DRIVECHECK meter back, up to frame 900: 10 s, 59.9 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.8, 99 % 16.7, late 0.00 % | main thread ms: mean 7.6, median 7.6, 95 % 9.1, worst 14.9 | GPU ms: mean 6.3, median 6.3, 95 % 6.5, worst 8.3
+15:06:49 Home for 180 s
+DRIVECHECK resume 69.77 s: pause True, resolution 0.85, 5 saves, money 101
+DRIVECHECK meter before leaving: 9 s, 59.6 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 50.0, 99 % 16.7, late 0.19 % | main thread ms: mean 7.3, median 7.3, 95 % 9.0, worst 12.5 | GPU ms: mean 6.3, median 6.3, 95 % 6.5, worst 8.1
+DRIVECHECK resume 69.79 s: focus False
+DRIVECHECK resume 249.91 s: focus True
+DRIVECHECK resume 249.93 s: pause False, resolution 0.85, 6 saves, money 101
+DRIVECHECK resume 251.06 s: after 60 frames the truck has moved 0.00 cm
+DRIVECHECK meter back, up to frame 60: 1 s, 52.3 frames a second, scale 0.85 | frame ms: mean 17.5, median 16.7, 95 % 16.7, worst 33.3, 99 % 33.3, late 5.00 % | main thread ms: mean 6.2, median 5.2, 95 % 10.7, worst 37.9 | GPU ms: mean 11.2, median 11.1, 95 % 14.6, worst 14.7
+DRIVECHECK meter back, up to frame 300: 4 s, 59.7 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.8, 99 % 16.7, late 0.00 % | main thread ms: mean 8.2, median 9.1, 95 % 11.0, worst 12.4 | GPU ms: mean 11.3, median 11.4, 95 % 11.4, worst 12.6
+DRIVECHECK meter back, up to frame 900: 10 s, 59.9 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.8, 99 % 16.7, late 0.00 % | main thread ms: mean 9.7, median 9.9, 95 % 11.3, worst 14.1 | GPU ms: mean 11.4, median 11.4, 95 % 11.5, worst 13.2
+15:10:13 five times quickly
+DRIVECHECK resume 273.68 s: pause True, resolution 0.85, 7 saves, money 102
+DRIVECHECK meter before leaving: 9 s, 59.8 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 17.0, 99 % 16.8, late 0.00 % | main thread ms: mean 9.6, median 9.8, 95 % 11.2, worst 13.8 | GPU ms: mean 11.4, median 11.4, 95 % 11.5, worst 13.3
+DRIVECHECK resume 273.71 s: focus False
+DRIVECHECK resume 275.33 s: focus True
+DRIVECHECK resume 275.33 s: pause False, resolution 0.85, 8 saves, money 102
+DRIVECHECK resume 276.39 s: after 60 frames the truck has moved 0.00 cm
+DRIVECHECK meter back, up to frame 60: 1 s, 56.0 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7, 99 % 16.7, late 0.00 % | main thread ms: mean 5.5, median 5.3, 95 % 7.7, worst 9.7 | GPU ms: mean 11.1, median 11.1, 95 % 11.2, worst 12.1
+DRIVECHECK resume 277.38 s: pause True, resolution 0.85, 8 saves, money 103
+DRIVECHECK meter before leaving: 1 s, 57.7 frames a second, scale 0.85 | frame ms: mean 17.0, median 16.7, 95 % 16.7, worst 33.3, 99 % 33.3, late 1.79 % | main thread ms: mean 5.3, median 5.2, 95 % 6.8, worst 7.5 | GPU ms: mean 11.2, median 11.2, 95 % 11.2, worst 12.5
+DRIVECHECK resume 277.41 s: focus False
+DRIVECHECK resume 279.03 s: focus True
+DRIVECHECK resume 279.04 s: pause False, resolution 0.85, 9 saves, money 103
+DRIVECHECK resume 280.09 s: after 60 frames the truck has moved 0.00 cm
+DRIVECHECK meter back, up to frame 60: 1 s, 56.1 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7, 99 % 16.7, late 0.00 % | main thread ms: mean 5.9, median 5.3, 95 % 11.4, worst 15.5 | GPU ms: mean 11.1, median 11.1, 95 % 11.9, worst 12.3
+DRIVECHECK resume 281.11 s: pause True, resolution 0.85, 9 saves, money 104
+DRIVECHECK meter before leaving: 1 s, 57.9 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7, 99 % 16.7, late 0.00 % | main thread ms: mean 5.2, median 5.1, 95 % 6.5, worst 7.6 | GPU ms: mean 11.2, median 11.1, 95 % 11.2, worst 12.7
+DRIVECHECK resume 281.14 s: focus False
+DRIVECHECK resume 282.74 s: focus True
+DRIVECHECK resume 282.75 s: pause False, resolution 0.85, 10 saves, money 104
+DRIVECHECK resume 283.83 s: after 60 frames the truck has moved 0.00 cm
+DRIVECHECK meter back, up to frame 60: 1 s, 54.5 frames a second, scale 0.85 | frame ms: mean 17.2, median 16.7, 95 % 16.7, worst 50.0, 99 % 50.0, late 1.67 % | main thread ms: mean 5.9, median 5.2, 95 % 9.0, worst 30.0 | GPU ms: mean 11.1, median 11.1, 95 % 11.2, worst 12.1
+DRIVECHECK resume 284.83 s: pause True, resolution 0.85, 10 saves, money 105
+DRIVECHECK meter before leaving: 1 s, 58.6 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7, 99 % 16.7, late 0.00 % | main thread ms: mean 5.2, median 5.1, 95 % 6.3, worst 7.0 | GPU ms: mean 11.1, median 11.1, 95 % 11.2, worst 12.3
+DRIVECHECK resume 284.86 s: focus False
+DRIVECHECK resume 286.46 s: focus True
+DRIVECHECK resume 286.46 s: pause False, resolution 0.85, 11 saves, money 105
+DRIVECHECK resume 287.54 s: after 60 frames the truck has moved 0.00 cm
+DRIVECHECK meter back, up to frame 60: 1 s, 55.2 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7, 99 % 16.7, late 0.00 % | main thread ms: mean 6.1, median 5.2, 95 % 16.1, worst 17.8 | GPU ms: mean 11.1, median 11.1, 95 % 11.2, worst 12.8
+DRIVECHECK resume 288.53 s: pause True, resolution 0.85, 11 saves, money 106
+DRIVECHECK meter before leaving: 1 s, 57.3 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7, 99 % 16.7, late 0.00 % | main thread ms: mean 5.0, median 4.9, 95 % 6.8, worst 7.0 | GPU ms: mean 11.1, median 11.1, 95 % 11.2, worst 12.5
+DRIVECHECK resume 288.57 s: focus False
+DRIVECHECK resume 290.20 s: focus True
+DRIVECHECK resume 290.21 s: pause False, resolution 0.85, 12 saves, money 106
+DRIVECHECK resume 291.29 s: after 60 frames the truck has moved 0.00 cm
+DRIVECHECK meter back, up to frame 60: 1 s, 54.9 frames a second, scale 0.85 | frame ms: mean 16.9, median 16.7, 95 % 16.7, worst 33.3, 99 % 33.3, late 1.67 % | main thread ms: mean 5.8, median 5.4, 95 % 8.2, worst 23.0 | GPU ms: mean 11.1, median 11.1, 95 % 11.2, worst 12.6
+DRIVECHECK meter back, up to frame 300: 4 s, 59.8 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.8, 99 % 16.8, late 0.00 % | main thread ms: mean 8.4, median 9.1, 95 % 11.1, worst 11.8 | GPU ms: mean 11.3, median 11.4, 95 % 11.5, worst 12.6
+DRIVECHECK meter back, up to frame 900: 10 s, 60.0 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7, 99 % 16.7, late 0.00 % | main thread ms: mean 9.6, median 9.9, 95 % 11.3, worst 12.8 | GPU ms: mean 11.4, median 11.4, 95 % 11.5, worst 13.4
+15:10:56 ended by Android in the background
+15:10:58 it is gone
+DRIVECHECK PASS ended in the background: all is as it was when the app was left [left with 107 1 radio-ridge Carrying 650 34.044 5.334 29.385; back with 107 1 radio-ridge Carrying 650 34.044 5.334 29.385; then moves 0.000 mm]
+DRIVECHECK PASSED
+15:11:40 swiped away
+15:11:42 it is gone
+DRIVECHECK PASS ended in the background: all is as it was when the app was left [left with 100 1 radio-ridge Carrying 650 34.044 5.334 29.385; back with 100 1 radio-ridge Carrying 650 34.044 5.334 29.385; then moves 0.000 mm]
+DRIVECHECK PASSED
+# save-session
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS loaded Supplies [1800 kg]
+DRIVECHECK PASS loaded Supplies [1800 kg]
+DRIVECHECK PASS the same session gives the same again [28 and 28 lines]
+DRIVECHECK PASSED
+# play20: only the first 8 minutes count, then the game was put away by hand for 11 minutes and the test was ended
+DRIVECHECK meter minute 1: 60 s, 60.0 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 33.3, 99 % 16.7, late 0.03 % | main thread ms: mean 8.6, median 8.7, 95 % 10.1, worst 29.0 | GPU ms: mean 12.4, median 12.3, 95 % 14.3, worst 16.2
+DRIVECHECK meter minute 1, physics: a step ms: mean 0.933, median 0.950, 95 % 1.215, worst 4.882 | a frame ms: mean 1.56, median 1.68, 95 % 2.20, worst 5.64 | steps a frame: mean 1.67, most 4 | game time 100.02 % of real time
+DRIVECHECK meter minute 1, memory: garbage KB a frame: mean 3.5, median 3.1, 95 % 5.5, worst 76.9 | 9 collections | 132 MB used by Unity, 17 MB by scripts | 3 saves, frames with one ms: mean 20.0, median 16.7, 95 % 33.3, worst 33.3
+DRIVECHECK PASS job 1 Food and tools for the loggers [234 of 241 m in 69 s of 90, cargo 100 % whole, strain 0.92, tilt 10, slow 0 s, paid 440]
+DRIVECHECK meter minute 2: 60 s, 59.8 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 33.4, 99 % 16.8, late 0.28 % | main thread ms: mean 9.1, median 9.2, 95 % 11.5, worst 19.9 | GPU ms: mean 14.4, median 15.1, 95 % 17.0, worst 18.9
+DRIVECHECK meter minute 2, physics: a step ms: mean 1.073, median 1.025, 95 % 1.844, worst 8.594 | a frame ms: mean 1.79, median 1.77, 95 % 3.45, worst 11.20 | steps a frame: mean 1.67, most 4 | game time 100.01 % of real time
+DRIVECHECK meter minute 2, memory: garbage KB a frame: mean 3.5, median 2.9, 95 % 5.3, worst 69.9 | 9 collections | 132 MB used by Unity, 17 MB by scripts | 4 saves, frames with one ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7
+DRIVECHECK PASS job 2 Logs for the depot [234 of 241 m in 66 s of 90, cargo 100 % whole, strain 0.87, tilt 10, slow 0 s, paid 460]
+DRIVECHECK meter minute 3: 60 s, 55.9 frames a second, scale 0.85 | frame ms: mean 17.9, median 16.7, 95 % 33.3, worst 33.5, 99 % 33.3, late 7.36 % | main thread ms: mean 9.4, median 9.4, 95 % 11.8, worst 24.3 | GPU ms: mean 14.9, median 14.4, 95 % 19.6, worst 21.7
+DRIVECHECK meter minute 3, physics: a step ms: mean 0.857, median 0.860, 95 % 1.150, worst 4.684 | a frame ms: mean 1.53, median 1.58, 95 % 2.67, worst 7.52 | steps a frame: mean 1.79, most 4 | game time 100.02 % of real time
+DRIVECHECK meter minute 3, memory: garbage KB a frame: mean 3.4, median 2.9, 95 % 4.5, worst 64.1 | 7 collections | 132 MB used by Unity, 18 MB by scripts | 5 saves, frames with one ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7
+DRIVECHECK meter minute 4: 60 s, 60.0 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 33.3, 99 % 16.7, late 0.03 % | main thread ms: mean 8.8, median 8.9, 95 % 10.2, worst 21.5 | GPU ms: mean 12.3, median 12.0, 95 % 14.0, worst 16.1
+DRIVECHECK meter minute 4, physics: a step ms: mean 0.898, median 0.908, 95 % 1.208, worst 2.897 | a frame ms: mean 1.50, median 1.61, 95 % 2.10, worst 3.37 | steps a frame: mean 1.67, most 3 | game time 100.03 % of real time
+DRIVECHECK meter minute 4, memory: garbage KB a frame: mean 3.9, median 3.0, 95 % 5.1, worst 87.4 | 9 collections | 132 MB used by Unity, 18 MB by scripts | 2 saves, frames with one ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7
+DRIVECHECK meter minute 5: 60 s, 60.0 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.9, 99 % 16.7, late 0.00 % | main thread ms: mean 8.6, median 8.7, 95 % 10.1, worst 21.0 | GPU ms: mean 12.7, median 12.5, 95 % 14.0, worst 15.6
+DRIVECHECK meter minute 5, physics: a step ms: mean 0.993, median 1.018, 95 % 1.272, worst 4.758 | a frame ms: mean 1.66, median 1.82, 95 % 2.30, worst 4.98 | steps a frame: mean 1.67, most 2 | game time 100.01 % of real time
+DRIVECHECK meter minute 5, memory: garbage KB a frame: mean 3.2, median 3.0, 95 % 4.6, worst 25.4 | 7 collections | 132 MB used by Unity, 18 MB by scripts | 2 saves, frames with one ms: mean 16.7, median 16.7, 95 % 16.8, worst 16.8
+DRIVECHECK meter minute 6: 60 s, 60.0 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 17.0, 99 % 16.7, late 0.00 % | main thread ms: mean 8.1, median 8.2, 95 % 9.5, worst 19.9 | GPU ms: mean 11.6, median 11.7, 95 % 12.9, worst 14.8
+DRIVECHECK meter minute 6, physics: a step ms: mean 1.002, median 1.023, 95 % 1.256, worst 5.613 | a frame ms: mean 1.67, median 1.85, 95 % 2.29, worst 8.28 | steps a frame: mean 1.67, most 2 | game time 100.02 % of real time
+DRIVECHECK meter minute 6, memory: garbage KB a frame: mean 3.2, median 3.0, 95 % 5.0, worst 24.3 | 8 collections | 132 MB used by Unity, 17 MB by scripts | 2 saves, frames with one ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7
+DRIVECHECK PASS job 3 Fuel for the drill site [415 of 422 m in 196 s of 220, cargo 100 % whole, strain 0.91, tilt 18, slow 1 s, paid 680]
+DRIVECHECK meter minute 7: 60 s, 60.0 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 33.3, 99 % 16.8, late 0.08 % | main thread ms: mean 9.0, median 9.2, 95 % 11.1, worst 18.5 | GPU ms: mean 12.9, median 13.3, 95 % 14.2, worst 22.2
+DRIVECHECK meter minute 7, physics: a step ms: mean 0.951, median 0.962, 95 % 1.274, worst 4.387 | a frame ms: mean 1.59, median 1.67, 95 % 2.25, worst 5.03 | steps a frame: mean 1.67, most 4 | game time 100.02 % of real time
+DRIVECHECK meter minute 7, memory: garbage KB a frame: mean 3.3, median 2.9, 95 % 4.5, worst 58.7 | 8 collections | 132 MB used by Unity, 17 MB by scripts | 4 saves, frames with one ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7
+DRIVECHECK PASS job 4 Stone from the quarry [235 of 242 m in 91 s of 100, cargo 100 % whole, strain 0.80, tilt 9, slow 0 s, paid 590]
+DRIVECHECK meter minute 8: 60 s, 60.0 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 17.1, 99 % 16.7, late 0.00 % | main thread ms: mean 8.9, median 8.9, 95 % 10.8, worst 18.8 | GPU ms: mean 13.8, median 13.8, 95 % 15.8, worst 17.5
+DRIVECHECK meter minute 8, physics: a step ms: mean 0.892, median 0.900, 95 % 1.208, worst 5.360 | a frame ms: mean 1.49, median 1.59, 95 % 2.10, worst 6.00 | steps a frame: mean 1.67, most 2 | game time 100.00 % of real time
+DRIVECHECK meter minute 8, memory: garbage KB a frame: mean 3.3, median 2.9, 95 % 4.4, worst 87.7 | 7 collections | 132 MB used by Unity, 18 MB by scripts | 4 saves, frames with one ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7
+# memory Android counts during it: time, RssAnon in kB, VmSwap in kB
+14:45:26 352952 10000
+14:45:56 354388 9996
+14:51:56 365104 9996
+14:52:26 365716 9996
+14:52:56 366120 9996

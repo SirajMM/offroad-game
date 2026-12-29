@@ -1,0 +1,29 @@
+# What each part of the picture costs on a Galaxy S23 Ultra, 29 December 2026: the same game on Unity 6000.0 and 6000.3, one run each, truck standing in the forest.
+# 6000.0
+DRIVECHECK cost everything: 16.7 ms a frame, GPU 13.1, main thread 8.1, render thread 4.0
+DRIVECHECK cost resolution 65 %: 16.7 ms a frame, GPU 13.8, main thread 8.2, render thread 4.1
+DRIVECHECK cost resolution 100 %: 16.7 ms a frame, GPU 15.1, main thread 7.8, render thread 4.0
+DRIVECHECK cost no edge smoothing: 16.7 ms a frame, GPU 11.5, main thread 8.4, render thread 4.1
+DRIVECHECK cost full edge smoothing: 16.7 ms a frame, GPU 14.8, main thread 8.5, render thread 4.2
+DRIVECHECK cost no shadows: 16.6 ms a frame, GPU 13.8, main thread 7.0, render thread 3.4
+DRIVECHECK cost no needles: 16.7 ms a frame, GPU 12.8, main thread 7.5, render thread 3.4
+DRIVECHECK cost no trees beyond 80 m: 16.7 ms a frame, GPU 11.3, main thread 7.5, render thread 3.5
+DRIVECHECK cost no land: 16.7 ms a frame, GPU 12.5, main thread 8.0, render thread 3.6
+DRIVECHECK cost no grading: 16.7 ms a frame, GPU 12.8, main thread 8.2, render thread 3.2
+DRIVECHECK cost no HDR: 16.7 ms a frame, GPU 13.1, main thread 8.5, render thread 4.2
+DRIVECHECK cost everything again: 16.7 ms a frame, GPU 13.1, main thread 8.4, render thread 4.1
+DRIVECHECK cost PASSED
+# 6000.3
+DRIVECHECK cost everything: 16.7 ms a frame, GPU 13.0, main thread 7.9, render thread 4.1
+DRIVECHECK cost resolution 65 %: 16.6 ms a frame, GPU 13.3, main thread 8.9, render thread 4.5
+DRIVECHECK cost resolution 100 %: 16.7 ms a frame, GPU 15.1, main thread 8.3, render thread 4.3
+DRIVECHECK cost no edge smoothing: 16.7 ms a frame, GPU 11.6, main thread 8.4, render thread 4.2
+DRIVECHECK cost full edge smoothing: 16.7 ms a frame, GPU 14.9, main thread 8.4, render thread 4.3
+DRIVECHECK cost no shadows: 16.8 ms a frame, GPU 13.3, main thread 7.1, render thread 3.3
+DRIVECHECK cost no needles: 16.6 ms a frame, GPU 12.6, main thread 6.4, render thread 3.0
+DRIVECHECK cost no trees beyond 80 m: 16.7 ms a frame, GPU 11.6, main thread 7.3, render thread 3.5
+DRIVECHECK cost no land: 16.7 ms a frame, GPU 12.5, main thread 8.1, render thread 3.6
+DRIVECHECK cost no grading: 16.7 ms a frame, GPU 13.0, main thread 8.1, render thread 3.2
+DRIVECHECK cost no HDR: 16.7 ms a frame, GPU 13.1, main thread 8.5, render thread 4.3
+DRIVECHECK cost everything again: 16.7 ms a frame, GPU 13.1, main thread 8.4, render thread 4.3
+DRIVECHECK cost PASSED

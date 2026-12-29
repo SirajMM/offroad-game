@@ -390,9 +390,9 @@ gitGraph
 
 | | Task | Workstream | Needs from the owner |
 |---|---|---|---|
-| 1 | Phase 1.4 into `main` | 0 | The phone check first, then a yes |
-| 2 | Phone check of phases 1.1 to 1.4, and the missing figures (G3) | 0, G | The S23 Ultra, about two hours |
-| 3 | T0: Unity 6000.3, [tried](plans/unity-6.3.md) on a computer | 0 | A yes or no to the upgrade, after the phone |
+| 1 | Phase 1.4 into `main`. The [phone check](testing.md#phase-14-the-map-and-the-start-taken-apart) passed, 20 minutes without a break are open | 0 | A yes |
+| 2 | Memory that grows on a phone ([D27](technical-debt.md)): find out why; with it 20 minutes without a break and unplugged (G3) | 0, G | The S23 Ultra, about an hour |
+| 3 | T0: Unity 6000.3, [tried](plans/unity-6.3.md) on a computer, on a phone in part | 0 | A yes to the rest of the phone comparison, then to the upgrade |
 | 4 | 0.12: borders, with tests. No change in driving or picture | A | A yes to the plan |
 | 5 | A1, A2: reference data and automatic comparison. No change in driving | A | A yes to the plan |
 | 6 | B3: the look. Agreed on 29 December 2026 | B | Done |

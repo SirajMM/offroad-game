@@ -69,6 +69,6 @@ nothing for one truck; they belong to the large world and to measured needs. **A
 | 4 The asset in Runtime | Done. Unlike planned it holds no picture parts: the shape is still made by code, so there are none |
 | 5 Saved games | Done. The **type** comes from the description. The ID `truck-1` stays with the game: it names the player's own truck, not its kind |
 | 6 Proof that it is data | Done: `save-two` |
-| 7 Documents, build, emulator, phone | **The phone is open** |
+| 7 Documents, build, emulator, phone | Done. The phone together with [phase 1.4](../testing.md#phase-14-the-map-and-the-start-taken-apart) |
 
 Left out on purpose: the five setups for springs and tyre pressure stay one list for all trucks, as they count relative to the weight.

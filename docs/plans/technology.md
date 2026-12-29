@@ -22,7 +22,7 @@ support was not found. The project uses 6.0.
 | **6000.3 LTS** (to try first) | Supported for another year. Has world-space UI Toolkit and Mesh LOD (since [6.2](https://docs.unity3d.com/6000.2/Documentation/Manual/WhatsNewUnity62.html)) and own materials in UI Toolkit ([6.3](https://docs.unity.com/en-us/engine/6000.3/manual/whats-new/unity63)) | The old way of drawing in URP [is removed](https://docs.unity.com/en-us/engine/6000.3/manual/upgrade-guides/upgrade-guide-unity63). Our project does not use it and has no render passes of its own (from the settings) |
 | 6000.7 LTS | Newest | Not looked at yet; youngest, so more surprises |
 
-**Tried on 29 December 2026:** [result](unity-6.3.md). The comparison on a phone is open. **An upgrade needs the owner's yes.**
+**Tried on 29 December 2026:** [result](unity-6.3.md). The comparison on a phone is begun, not finished. **An upgrade needs the owner's yes.**
 
 ## T1. Buttons, menus and driving display
 

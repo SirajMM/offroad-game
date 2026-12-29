@@ -1,0 +1,243 @@
+# What fills the memory on a Galaxy S23 Ultra (12 GB, Android 17), 29 December 2026, plugged in: development builds of the same game on Unity 6000.0 and 6000.3.
+# Unity 6000.0
+ App Summary
+           Java Heap:    10456                          32372
+         Native Heap:    32108                          34572
+                Code:    62080                         155140
+            Graphics:   313372                         313376
+       Private Other:   236020
+              System:    13308
+           TOTAL PSS:   669008            TOTAL RSS:   773372       TOTAL SWAP PSS:       29
+RssAnon: 311 MB  RssFile: 117 MB  RssShmem: 80 MB  VmSwap: 9 MB  counted by Android: 321 MB
+ App Summary
+           Java Heap:    10356                          32272
+         Native Heap:    32428                          34892
+                Code:    60872                         153876
+            Graphics:   316552                         316556
+       Private Other:   236176
+              System:    13146
+           TOTAL PSS:   671194            TOTAL RSS:   775664       TOTAL SWAP PSS:       29
+RssAnon: 311 MB  RssFile: 116 MB  RssShmem: 83 MB  VmSwap: 9 MB  counted by Android: 321 MB
+ App Summary
+           Java Heap:    10356                          32272
+         Native Heap:    33072                          35536
+                Code:    60976                         153948
+            Graphics:   317688                         317692
+       Private Other:   235856
+              System:    13130
+           TOTAL PSS:   672742            TOTAL RSS:   777196       TOTAL SWAP PSS:       29
+RssAnon: 311 MB  RssFile: 116 MB  RssShmem: 84 MB  VmSwap: 9 MB  counted by Android: 321 MB
+ App Summary
+           Java Heap:    10356                          32272
+         Native Heap:    33668                          36132
+                Code:    60816                         153160
+            Graphics:   317924                         317928
+       Private Other:   236664
+              System:    12965
+           TOTAL PSS:   674057            TOTAL RSS:   778048       TOTAL SWAP PSS:       29
+RssAnon: 313 MB  RssFile: 116 MB  RssShmem: 84 MB  VmSwap: 9 MB  counted by Android: 322 MB
+ App Summary
+           Java Heap:    10356                          32272
+         Native Heap:    34340                          36804
+                Code:    60860                         153100
+            Graphics:   318816                         318820
+       Private Other:   236664
+              System:    12940
+           TOTAL PSS:   675640            TOTAL RSS:   779552       TOTAL SWAP PSS:       29
+RssAnon: 314 MB  RssFile: 115 MB  RssShmem: 85 MB  VmSwap: 9 MB  counted by Android: 324 MB
+ App Summary
+           Java Heap:    10356                          32272
+         Native Heap:    34976                          37436
+                Code:    60840                         153028
+            Graphics:   319028                         319032
+       Private Other:   235944
+              System:    12884
+           TOTAL PSS:   675692            TOTAL RSS:   779604       TOTAL SWAP PSS:       29
+RssAnon: 314 MB  RssFile: 115 MB  RssShmem: 85 MB  VmSwap: 9 MB  counted by Android: 323 MB
+ App Summary
+           Java Heap:    10360                          32276
+         Native Heap:    35700                          38160
+                Code:    60804                         152856
+            Graphics:   319388                         319392
+       Private Other:   235960
+              System:    12812
+           TOTAL PSS:   676700            TOTAL RSS:   780548       TOTAL SWAP PSS:       28
+RssAnon: 314 MB  RssFile: 115 MB  RssShmem: 85 MB  VmSwap: 9 MB  counted by Android: 324 MB
+DRIVECHECK memory ready: Video Memory Bytes 11301.0, System Total Used Memory 10914.0, System Used Memory 497.0, App Resident Memory 497.0, App Committed Memory 497.0, Total Reserved Memory 459.3, Total Used Memory 288.5, Gfx Used Memory 145.3, Gfx Reserved Memory 145.3, graphics driver, Unity's guess 145.3, Texture Memory 75.5, Profiler Reserved Memory 50.0, Mesh Memory 45.5, Render Textures Byte
+DRIVECHECK memory ready, system: 401 MB: no name 222.7, files 76.2, libraries 44.2, anon:libc 30.2, anon:dalvik 23.2, anon:.bss 1.9, anon:stack 1.6, anon:linker 0.2, anon:thread signal stack 0.1, anon:bionic 0.1, stack 0.1, anon:atexit handlers 0.1
+DRIVECHECK memory thing render target, picture: 47.5 MB in 16
+DRIVECHECK memory thing shaders: 17.6 MB in 50
+DRIVECHECK memory thing mesh, land: 16.1 MB in 270
+DRIVECHECK memory thing mesh, truck and things: 10.3 MB in 280
+DRIVECHECK memory thing mesh, rocks: 9.4 MB in 481
+DRIVECHECK memory thing mesh, mud: 9.1 MB in 200
+DRIVECHECK memory thing texture, land: 7.4 MB in 11
+DRIVECHECK memory thing texture, without a name: 5.6 MB in 155
+DRIVECHECK memory thing parts of objects: 4.3 MB in 13926
+DRIVECHECK memory thing render target, shadows: 4.0 MB in 2
+DRIVECHECK memory thing texture, other: 3.7 MB in 78
+DRIVECHECK memory thing texture, sky and reflections: 2.7 MB in 2
+DRIVECHECK memory thing texture, map: 2.2 MB in 2
+DRIVECHECK memory thing texture, trees: 2.0 MB in 3
+DRIVECHECK memory thing other: Object: 1.2 MB in 13
+DRIVECHECK memory thing objects: 0.8 MB in 4552
+DRIVECHECK memory thing mesh, trees: 0.7 MB in 16
+DRIVECHECK memory thing materials: 0.6 MB in 273
+DRIVECHECK memory thing other: TextAsset: 0.5 MB in 936
+DRIVECHECK memory thing texture, particles: 0.3 MB in 2
+DRIVECHECK memory thing colliders: 0.2 MB in 1396
+DRIVECHECK memory thing texture, font: 0.1 MB in 2
+DRIVECHECK memory thing other: Font: 0.0 MB in 1
+DRIVECHECK memory thing other: FontAsset: 0.0 MB in 145
+DRIVECHECK memory thing other: ComputeShader: 0.0 MB in 1
+DRIVECHECK memory thing other: UniversalRenderPipelineGlobalSettings: 0.0 MB in 1
+DRIVECHECK memory thing other: QualitySettings: 0.0 MB in 1
+DRIVECHECK memory thing other: RuntimeTextSettings: 0.0 MB in 1
+DRIVECHECK memory big 21.2 MB RenderTexture "_CameraTargetAttachment_1968x918_B10G11R11_UFloatPack32_Tex2D_MSAA2x" 1968x918 B10G11R11_UFloatPack32 depth None x2
+DRIVECHECK memory big 21.2 MB RenderTexture "_CameraDepthAttachment_1968x918_D24_UNorm_S8_UInt_Tex2D_MSAA2x" 1968x918 None depth D24_UNorm_S8_UInt x2
+DRIVECHECK memory big 8.0 MB Shader "Hidden/Universal Render Pipeline/UberPost" 
+DRIVECHECK memory big 5.1 MB Shader "Universal Render Pipeline/Lit" 
+DRIVECHECK memory big 4.0 MB RenderTexture "_MainLightShadowmapTexture_2048x1024_Shadowmap" 2048x1024 None depth D16_UNorm x1
+DRIVECHECK memory big 2.2 MB Texture2D "Map" 411x477 RGBA32, 9 sizes, readable
+DRIVECHECK memory big 2.0 MB Texture2D "" 1024x1024 Alpha8, 1 sizes, readable
+DRIVECHECK memory big 2.0 MB Texture2D "" 1024x1024 Alpha8, 1 sizes, readable
+DRIVECHECK memory big 2.0 MB Texture2D "kloofendal_48d_partly_cloudy_puresky_2k" 2048x1024 ETC2_RGBA8, 1 sizes
+DRIVECHECK memory big 1.8 MB RenderTexture "_BloomMipDown0_984x459_B10G11R11_UFloatPack32_Tex2D" 984x459 B10G11R11_UFloatPack32 depth None x1
+DRIVECHECK memory big 1.8 MB RenderTexture "_BloomMipUp0_984x459_B10G11R11_UFloatPack32_Tex2D" 984x459 B10G11R11_UFloatPack32 depth None x1
+DRIVECHECK memory big 1.0 MB Object "AudioManager" 
+DRIVECHECK memory meshes that scripts can still read: 22.1 MB of points and triangles, held a second time for them
+DRIVECHECK memory round 1: Video Memory Bytes 11301.0, System Total Used Memory 10768.0, System Used Memory 511.5, App Resident Memory 511.5, App Committed Memory 511.5, Total Reserved Memory 462.3, Total Used Memory 291.9, Gfx Used Memory 146.8, Gfx Reserved Memory 146.8, graphics driver, Unity's guess 146.8, Texture Memory 75.5, Profiler Reserved Memory 51.0, Mesh Memory 46.5, Render Textures By
+DRIVECHECK memory round 1, system: 414 MB: no name 226.6, files 84.4, libraries 43.5, anon:libc 31.7, anon:dalvik 23.1, anon:.bss 1.9, anon:stack 1.6, anon:linker 0.2, anon:thread signal stack 0.1, anon:bionic 0.1, stack 0.1, anon:atexit handlers 0.1
+DRIVECHECK memory round 2: Video Memory Bytes 11301.0, System Total Used Memory 10850.0, System Used Memory 512.8, App Resident Memory 512.8, App Committed Memory 512.8, Total Reserved Memory 461.8, Total Used Memory 292.7, Gfx Used Memory 146.9, Gfx Reserved Memory 146.9, graphics driver, Unity's guess 146.9, Texture Memory 75.5, Profiler Reserved Memory 51.0, Mesh Memory 46.5, Render Textures By
+DRIVECHECK memory round 2, system: 416 MB: no name 226.4, files 85.6, libraries 43.3, anon:libc 32.8, anon:dalvik 23.1, anon:.bss 1.9, anon:stack 1.6, anon:linker 0.2, anon:thread signal stack 0.1, anon:bionic 0.1, stack 0.1, anon:atexit handlers 0.1
+DRIVECHECK memory round 3: Video Memory Bytes 11301.0, System Total Used Memory 10869.0, System Used Memory 515.9, App Resident Memory 515.9, App Committed Memory 515.9, Total Reserved Memory 462.8, Total Used Memory 291.9, Gfx Used Memory 146.8, Gfx Reserved Memory 146.8, graphics driver, Unity's guess 146.8, Texture Memory 75.5, Profiler Reserved Memory 51.0, Mesh Memory 46.5, Render Textures By
+DRIVECHECK memory round 3, system: 418 MB: no name 227.3, files 86.5, libraries 43.2, anon:libc 33.8, anon:dalvik 23.1, anon:.bss 1.9, anon:stack 1.6, anon:linker 0.2, anon:thread signal stack 0.1, anon:bionic 0.1, stack 0.1, anon:atexit handlers 0.1
+DRIVECHECK memory round 4: Video Memory Bytes 11301.0, System Total Used Memory 10932.0, System Used Memory 516.2, App Resident Memory 516.2, App Committed Memory 516.2, Total Reserved Memory 461.9, Total Used Memory 292.0, Gfx Used Memory 146.8, Gfx Reserved Memory 146.8, graphics driver, Unity's guess 146.8, Texture Memory 75.5, Profiler Reserved Memory 51.0, Mesh Memory 46.5, Render Textures By
+DRIVECHECK memory round 4, system: 419 MB: no name 226.6, files 86.8, libraries 43.1, anon:libc 35.0, anon:dalvik 23.1, anon:.bss 1.9, anon:stack 1.6, anon:linker 0.2, anon:thread signal stack 0.1, anon:bionic 0.1, stack 0.1, anon:atexit handlers 0.1
+DRIVECHECK memory changed since the start: mesh, truck and things +0.8 MB
+DRIVECHECK memory changed since the start: mesh, rocks +0.3 MB
+DRIVECHECK memory cleaned up: Video Memory Bytes 11301.0, System Total Used Memory 10946.0, System Used Memory 516.8, App Resident Memory 516.8, App Committed Memory 516.8, Total Reserved Memory 462.4, Total Used Memory 291.1, Gfx Used Memory 146.8, Gfx Reserved Memory 146.8, graphics driver, Unity's guess 146.8, Texture Memory 75.5, Profiler Reserved Memory 51.0, Mesh Memory 46.5, Render Textures
+DRIVECHECK memory cleaned up, system: 420 MB: no name 227.4, files 86.8, libraries 43.2, anon:libc 35.0, anon:dalvik 23.1, anon:.bss 1.9, anon:stack 1.6, anon:linker 0.2, anon:thread signal stack 0.1, anon:bionic 0.1, stack 0.1, anon:atexit handlers 0.1
+DRIVECHECK PASS memory was looked at [292 MB used by Unity after 4 rounds, +3.5 since the start]
+DRIVECHECK PASSED
+# Unity 6000.3
+ App Summary
+           Java Heap:    10092                          32412
+         Native Heap:    37248                          39712
+                Code:    63916                         159108
+            Graphics:   303128                         303132
+       Private Other:   249688
+              System:    17589
+           TOTAL PSS:   683525            TOTAL RSS:   789900       TOTAL SWAP PSS:       28
+RssAnon: 324 MB  RssFile: 130 MB  RssShmem: 81 MB  VmSwap: 9 MB  counted by Android: 334 MB
+ App Summary
+           Java Heap:     9956                          32276
+         Native Heap:    37424                          39888
+                Code:    63772                         159732
+            Graphics:   307756                         307760
+       Private Other:   249892
+              System:    17960
+           TOTAL PSS:   688624            TOTAL RSS:   795392       TOTAL SWAP PSS:       28
+RssAnon: 324 MB  RssFile: 130 MB  RssShmem: 84 MB  VmSwap: 9 MB  counted by Android: 334 MB
+ App Summary
+           Java Heap:     9956                          32276
+         Native Heap:    38008                          40472
+                Code:    63816                         159776
+            Graphics:   309236                         309240
+       Private Other:   249328
+              System:    17951
+           TOTAL PSS:   690183            TOTAL RSS:   796960       TOTAL SWAP PSS:       28
+RssAnon: 324 MB  RssFile: 130 MB  RssShmem: 86 MB  VmSwap: 9 MB  counted by Android: 334 MB
+ App Summary
+           Java Heap:     9956                          32276
+         Native Heap:    38756                          41220
+                Code:    62116                         158352
+            Graphics:   309780                         309784
+       Private Other:   250028
+              System:    17889
+           TOTAL PSS:   690413            TOTAL RSS:   797528       TOTAL SWAP PSS:       28
+RssAnon: 326 MB  RssFile: 128 MB  RssShmem: 86 MB  VmSwap: 9 MB  counted by Android: 335 MB
+ App Summary
+           Java Heap:     9956                          32276
+         Native Heap:    39416                          41880
+                Code:    62168                         158404
+            Graphics:   310544                         310548
+       Private Other:   250036
+              System:    17890
+           TOTAL PSS:   691898            TOTAL RSS:   799012       TOTAL SWAP PSS:       28
+RssAnon: 327 MB  RssFile: 128 MB  RssShmem: 87 MB  VmSwap: 9 MB  counted by Android: 336 MB
+ App Summary
+           Java Heap:     9956                          32276
+         Native Heap:    40028                          42492
+                Code:    62032                         158372
+            Graphics:   310704                         310708
+       Private Other:   249176
+              System:    17918
+           TOTAL PSS:   691702            TOTAL RSS:   799128       TOTAL SWAP PSS:       28
+RssAnon: 326 MB  RssFile: 128 MB  RssShmem: 87 MB  VmSwap: 9 MB  counted by Android: 336 MB
+ App Summary
+           Java Heap:     9956                          32276
+         Native Heap:    40720                          43184
+                Code:    59712                         155176
+            Graphics:   310816                         310820
+       Private Other:   249112
+              System:    17738
+           TOTAL PSS:   689954            TOTAL RSS:   796684       TOTAL SWAP PSS:       28
+RssAnon: 327 MB  RssFile: 125 MB  RssShmem: 87 MB  VmSwap: 9 MB  counted by Android: 337 MB
+DRIVECHECK memory ready: Video Memory Bytes 11301.0, System Total Used Memory 10945.0, App Committed Memory 530.9, System Used Memory 521.2, App Resident Memory 521.2, Total Reserved Memory 458.9, Total Used Memory 295.5, Gfx Used Memory 145.3, Gfx Reserved Memory 145.3, graphics driver, Unity's guess 145.3, Texture Memory 75.5, Profiler Reserved Memory 50.0, Mesh Memory 45.6, Render Textures Byte
+DRIVECHECK memory ready, system: 425 MB: no name 229.6, files 76.0, libraries 58.3, anon:libc 35.3, anon:dalvik 21.2, anon:.bss 2.2, anon:stack 1.8, anon:linker 0.2, anon:bionic 0.1, anon:thread signal stack 0.1, stack 0.1, anon:atexit handlers 0.1
+DRIVECHECK memory thing render target, picture: 47.5 MB in 16
+DRIVECHECK memory thing shaders: 17.7 MB in 53
+DRIVECHECK memory thing mesh, land: 16.1 MB in 270
+DRIVECHECK memory thing mesh, truck and things: 10.3 MB in 280
+DRIVECHECK memory thing mesh, rocks: 9.4 MB in 481
+DRIVECHECK memory thing mesh, mud: 9.1 MB in 200
+DRIVECHECK memory thing texture, land: 7.4 MB in 11
+DRIVECHECK memory thing texture, without a name: 5.6 MB in 155
+DRIVECHECK memory thing parts of objects: 4.5 MB in 13926
+DRIVECHECK memory thing render target, shadows: 4.0 MB in 2
+DRIVECHECK memory thing texture, other: 3.7 MB in 78
+DRIVECHECK memory thing texture, sky and reflections: 2.7 MB in 2
+DRIVECHECK memory thing texture, map: 2.2 MB in 2
+DRIVECHECK memory thing texture, trees: 2.0 MB in 3
+DRIVECHECK memory thing other: Object: 1.2 MB in 13
+DRIVECHECK memory thing objects: 0.8 MB in 4552
+DRIVECHECK memory thing mesh, trees: 0.7 MB in 16
+DRIVECHECK memory thing materials: 0.6 MB in 245
+DRIVECHECK memory thing other: TextAsset: 0.5 MB in 971
+DRIVECHECK memory thing texture, particles: 0.3 MB in 2
+DRIVECHECK memory thing colliders: 0.2 MB in 1396
+DRIVECHECK memory thing other: ComputeShader: 0.2 MB in 2
+DRIVECHECK memory thing texture, font: 0.1 MB in 2
+DRIVECHECK memory thing other: Font: 0.0 MB in 1
+DRIVECHECK memory thing other: FontAsset: 0.0 MB in 145
+DRIVECHECK memory thing other: UniversalRenderPipelineGlobalSettings: 0.0 MB in 1
+DRIVECHECK memory thing other: QualitySettings: 0.0 MB in 1
+DRIVECHECK memory thing other: Vignette: 0.0 MB in 4
+DRIVECHECK memory big 21.2 MB RenderTexture "_CameraTargetAttachment_1968x918_B10G11R11_UFloatPack32_Tex2D_MSAA2x" 1968x918 B10G11R11_UFloatPack32 depth None x2
+DRIVECHECK memory big 21.2 MB RenderTexture "_CameraDepthAttachment_1968x918_D24_UNorm_S8_UInt_Tex2D_MSAA2x" 1968x918 None depth D24_UNorm_S8_UInt x2
+DRIVECHECK memory big 8.0 MB Shader "Hidden/Universal Render Pipeline/UberPost" 
+DRIVECHECK memory big 5.2 MB Shader "Universal Render Pipeline/Lit" 
+DRIVECHECK memory big 4.0 MB RenderTexture "_MainLightShadowmapTexture_2048x1024_Shadowmap" 2048x1024 None depth D16_UNorm x1
+DRIVECHECK memory big 2.2 MB Texture2D "Map" 411x477 RGBA32, 9 sizes, readable
+DRIVECHECK memory big 2.0 MB Texture2D "" 1024x1024 Alpha8, 1 sizes, readable
+DRIVECHECK memory big 2.0 MB Texture2D "" 1024x1024 Alpha8, 1 sizes, readable
+DRIVECHECK memory big 2.0 MB Texture2D "kloofendal_48d_partly_cloudy_puresky_2k" 2048x1024 ETC2_RGBA8, 1 sizes
+DRIVECHECK memory big 1.8 MB RenderTexture "_BloomMipDown0_984x459_B10G11R11_UFloatPack32_Tex2D" 984x459 B10G11R11_UFloatPack32 depth None x1
+DRIVECHECK memory big 1.8 MB RenderTexture "_BloomMipUp0_984x459_B10G11R11_UFloatPack32_Tex2D" 984x459 B10G11R11_UFloatPack32 depth None x1
+DRIVECHECK memory big 1.0 MB Object "AudioManager" 
+DRIVECHECK memory meshes that scripts can still read: 22.1 MB of points and triangles, held a second time for them
+DRIVECHECK memory round 1: Video Memory Bytes 11301.0, System Total Used Memory 10911.0, App Committed Memory 549.9, System Used Memory 540.1, App Resident Memory 540.1, Total Reserved Memory 464.3, Total Used Memory 301.2, Gfx Used Memory 148.8, Gfx Reserved Memory 148.8, graphics driver, Unity's guess 148.8, Texture Memory 75.5, Profiler Reserved Memory 51.0, Mesh Memory 46.6, Render Textures By
+DRIVECHECK memory round 1, system: 441 MB: no name 233.4, files 85.7, libraries 58.9, anon:libc 36.6, anon:dalvik 21.1, anon:.bss 2.3, anon:stack 1.8, anon:linker 0.2, anon:bionic 0.1, anon:thread signal stack 0.1, stack 0.1, anon:atexit handlers 0.1
+DRIVECHECK memory round 2: Video Memory Bytes 11301.0, System Total Used Memory 10881.0, App Committed Memory 550.7, System Used Memory 541.0, App Resident Memory 541.0, Total Reserved Memory 463.8, Total Used Memory 300.5, Gfx Used Memory 148.9, Gfx Reserved Memory 148.9, graphics driver, Unity's guess 148.9, Texture Memory 75.5, Profiler Reserved Memory 51.0, Mesh Memory 46.6, Render Textures By
+DRIVECHECK memory round 2, system: 441 MB: no name 232.9, files 87.3, libraries 57.4, anon:libc 37.7, anon:dalvik 21.1, anon:.bss 2.3, anon:stack 1.8, anon:linker 0.2, anon:bionic 0.1, stack 0.1, anon:atexit handlers 0.1, anon:thread signal stack 0.0
+DRIVECHECK memory round 3: Video Memory Bytes 11301.0, System Total Used Memory 10893.0, App Committed Memory 553.6, System Used Memory 543.9, App Resident Memory 543.9, Total Reserved Memory 464.7, Total Used Memory 300.3, Gfx Used Memory 148.8, Gfx Reserved Memory 148.8, graphics driver, Unity's guess 148.8, Texture Memory 75.5, Profiler Reserved Memory 51.0, Mesh Memory 46.6, Render Textures By
+DRIVECHECK memory round 3, system: 444 MB: no name 233.7, files 88.2, libraries 57.4, anon:libc 38.8, anon:dalvik 21.1, anon:.bss 2.3, anon:stack 1.8, anon:linker 0.2, anon:bionic 0.1, stack 0.1, anon:atexit handlers 0.1, anon:thread signal stack 0.1
+DRIVECHECK memory round 4: Video Memory Bytes 11301.0, System Total Used Memory 10840.0, App Committed Memory 544.8, System Used Memory 535.0, App Resident Memory 535.0, Total Reserved Memory 464.0, Total Used Memory 300.5, Gfx Used Memory 148.8, Gfx Reserved Memory 148.8, graphics driver, Unity's guess 148.8, Texture Memory 75.5, Profiler Reserved Memory 51.0, Mesh Memory 46.6, Render Textures By
+DRIVECHECK memory round 4, system: 438 MB: no name 233.2, files 87.6, libraries 51.3, anon:libc 39.9, anon:dalvik 21.1, anon:.bss 2.3, anon:stack 1.8, anon:linker 0.2, anon:bionic 0.1, stack 0.1, anon:atexit handlers 0.1, anon:thread signal stack 0.0
+DRIVECHECK memory changed since the start: mesh, truck and things +0.8 MB
+DRIVECHECK memory changed since the start: mesh, rocks +0.3 MB
+DRIVECHECK memory cleaned up: Video Memory Bytes 11301.0, System Total Used Memory 10888.0, App Committed Memory 545.4, System Used Memory 535.7, App Resident Memory 535.7, Total Reserved Memory 464.4, Total Used Memory 299.6, Gfx Used Memory 148.8, Gfx Reserved Memory 148.8, graphics driver, Unity's guess 148.8, Texture Memory 75.5, Profiler Reserved Memory 51.0, Mesh Memory 46.6, Render Textures
+DRIVECHECK memory cleaned up, system: 439 MB: no name 233.8, files 87.6, libraries 51.4, anon:libc 39.9, anon:dalvik 21.1, anon:.bss 2.3, anon:stack 1.8, anon:linker 0.2, anon:bionic 0.1, stack 0.1, anon:atexit handlers 0.1, anon:thread signal stack 0.0
+DRIVECHECK PASS memory was looked at [301 MB used by Unity after 4 rounds, +5.0 since the start]
+DRIVECHECK PASSED

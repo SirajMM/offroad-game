@@ -44,14 +44,27 @@ list of packages. Older versions do not read the new formats safely, so the way 
 **Two things have to be put right after an upgrade,** both tried in the copy:
 
 - **Two modules that Unity adds by itself,** `com.unity.modules.adaptiveperformance` and `com.unity.modules.vectorgraphics`, bring UI Toolkit along, though nothing uses it.
-  They stay out until somebody needs them.
+  They stay out until somebody needs them. **All 218 tests passed once more without them.**
 - **The internet permission.** This game never goes online. Most likely it comes from URP: from 17.3 on it names Unity's network classes, for a viewer that looks into
   development builds, and Unity adds the permission wherever these classes are named. A few lines in `AndroidBuild` take it out of the release.
 
 ## On the phone
 
-**Open.** Prepared for the Galaxy S23 Ultra, both versions with the same steps: start, restart, vehicle values, memory by kind, cost of each part of the picture, and
-the benchmark drive. Without these figures nothing is said here about speed, memory, heat or battery on 6000.3.
+Galaxy S23 Ultra, plugged in, truck standing ([picture](../results/2026-12-29-galaxy-s23-ultra-picture-cost.txt), [memory](../results/2026-12-29-galaxy-s23-ultra-memory.txt)). **One run of each,
+with both added modules still in the 6000.3 app.**
+
+| | 6000.0 | 6000.3 |
+|---|---|---|
+| Graphics chip, whole picture | 13.1 ms | 13.0 ms |
+| Main thread | 8.1 ms | 7.9 ms |
+| Memory Unity counts, after four rounds | 292 MB | 301 MB |
+| Memory Android counts | 324 MB | 337 MB |
+| Memory altogether (PSS) | 676 MB | 690 MB |
+
+**No difference in speed that one run could show, and 13 MB more memory.** Single parts of the picture differ by 0.5 ms at most, both ways.
+
+**Open:** the benchmark drive on 6000.3, truck values, restarts and broken starts there, heat and battery. The tests on the phone were ended on 29 December before these ran, on
+the owner's word. **They have to run before an upgrade.**
 
 ## What an upgrade would bring
 

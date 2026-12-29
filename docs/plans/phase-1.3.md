@@ -91,4 +91,4 @@ Both were agreed.
 | 2 Cargo | Done. Unlike planned the number of pieces is not checked against the bed but gone from the list: it is counted where the pieces are made |
 | 3 Places and jobs | Done. Added: a running job goes on after the lists were turned round and everything renamed, and is paid once |
 | 4 Ground | Done. A physics step costs the same: 0.18 ms after, 0.17 to 0.18 ms before, measured on a computer side by side, twice. Garbage on the emulator: median 3.1 KB a frame, before 3.1 to 4.5 |
-| 5 Documents, builds, emulator, phone | **The phone is open** |
+| 5 Documents, builds, emulator, phone | Done. The phone together with [phase 1.4](../testing.md#phase-14-the-map-and-the-start-taken-apart) |
