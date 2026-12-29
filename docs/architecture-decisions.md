@@ -289,3 +289,18 @@ Weakness: nobody can arrange a page with the mouse. If a designer joins, this ha
 **The old interface stays** until the new one has passed on a phone and the owner has accepted it: the player can switch in development builds, and both hand in the same commands.
 
 **Typefaces:** Oswald Bold and Liberation Sans, both under the SIL Open Font License, which allows a public repository ([notices](../THIRD_PARTY_NOTICES.md)).
+
+## 31. Tyres and axles that move for themselves, stepped as plainly as the rest
+
+**On trial, switched off.** 30 December 2026, for A6, A7 and the first part of A9. Figures: [tyres](plans/tyre-contact.md), [axles](plans/solid-axles.md).
+
+A real tyre bends round a stone, and a beam with a mass needs something soft below it. So tyre, wheel and axle became springs and masses of their own between ground and body.
+
+| Way | Judgement |
+|---|---|
+| **Our own masses, 100 plain steps a second** | **Chosen.** Core without Unity, no garbage. The fastest swing, 9.6 Hz, holds with steps of up to 27 ms, with the hardest setup 12.5 ms |
+| Smaller steps for the axles | Not needed for that, and dearer |
+| Unity's `ConfigurableJoint` or `ArticulationBody` for the axles | Tied to Unity's solver: another result with another version or order, and Core could not be tested without it |
+| `WheelCollider` | See [decision 2](#2-rays-and-one-rigid-body-instead-of-wheelcolliders) |
+
+Price: a step takes 0.1 to 0.14 ms longer in the editor, 0.08 to 0.09 ms on a Galaxy S23 Ultra, the latter measured with the tyres only. Both ways stay in the code until the owner has chosen.
