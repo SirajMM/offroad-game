@@ -17,6 +17,7 @@ Shader "Offroad/Particle"
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "../../Trial/Day/Shaders/TrialLamps.hlsl"
             TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
             struct A { float4 p : POSITION; half4 c : COLOR; float2 uv : TEXCOORD0; };
             struct V { float4 p : SV_POSITION; half4 c : COLOR; float2 uv : TEXCOORD0; float fog : TEXCOORD1; };
@@ -25,7 +26,7 @@ Shader "Offroad/Particle"
                 V o;
                 o.p = TransformObjectToHClip(i.p.xyz);
                 o.c = i.c;
-                o.c.rgb *= _MainLightColor.rgb * 0.45 + SampleSH(float3(0, 1, 0));
+                o.c.rgb *= _MainLightColor.rgb * 0.45 + SampleSH(float3(0, 1, 0)) + LampLight(TransformObjectToWorld(i.p.xyz), 0) * 3;
                 o.uv = i.uv;
                 o.fog = ComputeFogFactor(o.p.z);
                 return o;

@@ -17,6 +17,7 @@ namespace Offroad
         public TrackLook look;
         private const string Starting = "Trial.ForestStarting";
         private Trial.GroundLook _ground;
+        private Trial.Daylight _day;
         private bool _shown; // the trial of the truck model, in this test app only
 
         /// <summary>
@@ -74,6 +75,10 @@ namespace Offroad
                 _ground = Trial.GroundLook.Begin(truck, FindFirstObjectByType<RouteMap>().land, FindFirstObjectByType<DeliveryRun>().jobs, look);
             }
             if (_ground != null && forest != (_ground.Shown != Trial.GroundPart.None)) _ground.Show(forest ? Trial.GroundPart.All : Trial.GroundPart.None);
+            // After the ground, which sets the haze anew.
+            var time = (Trial.DayTime)Options.Get(Option.DayTime);
+            if (_day == null && time != Trial.DayTime.Day) _day = Trial.Daylight.Begin(truck);
+            if (_day != null) _day.Show(time, time != Trial.DayTime.Day);
         }
     }
 }

@@ -95,6 +95,7 @@ namespace Offroad
         public const string FrameRate = "Show the frame rate", FrameRateNote = "Development only. Pictures drawn in a second";
         public const string Tyres = "Tyres", TyresNote = "New: they give way over stones and logs";
         public const string TruckLook = "Truck", TruckNote = "New: more detail. It drives the same";
+        public const string Time = "Time of day", TimeNote = "On trial. The headlights come on by themselves";
         public const string ForestLook = "Forest and ground", ForestNote = "New: plants, trees, wet roads. May run slowly";
         public const string Ruts = "Ruts on the routes", RutsNote = "On soft ground everywhere";
         public const string Letters = "Text size", LettersNote = "On every page and while driving";
@@ -104,6 +105,7 @@ namespace Offroad
         public static readonly string[] SteeringChoices = { "BUTTONS", "SLIDER" }, HandChoices = { "LEFT", "RIGHT" }, SizeChoices = { "SMALL", "NORMAL", "LARGE" }, OffOn = { "OFF", "ON" },
             LetterChoices = { "NORMAL", "LARGE", "LARGEST" }, MovementChoices = { "FULL", "LESS" }, UnitChoices = { "KM/H", "MPH" }, InterfaceChoices = { "OLD", "NEW" }, TyreChoices = { "TODAY", "NEW", "NEW + AXLES" },
             LevelChoices = { "SAVING", "USUAL", "FINE" },
+            TimeChoices = { "DAY", "EVENING", "NIGHT" },
             ViewChoices = { "BEHIND", "WHEEL", "CAB" };
     }
 }

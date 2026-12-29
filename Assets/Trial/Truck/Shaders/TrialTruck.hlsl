@@ -3,6 +3,7 @@
 
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+#include "../../Day/Shaders/TrialLamps.hlsl"
 
 struct Attributes
 {
@@ -80,6 +81,8 @@ half4 Shaded(Varyings i, half3 albedo, half3 normal, half smoothness, half metal
     surface.normalTS = half3(0, 0, 1);
     surface.emission = emission;
     surface.alpha = alpha;
-    return UniversalFragmentPBR(input, surface);
+    half4 color = UniversalFragmentPBR(input, surface);
+    color.rgb += albedo * (1 - metallic) * LampLight(i.positionWS, normal);
+    return color;
 }
 #endif

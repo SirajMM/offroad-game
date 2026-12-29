@@ -87,6 +87,7 @@ namespace Offroad
             if (parts == "beams") { yield return AxleCheck.Run(this); Finish(); yield break; }
             if (parts == "spray") { yield return SprayCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "quality") { yield return QualityCheck.Run(this, _folder); Finish(); yield break; }
+            if (parts == "day") { yield return DayCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "views+new")
             {
                 var ground = Trial.GroundLook.Begin(_truck, FindFirstObjectByType<RouteMap>().land, FindFirstObjectByType<DeliveryRun>().jobs, FindFirstObjectByType<TestTrack>().look);
