@@ -1,5 +1,6 @@
 // Trial: spruces, drawn many at a time, each step of detail in one order. Light is worked out at the corners; a point of the picture reads the
-// needles and one shadow. The fine shape bends into the plain one; only from there to the picture of a far tree do two of them melt into each other.
+// needles and one shadow. The fine shape bends into the plain one; from there the picture of a far tree takes over from the top down, with dots only in
+// a narrow band.
 Shader "Trial/Tree"
 {
     Properties
@@ -31,6 +32,9 @@ Shader "Trial/Tree"
 
         struct Corner { float3 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; float3 move : TEXCOORD1; half4 color : COLOR; uint piece : SV_InstanceID; };
 
+        // Where one step ends and the next begins at a point: it goes down the tree, so that never the whole tree is in dots. high: metres above the root / size.
+        half Turnover(half high, float2 at) { return 0.001 + 0.80 * saturate(high / 15) + 0.198 * InterleavedGradientNoise(at, 0); }
+
         // Needles far away fall between the points of the picture; the smaller copies are made a little fuller for it.
         half Cut(half a, float2 uv)
         {
@@ -54,7 +58,7 @@ Shader "Trial/Tree"
             {
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;
-                float2 uv : TEXCOORD1;
+                float4 uv : TEXCOORD1;           // z: how much of the shadows at each point is left; w: sun that the tree gets as a whole, which a far one has only
                 centroid half4 air : TEXCOORD2;  // centroid: with MSAA a thin sliver is else read beside itself, far too bright
                 centroid half4 soft : TEXCOORD3; // light of the sky; a: how much comes in from the step before
                 centroid half4 sun : TEXCOORD4;  // light of the sun, without its shadow; a: how much of this step is left
@@ -65,7 +69,7 @@ Shader "Trial/Tree"
                 half3 normalWS : TEXCOORD5;
                 half4 bark : TEXCOORD6; // tone, bare wood, how open, height above the ground
                 #else
-                centroid half4 glow : TEXCOORD5; // sun that shines through the needles; a: tip
+                centroid half4 glow : TEXCOORD5; // sun that shines through the needles; a: height
                 #endif
             };
 
@@ -78,6 +82,15 @@ Shader "Trial/Tree"
                 half tone = frac(piece.look);
                 half3 mood = lerp(half3(0.80, 0.92, 0.96), half3(1.12, 1.05, 0.90), tone); // no two trees are quite the same green
                 Seen o;
+                o.uv.zw = half2(_Steps.z > 30 ? saturate((min(_Steps.z, 41) - away) / 9) : 1, 1);
+                #if !defined(_WOOD)
+                if (o.uv.z < 1)
+                {
+                    // Felt beside the crown towards the sun, or the tree would find its own shadow.
+                    float3 beside = piece.at + _MainLightPosition.xyz * (4.5 * piece.size);
+                    o.uv.w = 0.15 + 0.85 * (SunAt(beside + float3(0, 3.5, 0) * piece.size) + SunAt(beside + float3(0, 8, 0) * piece.size)) * 0.5;
+                }
+                #endif
                 #if defined(_FAR)
                 int kind = (int)fmod(floor(piece.look), 16);
                 float3 to = eye - piece.at;
@@ -92,7 +105,7 @@ Shader "Trial/Tree"
                 o.sides = half3(fmod(one, 8), fmod(one + 1, 8), saturate((side - one - 0.5) * 11 + 0.5));
                 float4 size = _Sizes[kind];
                 o.positionWS = piece.at + right * (i.positionOS.x * size.x * piece.size) + float3(piece.lean.x, sqrt(saturate(1 - dot(piece.lean, piece.lean))), piece.lean.y) * ((i.positionOS.y * size.y - size.z) * piece.size);
-                o.uv = float2((i.positionOS.x + 0.5) / 8, (kind + i.positionOS.y) * size.w);
+                o.uv.xy = float2((i.positionOS.x + 0.5) / 8, (kind + i.positionOS.y) * size.w);
                 half3 n = normalize(right * (i.positionOS.x * 1.5) + to * 0.55 + float3(0, 0.55, 0));
                 half open = 1, tip = 0.35;
                 #else
@@ -103,37 +116,38 @@ Shader "Trial/Tree"
                 #endif
                 o.positionWS = piece.at + Turned(piece, p) * piece.size;
                 half3 n = Turned(piece, i.normalOS);
-                o.uv = i.uv;
+                o.uv.xy = i.uv;
                 half open = i.color.r, tip = i.color.g;
                 #endif
                 o.positionCS = TransformWorldToHClip(o.positionWS);
                 o.air = AirOrFog(o.positionWS, o.positionCS.z);
                 half3 sun = _MainLightColor.rgb, view = normalize(eye - o.positionWS);
+                half high = (o.positionWS.y - piece.at.y) / piece.size;
                 #if defined(_WOOD)
                 o.normalWS = n;
                 o.bark = half4(i.color.rgb, i.positionOS.y * piece.size);
-                o.soft = half4(0, 0, 0, fade.x);
+                o.soft = half4(high, 0, 0, fade.x);
                 o.sun = half4(sun * lerp(0.85, 1.15, tone), fade.y);
                 #else
                 half facing = dot(n, _MainLightPosition.xyz), behind = saturate(dot(-view, _MainLightPosition.xyz));
                 #if !defined(_FAR)
                 mood *= lerp(half3(0.86, 0.90, 0.92), half3(1.30, 1.27, 1.02), tip) * lerp(0.86, 1.12, i.color.b);
                 #endif
-                o.soft = half4(SoftLight(n) * mood * lerp(0.42, 1.10, open), fade.x);
+                o.soft = half4(SoftLight(n) * mood * lerp(0.60, 1.10, open), fade.x);
                 o.sun = half4(sun * mood * (saturate(facing * 0.75 + 0.25) * lerp(0.35, 1, open)), fade.y);
-                o.glow = half4(sun * mood * half3(1.15, 1.18, 0.60) * ((behind * behind * 0.80 + 0.10) * lerp(0.25, 1, tip) * open), tip);
+                o.glow = half4(sun * mood * half3(1.15, 1.18, 0.60) * ((behind * behind * 0.80 + 0.10) * lerp(0.25, 1, tip) * open), high);
                 #endif
                 return o;
             }
 
             half4 Frag(Seen i) : SV_Target
             {
-                half noise = InterleavedGradientNoise(i.positionCS.xy, 0);
                 #if defined(_WOOD)
+                half noise = Turnover(i.soft.r, i.positionCS.xy);
                 clip(min(noise - i.soft.a, i.sun.a - noise));
-                half4 picture = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
+                half4 picture = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv.xy);
                 half3 n = normalize(i.normalWS), along = normalize(cross(half3(0, 1, 0), n) + half3(0.001, 0, 0));
-                half2 bump = UnpackNormal(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, i.uv)).xy;
+                half2 bump = UnpackNormal(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, i.uv.xy)).xy;
                 n = normalize(n + (along * bump.x + half3(0, bump.y, 0)) * 1.3);
                 // Scales of bark, dark between them; what died long ago is grey and bare.
                 half3 albedo = picture.rgb * _BaseColor.rgb * (0.35 + 1.5 * picture.g) * (0.5 + i.bark.r);
@@ -144,24 +158,25 @@ Shader "Trial/Tree"
                 half moss = saturate((away * low + picture.g * 0.8 - 0.62) * 3) * (1 - i.bark.g * 0.6);
                 albedo = lerp(albedo, half3(0.052, 0.068, 0.018) * (0.5 + 2.2 * picture.g), moss * 0.85);
                 albedo = lerp(albedo, half3(0.17, 0.185, 0.155) * (0.4 + picture.g * 1.6), saturate((away * 0.7 + bump.y * 0.8 + picture.g - 0.72) * 2.2) * 0.35 * (1 - moss));
-                half3 light = i.sun.rgb * (SunAt(i.positionWS) * saturate(dot(n, _MainLightPosition.xyz)) * saturate(i.bark.b * 1.4)) + SoftLight(n) * i.bark.b * (0.55 + 0.9 * picture.g);
+                half3 light = i.sun.rgb * (SunAt(i.positionWS) * saturate(dot(n, _MainLightPosition.xyz)) * saturate(i.bark.b * 1.4)) + SoftLight(n) * lerp(0.60, 1, i.bark.b) * (0.60 + 0.9 * picture.g);
                 return half4(albedo * light * i.air.a + i.air.rgb, 1);
                 #else
+                half noise = Turnover(i.glow.a, i.positionCS.xy);
                 #if defined(_FAR)
                 // One picture is read, whichever side it is; its sharpness must not go by the step from side to side.
-                half4 picture = SAMPLE_TEXTURE2D_GRAD(_BaseMap, sampler_BaseMap, i.uv + float2((noise < i.sides.z ? i.sides.y : i.sides.x) / 8, 0), ddx(i.uv), ddy(i.uv));
+                half4 picture = SAMPLE_TEXTURE2D_GRAD(_BaseMap, sampler_BaseMap, i.uv.xy + float2((InterleavedGradientNoise(i.positionCS.xy, 0) < i.sides.z ? i.sides.y : i.sides.x) / 8, 0), ddx(i.uv.xy), ddy(i.uv.xy));
                 #else
-                half4 picture = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
+                half4 picture = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv.xy);
                 #endif
-                clip(min(Cut(picture.a, i.uv), min(noise - i.soft.a, i.sun.a - noise)));
+                clip(min(Cut(picture.a, i.uv.xy), min(noise - i.soft.a, i.sun.a - noise)));
                 #if defined(_FAR)
                 // How open it is stands in the picture already.
                 half3 albedo = picture.rgb * picture.rgb;
-                half shadow = 1;
+                half shadow = i.uv.w;
                 #else
                 half3 albedo = picture.rgb * _BaseColor.rgb;
                 albedo = lerp(dot(albedo, half3(0.3, 0.6, 0.1)), albedo, 0.62) * half3(0.94, 1.0, 0.92) * 1.75;
-                half shadow = SunAt(i.positionWS);
+                half shadow = lerp(i.uv.w, SunAt(i.positionWS), i.uv.z);
                 #endif
                 half3 result = albedo * (i.soft.rgb + i.sun.rgb * shadow + i.glow.rgb * (0.25 + 0.75 * shadow));
                 return half4(result * i.air.a + i.air.rgb, 1);
