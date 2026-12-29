@@ -257,8 +257,9 @@ namespace Offroad.Core
             if (data == null || data.Length < 7 || data[0] != 'R' || data[1] != 'U' || data[2] != 'T' || data[3] < 1) return Found.Damaged;
             if (data[3] > Newest) return Found.Newer;
             if (!Take(data, ref at, out uint folded) || at >= data.Length) return Found.Damaged;
-            float cell = data[at++] * 0.001f;
-            if (cell != 0.05f || !Take(data, ref at, out uint count) || count > 100000) return Found.Damaged;
+            // As whole numbers: Unity on a computer works out 50 x 0.001 more finely than 0.05 and finds them different.
+            int cell = data[at++];
+            if (cell != 50 || !Take(data, ref at, out uint count) || count > 100000) return Found.Damaged;
             if (Unfold(folded) != land) return Found.OtherLand;
             var made = new RutStore(land, 0.05f, most);
             var depth = new int[Side * Side];
