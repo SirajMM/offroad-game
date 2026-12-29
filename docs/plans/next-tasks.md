@@ -8,7 +8,7 @@ Each task gets a branch of its own from `main` and is offered for `main` by itse
 | N1 | Phase 1.4 into `main` | No, the same to the bit | Done on 29 December 2026 |
 | N0 | Find out why [memory grows on a phone](../technical-debt.md) (D27), with 20 minutes without a break | No | The phone for an hour |
 | N2 | [Unity 6000.3](unity-6.3.md) for the project (0.11) | Driving: millimetres. Picture: to be compared by eye | The rest of the phone comparison, a yes |
-| N3 | Borders between the simulation and its readers (0.12) | No | A yes |
+| N3 | Borders between the simulation and its readers (0.12) | No | **Built,** on a branch, not in `main` yet |
 | N4 | Reference data and automatic comparison (A1, A2) | No | A yes |
 | N5 | A limit for memory and picture cost, checked by a test (G7) | No | Budgets agreed |
 | N6 | First piece of the real interface: the driving display (B5) | The display only | N3, the technology chosen. The look is agreed |

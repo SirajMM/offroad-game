@@ -241,6 +241,21 @@ Set by the owner on 29 December 2026. Seven [workstreams](roadmap.md#2-the-works
 after the owner's yes. **Left aside:** upgrading the project on a branch, because Unity rewrites settings and materials on opening and old versions cannot read them;
 staying without looking, because support for 6000.0 ended in October 2026. Result: [Unity 6000.3](plans/unity-6.3.md).
 
+## 28. Readers get a copy of the truck's state
+
+29 December 2026, milestone 0.12.
+
+| Way | Judgement |
+|---|---|
+| **Two plain structs, filled once a step, handed out as read-only references** | **Chosen.** No garbage, no copying for the reader, cannot be written to, works without Unity. Costs about 400 bytes to fill for six wheels |
+| Go on reading `Wheels` and `Powertrain` | Anybody could change a wheel by accident, and each reader finds its own way in |
+| Interfaces for each reader | A layer without a second implementation |
+| Events for every change | Values change in every step, so there would be 100 events a second |
+
+**Commands are checked where they arrive,** so that touch, keyboard, controller, tests and a damaged saved game all go through the same check. **Left aside:** copying the
+winch too, because `Winch` hands out values that can only be read already.
+
+**Cost:** a new value of a wheel has to be added in one more place before others can see it. That is wanted.
 ## 30. The new interface is made with uGUI, by code
 
 29 December 2026, milestones B1, B4, B5 and B8, [trial T1](plans/technology.md#t1-buttons-menus-and-driving-display).

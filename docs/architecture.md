@@ -185,6 +185,27 @@ hill. Soft ground adds a bank the wheel has to push through; an existing rut mak
 
 The truck weighs 9,500 kg empty. Cargo changes its mass and balance.
 
+## What others may read, and how they give commands
+
+The simulation is written by the simulation only. Everybody else gets a **copy** and hands in **commands**.
+
+| | How | Checked where |
+|---|---|---|
+| Truck: speed, engine, gear, clutch, pedals, switches, load | `TruckController.State`, a `TruckState` | - |
+| Each wheel: ground, load, slip, force, sinking, spring, steering | `WheelCount`, `WheelState(i)` | - |
+| Winch: cable, pull, hook | Values of `Winch` that can only be read | - |
+| Pedals, gear, switches, steering | `TruckController.Input`, `SteerInput` | `DriverInput.Checked`, `Mathx.Command`: not a number is 0, too much is the limit |
+| Load on the bed | `SetLoad` | Refuses what no load can be |
+| Winch | `Reel`, `Hook` | Hooks only what is there and in reach, and says whether it did |
+| Go to the start of a route | `RouteGuide.GoTo` | Refuses with cargo on board, and says so |
+
+- The copy is made at the end of each step, and after starting, loading a game and recovering. Reading it makes no garbage.
+- `Wheels` and `Powertrain` are for saving and for tests. A [test](../Tests.Headless/BorderTests.cs) reads the code and fails when a display, an effect or a job uses them
+  or pushes the truck.
+- The part `borders` of the self-driving test holds the rest: the copy equals the parts in all 4,000 steps of the scripted drive; with every reader
+  switched off the drive is the same to the bit; senseless commands do no harm.
+- **Open:** `TruckSetup.Use` still writes springs and dampers directly, unchecked. It gets its check with the workshop (F3).
+
 ## Ground
 
 | Surface | Peak grip | Sinks, normal load | Used in the game |

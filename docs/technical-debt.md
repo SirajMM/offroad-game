@@ -38,7 +38,7 @@ solved, and name it in the changelog. Numbers are not used again.
 | D23 | A restored truck stands in smooth mud: its ruts are not saved, only the depth of its wheels | measured | `Runtime/GameSave.cs`, `MudField` |
 | D24 | Trees, rocks and posts have no IDs; a saved winch finds its anchor by place. Enough while nothing moves | code | `Runtime/Winch.cs` |
 | D25 | Speed is not saved: ending the game stops a truck that runs away or tips over ([details](save-system.md#when-truck-or-ground-have-changed)) | code | `Runtime/GameSave.cs` |
-| D26 | Going to the start of a route while carrying cargo is refused by the button only, not by what does it. No player can reach it another way today; a new interface could | code | `MapLists`, `RouteGuide.GoTo`; goes away with the [borders](plans/next-tasks.md#n3-borders) |
+| D26 | `TruckSetup.Use` writes springs and dampers into the truck without checking them. Only the three built-in settings reach it today | code | `TruckSetup`; with the workshop (F3) |
 | D27 | On a phone the memory outside of Unity's own count grows by 1 to 2 MB a minute, on Unity 6000.0 and 6000.3 ([measured](performance.md#what-fills-the-memory)). In an hour that would be about 100 MB. Not known: whether it ends, where it comes from, whether a release does it too. Next: 20 minutes without a break, then the same with parts of the game switched off | measured, cause open | A phone |
 
 ## Not known
