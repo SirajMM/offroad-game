@@ -62,7 +62,9 @@ As of 29 December 2026, late afternoon. "Built" is not "finished": nothing below
 | On a Galaxy S23 Ultra ([lines](../results/2026-12-29-galaxy-s23-ultra-seven-branches.txt)) | 93 of 93 checks pass, no crash; 60 frames a second on three of four routes and in mud; the fourth route was not reached. **The main thread takes 1.2 to 1.4 ms more than in phase 1.4,** not explained ([figures](../performance.md#the-seven-branches-of-sprint-01-together)). Real fingers not tested |
 
 **Later that evening with the new pages and the corrections of garbage and camera:** without Unity all pass; in Unity on a computer 338 of 338 in 23 groups
-([lines](../results/2026-12-29-computer-with-new-pages.txt)), drive the same to the bit. On the virtual phone: waiting for memory on the computer.
+([lines](../results/2026-12-29-computer-with-new-pages.txt)), drive the same to the bit. On a Galaxy S23 Ultra 236 of 237
+([lines](../results/2026-12-29-galaxy-s23-ultra-wildgrade.txt)), no crash, progress untouched. The one that failed counted the automatic save, about 20 KB every 30 s, as garbage of the interface; the
+check is corrected and waits to be run on the phone. **The garbage in bursts while driving is gone:** 0 KB in all but the frame of that save. Not run on the virtual phone, because the computer had no memory for it.
 
 **Found on the virtual phone and put right:** behind the menu the truck of a saved game was drawn without its wheels, because they glide to their place with the time of the game, which stands still there.
 **Open:** while driving, the new interface has more frames with a burst of garbage than no interface at all (mean 5.9 against 1.2 KB a frame; the median is 0 in both). Its cause is being looked for; the check has to
@@ -72,7 +74,7 @@ judge the mean as well.
 
 - **The longer main thread on the phone.** The drive used the old interface, so the new driving display is not shown to be the cause; the physics accounts for about 0.1 ms of it. Sound, heat and the rest have to be
   measured apart, at the same warmth and on the same way, with mean, 95 % and worst values and not only frames a second. On a phone only with the owner's yes.
-- **Garbage in bursts from the new driving display.** To be put right and shown by mean and worst values; a median of 0 says nothing here.
+- ~~Garbage in bursts from the new driving display.~~ Put right (route search, mud, display) and measured on the phone.
 
 ## Risks
 
