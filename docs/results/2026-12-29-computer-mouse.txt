@@ -1,0 +1,25 @@
+# "Go to start" pressed with a mouse from outside the game, 29 December 2026: test build on a computer, on Unity 6000.0 and 6000.3.
+# 6000.0
+MOUSE click 690 186
+DRIVECHECK PASS mouse: goes to the start without cargo [6 m from the start, map closed]
+DRIVECHECK PASS mouse: cargo is on the truck [Carrying, 131 m from the start]
+MOUSE click 690 186
+DRIVECHECK PASS mouse: does not go to the start with cargo [moved 0.000 m, map open, Carrying]
+MOUSE click 808 336
+DRIVECHECK PASS mouse: chooses a route with cargo [route 2]
+MOUSE click 690 186
+DRIVECHECK PASS mouse: goes to the start again once the cargo is given up [6 m from the start]
+MOUSE done
+DRIVECHECK PASSED
+# 6000.3
+MOUSE click 690 186
+DRIVECHECK PASS mouse: goes to the start without cargo [6 m from the start, map closed]
+DRIVECHECK PASS mouse: cargo is on the truck [Carrying, 131 m from the start]
+MOUSE click 690 186
+DRIVECHECK PASS mouse: does not go to the start with cargo [moved 0.000 m, map open, Carrying]
+MOUSE click 808 336
+DRIVECHECK PASS mouse: chooses a route with cargo [route 2]
+MOUSE click 690 186
+DRIVECHECK PASS mouse: goes to the start again once the cargo is given up [6 m from the start]
+MOUSE done
+DRIVECHECK PASSED

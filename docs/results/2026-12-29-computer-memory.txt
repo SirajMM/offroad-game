@@ -1,0 +1,129 @@
+# What fills the memory, 29 December 2026: development build on a computer, 1280 x 720, on Unity 6000.0 and 6000.3. Not valid for a phone.
+# Unity 6000.0
+DRIVECHECK memory ready: Total Reserved Memory 384.9, System Used Memory 382.5, App Resident Memory 382.5, App Committed Memory 382.5, Total Used Memory 249.9, Gfx Used Memory 93.8, Gfx Reserved Memory 93.8, graphics driver, Unity's guess 93.8, Texture Memory 78.7, Render Textures Bytes 54.7, Profiler Reserved Memory 50.0, Mesh Memory 39.9, GC Reserved Memory 11.3, Physics Used Memory 11.3, GC Used Memory 11.0, scripts, in use 11.0, Profiler Used Memory 1.6, Audio Used Memory 1.2, Audio Reserved Memory 1.2, Material Memory 0.3, Physics Used Memory (2D) 0.1
+DRIVECHECK memory ready, system: 318 MB: no name 216.4, heap 66.1, libraries 26.2, files 9.4, stack 0.2, vvar 0.0, vvar_vclock 0.0, vdso 0.0, vsyscall 0.0
+DRIVECHECK memory thing render target, picture: 51.2 MB in 18
+DRIVECHECK memory thing shaders: 25.0 MB in 54
+DRIVECHECK memory thing mesh, land: 13.0 MB in 270
+DRIVECHECK memory thing texture, land: 10.0 MB in 11
+DRIVECHECK memory thing mesh, mud: 9.5 MB in 200
+DRIVECHECK memory thing mesh, truck and things: 9.1 MB in 280
+DRIVECHECK memory thing mesh, rocks: 7.6 MB in 481
+DRIVECHECK memory thing parts of objects: 4.3 MB in 13926
+DRIVECHECK memory thing render target, shadows: 4.0 MB in 2
+DRIVECHECK memory thing texture, without a name: 3.2 MB in 16
+DRIVECHECK memory thing texture, other: 2.9 MB in 83
+DRIVECHECK memory thing texture, trees: 2.7 MB in 3
+DRIVECHECK memory thing texture, sky and reflections: 2.5 MB in 2
+DRIVECHECK memory thing texture, map: 2.0 MB in 2
+DRIVECHECK memory thing other: Object: 1.5 MB in 19
+DRIVECHECK memory thing objects: 0.8 MB in 4552
+DRIVECHECK memory thing mesh, trees: 0.7 MB in 16
+DRIVECHECK memory thing other: TextAsset: 0.5 MB in 936
+DRIVECHECK memory thing materials: 0.3 MB in 139
+DRIVECHECK memory thing colliders: 0.2 MB in 1396
+DRIVECHECK memory thing texture, particles: 0.2 MB in 2
+DRIVECHECK memory thing texture, font: 0.1 MB in 2
+DRIVECHECK memory thing other: ComputeShader: 0.0 MB in 1
+DRIVECHECK memory thing other: GraphicsSettings: 0.0 MB in 1
+DRIVECHECK memory thing other: FontAsset: 0.0 MB in 6
+DRIVECHECK memory thing other: QualitySettings: 0.0 MB in 1
+DRIVECHECK memory thing other: RuntimeTextSettings: 0.0 MB in 1
+DRIVECHECK memory thing other: Vignette: 0.0 MB in 3
+DRIVECHECK memory big 28.1 MB RenderTexture "_CameraDepthAttachment_1280x720_D32_SFloat_S8_UInt_Tex2D_MSAA4x" 1280x720 None depth D32_SFloat_S8_UInt x4
+DRIVECHECK memory big 17.6 MB RenderTexture "_CameraTargetAttachment_1280x720_B10G11R11_UFloatPack32_Tex2D_MSAA4x" 1280x720 B10G11R11_UFloatPack32 depth None x4
+DRIVECHECK memory big 10.5 MB Shader "Hidden/Universal Render Pipeline/UberPost" 
+DRIVECHECK memory big 8.5 MB Shader "Universal Render Pipeline/Lit" 
+DRIVECHECK memory big 4.0 MB RenderTexture "_MainLightShadowmapTexture_2048x1024_Shadowmap" 2048x1024 None depth D16_UNorm x1
+DRIVECHECK memory big 2.0 MB Texture2D "" 1024x1024 Alpha8, 1 sizes, readable
+DRIVECHECK memory big 2.0 MB Texture2D "kloofendal_48d_partly_cloudy_puresky_2k" 2048x1024 BC6H, 1 sizes
+DRIVECHECK memory big 2.0 MB Texture2D "Map" 411x477 RGBA32, 9 sizes, readable
+DRIVECHECK memory big 1.3 MB Texture2D "bark_brown_02_nor_gl_1k" 1024x1024 DXT5, 11 sizes
+DRIVECHECK memory big 1.3 MB Texture2D "rock_boulder_dry_nor_gl_1k" 1024x1024 DXT5, 11 sizes
+DRIVECHECK memory big 1.3 MB Texture2D "rocky_trail_nor_gl_1k" 1024x1024 DXT5, 11 sizes
+DRIVECHECK memory big 1.3 MB Texture2D "forest_ground_04_nor_gl_1k" 1024x1024 DXT5, 11 sizes
+DRIVECHECK memory big 1.3 MB Texture2D "brown_mud_03_nor_gl_1k" 1024x1024 DXT5, 11 sizes
+DRIVECHECK memory big 1.2 MB Object "AudioManager" 
+DRIVECHECK memory big 1.1 MB Shader "Hidden/Universal Render Pipeline/FinalPost" 
+DRIVECHECK memory big 1.0 MB RenderTexture "Sky reflection" 128x128 R16G16B16A16_SFloat depth None x1
+DRIVECHECK memory big 1.0 MB RenderTexture "Sky reflection" 128x128 R16G16B16A16_SFloat depth None x1
+DRIVECHECK memory big 1.0 MB RenderTexture "Sky reflection" 128x128 R16G16B16A16_SFloat depth None x1
+DRIVECHECK memory meshes that scripts can still read: 23.3 MB of points and triangles, held a second time for them
+DRIVECHECK memory round 1: System Used Memory 403.4, App Resident Memory 403.4, App Committed Memory 403.4, Total Reserved Memory 396.8, Total Used Memory 261.2, Gfx Used Memory 102.0, Gfx Reserved Memory 102.0, graphics driver, Unity's guess 102.0, Texture Memory 78.7, Render Textures Bytes 54.7, Profiler Reserved Memory 50.0, Mesh Memory 47.7, GC Reserved Memory 13.0, GC Used Memory 12.3, scripts, in use 12.3, Physics Used Memory 11.6, Profiler Used Memory 1.6, Audio Used Memory 1.2, Audio Reserved Memory 1.2, Material Memory 0.3, Physics Used Memory (2D) 0.1
+DRIVECHECK memory round 1, system: 366 MB: no name 236.7, heap 66.2, libraries 48.4, files 15.0, stack 0.2, vvar 0.0, vvar_vclock 0.0, vdso 0.0, vsyscall 0.0
+DRIVECHECK memory round 2: System Used Memory 403.2, App Resident Memory 403.2, App Committed Memory 403.2, Total Reserved Memory 396.8, Total Used Memory 260.5, Gfx Used Memory 102.0, Gfx Reserved Memory 102.0, graphics driver, Unity's guess 102.0, Texture Memory 78.7, Render Textures Bytes 54.7, Profiler Reserved Memory 50.0, Mesh Memory 47.7, GC Reserved Memory 13.0, GC Used Memory 11.6, scripts, in use 11.6, Physics Used Memory 11.6, Profiler Used Memory 1.6, Audio Used Memory 1.2, Audio Reserved Memory 1.2, Material Memory 0.3, Physics Used Memory (2D) 0.1
+DRIVECHECK memory round 2, system: 367 MB: no name 237.0, heap 66.2, libraries 48.4, files 15.0, stack 0.2, vvar 0.0, vvar_vclock 0.0, vdso 0.0, vsyscall 0.0
+DRIVECHECK memory round 3: System Used Memory 403.4, App Resident Memory 403.4, App Committed Memory 403.4, Total Reserved Memory 396.9, Total Used Memory 261.0, Gfx Used Memory 102.1, Gfx Reserved Memory 102.1, graphics driver, Unity's guess 102.1, Texture Memory 78.7, Render Textures Bytes 54.7, Profiler Reserved Memory 50.0, Mesh Memory 47.7, GC Reserved Memory 13.0, GC Used Memory 11.9, scripts, in use 11.9, Physics Used Memory 11.6, Profiler Used Memory 1.6, Audio Used Memory 1.2, Audio Reserved Memory 1.2, Material Memory 0.3, Physics Used Memory (2D) 0.1
+DRIVECHECK memory round 3, system: 367 MB: no name 237.1, heap 66.2, libraries 48.4, files 15.0, stack 0.2, vvar 0.0, vvar_vclock 0.0, vdso 0.0, vsyscall 0.0
+DRIVECHECK memory round 4: System Used Memory 403.2, App Resident Memory 403.2, App Committed Memory 403.2, Total Reserved Memory 396.1, Total Used Memory 260.6, Gfx Used Memory 102.0, Gfx Reserved Memory 102.0, graphics driver, Unity's guess 102.0, Texture Memory 78.7, Render Textures Bytes 54.7, Profiler Reserved Memory 50.0, Mesh Memory 47.7, GC Reserved Memory 12.3, scripts, in use 11.6, GC Used Memory 11.6, Physics Used Memory 11.6, Profiler Used Memory 1.6, Audio Used Memory 1.2, Audio Reserved Memory 1.2, Material Memory 0.3, Physics Used Memory (2D) 0.1
+DRIVECHECK memory round 4, system: 367 MB: no name 236.9, heap 66.2, libraries 48.4, files 15.0, stack 0.2, vvar 0.0, vvar_vclock 0.0, vdso 0.0, vsyscall 0.0
+DRIVECHECK memory changed since the start: mesh, truck and things +1.9 MB
+DRIVECHECK memory changed since the start: mesh, rocks +2.1 MB
+DRIVECHECK memory changed since the start: mesh, mud +0.7 MB
+DRIVECHECK memory changed since the start: mesh, land +3.1 MB
+DRIVECHECK memory cleaned up: System Used Memory 404.0, App Resident Memory 404.0, App Committed Memory 404.0, Total Reserved Memory 396.7, Total Used Memory 259.8, Gfx Used Memory 101.9, Gfx Reserved Memory 101.9, graphics driver, Unity's guess 101.9, Texture Memory 78.7, Render Textures Bytes 54.7, Profiler Reserved Memory 50.0, Mesh Memory 47.7, GC Reserved Memory 13.0, Physics Used Memory 11.6, GC Used Memory 11.1, scripts, in use 11.1, Profiler Used Memory 1.6, Audio Used Memory 1.2, Audio Reserved Memory 1.2, Material Memory 0.3, Physics Used Memory (2D) 0.1
+DRIVECHECK memory cleaned up, system: 367 MB: no name 237.7, heap 66.2, libraries 48.5, files 15.0, stack 0.2, vvar 0.0, vvar_vclock 0.0, vdso 0.0, vsyscall 0.0
+# Unity 6000.3
+DRIVECHECK memory ready: Total Reserved Memory 387.6, System Used Memory 374.6, App Resident Memory 374.6, App Committed Memory 374.6, Total Used Memory 250.3, Gfx Used Memory 93.9, Gfx Reserved Memory 93.9, graphics driver, Unity's guess 93.9, Texture Memory 78.7, Render Textures Bytes 54.7, Profiler Reserved Memory 50.0, Mesh Memory 40.0, GC Reserved Memory 11.9, Physics Used Memory 11.3, GC Used Memory 10.1, scripts, in use 10.1, Profiler Used Memory 2.4, Audio Used Memory 1.2, Audio Reserved Memory 1.2, Physics Used Memory (2D) 0.3, Material Memory 0.3
+DRIVECHECK memory ready, system: 338 MB: no name 222.0, libraries 51.3, heap 51.2, files 13.4, stack 0.2, vvar 0.0, vvar_vclock 0.0, vdso 0.0, vsyscall 0.0
+DRIVECHECK memory thing render target, picture: 51.2 MB in 18
+DRIVECHECK memory thing shaders: 25.2 MB in 57
+DRIVECHECK memory thing mesh, land: 13.0 MB in 270
+DRIVECHECK memory thing texture, land: 10.0 MB in 11
+DRIVECHECK memory thing mesh, mud: 9.5 MB in 200
+DRIVECHECK memory thing mesh, truck and things: 9.2 MB in 280
+DRIVECHECK memory thing mesh, rocks: 7.6 MB in 481
+DRIVECHECK memory thing parts of objects: 4.5 MB in 13926
+DRIVECHECK memory thing render target, shadows: 4.0 MB in 2
+DRIVECHECK memory thing texture, without a name: 3.2 MB in 16
+DRIVECHECK memory thing texture, other: 2.9 MB in 83
+DRIVECHECK memory thing texture, trees: 2.7 MB in 3
+DRIVECHECK memory thing texture, sky and reflections: 2.5 MB in 2
+DRIVECHECK memory thing texture, map: 2.0 MB in 2
+DRIVECHECK memory thing other: Object: 1.4 MB in 19
+DRIVECHECK memory thing objects: 0.8 MB in 4552
+DRIVECHECK memory thing mesh, trees: 0.7 MB in 16
+DRIVECHECK memory thing other: TextAsset: 0.5 MB in 972
+DRIVECHECK memory thing materials: 0.3 MB in 111
+DRIVECHECK memory thing colliders: 0.2 MB in 1396
+DRIVECHECK memory thing other: ComputeShader: 0.2 MB in 2
+DRIVECHECK memory thing texture, particles: 0.2 MB in 2
+DRIVECHECK memory thing texture, font: 0.1 MB in 2
+DRIVECHECK memory thing other: FontAsset: 0.0 MB in 6
+DRIVECHECK memory thing other: QualitySettings: 0.0 MB in 1
+DRIVECHECK memory thing other: Vignette: 0.0 MB in 4
+DRIVECHECK memory thing other: ColorAdjustments: 0.0 MB in 4
+DRIVECHECK memory thing other: Tonemapping: 0.0 MB in 4
+DRIVECHECK memory big 28.1 MB RenderTexture "_CameraDepthAttachment_1280x720_D32_SFloat_S8_UInt_Tex2D_MSAA4x" 1280x720 None depth D32_SFloat_S8_UInt x4
+DRIVECHECK memory big 17.6 MB RenderTexture "_CameraTargetAttachment_1280x720_B10G11R11_UFloatPack32_Tex2D_MSAA4x" 1280x720 B10G11R11_UFloatPack32 depth None x4
+DRIVECHECK memory big 10.5 MB Shader "Hidden/Universal Render Pipeline/UberPost" 
+DRIVECHECK memory big 8.5 MB Shader "Universal Render Pipeline/Lit" 
+DRIVECHECK memory big 4.0 MB RenderTexture "_MainLightShadowmapTexture_2048x1024_Shadowmap" 2048x1024 None depth D16_UNorm x1
+DRIVECHECK memory big 2.0 MB Texture2D "" 1024x1024 Alpha8, 1 sizes, readable
+DRIVECHECK memory big 2.0 MB Texture2D "kloofendal_48d_partly_cloudy_puresky_2k" 2048x1024 BC6H, 1 sizes
+DRIVECHECK memory big 2.0 MB Texture2D "Map" 411x477 RGBA32, 9 sizes, readable
+DRIVECHECK memory big 1.3 MB Texture2D "bark_brown_02_nor_gl_1k" 1024x1024 DXT5, 11 sizes
+DRIVECHECK memory big 1.3 MB Texture2D "rock_boulder_dry_nor_gl_1k" 1024x1024 DXT5, 11 sizes
+DRIVECHECK memory big 1.3 MB Texture2D "rocky_trail_nor_gl_1k" 1024x1024 DXT5, 11 sizes
+DRIVECHECK memory big 1.3 MB Texture2D "forest_ground_04_nor_gl_1k" 1024x1024 DXT5, 11 sizes
+DRIVECHECK memory big 1.3 MB Texture2D "brown_mud_03_nor_gl_1k" 1024x1024 DXT5, 11 sizes
+DRIVECHECK memory big 1.2 MB Object "AudioManager" 
+DRIVECHECK memory big 1.1 MB Shader "Hidden/Universal Render Pipeline/FinalPost" 
+DRIVECHECK memory big 1.0 MB RenderTexture "Sky reflection" 128x128 R16G16B16A16_SFloat depth None x1
+DRIVECHECK memory big 1.0 MB RenderTexture "Sky reflection" 128x128 R16G16B16A16_SFloat depth None x1
+DRIVECHECK memory big 1.0 MB RenderTexture "Sky reflection" 128x128 R16G16B16A16_SFloat depth None x1
+DRIVECHECK memory meshes that scripts can still read: 23.3 MB of points and triangles, held a second time for them
+DRIVECHECK memory round 1: Total Reserved Memory 394.9, System Used Memory 390.7, App Resident Memory 390.7, App Committed Memory 390.7, Total Used Memory 260.8, Gfx Used Memory 102.1, Gfx Reserved Memory 102.1, graphics driver, Unity's guess 102.1, Texture Memory 78.7, Render Textures Bytes 54.7, Profiler Reserved Memory 50.0, Mesh Memory 47.8, Physics Used Memory 11.6, GC Reserved Memory 11.1, GC Used Memory 10.5, scripts, in use 10.5, Profiler Used Memory 2.4, Audio Used Memory 1.2, Audio Reserved Memory 1.2, Physics Used Memory (2D) 0.3, Material Memory 0.3
+DRIVECHECK memory round 1, system: 354 MB: no name 237.9, libraries 51.4, heap 51.2, files 13.4, stack 0.2, vvar 0.0, vvar_vclock 0.0, vdso 0.0, vsyscall 0.0
+DRIVECHECK memory round 2: Total Reserved Memory 394.9, System Used Memory 390.9, App Resident Memory 390.9, App Committed Memory 390.9, Total Used Memory 260.9, Gfx Used Memory 102.1, Gfx Reserved Memory 102.1, graphics driver, Unity's guess 102.1, Texture Memory 78.7, Render Textures Bytes 54.7, Profiler Reserved Memory 50.0, Mesh Memory 47.8, Physics Used Memory 11.6, GC Reserved Memory 11.1, GC Used Memory 10.6, scripts, in use 10.6, Profiler Used Memory 2.4, Audio Used Memory 1.2, Audio Reserved Memory 1.2, Physics Used Memory (2D) 0.3, Material Memory 0.3
+DRIVECHECK memory round 2, system: 354 MB: no name 238.1, libraries 51.4, heap 51.2, files 13.4, stack 0.2, vvar 0.0, vvar_vclock 0.0, vdso 0.0, vsyscall 0.0
+DRIVECHECK memory round 3: Total Reserved Memory 394.9, System Used Memory 390.8, App Resident Memory 390.8, App Committed Memory 390.8, Total Used Memory 261.1, Gfx Used Memory 102.1, Gfx Reserved Memory 102.1, graphics driver, Unity's guess 102.1, Texture Memory 78.7, Render Textures Bytes 54.7, Profiler Reserved Memory 50.0, Mesh Memory 47.8, Physics Used Memory 11.6, GC Reserved Memory 11.1, GC Used Memory 10.7, scripts, in use 10.7, Profiler Used Memory 2.4, Audio Used Memory 1.2, Audio Reserved Memory 1.2, Physics Used Memory (2D) 0.3, Material Memory 0.3
+DRIVECHECK memory round 3, system: 354 MB: no name 238.0, libraries 51.4, heap 51.2, files 13.4, stack 0.2, vvar 0.0, vvar_vclock 0.0, vdso 0.0, vsyscall 0.0
+DRIVECHECK memory round 4: Total Reserved Memory 394.7, System Used Memory 390.9, App Resident Memory 390.9, App Committed Memory 390.9, Total Used Memory 261.0, Gfx Used Memory 102.1, Gfx Reserved Memory 102.1, graphics driver, Unity's guess 102.1, Texture Memory 78.7, Render Textures Bytes 54.7, Profiler Reserved Memory 50.0, Mesh Memory 47.8, Physics Used Memory 11.6, GC Reserved Memory 10.9, GC Used Memory 10.7, scripts, in use 10.7, Profiler Used Memory 2.4, Audio Used Memory 1.2, Audio Reserved Memory 1.2, Physics Used Memory (2D) 0.3, Material Memory 0.3
+DRIVECHECK memory round 4, system: 354 MB: no name 238.1, libraries 51.4, heap 51.2, files 13.4, stack 0.2, vvar 0.0, vvar_vclock 0.0, vdso 0.0, vsyscall 0.0
+DRIVECHECK memory changed since the start: mesh, truck and things +1.9 MB
+DRIVECHECK memory changed since the start: mesh, rocks +2.1 MB
+DRIVECHECK memory changed since the start: mesh, mud +0.7 MB
+DRIVECHECK memory changed since the start: mesh, land +3.1 MB
+DRIVECHECK memory cleaned up: Total Reserved Memory 395.7, System Used Memory 391.4, App Resident Memory 391.4, App Committed Memory 391.4, Total Used Memory 260.2, Gfx Used Memory 102.0, Gfx Reserved Memory 102.0, graphics driver, Unity's guess 102.0, Texture Memory 78.7, Render Textures Bytes 54.7, Profiler Reserved Memory 50.0, Mesh Memory 47.8, GC Reserved Memory 11.9, Physics Used Memory 11.6, GC Used Memory 10.1, scripts, in use 10.1, Profiler Used Memory 2.4, Audio Used Memory 1.2, Audio Reserved Memory 1.2, Physics Used Memory (2D) 0.3, Material Memory 0.3
+DRIVECHECK memory cleaned up, system: 355 MB: no name 238.6, libraries 51.4, heap 51.2, files 13.4, stack 0.2, vvar 0.0, vvar_vclock 0.0, vdso 0.0, vsyscall 0.0

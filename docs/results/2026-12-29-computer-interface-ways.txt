@@ -1,0 +1,38 @@
+# Three ways to draw the interface, 29 December 2026: the same driving display and job list in IMGUI, uGUI and UI Toolkit, on a computer, 1280 x 720.
+# Trial on the branch trial/interface. "Nothing" is the empty test itself. Nothing of this is valid for a phone; the graphics chip was not measured.
+UITRIAL Unity 6000.0.85f2, OpenGLCore, 1280x720, PC
+UITRIAL nothing, driving: main thread 0.36 ms, render thread 0.10 ms, graphics chip 0.00 ms, garbage 1468 B, most 1516 B, draw calls 12, changes of state 12, 361 frames built in 0.0 ms, 0 KB of scripts' memory
+UITRIAL nothing, list: main thread 0.34 ms, render thread 0.09 ms, graphics chip 0.00 ms, garbage 1468 B, most 1468 B, draw calls 12, changes of state 12, 360 frames 
+UITRIAL IMGUI, driving: main thread 0.49 ms, render thread 0.19 ms, graphics chip 0.00 ms, garbage 3462 B, most 10566 B, draw calls 50, changes of state 50, 360 frames built in 0.9 ms, 0 KB of scripts' memory
+UITRIAL IMGUI, list: main thread 0.57 ms, render thread 0.27 ms, graphics chip 0.00 ms, garbage 8508 B, most 8508 B, draw calls 70, changes of state 70, 360 frames 
+UITRIAL uGUI, driving: main thread 0.42 ms, render thread 0.10 ms, graphics chip 0.00 ms, garbage 1468 B, most 1468 B, draw calls 16, changes of state 16, 360 frames built in 51.7 ms, 380 KB of scripts' memory
+UITRIAL uGUI, list: main thread 0.39 ms, render thread 0.10 ms, graphics chip 0.00 ms, garbage 1468 B, most 1468 B, draw calls 14, changes of state 14, 360 frames 
+UITRIAL UI Toolkit, driving: main thread 0.52 ms, render thread 0.12 ms, graphics chip 0.00 ms, garbage 1468 B, most 23276 B, draw calls 17, changes of state 13, 360 frames built in 74.0 ms, 536 KB of scripts' memory
+UITRIAL UI Toolkit, list: main thread 0.49 ms, render thread 0.12 ms, graphics chip 0.00 ms, garbage 1468 B, most 1496 B, draw calls 13, changes of state 13, 360 frames 
+UITRIAL UI Toolkit, driving: main thread 0.46 ms, render thread 0.10 ms, graphics chip 0.00 ms, garbage 1468 B, most 1640 B, draw calls 16, changes of state 13, 360 frames built in 1.0 ms, 348 KB of scripts' memory
+UITRIAL UI Toolkit, list: main thread 0.45 ms, render thread 0.11 ms, graphics chip 0.00 ms, garbage 1468 B, most 1496 B, draw calls 13, changes of state 13, 360 frames 
+UITRIAL uGUI, driving: main thread 0.48 ms, render thread 0.12 ms, graphics chip 0.00 ms, garbage 1468 B, most 18740 B, draw calls 16, changes of state 16, 360 frames built in 3.1 ms, 548 KB of scripts' memory
+UITRIAL uGUI, list: main thread 0.42 ms, render thread 0.11 ms, graphics chip 0.00 ms, garbage 1468 B, most 1468 B, draw calls 14, changes of state 14, 360 frames 
+UITRIAL IMGUI, driving: main thread 0.48 ms, render thread 0.18 ms, graphics chip 0.00 ms, garbage 3462 B, most 4966 B, draw calls 50, changes of state 50, 360 frames built in 0.1 ms, 0 KB of scripts' memory
+UITRIAL IMGUI, list: main thread 0.57 ms, render thread 0.27 ms, graphics chip 0.00 ms, garbage 8508 B, most 8508 B, draw calls 70, changes of state 70, 360 frames 
+UITRIAL nothing, driving: main thread 0.36 ms, render thread 0.09 ms, graphics chip 0.00 ms, garbage 1468 B, most 1468 B, draw calls 12, changes of state 12, 360 frames built in 0.0 ms, 0 KB of scripts' memory
+UITRIAL nothing, list: main thread 0.35 ms, render thread 0.09 ms, graphics chip 0.00 ms, garbage 1468 B, most 1468 B, draw calls 12, changes of state 12, 361 frames 
+UITRIAL done
+UITRIAL Unity 6000.3.31f1, OpenGLCore, 1280x720, PC
+UITRIAL nothing, driving: main thread 0.37 ms, render thread 0.10 ms, graphics chip 0.00 ms, garbage 1468 B, most 1564 B, draw calls 12, changes of state 12, 361 frames built in 0.0 ms, 0 KB of scripts' memory
+UITRIAL nothing, list: main thread 0.35 ms, render thread 0.10 ms, graphics chip 0.00 ms, garbage 1468 B, most 1468 B, draw calls 12, changes of state 12, 360 frames 
+UITRIAL IMGUI, driving: main thread 0.44 ms, render thread 0.17 ms, graphics chip 0.00 ms, garbage 3462 B, most 10590 B, draw calls 50, changes of state 50, 360 frames built in 0.9 ms, 0 KB of scripts' memory
+UITRIAL IMGUI, list: main thread 0.53 ms, render thread 0.25 ms, graphics chip 0.00 ms, garbage 8508 B, most 8508 B, draw calls 70, changes of state 70, 360 frames 
+UITRIAL uGUI, driving: main thread 0.46 ms, render thread 0.11 ms, graphics chip 0.00 ms, garbage 1468 B, most 1468 B, draw calls 16, changes of state 16, 360 frames built in 47.4 ms, 732 KB of scripts' memory
+UITRIAL uGUI, list: main thread 0.37 ms, render thread 0.10 ms, graphics chip 0.00 ms, garbage 1468 B, most 1468 B, draw calls 14, changes of state 14, 360 frames 
+UITRIAL UI Toolkit, driving: main thread 0.47 ms, render thread 0.10 ms, graphics chip 0.00 ms, garbage 1468 B, most 39503 B, draw calls 17, changes of state 13, 360 frames built in 88.8 ms, 564 KB of scripts' memory
+UITRIAL UI Toolkit, list: main thread 0.43 ms, render thread 0.11 ms, graphics chip 0.00 ms, garbage 1468 B, most 1496 B, draw calls 13, changes of state 13, 360 frames 
+UITRIAL UI Toolkit, driving: main thread 0.57 ms, render thread 0.13 ms, graphics chip 0.00 ms, garbage 1468 B, most 1640 B, draw calls 17, changes of state 13, 361 frames built in 1.0 ms, 340 KB of scripts' memory
+UITRIAL UI Toolkit, list: main thread 0.44 ms, render thread 0.11 ms, graphics chip 0.00 ms, garbage 1468 B, most 1496 B, draw calls 13, changes of state 13, 360 frames 
+UITRIAL uGUI, driving: main thread 0.39 ms, render thread 0.10 ms, graphics chip 0.00 ms, garbage 1468 B, most 29460 B, draw calls 16, changes of state 16, 360 frames built in 2.9 ms, 528 KB of scripts' memory
+UITRIAL uGUI, list: main thread 0.40 ms, render thread 0.10 ms, graphics chip 0.00 ms, garbage 1468 B, most 1468 B, draw calls 14, changes of state 14, 360 frames 
+UITRIAL IMGUI, driving: main thread 0.49 ms, render thread 0.18 ms, graphics chip 0.00 ms, garbage 3462 B, most 4990 B, draw calls 50, changes of state 50, 360 frames built in 0.1 ms, 0 KB of scripts' memory
+UITRIAL IMGUI, list: main thread 0.55 ms, render thread 0.27 ms, graphics chip 0.00 ms, garbage 8508 B, most 8508 B, draw calls 70, changes of state 70, 360 frames 
+UITRIAL nothing, driving: main thread 0.32 ms, render thread 0.09 ms, graphics chip 0.00 ms, garbage 1468 B, most 1468 B, draw calls 12, changes of state 12, 360 frames built in 0.0 ms, 0 KB of scripts' memory
+UITRIAL nothing, list: main thread 0.40 ms, render thread 0.10 ms, graphics chip 0.00 ms, garbage 1468 B, most 1468 B, draw calls 12, changes of state 12, 360 frames 
+UITRIAL done

@@ -222,3 +222,21 @@ Set by the owner on 29 December 2026. Seven [workstreams](roadmap.md#2-the-works
 **The one new border** is a small struct with the state of the truck. Display, sound and effects need it, three users from the start.
 
 **Cost:** more care when putting things together, a queue for tests, rules that have to be kept.
+
+## 26. Memory limits follow Android's, not a guess
+
+29 December 2026. The limits are **proposed** to the owner; the reasons are recorded here.
+
+| Way | Judgement |
+|---|---|
+| **A limit for each class of phone, about 35 % of Google Play's line, shared out to the workstreams** | **Chosen as the proposal.** Comes from published limits and leaves room for other apps |
+| 700 MB for all, as before | A guess near what the game used that day. Too tight for a flagship and unproven for a small phone |
+| No limit until something breaks | The store punishes it from February 2027, and Android 17 can end the app |
+
+**Cost:** more than one number to watch, and a phone of each class to measure on. Figures and sources: [performance](performance.md#why-700-mb-is-no-longer-the-limit-for-memory).
+
+## 27. A new Unity version is tried in a separate copy first
+
+29 December 2026, allowed by the owner. A copy of its own, a branch that is never merged, and the same tests and drives on both versions. The project changes only
+after the owner's yes. **Left aside:** upgrading the project on a branch, because Unity rewrites settings and materials on opening and old versions cannot read them;
+staying without looking, because support for 6000.0 ended in October 2026. Result: [Unity 6000.3](plans/unity-6.3.md).

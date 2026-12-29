@@ -1,8 +1,9 @@
 # Interface: blueprint
 
-**Proposal of 29 December 2026** for workstream B of the [roadmap](../roadmap.md). Nothing of it is built. A first preview that can be
-clicked through exists outside the repository: eight screens, drawn over pictures of today's prototype. **The look is agreed with the owner
-before anything is built.** The buttons of the prototype are not the design of the game.
+**The look was agreed by the owner on 29 December 2026.** Blueprint for workstream B of the [roadmap](../roadmap.md). Nothing of it is built. A preview that can be clicked through exists
+outside the repository: 17 screens for phone and tablet, drawn over pictures of today's prototype. **It is a drawing, not a part of the game.** The
+owner allowed trials that stand apart; building the real interface needs a yes of its own. The buttons of the prototype are not the
+design of the game.
 
 ## What it has to do
 
@@ -18,10 +19,13 @@ before anything is built.** The buttons of the prototype are not the design of t
 ```mermaid
 graph LR
   Start --> Menu[Main menu]
-  Menu -->|Continue, New game| Loading --> Driving
+  Start -->|Saved game damaged| Rescued --> Menu
+  Menu -->|Continue| Loading --> Driving
+  Menu --> Games[Games: new, choose, delete] --> Loading
   Menu --> Garage & Map[Map and jobs] & Settings
   Driving --> Pause & Map
   Pause --> Driving & Map & Settings & Menu
+  Driving -->|Stuck, on its side| Help[Ways out] --> Driving
   Garage --> Vehicles[Choose a truck] & Parts[Change it]
   Map -->|Take a job| Loading
   Driving -->|Delivered| Receipt --> Map & Driving
@@ -29,9 +33,13 @@ graph LR
 
 | Screen | Shows | Special cases |
 |---|---|---|
-| Main menu | The own truck in its real place and weather; Continue with job and place | No saved game: "New game" is the large button. Damaged save: what was rescued |
+| Main menu | The own truck in its real place and weather, filling the picture, with a slow camera; Continue with job and place | No saved game: "New game" is the large button. "Less movement": the camera stands still |
+| Games | Three places for games, each with money, jobs and time; how much help a new game gives | Deleting asks once more and names what is lost. **Today there is one saved game;** three need a change of the [saved file](../save-system.md) |
+| Rescued | What was damaged, what was taken from the backup, what is lost | Both copies damaged: says so, keeps the files |
 | Loading | The route ahead with length, width, slope and one useful tip; what is being done now | Takes longer than usual: says so |
-| Driving | Speed, gear, engine speed; load and sinking of each wheel; job; small map; drive switches; winch | Winch hooked; stuck; on its side; cargo at risk; "less" hides all but speed and pedals |
+| Driving | Speed, gear, engine speed; load and sinking of each wheel; job; small map; drive switches; winch | Winch hooked; cargo at risk; "less" hides all but speed and pedals |
+| Stuck | Which wheels spin and how deep they are; ways out in the order of what usually helps: less throttle, lock, less air, winch | Only when the simulation shows it, never as a nuisance. Can be turned off |
+| On its side | What still works; winch upright, or be set upright for a price | Cargo lost: how much |
 | Pause | Drive on, map, settings, leave; state of the job | Coming back from another app |
 | Map and jobs | The land with height lines, routes, places; jobs with way, weight, pay; what the truck can manage | Carrying: which jobs are closed and why. Unknown areas (F6) |
 | Garage | The truck, to turn around; tyres, suspension, parts, paint | Too little money; a part that does not fit, with the reason |
@@ -68,6 +76,9 @@ A tool, not a toy: like the plates and gauges in a working truck. Proposed in th
 - Drawn for 920 x 430 points (phone, landscape) and 1180 x 820 (tablet). In between it stretches; controls stay at the thumbs.
 - Buttons are at least 48 points, pedals at least 88. Nothing under cut-outs or rounded corners (`Screen.safeArea`).
 - The tablet is not a larger phone: controls sit lower and further out, the map is larger.
+- **Checked by calculation** on four shapes of screen, from 16:9 to 20:9 and 4:3: nothing overlaps, nothing lies under a camera hole, steering and
+  pedals are within 60 mm of the thumb. Two rules came out of it: on a narrow phone the speed display gets smaller, never a button; on a tablet the
+  drive switches sit above the pedals, because the top corner is out of reach. A real hand on a real screen still has to say yes.
 
 ## Movement and vibration
 
@@ -96,7 +107,7 @@ A tool, not a toy: like the plates and gauges in a working truck. Proposed in th
 
 | | Step | Done when |
 |---|---|---|
-| B3 | Agree on the look, in the preview | The owner says yes to driving, map, menu |
+| B3 | Agree on the look, in the preview (17 screens). **Done:** agreed on 29 December 2026 | The owner says yes to driving, map, menu |
 | T1, T2 | Trial of the two technologies | Figures from a phone, decision written down |
 | B4 | Base: colours, type, buttons, changing screens, safe areas | Shown on a phone and a tablet |
 | B5 | Driving display and controls | All ten [steps by hand](../testing.md#by-hand-on-a-phone) pass, and again with four fingers; no garbage per frame |

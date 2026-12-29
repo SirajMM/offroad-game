@@ -22,8 +22,7 @@ support was not found. The project uses 6.0.
 | **6000.3 LTS** (to try first) | Supported for another year. Has world-space UI Toolkit and Mesh LOD (since [6.2](https://docs.unity3d.com/6000.2/Documentation/Manual/WhatsNewUnity62.html)) and own materials in UI Toolkit ([6.3](https://docs.unity.com/en-us/engine/6000.3/manual/whats-new/unity63)) | The old way of drawing in URP [is removed](https://docs.unity.com/en-us/engine/6000.3/manual/upgrade-guides/upgrade-guide-unity63). Our project does not use it and has no render passes of its own (from the settings) |
 | 6000.7 LTS | Newest | Not looked at yet; youngest, so more surprises |
 
-**Trial:** a second checkout, all tests, the bit-exact drive, both builds, emulator, then the phone against today. A changed drive means the
-engine's own physics part changed: stop and look. **An upgrade needs the owner's yes.**
+**Tried on 29 December 2026:** [result](unity-6.3.md). The comparison on a phone is open. **An upgrade needs the owner's yes.**
 
 ## T1. Buttons, menus and driving display
 
@@ -38,8 +37,26 @@ newer version.
 | Styles in one place, data binding | By hand | Yes (docs, installed) |
 | Own materials, for example for a dial | Yes (docs) | Only from 6.3 |
 
-**Trial:** the driving display and the list of jobs, in both. Measured: garbage and time per frame, draw calls, four fingers at once,
-cut-outs of the screen, a tablet, large text. **Expected, to be checked:** one of them for everything; two only if the figures demand it.
+**First half of the trial, done on 29 December 2026 on a computer:** the same driving display and list of eight jobs, drawn three times
+([all lines](../results/2026-12-29-computer-interface-ways.txt), branch `trial/interface`). What each adds to an empty frame, two runs each on 6000.0; 6000.3 gives
+the same picture:
+
+| | Main thread, ms: driving / list | Garbage a frame: driving / list | Draw calls: driving / list | Built the first time |
+|---|---|---|---|---|
+| IMGUI, today | 0.12 / 0.22 | **2.0 / 7.0 KB** | 38 / 58 | 1 ms |
+| uGUI with TextMesh Pro | 0.09 / 0.06 | 0 | 4 / 2 | 52 ms |
+| UI Toolkit | 0.13 / 0.12 | 0 | 5 / 1 | 74 ms |
+
+- **IMGUI is out:** garbage in every frame, against our own rule, and ten times the draw calls.
+- **Between the other two the speed does not decide.** Two runs of the same way differ by up to 0.1 ms, as much as the two differ from each other.
+- **Both build their first page slowly,** in 50 to 90 ms on a computer. So pages are built while loading, not on the first press.
+- [Unity's page for 6000.3](https://docs.unity.com/en-us/engine/6000.3/manual/uitoolkits/ui-system-compare) still recommends uGUI for games and calls it proven in production; UI Toolkit is
+  the alternative, still changing often. There it can use own materials and stand in the world too. What it still lacks: Timeline and animation clips.
+
+**Proposed: uGUI for everything.** It is what Unity recommends in both versions, it is in the project already, and it lets dials and changing screens be animated. The
+price: colours, type and distances in one place, and text from right to left, are work of our own; UI Toolkit brings them along.
+
+**Still open, before the choice is final:** the phone, four fingers at once, cut-outs of the screen, a tablet, large text.
 
 ## T2. Keys, touch and controllers
 
@@ -118,11 +135,12 @@ one rock through the whole [way in](../roadmap.md#9-picture-quality): size, LODs
 
 | Way | Judgement |
 |---|---|
-| Recorded loops, blended by engine speed and load, with Unity's mixer | **To try first.** Plain, cheap, works offline |
-| Sound made in code while playing | [Runs on the sound thread](https://docs.unity.com/en-us/engine/6000.0/script-reference/unityengine/monobehaviour/onaudiofilterread), may not call Unity. Good for wind and hum, hard for an engine |
-| FMOD or Wwise | Stronger tools. Their licences and a public repository have to be checked first |
+| Recorded loops, blended by engine speed and load, with Unity's mixer | Plain and cheap. **No recording found** that we may share, of a heavy diesel held at several engine speeds |
+| Sound made in code while playing | **Tried first,** because it needs no recording. [Runs on the sound thread](https://docs.unity.com/en-us/engine/6000.0/script-reference/unityengine/monobehaviour/onaudiofilterread), may not call Unity |
+| FMOD or Wwise | Not for a public repository: their development files may not be passed on |
 
-**Trial:** the engine from idle to 2,600 rpm, pulling and rolling, from the recorded drive. **Needs** recordings we may share.
+**First trial done:** [a diesel worked out from the simulation](sound-and-environment.md#the-trial-a-diesel-from-the-simulation). The owner has to listen; the phone and Unity
+are open.
 
 ## T13. Vibration, languages, screen readers
 

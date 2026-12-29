@@ -14,8 +14,9 @@
 | The same 8 taps on the app before and after, with cargo on board | All 8 pictures the same, pixel by pixel. "Go to start" does nothing while carrying | Emulator |
 | Garbage | Same as in phase 1.3: 3.1 KB a frame, median | Emulator |
 | Development build and release check | Both succeed; the release has no test code and starts on the emulator | Unity, Android tools |
-| **Not tried:** pressing "Go to start" while carrying with a mouse | Read only: the lines are the same as before | A person at a computer |
-| **Open:** everything on the S23 Ultra | Not run | A phone |
+| "Go to start" pressed with a mouse, by clicks from outside the game | 5 of 5 pass: works without cargo, does nothing with cargo (moved 0.000 m, map stays open), works again after giving up the job; "Choose" beside it works with cargo | [A desktop test build](#with-a-mouse), sway |
+| Galaxy S23 Ultra: update from the app of 28 December, and the [benchmark drive](performance.md#phase-14) | Nothing of the progress lost; all four routes driven, no crash | A phone |
+| **Open:** restarts, leaving and ending the app, several fingers, on the S23 Ultra | Not run yet | A phone |
 
 The one change on purpose: when the scene ends while the map is open, time runs again. Without that line three tests of
 `save-restarts` fail.
@@ -222,6 +223,8 @@ that nobody's changes.
   immersive_mode_confirmations confirmed`
 - Unity brings its own `adb`. If another version runs, each stops the other and the connection breaks; use the one from
   Unity.
+- **An Android build in Unity ends every other `adb` on the computer,** at its start, and once more at its end: a test on a phone at the same time loses its
+  connection. Give the build a process space and a port of its own: `ANDROID_ADB_SERVER_PORT=5039 unshare -c -p -f --mount-proc --kill-child <Unity> ...`
 
 ```bash
 adb shell am start -n com.offroad.prototype/com.unity3d.player.UnityPlayerGameActivity -e offroad save-stand
@@ -261,6 +264,19 @@ update, stop there: uninstalling would delete the player's progress.
 | Crashes and errors | None |
 
 The figures are the same as on a computer. Jobs 2 to 8 were not run on the phone.
+
+## With a mouse
+
+A click made up inside the game would skip the way a real one takes. So the test build for the computer runs on a screen nobody sees, and the clicks come from outside.
+It cannot reach the screen you sit at. Needs `sway`, `Xwayland`, `grim` and Python.
+
+```bash
+tools/mouse-check.sh <folder for log and pictures> [test build]
+```
+
+The first click goes to the same button without cargo and has to work. Without it, a click that never arrives would look like a pass; that is how the first version of
+this test was caught. The test build is made with `-executeMethod Offroad.EditorTools.DesktopBuild.Development -buildTarget Linux64`. Script and test part are on the branch
+`perf/memory-by-category`, not in `main`.
 
 ## By hand on a phone
 

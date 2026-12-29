@@ -16,7 +16,7 @@ solved, and name it in the changelog. Numbers are not used again.
 
 | # | Debt | Evidence | Where |
 |---|---|---|---|
-| D7 | After a frame of 0.33 s, 33 physics steps run at once: 4 ms on a computer. Only if a step ever costs more than 10 ms does the game fall behind for good ([measured](performance.md#physics-after-slow-frames)). The limit waits for the cost of a step on a phone and the owner's decision | measured on a computer | `ProjectSettings/TimeManager.asset` |
+| D7 | After a frame of 0.33 s, 33 physics steps run at once: 4 ms on a computer. Only if a step ever costs more than 10 ms does the game fall behind for good ([measured](performance.md#physics-after-slow-frames)). On the S23 Ultra a step takes [0.94 ms, so 33 of them about 31 ms](performance.md#phase-14) (worked out, not tried). The limit waits for the owner's decision | measured on a computer | `ProjectSettings/TimeManager.asset` |
 | D8 | Routes and hills are written in code, and so are the shapes of truck, cargo and buildings | code | `Core/Land.cs`, `Runtime/TruckModel.cs`, `CargoBed`, `Props` |
 | D9 | `MudField` and `SurfaceZone` know each other. Left alone: wheels ask for them in every physics step. A test keeps other circles out | measured | `Runtime` |
 | D10 | The lists of jobs and routes are written twice, for a mouse and for fingers. Making one of the two changes what players see | code | `MapLists` |
@@ -38,6 +38,7 @@ solved, and name it in the changelog. Numbers are not used again.
 | D23 | A restored truck stands in smooth mud: its ruts are not saved, only the depth of its wheels | measured | `Runtime/GameSave.cs`, `MudField` |
 | D24 | Trees, rocks and posts have no IDs; a saved winch finds its anchor by place. Enough while nothing moves | code | `Runtime/Winch.cs` |
 | D25 | Speed is not saved: ending the game stops a truck that runs away or tips over ([details](save-system.md#when-truck-or-ground-have-changed)) | code | `Runtime/GameSave.cs` |
+| D26 | Going to the start of a route while carrying cargo is refused by the button only, not by what does it. No player can reach it another way today; a new interface could | code | `MapLists`, `RouteGuide.GoTo`; goes away with the [borders](plans/next-tasks.md#n3-borders) |
 
 ## Not known
 

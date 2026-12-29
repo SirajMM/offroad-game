@@ -2,8 +2,15 @@
 
 The way from today's prototype to the [vision](vision.md): a complete, ultra-realistic off-road simulation for phones.
 
-**Proposal of 29 December 2026, waiting for the owner's approval.** It replaces the order "one part after the other" with workstreams that move side
-by side. All earlier milestones are still here, in their own words. Nothing new is built before the approval; phase 1.4 was finished first.
+**Approved by the owner on 29 December 2026, with conditions.** Workstreams move side by side instead of one part after the other. All earlier
+milestones are still here, in their own words, and none may be dropped.
+
+| Allowed now | Needs a yes of its own |
+|---|---|
+| Phone check of phases 1.1 to 1.4, measuring | Phase 1.4 into `main` |
+| Trying Unity 6000.3 in a separate copy | Changing the Unity version of the project |
+| Design of the interface, trials that stand apart | Building the real interface |
+| Research on truck model, sound, landscape; trials | Buying anything; a change of the physics or its timing; large rewrites |
 
 **How to read it.** Every milestone has a number that never changes. **(V)** was added when the first roadmap was compared with the vision, on
 28 December 2026; **(N)** is new on 29 December 2026. A milestone is a goal, not a design: each needs a plan and the owner's yes.
@@ -96,7 +103,7 @@ fixes: simpler far trees and mud, resolution that adapts, buttons for several fi
 |---|---|---|---|
 | B1 | Main menu and a proper touch interface | Open | B4 |
 | B2 | **(V)** Several languages, controllers, buttons that can be moved, help for players with limited sight or movement | Open | B4, T2 |
-| B3 | **(N)** The look, agreed in a preview | Preview made | Owner |
+| B3 | **(N)** The look, agreed in a preview | Agreed by the owner on 29 December 2026 | - |
 | B4 | **(N)** Base: colours, type, buttons, changing screens, phone and tablet | Open | B3, T1 |
 | B5 | **(N)** Driving display and controls | Open | B4, 0.12 |
 | B6 | **(N)** Map, choice of jobs, receipt | Open | B4 |
@@ -247,7 +254,7 @@ Two answers are already clear enough to plan with: the truck does not move to EC
 ## 8. The interface
 
 [Blueprint](plans/interface.md): what it must do, all screens with their special cases, controls, look, phone and tablet, movement, vibration, help
-for everyone, steps and tests. A preview to click through is ready for the owner to judge (B3).
+for everyone, steps and tests. The owner agreed to the look in a preview to click through (B3). Building it needs a yes of its own.
 
 ## 9. Picture quality
 
@@ -316,9 +323,22 @@ measured this way yet;** the first phone run corrects them.
 | Interface (B) | 0.3 | | In reserve | 1.0 |
 | **Together** | **13.0** | | **Together** | **10.0** |
 
-- **There is no room today.** The graphics chip takes 10.3 to 14.8 ms and memory 607 to 694 MB of 700 ([measured](performance.md#built-with-unitys-own-android-tools)).
-  So room is made first (T4, T3), and memory is taken apart first (G3): nobody knows yet what fills it.
-- Memory is shared out once that is known. Until then each new model, texture and sound names its size.
+- **The graphics chip has no room today:** it takes 10.3 to 14.8 ms ([measured](performance.md#built-with-unitys-own-android-tools)). So room is made first (T4, T3).
+- **Memory,** as Android counts it, in MB. Judgement, until the [memory check](performance.md#what-fills-the-memory) ran on a phone:
+
+  | | Flagship | Mid-range | Entry |
+  |---|---|---|---|
+  | Unity, driver, program | 350 | 300 | 270 |
+  | Ground, mud, plants, stones (D) | 350 | 250 | 180 |
+  | The picture itself, shadows, effects (C) | 250 | 130 | 80 |
+  | Trucks and cargo (C) | 150 | 100 | 80 |
+  | Interface and map (B) | 60 | 50 | 40 |
+  | Sound (E) | 60 | 40 | 30 |
+  | Simulation, jobs, saving (A, F) | 50 | 40 | 40 |
+  | In reserve | 130 | 90 | 80 |
+  | **Together** | **1,400** | **1,000** | **800** |
+
+  The simulation gets the same on every phone as far as it needs it: its part is small. Savings come from the size of pictures and models.
 - No garbage per frame from new code. 20 minutes unplugged: thermal status at most 1 (proposed), the last five minutes at most 10 % slower
   than the first.
 - Mid-range: twice the time, the same simulation.
@@ -370,14 +390,14 @@ gitGraph
 
 | | Task | Workstream | Needs from the owner |
 |---|---|---|---|
-| 1 | Phase 1.4 into `main` | 0 | A yes |
+| 1 | Phase 1.4 into `main` | 0 | The phone check first, then a yes |
 | 2 | Phone check of phases 1.1 to 1.4, and the missing figures (G3) | 0, G | The S23 Ultra, about two hours |
-| 3 | T0: try Unity 6000.3 in a second checkout | 0 | A yes to the trial, later to the upgrade |
+| 3 | T0: Unity 6000.3, [tried](plans/unity-6.3.md) on a computer | 0 | A yes or no to the upgrade, after the phone |
 | 4 | 0.12: borders, with tests. No change in driving or picture | A | A yes to the plan |
 | 5 | A1, A2: reference data and automatic comparison. No change in driving | A | A yes to the plan |
-| 6 | B3: agree on the look | B | A look at the preview |
-| 7 | T1, T2, T4, T12: trials for interface, sharp picture, engine sound | B, C, E, G | - |
-| 8 | C3: art direction, and where the truck model comes from | C | A decision about the model |
+| 6 | B3: the look. Agreed on 29 December 2026 | B | Done |
+| 7 | T1 and T12: first trials done ([interface](plans/technology.md#t1-buttons-menus-and-driving-display), [sound](plans/sound-and-environment.md)). T2, T4 open | B, C, E, G | An ear for the engine sound |
+| 8 | C3: art direction, and [where the truck model comes from](plans/vehicle-asset.md) | C | A decision about the model |
 
 **First wave:** 4 and 5 beside 6, then 7. **Second wave:** steps S1 to S3 of the slice. **Third wave:** S4 and S5. **Fourth wave:** the game grows: more
 trucks, trailers, garage, large maps, weather, water, recovery, exploration.
@@ -388,5 +408,5 @@ Want to take one of these? See [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 - Final app ID, company name, and who keeps the signing key
 - Slow phones: decided once real ones are measured. Targets for the others are in [performance.md](performance.md#targets)
-- Unity version (0.11), source of the truck model, look of the interface (B3)
-- Whether 700 MB of memory stays the limit on fast phones too, once G3 shows what fills it
+- Unity version (0.11), source of the truck model
+- The [budgets for memory](performance.md#targets) on each class of phone: proposed, wait for a yes

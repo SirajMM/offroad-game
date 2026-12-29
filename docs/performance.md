@@ -5,23 +5,48 @@ What has been measured, how to measure it again, and the limits to work towards.
 
 ## Targets
 
-**Targets, not results.** The frame rates were set by the owner on 28 December 2026; the other limits are proposed and
-follow from them. Fast phones are measured on the Galaxy S23 Ultra. No mid-range phone has been measured yet. Slow phones
-get a target once real ones are measured.
+**Targets, not results.** The frame rates were set by the owner on 28 December 2026, together with "the simulation is the same on every phone". The other
+limits are **proposed** and follow from them. Measured so far: one phone, the Galaxy S23 Ultra. The other columns are corrected as soon as such a
+phone was measured.
 
-| | Fast (Galaxy S23 Ultra) | Mid-range (about 6 GB) |
-|---|---|---|
-| Frame rate | 60 | 30 or better, steady |
-| Frame time | 16.7 ms | 33.3 ms |
-| Graphics chip, average | 13 ms | 26 ms |
-| Main thread, average | 10 ms | 20 ms |
-| Worst frame while driving | 50 ms | 66 ms |
-| Memory (PSS) | 700 MB | 700 MB |
-| Ready to play after start | 5 s | 10 s |
+| | Flagship: S23 Ultra, 12 GB | Mid-range, 6 to 8 GB | Entry, 4 GB |
+|---|---|---|---|
+| Frame rate | 60 | 30 or better, steady | 30, open whether it can be reached |
+| Frame time | 16.7 ms | 33.3 ms | 33.3 ms |
+| Graphics chip, average | 13 ms | 26 ms | 26 ms |
+| Main thread, average | 10 ms | 20 ms | 22 ms |
+| Of it one physics step, at most two in a frame at 60 and four at 30 | 1.2 ms | 2.5 ms | 3 ms |
+| Worst frame while driving | 50 ms | 66 ms | 66 ms |
+| Memory as Android counts it, at most | 1,400 MB | 1,000 MB | 800 MB |
+| Memory altogether (PSS), at most | 1,800 MB | 1,200 MB | 900 MB |
+| Growth from the 5th to the 20th minute | 30 MB | 30 MB | 30 MB |
+| Heat after 20 minutes, unplugged | Status 1 at most | Status 1 at most | Status 1 at most |
+| Last five minutes against the first | 10 % slower at most | 10 % | 10 % |
+| Ready to play after start | 5 s | 10 s | 15 s |
 
 How the times are shared between the parts of the game: [budgets](roadmap.md#12-budgets-on-phones), proposed.
 
 On the S23 Ultra, parts of the mud, ridge, forest, canyon and sand are above the 13 ms graphics limit today.
+
+### Why 700 MB is no longer the limit for memory
+
+700 MB was a guess, a little above what the game used on the day it was written. Android has real limits, from two sides (read on 29 December 2026):
+
+| RAM of the phone | [Google Play](https://developer.android.com/topic/performance/vitals) calls a game's memory bad from | In the background | [Android 17](https://source.android.com/docs/core/perf/memory-limiter) ends a visible app at (example values, a maker may change them) |
+|---|---|---|---|
+| 4 GB | 2.25 GB | 2.00 GB | 2 GB |
+| 6 GB | 2.75 GB | 2.50 GB | 4 GB |
+| 8 GB | 3.50 GB | 2.75 GB | 5 GB |
+| 12 GB | 4.00 GB | 3.20 GB | 8 GB |
+| 16 GB | 5.00 GB | 3.50 GB | 10 GB |
+
+- From 15 February 2027 a game above Google's line can be shown less in the store.
+- Both count [memory without a file behind it, and what of it was swapped out](https://developer.android.com/games/optimize/memory-overview?hl=en). Program files and memory that belongs to the graphics chip alone do not
+  count. PSS, which we measured so far, counts more. `tools/phone-check.sh memory` shows both.
+- **Our proposal stays at about 35 % of Google's line,** because memory has a price long before a limit: loading time, heat, other apps being thrown out, and
+  our own app being ended when the player answers a call.
+- **More room is not a reason to fill it.** What a workstream may use is shared out in the [roadmap](roadmap.md#12-budgets-on-phones), and growth while driving is a
+  fault at any size.
 
 ## How the picture is set up
 
@@ -116,6 +141,24 @@ need; the 50 ms frame came as it went back up.
 
 Do not read the difference from the run before as progress: that one started with a warmer phone and an older mud.
 
+### Phase 1.4
+
+Code `37d92ae`, 29 December 2026, one run so far, plugged in, battery 90 %, started cool (surface 31.4 °C). Automatic brightness, like the run before as far as known.
+
+| Place | Frames a second | Worst frame, ms | Graphics chip, ms (28 December) | Main thread, ms (28 December) |
+|---|---|---|---|---|
+| Mud | 60 | 33 | 13.3 (13.9) | 8.9 (9.5) |
+| Ridge Ledge | 60 | 17 | 12.3 (12.3) | 7.9 (8.2) |
+| Forest Track | 60 | 33 | 12.4 (12.7) | 7.9 (7.9) |
+| Rock Canyon | 60 | 17 | 12.6 (11.9) | 8.4 (8.1) |
+| Sand Pit Climb | 60 | 33 | 12.2 (12.2) | 8.0 (7.7) |
+| **Whole drive** | **60** | **33** | **12.4 (12.3)** | **8.1 (8.0)** |
+
+**No slower than phase 0.3,** with saving, data and the parts taken apart in between. 22 of 69 lines are above the 13 ms limit for the graphics chip. Ready 3.7 s after
+the start, thermal status 0 all the way. Memory 638 MB at the start, 657 MB at the end of the drive, 676 MB a little later.
+
+**The physics on a phone, measured for the first time while driving:** a step takes 0.94 ms on average, 1.34 ms at the 95th of 100, 10.9 ms at worst.
+
 ## Measured on a computer
 
 Views at 2316x1080 in the editor, **before** the phone fixes, so without simpler far trees:
@@ -130,10 +173,33 @@ Views at 2316x1080 in the editor, **before** the phone fixes, so without simpler
 
 The game's own `FixedUpdate` code took 0.17 to 0.18 ms a frame. This says little about a phone.
 
+## What fills the memory
+
+29 December 2026, **on a computer**, 1280 x 720 ([all lines](results/2026-12-29-computer-memory.txt)). The parts of the content are the same on a phone; the picture and
+the driver are not. **Open: the same on the S23 Ultra,** where Android books 314 of 676 MB under graphics.
+
+| Kind | MB | |
+|---|---|---|
+| The picture itself, 18 buffers | 51.2 | 46 MB of it is colour and depth, held four times for smooth edges |
+| Models | 39.9 | Land 13.0, mud 9.5, truck and things 9.1, rocks 7.6, trees 0.7 |
+| Shaders | 25.0 | Two of Unity's own make 19 MB |
+| Textures | 23.6 | Land 10.0, the rest below 4 each |
+| Scripts | 11.0 | |
+| Physics | 11.3 | |
+| Objects and their parts | 5.1 | 4,500 objects |
+| Shadows | 4.0 | |
+| Sound | 1.2 | No sound in the game yet |
+| **Counted by Unity, altogether** | **250** | The rest is Unity itself and its measuring |
+
+- **It grows once and then stays:** 250 MB when ready, 261 after the first round, 261 after the fourth. The 11 MB are models. **No leak** in this test.
+- **23 MB of the models are held a second time** so that scripts can read them. The mud needs it, because it changes. Whether the others do is to be checked before anything is
+  switched off.
+- **The content is small.** With today's prototype, textures and models take about 65 MB; the vertical slice will multiply that. That is why the limits above come first.
+
 ## Physics after slow frames
 
 29 December 2026, **on a computer** ([all lines](results/2026-12-29-computer-physics-timing.txt)). Nothing in the game was
-changed. On a phone only the return from the background is measured; the cost of a step there is still **open**.
+changed. What a step costs on the S23 Ultra: [0.94 ms on average](#phase-14).
 
 **Today:** steps of 10 ms, 1.67 of them in a frame at 60 frames a second, at most 2. One step costs 0.13 ms, the worst 0.47
 ms.
@@ -179,7 +245,6 @@ on the phone is open.
 
 ## Not measured yet
 
-- What one physics step costs on a phone
 - What saving costs on a phone. On a computer, each 90 times ([lines](results/2026-12-29-computer-save-cost.txt)), in ms:
 
   | | Mean | Median | 95 % | Worst |

@@ -4,8 +4,11 @@ Newest first. Tags in brackets.
 
 ## Not released
 
-- **Plan:** a master roadmap with seven workstreams side by side, rules for working like that, a first full-quality delivery as the measure,
-  a blueprint of the interface and technologies to try out. Nothing of it is built. All earlier milestones stay.
+- **Plan, agreed by the owner:** a master roadmap with seven workstreams side by side, rules for working like that, a first full-quality delivery as
+  the measure, and the look of the interface. Nothing of it is built. All earlier milestones stay.
+- **Tried, not part of the game:** Unity 6000.3, the interface in three technologies, an engine sound made from the simulation. Written down: what a
+  truck model has to bring, and new limits for memory for each class of phone.
+- Measured: the benchmark drive of phase 1.4 on the Galaxy S23 Ultra, as fast as before. "Go to start" with cargo on board, with a real mouse click.
 - **The map, the jobs and the start of the scene are taken apart** into parts with one job each, connected in one place. Players see no
   difference: the built scene, the map picture and a played session with its saved file are the same to the bit. A test keeps classes
   from knowing each other in a circle.
