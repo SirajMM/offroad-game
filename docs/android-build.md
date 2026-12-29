@@ -67,8 +67,9 @@ Two builds of the same code are not identical byte for byte. Note the commit, no
 
 ## Last builds
 
-29 December 2026, commits `f0f63ab` and `e536d77` (phases 1.2 and 1.3, not in `main`): all three without errors or warnings, 46, 37 and 37 MB,
-test code only in the development app. The table below is the last build that ran on a phone.
+29 December 2026, commits `f0f63ab`, `e536d77` and `37d92ae` (phases 1.2 to 1.4): all three without errors or warnings, 46, 37 and 37 MB,
+test code only in the development app. That of phase 1.4 is a file of 59 MB with the same 45 MB in it: built over an earlier one, it has
+empty space between its parts (measured). The table below is the last build that ran on a phone.
 
 28 December 2026, commit `9652f46`, from a clean checkout on Linux, with only the tools listed above:
 

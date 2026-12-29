@@ -1,7 +1,7 @@
 # Plan for phase 1.3: jobs, cargo and ground as data
 
 **Agreed by the owner on 29 December 2026.** Built on the branches `feature/cargo-data`, `feature/job-data` and `feature/ground-data`, each on
-top of the one before, on phase 1.2 (`feature/vehicle-data`). Not merged, not tested on a phone. Pay, jobs and driving stay exactly as
+top of the one before, on phase 1.2 (`feature/vehicle-data`). In `main` since that day, not tested on a phone. Pay, jobs and driving stay exactly as
 they are. Facts are **from the code** unless marked, and describe the state before this phase.
 
 ## Why

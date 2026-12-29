@@ -18,9 +18,9 @@ solved, and name it in the changelog. Numbers are not used again.
 |---|---|---|---|
 | D7 | After a frame of 0.33 s, 33 physics steps run at once: 4 ms on a computer. Only if a step ever costs more than 10 ms does the game fall behind for good ([measured](performance.md#physics-after-slow-frames)). The limit waits for the cost of a step on a phone and the owner's decision | measured on a computer | `ProjectSettings/TimeManager.asset` |
 | D8 | Routes and hills are written in code, and so are the shapes of truck, cargo and buildings | code | `Core/Land.cs`, `Runtime/TruckModel.cs`, `CargoBed`, `Props` |
-| D9 | Classes that know each other in a circle: `RouteMap` and `DeliveryRun`, `Pad` and `TruckSetup`, `MudField` and `SurfaceZone` ([plan](plans/phase-1.4.md)) | measured | `Runtime` |
-| D10 | `RouteMap` draws, shows panels, moves the truck and pauses; `TestTrack` builds the world and connects everything | code | `Runtime` |
-| D11 | Buttons and panels use IMGUI, which makes garbage every frame | code; amount not measured | `TruckInput`, `RouteMap`, `DeliveryRun`, `TruckSetup` |
+| D9 | `MudField` and `SurfaceZone` know each other. Left alone: wheels ask for them in every physics step. A test keeps other circles out | measured | `Runtime` |
+| D10 | The lists of jobs and routes are written twice, for a mouse and for fingers. Making one of the two changes what players see | code | `MapLists` |
+| D11 | Buttons and panels use IMGUI, which makes garbage every frame | code; amount not measured | `TruckInput`, `RouteMap`, `MapLists`, `DeliveryScreen`, `TruckSetup` |
 | D13 | Wheels sink into sand, snow, grass and wet earth without marking it, 15 cm deep in the Sand Pit | measured | `TruckController.LeaveRut` |
 | D14 | Snow grip and snow colour use different formulas | code | `Land.Snow`, `OffroadGround.shader` |
 | D15 | Mud meshes are rebuilt on the processor and the mud picture is sent again up to 10 times a second | code | `Runtime/MudField.cs` |
@@ -30,7 +30,7 @@ solved, and name it in the changelog. Numbers are not used again.
 
 | # | Debt | Evidence | Where |
 |---|---|---|---|
-| D18 | Path length and screen scale are each worked out in three places | code | `Delivery`, `DeliveryRun`, `TruckSetup`, `RouteMap` |
+| D18 | Path length and screen scale are each worked out in three places | code | `Delivery`, `DeliveryRun`, `DeliveryScreen`, `TruckSetup`, `RouteMap` |
 | D19 | Brown dust on snow and wet earth | code | `Runtime/WheelEffects.cs` |
 | D20 | Winch search and route finding make garbage, not every frame | code | `Winch.Search`, `DeliveryRun.Update` |
 | D21 | Any Unity error counts as a failed driving test | measured | `DriveCheck.StopOnError` |
@@ -38,7 +38,6 @@ solved, and name it in the changelog. Numbers are not used again.
 | D23 | A restored truck stands in smooth mud: its ruts are not saved, only the depth of its wheels | measured | `Runtime/GameSave.cs`, `MudField` |
 | D24 | Trees, rocks and posts have no IDs; a saved winch finds its anchor by place. Enough while nothing moves | code | `Runtime/Winch.cs` |
 | D25 | Speed is not saved: ending the game stops a truck that runs away or tips over ([details](save-system.md#when-truck-or-ground-have-changed)) | code | `Runtime/GameSave.cs` |
-| D26 | A restart of the scene with the map open leaves time standing still. The game never restarts its scene today | measured | `RouteMap.Toggle` |
 
 ## Not known
 

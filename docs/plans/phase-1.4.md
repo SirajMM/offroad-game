@@ -1,8 +1,22 @@
 # Plan for phase 1.4: the map and the start taken apart
 
-**Proposal of 29 December 2026. Nothing of it is built; it starts only after the owner's yes.** It would stand on phase 1.3
-(`docs/phase-1.3-results`), which is itself not merged and not tested on a phone. The game looks, drives, pays and saves exactly as
-before. Facts are **from the code** unless marked; **measured** means in the Unity editor on a computer on that day.
+**Agreed by the owner on 29 December 2026.** Built the same day on branches, each on top of the one before, on `main` (`490a22f`). Not
+merged, not tested on a phone. The game looks, drives, pays and saves exactly as before. Facts are **from the code** unless marked, and
+describe the state before this phase; **measured** means in the Unity editor on a computer on that day.
+
+| | Section | Branch | State |
+|---|---|---|---|
+| 1 | Hold on to today | `feature/scene-record` | Done: parts `scene` and `save-session`, twice the same |
+| 2 | Small knots | `feature/panel-knots` | Done, all equal |
+| 3 | Routes | `feature/route-guide` | Done, all equal; 14 tests without Unity |
+| 4 | Jobs | `feature/delivery-screen` | Done, all equal |
+| 5 | Map | `feature/map-parts` | Done, all equal; the standing time is mended; part `save-restarts` |
+| 6 | Start | `feature/start-parts` | Done, all equal |
+| 7 | Test against circles, documents, builds, emulator | `docs/phase-1.4-results` | Done ([results](../testing.md#phase-14-the-map-and-the-start-taken-apart)). **The phone is open** |
+
+**Different from the plan:** the colours of the routes got a small class of their own (`RouteColors`). The order of calls is held by the
+order of the parts and by the played session, not written down as a list of its own. That a job cannot be left by "Go to start" while
+carrying was tried with real taps in the touch version; the mouse version has the same lines as before and was only read.
 
 ## Why
 
@@ -125,7 +139,7 @@ One local branch each, on top of the one before. Each can be taken back alone an
 
 **Written down first, then equal:**
 
-- The scene as a list: all 4,550 objects (measured) in their order, with place, parts in order, shapes, colliders, ground, material
+- The scene as a list: all 4,543 objects (measured) in their order, with place, parts in order, shapes, colliders, ground, material
 - The map picture, 411 x 477, as a checksum
 - A played session by script: how often each event is raised, how often is saved, and the file at the end
 - The order of calls of the parts listed above

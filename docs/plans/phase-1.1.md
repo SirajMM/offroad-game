@@ -1,6 +1,6 @@
 # Plan for phase 1.1: reliable saving, start and timing
 
-**State of 29 December 2026: parts A and B are built on branches and wait for the owner's approval of the report. Part C was
+**State of 29 December 2026: parts A and B are built and in `main`; their check on a phone is open. Part C was
 only measured; nothing about the timing was changed ([results](../performance.md#physics-after-slow-frames)).** What was
 built differs from this proposal in places; [save-system.md](../save-system.md) describes it.
 

@@ -41,15 +41,15 @@ or the colour grading missing, can a truck be built from its description? If som
 building, `StartError` switches everything off and shows a page; the reason is in the log. Builds stop on the same check
 (`Editor/LookCheck`), also from the menu "Offroad > Check Setup".
 
-Then it builds everything in this order and connects the parts through public fields:
+Then it has everything built in this order:
 
 1. Steps of 0.01 s, a limit of 60 frames a second
 2. `Land.Create`: hills, erosion and the four routes
-3. The test field, with its mud, hills, logs and rocks
+3. `FieldBuilder`: the test field, with its mud, hills, logs and rocks
 4. `LandMesh`: the visible hills and their colliders
-5. Signs, mud holes, rocks and trees along the routes, then the five stops
+5. `RouteBuilder`: signs, mud holes and rocks along the routes, then the five stops. Then the trees beside the mud
 6. The truck, built by `VehicleBuilder` from its [description](#trucks), with winch, setup, cargo bed and effects
-7. Input, map, jobs, `GameSave`, camera and colour grading
+7. `GameParts`: input, routes, map, jobs, `GameSave`, camera and colour grading, [connected](#how-the-parts-know-each-other)
 8. `WarmUp`, on phones only
 
 After all of it has started and before the first physics step, `GameSave.Start` brings back the
@@ -57,6 +57,34 @@ After all of it has started and before the first physics step, `GameSave.Start` 
 
 The scene file holds only the camera, the sun, the sky and one object with `TestTrack`, its `TrackLook`, its
 `Vehicle` and the three lists.
+
+## How the parts know each other
+
+`GameParts` is the only place that knows all parts. It makes and connects them through public fields. An arrow means "knows and
+calls"; dotted is an event, so the lower part does not know who listens.
+
+```mermaid
+graph TD
+  TruckInput --> RouteMap & DeliveryScreen & DeliveryRun & TruckSetup & Winch
+  TruckCamera --> TruckInput
+  DeliveryScreen --> RouteMap & DeliveryRun
+  RouteMap --> MapPicture & MapLists & RouteGuide & DeliveryRun
+  MapLists --> RouteGuide & DeliveryRun
+  RouteGuide --> RouteProgress[RouteProgress, Core] & DeliveryRun & Winch
+  DeliveryRun --> CargoBed --> TruckSetup
+  GameSave --> RouteGuide & DeliveryRun & TruckSetup & TruckInput & Winch
+  DeliveryRun -.->|Changed| GameSave
+  TruckSetup -.->|Closed| GameSave
+```
+
+- **Down the arrows a direct call,** because it has to happen now and in order. **Up the arrows an event** of the part itself, without values.
+  Who listens stops listening in `OnDestroy`.
+- **No circles.** A test reads the sources and fails when classes know each other in a circle. One is known and left alone: `MudField` and
+  `SurfaceZone`, which the wheels use in every physics step.
+- **The order of the parts matters:** input, routes, map, job, saving. Whoever comes first gets a tap and sees a frame first. A test holds it.
+- **`RouteMap` stops the time** while the map is open, and lets it run when it ends.
+
+Why it is done like this: [decision 24](architecture-decisions.md#24-few-parts-connected-in-one-place-and-no-circles).
 
 ## Trucks
 
@@ -106,9 +134,11 @@ Why it is done like this: [decision 23](architecture-decisions.md#23-jobs-cargo-
 | `Land`, `Route` (Core), `LandMesh`, `SurfaceZone` | Hills and roads; their picture; which ground is where |
 | `CargoList`, `WorkList`, `GroundList` (Core), `CargoTypes`, `Work`, `GroundTypes` | The lists and their checks; the assets that hold them |
 | `Jobs`, `Delivery`, `CargoState` (Core) | Places and jobs; stages and pay; damage to cargo |
-| `DeliveryRun`, `CargoBed` | Runs a job on screen; shows and spills cargo |
-| `TruckInput`, `Pad` | Keys and touch; buttons for several fingers |
-| `TruckSetup`, `RouteMap` | The setup panel; the map and job list |
+| `DeliveryRun`, `DeliveryScreen`, `CargoBed` | Runs a job; what the player sees of it; shows and spills cargo |
+| `RouteProgress` (Core), `RouteGuide` | When a route counts as driven; follows the truck and puts it at a start |
+| `TestTrack`, `FieldBuilder`, `RouteBuilder`, `GameParts` | Checks and starts everything; the test field; what stands along the routes; makes and connects the parts |
+| `TruckInput`, `Pad`, `GuiStyles` | Keys and touch; buttons for several fingers; the look of panels |
+| `TruckSetup`, `RouteMap`, `MapPicture`, `MapLists` | The setup panel; small map and full page; the picture of the land; the lists of jobs and routes |
 | `TruckCamera`, `WheelEffects` | Camera; mud, dust and dirt |
 | `TruckModel`, `Scenery`, `Props`, `MeshBuilder` | Shapes made in code |
 | `PhoneQuality`, `WarmUp` | Resolution that adapts; first drawing behind a loading screen |
@@ -117,7 +147,7 @@ Why it is done like this: [decision 23](architecture-decisions.md#23-jobs-cargo-
 | `GameSave`, `SavedProgress` | When to save, and between file and game; whether and where |
 | `StartError`, `Notice` | Page when the game cannot start; short messages to the player |
 | `DriveCheck`, `CheckMode` (DevTools) | Self-driving tests; finding out whether to run them |
-| `StartCheck`, `SaveCheck`, `TimingCheck`, `FrameMeter` (DevTools) | Broken starts; restarts; time of physics steps; frames, garbage and saves while something else drives |
+| `StartCheck`, `SaveCheck`, `SceneCheck`, `TimingCheck`, `FrameMeter` (DevTools) | Broken starts; restarts; the built scene as a list; time of physics steps; frames, garbage and saves while something else drives |
 
 ## One physics step
 
@@ -166,7 +196,7 @@ saving off or use a folder of their own.
 - **A job, a cargo, a place:** add an entry to its [list](#content) in the Inspector. No code. `DriveCheck` drives eight jobs; raise that
   number. New buildings or a new look of a cargo are shapes and need code: `PlaceKind` in `Props`, `CargoKind` in `CargoBed`.
 - **A route:** add a `Route` with an ID of its own in `Land.Create`. Its number is also used for sign materials
-  (`TrackLook.signs`), map colours (`RouteMap.Colors`), the jobs and the tests, so each of those needs an entry too.
+  (`TrackLook.signs`), map colours (`RouteColors`), the jobs and the tests, so each of those needs an entry too.
 - **A ground:** add an entry to `Grounds`, with a source for its grip in [game.md](game.md). To use it on the map, `Grounds` in Core has to
   know it; as a road it also needs a colour in the shader, whose order is that of `Ground`.
 - **A second truck:** make a [description](#trucks). Its shape still needs code: `TruckModel` knows only the 6x6. Players cannot

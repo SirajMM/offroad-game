@@ -1,0 +1,235 @@
+# Commit 37d92ae (phase 1.4), development build, on the Android 17 emulator, 29 December 2026. The emulator translates ARM code on a
+# computer: valid for how things work, NOT for how fast a phone is. In start and save-files the errors are the ones the test causes.
+# First the app before the change (490a22f with the new lists and session added), then the app of phase 1.3 parks a truck with a job
+# across a hill and is ended, the app is updated, and the new one goes on. Then the new app alone.
+## 12:07:25 app before the change: Success
+12:08:33 screen: 0 passed, 0 failed, 0 errors, 0 crashes
+12:09:40 screen: 0 passed, 0 failed, 0 errors, 0 crashes
+DRIVECHECK PASS the scene is written down [4543 objects, 7956ef38]
+DRIVECHECK PASS the map is drawn [411 x 477, RGBA32, 9 levels, 9b1e99e8]
+DRIVECHECK PASS built again, everything is the same []
+DRIVECHECK PASSED
+12:10:04 scene: 3 passed, 0 failed, 0 errors, 0 crashes
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS loaded Supplies [1800 kg]
+DRIVECHECK PASS loaded Supplies [1800 kg]
+DRIVECHECK PASS the same session gives the same again [28 and 28 lines]
+DRIVECHECK PASSED
+12:11:03 save-session: 4 passed, 0 failed, 0 errors, 0 crashes
+## 12:11:04 1.3 installed: Success
+## 12:11:54 update to 1.4
+DRIVECHECK PASS ended in the background: all is as it was when the app was left [left with 100 1 radio-ridge Carrying 650 34.044 5.334 29.385; back with 100 1 radio-ridge Carrying 650 34.044 5.334 29.385; then moves 0.000 mm]
+DRIVECHECK PASSED
+# The player's progress is unchanged since the backup.
+12:13:23 screen: 0 passed, 0 failed, 0 errors, 0 crashes
+12:14:30 screen: 0 passed, 0 failed, 0 errors, 0 crashes
+DRIVECHECK PASS the scene is written down [4543 objects, 7956ef38]
+DRIVECHECK PASS the map is drawn [411 x 477, RGBA32, 9 levels, 9b1e99e8]
+DRIVECHECK PASS built again, everything is the same []
+DRIVECHECK PASSED
+12:14:54 scene: 3 passed, 0 failed, 0 errors, 0 crashes
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS loaded Supplies [1800 kg]
+DRIVECHECK PASS loaded Supplies [1800 kg]
+DRIVECHECK PASS the same session gives the same again [28 and 28 lines]
+DRIVECHECK PASSED
+12:15:53 save-session: 4 passed, 0 failed, 0 errors, 0 crashes
+## 12:18:41 save-restarts
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS ten restarts leave nothing behind and time runs [1 map, 1 arrow, 1243 meshes, 264 materials, 954 anchors, 1 and 1 listeners]
+DRIVECHECK PASS the parts are in the order in which they get a tap [TestTrack, TruckInput, RouteGuide, RouteMap, DeliveryRun, DeliveryScreen, GameSave]
+DRIVECHECK PASS after them one job taken is told once and saved once [told 1, saved 1]
+DRIVECHECK PASS left with the map open: saved once, and all is there again [money 77]
+DRIVECHECK PASS the parts may end in any order []
+DRIVECHECK PASS without saving nobody listens and all goes on [0 listeners]
+DRIVECHECK PASS no error in all of this [0]
+DRIVECHECK PASSED
+12:20:04 save-restarts: 8 passed, 0 failed, 0 errors, 0 crashes
+## 12:20:04 save-work
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS a new job, cargo and place are there [286 m, par 70 s, pays 330 + 80; 24 parts at the place]
+DRIVECHECK PASS a place with another name keeps its buildings [27 parts]
+DRIVECHECK PASS loaded Test honey [1234 kg]
+DRIVECHECK PASS the new job goes on after a restart [93.0 % whole, 10734 kg]
+DRIVECHECK PASS the new job is paid [387, for 93 % of 330 and 80]
+DRIVECHECK PASS play never changes the lists []
+DRIVECHECK PASS loaded Test honey [1234 kg]
+DRIVECHECK PASS a job the game no longer has: money and all results stay, the bed is empty [687, best 387]
+DRIVECHECK PASS loaded Rock samples [3200 kg]
+DRIVECHECK PASS other order, other names: the same job goes on [samples-radio, was number 7, is 2]
+DRIVECHECK PASS other order, other names: weight, damage and clock [3200 kg, 97.2 % whole, 6.6 s]
+DRIVECHECK PASS other order, other names: money and best results by job [500, 4 jobs]
+DRIVECHECK PASS paid exactly once, also over a restart [860, for 97.2 % of 700 and 180]
+DRIVECHECK PASS back in the usual order: best results by job [samples-radio 860]
+DRIVECHECK PASSED
+12:20:54 save-work: 15 passed, 0 failed, 0 errors, 0 crashes
+## 12:20:54 vehicle
+DRIVECHECK PASS the values of the truck are written down [125 values]
+DRIVECHECK PASS the truck has every value of its description []
+DRIVECHECK PASS every surface in the scene says what it is [261 surfaces, 0 without]
+DRIVECHECK PASS the drive covers ground [110.0 m, last 40 s: -2.495 0.699 16.767, 0.002 m/s, all steps c04afabb]
+DRIVECHECK PASS the same drive gives the same bits again [40 s: -2.495 0.699 16.767, 0.002 m/s, all steps c04afabb]
+DRIVECHECK PASSED
+12:21:32 vehicle: 5 passed, 0 failed, 0 errors, 0 crashes
+## 12:21:33 start
+DRIVECHECK PASS the saved look is complete []
+DRIVECHECK PASS an empty look lists every part [28 missing]
+DRIVECHECK PASS start with no look [1 errors, 0 parts running, "The game could not start. The scene has no TrackLook, the list of materials (TestTrack.look, normally Assets/Offroad/Settings/TrackLook.asset). In Unity, choose Offroad > Create Test Scene, which makes it again."]
+DRIVECHECK PASS start with one material missing [1 errors, 0 parts running, "The game could not start. TrackLook(Clone) (TrackLook) is not complete. Missing: mud. In Unity, choose Offroad > Create Test Scene, which makes it again."]
+DRIVECHECK PASS start with signs missing [1 errors, 0 parts running, "The game could not start. TrackLook(Clone) (TrackLook) is not complete. Missing: signs[2], signs[3]. In Unity, choose Offroad > Create Test Scene, which makes it again."]
+DRIVECHECK PASS start with no colour grading [1 errors, 0 parts running, "The game could not start. TrackLook(Clone) (TrackLook) is not complete. Missing: grading. In Unity, choose Offroad > Create Test Scene, which makes it again."]
+DRIVECHECK PASS start with no truck [1 errors, 0 parts running, "The game could not start. The scene has no Vehicle, the description of the truck (TestTrack.vehicle, normally Assets/Offroad/Vehicles/Heavy6x6.asset). In Unity, choose Offroad > Create Test Scene, which sets it again."]
+DRIVECHECK PASS start with an empty truck [1 errors, 0 parts running, "The game could not start.  (Vehicle) has values no truck can be built from: everything. Change them in the Inspector."]
+DRIVECHECK PASS start with a truck that cannot be [1 errors, 0 parts running, "The game could not start. Heavy6x6(Clone) (Vehicle) has values no truck can be built from: Axles[1].Z: from front to back; Tyre.Radius. Change them in the Inspector."]
+DRIVECHECK PASS start with no cargos [1 errors, 0 parts running, "The game could not start. The scene has no list of cargos (TestTrack.cargo, normally Assets/Offroad/Content/Cargo.asset). In Unity, choose Offroad > Create Test Scene, which sets it again."]
+DRIVECHECK PASS start with cargos that cannot be [1 errors, 0 parts running, "The game could not start. Cargo(Clone) (CargoTypes) has values that cannot be: Cargo: the Id logs is there twice. Change them in the Inspector."]
+DRIVECHECK PASS start with no jobs [1 errors, 0 parts running, "The game could not start. The scene has no list of places and jobs (TestTrack.work, normally Assets/Offroad/Content/Work.asset). In Unity, choose Offroad > Create Test Scene, which sets it again."]
+DRIVECHECK PASS start with a job without a goal [1 errors, 0 parts running, "The game could not start. Work(Clone) (Work) has values that cannot be: radio-ridge: To: there is no nowhere. Change them in the Inspector."]
+DRIVECHECK PASS start with no grounds [1 errors, 0 parts running, "The game could not start. The scene has no list of grounds (TestTrack.grounds, normally Assets/Offroad/Content/Grounds.asset). In Unity, choose Offroad > Create Test Scene, which sets it again."]
+DRIVECHECK PASS start with grounds that cannot be [1 errors, 0 parts running, "The game could not start. Grounds(Clone) (GroundTypes) has values that cannot be: gravel: SlideRatio: above 0, at most 1; Grounds: there is no mud, which the map needs. Change them in the Inspector."]
+DRIVECHECK PASS start with an unexpected error [2 errors, 0 parts running, "The game could not start. InvalidOperationException: made by the test"]
+DRIVECHECK PASS starts normally with the look mended [error page False]
+DRIVECHECK PASSED
+12:22:09 start: 17 passed, 0 failed, 107 errors, 0 crashes
+## 12:22:09 save-changed
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS changed since: longer wheel travel, 45 to 60 cm [put 15.0 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 15.0 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.2]
+DRIVECHECK PASS changed since: shorter wheel travel, 45 to 30 cm [put 15.0 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 15.0 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.2]
+DRIVECHECK PASS changed since: harder springs, 1.6 to 2.4 Hz [put 4.0 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 4.0 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.8]
+DRIVECHECK PASS changed since: softer springs, 1.6 to 1.0 Hz [put 11.3 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 11.4 cm, 6 wheels down, ends at 0.00 m/s, tilted by 2.0]
+DRIVECHECK PASS changed since: stiffest anti-roll bar [put 0.5 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 0.5 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.7]
+DRIVECHECK PASS changed since: tyres let down, 2.4 to 1.0 bar [put 0.0 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 0.0 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS loaded Stone blocks [4600 kg]
+DRIVECHECK PASS changed since: the job with its 4.6 t is gone [put 3.1 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 3.1 cm, 6 wheels down, ends at 0.00 m/s, tilted by 1.2]
+DRIVECHECK PASS changed since: tyre values of another place [put 0.0 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 0.0 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: tyre values far too large [put 0.0 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 0.0 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: tyre values of 4 wheels [put 0.0 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 0.0 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: no tyre values [put 0.0 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 0.0 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: wheel depth of other ground [put 0.6 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 0.6 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: the ground is 15 cm higher [put 13.6 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 13.6 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: the ground is 15 cm lower [put 13.6 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 13.6 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: the ground is 50 cm higher [put 45.4 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 45.4 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: the ground is 50 cm lower [put 45.3 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 45.3 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: the hill is 10 degrees flatter [put 5.5 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 5.5 cm, 6 wheels down, ends at 0.00 m/s, tilted by 10.2]
+DRIVECHECK PASS changed since: the hill is icy now [put 0.3 cm away; then jolt 1.70 g (first step 0.33), up 0.79 m/s, down 3.32 m/s, moves 2316.7 cm, 6 wheels down, ends at 7.82 m/s, tilted by 25.4]
+DRIVECHECK PASS changed since: a rock lies where the truck stood [put 400.0 cm away; then jolt 0.00 g (first step 0.00), up 0.00 m/s, down 0.00 m/s, moves 400.0 cm, 6 wheels down, ends at 0.00 m/s, tilted by 0.0]
+DRIVECHECK PASS changed since: the winch post is gone, on the 35 degree hill [put 0.8 cm away; then jolt 4.90 g (first step 0.04), up 0.10 m/s, down 2.37 m/s, moves 568.7 cm, 4 wheels down, ends at 0.15 m/s, tilted by 12.1]
+DRIVECHECK PASSED
+12:26:31 save-changed: 22 passed, 0 failed, 0 errors, 0 crashes
+## 12:26:31 save-job
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS progress from before there was a file is taken over once [1240, 3 jobs]
+DRIVECHECK PASS loaded Radio parts [650 kg]
+DRIVECHECK PASS money, jobs and best results come back []
+DRIVECHECK PASS the job goes on with its cargo, damage, tow and time [88.3 % whole, 7.6 s]
+DRIVECHECK PASS weight and balance are the same [10150 kg, middle 0.408 m high]
+DRIVECHECK PASS setup and switches come back [3 pieces on the bed]
+DRIVECHECK PASS place and route come back [0.0 cm away]
+DRIVECHECK PASS stopped while unloading, unloaded again: paid once [545 added once]
+DRIVECHECK PASS stopped while loading: the bed is empty and loading starts again []
+DRIVECHECK PASS spilled cargo is gone after a restart, and so is the job []
+DRIVECHECK PASSED
+12:27:26 save-job: 11 passed, 0 failed, 0 errors, 0 crashes
+## 12:27:26 save-two
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS two trucks of one kind share nothing [pressure 2.4, travel 0.45, standing True; 126 and 126 lines]
+DRIVECHECK PASS the name of the asset does not matter to saved games [heavy-6x6]
+DRIVECHECK PASS the test truck is a truck []
+DRIVECHECK PASS progress made with another truck: the money stays, this one stands at the start [500, at 0.0 -20.0]
+DRIVECHECK PASS it is built with every value of its description [104 values, 4 wheels, 5.2 t]
+DRIVECHECK PASS its four wheels carry it [51.0 of 51.0 kN, the heaviest 14.6 kN, springs 17 % in]
+DRIVECHECK PASS it drives off and stops [107 m in 12 s, 51 km/h]
+DRIVECHECK PASS it steers to the right with both axles [62 degrees in 4 s]
+DRIVECHECK PASS it climbs the 25 degree hill with all wheels [7.0 m up]
+DRIVECHECK PASS loaded Supplies [1800 kg]
+DRIVECHECK PASS cargo adds its weight to this truck [7.0 t]
+DRIVECHECK PASS restored two axles, on the 25 degree hill, with cargo [7.0 t, leaning 26 degrees, 4 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 3.1 N, springs 0.002 mm, depth 0.000 mm, tyres 0.001 mm; by itself 0.000 mm, 0.0000 degrees, jolt 0.0002 g, wheel load 2.4 N, springs 0.001 mm, depth 0.000 mm, tyres 0.001 mm; money, job, route, switches the same, weight and balance the same; numbers are exact to 0.0038 mm]
+DRIVECHECK PASS restored two axles, on the rocks [5.2 t, leaning 0 degrees, 4 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 0.2 N, springs 0.000 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.000 mm, 0.0001 degrees, jolt 0.0002 g, wheel load 0.7 N, springs 0.002 mm, depth 0.000 mm, tyres 0.002 mm; money, job, route, switches the same, weight and balance the same; numbers are exact to 0.0038 mm]
+DRIVECHECK PASS its own winch holds it on the 35 degree hill [28 kN]
+DRIVECHECK PASS restored two axles, hanging on the winch on the 35 degree hill [5.2 t, leaning 35 degrees, 4 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0001 g, wheel load 2.6 N, springs 0.002 mm, depth 0.000 mm, tyres 0.000 mm; by itself 0.001 mm, 0.0004 degrees, jolt 0.0009 g, wheel load 4.7 N, springs 0.008 mm, depth 0.000 mm, tyres 0.008 mm; cable 27.58 kN, differs by at most 0.3 N, by itself 0.7 N; money, job, route, switches the same, weight and balance the same; numbers are exact to 0.0038 mm]
+DRIVECHECK PASS the file names its kind [test-4x4, truck-1, 1]
+DRIVECHECK PASS playing with a truck never changes its description []
+DRIVECHECK PASS the usual truck is back, whole [heavy-6x6]
+DRIVECHECK PASSED
+12:28:28 save-two: 19 passed, 0 failed, 0 errors, 0 crashes
+## save-winch, repeated: during the first run another app was started beside it, by mistake. That run passed too and is not used
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS restored hanging on the winch on the 35 degree hill [12.4 t, leaning 35 degrees, 6 wheels down; put back with 0.000 mm and 0.0000 degrees off; then at most 0.000 mm, 0.0000 degrees, jolt 0.0000 g, wheel load 2.8 N, springs 0.001 mm, depth 0.000 mm, tyres 0.001 mm; by itself 0.042 mm, 0.0010 degrees, jolt 0.0032 g, wheel load 10.8 N, springs 0.025 mm, depth 0.000 mm, tyres 0.019 mm; cable 73.37 kN, differs by at most 0.5 N, by itself 2.1 N; money, job, route, switches the same, weight and balance the same; numbers are exact to 0.0038 mm]
+DRIVECHECK PASS the winch pulls on after the restart [15.9 to 15.2 m]
+DRIVECHECK PASS without its anchor the winch is off, the brake on and the player told [The winch cable could not be hooked again. The parking brake is on.]
+DRIVECHECK PASS a loose cable round a tree comes back [10.0 m]
+DRIVECHECK PASS a loose cable round a rock comes back [8.9 m]
+DRIVECHECK PASS a truck saved below the ground stands on its wheels [at -60 0.9 -40, 6 wheels down, at most 0.0 m/s, tilt 0]
+DRIVECHECK PASS a truck saved half inside the ground stands on its wheels [at -60 0.9 -40, 6 wheels down, at most 0.0 m/s, tilt 0]
+DRIVECHECK PASS a truck saved 60 m up in the air stands on its wheels [at 0 0.9 -20, 6 wheels down, at most 4.1 m/s, tilt 0]
+DRIVECHECK PASS a truck saved outside the land stands on its wheels [at 0 0.9 -20, 6 wheels down, at most 4.1 m/s, tilt 0]
+DRIVECHECK PASS a truck saved inside a hill stands on its wheels [at 34 11.0 45, 6 wheels down, at most 0.0 m/s, tilt 0]
+DRIVECHECK PASS a truck saved with other wheels stands on its wheels [at -60 0.9 -40, 6 wheels down, at most 0.0 m/s, tilt 0]
+DRIVECHECK PASS a truck saved sunk into hard ground stands on its wheels [at -60 0.9 -40, 6 wheels down, at most 0.0 m/s, tilt 0]
+DRIVECHECK PASSED
+12:34:45 save-winch: 13 passed, 0 failed, 0 errors, 0 crashes
+## 12:29:51 save-files
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS a damaged save: the one before it counts, and the player is told [The last save was damaged. The one before it is used.]
+DRIVECHECK PASS a save out of reach: nothing is saved, and the player is told [Your progress cannot be read right now. The game keeps trying. Until then nothing is saved.]
+DRIVECHECK PASS once it can be read again, the progress is back by itself [700]
+DRIVECHECK PASS a save from a newer game stays as it is []
+DRIVECHECK PASS a parked truck is not written again and again [0 writes in 6 autosaves]
+DRIVECHECK PASS a pause has saved when it returns, and what follows writes nothing more [1 writes]
+DRIVECHECK PASS loaded Supplies [1800 kg]
+DRIVECHECK saving parked, collecting, ms: mean 0.038, median 0.037, 95 % 0.064, worst 0.064, 18 times
+DRIVECHECK saving parked, making the text, ms: mean 0.246, median 0.142, 95 % 1.756, worst 1.756, 18 times
+DRIVECHECK saving parked, main thread together, ms: mean 0.284, median 0.178, 95 % 1.786, worst 1.786, 18 times
+DRIVECHECK saving parked, disk, other thread, ms: mean 2.943, median 2.062, 95 % 8.321, worst 8.321, 18 times
+DRIVECHECK saving parked, until it is on the disk, ms: mean 3.395, median 2.185, 95 % 12.997, worst 12.997, 18 times
+DRIVECHECK saving parked, waiting on a pause, ms: mean 1.794, median 1.759, 95 % 2.127, worst 2.127, 6 times
+DRIVECHECK saving parked, memory in KB: mean 4.889, median 4.000, 95 % 8.000, worst 8.000, 18 times
+DRIVECHECK meter saving parked: 7 s, 58.4 frames a second, scale 0.85 | frame ms: mean 17.1, median 16.7, 95 % 16.7, worst 33.3, 99 % 33.3, late 2.62 % | main thread ms: mean 13.1, median 12.6, 95 % 17.7, worst 30.1 | GPU ms: mean 6.2, median 5.7, 95 % 9.4, worst 12.3
+DRIVECHECK meter saving parked, physics: a step ms: mean 0.722, median 0.634, 95 % 1.309, worst 4.390 | a frame ms: mean 1.23, median 1.12, 95 % 2.19, worst 5.00 | steps a frame: mean 1.71, most 4 | game time 100.03 % of real time
+DRIVECHECK meter saving parked, memory: garbage KB a frame: mean 6.3, median 4.5, 95 % 23.9, worst 24.8 | 2 collections | 126 MB used by Unity, 16 MB by scripts | 23 saves, frames with one ms: mean 17.0, median 16.7, 95 % 16.7, worst 33.3
+DRIVECHECK PASS what saving costs parked [main thread mean 0.28, median 0.18, 95 % 1.79, worst 1.79 ms; middle frame with a save 16.7 ms, of all 16.7; 2 files, 2403 bytes]
+DRIVECHECK saving while driving, collecting, ms: mean 0.045, median 0.039, 95 % 0.092, worst 0.092, 18 times
+DRIVECHECK saving while driving, making the text, ms: mean 0.157, median 0.133, 95 % 0.285, worst 0.285, 18 times
+DRIVECHECK saving while driving, main thread together, ms: mean 0.202, median 0.174, 95 % 0.342, worst 0.342, 18 times
+DRIVECHECK saving while driving, disk, other thread, ms: mean 4.201, median 2.992, 95 % 10.724, worst 10.724, 18 times
+DRIVECHECK saving while driving, until it is on the disk, ms: mean 4.460, median 3.110, 95 % 11.372, worst 11.372, 18 times
+DRIVECHECK saving while driving, waiting on a pause, ms: mean 2.024, median 1.866, 95 % 2.754, worst 2.754, 6 times
+DRIVECHECK saving while driving, memory in KB: mean 2.444, median 4.000, 95 % 8.000, worst 8.000, 18 times
+DRIVECHECK meter saving while driving: 7 s, 58.3 frames a second, scale 0.85 | frame ms: mean 17.1, median 16.7, 95 % 16.7, worst 50.0, 99 % 33.3, late 2.63 % | main thread ms: mean 13.3, median 12.7, 95 % 16.9, worst 33.6 | GPU ms: mean 5.9, median 5.5, 95 % 9.4, worst 12.9
+DRIVECHECK meter saving while driving, physics: a step ms: mean 0.826, median 0.684, 95 % 1.648, worst 14.562 | a frame ms: mean 1.41, median 1.21, 95 % 2.56, worst 14.56 | steps a frame: mean 1.71, most 5 | game time 100.08 % of real time
+DRIVECHECK meter saving while driving, memory: garbage KB a frame: mean 6.5, median 4.5, 95 % 22.7, worst 27.3 | 2 collections | 126 MB used by Unity, 17 MB by scripts | 23 saves, frames with one ms: mean 17.4, median 16.7, 95 % 16.7, worst 33.3
+DRIVECHECK PASS what saving costs while driving [main thread mean 0.20, median 0.17, 95 % 0.34, worst 0.34 ms; middle frame with a save 16.7 ms, of all 16.7; 2 files, 1973 bytes]
+DRIVECHECK PASSED
+12:31:22 save-files: 10 passed, 0 failed, 10 errors, 0 crashes
+## 12:31:22 save-cost
+DRIVECHECK PASS a new game starts with an empty purse and is saved []
+DRIVECHECK PASS loaded Supplies [1800 kg]
+DRIVECHECK saving parked, collecting, ms: mean 0.080, median 0.039, 95 % 0.075, worst 1.733, 90 times
+DRIVECHECK saving parked, making the text, ms: mean 0.263, median 0.155, 95 % 0.316, worst 4.657, 90 times
+DRIVECHECK saving parked, main thread together, ms: mean 0.344, median 0.196, 95 % 1.513, worst 4.732, 90 times
+DRIVECHECK saving parked, disk, other thread, ms: mean 3.574, median 1.964, 95 % 8.713, worst 25.169, 90 times
+DRIVECHECK saving parked, until it is on the disk, ms: mean 3.926, median 2.363, 95 % 9.325, worst 25.673, 90 times
+DRIVECHECK saving parked, waiting on a pause, ms: mean 2.323, median 1.976, 95 % 3.945, worst 5.310, 30 times
+DRIVECHECK saving parked, memory in KB: mean 5.422, median 4.000, 95 % 12.000, worst 16.000, 90 times
+DRIVECHECK meter saving parked: 33 s, 57.3 frames a second, scale 0.85 | frame ms: mean 17.5, median 16.7, 95 % 16.7, worst 83.3, 99 % 33.3, late 4.60 % | main thread ms: mean 13.1, median 12.4, 95 % 17.9, worst 93.3 | GPU ms: mean 6.3, median 5.6, 95 % 9.9, worst 16.0
+DRIVECHECK meter saving parked, physics: a step ms: mean 0.754, median 0.639, 95 % 1.432, worst 5.370 | a frame ms: mean 1.32, median 1.13, 95 % 2.78, worst 6.73 | steps a frame: mean 1.75, most 8 | game time 100.01 % of real time
+DRIVECHECK meter saving parked, memory: garbage KB a frame: mean 5.0, median 3.1, 95 % 22.7, worst 41.6 | 7 collections | 125 MB used by Unity, 17 MB by scripts | 119 saves, frames with one ms: mean 17.9, median 16.7, 95 % 33.3, worst 33.3
+DRIVECHECK PASS what saving costs parked [main thread mean 0.34, median 0.20, 95 % 1.51, worst 4.73 ms; middle frame with a save 16.7 ms, of all 16.7; 2 files, 2456 bytes]
+DRIVECHECK saving while driving, collecting, ms: mean 0.085, median 0.040, 95 % 0.064, worst 3.255, 90 times
+DRIVECHECK saving while driving, making the text, ms: mean 0.184, median 0.153, 95 % 0.306, worst 0.749, 90 times
+DRIVECHECK saving while driving, main thread together, ms: mean 0.269, median 0.193, 95 % 0.424, worst 3.623, 90 times
+DRIVECHECK saving while driving, disk, other thread, ms: mean 2.561, median 1.869, 95 % 6.611, worst 8.456, 90 times
+DRIVECHECK saving while driving, until it is on the disk, ms: mean 2.696, median 2.008, 95 % 6.901, worst 8.583, 90 times
+DRIVECHECK saving while driving, waiting on a pause, ms: mean 1.921, median 1.724, 95 % 2.536, worst 5.300, 30 times
+DRIVECHECK saving while driving, memory in KB: mean 3.733, median 4.000, 95 % 8.000, worst 12.000, 90 times
+DRIVECHECK meter saving while driving: 33 s, 59.3 frames a second, scale 0.85 | frame ms: mean 16.9, median 16.7, 95 % 16.7, worst 50.0, 99 % 33.3, late 1.13 % | main thread ms: mean 11.0, median 10.2, 95 % 15.5, worst 52.0 | GPU ms: mean 5.2, median 4.5, 95 % 9.7, worst 14.9
+DRIVECHECK meter saving while driving, physics: a step ms: mean 0.996, median 0.845, 95 % 1.726, worst 34.188 | a frame ms: mean 1.68, median 1.47, 95 % 2.80, worst 44.38 | steps a frame: mean 1.69, most 5 | game time 100.08 % of real time
+DRIVECHECK meter saving while driving, memory: garbage KB a frame: mean 5.1, median 3.1, 95 % 22.0, worst 43.7 | 7 collections | 126 MB used by Unity, 17 MB by scripts | 119 saves, frames with one ms: mean 17.0, median 16.7, 95 % 16.7, worst 33.3
+DRIVECHECK PASS what saving costs while driving [main thread mean 0.27, median 0.19, 95 % 0.42, worst 3.62 ms; middle frame with a save 16.7 ms, of all 16.7; 2 files, 2824 bytes]
+DRIVECHECK PASSED
+12:33:07 save-cost: 4 passed, 0 failed, 0 errors, 0 crashes
+# The player's progress is unchanged since the backup.
+## 12:33:07 a normal start
+# Same taps with adb on both apps, from a saved game with cargo on board: map, routes, "Go to start" while carrying (nothing happens),
+# choosing route 2, jobs, giving the job up, "Go to start" of route 2. All 8 pictures are the same, pixel by pixel.
+# Release check app: starts, 0 test lines, 0 errors.

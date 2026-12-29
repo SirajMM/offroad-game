@@ -4,6 +4,10 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **The map, the jobs and the start of the scene are taken apart** into parts with one job each, connected in one place. Players see no
+  difference: the built scene, the map picture and a played session with its saved file are the same to the bit. A test keeps classes
+  from knowing each other in a circle.
+- Fixed: starting the scene again with the map open left the game standing still. No player could reach this.
 - **Jobs, cargo, places and ground are data.** They stand in three lists in assets instead of in the code, and name each other by ID.
   Nothing changes for players: every distance, time, pay, weight and grip is the same to the bit, and so is the drive. A list that
   cannot be is refused with the reason. Renaming a place no longer loses its buildings.

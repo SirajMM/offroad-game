@@ -189,3 +189,21 @@ text. The order of `Ground` belongs to the shader and is held by a test.
 
 **What stays in the code:** routes and hills, the rules for distance, time, pay and damage, and all shapes. The number of pieces of a
 cargo belongs to its shape; it was kept twice and is now counted where the pieces are made.
+
+## 24. Few parts, connected in one place, and no circles
+
+Agreed by the owner on 29 December 2026 with [phase 1.4](plans/phase-1.4.md), where the ways are compared with links to the documentation
+of Unity 6000.0.
+
+| Way | Judgement |
+|---|---|
+| **Few components, plain classes behind them, connected by `GameParts`** | **Chosen.** No package, nothing searched while playing, and who knows whom can be read in one file |
+| A component for everything | Unity does not promise the order in which objects get the same call; more components mean more places where that matters |
+| A global event bus, or events as assets | Hides who depends on whom, and leaves listeners behind more easily |
+| A package that connects parts | A new package for about ten parts |
+| Other buttons (uGUI, UI Toolkit) at the same time | Unity advises against IMGUI for players, so this is right, but it changes what they see. It belongs to the touch interface of the [roadmap](roadmap.md) |
+
+**Two events are enough,** `DeliveryRun.Changed` and `TruckSetup.Closed`. The circle between map and jobs needed no third one: it went away
+when running a job and drawing it became two classes.
+
+**`RouteColors` is static** because it holds four fixed colours and no state.

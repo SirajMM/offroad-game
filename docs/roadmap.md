@@ -23,24 +23,24 @@ They are goals, not designs: each needs a plan and the owner's agreement before 
 
 ## 1. Critical issues
 
-Saving and the start are built on branches and wait for the owner's approval ([plan](plans/phase-1.1.md)). The lines are
-ticked when they are in `main`.
+Phases 1.1 to 1.3 are in `main` since 29 December 2026. **Their check on a phone is still open** ([what is missing](testing.md)); until then no
+version is tagged.
 
 - [x] Phone fixes: simpler far trees and mud, resolution that adapts, buttons for several fingers
 - [x] Check the buttons by hand with two fingers
-- [ ] Save when the app goes to the background
+- [x] Save when the app goes to the background; phone check open
 - [ ] Shorter longest physics catch-up after a slow frame (now up to 33 steps)
-- [ ] A clear message instead of a crash when `TrackLook` is missing
+- [x] A clear message instead of a crash when `TrackLook` is missing
 
 ## 2. Architecture
 
-- [ ] Trucks as data ([plan](plans/phase-1.2.md)): built on a branch, waits for the phone and the owner's approval
-- [ ] Surfaces, cargo and jobs as data too ([plan](plans/phase-1.3.md)): built on a branch, waits for the phone and the owner's approval
-- [ ] `RouteMap` and `TestTrack` split up; events instead of two-way links ([proposal](plans/phase-1.4.md),
-      waits for the owner's yes)
-- [ ] Best results saved by a job's name, not its place in the list
+- [x] Trucks as data ([plan](plans/phase-1.2.md)); phone check open
+- [x] Surfaces, cargo and jobs as data too ([plan](plans/phase-1.3.md)); phone check open
+- [ ] `RouteMap` and `TestTrack` split up; events instead of two-way links ([plan](plans/phase-1.4.md)): built on
+      branches, waits for the phone and the owner's approval
+- [x] Best results saved by a job's ID, not its place in the list
 - [ ] First PlayMode tests
-- [ ] **(V)** Saved games with a version number, so an update never loses progress
+- [x] **(V)** Saved games with a version number, so an update never loses progress; phone check open
 - [ ] **(V)** Decide how several threads fit with Core: Jobs and Burst cannot use its classes, and Core may not use Unity.
       Only once a measurement shows the need
 

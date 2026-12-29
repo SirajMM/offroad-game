@@ -1,7 +1,7 @@
 # Plan for phase 1.2: vehicles as data
 
 **Agreed by the owner on 29 December 2026, before the phone tests of phase 1.1.** Built on the branch `feature/vehicle-data`, on top of
-the frozen phase 1.1 (`1d0c39f`). Not merged. Driving stays exactly as it is. Facts are **from the code** unless marked, and
+the frozen phase 1.1 (`1d0c39f`). In `main` since that day, not tested on a phone. Driving stays exactly as it is. Facts are **from the code** unless marked, and
 describe the state before this phase.
 
 ## Why

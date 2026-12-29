@@ -1,8 +1,28 @@
 # Testing
 
+## Phase 1.4, the map and the start taken apart
+
+29 December 2026, commit `37d92ae`. On branches, **not in `main`**, not run on a phone.
+
+| Tests | Result | Needs |
+|---|---|---|
+| Physics, saved files, driving a route, circles between classes, assembly rules, `Tests.Headless` | 174 of 174 pass | .NET 10 |
+| The built scene: 4,543 objects, and the picture of the map | Equal, bit by bit, after every section | Unity |
+| A played session with jobs, routes, setup and winch, and the file it saves | Equal after every section ([how](#the-same-scene-and-session-as-before)) | Unity |
+| All parts together: driving, routes, jobs, cargo, restarts, trucks, lists, old files, broken starts | 218 of 218 pass, every driving figure had come out before | Unity |
+| Android 17 ([lines](results/2026-12-29-emulator-map-parts.txt)) | 132 of 132 pass, one of them an update from the app of phase 1.3 with a running job: nothing moved or lost | [An emulator](#on-an-emulator) |
+| The same 8 taps on the app before and after, with cargo on board | All 8 pictures the same, pixel by pixel. "Go to start" does nothing while carrying | Emulator |
+| Garbage | Same as in phase 1.3: 3.1 KB a frame, median | Emulator |
+| Development build and release check | Both succeed; the release has no test code and starts on the emulator | Unity, Android tools |
+| **Not tried:** pressing "Go to start" while carrying with a mouse | Read only: the lines are the same as before | A person at a computer |
+| **Open:** everything on the S23 Ultra | Not run | A phone |
+
+The one change on purpose: when the scene ends while the map is open, time runs again. Without that line three tests of
+`save-restarts` fail.
+
 ## Phase 1.3, jobs, cargo and ground as data
 
-29 December 2026, commit `e536d77` on the branch `feature/ground-data`. Not in `main`. Not run on a phone.
+29 December 2026, commit `e536d77`. In `main` since that day. Not run on a phone.
 
 | Tests | Result | Needs |
 |---|---|---|
@@ -21,7 +41,7 @@
 
 ## Phase 1.2, trucks as data
 
-29 December 2026, commit `f0f63ab` on the branch `feature/vehicle-data`. Not in `main`. Not run on a phone.
+29 December 2026, commit `f0f63ab`. In `main` since that day. Not run on a phone.
 
 | Tests | Result | Needs |
 |---|---|---|
@@ -41,9 +61,8 @@ climbing without the winch 2.5 or 2.6 m, strain on job 6 0.91 or 0.94) differ fr
 
 ## Phase 1.1 and earlier
 
-Results of 29 December 2026 for commit `1d0c39f` on the branch `feature/saving`, the **candidate for phase 1.1**. It is not in
-`main` yet: the check on a phone is **pending, not passed**. Later commits on the branch change documents only. Lines marked with
-another commit are older.
+Results of 29 December 2026 for commit `1d0c39f`, the **candidate for phase 1.1**, in `main` since that day. The check on a phone
+is **pending, not passed**. Lines marked with another commit are older.
 
 | Tests | Result | Needs |
 |---|---|---|
@@ -104,6 +123,7 @@ Do not add `-quit` or `-nographics`: the test ends Unity itself and takes pictur
 | `job1` to `job8` | Each job from loading to payment (1 each) |
 | `spill` | Damaged and lost cargo (4) |
 | `start` | Broken starts: no look, a part missing, no truck, an impossible truck, no or impossible lists of cargo, jobs and ground, an error (17). Alone, not with others |
+| `scene` | Writes down every object of the built scene in its order, with place, shape, collider, ground and connections, and a checksum of the map picture; twice (3). [How to compare](#the-same-scene-and-session-as-before) |
 | `vehicle` | Every value of the built truck against its description; what everything in the scene is made of; a scripted drive, bit by bit (5). Alone. [How to compare](#the-same-driving-as-before) |
 
 **Restarts.** Each part below runs alone. It uses a save folder of its own, never the player's. "Restarting" means loading
@@ -119,6 +139,8 @@ the scene again, so everything is built anew and reads the file.
 | `save-two` | A truck with two axles that only the test knows: drives, steers, climbs, carries, winches, comes back; its description stays untouched. Two trucks from one asset share nothing; a renamed asset changes no saved game |
 | `save-work` | A cargo, a place and a job that only the test knows: taken, damaged, saved, resumed, paid; then opened by a game without them. A running job while all lists are turned round and everything is renamed: same job, weight, damage, clock and results, paid once. The lists stay untouched |
 | `save-old` | Files written by phases [1.1](../Tests.Headless/saves/phase-1.1.save) and [1.2](../Tests.Headless/saves/phase-1.2.save), never changed since: loaded and saved again they are the same, byte for byte. A truck this game does not know. In the editor only |
+| `save-session` | A played session by script: what each step changes, tells and saves, and the file at the end; twice. [How to compare](#the-same-scene-and-session-as-before) |
+| `save-restarts` | Ten restarts, also with the map open, while loading and with the setup open: nothing left behind, nothing told or saved twice, time runs. Left with the map open; parts that end in any order; no saving |
 | `save-files` | Damaged, out of reach, from a newer game; pause; what saving costs |
 | `save-cost` | Each part of saving 90 times, parked and while driving: mean, median, 95 %, worst. Two minutes |
 | `keep`, then `kept` | `keep` saves without a break until you kill the app; `kept` looks at the file in a new start |
@@ -166,6 +188,19 @@ bits, and a checksum over all steps. Two files that are equal mean the same driv
 
 The trace of the truck before phase 1.2 is [kept](results/2026-12-29-computer-vehicle-trace.txt). It is only valid for the same
 Unity version, processor type and map; on another machine record a new one before the change.
+
+### The same scene and session as before
+
+After a change of the code that builds the scene or connects its parts, run `scene` and `save-session` before and after it, and compare the
+files in the folder of the test:
+
+| File | Equal means |
+|---|---|
+| `scene-list.txt` | The same objects in the same order, with the same shapes, colliders, materials and ground. Numbers are bits |
+| `scene-parts.txt` | The parts of the game are connected as before |
+| `session.txt` | Each step told, saved and changed the same, and the saved file is the same. Only how far a route was driven is compared to the centimetre: it comes from the smoothed place in the picture |
+
+The files are valid for the same machine only, like the trace above.
 
 ## Before a change is finished
 
