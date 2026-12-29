@@ -66,7 +66,7 @@ Nothing here may be cut or made simpler: [vision](vision.md#the-simulation-is-ne
 | A13 | **(N)** Weight on each wheel and tipping, checked against calculation for every load | Partly: tilt table | A2 |
 | A14 | **(V)** A soil model with sources: moisture, repeated passes, ground pressure | Open | A1, T8 |
 | A15 | One snow formula for grip and picture | Open | D |
-| A16 | **(N)** Water that resists and lifts, and an engine that takes it in | Open | D3 |
+| A16 | **(N)** Water that resists and lifts, and an engine that takes it in | Open; a first trial in a test, no water in the game ([plan](plans/water.md)) | D3 |
 | A17 | **(V)** Physics that stays exact far from the middle of the map | Open | D6 |
 | A18 | **(N)** The world stays as it was left: ruts, moved things, water | Open | D2 |
 

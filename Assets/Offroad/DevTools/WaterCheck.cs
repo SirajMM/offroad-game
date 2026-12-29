@@ -22,7 +22,7 @@ namespace Offroad
             Time.timeScale = 5f;
             _wet = _truck.gameObject.AddComponent<TruckInWater>();
             _wet.parts = Wading.Parts(Object.FindFirstObjectByType<TestTrack>().vehicle.Copy());
-            _wet.intake = new Vector3(0.6f, 1.3f, 2.6f); // under the bonnet
+            _wet.intake = new Vector3(0.6f, 0.7f, 2.6f); // under the bonnet, about 1.6 m above the ground
             _pool = new GameObject("Water of the test").AddComponent<Waters>();
             _pool.area = new Rect(-80f, -50f, 160f, 260f);
             var idle = new DriverInput { FreeRoll = true };
@@ -72,11 +72,11 @@ namespace Offroad
             }
 
             // Too deep: the engine stops.
-            yield return Set(2.2f, Vector3.zero);
+            yield return Set(1.9f, Vector3.zero);
             yield return Drive(new DriverInput { Drive = 1f, AllWheelDrive = true }, 5f);
             Vector3 stuck = _truck.transform.position;
             yield return Drive(new DriverInput { Drive = 1f, AllWheelDrive = true }, 5f);
-            check.Report("with its air intake under water the engine stops", _truck.EngineDead && Mathf.Abs(_truck.Speed) < 1.5f, $"{_truck.Speed:0.0} m/s, {On() / 9.81f:0} kg on the wheels");
+            check.Report("with its air intake under water the engine stops", _truck.EngineDead && Mathf.Abs(_truck.Speed) < 1.5f, $"intake {_truck.transform.TransformPoint(_wet.intake).y:0.00} m above the ground, {_truck.Speed:0.0} m/s, {On() / 9.81f:0} kg on the wheels");
             _wet.Engine.Dry();
             yield return Set(0f, Vector3.zero);
             yield return Drive(new DriverInput { Drive = 1f }, 4f);
