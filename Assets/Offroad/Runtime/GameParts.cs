@@ -1,0 +1,75 @@
+using Offroad.Core;
+using UnityEngine;
+
+namespace Offroad
+{
+    /// <summary>
+    /// Makes the parts of the game and connects them; the only place that knows them all. A part knows those it calls. The other
+    /// way it raises an event. Their order is the order in which they get a tap and see a frame: input, map, job.
+    /// </summary>
+    public static class GameParts
+    {
+        /// <param name="game">Gets the parts that belong to the whole game.</param>
+        public static void Build(GameObject game, TruckController truck, Land land, Jobs jobs, TrackLook look)
+        {
+            var winch = truck.GetComponent<Winch>();
+            var setup = truck.GetComponent<TruckSetup>();
+            var input = game.AddComponent<TruckInput>();
+            var guide = game.AddComponent<RouteGuide>();
+            var map = game.AddComponent<RouteMap>();
+            var run = game.AddComponent<DeliveryRun>();
+            var delivery = game.AddComponent<DeliveryScreen>();
+            var save = game.AddComponent<GameSave>();
+
+            run.truck = truck;
+            run.bed = truck.GetComponent<CargoBed>();
+            run.land = land;
+            run.jobs = jobs;
+
+            guide.truck = truck;
+            guide.winch = winch;
+            guide.run = run;
+            guide.land = land;
+
+            map.truck = truck;
+            map.guide = guide;
+            map.land = land;
+            map.run = run;
+
+            delivery.truck = truck;
+            delivery.run = run;
+            delivery.map = map;
+
+            input.truck = truck;
+            input.winch = winch;
+            input.setup = setup;
+            input.map = map;
+            input.run = run;
+            input.delivery = delivery;
+
+            save.truck = truck;
+            save.setup = setup;
+            save.winch = winch;
+            save.input = input;
+            save.guide = guide;
+            save.run = run;
+
+            View(truck, input, land, look);
+        }
+
+        private static void View(TruckController truck, TruckInput input, Land land, TrackLook look)
+        {
+            Camera view = Camera.main;
+            if (view == null) view = new GameObject("Camera") { tag = "MainCamera" }.AddComponent<Camera>();
+            var follow = view.gameObject.AddComponent<TruckCamera>();
+            follow.target = truck.transform;
+            follow.input = input;
+            view.farClipPlane = 900f;
+            view.allowHDR = true;
+            var grading = new GameObject("Grading").AddComponent<UnityEngine.Rendering.Volume>();
+            grading.isGlobal = true;
+            grading.sharedProfile = look.grading;
+            WarmUp.Begin(view, land);
+        }
+    }
+}
