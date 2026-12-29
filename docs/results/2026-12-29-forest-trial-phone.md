@@ -18,3 +18,25 @@
 - The phone lowered its highest allowed clock during the run from 615 to 348 MHz, with thermal status 0. One step lower (295 MHz) would give about 19 ms, near 50 pictures a second. That is worked out, not measured.
 - Preparing took 0.43 s on the phone.
 - **Not measured:** driving, the canyon, truck and forest together, a long run.
+
+## The lighter version, afterwards
+
+**Not measured on a phone yet.** Counted and compared on the computer, from the same places and with all parts on.
+
+| Place | Triangles before | Triangles now |
+|---|---|---|
+| Forest | 372,748 | 201,489 |
+| Track | 391,202 | 190,377 |
+| Truck | 151,691 | 80,806 |
+| Stones | 138,926 | 98,136 |
+| Canyon | 113,391 | 64,328 |
+
+What was done: plants outside the picture or behind a hill are not drawn; the two layers of plants are one list, and grass that would stand
+inside dense plants is left out; simpler shapes further away; light on blades and leaves worked out at the corners. A first, stronger merging
+of the layers looked thinner in the pictures and was taken back.
+
+- `ground missing` compares, at 64 places along all roads, the picture with one of all plants: not one point differs. It does not judge the
+  shapes or the merging; those were compared by eye, and single tufts differ.
+- Choosing what is drawn takes 0.83 ms on the computer, and happens after every 25 cm or 1.5 degrees: while driving, in nearly every picture.
+  What that costs on a phone is open.
+- Driving is the same: `d65aef70`.
