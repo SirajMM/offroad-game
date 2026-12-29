@@ -7,7 +7,7 @@ using Offroad.Trial;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace Offroad.Dev
+namespace Offroad
 {
     /// <summary>Trial of the time of day: how bright the road is in each, what the headlights add and where they do not shine, that the day comes back as it was, and pictures.</summary>
     internal static class DayCheck
