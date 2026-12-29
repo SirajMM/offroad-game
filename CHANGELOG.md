@@ -4,6 +4,7 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **The app is called WILDGRADE and has an icon of its own,** a ridge with a tyre track, drawn for this project. The app ID stays, so an update keeps the progress.
 - **Less garbage while driving, and a steady look at lost cargo** (0.12). The way to the goal, worked out twice a second, is written into lists that are used again, and so are the triangles of mud that
   changes between near and far (D29, part of D20). The ways are the same as before. The camera no longer jumps into the truck when lost cargo lies in front of it (D30); walls and ground still hold it back.
 - **New interface, second step, in development builds only:** map, jobs, routes, truck setup and receipt are now in the new look too, so with it no old page is left. The map

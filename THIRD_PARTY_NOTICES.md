@@ -44,7 +44,7 @@ change and to pass on, also inside an app, but not to be sold by themselves. The
 | Liberation Sans | 2010 Google Corporation, reserved font names Arimo, Tinos and Cousine; 2012 Red Hat, Inc., reserved font name Liberation | `LiberationSans.ttf`, `LiberationSans-OFL.txt` | Unchanged, as it comes with TextMesh Pro in Unity's package `com.unity.ugui` |
 | Oswald Bold | 2011-2012 Vernon Adams, reserved font name Oswald | `Oswald-Bold.ttf`, `Oswald-Bold-OFL.txt` | Unchanged, from the examples of the same package |
 
-`clod.png` and `puff.png` were drawn for this project, and so were the icons, buttons and pedals of the interface: the code
+`clod.png` and `puff.png` were drawn for this project, and so were the app icon (`tools/draw_icon.py`), the icons, buttons and pedals of the interface: the code
 in `Assets/Offroad/Editor/Interface` draws them. Truck, trees, rocks and buildings are shapes made by the project's own code.
 There are no sounds or bought assets.
 
