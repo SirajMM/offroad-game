@@ -4,7 +4,8 @@ using UnityEngine;
 namespace Offroad
 {
     /// <summary>
-    /// Lets the owner drive with the tyres that give way, <see cref="TruckController.GivingTyres"/>, by a line in the settings of development builds.
+    /// Lets the owner drive with the tyres that give way, <see cref="TruckController.GivingTyres"/>, and with <see cref="TruckController.SolidAxles"/>, by a line in the settings of development
+    /// builds.
     /// Goes when they are agreed or dropped.
     /// </summary>
     public class TyreTrial : MonoBehaviour
@@ -25,6 +26,7 @@ namespace Offroad
         {
             var trial = game.AddComponent<TyreTrial>();
             trial.truck = truck;
+            truck.SolidAxles = Options.Get(Option.NewTyres) == 2;
             truck.GivingTyres = Options.Is(Option.NewTyres);
             return trial;
         }
@@ -53,6 +55,7 @@ namespace Offroad
         private void Follow()
         {
             if (truck == null) return;
+            truck.SolidAxles = Options.Get(Option.NewTyres) == 2;
             truck.GivingTyres = Options.Is(Option.NewTyres);
             bool shown = Options.Is(Option.NewTruck);
             if (shown != _shown) Trial.TruckPrototype.Show(truck, shown);

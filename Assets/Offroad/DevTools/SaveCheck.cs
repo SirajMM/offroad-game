@@ -332,7 +332,7 @@ namespace Offroad
                 Quaternion turn = _body.rotation;
                 string way = "";
                 for (int i = 0; i < 10; i++) { _save.SaveNow(); yield return Restart(); yield return Settle(1f); way += $" {(_body.position - start).magnitude * 100f:0.0}"; }
-                _check.Report($"ten restarts on the {where} do not move it on and on", (_body.position - start).magnitude < 0.05f, $"cm after each:{way}; turned {Quaternion.Angle(turn, _body.rotation):0.0} degrees");
+                _check.Report($"ten restarts on the {where} do not move it on and on", (_body.position - start).magnitude < (_truck.SolidAxles ? 0.01f : 0.05f), $"cm after each:{way}; turned {Quaternion.Angle(turn, _body.rotation):0.0} degrees");
             }
 
             // The ruts behind the truck are not saved. How much harder is it to back out of the mud without them?

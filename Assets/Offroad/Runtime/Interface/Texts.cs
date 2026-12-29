@@ -94,11 +94,12 @@ namespace Offroad
         public const string Tyres = "Tyres", TyresNote = "New: they give way over stones and logs";
         public const string TruckLook = "Truck", TruckNote = "New: more detail. It drives the same";
         public const string ForestLook = "Forest and ground", ForestNote = "New: plants, trees, wet roads. May run slowly";
+        public const string Ruts = "Ruts on the routes", RutsNote = "On soft ground everywhere. Not saved yet";
         public const string Letters = "Text size", LettersNote = "On every page and while driving";
         public const string Movement = "Movement", MovementNote = "The slow camera in the menu, and pages that fade";
         public const string Units = "Speed", UnitsNote = "On the driving display";
         public const string Interface = "Interface", InterfaceNote = "Development only. Back key in the old one: this one again";
         public static readonly string[] SteeringChoices = { "BUTTONS", "SLIDER" }, HandChoices = { "LEFT", "RIGHT" }, SizeChoices = { "SMALL", "NORMAL", "LARGE" }, OffOn = { "OFF", "ON" },
-            LetterChoices = { "NORMAL", "LARGE", "LARGEST" }, MovementChoices = { "FULL", "LESS" }, UnitChoices = { "KM/H", "MPH" }, InterfaceChoices = { "OLD", "NEW" }, TyreChoices = { "TODAY", "NEW" };
+            LetterChoices = { "NORMAL", "LARGE", "LARGEST" }, MovementChoices = { "FULL", "LESS" }, UnitChoices = { "KM/H", "MPH" }, InterfaceChoices = { "OLD", "NEW" }, TyreChoices = { "TODAY", "NEW", "NEW + AXLES" };
     }
 }

@@ -17,7 +17,8 @@ internal static partial class Program
     private class OneWheel
     {
         public static readonly VehicleSpec Truck = VehicleTests.Heavy;
-        public static readonly float Share = Truck.DesignMass / 6f, Usual = Share * Mathx.Gravity, Rate = TyreGive.TreadRate(Truck.Tyre, Share);
+        public static readonly float Share = Truck.DesignMass / 6f, Usual = Share * Mathx.Gravity;
+        public static float Rate = TyreGive.TreadRate(Truck.Tyre, Share);
         public static readonly SuspensionConfig Spring = SuspensionPreset.All[0].Suspension;
         private readonly TyreContact _contact = new TyreContact(Truck.Tyre.Radius, Truck.Tyre.Width, 5, 9);
         public readonly GivingWheel Given = new GivingWheel();
@@ -201,6 +202,28 @@ internal static partial class Program
             worst = MathF.Max(worst, s.Place);
         }
         Check("giving tyre: it stands still anywhere on stones", rests == 200, $"{rests} of 200 places, most that still moves {worst:0.000} mm");
+        // With the least air, on fewer places: softer springs swing slower and stay in further.
+        float full = OneWheel.Rate, sat = 0f;
+        TyreConfig flat = tyre.Copy();
+        flat.Pressure = TyreConfig.LowestPressure;
+        OneWheel.Rate = TyreGive.TreadRate(flat, OneWheel.Share);
+        int soft = 0;
+        for (int n = 0; n < 60; n++) if (Settle(Stones, n * 0.377f, n * 0.733f, 0.75f, 15f).Rests) soft++;
+        {
+            var w = new OneWheel((x, z) => 0f, 0f, 0f).Stand(tyre.Radius);
+            for (int i = 0; i < 1000; i++) w.Step(0.01f);
+            sat = tyre.Radius - w.Hub;
+        }
+        OneWheel.Rate = full;
+        Check("giving tyre: with 1 bar it stands still on stones too", soft == 60, $"{soft} of 60 places");
+        // The published line continued, 408 of 615 kN/m, over the same load.
+        float byHand = usual / (600000f * 408f / 615f);
+        Check("giving tyre: with 1 bar it goes in as much further as published stiffness says", MathF.Abs(sat / byHand - 1f) < 0.02f && MathF.Abs(TyreGive.Flattening(TyreConfig.RoadPressure) - TyreGive.AtLoad) < 1e-6f, $"{sat * 100f:0.0} cm, by hand {byHand * 100f:0.0}; {TyreGive.AtLoad * 100f:0.0} at road pressure");
+        float least = 0f;
+        foreach ((float bar, float stiff) in new[] { (4.3f, 706f), (8.5f, 1139f), (12.8f, 1506f) }) least = MathF.Max(least, MathF.Abs(TyreGive.Flattening(8.5f) / TyreGive.Flattening(bar) / (stiff / 1139f) - 1f));
+        Check("giving tyre: its line meets the three published points", least < 0.05f, $"against each other at most {least * 100f:0.0} % off");
+        float hard = TyreGive.Footprint(tyre, usual, 1f), wide = TyreGive.Footprint(flat, usual, 1f);
+        Check("giving tyre: with less air the same load stands on more ground", wide > 2f * hard && TyreGive.Footprint(flat, usual, 0.01f) == 0.01f, $"{hard * 10000f:0} cm² at {tyre.Pressure:0.0} bar, {wide * 10000f:0} at 1.0");
         var level = Settle((x, z) => 0f, 0f, 0f, tyre.Radius, 5f);
         Check("giving tyre: standing it carries the weight", level.Rests && MathF.Abs(level.Load / usual - 1f) < 0.002f, $"{level.Load / 1000f:0.00} of {usual / 1000f:0.00} kN");
 

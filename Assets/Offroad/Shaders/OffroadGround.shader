@@ -43,6 +43,9 @@ Shader "Offroad/Ground"
             #pragma multi_compile_fog
             #pragma multi_compile_instancing
             #include "OffroadCommon.hlsl"
+            #if defined(_LAND)
+            #include "OffroadRuts.hlsl"
+            #endif
 
             CBUFFER_START(UnityPerMaterial)
             float _SizeA, _SizeB, _MudSize;
@@ -70,6 +73,11 @@ Shader "Offroad/Ground"
                 float3 n = normalize(i.normalWS);
                 float3 p = i.positionWS;
                 float3 a = abs(n);
+                #if defined(_LAND)
+                half2 rutSlope;
+                half2 crumble = SAMPLE_TEXTURE2D(_AlbedoA, sampler_AlbedoA, p.xz * 0.9).rg + SAMPLE_TEXTURE2D(_AlbedoB, sampler_AlbedoA, p.xz * 0.23).rg - 0.45;
+                half rut = Rut(p, crumble, rutSlope);
+                #endif
 
             #if defined(_TRIPLANAR)
                 half3 w = pow(a, 4);
@@ -155,6 +163,20 @@ Shader "Offroad/Ground"
                 albedo = lerp(albedo, lerp(half3(0.74, 0.78, 0.84), half3(0.42, 0.43, 0.45), wheels), snow * lerp(1, 0.85, wheels));
                 bump = lerp(bump, bump * 0.25, snow);
                 smoothness = lerp(smoothness, 0.35, snow);
+
+                // Where a wheel pressed the ground: no plants, darker and damper earth, dirty snow, packed sand; crumbs along the edge.
+                UNITY_BRANCH
+                if (rut > 0.001)
+                {
+                    half pressed = smoothstep(0.15, 0.75, rut * 34 + (patchB - 0.2) * 1.2);
+                    half3 earth = lerp(half3(0.070, 0.050, 0.033), albedo, 0.38) * (0.7 + patchB * 1.2);
+                    half3 bottom = lerp(earth, albedo * 0.78, saturate(sandy + rocky));
+                    bottom = lerp(bottom, albedo * half3(0.62, 0.60, 0.58), snow);
+                    albedo = lerp(albedo, bottom, pressed * 0.9);
+                    smoothness = lerp(smoothness, lerp(0.14, 0.30, soaked) * (1 - 0.6 * sandy), pressed * (1 - bare * 0.8));
+                    occlusion *= lerp(1, 0.72, pressed);
+                    bump = bump * lerp(1, 0.8, pressed) + half3(rutSlope.x, 0, rutSlope.y);
+                }
                 #endif
 
                 #if defined(_MUD)

@@ -15,11 +15,14 @@ namespace Offroad
     /// </summary>
     internal static class TyreCheck
     {
-        public static IEnumerator Run(DriveCheck check)
+        /// <param name="solid">On solid axles too, <see cref="TruckController.SolidAxles"/>.</param>
+        public static IEnumerator Run(DriveCheck check, bool solid = false)
         {
             var truck = Object.FindFirstObjectByType<TruckController>();
             Object.FindFirstObjectByType<TruckInput>().enabled = false;
             Time.timeScale = 5f; // more steps in a second, each as long as always
+            truck.SolidAxles = solid;
+            string made = solid ? "on solid axles" : "giving way";
             var clock = truck.gameObject.AddComponent<StepStart>();
             truck.gameObject.AddComponent<StepEnd>().start = clock;
             check.Report("the tyres of the game are as they were: switched off", !truck.GivingTyres, "");
@@ -57,7 +60,7 @@ namespace Offroad
                 {
                     truck.GivingTyres = way == 1;
                     yield return Drive(truck, clock, place, 8f, true);
-                    line += $"{(way == 0 ? "today" : " | giving way")} {clock.Mean * 1000f:0} µs a step, most {clock.Most * 1000f:0}, {clock.Made} objects made, {truck.transform.position.z - place.Z:0} m far";
+                    line += $"{(way == 0 ? "today" : " | " + made)} {clock.Mean * 1000f:0} µs a step, most {clock.Most * 1000f:0}, {clock.Made} objects made, {truck.transform.position.z - place.Z:0} m far";
                     if (way == 1) check.Report($"tyres that give way make no garbage {place.Name}", clock.Made < 8, $"{clock.Made} objects in {clock.Steps} steps; a list that grows for things never met before is allowed");
                 }
                 Debug.Log(line);
@@ -78,7 +81,7 @@ namespace Offroad
             // Somewhere on logs, rocks and bumps, turned any way: after a while nothing may move any more.
             var random = new System.Random(3);
             float R(float a, float b) => a + (float)random.NextDouble() * (b - a);
-            int rests = 0;
+            int rests = 0, fell = 0;
             const int spots = 24;
             string moving = "";
             for (int n = 0; n < spots; n++)
@@ -86,6 +89,8 @@ namespace Offroad
                 float z = n % 3 == 0 ? R(6f, 28f) : n % 3 == 1 ? R(44f, 70f) : R(86f, 98f);
                 truck.MoveTo(new Vector3(R(-22f, -18f), 0.6f, z), R(0f, 360f));
                 yield return Wait(truck, 10f);
+                // Set down half on the edge of a high one it may tip over. Then it does not stand; how it comes to lie is asked below.
+                if (truck.transform.up.y < 0.3f) { fell++; continue; }
                 Vector3 at = truck.transform.position;
                 Quaternion turned = truck.transform.rotation;
                 yield return Wait(truck, 1f);
@@ -93,7 +98,7 @@ namespace Offroad
                 if (moved < 1f && turn < 0.05f) rests++;
                 else moving += $" {n}: {moved:0.0} mm, {turn:0.00} degrees;";
             }
-            check.Report("the truck stands still on logs, rocks and bumps", rests == spots, $"{rests} of {spots} places{moving}");
+            check.Report("the truck stands still on logs, rocks and bumps", rests + fell == spots && fell <= 1, $"{rests} of {spots} places, tipped over at {fell}{moving}");
             // Tipped over, the truck has to come to lie. Today's is told beside it: dropped on its roof edge, it sometimes stands up again.
             foreach (float lean in new[] { 60f, 75f, 95f, -70f, -110f })
             {
@@ -117,7 +122,7 @@ namespace Offroad
                         after += 2f;
                     }
                     line += speeds.Length > 0 ? $"[{after:0} s:{speeds}]" : "";
-                    line += $"{(way == 0 ? "today" : ", giving way")} {body.linearVelocity.magnitude:0.000} m/s, up {truck.transform.up.y:0.00}";
+                    line += $"{(way == 0 ? "today" : ", " + made)} {body.linearVelocity.magnitude:0.000} m/s, up {truck.transform.up.y:0.00}";
                     if (way == 1) still = truck.transform.up.y < 0.3f && body.linearVelocity.magnitude < 0.02f && body.angularVelocity.magnitude < 0.02f;
                 }
                 check.Report($"dropped leaning over by {lean:0} degrees, it stays down and comes to rest", still, line);

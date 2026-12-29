@@ -56,6 +56,7 @@ namespace Offroad
             _truck = FindFirstObjectByType<TruckController>();
             if (CheckMode.Giving) Report("the tyres give way in this run", _truck != null && _truck.GivingTyres, "");
             string parts = CheckMode.Parts.Replace(Trial.TruckModelCheck.Word, "");
+            if (CheckMode.Solid) Report("the truck stands on solid axles in this run", _truck != null && _truck.SolidAxles, "");
             if (_truck == null)
             {
                 Debug.Log("DRIVECHECK FAIL the game did not start; the reason is in the log");
@@ -75,6 +76,8 @@ namespace Offroad
             if (parts == "vehicle") { yield return VehicleCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "borders") { yield return BorderCheck.Run(this); Finish(); yield break; }
             if (parts == "tyres") { yield return TyreCheck.Run(this); Finish(); yield break; }
+            if (parts == "tracks") { yield return RutCheck.Run(this, _folder); Finish(); yield break; }
+            if (parts == "beams") { yield return AxleCheck.Run(this); Finish(); yield break; }
             if (parts.StartsWith("interface")) { yield return new InterfaceCheck(this, _folder).Run(parts.Substring(9).TrimStart('-')); Finish(); yield break; }
             if (parts == "keep") { yield return new SaveCheck(this, _folder).Keep(); yield break; }
             if (parts == "kept") { yield return new SaveCheck(this, _folder).Kept(); Finish(); yield break; }

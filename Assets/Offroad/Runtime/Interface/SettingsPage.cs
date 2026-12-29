@@ -58,8 +58,9 @@ namespace Offroad
             if (Application.isMobilePlatform) Add(1, Option.AutoResolution, Texts.Resolution, Texts.ResolutionNote, Texts.OffOn); // it does nothing on a computer
             if (NewInterface.CanChange) Add(1, Option.FrameRate, Texts.FrameRate, Texts.FrameRateNote, Texts.OffOn);
             if (NewInterface.CanChange) Add(3, Option.NewTyres, Texts.Tyres, Texts.TyresNote, Texts.TyreChoices);
-            if (NewInterface.CanChange) Add(3, Option.NewTruck, Texts.TruckLook, Texts.TruckNote, Texts.TyreChoices);
-            if (NewInterface.CanChange) Add(3, Option.NewForest, Texts.ForestLook, Texts.ForestNote, Texts.TyreChoices);
+            if (NewInterface.CanChange) Add(3, Option.NewTruck, Texts.TruckLook, Texts.TruckNote, Texts.InterfaceChoices);
+            if (NewInterface.CanChange) Add(3, Option.NewForest, Texts.ForestLook, Texts.ForestNote, Texts.InterfaceChoices);
+            if (NewInterface.CanChange) Add(3, Option.Ruts, Texts.Ruts, Texts.RutsNote, Texts.OffOn);
             Add(2, Option.TextSize, Texts.Letters, Texts.LettersNote, Texts.LetterChoices);
             Add(2, Option.LessMovement, Texts.Movement, Texts.MovementNote, Texts.MovementChoices);
             Add(2, Option.Miles, Texts.Units, Texts.UnitsNote, Texts.UnitChoices);
