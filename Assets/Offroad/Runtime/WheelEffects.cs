@@ -11,6 +11,14 @@ namespace Offroad
         [Tooltip("Materials that get dirty as the truck drives through mud.")]
         public Material[] body, wheels;
 
+        /// <summary>
+        /// Spray that matches the ground: clods of damp earth, clouds of sand or snow. On trial and off: without it everything but mud gives dry dust, on wet earth and snow too.
+        /// </summary>
+        public GroundSpray ByGround;
+        /// <summary>Thrown so far, for the tests.</summary>
+        public int Clods { get; private set; }
+        public int Puffs { get; private set; }
+
         private static readonly int Dirt = Shader.PropertyToID("_Dirt");
         private ParticleSystem _clods, _dust;
         private float[] _owedClods, _owedDust;
@@ -61,18 +69,28 @@ namespace Offroad
                 ref readonly WheelState w = ref truck.WheelState(i);
                 if (!truck.TryGetContact(i, out Vector3 point, out Vector3 forward, out bool mud)) continue;
                 float tread = w.TreadSpeed, slip = Mathf.Abs(tread - w.GroundSpeed), roll = Mathf.Abs(tread);
-                if (mud)
+                if (ByGround != null)
+                {
+                    Spray look = ByGround.Of(w.Ground);
+                    float thrown = (slip * 60f + Mathf.Max(0f, roll - 1.5f) * 9f) * look.Clods, cloud = (Mathf.Max(0f, roll - 3f) * 1.3f + slip * 5f) * look.Dust;
+                    if (look.Dirties) worked += thrown;
+                    _owedClods[i] = Mathf.Min(_owedClods[i] + Mathf.Min(thrown, 240f) * dt, 20f);
+                    for (; _owedClods[i] >= 1f; _owedClods[i]--) Clod(point, forward, tread, w.GroundSpeed, look.ClodColor);
+                    _owedDust[i] = Mathf.Min(_owedDust[i] + Mathf.Min(cloud, 18f) * dt, 3f);
+                    for (; _owedDust[i] >= 1f; _owedDust[i]--) Puff(point, forward, tread, look.DustColor, look.Cloud, look.Life);
+                }
+                else if (mud)
                 {
                     float rate = slip * 60f + Mathf.Max(0f, roll - 1.5f) * 9f;
                     worked += rate;
                     _owedClods[i] = Mathf.Min(_owedClods[i] + Mathf.Min(rate, 240f) * dt, 20f);
-                    for (; _owedClods[i] >= 1f; _owedClods[i]--) Clod(point, forward, tread, w.GroundSpeed);
+                    for (; _owedClods[i] >= 1f; _owedClods[i]--) Clod(point, forward, tread, w.GroundSpeed, new Color(0.46f, 0.37f, 0.28f));
                 }
                 else
                 {
                     float rate = Mathf.Max(0f, roll - 3f) * 1.3f + slip * 5f;
                     _owedDust[i] = Mathf.Min(_owedDust[i] + Mathf.Min(rate, 18f) * dt, 3f);
-                    for (; _owedDust[i] >= 1f; _owedDust[i]--) Puff(point, forward, tread);
+                    for (; _owedDust[i] >= 1f; _owedDust[i]--) Puff(point, forward, tread, new Color(0.70f, 0.62f, 0.51f, 0.28f), 1f, 1f);
                 }
             }
             _bodyDirt = Mathf.Min(0.75f, _bodyDirt + worked * dt * 0.000024f);
@@ -81,8 +99,9 @@ namespace Offroad
             foreach (Material m in wheels) m.SetFloat(Dirt, _wheelDirt);
         }
 
-        private void Clod(Vector3 point, Vector3 forward, float tread, float speed)
+        private void Clod(Vector3 point, Vector3 forward, float tread, float speed, Color color)
         {
+            Clods++;
             // Thrown off the back of the tyre, in the direction its tread is moving there.
             float back = -Mathf.Sign(tread);
             float power = Mathf.Abs(tread) * Random.Range(0.35f, 1.0f);
@@ -98,21 +117,22 @@ namespace Offroad
                 rotation = Random.Range(0f, 360f),
                 angularVelocity = Random.Range(-400f, 400f),
                 startLifetime = Random.Range(0.5f, 1.3f),
-                startColor = new Color(0.46f * shade, 0.37f * shade, 0.28f * shade, 1f),
+                startColor = new Color(color.r * shade, color.g * shade, color.b * shade, 1f),
             }, 1);
         }
 
-        private void Puff(Vector3 point, Vector3 forward, float tread)
+        private void Puff(Vector3 point, Vector3 forward, float tread, Color color, float cloud, float life)
         {
+            Puffs++;
             _dust.Emit(new ParticleSystem.EmitParams
             {
                 position = point - forward * (Mathf.Sign(tread) * 0.5f) + Vector3.up * 0.15f + Random.insideUnitSphere * 0.15f,
                 velocity = -forward * (tread * 0.10f) + Vector3.up * Random.Range(0.3f, 0.8f) + Random.insideUnitSphere * 0.3f,
-                startSize = Random.Range(1.2f, 2.6f),
+                startSize = Random.Range(1.2f, 2.6f) * cloud,
                 rotation = Random.Range(0f, 360f),
                 angularVelocity = Random.Range(-20f, 20f),
-                startLifetime = Random.Range(1.2f, 2.4f),
-                startColor = new Color(0.70f, 0.62f, 0.51f, 0.28f),
+                startLifetime = Random.Range(1.2f, 2.4f) * life,
+                startColor = color,
             }, 1);
         }
     }

@@ -61,6 +61,8 @@ namespace Offroad
             if (shown != _shown) Trial.TruckPrototype.Show(truck, shown);
             _shown = shown;
             bool forest = Options.Is(Option.NewForest);
+            var effects = FindFirstObjectByType<WheelEffects>();
+            if (effects != null) effects.ByGround = forest ? effects.ByGround ?? new GroundSpray(FindFirstObjectByType<RouteMap>().land.Grounds) : null;
             if (forest && _ground == null)
             {
                 Mark(1);
