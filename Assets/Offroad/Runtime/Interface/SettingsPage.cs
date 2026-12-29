@@ -55,6 +55,7 @@ namespace Offroad
             Add(0, Option.SteerBySlider, Texts.Steering, Texts.SteeringNote, Texts.SteeringChoices);
             Add(0, Option.LeftHanded, Texts.Hand, Texts.HandNote, Texts.HandChoices);
             Add(0, Option.ControlSize, Texts.Size, Texts.SizeNote, Texts.SizeChoices);
+            if (NewInterface.CanChange) Add(0, Option.GearsByHand, Texts.Gears, Texts.GearsNote, Texts.GearChoices);
             if (Application.isMobilePlatform) Add(1, Option.AutoResolution, Texts.Resolution, Texts.ResolutionNote, Texts.OffOn); // it does nothing on a computer
             if (NewInterface.CanChange) Add(1, Option.FrameRate, Texts.FrameRate, Texts.FrameRateNote, Texts.OffOn);
             Add(2, Option.TextSize, Texts.Letters, Texts.LettersNote, Texts.LetterChoices);

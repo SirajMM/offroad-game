@@ -43,6 +43,7 @@ namespace Offroad
                     Options.Set(Option.ControlSize, size);
                     Options.Set(Option.LeftHanded, hand);
                     Options.Set(Option.FrameRate, text % 2 == 0 ? 1 : 0);
+                    Options.Set(Option.GearsByHand, (text + size + hand) % 2);
                     string on = $"{w}x{h}, text {text}, controls {size}{(hand == 1 ? ", left-handed" : "")}";
                     winch.Unhook();
                     Tell(true);
@@ -56,6 +57,7 @@ namespace Offroad
                 Options.Set(Option.ControlSize, 1);
                 Options.Set(Option.LeftHanded, 0);
                 Options.Set(Option.FrameRate, 0);
+                Options.Set(Option.GearsByHand, 0);
                 for (int text = 0; text < 3; text += 2)
                 {
                     Options.Set(Option.TextSize, text);

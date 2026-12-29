@@ -24,7 +24,7 @@ namespace Offroad
         private readonly SmallMap _map;
         private readonly WinchPanel _cable;
         private readonly WorldMarks _marks;
-        private readonly RoundButton _allWheel, _lock, _mode, _park, _recover;
+        private readonly RoundButton _allWheel, _lock, _mode, _park, _recover, _up, _down;
         private readonly HoldPress _putBack;
         private readonly Image _held;
         private readonly Press _pause, _load;
@@ -60,6 +60,8 @@ namespace Offroad
             _lock = new RoundButton(still, Shape.Lock, Texts.DiffLock, Look.Signal);
             _mode = new RoundButton(still, Shape.Gear, Texts.Auto, Look.Signal);
             _park = new RoundButton(still, Shape.Park, Texts.ParkBrake, Look.Signal);
+            _up = new RoundButton(still, Shape.Right, Texts.GearUp, Look.Signal, 90f);
+            _down = new RoundButton(still, Shape.Right, Texts.GearDown, Look.Signal, -90f);
             _recover = new RoundButton(still, Shape.Upright, Texts.Recover, Look.Signal);
             _held = Ui.Draw(_recover.Press.transform, Shape.Ring, Look.Signal, "Held");
             _held.fillMethod = Image.FillMethod.Radial360;
@@ -82,13 +84,15 @@ namespace Offroad
             _allWheel.Press.Pressed += _input.SwitchAllWheel;
             _lock.Press.Pressed += _input.SwitchLock;
             _mode.Press.Pressed += _input.NextMode;
+            _up.Press.Pressed += () => _input.Shift(1);
+            _down.Press.Pressed += () => _input.Shift(-1);
             _park.Press.Pressed += _input.SwitchParkBrake;
             _cable.Stowed.Press.Pressed += Choose;
             _cable.Unhook.Pressed += _winch.Unhook;
             _putBack.Pressed += _input.Recover;
             _putBack.TooShort += () => Tell?.Invoke(Texts.HoldToRecover);
 
-            foreach (RectTransform other in new[] { _pause.Rect, _job.Press.Rect, _map.Press.Rect, _load.Rect, _allWheel.Press.Rect, _lock.Press.Rect, _mode.Press.Rect, _park.Press.Rect,
+            foreach (RectTransform other in new[] { _pause.Rect, _job.Press.Rect, _map.Press.Rect, _load.Rect, _allWheel.Press.Rect, _lock.Press.Rect, _mode.Press.Rect, _park.Press.Rect, _up.Press.Rect, _down.Press.Rect,
                 _recover.Press.Rect, _cable.Stowed.Press.Rect, _cable.Rect, _dash.Plate, _dash.WheelPlate }) _controls.Keep(other);
             for (int i = 0; i < _marks.HookButtons; i++) _controls.Keep(_marks.HookButton(i).Rect);
         }
@@ -155,13 +159,18 @@ namespace Offroad
             _controls.Drive.Arrange(X(driveX, driveWide), bottom - driveHigh, driveWide, driveHigh, text);
             _controls.Brake.Arrange(X(brakeX, brakeWide), bottom - brakeHigh, brakeWide, brakeHigh, text);
 
-            // Switches above the pedals, two by two.
-            float space = 18f, twoWide = round * 2f + space, x = width - edge - twoWide;
+            // Switches above the pedals, two by two; the gears beside them, when they are changed by hand.
+            bool gears = _input.ByHand;
+            float space = 18f, x = width - edge - round * 2f - space, twoWide = round * (gears ? 3f : 2f) + space * (gears ? 2f : 1f);
             float rowTwo = bottom - driveHigh - 12f - roundHigh, rowOne = rowTwo - 8f - roundHigh;
             _allWheel.Arrange(X(x, round), rowOne, round, text);
             _lock.Arrange(X(x + round + space, round), rowOne, round, text);
             _mode.Arrange(X(x, round), rowTwo, round, text);
             _park.Arrange(X(x + round + space, round), rowTwo, round, text);
+
+            _up.Shown = _down.Shown = gears;
+            _up.Arrange(X(x - round - space, round), rowOne, round, text);
+            _down.Arrange(X(x - round - space, round), rowTwo, round, text);
 
             // Winch and the way back onto the wheels above the steering.
             float top = bottom - steer - 10f, cable = Mathf.Max(wheel * size, 190f * text), cableTop = top - WinchPanel.High(text);

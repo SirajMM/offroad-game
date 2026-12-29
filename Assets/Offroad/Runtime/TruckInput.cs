@@ -19,9 +19,10 @@ namespace Offroad
 
         private bool _allWheelDrive, _diffLock, _handbrake, _asleep;
         private GearMode _mode = GearMode.Auto;
+        private int _held;
 
         /// <summary>The switches that stay as they are: drive, lock, parking brake and gears.</summary>
-        public DriverInput Switches => new DriverInput { AllWheelDrive = _allWheelDrive, DiffLock = _diffLock, Handbrake = _handbrake, Mode = _mode };
+        public DriverInput Switches => new DriverInput { AllWheelDrive = _allWheelDrive, DiffLock = _diffLock, Handbrake = _handbrake, Mode = _mode, Hold = Held };
 
         /// <summary>What the fingers do. Who draws the controls puts itself here.</summary>
         public IDriverControls Controls { get; set; }
@@ -65,6 +66,18 @@ namespace Offroad
         public void SwitchLock() => _diffLock = !_diffLock;
         public void SwitchParkBrake() => _handbrake = !_handbrake;
         public void NextMode() => _mode = (GearMode)(((int)_mode + 1) % 4);
+
+        /// <summary>The gears are for the driver to change.</summary>
+        public bool ByHand => NewInterface.CanChange && Options.Is(Option.GearsByHand);
+
+        /// <summary>The gear the driver holds. It begins with the one that is in, so that switching over changes nothing. 0: the truck chooses.</summary>
+        private int Held => !ByHand ? _held = 0 : _held > 0 || truck == null || truck.State.Gear < 1 ? _held : _held = truck.State.Gear;
+
+        /// <summary>One gear up or down.</summary>
+        public void Shift(int step)
+        {
+            if (Held > 0 && _mode == GearMode.Auto) _held = Mathf.Clamp(_held + step, 1, truck.powertrain.Gears.Length);
+        }
 
         public void Recover()
         {
@@ -110,6 +123,8 @@ namespace Offroad
             if (Input.GetKeyDown(KeyCode.F)) SwitchAllWheel();
             if (Input.GetKeyDown(KeyCode.G)) SwitchLock();
             if (Input.GetKeyDown(KeyCode.Q)) NextMode();
+            if (Input.GetKeyDown(KeyCode.Alpha1)) Shift(-1);
+            if (Input.GetKeyDown(KeyCode.Alpha2)) Shift(1);
             if (Input.GetKeyDown(KeyCode.R)) Recover();
             if (Input.GetKeyDown(KeyCode.E) && winch != null)
             {
@@ -137,6 +152,7 @@ namespace Offroad
                 AllWheelDrive = _allWheelDrive,
                 DiffLock = _diffLock,
                 Mode = _mode,
+                Hold = Held,
             };
             truck.Input = Hooked ? winch.Assist(driver) : driver;
         }

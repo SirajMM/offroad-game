@@ -88,6 +88,7 @@ namespace Offroad
         public const string Controls = "CONTROLS", Picture = "PICTURE", Reading = "READING";
         public const string Steering = "Steering", SteeringNote = "What your steering thumb does";
         public const string Hand = "Steer with", HandNote = "The pedals go to the other side";
+        public const string Gears = "Gears", GearsNote = "On trial. By hand: two more buttons, or keys 1 and 2",  GearUp = "GEAR +", GearDown = "GEAR -";
         public const string Size = "Control size", SizeNote = "Buttons, steering and pedals";
         public const string Resolution = "Automatic resolution", ResolutionNote = "Draws less sharply when the phone gets slow. Off: stays as it is now";
         public const string FrameRate = "Show the frame rate", FrameRateNote = "Development only. Pictures drawn in a second";
@@ -95,7 +96,7 @@ namespace Offroad
         public const string Movement = "Movement", MovementNote = "The slow camera in the menu, and pages that fade";
         public const string Units = "Speed", UnitsNote = "On the driving display";
         public const string Interface = "Interface", InterfaceNote = "Development only. Back key in the old one: this one again";
-        public static readonly string[] SteeringChoices = { "BUTTONS", "SLIDER" }, HandChoices = { "LEFT", "RIGHT" }, SizeChoices = { "SMALL", "NORMAL", "LARGE" }, OffOn = { "OFF", "ON" },
+        public static readonly string[] SteeringChoices = { "BUTTONS", "SLIDER" }, GearChoices = { "TRUCK", "BY HAND" }, HandChoices = { "LEFT", "RIGHT" }, SizeChoices = { "SMALL", "NORMAL", "LARGE" }, OffOn = { "OFF", "ON" },
             LetterChoices = { "NORMAL", "LARGE", "LARGEST" }, MovementChoices = { "FULL", "LESS" }, UnitChoices = { "KM/H", "MPH" }, InterfaceChoices = { "OLD", "NEW" };
     }
 }
