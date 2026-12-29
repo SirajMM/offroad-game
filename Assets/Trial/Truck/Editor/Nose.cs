@@ -74,8 +74,8 @@ namespace Offroad.Trial
 
         private static void Bonnet(Sculpt s)
         {
-            float[] xs = Middle.Cuts(s.Level), zs = s.Level == 0 ? Plan.Steps(2.35f, 3.2f, 3) : s.Level == 1 ? new[] { 2.8f } : null;
-            float[] curl = s.Level == 2 ? new[] { ToZ } : Plan.Steps(ToZ, ToZ + Curl * 1.2f, s.Level == 0 ? 3 : 2);
+            float[] xs = Middle.Cuts(s.Level), zs = s.Level == 0 ? new[] { 2.65f } : s.Level == 1 ? new[] { 2.8f } : null;
+            float[] curl = s.Level >= 2 ? new[] { ToZ } : Plan.Steps(ToZ, ToZ + Curl * 1.2f, s.Level == 0 ? 3 : 2);
             zs = zs == null ? curl : Plan.Join(zs, curl);
             float end = ToZ + Curl * 1.35f, side = Middle.At(1) * 0.50f, fold = Middle.At(1) - 0.045f, wide = Middle.Length;
             Line Panel(float from, float to) => Line.Of(s.Level, true, new Vector3(from, FromZ, 0f), new Vector3(to, FromZ, 0f), new Vector3(to, end, 0f), new Vector3(from, end, 0f));
@@ -171,17 +171,19 @@ namespace Offroad.Trial
                 float cos = Mathf.Cos(fall * Mathf.Deg2Rad), sin = Mathf.Sin(fall * Mathf.Deg2Rad);
                 s.Both(side =>
                 {
-                    for (int i = 0; i < 9; i++)
+                    int blades = s.Level < 2 ? 9 : s.Level == 2 ? 5 : 0;
+                    for (int i = 0; i < blades; i++)
                     {
                         // Where a blade that starts at the spine meets the edge of the opening.
-                        float y0 = 0.120f + i * 0.082f, from = 0.02f, to = from;
+                        float y0 = 0.120f + i * 0.738f / blades, from = 0.02f, to = from;
                         bool In(float t) { float x = t * cos, y = y0 + 0.60f - t * sin; return opening.Holds(new Vector2(x, y)); }
                         while (from < 0.7f && !In(from)) from += 0.004f;
                         to = from;
                         while (to < 0.7f && In(to)) to += 0.004f;
                         if (to - from < 0.05f) continue;
-                        float middle = (from + to) * 0.5f;
-                        s.Place(new Vector3(middle * cos, y0 - middle * sin, 0f), Quaternion.Euler(0f, 0f, -fall) * Quaternion.Euler(32f, 0f, 0f)).Box(to - from + 0.03f, 0.010f, 0.058f, 0.004f);
+                        float middle = (from + to) * 0.5f, length = to - from;
+                        s.Place(new Vector3(middle * cos, y0 - middle * sin, 0f), Quaternion.Euler(0f, 0f, -fall) * Quaternion.Euler(32f, 0f, 0f));
+                        s.Kept(2, () => s.Box(length + 0.03f, 0.010f, s.Level < 2 ? 0.058f : 0.090f, 0.004f));
                     }
                 });
             });
@@ -408,13 +410,16 @@ namespace Offroad.Trial
             // Main hoop, leaning back a little, with cut shoulders.
             Vector3 a = new Vector3(0.545f, 0.585f, 3.945f), b = new Vector3(0.545f, 0.965f, 3.925f), c = new Vector3(0.400f, 1.120f, 3.905f);
             Vector3 L(Vector3 p) => new Vector3(-p.x, p.y, p.z);
-            s.Pipe(0.028f, 0.09f, a, b, c, L(c), L(b), L(a));
-            s.Bar(new Vector3(-0.545f, 0.860f, 3.930f), new Vector3(0.545f, 0.860f, 3.930f), 0.021f, 0f, 10);
+            s.Kept(2, () =>
+            {
+                s.Pipe(0.028f, 0.09f, a, b, c, L(c), L(b), L(a));
+                s.Bar(new Vector3(-0.545f, 0.860f, 3.930f), new Vector3(0.545f, 0.860f, 3.930f), 0.021f, 0f, 10);
+            });
             s.Both(side =>
             {
                 s.Skin = Skin.Black;
                 s.Home();
-                s.Pipe(0.022f, 0.08f, new Vector3(0.545f, 0.945f, 3.925f), new Vector3(1.060f, 0.900f, 3.840f), new Vector3(1.205f, 0.800f, 3.745f), new Vector3(1.205f, 0.585f, 3.735f));
+                s.Kept(2, () => s.Pipe(0.022f, 0.08f, new Vector3(0.545f, 0.945f, 3.925f), new Vector3(1.060f, 0.900f, 3.840f), new Vector3(1.205f, 0.800f, 3.745f), new Vector3(1.205f, 0.585f, 3.735f)));
                 // Wires in front of the lamps.
                 foreach (float x in new[] { 0.72f, 0.875f, 1.03f }) s.Bar(new Vector3(x, 0.590f, 3.930f + Swept(x) * 0.8f), new Vector3(x, 0.925f - (x - 0.545f) * 0.085f, 3.925f - (x - 0.545f) * 0.165f), 0.0075f, 0f, 6);
                 // Feet with bolts, brace to the back.

@@ -38,6 +38,8 @@ namespace Offroad.Trial
         public float Least = 1f;
         /// <summary>No round part gets more sides than this.</summary>
         public int MostSides = 26, LeastSides = 3;
+        /// <summary>Soft edges narrower than this stay sharp. Outside nobody comes nearer than some metres; in the cab the eye is half a metre away.</summary>
+        public float LeastEdge;
 
         private Matrix4x4 _root = Matrix4x4.identity, _at = Matrix4x4.identity;
         private int _chart = -1;
@@ -117,7 +119,9 @@ namespace Offroad.Trial
             Began?.Invoke(this);
             if (Level == 0) return false;
             float most = Mathf.Max(a, Mathf.Max(b, c)), least = Mathf.Min(a, Mathf.Min(b, c)), middle = a + b + c - most - least;
-            return most < Longest[Level] * Least || middle < Widest[Level] * Least;
+            // A coloured lamp is seen from farther away than a dark bracket of its size.
+            float share = Skin == Skin.Amber || Skin == Skin.Red || Skin == Skin.White ? Least * 0.45f : Least;
+            return most < Longest[Level] * share || middle < Widest[Level] * share;
         }
 
         private void Open(float w, float h, Vector2 from, bool edged = false)
@@ -165,6 +169,16 @@ namespace Offroad.Trial
 
         private void Quad(int a, int b, int c, int d) { Tri(a, b, c); Tri(a, c, d); }
 
+        /// <summary>Draws something thin whole on this step although its size says no: it stands out against the sky or is what one knows the truck by.</summary>
+        public Sculpt Kept(int level, Action draw)
+        {
+            float least = Least;
+            if (Level == level) Least = 0f;
+            draw();
+            Least = least;
+            return this;
+        }
+
         // ---- Shapes
 
         /// <summary>
@@ -175,7 +189,7 @@ namespace Offroad.Trial
             outer.Bounds(out Vector2 low, out Vector2 high);
             float w = high.x - low.x, h = high.y - low.y;
             if (Skip(w, h, thick)) return this;
-            if (Level > 0 && (thick < 0.03f || Level > 1)) edge = 0f;
+            if (edge < LeastEdge || (Level > 0 && (thick < 0.03f || Level > 1))) edge = 0f;
             if (Level >= 2 && holes != null)
             {
                 var large = new List<Line>();

@@ -161,7 +161,7 @@ namespace Offroad.Trial
         /// </summary>
         private static void Far(Sculpt s)
         {
-            int n = s.Level == 2 ? 22 : 12;
+            int n = s.Level == 2 ? 28 : 12;
             s.Skin = Skin.Tyre;
             Vector3 On(float x, float r, int k) { float a = k * Mathf.PI * 2f / n; return new Vector3(x, r * Mathf.Cos(a), r * Mathf.Sin(a)); }
             // Radius of the tread: high on a block, low in a gap; the two sides are half a block apart.

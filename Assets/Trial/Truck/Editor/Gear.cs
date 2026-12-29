@@ -15,7 +15,7 @@ namespace Offroad.Trial
         public static void Build(Sculpt s)
         {
             s.Density = 0.55f;
-            s.MostSides = 13;
+            s.MostSides = s.Level == 0 ? 13 : 8;
             for (int a = 0; a < 3; a++) { s.Bone = Plan.Axle + a; Axle(s, a); }
             s.Note("axles");
             foreach (float side in new[] { 1f, -1f }) { s.Bone = side > 0f ? Plan.Knuckle : Plan.Knuckle + 1; Knuckle(s, side); }
@@ -42,6 +42,22 @@ namespace Offroad.Trial
             s.Bone = 0;
             s.MostSides = 32;
             s.Density = 1f;
+        }
+
+        /// <summary>The axles for the last step, which has no moving parts.</summary>
+        public static void Still(Sculpt s)
+        {
+            s.Home();
+            s.Skin = Skin.Iron;
+            s.Kept(3, () =>
+            {
+                for (int a = 0; a < 3; a++)
+                {
+                    s.Place(0f, Plan.Rest, Plan.AxleZ[a]).Box(1.80f, 0.160f, 0.160f);
+                    s.Place(Plan.Offset(a), Plan.Rest, Plan.AxleZ[a]).Box(0.340f, 0.360f, 0.300f);
+                }
+            });
+            s.Note("axles, still");
         }
 
         private static void Axle(Sculpt s, int axle)

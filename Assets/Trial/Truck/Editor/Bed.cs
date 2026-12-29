@@ -53,7 +53,7 @@ namespace Offroad.Trial
                     s.SideOn(0.470f).Plate(Line.Of(s.Level, true, V(z - 0.12f, 0.180f, 0.03f), V(z + 0.12f, 0.180f, 0.03f), V(z + 0.16f, 0.660f, 0.03f), V(z - 0.16f, 0.660f, 0.03f)), 0.014f, 0.003f);
                     s.Place(0.420f, 0.425f, z).Box(0.090f, 0.150f, 0.220f, 0.006f);
                     s.Skin = Skin.Zinc;
-                    foreach (float y in new[] { 0.225f, 0.300f, 0.540f, 0.620f }) foreach (float e in new[] { -0.075f, 0.075f }) s.Bolt(new Vector3(0.478f, y, z + e), Vector3.right, 0.011f);
+                    foreach (float y in new[] { 0.225f, 0.300f, 0.580f }) foreach (float e in new[] { -0.075f, 0.075f }) s.Bolt(new Vector3(0.478f, y, z + e), Vector3.right, 0.011f);
                     s.Skin = Skin.Black;
                 }
             });
@@ -123,7 +123,7 @@ namespace Offroad.Trial
                 for (int i = 0; i < ribs; i++)
                 {
                     float x = -wide * 0.5f + 0.018f + gap * (i + 0.5f);
-                    s.Place(x, y - 0.005f, 0.0065f).Plate(Line.Rect(Mathf.Min(2, s.Level + 1), gap - 0.150f, 0.050f, 0.024f), 0.016f, 0.008f, null, null, null, false);
+                    s.Place(x, y - 0.005f, 0.0065f).Plate(Line.Rect(2, gap - 0.150f, 0.050f, 0.024f), 0.016f, 0.008f, null, null, null, false);
                 }
                 // Hinges on the lower edge.
                 for (int i = 0; i < 3; i++)

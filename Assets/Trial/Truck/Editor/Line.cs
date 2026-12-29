@@ -7,10 +7,10 @@ namespace Offroad.Trial
     /// <summary>How finely round things are divided on each step of detail.</summary>
     public static class Fineness
     {
-        private static readonly float[] Error = { 0.0018f, 0.0055f, 0.018f, 0.060f }, Least = { 20f, 36f, 60f, 80f }, Most = { 60f, 92f, 92f, 120f };
+        private static readonly float[] Error = { 0.0026f, 0.0075f, 0.020f, 0.060f }, Least = { 20f, 36f, 60f, 80f }, Most = { 60f, 92f, 92f, 120f };
 
         /// <summary>Corners rounder than this are divided; smaller ones are drawn as an edge, as nobody could tell from the distance of the step.</summary>
-        public static readonly float[] Sharp = { 1e-4f, 0.018f, 0.050f, 0.150f };
+        public static readonly float[] Sharp = { 1e-4f, 0.052f, 0.080f, 0.150f };
 
         /// <summary>Pieces for an arc of this radius and angle, so that no edge is further from the true curve than the step allows.</summary>
         public static int Arc(float radius, float degrees, int level)

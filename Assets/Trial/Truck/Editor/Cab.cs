@@ -81,13 +81,16 @@ namespace Offroad.Trial
             s.Note("roof");
             Rack(s);
             s.Note("rack and lamps");
-            s.Both(side => Mirror(s));
+            s.Kept(2, () => s.Both(side => Mirror(s)));
             s.Note("mirrors");
             s.Both(side => Steps(s));
             s.Note("steps");
             Under(s);
             s.Note("floor");
         }
+
+        /// <summary>From 56 m on there is no cab behind the panes, so they are dark and closed; that also saves a layer one has to look through.</summary>
+        private static Skin Glass(Sculpt s) => s.Level < 2 ? Skin.Pane : Skin.Shut;
 
         private static void Walls(Sculpt s)
         {
@@ -104,7 +107,7 @@ namespace Offroad.Trial
                 s.Skin = Skin.Rubber;
                 s.Bead(Screen(s.Level, side, 0.004f), 0.013f);
                 s.Bead(Screen(s.Level, side, -0.010f), 0.008f, -0.004f, 5);
-                s.Skin = Skin.Pane;
+                s.Skin = Glass(s);
                 s.Plate(Screen(s.Level, side, -0.004f), 0.004f, 0f, null, null, null, false, false);
             }
             s.Skin = Skin.Paint;
@@ -116,7 +119,7 @@ namespace Offroad.Trial
             s.Bend = p => OnBack(p + Vector3.forward * 0.015f);
             s.Skin = Skin.Rubber;
             s.Bead(RearWindow(s.Level, 0.003f), 0.012f);
-            s.Skin = Skin.Pane;
+            s.Skin = Glass(s);
             s.Plate(RearWindow(s.Level, -0.004f), 0.004f, 0f, null, null, null, false, false);
             // Pressed panels in the back wall and a guard over the window.
             s.Skin = Skin.Paint;
@@ -243,15 +246,22 @@ namespace Offroad.Trial
         {
             Vector3 V(float x, float y, float b = 0f) => new Vector3(x, y, b);
             int most = s.MostSides;
-            s.MostSides = 20;
+            s.MostSides = s.Level == 0 ? 18 : 10;
             s.Skin = Skin.Black;
+            if (s.Level > 1)
+            {
+                s.Turned(at, Vector3.forward, V(-deep, r * 0.45f), V(0.004f, r * 1.02f));
+                s.Skin = Skin.Chrome;
+                s.Turned(at, Vector3.forward, V(0.004f, r * 1.02f), V(0.004f, 0f));
+                s.MostSides = most;
+                return;
+            }
             s.Turned(at, Vector3.forward, V(-deep, 0f), V(-deep, r * 0.45f), V(-deep * 0.35f, r * 0.98f), V(-0.008f, r * 1.04f), V(0.010f, r * 1.04f, 0.003f), V(0.010f, r * 0.95f), V(0f, r * 0.94f));
-            if (s.Level > 1) { s.Skin = Skin.Chrome; s.Turned(at, Vector3.forward, V(0.004f, r * 0.95f), V(0.004f, 0f)); s.MostSides = most; return; }
             s.Skin = Skin.Chrome;
             s.Within(at, Sculpt.Facing(Vector3.forward), () =>
             {
                 var bowl = new Line();
-                int n = s.Level == 0 ? 5 : 3;
+                int n = s.Level == 0 ? 5 : 2;
                 for (int i = 0; i <= n; i++) { float q = 1f - i / (float)n, y = r * 0.945f * q, d = deep * 0.62f; bowl.Add(new Vector2(-d * (1f - q * q) - 0.002f, y), new Vector2(1f, -2f * d * q / (r * 0.945f)).Unit()); }
                 s.Spin(bowl);
             });
@@ -261,7 +271,8 @@ namespace Offroad.Trial
             s.Within(at, Sculpt.Facing(Vector3.forward), () =>
             {
                 var glass = new Line();
-                for (int i = 0; i <= 3; i++) { float q = 1f - i / 3f; glass.Add(new Vector2(0.004f + 0.020f * (1f - q * q) * r / 0.1f, r * 0.945f * q), new Vector2(1f, 0.4f * q).Unit()); }
+                int n = s.Level == 0 ? 3 : 1;
+                for (int i = 0; i <= n; i++) { float q = 1f - i / (float)n; glass.Add(new Vector2(0.004f + 0.020f * (1f - q * q) * r / 0.1f, r * 0.945f * q), new Vector2(1f, 0.4f * q).Unit()); }
                 s.Spin(glass);
             });
             s.MostSides = most;
@@ -286,8 +297,11 @@ namespace Offroad.Trial
             foreach (float y in new[] { rail, top + 0.065f })
             {
                 float r = y == rail ? 0.0165f : 0.012f;
-                s.Pipe(r, 0.09f, new Vector3(0f, y, front), new Vector3(x, y, front), new Vector3(x, y, back), new Vector3(0f, y, back));
-                s.Pipe(r, 0.09f, new Vector3(0f, y, front), new Vector3(-x, y, front), new Vector3(-x, y, back), new Vector3(0f, y, back));
+                s.Kept(2, () =>
+                {
+                    s.Pipe(r, 0.09f, new Vector3(0f, y, front), new Vector3(x, y, front), new Vector3(x, y, back), new Vector3(0f, y, back));
+                    s.Pipe(r, 0.09f, new Vector3(0f, y, front), new Vector3(-x, y, front), new Vector3(-x, y, back), new Vector3(0f, y, back));
+                });
             }
             s.Both(side =>
             {
@@ -309,7 +323,7 @@ namespace Offroad.Trial
                 {
                     s.Skin = Skin.Black;
                     s.Place(at, top + 0.100f, front + 0.130f).Box(0.030f, 0.050f, 0.030f, 0.004f);
-                    RoundLamp(s, new Vector3(at, top + 0.200f, front + 0.165f), 0.088f, 0.095f, true);
+                    s.Kept(2, () => RoundLamp(s, new Vector3(at, top + 0.200f, front + 0.165f), 0.088f, 0.095f, true));
                     s.Skin = Skin.Black;
                     foreach (float e in new[] { -0.097f, 0.097f }) s.Place(at + e, top + 0.160f, front + 0.130f).Box(0.006f, 0.100f, 0.030f, 0.002f);
                     s.Place(at, top + 0.112f, front + 0.130f).Box(0.200f, 0.006f, 0.030f, 0.002f);
@@ -349,7 +363,7 @@ namespace Offroad.Trial
             foreach (float y in new[] { 0.092f, 0.118f })
             {
                 var holes = new List<Line>();
-                if (s.Level == 0) for (int i = 0; i < 6; i++) holes.Add(Line.Rect(1, 0.16f, 0.055f, 0.026f, 0.42f, 0.955f + i * 0.082f));
+                if (s.Level == 0) for (int i = 0; i < 6; i++) holes.Add(Line.Rect(2, 0.16f, 0.055f, 0.026f, 0.42f, 0.955f + i * 0.082f));
                 s.Lying(top + y).Plate(Line.Rect(s.Level, 0.30f, 0.60f, 0.06f, 0.42f, 1.16f), 0.018f, 0.003f, holes);
             }
         }
@@ -372,8 +386,8 @@ namespace Offroad.Trial
                 s.Bead(DoorWindow(s.Level, 0.002f), 0.012f);
                 s.Skin = Skin.Black;
                 s.Plate(Line.Of(s.Level, true, new Vector3(1.300f, 1.470f, 0f), new Vector3(1.322f, 1.464f, 0f), new Vector3(1.322f, 2.122f, 0f), new Vector3(1.300f, 2.122f, 0f)), 0.018f, 0.005f, null, null, ys);
-                s.Skin = Skin.Pane;
-                s.Bend = p => OnSide(p + Vector3.forward * 0.004f);
+                s.Skin = Glass(s);
+                s.Bend = p => OnSide(p + Vector3.forward * (s.Level < 3 ? 0.004f : 0.024f));
                 s.Plate(DoorWindow(s.Level, -0.002f), 0.004f, 0f, null, null, ys, false, false);
                 s.Bend = null;
 
@@ -421,7 +435,7 @@ namespace Offroad.Trial
             s.Home();
             s.Pipe(0.013f, 0.05f, high, new Vector3(x, 2.115f, z), new Vector3(x, 1.420f, z), low);
             foreach (Vector3 foot in new[] { high, low }) s.Place(foot, Quaternion.identity).Box(0.022f, 0.075f, 0.055f, 0.006f);
-            s.Pipe(0.009f, 0.02f, new Vector3(x, 1.78f, z), OnSide(new Vector3(1.80f, 1.72f, 0.010f)));
+            if (s.Level < 2) s.Pipe(0.009f, 0.02f, new Vector3(x, 1.78f, z), OnSide(new Vector3(1.80f, 1.72f, 0.010f)));
             void Head(float y, float w, float h, float deep)
             {
                 s.Within(new Vector3(x + 0.012f, y, z + 0.008f), Quaternion.Euler(0f, 172f, 0f), () =>
@@ -430,7 +444,7 @@ namespace Offroad.Trial
                     s.Skin = Skin.Plastic;
                     s.Place(0f, 0f, -deep * 0.40f).Plate(Line.Rect(s.Level, w, h, 0.045f), deep, 0.022f, null, null, null, true);
                     s.Skin = Skin.Rubber;
-                    s.Place(0f, 0f, deep * 0.10f).Plate(Line.Rect(s.Level, w * 0.95f, h * 0.97f, 0.040f), 0.008f, 0.003f);
+                    if (s.Level < 2) s.Place(0f, 0f, deep * 0.10f).Plate(Line.Rect(s.Level, w * 0.95f, h * 0.97f, 0.040f), 0.008f, 0.003f);
                     s.Skin = Skin.Chrome;
                     s.Place(0f, 0f, deep * 0.10f + 0.005f).Plate(Line.Rect(s.Level, w * 0.87f, h * 0.93f, 0.032f), 0.003f, 0f, null, null, null, false, false);
                 });
