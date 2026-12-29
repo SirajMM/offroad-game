@@ -51,6 +51,20 @@ internal static partial class Program
         for (int i = 0; i < 200; i++) rutted = Pass(clay, On.Mud, rutted);
         check("a track ends where the soft layer ends", rutted <= bottom + 1e-4f && rutted > first, $"{rutted * 100f:0} cm after 200 wheels, the layer {bottom * 100f:0}");
 
+        // Ruts kept from the other way of sinking can be deeper or shallower than this soil would make them; the file does not say which way made them.
+        bool safe = true;
+        foreach (var (_, soil, ground) in all)
+        {
+            var bed = new SoilBed(soil, usualTyre);
+            float layer = TyreModel.MostSink(usualTyre, ground);
+            foreach (float left in new[] { 0.001f, 0.05f, 0.2f, 0.44f, 1f, 5f })
+            {
+                float s = Pass(bed, ground, left), push = bed.Bank(usual, s, left);
+                safe &= s > 0f && s <= layer + 1e-4f && s >= MathF.Min(left, layer) - 1e-4f && push >= 0f && push < usual;
+            }
+        }
+        check("ruts left by the old way are driven in safely", safe, "from 1 mm to 5 m: never below the soft layer, never lifted out, the push below the load");
+
         // The bank is the work of pressing: gone where a deeper track is there already.
         bool held = true;
         told = "";
