@@ -96,7 +96,7 @@ namespace Offroad
         public const string FrameRate = "Show the frame rate", FrameRateNote = "Development only. Pictures drawn in a second";
         public const string Tyres = "Tyres", TyresNote = "New: they give way over stones and logs";
         public const string TruckLook = "Truck", TruckNote = "New: more detail. It drives the same";
-        public const string Time = "Time of day", TimeNote = "On trial. The headlights come on by themselves";
+        public const string DayTime = "Time of day", DayTimeNote = "On trial. The headlights come on by themselves";
         public const string ForestLook = "Forest and ground", ForestNote = "New: plants, trees, wet roads. May run slowly";
         public const string Ruts = "Ruts on the routes", RutsNote = "On soft ground everywhere";
         public const string Letters = "Text size", LettersNote = "On every page and while driving";
