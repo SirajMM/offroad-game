@@ -69,10 +69,9 @@ namespace Offroad.Trial
                 int pieces = 0;
                 long triangles = 0;
                 void Add(Scatter s, GroundPart part) { if (s == null || (Shown & part) == 0) return; pieces += s.Drawn; triangles += s.Triangles; }
-                Add(_cover?.Scatter, GroundPart.Cover);
                 Add(_clods, GroundPart.Mud);
                 Add(_rocks?.Debris, GroundPart.Rocks);
-                Add(_floor?.Floor, GroundPart.Floor);
+                Add(_floor?.Floor, GroundPart.Floor | GroundPart.Cover);
                 Add(_floor?.Roads, GroundPart.Road);
                 if (_grove != null && Has(GroundPart.Trees)) { pieces += _grove.Drawn; triangles += _grove.Triangles; }
                 return (pieces, triangles);
@@ -80,7 +79,7 @@ namespace Offroad.Trial
         }
 
         /// <summary>What the plants are made of in the last picture.</summary>
-        public string Tell() => "cover" + _cover?.Scatter.Tell() + " floor" + _floor?.Floor.Tell() + " roads" + _floor?.Roads.Tell();
+        public string Tell() => "plants" + _floor?.Floor.Tell() + " roads" + _floor?.Roads.Tell();
 
         public static GroundLook Begin(TruckController truck, Land land, Jobs jobs, TrackLook look)
         {
@@ -150,7 +149,7 @@ namespace Offroad.Trial
             {
                 _cover = new GroundCover(land, _map, plant, stone);
                 float laid = Time.realtimeSinceStartup;
-                _floor = new ForestFloor(land, _map, trees, plant, Textured(look.rock, "_AlbedoA", new Color(0.40f, 0.385f, 0.35f), 0f, 0.75f), Textured(look.trunk, "_BaseMap", new Color(0.62f, 0.54f, 0.46f), 1f, 0.62f),
+                _floor = new ForestFloor(land, _map, _cover, trees, plant, Textured(look.rock, "_AlbedoA", new Color(0.40f, 0.385f, 0.35f), 0f, 0.75f), Textured(look.trunk, "_BaseMap", new Color(0.62f, 0.54f, 0.46f), 1f, 0.62f),
                     Textured(look.land, "_AlbedoB", new Color(0.55f, 0.62f, 0.25f), 1f, 1f), Textured(look.rock, "_AlbedoA", new Color(0.40f, 0.34f, 0.28f), 1f, 0f), shade);
                 float planted = Time.realtimeSinceStartup;
                 _grove = new Grove(firs, land, look, Make);
@@ -276,7 +275,7 @@ namespace Offroad.Trial
             foreach ((Renderer r, Material today, Material fresh) in _land) r.sharedMaterial = Has(GroundPart.Land) || road || shade ? fresh : today;
             Shader.SetGlobalVector(ForestId, new Vector4(road ? 1f : 0f, shade ? 1f : 0f, Has(GroundPart.Floor) ? 1f : 0f, 0f));
             _mist = shade ? 0.0052f : 0f;
-            if (_floor != null) _floor.Shades = shade;
+            if (_floor != null) { _floor.Shades = shade; _floor.Show(Has(GroundPart.Floor), Has(GroundPart.Cover)); }
             if (_rocks != null) _rocks.Shades = shade;
             // The haze needs a shader that knows it; without the new light it draws them as today.
             foreach ((Renderer r, Material today, Material fresh) in _trees)
@@ -357,9 +356,8 @@ namespace Offroad.Trial
                 }
                 Put(_clods, time);
             }
-            if (Has(GroundPart.Cover)) Put(_cover?.Scatter, time);
             if (Has(GroundPart.Rocks)) Put(_rocks?.Debris, time);
-            if (Has(GroundPart.Floor)) Put(_floor?.Floor, time);
+            if (Has(GroundPart.Floor | GroundPart.Cover)) Put(_floor?.Floor, time * 1.5f); // two layers in one
             if (Has(GroundPart.Road)) Put(_floor?.Roads, time);
             if (Has(GroundPart.Trees)) _grove?.Draw(_view);
             for (int i = 0; i < _mirrors.Count; i++)
@@ -404,7 +402,6 @@ namespace Offroad.Trial
 
         private void OnDestroy()
         {
-            _cover?.Scatter.Dispose();
             _clods?.Dispose();
             _rocks?.Debris.Dispose();
             _floor?.Floor.Dispose();
