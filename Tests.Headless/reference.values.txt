@@ -1,0 +1,39 @@
+# Figures of real trucks, tyres and soils, and how far off the simulation may be. Read by ReferenceTests.cs; docs/reference-data.md explains each.
+# id | published | lowest | highest | unit | evidence | today | source
+# "-" is no limit on that side. Evidence: read (seen in the source), excerpt (only in a search result), judgement (no source found).
+# Today: inside or outside its limits, as last accepted. A figure that is inside may not go outside; one that is outside is shown, not corrected.
+engine.peak-torque | 640 to 1226 | 640 | 1226 | N m | read | inside | https://uralaz.ru/en/models/ural-m/ural-m-onboard-cabover/
+engine.peak-torque-speed | 1200 to 1700 | 1200 | 1700 | rpm | excerpt | outside | https://www.scribd.com/document/558067225/Cargo-2429-286hp
+engine.share-at-800 | 0.77 | 0.69 | 0.85 | of peak | excerpt | outside | https://www.scribd.com/document/558067225/Cargo-2429-286hp
+engine.share-at-1000 | 0.77 | 0.69 | 0.85 | of peak | excerpt | outside | https://www.scribd.com/document/558067225/Cargo-2429-286hp
+engine.share-at-1100 | 0.92 | 0.83 | 1.00 | of peak | excerpt | inside | https://www.scribd.com/document/558067225/Cargo-2429-286hp
+engine.share-at-1700 | 1.00 | 0.90 | 1.00 | of peak | excerpt | inside | https://www.scribd.com/document/558067225/Cargo-2429-286hp
+engine.power | 132 to 228 | 132 | 228 | kW | read | inside | https://en.wikipedia.org/wiki/Ural-4320
+engine.drag-at-1000 | 50 to 165 | 50 | 165 | N m | judgement | inside | -
+drive.low-range | 2.07 | 1.86 | 2.28 | times | read | inside | https://uralaz.ru/en/models/ural-m/ural-m-onboard-cabover/
+tyre.radius | 0.59 | 0.57 | 0.61 | m | read | outside | https://uralaz.ru/en/models/ural-m/ural-m-onboard-cabover/
+tyre.width | 0.425 | 0.38 | 0.47 | m | read | inside | https://uralaz.ru/en/models/ural-m/ural-m-onboard-cabover/
+tyre.grip-on-dry-road | 0.749 | 0.662 | 0.848 | of load | read | outside | https://www.mdpi.com/2076-3417/15/22/12269
+tyre.grip-at-double-load | 0.883 | 0.84 | 0.93 | times | read | outside | https://www.mdpi.com/2076-3417/15/22/12269
+tyre.cornering-stiffness | 289 | 173 | 405 | kN/rad | read | outside | https://www.mdpi.com/2227-7390/11/11/2462/htm
+tyre.cornering-stiffness-at-double-load | above 1 | 1.2 | 2.0 | times | judgement | outside | -
+tyre.slip-stiffness | 8 to 20 | 8 | 20 | loads per slip | judgement | outside | -
+tyre.relaxation-length | 0.55 | 0.27 | 0.83 | m | read | inside | https://en.wikipedia.org/wiki/Relaxation_length
+rolling.asphalt | 0.006 to 0.010 | 0.006 | 0.010 | of weight | read | inside | https://www.engineeringtoolbox.com/rolling-friction-resistance-d_1303.html
+rolling.gravel | 0.02 to 0.08 | 0.02 | 0.08 | of weight | read | inside | https://www.engineeringtoolbox.com/rolling-friction-resistance-d_1303.html
+rolling.earth | 0.04 to 0.08 | 0.04 | 0.08 | of weight | read | inside | https://www.engineeringtoolbox.com/rolling-friction-resistance-d_1303.html
+rolling.sand | 0.2 to 0.4 | 0.2 | 0.4 | of weight | read | inside | https://www.engineeringtoolbox.com/rolling-friction-resistance-d_1303.html
+rolling.mud | 0.1 to 0.35 | 0.1 | 0.35 | of weight | judgement | inside | -
+soil.sand-grip | 0.51 to 0.62 | 0.51 | 0.62 | of load | read | inside | https://ar5iv.arxiv.org/html/1908.00130
+soil.wet-earth-grip | 0.57 | 0.48 | 0.66 | of load | read | inside | https://ar5iv.arxiv.org/html/1908.00130
+soil.mud-grip | 0.27 | 0.20 | 0.35 | of load | read | outside | https://ar5iv.arxiv.org/html/1908.00130
+soil.sand-sinking | 0.156 | 0.104 | 0.208 | m | read | inside | https://ar5iv.labs.arxiv.org/html/2506.22579
+soil.mud-sinking | 0.355 | 0.237 | 0.473 | m | read | outside | https://ar5iv.labs.arxiv.org/html/2506.22579
+soil.deep-mud-sinking | 0.437 | 0.291 | 0.583 | m | read | inside | https://ar5iv.labs.arxiv.org/html/2506.22579
+truck.kerb-mass | 7370 to 9800 | 7370 | 9800 | kg | read | inside | https://uralaz.ru/en/models/ural-m/ural-m-chassis/
+truck.top-speed | 75 to 85 | 75 | 85 | km/h | read | inside | https://en.wikipedia.org/wiki/Ural-4320
+truck.stop-from-50-mph | at most 65.8 | 25.0 | 65.8 | m | read | inside | https://www.law.cornell.edu/cfr/text/49/571.121
+truck.steepest-climb | at least 60 | 60 | - | % | read | inside | https://man.fas.org/dod-101/sys/land/m1083.htm
+truck.parking-brake | at least 20 | 20 | - | % | read | inside | https://www.law.cornell.edu/cfr/text/49/571.121
+truck.turning-radius | 11.4 | 9.7 | 13.1 | m | excerpt | inside | https://deagel.com/armies/ural-4320/a002606
+truck.tipping | 0.40 to 0.70 | 0.40 | 0.70 | g | read | outside | https://www.mdpi.com/2076-3417/15/22/12269

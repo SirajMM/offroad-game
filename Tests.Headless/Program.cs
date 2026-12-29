@@ -496,6 +496,8 @@ internal static partial class Program
         Ruts();
         WinchTests();
         RealWorld();
+        ReferenceTests();
+        TyreLoadTests();
         LandTests();
         JobTests();
         ContentTests();
