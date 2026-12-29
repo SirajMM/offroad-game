@@ -10,6 +10,9 @@ namespace Offroad
         public DeliveryRun run;
         public RouteMap map;
 
+        /// <summary>Everything else is drawn by the new interface.</summary>
+        public bool OnlyReceipt { get; set; }
+
         private float _shown;
 
         private Delivery Now => run.Delivery;
@@ -36,7 +39,7 @@ namespace Offroad
             Matrix4x4 page = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(Vector3.one * Scale);
             GuiStyles.Prepare();
-            if (Now.Goal != null) { GoalMark(); JobBar(); }
+            if (Now.Goal != null && !OnlyReceipt) { GoalMark(); JobBar(); }
             if (Now.Last != null) Receipt(Now.Last);
             GUI.matrix = page;
         }

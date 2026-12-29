@@ -10,11 +10,13 @@ namespace Offroad
     public static class GameParts
     {
         /// <param name="game">Gets the parts that belong to the whole game.</param>
-        public static void Build(GameObject game, TruckController truck, Land land, Jobs jobs, TrackLook look)
+        /// <param name="loading">The page the player sees meanwhile, or null.</param>
+        public static void Build(GameObject game, TruckController truck, Land land, Jobs jobs, TrackLook look, LoadingPage loading)
         {
             var winch = truck.GetComponent<Winch>();
             var setup = truck.GetComponent<TruckSetup>();
             var input = game.AddComponent<TruckInput>();
+            var controls = game.AddComponent<OldTouchControls>();
             var guide = game.AddComponent<RouteGuide>();
             var map = game.AddComponent<RouteMap>();
             var run = game.AddComponent<DeliveryRun>();
@@ -46,6 +48,8 @@ namespace Offroad
             input.map = map;
             input.run = run;
             input.delivery = delivery;
+            input.Controls = controls;
+            controls.input = input;
 
             save.truck = truck;
             save.setup = setup;
@@ -55,6 +59,19 @@ namespace Offroad
             save.run = run;
 
             View(truck, input, land, look);
+
+            if (!NewInterface.On && !NewInterface.CanChange) return;
+            var screens = game.AddComponent<Screens>();
+            screens.truck = truck;
+            screens.input = input;
+            screens.oldControls = controls;
+            screens.map = map;
+            screens.guide = guide;
+            screens.run = run;
+            screens.receipt = delivery;
+            screens.setup = setup;
+            screens.save = save;
+            screens.loading = loading;
         }
 
         private static void View(TruckController truck, TruckInput input, Land land, TrackLook look)

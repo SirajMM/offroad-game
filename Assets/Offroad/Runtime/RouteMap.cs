@@ -17,7 +17,9 @@ namespace Offroad
         private MapLists _lists;
 
         public bool Open { get; private set; }
-        public Texture2D Picture => _picture.Map;
+        public Texture2D Picture => _picture?.Map;
+        /// <summary>The full map was opened or closed, and time stopped or let go.</summary>
+        public event System.Action Toggled;
 
         private void Start()
         {
@@ -35,6 +37,7 @@ namespace Offroad
         {
             Open = !Open;
             Time.timeScale = Open ? 0f : 1f;
+            Toggled?.Invoke();
         }
 
         /// <summary>Opens the map at the list of jobs, or closes it.</summary>

@@ -1,0 +1,261 @@
+using Offroad.Core;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Offroad
+{
+    /// <summary>
+    /// Everything on the screen while driving, and where it goes. The middle belongs to the truck. Buttons keep their size on every
+    /// screen; when it is narrow, the strip at the bottom gives way.
+    /// </summary>
+    public class DrivingDisplay
+    {
+        private readonly ScreenArea _screen;
+        private readonly TruckInput _input;
+        private readonly TruckController _truck;
+        private readonly DeliveryRun _run;
+        private readonly Winch _winch;
+        private readonly Canvas _canvas, _marksCanvas;
+        private readonly RectTransform _inside;
+        private readonly DrivingControls _controls;
+        private readonly Dash _dash;
+        private readonly JobCard _job;
+        private readonly SmallMap _map;
+        private readonly WinchPanel _cable;
+        private readonly WorldMarks _marks;
+        private readonly RoundButton _allWheel, _lock, _mode, _park, _recover;
+        private readonly HoldPress _putBack;
+        private readonly Image _held;
+        private readonly Press _pause, _load;
+        private readonly TMP_Text _loadWord;
+        private float _text = 1f;
+        private bool _open, _quiet;
+        private int _shownLoad = -1;
+
+        public event System.Action Pause, Map, Jobs;
+        /// <summary>Something the player should know.</summary>
+        public event System.Action<string> Tell;
+
+        public DrivingDisplay(ScreenArea screen, TruckInput input, RouteMap map, RouteGuide guide)
+        {
+            _screen = screen;
+            _input = input;
+            _truck = input.truck;
+            _run = input.run;
+            _winch = input.winch;
+            _marksCanvas = screen.Add("Marks", 5, out RectTransform marks);
+            _marks = new WorldMarks(screen, _run, _winch, marks);
+            _canvas = screen.Add("Driving", 10, out _inside);
+            RectTransform still = Ui.Child("Still", _inside), moving = Ui.Apart("Moving", _inside);
+
+            _controls = new DrivingControls(screen, still);
+            _dash = new Dash(_truck, still, moving);
+            _job = new JobCard(_run, guide, still, moving);
+            _map = new SmallMap(_truck, map, _run, still, moving);
+            _cable = new WinchPanel(_winch, still, moving);
+            _controls.AddCable(_cable.PullIn, _cable.LetOut);
+
+            _allWheel = new RoundButton(still, Shape.Axles, Texts.AllWheel, Look.Good);
+            _lock = new RoundButton(still, Shape.Lock, Texts.DiffLock, Look.Signal);
+            _mode = new RoundButton(still, Shape.Gear, Texts.Auto, Look.Signal);
+            _park = new RoundButton(still, Shape.Park, Texts.ParkBrake, Look.Signal);
+            _recover = new RoundButton(still, Shape.Upright, Texts.Recover, Look.Signal);
+            _held = Ui.Draw(_recover.Press.transform, Shape.Ring, Look.Signal, "Held");
+            _held.fillMethod = Image.FillMethod.Radial360;
+            _held.fillOrigin = (int)Image.Origin360.Top;
+            _putBack = HoldPress.Make(_recover.Press.Face, _held, 0.6f);
+
+            _pause = Press.Make(still, "Pause", PressLook.Plate);
+            Image sign = Ui.Draw(_pause.transform, Shape.Pause, Look.Text);
+            Ui.At(sign, 14f, 14f, 20f, 20f);
+            _pause.Marks(sign);
+            _load = Press.Make(still, "Load", PressLook.Main);
+            _loadWord = Ui.Head(_load.transform, Texts.Load, Look.Word, Look.OnSignal, TextAlignmentOptions.Capline);
+            _load.Marks(_loadWord);
+            _load.gameObject.SetActive(false);
+
+            _pause.Pressed += () => Pause?.Invoke();
+            _job.Press.Pressed += () => Jobs?.Invoke();
+            _map.Press.Pressed += () => Map?.Invoke();
+            _load.Pressed += _run.Handle;
+            _allWheel.Press.Pressed += _input.SwitchAllWheel;
+            _lock.Press.Pressed += _input.SwitchLock;
+            _mode.Press.Pressed += _input.NextMode;
+            _park.Press.Pressed += _input.SwitchParkBrake;
+            _cable.Stowed.Press.Pressed += Choose;
+            _cable.Unhook.Pressed += _winch.Unhook;
+            _putBack.Pressed += _input.Recover;
+            _putBack.TooShort += () => Tell?.Invoke(Texts.HoldToRecover);
+
+            foreach (RectTransform other in new[] { _pause.Rect, _job.Press.Rect, _map.Press.Rect, _load.Rect, _allWheel.Press.Rect, _lock.Press.Rect, _mode.Press.Rect, _park.Press.Rect,
+                _recover.Press.Rect, _cable.Stowed.Press.Rect, _cable.Rect, _dash.Plate, _dash.WheelPlate }) _controls.Keep(other);
+            for (int i = 0; i < _marks.HookButtons; i++) _controls.Keep(_marks.HookButton(i).Rect);
+        }
+
+        public DrivingControls Controls => _controls;
+        /// <summary>Where a notice may stand, and the right end of the line for the frame rate, points.</summary>
+        public Rect NoticeRoom { get; private set; }
+        public Vector2 RateAt { get; private set; }
+
+        // For the tests.
+        public Dash Dash => _dash;
+        public WorldMarks Marks => _marks;
+        public WinchPanel Cable => _cable;
+        public SmallMap SmallMap => _map;
+        public JobCard Job => _job;
+
+        /// <summary>Shown or not. Hidden costs nothing.</summary>
+        public bool Open
+        {
+            get => _open;
+            set
+            {
+                if (!value) LetGo();
+                _open = value;
+                Set();
+            }
+        }
+
+        /// <summary>Only the strip at the bottom and the marks: an old page covers the left side.</summary>
+        public bool Quiet
+        {
+            set
+            {
+                if (_quiet == value) return;
+                _quiet = value;
+                LetGo();
+                Set();
+            }
+        }
+
+        private void Set()
+        {
+            _canvas.gameObject.SetActive(_open && !_quiet);
+            _marksCanvas.gameObject.SetActive(_open && !_quiet);
+        }
+
+        public void LetGo()
+        {
+            _controls.LetGo();
+            _marks.Choosing = false;
+        }
+
+        private void Choose()
+        {
+            if (_marks.Choosing) { _marks.Choosing = false; return; }
+            _winch.Search();
+            _marks.Choosing = true;
+            if (!_marks.Choosing) Tell?.Invoke(Texts.NothingToHook);
+        }
+
+        public void Arrange()
+        {
+            Vector2 page = _screen.Size;
+            float text = _text = Options.TextScale, size = Options.ControlScale, width = page.x, high = page.y;
+            float edge = _screen.IsTablet ? 30f : 20f, bottom = high - edge * 0.7f;
+            bool mirrored = Options.Is(Option.LeftHanded);
+            float X(float x, float wide) => mirrored ? width - x - wide : x; // steering side first
+
+            // Never so large that the strip has no room between them.
+            float need = _dash.Least(text) + 24f;
+            const float wheel = 200f, brake = 100f, drive = 96f, gap = 12f, level = 7f;
+            size = Mathf.Clamp(size, 0.92f, Mathf.Max(0.92f, (width - edge * 2f - level * 1.5f - gap - need) / (wheel + brake + drive)));
+
+            // Pedals and switches share one side, below the map or, for the left hand, below the pause button. Neither may push the other out.
+            float topEdge = edge * 0.7f, under = topEdge + (_screen.IsTablet ? 180f : mirrored ? 56f : 66f), word = RoundButton.High(0f, text);
+            float driveWide = drive * size, driveHigh = Mathf.Min(152f * size, bottom - under - 20f - (48f + word) * 2f), brakeWide = brake * size, brakeHigh = Mathf.Min(112f, driveHigh * 0.74f / size) * size;
+            float round = Mathf.Clamp((bottom - driveHigh - 20f - under) * 0.5f - word, 48f, Look.Round * size), roundHigh = round + word;
+            float driveX = width - edge - driveWide - level, brakeX = driveX - gap - brakeWide - level * 0.5f, steer = 104f * size;
+            _controls.Steering.Arrange(X(edge, wheel * size), bottom - steer, wheel * size, steer, Options.Is(Option.SteerBySlider));
+            _controls.Drive.Arrange(X(driveX, driveWide), bottom - driveHigh, driveWide, driveHigh, text);
+            _controls.Brake.Arrange(X(brakeX, brakeWide), bottom - brakeHigh, brakeWide, brakeHigh, text);
+
+            // Switches above the pedals, two by two.
+            float space = 18f, twoWide = round * 2f + space, x = width - edge - twoWide;
+            float rowTwo = bottom - driveHigh - 12f - roundHigh, rowOne = rowTwo - 8f - roundHigh;
+            _allWheel.Arrange(X(x, round), rowOne, round, text);
+            _lock.Arrange(X(x + round + space, round), rowOne, round, text);
+            _mode.Arrange(X(x, round), rowTwo, round, text);
+            _park.Arrange(X(x + round + space, round), rowTwo, round, text);
+
+            // Winch and the way back onto the wheels above the steering.
+            float top = bottom - steer - 10f, cable = Mathf.Max(wheel * size, 190f * text), cableTop = top - WinchPanel.High(text);
+            _cable.Stowed.Arrange(X(edge + 2f, round), top - roundHigh, round, text);
+            _recover.Arrange(X(edge + 2f + round + 20f, round), top - roundHigh, round, text);
+            Ui.At(_held, 0f, 0f, round, round);
+
+            // The strip between them, and what it has no room for: at the side above the winch if that is free, else right above the strip.
+            float left = edge + wheel * size + 12f, right = brakeX - 12f, room = right - left, middle = (left + right) * 0.5f;
+            if (Mathf.Abs(width * 0.5f - middle) < (room - _dash.Usual(text)) * 0.5f) middle = width * 0.5f; // in the middle of the screen where there is room
+            Vector2 second = _dash.Second(room, text);
+            float cardHigh = JobCard.High(text), sideTop = cableTop - 8f - second.y;
+            float mapHigh = _screen.IsTablet ? 170f : mirrored ? Mathf.Clamp(sideTop - 8f - topEdge, 56f, 96f) : Mathf.Clamp(rowOne - 10f - topEdge, 56f, 96f), mapWide = _screen.IsTablet ? 250f : 138f;
+            bool aside = second.x > 0f && sideTop >= topEdge + (mirrored ? mapHigh : cardHigh) + 7.5f;
+            _dash.Arrange(mirrored ? width - middle : middle, room, bottom, text, aside ? new Vector2(X(edge, second.x), sideTop) : (Vector2?)null);
+            // Where the second plate stands above the strip, the winch goes up as far as it has to.
+            RectTransform plate = _dash.WheelPlate;
+            bool beside = aside || second.x <= 0f || (mirrored ? plate.anchoredPosition.x + second.x < width - edge - cable - 6f : plate.anchoredPosition.x > edge + cable + 6f);
+            _cable.Arrange(X(edge, cable), beside ? top : Mathf.Min(top, _dash.Top - 8f), cable, text);
+            Ui.At(_load.Rect, (mirrored ? width - middle : middle) - 90f, _dash.Top - 10f - 54f, 180f, 54f);
+            _loadWord.fontSize = Look.Word * Mathf.Min(text, 1.15f);
+            Ui.At(_loadWord, 0f, 0f, 180f, 54f);
+
+            // The top stays as it is for either hand. Only the job steps aside where the switches come up to it.
+            Ui.At(_pause.Rect, edge, topEdge, 48f, 48f);
+            _map.Arrange(width - edge - mapWide, topEdge, mapWide, mapHigh);
+            float cardX = edge + (mirrored && topEdge + cardHigh > rowOne - 8f ? Mathf.Max(58f, twoWide + 14f) : 58f);
+            float card = Mathf.Min(230f * Mathf.Lerp(1f, text, 0.7f), width - edge - mapWide - 12f - cardX - 60f * text), cardEnd = _job.Arrange(cardX, topEdge, card, text);
+
+            float from = cardX + card + 12f, to = width - edge - mapWide - 12f;
+            RateAt = new Vector2(to, topEdge + 2f);
+            if (Options.Is(Option.FrameRate)) to -= 60f * text + 8f;
+            // Beside the job if it can be read there, else below it.
+            float lines = Mathf.Min(to - from, 420f), free = topEdge;
+            if (lines < 220f)
+            {
+                from = Mathf.Max(cardX, X(edge, twoWide) < width * 0.5f ? edge + twoWide + 14f : cardX);
+                to = width - edge - Mathf.Max(mapWide, twoWide) - 14f;
+                lines = Mathf.Min(to - from, 420f);
+                free = cardEnd + 8f;
+            }
+            NoticeRoom = new Rect((from + to - lines) * 0.5f, free, lines, 60f);
+
+            float sideLeft = mirrored ? twoWide : Mathf.Max(cable, twoWide), sideRight = mirrored ? Mathf.Max(cable, twoWide) : twoWide;
+            if (aside && mirrored) sideRight = Mathf.Max(sideRight, second.x);
+            else if (aside) sideLeft = Mathf.Max(sideLeft, second.x);
+            _marks.Arrange(Rect.MinMaxRect(edge + sideLeft + 14f, cardEnd + 10f, width - edge - sideRight - 14f, _dash.Top - 74f), text);
+            _shownLoad = -1;
+        }
+
+        /// <summary>Once in each frame while driving.</summary>
+        public void Show()
+        {
+            if (!_open || _quiet) return;
+            DriverInput switches = _input.Switches;
+            _controls.Steering.Show(_truck.SteerInput);
+            float drive = _input.Wanted;
+            _controls.Drive.Show(Mathf.Max(0f, drive));
+            _controls.Brake.Show(Mathf.Max(0f, -drive));
+            _allWheel.Press.Lit = switches.AllWheelDrive;
+            _lock.Press.Lit = switches.DiffLock;
+            _park.Press.Lit = switches.Handbrake;
+            _mode.Press.Lit = switches.Mode != GearMode.Auto;
+            _mode.Say(Dash.ModeName(switches.Mode), _text);
+            _dash.Show();
+            _job.Show();
+            _map.Show();
+            _cable.Show(true);
+            bool stowed = !_winch.Hooked;
+            if (_recover.Press.gameObject.activeSelf != stowed) _recover.Shown = stowed;
+            _cable.Stowed.Press.Lit = _marks.Choosing;
+            bool receipt = _run.Delivery.Last != null;
+            _marks.Show(!receipt);
+            int load = !_run.CanHandle || receipt ? 0 : _run.Delivery.Stage == Stage.ToPickup ? 1 : 2;
+            if (load == _shownLoad) return;
+            _shownLoad = load;
+            _load.gameObject.SetActive(load > 0);
+            if (load > 0) _loadWord.text = load == 1 ? Texts.Load : Texts.Unload;
+        }
+    }
+}

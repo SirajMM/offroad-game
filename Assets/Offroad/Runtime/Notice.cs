@@ -6,8 +6,14 @@ namespace Offroad
     public class Notice : MonoBehaviour
     {
         private const float Seconds = 10f;
+        private static Notice _current;
         private string _text;
         private float _until;
+
+        /// <summary>The new interface draws the text in its own look.</summary>
+        public static bool ShownElsewhere;
+        /// <summary>What there is to read now, or null.</summary>
+        public static string Now => _current != null && WarmUp.Done ? _current._text : null;
 
         public static void Show(string text)
         {
@@ -15,6 +21,7 @@ namespace Offroad
             if (notice == null) notice = new GameObject("Notice").AddComponent<Notice>();
             notice._text = text;
             notice._until = 0f;
+            _current = notice;
         }
 
         public string Text => _text;
@@ -28,7 +35,7 @@ namespace Offroad
 
         private void OnGUI()
         {
-            if (!WarmUp.Done) return;
+            if (!WarmUp.Done || ShownElsewhere) return;
             GuiStyles.Prepare();
             float scale = Screen.height / 720f;
             Matrix4x4 page = GUI.matrix;

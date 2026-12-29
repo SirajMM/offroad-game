@@ -1,0 +1,45 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Offroad
+{
+    /// <summary>A soft edge of darkness over the picture, so that text on it can be read. Drawn from a few corners, without a picture.</summary>
+    [RequireComponent(typeof(CanvasRenderer))]
+    public class Shade : MaskableGraphic
+    {
+        private const int Parts = 14;
+        private Vector2 _from, _to = Vector2.right;
+
+        /// <summary>The direction in which it fades away, across the piece from 0 to 1. It is darkest at the first one.</summary>
+        public static Shade Make(Transform parent, Color color, Vector2 from, Vector2 to)
+        {
+            var shade = Ui.Child("Shade", parent).gameObject.AddComponent<Shade>();
+            shade.color = color;
+            shade.raycastTarget = false;
+            shade._from = from;
+            shade._to = to;
+            return shade;
+        }
+
+        protected override void OnPopulateMesh(VertexHelper mesh)
+        {
+            mesh.Clear();
+            Rect r = rectTransform.rect;
+            bool along = Mathf.Abs(_to.x - _from.x) > Mathf.Abs(_to.y - _from.y);
+            for (int i = 0; i <= Parts; i++)
+            {
+                float t = i / (float)Parts, at = along ? Mathf.Lerp(_from.x, _to.x, t) : Mathf.Lerp(_from.y, _to.y, t);
+                Color c = color;
+                c.a *= (1f - t) * (1f - t) * (1f + 2f * t); // no edge can be seen at either end
+                Vector3 a = along ? new Vector3(Mathf.Lerp(r.xMin, r.xMax, at), r.yMin) : new Vector3(r.xMin, Mathf.Lerp(r.yMin, r.yMax, at));
+                Vector3 b = along ? new Vector3(a.x, r.yMax) : new Vector3(r.xMax, a.y);
+                mesh.AddVert(a, c, Vector2.zero);
+                mesh.AddVert(b, c, Vector2.zero);
+                if (i == 0) continue;
+                int n = i * 2;
+                mesh.AddTriangle(n - 2, n - 1, n + 1);
+                mesh.AddTriangle(n - 2, n + 1, n);
+            }
+        }
+    }
+}
