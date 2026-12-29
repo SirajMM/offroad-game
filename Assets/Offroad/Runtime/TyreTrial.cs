@@ -14,6 +14,7 @@ namespace Offroad
         public static bool Wanted = true;
 
         public TruckController truck;
+        public TrackLook look;
         private const string Starting = "Trial.ForestStarting";
         private Trial.GroundLook _ground;
         private bool _shown; // the trial of the truck model, in this test app only
@@ -22,10 +23,11 @@ namespace Offroad
         /// The tyres are chosen here and not in Start: behind the loading page the saved game can be given back before this part starts, and a truck that
         /// was saved on one kind of tyre does not stand on the other.
         /// </summary>
-        public static TyreTrial Add(GameObject game, TruckController truck)
+        public static TyreTrial Add(GameObject game, TruckController truck, TrackLook look)
         {
             var trial = game.AddComponent<TyreTrial>();
             trial.truck = truck;
+            trial.look = look;
             truck.SolidAxles = Options.Get(Option.NewTyres) == 2;
             truck.GivingTyres = Options.Is(Option.NewTyres);
             return trial;
@@ -67,7 +69,7 @@ namespace Offroad
             {
                 Mark(1);
                 StartCoroutine(Lived());
-                _ground = Trial.GroundLook.Begin(truck, FindFirstObjectByType<RouteMap>().land, FindFirstObjectByType<DeliveryRun>().jobs, FindFirstObjectByType<TestTrack>().look);
+                _ground = Trial.GroundLook.Begin(truck, FindFirstObjectByType<RouteMap>().land, FindFirstObjectByType<DeliveryRun>().jobs, look);
             }
             if (_ground != null && forest != (_ground.Shown != Trial.GroundPart.None)) _ground.Show(forest ? Trial.GroundPart.All : Trial.GroundPart.None);
         }
