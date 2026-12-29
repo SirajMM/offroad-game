@@ -1,5 +1,5 @@
 # 29 December 2026: the same state as a development build for Android on a virtual phone (Android 17, 1280 x 720). Frame times there say nothing about a phone.
-# One check failed because it is wrong for Android: the counter of garbage there can go down by itself.
+# One check failed because the check was wrong: its counter does not work in Unity. It was replaced afterwards; see docs/plans/sprint-01.md.
 
 == start 37 s
 DRIVECHECK PASS the saved look is complete []

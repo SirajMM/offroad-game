@@ -8,7 +8,7 @@ prototype of it exists.
 | 1 | Phases 1.1 to 1.4 tested and published | **Done** | [Testing](../testing.md), `main` |
 | 2 | Borders between the simulation and its readers (0.12) | Built and tested, waits for a yes | `feature/truck-state` |
 | 3 | Reference data (A1, A2), grip that depends on load (A8) | Built, switched off, waits for a yes | `feature/reference-data` |
-| 4 | Interface in uGUI: menu, pause, settings, driving display | In work | `feature/interface-base` |
+| 4 | Interface in uGUI: menu, pause, settings, driving display | First step built and tested, waits for a phone and a yes; map, jobs, truck setup and receipt are still the old pages | `feature/interface-base` |
 | 5 | Memory that grows | Cause found: names for tools in development builds. The proof with a release is open | [Performance](../performance.md#where-the-growth-comes-from) |
 | 6 | Savings on the graphics chip | Measured on the phone: fewer pixels save 20 %, STP is too dear, far trees matter little. Nothing changed in the game yet | [Performance](../performance.md#ways-to-a-cheaper-picture) |
 | 7 | Truck model of our own | Prototype runs in Unity and follows the simulation; cost on a phone open | [Result](vehicle-asset.md#the-prototype-made-by-our-own-code), `trial/truck-model`, never merged as it is |
@@ -29,7 +29,7 @@ As of 29 December 2026, late afternoon. "Built" is not "finished": nothing below
 | 4 | Memory that grows | Cause found, in development builds only as far as the code shows | Proof with a release on the phone, 30 and 60 minutes |
 | 5 | Savings on the graphics chip | Thirteen ways measured one by one | A choice, compared by eye while driving |
 | 6 | Truck model of our own | A prototype in Unity with cab, moving parts, mud and three levels of detail | Fewer triangles, worn paint, a better cab, cost on a phone, a look at its likeness to real makes |
-| 7 | Engine sound to play | In development builds, direction agreed | Cost on a phone, volume, wind and ground |
+| 7 | Engine sound to play | In development builds, direction agreed; fades out while a page stops time | Cost on a phone, volume, wind and ground |
 | 8 | Unity 6000.3 | As fast, standing and driving; saved games and restarts pass on the phone | Long and hot runs, battery, iOS |
 | 9 | Vertical slice | [Where it stands](vertical-slice.md) | Most of it |
 | 10 | Android build | Development build of the six branches together, tested on a virtual phone | The interface in it; a real phone |
@@ -48,7 +48,7 @@ As of 29 December 2026, late afternoon. "Built" is not "finished": nothing below
 |---|---|
 | Without Unity | 204 of 204 pass |
 | In Unity on a computer, all 22 groups ([lines](../results/2026-12-29-computer-all-branches.txt)) | 222 of 223 at first. The one that failed measures what saving costs; the computer had no memory left and stood still for up to 2 s. **Repeated with memory free it passes:** at most 0.06 ms |
-| As an Android app on a virtual phone, 11 groups ([lines](../results/2026-12-29-emulator-all-branches.txt)) | 110 of 111, no crash. **One fails: "reading costs no garbage", -64 bytes.** The check is wrong for Android, where that counter can go down by itself; it has to be put right on `feature/truck-state` |
+| As an Android app on a virtual phone, 11 groups ([lines](../results/2026-12-29-emulator-all-branches.txt)) | 110 of 111, no crash. **One fails: "reading costs no garbage", -64 bytes.** The check was wrong, and worse than it looked: the counter it used stays at 0 in Unity on a computer even when 10,000 objects are made, so its passes there proved nothing. **Put right** on `feature/truck-state` with Unity's own recorder and a control that makes garbage on purpose: 0 objects in 10,000 looks, on the computer and on the virtual phone |
 | On a real phone | Only the engine sound branch was started there. Not tested together |
 
 ## Risks
