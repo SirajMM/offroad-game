@@ -7,7 +7,7 @@ milestones are still here, in their own words, and none may be dropped.
 
 | Allowed now | Needs a yes of its own |
 |---|---|
-| Phone check of phases 1.1 to 1.4, measuring | Phase 1.4 into `main` |
+| Phone checks, measuring | Every merge into `main` |
 | Trying Unity 6000.3 in a separate copy | Changing the Unity version of the project |
 | Design of the interface, trials that stand apart | Building the real interface |
 | Research on truck model, sound, landscape; trials | Buying anything; a change of the physics or its timing; large rewrites |
@@ -182,8 +182,8 @@ A game that can be played: one 6x6, four routes, eight jobs, cargo that breaks, 
 About 60 frames a second on a Galaxy S23 Ultra ([measured](performance.md) before phases 1.1 to 1.4). No sound, no menu, no garage. Shapes are made
 by code.
 
-Phases 1.1 to 1.3 are in `main` since 29 December 2026, phase 1.4 is on branches. **None of the four was checked on a phone**
-([what is missing](testing.md)); until then no version is tagged.
+Phases 1.1 to 1.4 are in `main` since 29 December 2026 and passed the [check on a phone](testing.md#phase-14-the-map-and-the-start-taken-apart), except 20 minutes without a break. Until
+that has run, no version is tagged.
 
 ## 4. Who waits for whom
 
@@ -364,7 +364,7 @@ gitGraph
   merge feature/interface-base
 ```
 
-- Branches start from `main` and no longer pile up on each other. That needs phase 1.4 in `main` first.
+- Branches start from `main` and no longer pile up on each other.
 - Each parallel task has its own `git worktree`. The owner's computer carries one Unity at a time, so writing runs in parallel, **testing in a queue**.
 - Merging and pushing only on the owner's word, one branch at a time.
 - Git LFS starts with the first model or recording ([decision 9](architecture-decisions.md#9-plain-git-no-lfs-yet)).
@@ -390,7 +390,7 @@ gitGraph
 
 | | Task | Workstream | Needs from the owner |
 |---|---|---|---|
-| 1 | Phase 1.4 into `main`. The [phone check](testing.md#phase-14-the-map-and-the-start-taken-apart) passed, 20 minutes without a break are open | 0 | A yes |
+| 1 | Phase 1.4 into `main`. In since 29 December 2026 | 0 | Done |
 | 2 | Memory that grows on a phone ([D27](technical-debt.md)): find out why; with it 20 minutes without a break and unplugged (G3) | 0, G | The S23 Ultra, about an hour |
 | 3 | T0: Unity 6000.3, [tried](plans/unity-6.3.md) on a computer, on a phone in part | 0 | A yes to the rest of the phone comparison, then to the upgrade |
 | 4 | 0.12: borders, with tests. No change in driving or picture | A | A yes to the plan |

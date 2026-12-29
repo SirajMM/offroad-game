@@ -2,7 +2,7 @@
 
 ## Phase 1.4, the map and the start taken apart
 
-29 December 2026, commit `37d92ae`. On branches, **not in `main`**. Run on a computer, an emulator and a phone.
+29 December 2026, commit `37d92ae`, in `main` since that day as `b6d6d6d` with one more test in it. Run on a computer, an emulator and a phone.
 
 | Tests | Result | Needs |
 |---|---|---|

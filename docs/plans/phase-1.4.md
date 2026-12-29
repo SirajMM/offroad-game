@@ -1,7 +1,7 @@
 # Plan for phase 1.4: the map and the start taken apart
 
-**Agreed by the owner on 29 December 2026.** Built the same day on branches, each on top of the one before, on `main` (`490a22f`). Not
-merged, not tested on a phone. The game looks, drives, pays and saves exactly as before. Facts are **from the code** unless marked, and
+**Agreed by the owner on 29 December 2026.** Built the same day on branches, each on top of the one before, on `main` (`490a22f`), and
+merged the same day with the owner's yes (`b6d6d6d`). The game looks, drives, pays and saves exactly as before. Facts are **from the code** unless marked, and
 describe the state before this phase; **measured** means in the Unity editor on a computer on that day.
 
 | | Section | Branch | State |
