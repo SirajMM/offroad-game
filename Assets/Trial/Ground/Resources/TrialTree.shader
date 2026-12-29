@@ -114,9 +114,9 @@ Shader "Trial/Tree"
                 #if !defined(_FAR)
                 mood *= lerp(half3(0.86, 0.90, 0.92), half3(1.30, 1.27, 1.02), tip) * lerp(0.86, 1.12, i.color.b);
                 #endif
-                o.soft = half4(SoftLight(n) * mood * lerp(0.16, 1.05, open), fade.x);
-                o.sun = half4(sun * mood * (saturate(facing * 0.75 + 0.25) * lerp(0.18, 1, open)), fade.y);
-                o.glow = half4(sun * mood * half3(1.15, 1.18, 0.60) * ((behind * behind * 0.75 + 0.06) * lerp(0.08, 1, tip) * open), tip);
+                o.soft = half4(SoftLight(n) * mood * lerp(0.42, 1.10, open), fade.x);
+                o.sun = half4(sun * mood * (saturate(facing * 0.75 + 0.25) * lerp(0.35, 1, open)), fade.y);
+                o.glow = half4(sun * mood * half3(1.15, 1.18, 0.60) * ((behind * behind * 0.80 + 0.10) * lerp(0.25, 1, tip) * open), tip);
                 #endif
                 return o;
             }
@@ -150,7 +150,7 @@ Shader "Trial/Tree"
                 half shadow = 1;
                 #else
                 half3 albedo = picture.rgb * _BaseColor.rgb;
-                albedo = lerp(dot(albedo, half3(0.3, 0.6, 0.1)), albedo, 0.62) * half3(0.92, 1.0, 0.94) * 1.12;
+                albedo = lerp(dot(albedo, half3(0.3, 0.6, 0.1)), albedo, 0.62) * half3(0.94, 1.0, 0.92) * 1.75;
                 half shadow = SunAt(i.positionWS);
                 #endif
                 half3 result = albedo * (i.soft.rgb + i.sun.rgb * shadow + i.glow.rgb * (0.25 + 0.75 * shadow));

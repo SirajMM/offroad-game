@@ -36,8 +36,8 @@ Shader "Trial/Bake"
                 else
                 {
                     clip(picture.a - _Cutoff);
-                    albedo = lerp(dot(albedo, half3(0.3, 0.6, 0.1)), albedo, 0.62) * half3(0.92, 1.0, 0.94) * 1.12;
-                    albedo *= lerp(half3(0.86, 0.90, 0.92), half3(1.30, 1.27, 1.02), i.color.g) * lerp(0.86, 1.12, i.color.b) * lerp(0.16, 1.05, i.color.r);
+                    albedo = lerp(dot(albedo, half3(0.3, 0.6, 0.1)), albedo, 0.62) * half3(0.94, 1.0, 0.92) * 1.75;
+                    albedo *= lerp(half3(0.86, 0.90, 0.92), half3(1.30, 1.27, 1.02), i.color.g) * lerp(0.86, 1.12, i.color.b) * lerp(0.42, 1.10, i.color.r);
                 }
                 return half4(sqrt(albedo), 1);
             }
