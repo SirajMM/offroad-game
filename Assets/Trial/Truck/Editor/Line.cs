@@ -7,7 +7,10 @@ namespace Offroad.Trial
     /// <summary>How finely round things are divided on each step of detail.</summary>
     public static class Fineness
     {
-        private static readonly float[] Error = { 0.0018f, 0.0050f, 0.015f }, Least = { 20f, 36f, 60f }, Most = { 60f, 92f, 92f };
+        private static readonly float[] Error = { 0.0018f, 0.0055f, 0.018f, 0.060f }, Least = { 20f, 36f, 60f, 80f }, Most = { 60f, 92f, 92f, 120f };
+
+        /// <summary>Corners rounder than this are divided; smaller ones are drawn as an edge, as nobody could tell from the distance of the step.</summary>
+        public static readonly float[] Sharp = { 1e-4f, 0.018f, 0.050f, 0.150f };
 
         /// <summary>Pieces for an arc of this radius and angle, so that no edge is further from the true curve than the step allows.</summary>
         public static int Arc(float radius, float degrees, int level)
@@ -17,7 +20,7 @@ namespace Offroad.Trial
         }
 
         /// <summary>Sides of a full circle.</summary>
-        public static int Circle(float radius, int level) => Mathf.Max(level == 0 ? 6 : level == 1 ? 5 : 4, Arc(radius, 360f, level));
+        public static int Circle(float radius, int level) => Mathf.Max(level == 0 ? 6 : level == 1 ? 5 : level == 2 ? 4 : 3, Arc(radius, 360f, level));
     }
 
     /// <summary>
@@ -53,7 +56,7 @@ namespace Offroad.Trial
                 float turn = Mathf.Atan2(d0.x * d1.y - d0.y * d1.x, Vector2.Dot(d0, d1));
                 if (Mathf.Abs(turn) < 0.02f) { line.Add(at, Left((d0 + d1).Unit())); continue; }
                 float half = Mathf.Tan(Mathf.Abs(turn) * 0.5f), reach = Mathf.Min(c[i].z * half, 0.499f * Mathf.Min(before.magnitude, after.magnitude)), radius = reach / half;
-                if (radius < 1e-4f) { line.Add(at, Left(d0)); line.Add(at, Left(d1)); continue; }
+                if (radius < Fineness.Sharp[Mathf.Min(level, 3)]) { line.Add(at, Left(d0)); line.Add(at, Left(d1)); continue; }
                 int steps = Fineness.Arc(radius, turn * Mathf.Rad2Deg, level);
                 float way = Mathf.Sign(turn);
                 var side = new Vector2(-d0.y, d0.x);
@@ -333,8 +336,114 @@ namespace Offroad.Trial
             return ((s >= 0 && t <= 0) || (s <= 0 && t >= 0)) && ((u >= 0 && v <= 0) || (u <= 0 && v >= 0));
         }
 
-        /// <summary>Divides triangles along straight lines, so that a flat sheet can be bent there.</summary>
-        public static List<int> Cut(List<Vector2> points, List<int> triangles, float[] at, bool x)
+        /// <summary>
+        /// Divides a flat face along straight lines, so that a sheet can be bent there. Cutting alone would leave a corner wherever a line
+        /// crosses a slanting edge of the filling, on a bonnet nine out of ten; so each field between the lines is filled anew.
+        /// </summary>
+        public static List<int> Divide(List<Vector2> points, List<int> triangles, float[] xs, float[] ys)
+        {
+            if (xs == null && ys == null) return triangles;
+            int own = points.Count;
+            List<int> cut = Cut(points, Cut(points, triangles, xs, true), ys, false);
+            bool On(float[] at, float v) { if (at != null) foreach (float a in at) if (Mathf.Abs(a - v) < 2e-5f) return true; return false; }
+            int Below(float[] at, float v) { int n = 0; if (at != null) foreach (float a in at) if (a < v) n++; return n; }
+            // Corners of the outline and crossings of two lines stay; all others came from the filling.
+            var keep = new HashSet<int>();
+            for (int i = own; i < points.Count; i++) if (On(xs, points[i].x) && On(ys, points[i].y)) keep.Add(i);
+
+            var fields = new Dictionary<int, List<int>>();
+            for (int t = 0; t < cut.Count; t += 3)
+            {
+                Vector2 m = (points[cut[t]] + points[cut[t + 1]] + points[cut[t + 2]]) / 3f;
+                int key = Below(xs, m.x) * 4096 + Below(ys, m.y);
+                if (!fields.TryGetValue(key, out List<int> field)) fields[key] = field = new List<int>();
+                field.Add(cut[t]); field.Add(cut[t + 1]); field.Add(cut[t + 2]);
+            }
+            var pieces = new List<List<int>>();
+            foreach (List<int> field in fields.Values) Split(field, pieces);
+            var plain = new bool[pieces.Count];
+            for (bool again = true; again;)
+            {
+                again = false;
+                var result = new List<int>();
+                for (int k = 0; k < pieces.Count && !again; k++)
+                {
+                    List<int> anew = plain[k] ? pieces[k] : Refill(points, pieces[k], own, keep);
+                    if (anew != null) { result.AddRange(anew); continue; }
+                    // Not a simple shape: it stays as it was cut, and its neighbours keep the corners they share with it.
+                    plain[k] = again = true;
+                    foreach (int i in pieces[k]) keep.Add(i);
+                }
+                if (!again) return result;
+            }
+            return cut;
+        }
+
+        /// <summary>Sorts triangles into pieces that hang together by their edges.</summary>
+        private static void Split(List<int> field, List<List<int>> pieces)
+        {
+            int n = field.Count / 3;
+            var home = new int[n];
+            for (int i = 0; i < n; i++) home[i] = i;
+            int Root(int i) { while (home[i] != i) i = home[i] = home[home[i]]; return i; }
+            var edges = new Dictionary<long, int>();
+            for (int t = 0; t < n; t++)
+                for (int k = 0; k < 3; k++)
+                {
+                    int a = field[t * 3 + k], b = field[t * 3 + (k + 1) % 3];
+                    long key = a < b ? ((long)a << 32) | (uint)b : ((long)b << 32) | (uint)a;
+                    if (edges.TryGetValue(key, out int other)) home[Root(t)] = Root(other); else edges[key] = t;
+                }
+            var by = new Dictionary<int, List<int>>();
+            for (int t = 0; t < n; t++)
+            {
+                int root = Root(t);
+                if (!by.TryGetValue(root, out List<int> piece)) { by[root] = piece = new List<int>(); pieces.Add(piece); }
+                for (int k = 0; k < 3; k++) piece.Add(field[t * 3 + k]);
+            }
+        }
+
+        /// <summary>Fills one piece anew from its rim, or gives nothing back when that does not cover the same area.</summary>
+        private static List<int> Refill(List<Vector2> points, List<int> piece, int own, HashSet<int> keep)
+        {
+            var inside = new HashSet<long>();
+            double was = 0, now = 0;
+            for (int t = 0; t < piece.Count; t += 3)
+            {
+                was += Area(points[piece[t]], points[piece[t + 1]], points[piece[t + 2]]);
+                for (int k = 0; k < 3; k++) if (!inside.Add(((long)piece[t + k] << 32) | (uint)piece[t + (k + 1) % 3])) return null;
+            }
+            var next = new Dictionary<int, int>();
+            foreach (long edge in inside)
+            {
+                int a = (int)(edge >> 32), b = (int)(edge & 0xffffffff);
+                if (inside.Contains(((long)b << 32) | (uint)a)) continue;
+                if (next.ContainsKey(a)) return null; // two rims touch in one point
+                next[a] = b;
+            }
+            List<int> outer = null;
+            var holes = new List<List<int>>();
+            while (next.Count > 0)
+            {
+                int start = -1;
+                foreach (int a in next.Keys) { start = a; break; }
+                var rim = new List<int>();
+                for (int a = start; next.TryGetValue(a, out int b); a = b) { next.Remove(a); if (a < own || keep.Contains(a)) rim.Add(a); }
+                if (rim.Count < 3) return null;
+                double area = 0;
+                for (int i = 1; i + 1 < rim.Count; i++) area += Area(points[rim[0]], points[rim[i]], points[rim[i + 1]]);
+                if (area < 0) holes.Add(rim);
+                else if (outer == null) outer = rim;
+                else return null;
+            }
+            if (outer == null) return null;
+            List<int> filled = Triangles(points, outer, holes);
+            for (int t = 0; t < filled.Count; t += 3) now += Math.Abs(Area(points[filled[t]], points[filled[t + 1]], points[filled[t + 2]]));
+            return Math.Abs(now - was) <= was * 1e-4 + 1e-9 ? filled : null;
+        }
+
+        /// <summary>Divides triangles along straight lines.</summary>
+        private static List<int> Cut(List<Vector2> points, List<int> triangles, float[] at, bool x)
         {
             if (at == null) return triangles;
             var made = new Dictionary<long, int>();

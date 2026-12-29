@@ -105,6 +105,10 @@ namespace Offroad.Trial
 
         // ---- Corners and triangles
 
+        // What is shorter or narrower than this is left out. A step is first seen from 17, 56 and 145 m; there a point of a picture 1,080 high
+        // is 18, 60 and 155 mm wide.
+        private static readonly float[] Longest = { 0f, 0.096f, 0.36f, 0.70f }, Widest = { 0f, 0.0212f, 0.060f, 0.150f };
+
         /// <summary>Called before each shape; tells the preview what every line of code costs.</summary>
         public static Action<Sculpt> Began;
 
@@ -113,7 +117,7 @@ namespace Offroad.Trial
             Began?.Invoke(this);
             if (Level == 0) return false;
             float most = Mathf.Max(a, Mathf.Max(b, c)), least = Mathf.Min(a, Mathf.Min(b, c)), middle = a + b + c - most - least;
-            return Level == 1 ? most < 0.096f * Least || middle < 0.0212f * Least : most < 0.42f * Least || middle < 0.075f * Least;
+            return most < Longest[Level] * Least || middle < Widest[Level] * Least;
         }
 
         private void Open(float w, float h, Vector2 from, bool edged = false)
@@ -172,10 +176,10 @@ namespace Offroad.Trial
             float w = high.x - low.x, h = high.y - low.y;
             if (Skip(w, h, thick)) return this;
             if (Level > 0 && (thick < 0.03f || Level > 1)) edge = 0f;
-            if (Level == 2 && holes != null)
+            if (Level >= 2 && holes != null)
             {
                 var large = new List<Line>();
-                foreach (Line hole in holes) { hole.Bounds(out Vector2 a, out Vector2 b); if ((b.x - a.x) * (b.y - a.y) > 0.05f) large.Add(hole); }
+                foreach (Line hole in holes) { hole.Bounds(out Vector2 a, out Vector2 b); if ((b.x - a.x) * (b.y - a.y) > 0.05f && Level < 3) large.Add(hole); }
                 holes = large;
             }
             if (Density < 0.9f && thick < 0.016f) edge = 0f; // seldom seen, and thin
@@ -205,8 +209,7 @@ namespace Offroad.Trial
             }
             var inner = rings.GetRange(1, rings.Count - 1);
             List<int> faces = Fill.Triangles(flat, rings[0], inner);
-            faces = Fill.Cut(flat, faces, xs, true);
-            faces = Fill.Cut(flat, faces, ys, false);
+            faces = Fill.Divide(flat, faces, xs, ys);
 
             float half = thick * 0.5f;
             foreach (float side in new[] { 1f, -1f })
@@ -234,7 +237,7 @@ namespace Offroad.Trial
                 }
                 _edge = 0.22f;
             }
-            if (walls && !(Level == 2 && thick < 0.03f))
+            if (walls && !(Level >= 2 && thick < (Level == 2 ? 0.03f : 0.08f)))
                 foreach (Line loop in loops)
                 {
                     float round = 0f;
@@ -380,7 +383,7 @@ namespace Offroad.Trial
             float most = high.y;
             if (Skip(high.x - low.x, most * 2f, most * 2f)) return this;
             float length = 0f;
-            int rows = line.P.Count, n = sides > 0 ? sides : Mathf.Max(LeastSides, Mathf.Min(Level == 0 ? MostSides : Level == 1 ? 13 : 8, Fineness.Arc(most, to - from, Level)));
+            int rows = line.P.Count, n = sides > 0 ? sides : Mathf.Max(LeastSides, Mathf.Min(Level == 0 ? MostSides : Level == 1 ? 12 : Level == 2 ? 8 : 5, Fineness.Arc(most, to - from, Level)));
             for (int i = 1; i < rows; i++) length += (line.P[i] - line.P[i - 1]).magnitude;
             float round = (to - from) * Mathf.Deg2Rad * most;
             Open(round, length, default);
@@ -401,6 +404,42 @@ namespace Offroad.Trial
                 last = row;
             }
             _chart = -1;
+            return this;
+        }
+
+        /// <summary>A closed ring of cells: a point for each row and each place round it; the last cell meets the first.</summary>
+        /// <param name="facing">Which way a corner looks, roughly; from its place.</param>
+        public Sculpt Net(Func<int, int, Vector3> at, int rows, int round, Func<Vector3, Vector3> facing)
+        {
+            var corner = new int[rows, round + 1];
+            for (int i = 0; i < rows; i++)
+            for (int k = 0; k <= round; k++) { Vector3 p = at(i, k % round); corner[i, k] = Corner(p, facing(p).Unit(), new Vector2(p.x, (float)k / round), default); }
+            for (int i = 0; i + 1 < rows; i++) for (int k = 0; k < round; k++) Quad(corner[i, k], corner[i + 1, k], corner[i + 1, k + 1], corner[i, k + 1]);
+            return this;
+        }
+
+        /// <summary>A strip between two lines of points; each line has its own way to face.</summary>
+        public Sculpt Strip(IList<Vector3> a, IList<Vector3> b, Vector3 facingA, Vector3 facingB)
+        {
+            int la = -1, lb = -1;
+            float along = 0f;
+            for (int i = 0; i < a.Count; i++)
+            {
+                if (i > 0) along += (a[i] - a[i - 1]).magnitude;
+                int ca = Corner(a[i], facingA.Unit(), new Vector2(along, 0f), default), cb = Corner(b[i], facingB.Unit(), new Vector2(along, (b[i] - a[i]).magnitude), default);
+                if (i > 0) Quad(la, lb, cb, ca);
+                la = ca;
+                lb = cb;
+            }
+            return this;
+        }
+
+        /// <summary>One cell with corners of its own.</summary>
+        public Sculpt Net4(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Func<Vector3, Vector3> facing)
+        {
+            int Put(Vector3 p, float u, float v) => Corner(p, facing(p).Unit(), new Vector2(u, v), default);
+            float w = (b - a).magnitude, h = (d - a).magnitude;
+            Quad(Put(a, 0f, 0f), Put(b, w, 0f), Put(c, w, h), Put(d, 0f, h));
             return this;
         }
 
@@ -510,7 +549,7 @@ namespace Offroad.Trial
         public Sculpt Pipe(float radius, float bend, params Vector3[] points)
         {
             Home();
-            int sides = Level == 0 ? Mathf.Clamp(Fineness.Circle(radius, 0), 6, 14) : Level == 1 ? (radius < 0.02f ? 4 : 6) : 4;
+            int sides = Level == 0 ? Mathf.Clamp(Fineness.Circle(radius, 0), 6, 14) : Level == 1 ? (radius < 0.02f ? 4 : radius < 0.04f ? 5 : 6) : Level == 2 ? 4 : 3;
             return Sweep(Line.Circle(Level, radius, 0f, 0f, sides), Path(bend, points));
         }
 
@@ -518,7 +557,7 @@ namespace Offroad.Trial
         public Sculpt Bead(Line outline, float radius, float height = 0f, int sides = 6)
         {
             outline.Bounds(out Vector2 low, out Vector2 high);
-            if (Skip(high.x - low.x, high.y - low.y, 1f) || (Level == 1 && radius < 0.006f) || Level == 2) return this;
+            if (Skip(high.x - low.x, high.y - low.y, 1f) || (Level == 1 && radius < 0.006f) || Level >= 2) return this;
             if (Level == 1) sides = 4;
             int n = outline.P.Count;
             int[] last = null;
@@ -550,7 +589,7 @@ namespace Offroad.Trial
         /// <summary>A coil spring along +y, from 0 to its height.</summary>
         public Sculpt Coil(float radius, float wire, float turns, float height)
         {
-            if (Level == 2) return Bar(Vector3.zero, new Vector3(0f, height, 0f), radius * 0.92f, 0f, 6);
+            if (Level >= 2) return Bar(Vector3.zero, new Vector3(0f, height, 0f), radius * 0.92f, 0f, 6);
             int steps = Mathf.CeilToInt(turns * (Level == 0 ? 10 : 7)), sides = Level == 0 ? 5 : 3;
             var way = new List<Frame>();
             for (int i = 0; i <= steps; i++)
@@ -569,6 +608,14 @@ namespace Offroad.Trial
             Within(at, Facing(along) * Quaternion.AngleAxis((at.x + at.z) * 400f, Vector3.right), () =>
             {
                 var line = new Line();
+                if (radius < 0.0095f)
+                {
+                    // Thumbnail small: a rounded head is all one can tell, and it takes a third of the triangles.
+                    line.Add(new Vector2(0f, radius * 1.12f), new Vector2(0.45f, 0.89f));
+                    line.Add(new Vector2(radius * 0.80f, 0f), new Vector2(1f, 0f));
+                    Spin(line, 0f, 360f, 6);
+                    return;
+                }
                 line.Add(new Vector2(0f, radius * 1.15f), new Vector2(0f, 1f));
                 line.Add(new Vector2(radius * 0.85f, radius), new Vector2(0.6f, 0.8f));
                 line.Add(new Vector2(radius, 0f), new Vector2(1f, 0f));
