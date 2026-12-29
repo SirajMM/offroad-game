@@ -77,6 +77,20 @@ internal static partial class Program
         }
         check("pressing a fresh track holds back as published rolling in soft ground", held, "share of the load at 2.4 bar: " + told + "published: sand 0.2 to 0.4, earth 0.04 to 0.08");
 
+        // Grip: published angle and cohesion under 100 kPa are the figures of the reference data; less air has to help where the soil sticks together.
+        bool strong = true;
+        told = "";
+        foreach (var (name, soil, ground) in all)
+        {
+            float[] grips = new[] { 3.2f, 2.4f, 1f }.Select(bar => { TyreConfig t = Tyre(bar); var bed = new SoilBed(soil, t); return bed.Grip(usual, bed.Sink(usual, 0f), TyreModel.MostSink(t, ground)); }).ToArray();
+            TyreConfig at = Tyre(2.4f);
+            var usualBed = new SoilBed(soil, at);
+            float dug = usualBed.Grip(usual, TyreModel.MostSink(at, ground), TyreModel.MostSink(at, ground)), light = usualBed.Grip(usual * 0.5f, 0.1f, 0.4f), heavy = usualBed.Grip(usual * 2f, 0.1f, 0.4f);
+            strong &= grips.All(g => g > 0.2f && g < 0.75f) && dug >= grips[1] && light >= heavy;
+            told += $"{name} {string.Join(", ", grips.Select(g => g.ToString("0.00")))}, dug in {dug:0.00}; ";
+        }
+        check("the soil holds what its strength says, a dug in wheel reaches what is below", strong, "at 3.2, 2.4 and 1 bar: " + told);
+
         var list = new Grounds(On.List);
         var beds = new SoilBeds(usualTyre, list);
         check("hard ground and snow keep today's way", beds.Under(On.Gravel) == null && beds.Under(On.Rock) == null && beds.Under(On.Snow) == null && beds.Under(On.Sand) != null && beds.Under(On.DeepMud) != beds.Under(On.Mud), "");
