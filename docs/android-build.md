@@ -82,6 +82,17 @@ Two builds of the same code are not identical byte for byte. Note the commit, no
 
 Afterwards Git showed no changed project files.
 
+29 December 2026, commit `1d0c39f`, the candidate for phase 1.1, from a clean checkout:
+
+| | Development APK | Release check AAB | Release check APK |
+|---|---|---|---|
+| Time | 129 s | 116 s | 13 s |
+| Errors, warnings | 0, 0 | 0, 0 | 0, 0 |
+| Test code | In | Not looked at | Not in |
+| On the emulator | [Tests](testing.md) pass | - | Starts, saves, no test code answers |
+| On a phone | **Not run** | - | **Not run** |
+| SHA-256 begins with | `42e907d4bd7ed1b8` | `80ae04c9ffab5554` | `1413b5afdfb8c1c9` |
+
 ## Needed for a release
 
 - [ ] Final app ID. It cannot change once the app is in a store. Development then uses the same with `.dev`

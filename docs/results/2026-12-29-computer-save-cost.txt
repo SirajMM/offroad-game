@@ -1,26 +1,23 @@
 # What saving costs on a computer, 29 December 2026: in Unity's editor without a window, four saves a second. Nothing of this is valid for a phone.
-DRIVECHECK meter saving parked: 33 s, 60.0 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 19.2, 99 % 16.7, late 0.00 % | main thread ms: mean 2.8, median 2.8, 95 % 3.0, worst 15.9 | GPU ms: mean 0.0, median 0.0, 95 % 0.0, worst 0.0
-DRIVECHECK meter saving parked, memory: garbage KB a frame: mean 114.7, median 114.5, 95 % 131.4, worst 248.3 | 3 collections | 193 MB used by Unity, 520 MB by scripts | 119 saves, frames with one ms: mean 16.7, median 16.7, 95 % 16.7, worst 19.2
-DRIVECHECK meter saving parked, physics: a step ms: mean 0.146, median 0.141, 95 % 0.202, worst 1.312 | a frame ms: mean 0.24, median 0.25, 95 % 0.35, worst 1.55 | steps a frame: mean 1.67, most 2 | game time 100.02 % of real time
-DRIVECHECK meter saving while driving: 33 s, 60.0 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 19.0, 99 % 16.7, late 0.00 % | main thread ms: mean 2.8, median 2.8, 95 % 3.1, worst 15.5 | GPU ms: mean 0.0, median 0.0, 95 % 0.0, worst 0.0
-DRIVECHECK meter saving while driving, memory: garbage KB a frame: mean 114.7, median 114.4, 95 % 131.7, worst 301.1 | 3 collections | 195 MB used by Unity, 488 MB by scripts | 119 saves, frames with one ms: mean 16.7, median 16.7, 95 % 16.7, worst 19.0
-DRIVECHECK meter saving while driving, physics: a step ms: mean 0.170, median 0.165, 95 % 0.242, worst 1.631 | a frame ms: mean 0.28, median 0.29, 95 % 0.42, worst 1.81 | steps a frame: mean 1.67, most 2 | game time 100.00 % of real time
-DRIVECHECK PASS a new game starts with an empty purse and is saved []
-DRIVECHECK PASSED
-DRIVECHECK PASS loaded Supplies [1800 kg]
-DRIVECHECK PASS what saving costs parked [main thread mean 0.05, median 0.05, 95 % 0.05, worst 0.07 ms; middle frame with a save 16.7 ms, of all 16.7; 2 files, 2208 bytes]
-DRIVECHECK PASS what saving costs while driving [main thread mean 0.05, median 0.05, 95 % 0.06, worst 0.13 ms; middle frame with a save 16.7 ms, of all 16.7; 2 files, 2596 bytes]
-DRIVECHECK saving parked, collecting, ms: mean 0.006, median 0.006, 95 % 0.008, worst 0.016, 90 times
-DRIVECHECK saving parked, disk, other thread, ms: mean 0.300, median 0.296, 95 % 0.330, worst 0.377, 90 times
-DRIVECHECK saving parked, main thread together, ms: mean 0.046, median 0.045, 95 % 0.055, worst 0.066, 90 times
-DRIVECHECK saving parked, making the text, ms: mean 0.040, median 0.040, 95 % 0.048, worst 0.059, 90 times
-DRIVECHECK saving parked, memory in KB: mean 4.222, median 4.000, 95 % 8.000, worst 8.000, 90 times
-DRIVECHECK saving parked, until it is on the disk, ms: mean 0.327, median 0.323, 95 % 0.360, worst 0.446, 90 times
-DRIVECHECK saving parked, waiting on a pause, ms: mean 0.339, median 0.346, 95 % 0.379, worst 0.397, 30 times
-DRIVECHECK saving while driving, collecting, ms: mean 0.007, median 0.006, 95 % 0.008, worst 0.094, 90 times
-DRIVECHECK saving while driving, disk, other thread, ms: mean 0.322, median 0.310, 95 % 0.392, worst 1.281, 90 times
-DRIVECHECK saving while driving, main thread together, ms: mean 0.046, median 0.046, 95 % 0.061, worst 0.131, 90 times
-DRIVECHECK saving while driving, making the text, ms: mean 0.040, median 0.039, 95 % 0.052, worst 0.055, 90 times
-DRIVECHECK saving while driving, memory in KB: mean 3.067, median 4.000, 95 % 4.000, worst 8.000, 90 times
-DRIVECHECK saving while driving, until it is on the disk, ms: mean 0.349, median 0.336, 95 % 0.417, worst 1.310, 90 times
-DRIVECHECK saving while driving, waiting on a pause, ms: mean 0.349, median 0.341, 95 % 0.407, worst 0.441, 30 times
+DRIVECHECK meter saving parked: 33 s, 60.0 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 17.1, 99 % 16.7, late 0.00 % | main thread ms: mean 2.8, median 2.8, 95 % 3.1, worst 11.0 | GPU ms: not measured
+DRIVECHECK meter saving parked, memory: garbage KB a frame: mean 117.1, median 114.5, 95 % 133.3, worst 236.2 | 3 collections | 196 MB used by Unity, 535 MB by scripts | 119 saves, frames with one ms: mean 16.7, median 16.7, 95 % 16.7, worst 17.1
+DRIVECHECK meter saving parked, physics: a step ms: mean 0.144, median 0.139, 95 % 0.220, worst 0.784 | a frame ms: mean 0.24, median 0.24, 95 % 0.36, worst 0.91 | steps a frame: mean 1.67, most 2 | game time 100.03 % of real time
+DRIVECHECK meter saving while driving: 33 s, 60.0 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 17.5, 99 % 16.7, late 0.00 % | main thread ms: mean 2.8, median 2.8, 95 % 3.0, worst 15.2 | GPU ms: not measured
+DRIVECHECK meter saving while driving, memory: garbage KB a frame: mean 120.8, median 116.3, 95 % 142.3, worst 245.1 | 3 collections | 197 MB used by Unity, 516 MB by scripts | 119 saves, frames with one ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7
+DRIVECHECK meter saving while driving, physics: a step ms: mean 0.156, median 0.146, 95 % 0.242, worst 1.600 | a frame ms: mean 0.26, median 0.26, 95 % 0.39, worst 1.77 | steps a frame: mean 1.67, most 2 | game time 100.01 % of real time
+DRIVECHECK PASS what saving costs parked [main thread mean 0.04, median 0.05, 95 % 0.05, worst 0.06 ms; middle frame with a save 16.7 ms, of all 16.7; 2 files, 2446 bytes]
+DRIVECHECK PASS what saving costs while driving [main thread mean 0.04, median 0.04, 95 % 0.05, worst 0.13 ms; middle frame with a save 16.7 ms, of all 16.7; 2 files, 2817 bytes]
+DRIVECHECK saving parked, collecting, ms: mean 0.006, median 0.006, 95 % 0.007, worst 0.016, 90 times
+DRIVECHECK saving parked, disk, other thread, ms: mean 0.321, median 0.313, 95 % 0.352, worst 1.040, 90 times
+DRIVECHECK saving parked, main thread together, ms: mean 0.045, median 0.045, 95 % 0.053, worst 0.058, 90 times
+DRIVECHECK saving parked, making the text, ms: mean 0.039, median 0.039, 95 % 0.046, worst 0.052, 90 times
+DRIVECHECK saving parked, memory in KB: mean 4.044, median 4.000, 95 % 4.000, worst 8.000, 90 times
+DRIVECHECK saving parked, until it is on the disk, ms: mean 0.347, median 0.338, 95 % 0.387, worst 1.062, 90 times
+DRIVECHECK saving parked, waiting on a pause, ms: mean 0.331, median 0.325, 95 % 0.386, worst 0.421, 30 times
+DRIVECHECK saving while driving, collecting, ms: mean 0.007, median 0.005, 95 % 0.008, worst 0.094, 90 times
+DRIVECHECK saving while driving, disk, other thread, ms: mean 0.305, median 0.298, 95 % 0.377, worst 0.587, 90 times
+DRIVECHECK saving while driving, main thread together, ms: mean 0.044, median 0.042, 95 % 0.054, worst 0.128, 90 times
+DRIVECHECK saving while driving, making the text, ms: mean 0.037, median 0.037, 95 % 0.046, worst 0.052, 90 times
+DRIVECHECK saving while driving, memory in KB: mean 3.067, median 4.000, 95 % 8.000, worst 8.000, 90 times
+DRIVECHECK saving while driving, until it is on the disk, ms: mean 0.330, median 0.320, 95 % 0.406, worst 0.617, 90 times
+DRIVECHECK saving while driving, waiting on a pause, ms: mean 0.321, median 0.311, 95 % 0.362, worst 0.461, 30 times

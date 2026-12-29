@@ -182,15 +182,17 @@ on the phone is open.
 
   | | Mean | Median | 95 % | Worst |
   |---|---|---|---|---|
-  | Main thread, parked | 0.05 | 0.05 | 0.06 | 0.07 |
-  | Main thread, driving | 0.05 | 0.05 | 0.06 | 0.13 |
-  | Disk, other thread, driving | 0.32 | 0.31 | 0.39 | 1.28 |
-  | Waiting on a pause, driving, 30 times | 0.35 | 0.34 | 0.41 | 0.44 |
+  | Main thread, parked | 0.05 | 0.05 | 0.05 | 0.06 |
+  | Main thread, driving | 0.04 | 0.04 | 0.05 | 0.13 |
+  | Disk, other thread, parked | 0.32 | 0.31 | 0.35 | 1.04 |
+  | Disk, other thread, driving | 0.31 | 0.30 | 0.38 | 0.59 |
+  | Waiting on a pause, driving, 30 times | 0.32 | 0.31 | 0.36 | 0.46 |
 
   4 KB of memory each time, at most 8; no difference in frame time; two files of about 1.3 KB
 - The field, on the phone
 - The same run three times, as described below
-- Garbage per frame, draw calls and triangles on a phone
+- Garbage per frame, draw calls and triangles on a phone. In the editor it is about 115 KB a frame; on the
+  emulator, with the built app, 2 to 5 KB (measured), so the editor itself makes most of it
 - Battery use, and heat with the phone unplugged or over 20 minutes
 - Any other phone
 

@@ -1,20 +1,22 @@
 # Testing
 
-Results of 29 December 2026 for the branch `feature/saving`, which is not in `main` yet. Lines marked with a commit are
-older.
+Results of 29 December 2026 for commit `1d0c39f` on the branch `feature/saving`, the **candidate for phase 1.1**. It is not in
+`main` yet: the check on a phone is **pending, not passed**. Later commits on the branch change documents only. Lines marked with
+another commit are older.
 
 | Tests | Result | Needs |
 |---|---|---|
-| Physics, saved files, assembly rules, `Tests.Headless` | 141 of 141 pass | .NET 10 |
+| Physics, saved files, assembly rules, `Tests.Headless` | 142 of 142 pass | .NET 10 |
 | Driving, winch, handling | 22 of 22 pass | Unity |
 | Four routes | 4 of 4 pass | Unity |
 | Eight jobs, cargo damage and spilling | 12 of 12 pass | Unity |
-| Restarts, `save-` parts | 62 of 62 pass | Unity |
+| Restarts, `save-` parts ([how exactly](save-system.md#how-exactly)) | 97 of 97 pass | Unity |
 | Broken starts | 8 of 8 pass | Unity |
-| Restarts and broken starts again, on Android 17 ([lines](results/2026-12-29-emulator-restarts.txt)) | 70 of 70 pass | [An emulator](#on-an-emulator) |
-| The app ended hard while saving: 10 times on the [emulator](results/2026-12-29-emulator-killed-while-saving.txt), 3 of them in the middle of a write; 7 times on the [S23 Ultra](results/2026-12-29-galaxy-s23-ultra-killed-while-saving.txt) | 17 of 17 whole | Emulator, phone |
+| Restarts and broken starts again, on Android 17 ([lines](results/2026-12-29-emulator-candidate.txt)) | 105 of 105 pass | [An emulator](#on-an-emulator) |
+| Left and came back 8 times, for 1 to 60 s and locked; ended by Android; swiped away | Nothing moved or lost, resolution stays | Emulator |
+| The app ended hard while saving: 10 times on the [emulator](results/2026-12-29-emulator-candidate.txt); 7 times on the [S23 Ultra](results/2026-12-29-galaxy-s23-ultra-killed-while-saving.txt) | 17 of 17 whole. The 7 are from before the candidate | Emulator, phone |
 | Release check app: starts, ignores the test command, saves when left | Passes | Emulator |
-| **Open:** restarts, pausing with the fix, cost of saving and of a physics step on the S23 Ultra | Not run | A phone |
+| **Open:** the candidate on the S23 Ultra: restarts, pausing, cost of saving and of a physics step, speed, heat | Not run | A phone |
 | Driving figures compared with those before saving was added | 37 of 37 the same | Unity |
 | Android development build and release check ([details](android-build.md#last-builds)) | Both succeed | Unity, Android tools |
 | No broken asset references | 309 of 309 found | Unity |
@@ -68,7 +70,7 @@ the scene again, so everything is built anew and reads the file.
 | Part | What it checks |
 |---|---|
 | `save-job` | Old progress taken over; job, cargo, setup and switches come back; stopped while loading and unloading; spilled cargo |
-| `save-stand`, `save-load` | The truck stands as it stood, empty and with 4.6 t: flat, 15 and 25 degree hills, across a hill, mud, rocks, logs, sand, snow |
+| `save-stand`, `save-load` | The truck stands as it stood, empty and with 4.6 t: flat, 15 and 25 degree hills, uphill, downhill and across, mud, rocks, logs, sand, snow. Empty also: lying on its side, on its roof, hung up on a rock |
 | `save-again` | Ten starts in a row on a hill and on rocks; out of deep mud after a start; saved while driving |
 | `save-winch` | Hanging on the cable at 35 degrees, loose cables, an anchor that is gone, impossible places |
 | `save-changed` | Other springs, load, tyre values, ground, a new rock, a missing post: no jump, no rolling away |
@@ -139,7 +141,9 @@ adb shell am start -n com.offroad.prototype/com.unity3d.player.UnityPlayerGameAc
 ## On a phone
 
 [tools/phone-check.sh](../tools/phone-check.sh) runs the parts and keeps the results outside the repository. It works with one
-phone or emulator, never uninstalls, and does not install before a backup of the day.
+phone or emulator and never uninstalls. Everything but `backup` stops unless there is a backup **of this very device from
+today**, with every file unchanged; `install` and `migrate` also stop when somebody has played since. If Android refuses an
+update, stop there: uninstalling would delete the player's progress.
 
 | Step | Command | About |
 |---|---|---|

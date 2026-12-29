@@ -11,7 +11,7 @@ Unity objects. Layout version 1:
 | Part | Values |
 |---|---|
 | Player | Money, jobs done, best pay for each job |
-| Vehicles, a list | ID, type, map, place and direction; for each wheel its depth in the ground and how its tyre is stretched |
+| Vehicles, a list | ID, type, map, place and direction; for each wheel its depth in the ground and how its tyre is stretched; to compare only: mass and the load on each wheel |
 | - switches | All-wheel drive, differential lock, parking brake, gears |
 | - setup | Preset, wheel travel, springs, damping up and down, anti-roll bar, tyre pressure, practice logs |
 | - winch | Hooked or not, foot of the tree, rock or post, place of the hook, length of cable |
@@ -64,15 +64,16 @@ with them by 0.0 cm, also after ten starts in a row.
 
 ### How exactly
 
-Parked in 23 places and ways, empty and with 4.6 t, and hanging on the cable at 35 degrees. Each time the truck was watched for
+Parked in 26 places and ways: empty and with 4.6 t, hanging on the cable at 35 degrees, lying on its side and its roof, and hung
+up on a rock. Each time the truck was watched for
 3 s without a restart and for 3 s after one (**measured** on a computer, [lines](results/2026-12-29-computer-restore-accuracy.txt)):
 
 | Largest difference in any physics step | By itself | After a restart |
 |---|---|---|
-| Place | 0.241 mm | 0.009 mm |
-| Direction | 0.0074 degrees | 0.0006 degrees |
-| Jolt | 0.0095 g | 0.0002 g |
-| Load on a wheel, of about 15 000 to 40 000 N | 54 N | 13 N |
+| Place | 0.308 mm | 0.009 mm |
+| Direction | 0.0795 degrees | 0.0006 degrees |
+| Jolt | 0.0095 g | 0.0011 g |
+| Load on a wheel, of about 15 000 to 40 000 N | 353 N | 13 N |
 | Cable pull at 35 degrees, of 73 370 N | 2.0 N | 0.5 N |
 
 Before the first step, place and direction differ by nothing that can be seen in the numbers. A place is a 32-bit number, exact
@@ -90,7 +91,9 @@ adds up weight, springs, tyres and cable **before the first physics step**:
 | Everything holds, less than 0.05 g is left over | Leaves the truck exactly as it was |
 | Only the tyre values do not fit, or are missing | Works them out from weight and slope |
 | Springs and weight do not fit | Sets the truck down at the same place, on the ground of today, in balance. No drop |
-| The truck lay on its side, or was in the air | Stands on its wheels at the same place, as with the Recover button |
+| The truck lies on its side or roof, leaning more than 60 degrees | Leaves it there. A restart is no free recovery |
+| A rock carries part of the truck | Leaves it there when mass and the load on every wheel are what they were |
+| The truck was in the air when it was saved | Stands on its wheels below. Its speed is not saved, so it would only drop |
 | Something is there now, a rock or a wall | Tries 4, 8 and 12 m behind, in front and beside |
 | No such place either | The start of the map |
 | Off the map | The start of the map |
@@ -107,6 +110,11 @@ turned to ice. 18 of them stand still from the first step.
 **What stays:** where the tyres cannot hold the truck, it slides, as it would in reality. On the 35 degree hill without its
 winch post it slid 6 m to the foot of the hill at 2.4 m/s and hit the ground there with 4.9 g for one step. That needs a new
 map without the post.
+
+**A way to cheat that is left:** speed is not saved. Whoever ends the game while the truck runs away or is just tipping over,
+at less than 60 degrees, finds it standing still on its wheels (**from the code**). A truck that already lies there gains
+nothing. Closing this means saving the movement too, so that the truck goes on falling after a start. **For the owner to
+decide before the merge.** The Recover button puts a truck on its wheels free of charge anyway.
 
 ## Files
 

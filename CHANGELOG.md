@@ -11,7 +11,7 @@ Newest first. Tags in brackets.
   unreachable and newer files are told apart, and none of them is ever overwritten by an empty game.
 - After a start the truck stands exactly as it stood, on slopes, in mud, on rocks, loaded and on the winch cable.
 - A saved truck whose springs, load or ground have changed since is set down gently in balance instead of jumping or rolling
-  away. A rock or wall at its place moves it a few metres.
+  away. A rock or wall at its place moves it a few metres. A truck lying on its side still lies there: a restart is no recovery.
 - Best results belong to a job's ID, not to its place in the list.
 - Fixed: cargo lost while unloading was still paid.
 - Fixed: the picture could turn less sharp for half a minute after coming back from another app.

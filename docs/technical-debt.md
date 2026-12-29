@@ -37,9 +37,10 @@ solved, and name it in the changelog. Numbers are not used again.
 | D22 | "Create Test Scene" gives the scene new IDs each time | measured | `Editor/OffroadMenu.cs` |
 | D23 | A restored truck stands in smooth mud: its ruts are not saved, only the depth of its wheels | measured | `Runtime/GameSave.cs`, `MudField` |
 | D24 | Trees, rocks and posts have no IDs; a saved winch finds its anchor by place. Enough while nothing moves | code | `Runtime/Winch.cs` |
+| D25 | Speed is not saved: ending the game stops a truck that runs away or tips over ([details](save-system.md#when-truck-or-ground-have-changed)) | code | `Runtime/GameSave.cs` |
 
 ## Not known
 
 - Whether the truck's shader works with the SRP Batcher: Unity's check gave two different answers.
-- Garbage per frame on a phone.
+- Garbage per frame on a phone. On the emulator 2 to 5 KB.
 - How the game runs on any phone but the Galaxy S23 Ultra.
