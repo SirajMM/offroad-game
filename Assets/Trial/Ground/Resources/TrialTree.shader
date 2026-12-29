@@ -1,0 +1,201 @@
+// Trial: spruces, drawn many at a time, each step of detail in one order. Light is worked out at the corners; a point of the picture reads the
+// needles and one shadow. Steps of detail melt into each other over a few metres, so that none is seen to change.
+Shader "Trial/Tree"
+{
+    Properties
+    {
+        [NoScaleOffset] _BaseMap("Picture", 2D) = "white" {}
+        [NoScaleOffset] [Normal] _BumpMap("Bark, normal", 2D) = "bump" {}
+        _BaseColor("Colour", Color) = (1, 1, 1, 1)
+        _Cutoff("Cut-off", Range(0, 1)) = 0.35
+        [Toggle(_WOOD)] _Wood("Trunk", Float) = 0
+        [Toggle(_FAR)] _Far("Far away: a picture of the tree", Float) = 0
+        [Enum(UnityEngine.Rendering.CullMode)] _Cull("Cull", Float) = 0
+    }
+    SubShader
+    {
+        Tags { "RenderPipeline" = "UniversalPipeline" "RenderType" = "TransparentCutout" "Queue" = "AlphaTest" }
+        Cull [_Cull]
+        HLSLINCLUDE
+        #include "../Shaders/TrialLight.hlsl"
+        #include "../Shaders/TrialPiece.hlsl"
+        CBUFFER_START(UnityPerMaterial)
+        half4 _BaseColor;
+        half _Cutoff;
+        CBUFFER_END
+        TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap); float4 _BaseMap_TexelSize;
+        TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap);
+        float4 _Sizes[8];  // far pictures: width, height and depth below the root of each kind, at size 1
+        float4 _Steps;     // distance at size 1 where this step begins and has begun, begins to go and is gone
+
+        struct Corner { float3 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; half4 color : COLOR; uint piece : SV_InstanceID; };
+
+        // Needles far away fall between the points of the picture; the smaller copies are made a little fuller for it.
+        half Cut(half a, float2 uv)
+        {
+            float2 x = ddx(uv) * _BaseMap_TexelSize.zw, y = ddy(uv) * _BaseMap_TexelSize.zw;
+            half small = max(0, 0.5 * log2(max(dot(x, x), dot(y, y)) + 1e-6));
+            return a * (1 + small * 0.22) - _Cutoff;
+        }
+        ENDHLSL
+        Pass
+        {
+            Name "ForwardLit"
+            Tags { "LightMode" = "UniversalForward" }
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma target 4.5
+            #pragma multi_compile_local _ _WOOD _FAR
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #pragma multi_compile_fog
+            struct Seen
+            {
+                float4 positionCS : SV_POSITION;
+                float3 positionWS : TEXCOORD0;
+                float2 uv : TEXCOORD1;
+                centroid half4 air : TEXCOORD2;  // centroid: with MSAA a thin sliver is else read beside itself, far too bright
+                centroid half4 soft : TEXCOORD3; // light of the sky; a: how much comes in from the step before
+                centroid half4 sun : TEXCOORD4;  // light of the sun, without its shadow; a: how much of this step is left
+                #if defined(_WOOD)
+                half3 normalWS : TEXCOORD5;
+                half4 bark : TEXCOORD6; // tone, bare wood, how open, height above the ground
+                #else
+                centroid half4 glow : TEXCOORD5; // sun that shines through the needles; a: tip
+                #endif
+            };
+
+            Seen Vert(Corner i)
+            {
+                Piece piece = _Pieces[i.piece + (uint)_First];
+                float3 eye = _WorldSpaceCameraPos;
+                float away = distance(eye.xz, piece.at.xz) / piece.size;
+                half2 fade = half2(1 - saturate((away - _Steps.x) / max(_Steps.y - _Steps.x, 0.01)), 1 - saturate((away - _Steps.z) / max(_Steps.w - _Steps.z, 0.01)));
+                half tone = frac(piece.look);
+                half3 mood = lerp(half3(0.80, 0.92, 0.96), half3(1.12, 1.05, 0.90), tone); // no two trees are quite the same green
+                Seen o;
+                #if defined(_FAR)
+                int kind = (int)fmod(floor(piece.look), 16);
+                float3 to = eye - piece.at;
+                to.y = 0;
+                to = normalize(to);
+                float3 right = float3(-to.z, 0, to.x);
+                float s, c;
+                sincos(piece.turn, s, c);
+                float2 own = float2(to.x * c - to.z * s, to.x * s + to.z * c);
+                float side = round(atan2(own.x, own.y) / 6.2831853 * 8);
+                side = side < 0 ? side + 8 : side;
+                float4 size = _Sizes[kind];
+                o.positionWS = piece.at + right * (i.positionOS.x * size.x * piece.size) + float3(0, (i.positionOS.y * size.y - size.z) * piece.size, 0);
+                o.uv = float2((side + i.positionOS.x + 0.5) / 8, (kind + i.positionOS.y) * size.w);
+                half3 n = normalize(right * (i.positionOS.x * 1.5) + to * 0.55 + float3(0, 0.55, 0));
+                half open = 1, tip = 0.35;
+                #else
+                float3 p = i.positionOS;
+                #if !defined(_WOOD)
+                float gust = sin(_Time.y * 1.1 + piece.at.x * 0.13 + piece.at.z * 0.09 + p.y * 0.25) + 0.4 * sin(_Time.y * 2.9 + i.color.b * 9 + piece.at.x);
+                p += float3(0.020, 0.028, 0.014) * (gust * i.color.a * i.color.a);
+                #endif
+                o.positionWS = piece.at + Turned(piece, p) * piece.size;
+                half3 n = Turned(piece, i.normalOS);
+                o.uv = i.uv;
+                half open = i.color.r, tip = i.color.g;
+                #endif
+                o.positionCS = TransformWorldToHClip(o.positionWS);
+                o.air = AirOrFog(o.positionWS, o.positionCS.z);
+                half3 sun = _MainLightColor.rgb, view = normalize(eye - o.positionWS);
+                #if defined(_WOOD)
+                o.normalWS = n;
+                o.bark = half4(i.color.rgb, i.positionOS.y * piece.size);
+                o.soft = half4(0, 0, 0, fade.x);
+                o.sun = half4(sun * lerp(0.85, 1.15, tone), fade.y);
+                #else
+                half facing = dot(n, _MainLightPosition.xyz), behind = saturate(dot(-view, _MainLightPosition.xyz));
+                #if !defined(_FAR)
+                mood *= lerp(half3(0.86, 0.90, 0.92), half3(1.30, 1.27, 1.02), tip) * lerp(0.86, 1.12, i.color.b);
+                #endif
+                o.soft = half4(SoftLight(n) * mood * lerp(0.16, 1.05, open), fade.x);
+                o.sun = half4(sun * mood * (saturate(facing * 0.75 + 0.25) * lerp(0.18, 1, open)), fade.y);
+                o.glow = half4(sun * mood * half3(1.15, 1.18, 0.60) * ((behind * behind * 0.75 + 0.06) * lerp(0.08, 1, tip) * open), tip);
+                #endif
+                return o;
+            }
+
+            half4 Frag(Seen i) : SV_Target
+            {
+                half noise = InterleavedGradientNoise(i.positionCS.xy, 0);
+                #if defined(_WOOD)
+                clip(min(noise - i.soft.a, i.sun.a - noise));
+                half4 picture = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
+                half3 n = normalize(i.normalWS), along = normalize(cross(half3(0, 1, 0), n) + half3(0.001, 0, 0));
+                half2 bump = UnpackNormal(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, i.uv)).xy;
+                n = normalize(n + (along * bump.x + half3(0, bump.y, 0)) * 1.3);
+                // Scales of bark, dark between them; what died long ago is grey and bare.
+                half3 albedo = picture.rgb * _BaseColor.rgb * (0.35 + 1.5 * picture.g) * (0.5 + i.bark.r);
+                half grey = dot(albedo, half3(0.3, 0.6, 0.1));
+                albedo = lerp(lerp(grey, albedo, 0.70), (0.035 + 1.15 * grey) * half3(1.02, 0.97, 0.90), i.bark.g);
+                // Moss climbs from the foot on the side away from the sun, lichen sits higher up.
+                half away = saturate(0.5 - dot(n.xz, _MainLightPosition.xz) * 0.7), low = saturate(1.25 - i.bark.a * 0.55);
+                half moss = saturate((away * low + picture.g * 0.8 - 0.62) * 3) * (1 - i.bark.g * 0.6);
+                albedo = lerp(albedo, half3(0.052, 0.068, 0.018) * (0.5 + 2.2 * picture.g), moss * 0.85);
+                albedo = lerp(albedo, half3(0.17, 0.185, 0.155) * (0.4 + picture.g * 1.6), saturate((away * 0.7 + bump.y * 0.8 + picture.g - 0.72) * 2.2) * 0.35 * (1 - moss));
+                half3 light = i.sun.rgb * (SunAt(i.positionWS) * saturate(dot(n, _MainLightPosition.xyz)) * saturate(i.bark.b * 1.4)) + SoftLight(n) * i.bark.b * (0.55 + 0.9 * picture.g);
+                return half4(albedo * light * i.air.a + i.air.rgb, 1);
+                #else
+                half4 picture = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
+                clip(min(Cut(picture.a, i.uv), min(noise - i.soft.a, i.sun.a - noise)));
+                #if defined(_FAR)
+                // How open it is stands in the picture already.
+                half3 albedo = picture.rgb * picture.rgb;
+                half shadow = 1;
+                #else
+                half3 albedo = picture.rgb * _BaseColor.rgb;
+                albedo = lerp(dot(albedo, half3(0.3, 0.6, 0.1)), albedo, 0.62) * half3(0.92, 1.0, 0.94) * 1.12;
+                half shadow = SunAt(i.positionWS);
+                #endif
+                half3 result = albedo * (i.soft.rgb + i.sun.rgb * shadow + i.glow.rgb * (0.25 + 0.75 * shadow));
+                return half4(result * i.air.a + i.air.rgb, 1);
+                #endif
+            }
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode" = "ShadowCaster" }
+            ZWrite On
+            ZTest LEqual
+            ColorMask 0
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma target 4.5
+            #pragma multi_compile_local _ _WOOD
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
+            float3 _LightDirection;
+            struct Seen { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; };
+            Seen Vert(Corner i)
+            {
+                Piece piece = _Pieces[i.piece + (uint)_First];
+                Seen o;
+                float4 clip = TransformWorldToHClip(ApplyShadowBias(piece.at + Turned(piece, i.positionOS) * piece.size, Turned(piece, i.normalOS), _LightDirection));
+                #if UNITY_REVERSED_Z
+                clip.z = min(clip.z, UNITY_NEAR_CLIP_VALUE);
+                #else
+                clip.z = max(clip.z, UNITY_NEAR_CLIP_VALUE);
+                #endif
+                o.positionCS = clip;
+                o.uv = i.uv;
+                return o;
+            }
+            half4 Frag(Seen i) : SV_Target
+            {
+                #if !defined(_WOOD)
+                clip(Cut(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).a, i.uv));
+                #endif
+                return 0;
+            }
+            ENDHLSL
+        }
+    }
+}
