@@ -62,6 +62,8 @@ namespace Offroad
             bool shown = Options.Is(Option.NewTruck);
             if (shown != _shown) Trial.TruckPrototype.Show(truck, shown);
             _shown = shown;
+            var view = Camera.main != null ? Camera.main.GetComponent<TruckCamera>() : null;
+            if (view != null && shown == (view.Eyes == null)) view.Eyes = shown ? new Vector3(-0.52f, 1.80f, 0.84f) : (Vector3?)null; // the seat of the new truck; today's has none
             bool forest = Options.Is(Option.NewForest);
             var effects = FindFirstObjectByType<WheelEffects>();
             if (effects != null) effects.ByGround = forest ? effects.ByGround ?? new GroundSpray(FindFirstObjectByType<RouteMap>().land.Grounds) : null;

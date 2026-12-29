@@ -89,14 +89,14 @@ namespace Offroad
         public const string Steering = "Steering", SteeringNote = "What your steering thumb does";
         public const string Hand = "Steer with", HandNote = "The pedals go to the other side";
         public const string Size = "Control size", SizeNote = "Buttons, steering and pedals";
-        public const string View = "Camera", ViewNote = "Also with two quick taps on the picture";
+        public const string View = "Camera", ViewNote = "Or tap the picture twice. Cab: new truck only";
         public const string Resolution = "Automatic resolution", ResolutionNote = "Draws less sharply when the phone gets slow. Off: stays as it is now";
         public const string Level = "Picture quality", LevelNote = "Sharpness and shadows. Driving is the same on each";
         public const string FrameRate = "Show the frame rate", FrameRateNote = "Development only. Pictures drawn in a second";
         public const string Tyres = "Tyres", TyresNote = "New: they give way over stones and logs";
         public const string TruckLook = "Truck", TruckNote = "New: more detail. It drives the same";
         public const string ForestLook = "Forest and ground", ForestNote = "New: plants, trees, wet roads. May run slowly";
-        public const string Ruts = "Ruts on the routes", RutsNote = "On soft ground everywhere. Not saved yet";
+        public const string Ruts = "Ruts on the routes", RutsNote = "On soft ground everywhere";
         public const string Letters = "Text size", LettersNote = "On every page and while driving";
         public const string Movement = "Movement", MovementNote = "The slow camera in the menu, and pages that fade";
         public const string Units = "Speed", UnitsNote = "On the driving display";
@@ -104,6 +104,6 @@ namespace Offroad
         public static readonly string[] SteeringChoices = { "BUTTONS", "SLIDER" }, HandChoices = { "LEFT", "RIGHT" }, SizeChoices = { "SMALL", "NORMAL", "LARGE" }, OffOn = { "OFF", "ON" },
             LetterChoices = { "NORMAL", "LARGE", "LARGEST" }, MovementChoices = { "FULL", "LESS" }, UnitChoices = { "KM/H", "MPH" }, InterfaceChoices = { "OLD", "NEW" }, TyreChoices = { "TODAY", "NEW", "NEW + AXLES" },
             LevelChoices = { "SAVING", "USUAL", "FINE" },
-            ViewChoices = { "BEHIND", "WHEEL" };
+            ViewChoices = { "BEHIND", "WHEEL", "CAB" };
     }
 }
