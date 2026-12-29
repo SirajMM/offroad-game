@@ -4,6 +4,8 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **Plan:** a master roadmap with seven workstreams side by side, rules for working like that, a first full-quality delivery as the measure,
+  a blueprint of the interface and technologies to try out. Nothing of it is built. All earlier milestones stay.
 - **The map, the jobs and the start of the scene are taken apart** into parts with one job each, connected in one place. Players see no
   difference: the built scene, the map picture and a played session with its saved file are the same to the bit. A test keeps classes
   from knowing each other in a circle.

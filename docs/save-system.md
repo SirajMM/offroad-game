@@ -38,7 +38,7 @@ with them by 0.0 cm, also after ten starts in a row.
 
 - **Speed.** A truck saved while driving stands there after the start.
 - **Ruts.** The wheels press their own hollow again, the track behind is smooth. They come with the [terrain
-  phase](roadmap.md#4-terrain), in files of their own for each map.
+  phase](roadmap.md#d-terrain-and-environment), in files of their own for each map.
 - **Spilled cargo.** The pieces on the ground are for show: they cannot be picked up, and disappear after 90 s anyway. What
   counts is saved: the job is over, the cargo is gone and nothing is paid.
 - **Half a loading or unloading.** It takes 4 s and starts again. Cargo that was half loaded was never on the job; cargo that

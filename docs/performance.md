@@ -19,6 +19,8 @@ get a target once real ones are measured.
 | Memory (PSS) | 700 MB | 700 MB |
 | Ready to play after start | 5 s | 10 s |
 
+How the times are shared between the parts of the game: [budgets](roadmap.md#12-budgets-on-phones), proposed.
+
 On the S23 Ultra, parts of the mud, ridge, forest, canyon and sand are above the 13 ms graphics limit today.
 
 ## How the picture is set up
