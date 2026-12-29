@@ -30,10 +30,15 @@ Documents that exist only as a file to download were not opened; they are listed
 | `engine.share-at-1700` | 1.00 | 10 % | 0.950 | inside | excerpt, the same: 951 N m |
 | `engine.power` | 132 to 228 kW | the same | 166 | inside | read: 132 and 177 kW in the [Ural-4320](https://en.wikipedia.org/wiki/Ural-4320), 310 hp in the Ural-M |
 | `engine.drag-at-1000` | 50 to 165 N m | the same | 109 | inside | judgement. Excerpts from the European Commission's truck calculation show -35 to -115 N m for one engine and -164 N m for another, without saying how large they are |
+| `engine.fuel-at-idle` | 1.67 l/h | 1.2 to 3.0 l/h | 1.58 l/h | inside | excerpt: about 0.44 US gallons an hour for a middle-heavy truck with a 6 to 10 litre diesel, nothing else switched on ([US Department of Energy](https://www.energy.gov/node/1017831)). The upper limit covers larger engines and is judgement |
+| `engine.best-consumption` | 195 to 225 g/kWh | the same | 210 g/kWh | inside | excerpt: truck diesels at their best ([BSFC](https://en.wikipedia.org/wiki/Brake-specific_fuel_consumption)) |
 | `drive.low-range` | 2.07 times | 10 % | 2.2 | inside | read: 2.15 against 1.04 in the [Ural-M](https://uralaz.ru/en/models/ural-m/ural-m-onboard-cabover/) |
 
 Our engine pulls more at 1000 rpm than a real one of its strength: probably because its turbocharger does not give full pressure yet (judgement). That makes starting off and climbing slowly
 easier than it should be. The curve to compare with belongs to another make, so its shape counts, not its height.
+
+Fuel is worked out by `FuelUse`: work on the pistons = what goes out + the engine's own drag, divided by 45 % and by the energy of diesel (42.7 MJ/kg, 0.835 kg/l). The 45 % is judgement, chosen so that full
+load comes out right. Idle was not fitted: it follows from the drag. Low part load is probably too thrifty, because the share is the same everywhere.
 
 ## Tyres
 

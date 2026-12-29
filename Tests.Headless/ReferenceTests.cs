@@ -256,6 +256,25 @@ internal static partial class Program
             float length = v.Axles[0].Z - 0.5f * (v.Axles[1].Z + v.Axles[2].Z);
             return length / MathF.Sin(Steering.WheelAngle(v.Steering.LowSpeedAngle, length, -0.5f * v.Axles[0].TrackWidth) * MathF.PI / 180f);
         }
+        // The same engine left alone for some seconds, as its governor holds it.
+        float idle()
+        {
+            var alone = new Balance(On.Asphalt) { Input = new DriverInput { Mode = GearMode.Neutral } };
+            alone.Run(5f);
+            float litres = 0f;
+            for (int i = 0; i < 500; i++) { alone.Run(Balance.Dt); litres += FuelUse.Rate(p, alone.Powertrain.EngineTorque(alone.Powertrain.Rpm), alone.Powertrain.Rpm, alone.Powertrain.EngineLoad) / 500f; }
+            return litres;
+        }
+        float best()
+        {
+            float least = float.MaxValue;
+            for (float rpm = p.IdleRpm; rpm < p.MaxRpm; rpm += 10f)
+            {
+                float torque = engine.EngineTorque(rpm);
+                least = MathF.Min(least, FuelUse.Rate(p, torque, rpm, 1f) * FuelUse.Density * 1000f / (torque * rpm * Mathx.RpmToRadPerSec / 1000f));
+            }
+            return least;
+        }
         return new Dictionary<string, Func<float>>
         {
             ["engine.peak-torque"] = () => peak,
@@ -266,6 +285,8 @@ internal static partial class Program
             ["engine.share-at-1700"] = () => engine.EngineTorque(1700f) / peak,
             ["engine.power"] = () => power,
             ["engine.drag-at-1000"] = () => Mathx.Lerp(p.DragAtZero, p.DragAtMax, 1000f / p.MaxRpm),
+            ["engine.fuel-at-idle"] = idle,
+            ["engine.best-consumption"] = best,
             ["drive.low-range"] = () => p.LowRange,
             ["tyre.radius"] = () => v.Tyre.Radius,
             ["tyre.width"] = () => v.Tyre.Width,

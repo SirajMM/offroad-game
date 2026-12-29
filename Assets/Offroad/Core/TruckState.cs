@@ -56,6 +56,8 @@ namespace Offroad.Core
         public float EngineRpm, EngineMaxRpm;
         /// <summary>How much of what it could give now the engine gives, 0 to 1. Above the pedal while it holds its idle speed.</summary>
         public float EngineLoad;
+        /// <summary>Diesel the engine burns now, litres an hour. A reading: there is no tank yet.</summary>
+        public float FuelRate;
         /// <summary>Pedals after the gearbox has read them, 0 to 1.</summary>
         public float Throttle, Brake;
         /// <summary>How much faster the engine turns than the gearbox, turns a minute. 0 in neutral.</summary>
