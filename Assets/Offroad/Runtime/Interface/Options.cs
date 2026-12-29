@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Offroad
 {
-    public enum Option { SteerBySlider, LeftHanded, ControlSize, AutoResolution, FrameRate, TextSize, LessMovement, Miles, NewTyres, NewTruck, NewForest, Ruts, PictureLevel }
+    public enum Option { SteerBySlider, LeftHanded, ControlSize, AutoResolution, FrameRate, TextSize, LessMovement, Miles, NewTyres, NewTruck, NewForest, Ruts, PictureLevel, View }
 
     /// <summary>
     /// What the player set for controls, picture and reading. Kept in PlayerPrefs, apart from the saved game: a new game or a damaged
@@ -21,6 +21,7 @@ namespace Offroad
             new Rule { Name = "TextSize", Most = 2, Usual = 0 }, new Rule { Name = "LessMovement", Most = 1, Usual = 0 }, new Rule { Name = "Miles", Most = 1, Usual = 0 },
             new Rule { Name = "NewTyres", Most = 2, Usual = 0 }, new Rule { Name = "NewTruck", Most = 1, Usual = 0 }, new Rule { Name = "NewForest", Most = 1, Usual = 0 }, new Rule { Name = "Ruts", Most = 1, Usual = 0 },
             new Rule { Name = "PictureLevel", Most = 2, Usual = 1 },
+            new Rule { Name = "View", Most = 1, Usual = 0 },
         };
 
         private static string _keys = "Interface.";
