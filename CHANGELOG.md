@@ -4,6 +4,10 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **A new interface, first step, in development builds only:** main menu, new game that asks first and keeps a copy of the old progress, settings, a loading page that says what is
+  being done, pause, a driving display, pedals that show how far they are pressed. For phones and tablets, left-handed too, with larger text and controls. Everything it shows comes
+  from the simulation. Releases keep the old interface, and development builds can switch back to it. Map, list of jobs, truck setup and receipt are still the old pages. Not yet
+  measured on a phone.
 - **Plan, agreed by the owner:** a master roadmap with seven workstreams side by side, rules for working like that, a first full-quality delivery as
   the measure, and the look of the interface. Nothing of it is built. All earlier milestones stay.
 - **Tried, not part of the game:** Unity 6000.3, the interface in three technologies, an engine sound made from the simulation. Written down: what a

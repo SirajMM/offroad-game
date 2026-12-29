@@ -240,3 +240,20 @@ Set by the owner on 29 December 2026. Seven [workstreams](roadmap.md#2-the-works
 29 December 2026, allowed by the owner. A copy of its own, a branch that is never merged, and the same tests and drives on both versions. The project changes only
 after the owner's yes. **Left aside:** upgrading the project on a branch, because Unity rewrites settings and materials on opening and old versions cannot read them;
 staying without looking, because support for 6000.0 ended in October 2026. Result: [Unity 6000.3](plans/unity-6.3.md).
+
+## 30. The new interface is made with uGUI, by code
+
+29 December 2026, milestones B1, B4, B5 and B8, [trial T1](plans/technology.md#t1-buttons-menus-and-driving-display).
+
+| Way | Judgement |
+|---|---|
+| **uGUI 2.0.0 with TextMesh Pro** | **Chosen.** In the project already, recommended by Unity for games, own materials for dials, Timeline. No garbage and few draw calls in the trial |
+| UI Toolkit | As fast in the trial. Own materials only from Unity 6.3, no Timeline. To be looked at again for long lists after an upgrade |
+| IMGUI, as before | Garbage in every frame and ten times the draw calls. Unity advises against it for players |
+
+**Pages are built by code, not in prefabs:** sizes for phone, tablet, left hand and larger text are worked out in one place, and a test builds every page in 308 shapes and looks for overlaps.
+Weakness: nobody can arrange a page with the mouse. If a designer joins, this has to be decided again.
+
+**The old interface stays** until the new one has passed on a phone and the owner has accepted it: the player can switch in development builds, and both hand in the same commands.
+
+**Typefaces:** Oswald Bold and Liberation Sans, both under the SIL Open Font License, which allows a public repository ([notices](../THIRD_PARTY_NOTICES.md)).

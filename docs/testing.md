@@ -132,6 +132,7 @@ Do not add `-quit` or `-nographics`: the test ends Unity itself and takes pictur
 | `spill` | Damaged and lost cargo (4) |
 | `start` | Broken starts: no look, a part missing, no truck, an impossible truck, no or impossible lists of cargo, jobs and ground, an error (17). Alone, not with others |
 | `scene` | Writes down every object of the built scene in its order, with place, shape, collider, ground and connections, and a checksum of the map picture; twice (3). [How to compare](#the-same-scene-and-session-as-before) |
+| `interface` | The new interface on a saved game of its own: opens every page, presses its buttons with made-up fingers, several at once, and looks whether what they say comes true; every page in 308 shapes without overlaps; contrast; the menu camera sees the truck; a new game keeps the old one, also when the disk refuses; the same drive to the bit. `interface-look` takes the pictures, `interface-cost` measures on the real screen |
 | `vehicle` | Every value of the built truck against its description; what everything in the scene is made of; a scripted drive, bit by bit (5). Alone. [How to compare](#the-same-driving-as-before) |
 
 **Restarts.** Each part below runs alone. It uses a save folder of its own, never the player's. "Restarting" means loading
