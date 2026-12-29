@@ -4,6 +4,10 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **Jobs, cargo, places and ground are data.** They stand in three lists in assets instead of in the code, and name each other by ID.
+  Nothing changes for players: every distance, time, pay, weight and grip is the same to the bit, and so is the drive. A list that
+  cannot be is refused with the reason. Renaming a place no longer loses its buildings.
+- A saved running job goes on when jobs, cargo and places stand in another order or have other names on the screen (tested).
 - **Trucks are data.** Every value of the truck is in one asset instead of in the code. The truck drives exactly as before: a drive
   of 4000 physics steps gives the same bits. A truck that cannot be is refused with a list of what is wrong.
 - A permanent rule for choosing technology: compare modern Unity technology with what exists, write the choice down, and

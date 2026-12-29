@@ -35,7 +35,7 @@ ticked when they are in `main`.
 ## 2. Architecture
 
 - [ ] Trucks as data ([plan](plans/phase-1.2.md)): built on a branch, waits for the phone and the owner's approval
-- [ ] Surfaces, cargo and jobs as data too ([proposal](plans/phase-1.3.md), waits for the owner's yes)
+- [ ] Surfaces, cargo and jobs as data too ([plan](plans/phase-1.3.md)): built on a branch, waits for the phone and the owner's approval
 - [ ] `RouteMap` and `TestTrack` split up; events instead of two-way links
 - [ ] Best results saved by a job's name, not its place in the list
 - [ ] First PlayMode tests

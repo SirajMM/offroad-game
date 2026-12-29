@@ -17,7 +17,7 @@ solved, and name it in the changelog. Numbers are not used again.
 | # | Debt | Evidence | Where |
 |---|---|---|---|
 | D7 | After a frame of 0.33 s, 33 physics steps run at once: 4 ms on a computer. Only if a step ever costs more than 10 ms does the game fall behind for good ([measured](performance.md#physics-after-slow-frames)). The limit waits for the cost of a step on a phone and the owner's decision | measured on a computer | `ProjectSettings/TimeManager.asset` |
-| D8 | Routes, jobs, cargo and surfaces are written in code, and so is the shape of the truck | code | `Core/Land.cs`, `Core/Delivery.cs`, `Runtime/TruckModel.cs`, `CargoBed` |
+| D8 | Routes and hills are written in code, and so are the shapes of truck, cargo and buildings | code | `Core/Land.cs`, `Runtime/TruckModel.cs`, `CargoBed`, `Props` |
 | D9 | `RouteMap` and `DeliveryRun` refer to each other, as do `CargoBed` and `TruckSetup` | code | `Runtime` |
 | D10 | `RouteMap` draws, shows panels, moves the truck and pauses; `TestTrack` builds the world and connects everything | code | `Runtime` |
 | D11 | Buttons and panels use IMGUI, which makes garbage every frame | code; amount not measured | `TruckInput`, `RouteMap`, `DeliveryRun`, `TruckSetup` |

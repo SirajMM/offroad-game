@@ -44,8 +44,8 @@ also a job in progress: after closing the game, the truck stands where it stood,
 
 Cargo is taken as lashed for 0.8 g towards the front and 0.5 g to the sides and rear, the values cargo-securing
 guidelines quote for EN 12195-1 (not checked in the standard itself). Below that nothing happens to it; how fast it
-breaks beyond that is set by judgement, as are the limits for hard bumps, in `CargoState`. Jobs, places and pay are in
-`Jobs` (`Core/Delivery.cs`).
+breaks beyond that is set by judgement, as are the limits for hard bumps, in `CargoState`. Jobs, places and
+cargo are [lists in assets](architecture.md#content); pay and time are worked out from them by `Jobs` (`Core/Delivery.cs`).
 
 ## Compared with real trucks
 

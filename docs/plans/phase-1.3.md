@@ -1,8 +1,8 @@
 # Plan for phase 1.3: jobs, cargo and ground as data
 
-**Proposal of 29 December 2026. Nothing of it is built; it starts only after the owner's yes.** It would stand on phase 1.2
-(`feature/vehicle-data`), which is itself not merged and not tested on a phone. Pay, jobs and driving stay exactly as they are. Facts
-are **from the code** unless marked.
+**Agreed by the owner on 29 December 2026.** Built on the branches `feature/cargo-data`, `feature/job-data` and `feature/ground-data`, each on
+top of the one before, on phase 1.2 (`feature/vehicle-data`). Not merged, not tested on a phone. Pay, jobs and driving stay exactly as
+they are. Facts are **from the code** unless marked, and describe the state before this phase.
 
 ## Why
 
@@ -80,3 +80,15 @@ first: they do not touch the physics, and they are what new content needs. Groun
 
 1. **The structure:** three assets with lists, linked by IDs. This changes the architecture, so it needs a yes.
 2. **The order:** cargo, jobs, ground. Ground stands alone and could come first; cargo has to come before jobs.
+
+Both were agreed.
+
+## State on 29 December 2026
+
+| Section | State |
+|---|---|
+| 1 Hold on to today's figures | Done: [56 lines](../../Tests.Headless/content.values.txt), a saved game of phase 1.2 and what all 261 surfaces of the scene are made of |
+| 2 Cargo | Done. Unlike planned the number of pieces is not checked against the bed but gone from the list: it is counted where the pieces are made |
+| 3 Places and jobs | Done. Added: a running job goes on after the lists were turned round and everything renamed, and is paid once |
+| 4 Ground | Done. A physics step costs the same: 0.18 ms after, 0.17 to 0.18 ms before, measured on a computer side by side, twice. Garbage on the emulator: median 3.1 KB a frame, before 3.1 to 4.5 |
+| 5 Documents, builds, emulator, phone | **The phone is open** |

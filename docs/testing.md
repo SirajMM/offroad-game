@@ -1,5 +1,24 @@
 # Testing
 
+## Phase 1.3, jobs, cargo and ground as data
+
+29 December 2026, commit `e536d77` on the branch `feature/ground-data`. Not in `main`. Not run on a phone.
+
+| Tests | Result | Needs |
+|---|---|---|
+| Physics, saved files, lists and their links, assembly rules, `Tests.Headless` | 157 of 157 pass | .NET 10 |
+| Same content as before: 56 lines with every distance, time, pay, ground and road | Equal, bit by bit | .NET 10 |
+| Same driving as before: 125 values, a drive of 4000 steps, what 261 surfaces are made of | Equal, bit by bit | Unity |
+| Driving, routes, jobs, cargo | 38 of 38 pass, every figure had come out before | Unity |
+| Restarts, `save-` parts of phase 1.1 | 97 of 97 pass | Unity |
+| The two-axle truck | 19 of 19 pass | Unity |
+| New content that only the test knows; lists turned round and renamed under a running job | 14 of 14 pass | Unity |
+| Files written by phases 1.1 and 1.2 | 14 of 14 pass | Unity |
+| Broken starts | 17 of 17 pass | Unity |
+| Android 17 ([lines](results/2026-12-29-emulator-content-data.txt)) | 117 of 117 pass, one of them an update from the app of phase 1.2 with a running job: nothing moved or lost. The scripted drive has the same checksum as in phase 1.2 | [An emulator](#on-an-emulator) |
+| Development build and release check | Both succeed; the release has no test code and starts on the emulator | Unity, Android tools |
+| **Open:** everything on the S23 Ultra | Not run | A phone |
+
 ## Phase 1.2, trucks as data
 
 29 December 2026, commit `f0f63ab` on the branch `feature/vehicle-data`. Not in `main`. Not run on a phone.
@@ -84,8 +103,8 @@ Do not add `-quit` or `-nographics`: the test ends Unity itself and takes pictur
 | `route1` to `route4` | Each route from end to end (1 each) |
 | `job1` to `job8` | Each job from loading to payment (1 each) |
 | `spill` | Damaged and lost cargo (4) |
-| `start` | Broken starts: no look, a part missing, no truck, an impossible truck, an error (11). Alone, not with others |
-| `vehicle` | Every value of the built truck against its description; a scripted drive, bit by bit (4). Alone. [How to compare](#the-same-driving-as-before) |
+| `start` | Broken starts: no look, a part missing, no truck, an impossible truck, no or impossible lists of cargo, jobs and ground, an error (17). Alone, not with others |
+| `vehicle` | Every value of the built truck against its description; what everything in the scene is made of; a scripted drive, bit by bit (5). Alone. [How to compare](#the-same-driving-as-before) |
 
 **Restarts.** Each part below runs alone. It uses a save folder of its own, never the player's. "Restarting" means loading
 the scene again, so everything is built anew and reads the file.
@@ -98,7 +117,8 @@ the scene again, so everything is built anew and reads the file.
 | `save-winch` | Hanging on the cable at 35 degrees, loose cables, an anchor that is gone, impossible places |
 | `save-changed` | Other springs, load, tyre values, ground, a new rock, a missing post: no jump, no rolling away |
 | `save-two` | A truck with two axles that only the test knows: drives, steers, climbs, carries, winches, comes back; its description stays untouched. Two trucks from one asset share nothing; a renamed asset changes no saved game |
-| `save-old` | A [file written by phase 1.1](../Tests.Headless/saves/phase-1.1.save), never changed since: loaded and saved again it is the same, byte for byte. A truck this game does not know. In the editor only |
+| `save-work` | A cargo, a place and a job that only the test knows: taken, damaged, saved, resumed, paid; then opened by a game without them. A running job while all lists are turned round and everything is renamed: same job, weight, damage, clock and results, paid once. The lists stay untouched |
+| `save-old` | Files written by phases [1.1](../Tests.Headless/saves/phase-1.1.save) and [1.2](../Tests.Headless/saves/phase-1.2.save), never changed since: loaded and saved again they are the same, byte for byte. A truck this game does not know. In the editor only |
 | `save-files` | Damaged, out of reach, from a newer game; pause; what saving costs |
 | `save-cost` | Each part of saving 90 times, parked and while driving: mean, median, 95 %, worst. Two minutes |
 | `keep`, then `kept` | `keep` saves without a break until you kill the app; `kept` looks at the file in a new start |

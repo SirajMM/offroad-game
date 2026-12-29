@@ -166,3 +166,26 @@ copy.
 
 **What is not in it:** the five setups for springs and tyre pressure. They are the player's choice and count relative to the
 weight, so they fit every truck. The shape of the truck is still made by code (`TruckModel`).
+
+## 23. Jobs, cargo, places and ground are three lists that name each other by ID
+
+Agreed by the owner on 29 December 2026 with the start of [phase 1.3](plans/phase-1.3.md). Documentation of Unity 6000.0 read on that
+day. That they are plain classes in Core held by a ScriptableObject follows [decision 22](#22-a-truck-is-a-plain-description-in-core-kept-in-a-unity-asset);
+this one is about how they are cut.
+
+| Way | Judgement |
+|---|---|
+| **Three assets with one list each, links by ID** | **Chosen.** Small, easy to compare in Git, and the tests without Unity follow the links |
+| One asset for each entry, linked by dragging | Unity's usual way, good with hundreds of entries. Here 31 files, and links as Unity's own numbers, which the tests without Unity cannot follow. Worth another look when the lists grow |
+| Jobs that hold their cargo directly | Unity stores a shared object [once for every place that uses it](https://docs.unity3d.com/6000.0/Documentation/Manual/script-serialization-rules.html): one cargo would become many copies |
+
+**What it costs:** a wrong ID is only found by a check. So the check runs at the start, from the menu, before a build and in the tests.
+
+**IDs and names are separate.** The ID is for saved games and links and never changes; the name is for the screen and may. The look
+(`CargoKind`, `PlaceKind`) is a third thing: two cargos may look alike, and a place keeps its buildings under another name.
+
+**Ground by number.** `Grounds` looks its entries up once. A wheel gets its ground from the land by the number in `Ground`, never by
+text. The order of `Ground` belongs to the shader and is held by a test.
+
+**What stays in the code:** routes and hills, the rules for distance, time, pay and damage, and all shapes. The number of pieces of a
+cargo belongs to its shape; it was kept twice and is now counted where the pieces are made.

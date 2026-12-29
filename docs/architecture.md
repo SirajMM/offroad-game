@@ -36,9 +36,10 @@ There are no prefabs or models. The hills, places and truck are built in code wh
 
 ## Start of the scene
 
-`TestTrack.Awake` first asks `TrackLook.Problem` whether a material, sign or the colour grading is missing, and
-`Vehicle.Problem` whether a truck can be built from its description. If something is wrong, or if anything goes wrong while building, `StartError` switches everything off and shows a page; the reason is in the log. Builds
-stop on the same check (`Editor/LookCheck`), also from the menu "Offroad > Check Setup".
+`TestTrack.Awake` first asks `TestTrack.Problem`: are the [lists](#content) of ground, cargo, places and jobs right, is a material, sign
+or the colour grading missing, can a truck be built from its description? If something is wrong, or if anything goes wrong while
+building, `StartError` switches everything off and shows a page; the reason is in the log. Builds stop on the same check
+(`Editor/LookCheck`), also from the menu "Offroad > Check Setup".
 
 Then it builds everything in this order and connects the parts through public fields:
 
@@ -54,7 +55,8 @@ Then it builds everything in this order and connects the parts through public fi
 After all of it has started and before the first physics step, `GameSave.Start` brings back the
 [saved game](save-system.md#how-it-comes-back).
 
-The scene file holds only the camera, the sun, the sky and one object with `TestTrack`, its `TrackLook` and its `Vehicle`.
+The scene file holds only the camera, the sun, the sky and one object with `TestTrack`, its `TrackLook`, its
+`Vehicle` and the three lists.
 
 ## Trucks
 
@@ -72,6 +74,26 @@ game's truck; the tests without Unity read the same file.
 
 Why it is done like this: [decision 22](architecture-decisions.md#22-a-truck-is-a-plain-description-in-core-kept-in-a-unity-asset).
 
+## Content
+
+Three assets in `Assets/Offroad/Content`, each with one list. They are the **only** place for these values; the tests without Unity read
+the same files.
+
+| Asset | Holds | Named by |
+|---|---|---|
+| `Cargo` | ID, name, look, mass, height of its middle, how fragile | Jobs |
+| `Work` | Places: ID, name, buildings, route or position on the field. Jobs: ID, name, cargo, from, to | Saved games name jobs |
+| `Grounds` | ID, grip, share left when sliding, rolling resistance, depth | `Grounds` in Core, which looks them up once |
+
+- **IDs** are small letters, digits and dashes. A job's ID never changes once players have it. Names on the screen may change.
+- **Worked out, not written down:** distance, time allowed, pay and bonus of a job (`Jobs`, `Pace` in Core).
+- **Play works on a copy.** The assets are only read.
+- **Wrong lists are refused** with every fault named: `Problems()` of each list.
+- **Changing a value** needs the owner's agreement. A test compares all of them, and what follows from them, with
+  `Tests.Headless/content.values.txt`. After an agreed change, `dotnet run --project Tests.Headless content` prints the new list.
+
+Why it is done like this: [decision 23](architecture-decisions.md#23-jobs-cargo-places-and-ground-are-three-lists-that-name-each-other-by-id).
+
 ## Who does what
 
 | Class | Job |
@@ -82,6 +104,7 @@ Why it is done like this: [decision 22](architecture-decisions.md#22-a-truck-is-
 | `RutField` (Core), `MudField` | Shape of the mud; its picture and wheel marks |
 | `WinchModel` (Core), `Winch`, `WinchAnchor` | Winch rules; cable and hook; things to hook to |
 | `Land`, `Route` (Core), `LandMesh`, `SurfaceZone` | Hills and roads; their picture; which ground is where |
+| `CargoList`, `WorkList`, `GroundList` (Core), `CargoTypes`, `Work`, `GroundTypes` | The lists and their checks; the assets that hold them |
 | `Jobs`, `Delivery`, `CargoState` (Core) | Places and jobs; stages and pay; damage to cargo |
 | `DeliveryRun`, `CargoBed` | Runs a job on screen; shows and spills cargo |
 | `TruckInput`, `Pad` | Keys and touch; buttons for several fingers |
@@ -140,17 +163,18 @@ saving off or use a folder of their own.
 
 ## How to add things
 
-- **A job:** add a `Make(...)` line to `All` in the `Jobs` constructor (`Core/Delivery.cs`), with an ID that never changes:
-  saved games use it. `DriveCheck` drives eight jobs; raise that number.
+- **A job, a cargo, a place:** add an entry to its [list](#content) in the Inspector. No code. `DriveCheck` drives eight jobs; raise that
+  number. New buildings or a new look of a cargo are shapes and need code: `PlaceKind` in `Props`, `CargoKind` in `CargoBed`.
 - **A route:** add a `Route` with an ID of its own in `Land.Create`. Its number is also used for sign materials
   (`TrackLook.signs`), map colours (`RouteMap.Colors`), the jobs and the tests, so each of those needs an entry too.
-- **A surface:** add it in `Core/Surface.cs`, with a source for its grip, then use it from a `SurfaceZone` or `Land`.
+- **A ground:** add an entry to `Grounds`, with a source for its grip in [game.md](game.md). To use it on the map, `Grounds` in Core has to
+  know it; as a road it also needs a colour in the shader, whose order is that of `Ground`.
 - **A second truck:** make a [description](#trucks). Its shape still needs code: `TruckModel` knows only the 6x6. Players cannot
   choose between trucks yet.
 - **Something to save:** see [changing the layout](save-system.md#changing-the-layout).
 
 ## Known weaknesses
 
-They are listed with evidence and place in [technical-debt.md](technical-debt.md). The largest: content written in code,
+They are listed with evidence and place in [technical-debt.md](technical-debt.md). The largest: routes and shapes written in code,
 two-way links between some classes, and wheels without width. Why things are the way they are
 is in [architecture-decisions.md](architecture-decisions.md).
