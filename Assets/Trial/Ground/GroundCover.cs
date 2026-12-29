@@ -27,9 +27,9 @@ namespace Offroad.Trial
             var kinds = new Scatter.Kind[10];
             kinds[(int)K.Grass] = Of(GroundShapes.Grass(1, 26, 3, 0.0042f, 0.17f), GroundShapes.Grass(1, 11, 1, 0.0080f, 0.17f), 6.5f, 32f, plant);
             kinds[(int)K.Tall] = Of(GroundShapes.Grass(2, 26, 4, 0.0045f, 0.36f), GroundShapes.Grass(2, 10, 2, 0.008f, 0.36f), 9f, 44f, plant);
-            kinds[(int)K.Fern] = Of(GroundShapes.Fern(3, 9, 13), GroundShapes.Fern(3, 6, 5), 11f, 38f, plant);
-            kinds[(int)K.Low] = Of(GroundShapes.Low(4, 13, 6), GroundShapes.Low(4, 7, 4), 8f, 26f, plant);
-            kinds[(int)K.YoungFir] = Of(GroundShapes.YoungFir(5, 9, 7, 7), GroundShapes.YoungFir(5, 7, 5, 3), 14f, 60f, plant);
+            kinds[(int)K.Fern] = Of(GroundShapes.Fern(3, 8, 11), GroundShapes.Fern(3, 6, 4), 8f, 36f, plant);
+            kinds[(int)K.Low] = Of(GroundShapes.Low(4, 12, 6), GroundShapes.Low(4, 7, 3), 6f, 26f, plant);
+            kinds[(int)K.YoungFir] = Of(GroundShapes.YoungFir(5, 9, 7, 7), GroundShapes.YoungFir(5, 7, 5, 3), 12f, 50f, plant);
             kinds[(int)K.Stone] = Of(GroundShapes.Stone(6, 1, 0.75f, 0f), GroundShapes.Stone(6, 0, 0.75f, 0f), 9f, 30f, stone);
             kinds[(int)K.Slab] = Of(GroundShapes.Stone(7, 1, 0.45f, 0f), GroundShapes.Stone(7, 0, 0.45f, 0f), 9f, 30f, stone);
             kinds[(int)K.Twig] = Of(GroundShapes.Twig(8, 5, false), GroundShapes.Twig(8, 3, false), 6f, 20f, plant);
@@ -81,7 +81,7 @@ namespace Offroad.Trial
                     if (sand) plants *= 0.25f;
                     if (rocky) plants *= 0.5f;
 
-                    float grass = plants * Mathf.Lerp(plants, 1f, 0.5f) * 0.72f, tall = ways ? 0f : plants * plants * 0.15f * Mathf.Clamp01(edge * 1.5f), fern = ways || sand ? 0f : 0.055f * Mathf.Clamp01(plants + litter * 0.8f) * Mathf.Clamp01(litter * 2.5f + 0.15f), low = ways ? 0f : 0.10f * plants * Mathf.Clamp01(1.3f - here.a);
+                    float grass = plants * Mathf.Lerp(plants, 1f, 0.6f) * 0.95f, tall = ways ? 0f : plants * plants * 0.15f * Mathf.Clamp01(edge * 1.5f), fern = ways || sand ? 0f : 0.055f * Mathf.Clamp01(plants + litter * 0.8f) * Mathf.Clamp01(litter * 2.5f + 0.15f), low = ways ? 0f : 0.10f * plants * Mathf.Clamp01(1.3f - here.a);
                     float fir = edge < 2.5f || field ? 0f : 0.0045f * Mathf.Clamp01(plants + litter), stones = (rocky ? 0.10f : sand ? 0.012f : 0.030f) + 0.16f * foot + (field ? 0.03f * (1f - plants) : 0f), twig = 0.05f * litter, firTwig = 0.04f * litter, needles = 0.22f * litter;
                     K kind;
                     if ((pick -= grass) < 0f) kind = K.Grass;
@@ -107,7 +107,7 @@ namespace Offroad.Trial
                     float lean = 1f; // lies along the ground
                     switch (kind)
                     {
-                        case K.Grass: piece.Size = Mathf.Lerp(0.65f, 1.35f, size) * (0.6f + 0.5f * plants) * (ways ? 0.7f : 1f); lean = 0.35f; break;
+                        case K.Grass: piece.Size = Mathf.Lerp(0.65f, 1.35f, size) * (0.5f + 0.6f * plants) * (ways ? 0.7f : 1f); lean = 0.35f; break;
                         case K.Tall: piece.Size = Mathf.Lerp(0.7f, 1.35f, size); lean = 0.2f; break;
                         case K.Fern: piece.Size = Mathf.Lerp(0.7f, 1.5f, size); lean = 0.4f; break;
                         case K.Low: piece.Size = Mathf.Lerp(0.8f, 1.5f, size); lean = 0.4f; break;

@@ -68,12 +68,12 @@ Shader "Trial/Rock"
                 half moss = smoothstep(0.80, 1.15, normal.y * 0.7 - n.x * 0.10 + layers.b * 0.55 + (stone.g - 0.4) * 0.7) * smoothstep(0.02, 0.2, high) * (1 - edge * 0.6);
                 albedo = lerp(albedo, half3(0.075, 0.088, 0.026) * (0.5 + 1.6 * stone.g), moss * 0.65);
                 // Damp earth clings to the foot, in an uneven line.
-                half foot = 1 - smoothstep(0.0, 0.16, high + (stone.g - 0.4) * 0.22 + (layers.b - 0.4) * 0.10);
-                albedo = lerp(albedo, half3(0.060, 0.043, 0.027) * (0.6 + stone.g), foot * 0.85);
+                half foot = 1 - smoothstep(-0.02, 0.11, high + (stone.g - 0.4) * 0.22 + (layers.b - 0.4) * 0.10);
+                albedo = lerp(albedo, half3(0.060, 0.043, 0.027) * (0.6 + stone.g), foot * 0.75);
                 Ground g;
-                g.albedo = albedo * lerp(1, 0.72, 1 - smoothstep(0.05, 0.45, high));
+                g.albedo = albedo * lerp(1, 0.8, 1 - smoothstep(0.05, 0.40, high));
                 g.normal = normal;
-                g.open = sky * lerp(0.3, 1, smoothstep(-0.02, 0.35, high)) * (0.65 + 0.35 * layers.a);
+                g.open = sky * lerp(0.45, 1, smoothstep(-0.02, 0.30, high)) * (0.65 + 0.35 * layers.a);
                 g.wet = foot * 0.25;
                 return Lit(i, g);
             }

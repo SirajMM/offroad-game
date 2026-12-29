@@ -16,6 +16,7 @@ Shader "Trial/Mud"
         _SizeA("Gravel size, m", Float) = 2
         _SizeB("Earth size, m", Float) = 3.15
         _MudSize("Mud size, m", Float) = 1.6
+        _OnRoad("Lies in a road", Float) = 0
         _Tint("Tint", Color) = (1, 1, 1, 1)
         _Patch("Place, size of a cell", Vector) = (0, 0, 0, 0.1)
         _PatchTurn("Its right and forward", Vector) = (1, 0, 0, 1)
@@ -39,7 +40,7 @@ Shader "Trial/Mud"
             #include "../Shaders/TrialGround.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
-            float _SizeA, _SizeB, _MudSize;
+            float _SizeA, _SizeB, _MudSize, _OnRoad;
             half4 _Tint;
             float4 _Patch, _PatchTurn, _PatchCells;
             CBUFFER_END
@@ -123,7 +124,8 @@ Shader "Trial/Mud"
 
                 Ground g = (Ground)0;
                 UNITY_BRANCH
-                if (amount < 0.98) g = GroundAt(i, _SizeA, _SizeB, _Tint.rgb);
+                if (amount < 0.98) g = GroundAt(i, _SizeA, _SizeB, _Tint.rgb, _OnRoad > 0.5 ? abs(i.uv.x - 0.5) * _PatchCells.x * _Patch.w : 9);
+                g.albedo *= lerp(1, 0.50, _OnRoad); // a forest road is soaked round its holes
                 half water = 0, wet = 0, silt = 0, large_ = 1;
                 UNITY_BRANCH
                 if (amount > 0.02)
@@ -132,10 +134,11 @@ Shader "Trial/Mud"
                     half4 small = SAMPLE_TEXTURE2D_GRAD(_TrialCrumbs, sampler_TrialCrumbs, sUv, sx, sy), large = SAMPLE_TEXTURE2D_GRAD(_TrialCrumbs, sampler_TrialCrumbs, lUv, lx, ly);
                     half2 photo = UnpackNormal(SAMPLE_TEXTURE2D_GRAD(_MudNormal, sampler_NormalA, mudUv, mx, my)).xy;
                     // Walls and banks are broken into clods; the floor is pressed smooth.
-                    half broken = saturate(0.30 + steep * 0.9 + bank * 1.1) * (1 - rutFloor * 0.8);
+                    half broken = saturate(0.20 + steep * 0.9 + bank * 1.1) * (1 - rutFloor * 0.8);
                     half crumbs = (large.b - 0.42) * 0.042 + (small.b - 0.42) * 0.014;
                     crumbs *= broken;
-                    half2 rough = (Unturn(large.rg * 2 - 1) * 1.15 + (small.rg * 2 - 1) * 0.75) * broken + photo * lerp(1.0, 0.45, rutFloor);
+                    half2 rough = (Unturn(large.rg * 2 - 1) * 1.15 + (small.rg * 2 - 1) * 0.75) * broken + photo * lerp(0.75, 0.40, rutFloor);
+                    rough *= lerp(1, 0.6, smoothstep(5, 18, away));
                     // The tread, in the direction the tyre rolled.
                     half4 print = SAMPLE_TEXTURE2D_GRAD(_Print, sampler_Print, (i.uv * _PatchCells.xy - 0.5) / (_PatchCells.xy - 1), tx, ty);
                     half2 lug = (print.rg * 2 - 1) * print.a * (1 - steep * 0.8);
@@ -147,11 +150,13 @@ Shader "Trial/Mud"
                     water = smoothstep(0.000, 0.004, depth) * saturate(shape.a * 3 - 1.2);
                     silt = saturate(depth * 45);
                     half damp = smoothstep(-0.035, 0.0, depth);
-                    wet = saturate(0.24 + 0.55 * pressed + 0.6 * damp - bank * (0.25 + 0.5 * large.b));
+                    wet = saturate(0.42 + 0.45 * pressed + 0.6 * damp - bank * (0.25 + 0.5 * large.b));
                     // Skin of the clods dries first and gets light; between them it stays dark.
                     large_ = saturate(large.b * 2 - 0.4);
                     half gap = lerp(1, large.a * lerp(1, small.a, 0.6), 0.25 + 0.75 * broken);
-                    half3 color = Deepen(mud, 0.09) * half3(0.98, 0.84, 0.74) * lerp(0.80, 1.22, saturate(large.b * 0.8 + bank * 0.3)) * lerp(0.42, 1, gap);
+                    half3 color = Deepen(mud, 0.09) * half3(0.92, 0.81, 0.73) * lerp(0.80, 1.22, saturate(large.b * 0.8 + bank * 0.3)) * lerp(0.52, 1, gap);
+                    // Water and shade stay in the hollows that the lugs leave.
+                    color *= lerp(1, 0.62 + 0.55 * print.b, print.a * (1 - steep * 0.8));
                     color *= lerp(1, 0.50, wet);
                     half3 normal = n + half3(rough.x, 0, rough.y);
                     half open = saturate(1 + min(0, shape.r) * 2.3) * lerp(0.45, 1, gap) * lerp(1, 0.75, steep * pressed);
@@ -164,7 +169,7 @@ Shader "Trial/Mud"
 
                 half3 sun = _MainLightColor.rgb * SunAt(p), view = GetWorldSpaceNormalizeViewDir(p), toSun = _MainLightPosition.xyz, middle = normalize(view + toSun);
                 half open = g.open * UnderTruck(p);
-                half3 result = g.albedo * (sun * saturate(dot(g.normal, toSun)) + SoftLight(g.normal) * open);
+                half3 result = g.albedo * (sun * saturate(dot(g.normal, toSun)) + (SoftLight(g.normal) * 1.15 + 0.02) * open);
                 // Wet mud shines dully, more on what is smooth.
                 half film = smoothstep(0.35, 0.95, g.wet), edge = 0.03 + 0.55 * pow(1 - saturate(dot(g.normal, view)), 5);
                 half shine = saturate(dot(g.normal, middle));
@@ -182,6 +187,7 @@ Shader "Trial/Mud"
                     half2 stir = SAMPLE_TEXTURE2D_GRAD(_TrialCrumbs, sampler_TrialCrumbs, lUv * 0.55, lx * 0.55 + 0.02, ly * 0.55 + 0.02).rg * 2 - 1;
                     half3 level = normalize(half3(stir.x * 0.05, 1, stir.y * 0.05));
                     half3 in_ = lerp(result * 0.62, half3(0.092, 0.062, 0.040) * (sun * saturate(toSun.y) + SoftLight(level) * open), silt * 0.92);
+                    in_ *= 0.86 + 0.28 * large_;
                     half skin = 0.03 + 0.97 * pow(1 - saturate(dot(level, view)), 4);
                     half3 mirror = SAMPLE_TEXTURECUBE_LOD(_Mirror, sampler_Mirror, reflect(-view, level), 0).rgb * lerp(0.45, 1, open);
                     half glint = saturate(dot(level, middle));

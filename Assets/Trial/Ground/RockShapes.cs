@@ -142,6 +142,7 @@ namespace Offroad.Trial
                 }
                 points[i] = old[i] * best;
             }
+            float low = Mathf.Max(1f, 0.45f / size); // on a small stone the damp foot is low as well
             var corner = new List<Vector3>();
             var normal = new List<Vector3>();
             var color = new List<Color32>();
@@ -164,7 +165,7 @@ namespace Offroad.Trial
                         bool field = world.x > land.FlatMinX && world.x < land.FlatMaxX && world.z > land.FlatMinZ && world.z < land.FlatMaxZ;
                         float high = world.y - (field ? 0f : land.Height(world.x, world.z)), up = place.TransformDirection(face).y;
                         float tone = whole ? Mathf.Repeat(on[a] * 0.618f, 1f) : 0.7f;
-                        color.Add(new Color(Mathf.Clamp01(high), whole ? 0f : 1f, tone, Mathf.Clamp01(0.62f + 0.38f * up)));
+                        color.Add(new Color(Mathf.Clamp01(high * low), whole ? 0f : 1f, tone, Mathf.Clamp01(0.62f + 0.38f * up)));
                     }
                     triangle.Add(at);
                 }

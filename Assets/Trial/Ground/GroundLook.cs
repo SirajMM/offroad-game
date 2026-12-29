@@ -43,6 +43,7 @@ namespace Offroad.Trial
         public bool Ready { get; private set; }
 
         public string Told { get; private set; }
+        public IReadOnlyList<MudSkin> Muds => _muds;
 
         /// <summary>Things on the ground that are drawn now, and their triangles.</summary>
         public (int Pieces, long Triangles) Count
@@ -149,7 +150,7 @@ namespace Offroad.Trial
             Material rock = Make("TrialRock");
             Copy(look.rock, rock, "_AlbedoA", "_NormalA");
             rock.SetFloat("_SizeA", look.rock.GetFloat("_SizeA"));
-            rock.SetColor("_Tint", new Color(0.36f, 0.345f, 0.325f).gamma);
+            rock.SetColor("_Tint", new Color(0.35f, 0.37f, 0.42f).gamma);
             float grown = Time.realtimeSinceStartup;
             if (Scatter.Possible) _rocks = new RockShapes(land, look.rock, rock, stone);
             _fogDensity = RenderSettings.fogDensity;

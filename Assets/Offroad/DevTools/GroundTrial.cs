@@ -48,7 +48,74 @@ namespace Offroad
                 if (b is TruckInput || b is RouteMap || b is TruckSetup || b is DeliveryScreen) b.enabled = false;
             while (!WarmUp.Done) yield return null;
             if (asked.Contains("vehicle")) { _ground.Show(GroundPart.All); yield return VehicleCheck.Run(check, _folder); }
-            if (asked.Contains("pictures")) yield return Pictures(asked);
+            else if (asked.Contains("pictures")) yield return Pictures(asked);
+            else yield return Cost();
+        }
+
+        /// <summary>
+        /// What each part costs alone and all together, seen by the camera of the game: on the forest road just before a mud hole, and in the
+        /// canyon at the place of the graphics trial. Twice, forwards and backwards, so that a phone that warms up does not favour one. The
+        /// clock of the graphics chip is read from outside; without it milliseconds say little.
+        /// </summary>
+        private IEnumerator Cost()
+        {
+            var pipeline = (UniversalRenderPipelineAsset)GraphicsSettings.currentRenderPipeline;
+            Application.targetFrameRate = 60;
+            pipeline.renderScale = 0.85f;
+            pipeline.msaaSampleCount = 2;
+            pipeline.shadowDistance = 45f;
+            var ways = new List<(string Name, GroundPart Parts)> { ("today", GroundPart.None) };
+            foreach (GroundPart p in Enum.GetValues(typeof(GroundPart))) if (p != GroundPart.None) ways.Add((p.ToString().ToLowerInvariant(), p));
+            ways.Add(("today again", GroundPart.None));
+            var follow = _view.GetComponent<TruckCamera>();
+            for (int place = 0; place < 2; place++)
+            {
+                float along = place == 0 ? 122f : 60f;
+                _land.Routes[place].Sample(along, out float x, out _, out float z, out float dx, out float dz);
+                _truck.MoveTo(new Vector3(x, _land.Height(x, z), z), Mathf.Atan2(dx, dz) * Mathf.Rad2Deg);
+                follow.enabled = true;
+                yield return new WaitForSecondsRealtime(5f);
+                follow.enabled = false; // the same picture for every part
+                Debug.Log($"DRIVECHECK trial place {place}: camera {_view.transform.position} looking {_view.transform.forward}, {Screen.width} x {Screen.height}, {SystemInfo.graphicsDeviceType}, small things possible {Scatter.Possible}");
+                for (int round = 0; round < 2; round++)
+                    for (int n = 0; n < ways.Count; n++)
+                    {
+                        (string name, GroundPart parts) = ways[round == 0 ? n : ways.Count - 1 - n];
+                        _ground.Show(parts);
+                        yield return new WaitForSecondsRealtime(1.2f);
+                        for (int i = 0; i < 600 && !_ground.Ready; i++) yield return null;
+                        yield return Measure($"{place} {round} {name}");
+                        if (round != 0) continue;
+                        Debug.Log($"DRIVECHECK trial {place} {name}: {_ground.Count.Pieces} small things, {_ground.Count.Triangles} triangles");
+                        if (!Application.isMobilePlatform) { yield return Shot($"trial-{place}-{name.Replace(' ', '-')}"); continue; }
+                        yield return new WaitForEndOfFrame();
+                        ScreenCapture.CaptureScreenshot($"trial-{place}-{name.Replace(' ', '-')}.png");
+                        yield return new WaitForSecondsRealtime(0.5f);
+                    }
+            }
+            Debug.Log("DRIVECHECK trial PASSED");
+        }
+
+        private static IEnumerator Measure(string what)
+        {
+            var timing = new FrameTiming[1];
+            Debug.Log("DRIVECHECK trial from " + what);
+            float since = Time.realtimeSinceStartup, main = 0f, gpu = 0f, render = 0f, worst = 0f;
+            int frames = 0, counted = 0;
+            while (Time.realtimeSinceStartup - since < 3.5f)
+            {
+                yield return null;
+                frames++;
+                worst = Mathf.Max(worst, Time.unscaledDeltaTime);
+                FrameTimingManager.CaptureFrameTimings();
+                if (FrameTimingManager.GetLatestTimings(1, timing) == 0 || timing[0].gpuFrameTime > 1000.0) continue;
+                main += (float)timing[0].cpuMainThreadFrameTime;
+                render += (float)timing[0].cpuRenderThreadFrameTime;
+                gpu += (float)timing[0].gpuFrameTime;
+                counted++;
+            }
+            counted = Mathf.Max(1, counted);
+            Debug.Log($"DRIVECHECK trial result {what}: {(Time.realtimeSinceStartup - since) * 1000f / frames:0.00} ms a frame, GPU {gpu / counted:0.00}, main {main / counted:0.00}, render {render / counted:0.00}, worst {worst * 1000f:0}");
         }
 
         private IEnumerator Pictures(HashSet<string> asked)
@@ -58,6 +125,17 @@ namespace Offroad
             Places();
             GroundPart parts = GroundPart.None;
             foreach (GroundPart p in Enum.GetValues(typeof(GroundPart))) if (asked.Contains(p.ToString().ToLowerInvariant())) parts |= p;
+            foreach (MudSkin mud in _ground.Muds)
+            {
+                if (mud.Tread == null) continue;
+                mud.Draw(_view);
+                Debug.Log($"DRIVECHECK ground {mud.Mud.name}: {mud.Prints} pieces of tread printed");
+                RenderTexture.active = mud.Tread;
+                var tread = new Texture2D(mud.Tread.width, mud.Tread.height, TextureFormat.RGBA32, false);
+                tread.ReadPixels(new Rect(0, 0, tread.width, tread.height), 0, 0);
+                RenderTexture.active = null;
+                File.WriteAllBytes(Path.Combine(_folder, "ground-tread.png"), tread.EncodeToPNG());
+            }
             bool some = _places.Exists(p => asked.Contains(p.Name));
             foreach ((string name, Vector3 eye, Vector3 at) in _places)
             {
@@ -105,6 +183,7 @@ namespace Offroad
             Add("truck", t.position + t.forward * 7.2f + t.right * -4.4f + Vector3.up * 1.3f, t.position + Vector3.up * 0.55f);
             Add("behind", t.position - t.forward * 11f + t.right * 3.2f + Vector3.up * 1.7f, t.position + Vector3.up * 0.3f);
             Add("rut", new Vector3(-0.2f, 1.45f, t.position.z - 8.6f), new Vector3(-0.95f, -0.05f, t.position.z - 7.2f));
+            Add("tread", new Vector3(1.05f, 1.3f, t.position.z - 4.9f), new Vector3(0.1f, -0.2f, t.position.z - 5.9f));
             Add("stones", new Vector3(-27.5f, 1.5f, 41f), new Vector3(-20f, 0.35f, 48f));
             Vector3 On(int route, float along, float side, float up)
             {

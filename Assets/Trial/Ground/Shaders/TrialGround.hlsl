@@ -51,7 +51,8 @@ Seen See(Corner i)
 // Photos hold little contrast; what lies deep between stones is darker than they show.
 half3 Deepen(half3 c, half middle) { return c * lerp(0.5, 1.18, saturate(c.g / middle * 0.62)); }
 
-Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint)
+// lane: metres to the middle of a road that the map of the field does not know, 9 where there is none.
+Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
 {
     float3 p = i.positionWS, n = normalize(i.normalWS);
     float away = distance(p, _WorldSpaceCameraPos);
@@ -66,14 +67,18 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint)
     float side = abs(i.color.g - 0.5) * 8;
     half kind = i.color.b * 4;
     #else
-    float side = (1 - map.b) * 4;
+    float side = min((1 - map.b) * 4, lane);
     half road = smoothstep(2.9, 1.7, side + (broad.b - 0.4)), kind = 1;
+    road = max(road, step(lane, 8.5));
     #endif
     half rocky = saturate(1 - abs(kind - 2)) * road, sandy = saturate(1 - abs(kind - 3)) * road, soaked = saturate(kind - 3) * road;
     half wheels = smoothstep(0.66, 0.24, abs(side - 1.05 + (broad.b - 0.4) * 0.12)) * road;
 
     // Two photos, and for most of the ground only one of them is read.
     half pick = smoothstep(0.36, 0.60, map.a * 0.75 + (broad.b - 0.42) * 0.55 + 0.10 * road - soaked * 0.25 - map.g * 0.3);
+    #if !defined(_LAND)
+    pick *= smoothstep(0.55, 0.9, n.y); // the sides of the built hills are bare earth
+    #endif
     #if defined(_LAND)
     float2 plane = p.xz;
     #else
@@ -111,8 +116,8 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint)
     #if !defined(_LAND)
     grown *= upright;
     #endif
-    half3 floorColor = lerp(albedo, albedo.g * half3(0.66, 0.74, 0.32), 0.65) * 0.72;
-    half3 tufts = lerp(half3(0.060, 0.070, 0.022), half3(0.150, 0.126, 0.056), saturate(broad.a * 1.1 + map.a - 0.75)) * (0.45 + 1.0 * broad.b);
+    half3 floorColor = lerp(albedo, albedo.g * half3(0.66, 0.74, 0.32), 0.65) * 0.62;
+    half3 tufts = lerp(half3(0.060, 0.070, 0.022), half3(0.122, 0.106, 0.052), saturate(broad.a * 1.1 + map.a - 0.75)) * (0.62 + 0.62 * broad.b);
     albedo = lerp(albedo, lerp(floorColor, tufts, smoothstep(9, 34, away)), grown);
     // Needles that have fallen from the firs.
     half litter = saturate(map.g * 1.6 - 0.2 + (broad.b - 0.4) * 0.6) * free;
@@ -179,7 +184,7 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint)
     g.albedo = albedo;
     g.normal = normalize(normal);
     g.open = lerp(1, 0.62 + 0.38 * broad.b * 1.6, 0.6) * lerp(1, 0.8, grown * (1 - far));
-    g.wet = soaked * wheels * 0.55;
+    g.wet = soaked * wheels * 0.30 * saturate(broad.b * 2 - 0.3);
     return g;
 }
 
@@ -199,7 +204,7 @@ half4 Lit(Seen i, Ground g)
     #endif
     half3 sun = _MainLightColor.rgb * SunAt(i.positionWS);
     half facing = saturate(dot(g.normal, _MainLightPosition.xyz)), open = g.open * UnderTruck(i.positionWS);
-    half3 result = g.albedo * (sun * facing + SoftLight(g.normal) * open);
+    half3 result = g.albedo * (sun * facing + (SoftLight(g.normal) * 1.15 + 0.03) * open);
     UNITY_BRANCH
     if (g.wet > 0.02)
     {

@@ -34,6 +34,9 @@ namespace Offroad.Trial
         private float _next;
         private bool _on, _printed;
 
+        /// <summary>The tread so far, for the test pictures. Null where no wheel rolled.</summary>
+        public RenderTexture Tread => _print;
+        public int Prints { get; private set; }
         public Bounds Bounds => _bounds;
         public MudField Mud => _mud;
         /// <summary>Goes up with every new shape.</summary>
@@ -68,6 +71,7 @@ namespace Offroad.Trial
                 m.SetTexture(PrintId, Texture2D.blackTexture);
                 m.SetVector(PatchId, new Vector4(t.position.x, t.position.y, t.position.z, mud.Field.Cell));
                 m.SetVector(TurnId, new Vector4(t.right.x, t.right.z, t.forward.x, t.forward.z));
+                m.SetFloat("_OnRoad", t.position.y != 0f || mud.name.EndsWith(" mud") && mud.name != "Deep mud" ? 1f : 0f);
                 m.SetVector(CellsId, new Vector4(_nx, _nz, mud.Corner.x, mud.Corner.y));
             }
             _bounds = _pieces[0].bounds;
@@ -133,6 +137,7 @@ namespace Offroad.Trial
             _mark.SetVector(PieceId, new Vector4(rolled, ran, 0f, 0f));
             _printing.DrawMesh(_quad, Matrix4x4.identity, _stamp, 0, 0, _mark);
             _printed = true;
+            Prints++;
         }
 
         public void Draw(Camera view)

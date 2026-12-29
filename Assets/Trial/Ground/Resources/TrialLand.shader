@@ -40,7 +40,7 @@ Shader "Trial/Land"
 
             half4 Frag(Seen i) : SV_Target
             {
-                Ground g = GroundAt(i, _SizeA, _SizeB, _Tint.rgb);
+                Ground g = GroundAt(i, _SizeA, _SizeB, _Tint.rgb, 9);
                 return Lit(i, g);
             }
             ENDHLSL

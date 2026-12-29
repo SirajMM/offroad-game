@@ -158,23 +158,23 @@ namespace Offroad.Trial
         {
             var s = new GroundShapes(seed);
             Color wood = C(0.09f, 0.06f, 0.04f, 0f);
-            s.Stick(new[] { Vector3.down * 0.05f, Vector3.up * 0.5f, Vector3.up }, 0.014f, 0.003f, 4, wood);
+            s.Stick(new[] { Vector3.down * 0.05f, Vector3.up * 0.5f, Vector3.up }, 0.014f, 0.003f, 4, wood, false);
             for (int w = 0; w < whorls; w++)
             {
                 float t = w / (whorls - 1f), y = Mathf.Lerp(0.10f, 0.93f, t), reach = Mathf.Lerp(0.42f, 0.09f, Mathf.Pow(t, 0.8f)), start = s.R(0f, 360f);
                 for (int b = 0; b < boughs; b++)
                 {
                     float tone = s.R(0.8f, 1.2f);
-                    Color high = C(0.075f * tone, 0.115f * tone, 0.035f * tone, 1f);
+                    Color high = C(0.10f * tone, 0.145f * tone, 0.05f * tone, 1f);
                     float length = reach * s.R(0.8f, 1.15f);
-                    s.Frond(new Vector3(0f, y + s.R(-0.03f, 0.03f), 0f), start + b * 360f / boughs + s.R(-12f, 12f), length, Mathf.Lerp(1.45f, 0.6f, t), Mathf.Lerp(0.5f, -0.1f, t), length * 0.30f, pairs, Dim(high, 0.25f, 0f), high, 1f, 2.2f);
+                    s.Frond(new Vector3(0f, y + s.R(-0.03f, 0.03f), 0f), start + b * 360f / boughs + s.R(-12f, 12f), length, Mathf.Lerp(1.45f, 0.6f, t), Mathf.Lerp(0.5f, -0.1f, t), length * 0.30f, pairs, Dim(high, 0.4f, 0.5f), high, 0.6f, 2.2f);
                 }
             }
             return s.Build("Young fir");
         }
 
         /// <summary>A stick with a few sides through some points.</summary>
-        private void Stick(Vector3[] path, float thick, float thin, int sides, Color color)
+        private void Stick(Vector3[] path, float thick, float thin, int sides, Color color, bool widens = true)
         {
             int ring = -1;
             for (int i = 0; i < path.Length; i++)
@@ -186,7 +186,7 @@ namespace Offroad.Trial
                 {
                     float a = k * Mathf.PI * 2f / sides;
                     Vector3 n = u * Mathf.Cos(a) + v * Mathf.Sin(a);
-                    Point(path[i], n, Shade(color, 0.7f + 0.5f * Mathf.Clamp01(n.y), color.a), n * r);
+                    Point(path[i], n, Shade(color, 0.7f + 0.5f * Mathf.Clamp01(n.y), color.a), widens ? n * r : Vector3.zero);
                 }
                 if (ring >= 0) for (int k = 0; k < sides; k++) { int m = (k + 1) % sides; Tri(ring + k, first + k, ring + m); Tri(ring + m, first + k, first + m); }
                 ring = first;
