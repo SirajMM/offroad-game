@@ -12,7 +12,7 @@ namespace Offroad.Trial
     public class GroundMap
     {
         public readonly Texture2D Picture;
-        /// <summary>Where water stays on the roads (r), and how much of the sky trees hide (g). Same places as <see cref="Picture"/>.</summary>
+        /// <summary>Where water stays on the roads, and on the field where trucks have pressed the ground (r); how much of the sky trees and walls hide (g). Same places as <see cref="Picture"/>.</summary>
         public readonly Texture2D More;
         public readonly Vector4 Place; // corner, 1 / size
         private readonly Color32[] _cells;
@@ -20,9 +20,11 @@ namespace Offroad.Trial
         private readonly int _nx, _nz;
         private readonly Land _land;
         private readonly List<Vector4> _ways = new List<Vector4>(); // from x, z to x, z
+        private readonly List<Vector2> _yards = new List<Vector2>(); // on the field, where trucks load
 
         /// <param name="trees">Where firs stand, with their size.</param>
-        public GroundMap(Land land, Jobs jobs, List<Vector3> trees)
+        /// <param name="walls">Bodies of huts and stacks on the field.</param>
+        public GroundMap(Land land, Jobs jobs, List<Vector3> trees, List<BoxCollider> walls)
         {
             _land = land;
             _nx = Mathf.CeilToInt(land.MaxX - land.MinX);
@@ -48,7 +50,9 @@ namespace Offroad.Trial
             Picture.Apply(true, true);
             _more = new byte[_nx * _nz * 2];
             Trees(trees);
+            Walls(walls);
             Water();
+            Yards();
             More = new Texture2D(_nx, _nz, TextureFormat.RG16, true, true) { name = "Water and shade", wrapMode = TextureWrapMode.Clamp, anisoLevel = 2 };
             More.SetPixelData(_more, 0);
             More.Apply(true, true);
@@ -70,6 +74,51 @@ namespace Offroad.Trial
                 }
             }
             for (int i = 0; i < hidden.Length; i++) _more[i * 2 + 1] = (byte)Mathf.RoundToInt(hidden[i] * 255f);
+        }
+
+        /// <summary>Along the foot of a wall less light comes down, and it stays damp.</summary>
+        private void Walls(List<BoxCollider> walls)
+        {
+            const float reach = 1.8f; // m
+            foreach (BoxCollider wall in walls)
+            {
+                Bounds b = wall.bounds;
+                Transform t = wall.transform;
+                for (int z = Mathf.Max(0, Mathf.FloorToInt(b.min.z - reach - _land.MinZ)); z <= Mathf.Min(_nz - 1, Mathf.CeilToInt(b.max.z + reach - _land.MinZ)); z++)
+                for (int x = Mathf.Max(0, Mathf.FloorToInt(b.min.x - reach - _land.MinX)); x <= Mathf.Min(_nx - 1, Mathf.CeilToInt(b.max.x + reach - _land.MinX)); x++)
+                {
+                    var at = new Vector3(_land.MinX + x + 0.5f, b.min.y, _land.MinZ + z + 0.5f);
+                    Vector3 p = t.InverseTransformPoint(at) - wall.center;
+                    float ox = Mathf.Max(0f, Mathf.Abs(p.x) - wall.size.x * 0.5f), oz = Mathf.Max(0f, Mathf.Abs(p.z) - wall.size.z * 0.5f), near = Mathf.Clamp01(1f - Mathf.Sqrt(ox * ox + oz * oz) / reach);
+                    int i = (z * _nx + x) * 2 + 1;
+                    _more[i] = (byte)Mathf.Max(_more[i], Mathf.RoundToInt(255f * 0.62f * near * Mathf.Clamp01(b.size.y * 0.6f)));
+                }
+            }
+        }
+
+        /// <summary>Where trucks turn and load, the ground is pressed and dark, and in patches it stays damp. Colour only: it is as flat and as firm as it was.</summary>
+        private void Yards()
+        {
+            if (_yards.Count == 0) return;
+            for (int z = 0; z < _nz; z++)
+            for (int x = 0; x < _nx; x++)
+            {
+                float px = _land.MinX + x + 0.5f, pz = _land.MinZ + z + 0.5f, worked = Worked(px, pz);
+                if (worked > 0f) _more[(z * _nx + x) * 2] = (byte)Mathf.RoundToInt(255f * worked * Mathf.Clamp01(0.62f + 0.75f * Land.Noise(px * 0.17f + 61f, pz * 0.17f + 23f)));
+            }
+        }
+
+        /// <summary>How much a place on the field is driven over by trucks that load there, 0 to 1. Nothing higher than grass grows in it.</summary>
+        public float Worked(float x, float z)
+        {
+            if (x <= _land.FlatMinX || x >= _land.FlatMaxX || z <= _land.FlatMinZ || z >= _land.FlatMaxZ) return 0f;
+            float most = 0f;
+            foreach (Vector2 yard in _yards)
+            {
+                float dx = x - yard.x, dz = z - yard.y, away = dx * dx + dz * dz;
+                if (away < 20f * 20f) most = Mathf.Max(most, Smooth(16f, 8f, Mathf.Sqrt(away) + 3.5f * Land.Noise(x * 0.13f + 9f, z * 0.13f + 44f)));
+            }
+            return most;
         }
 
         /// <summary>
@@ -119,6 +168,10 @@ namespace Offroad.Trial
             float way = field ? Way(x, z) : 9f;
             plants *= Smooth(1.7f, 3.6f, way + fine * 0.8f);
             float tone = 0.5f + broad * 0.28f + middle * 0.22f + fine * 0.16f;
+            // Bark and chips lie about where wood is loaded.
+            float worked = field ? Worked(x, z) : 0f;
+            plants *= 1f - 0.92f * worked;
+            litter = Mathf.Max(litter, 0.55f * worked * Smooth(-0.05f, 0.35f, middle + 0.5f * fine));
             litter = Mathf.Clamp01(litter - 0.12f + fine * 0.35f) * (1f - Land.Snow(x, height, z)) * Smooth(0.9f, 2.6f, way);
             return new Color(plants, litter, Mathf.Clamp01(1f - way * 0.25f), Mathf.Clamp01(tone));
         }
@@ -143,6 +196,17 @@ namespace Offroad.Trial
                     if (!_ways.Contains(leg) && !_ways.Contains(new Vector4(leg.z, leg.w, leg.x, leg.y))) _ways.Add(leg);
                 }
             }
+            // A road begins a few metres inside the field, and trucks come to it from there.
+            foreach (Route route in _land.Routes)
+                foreach (bool end in new[] { false, true })
+                    for (float along = 0f; along < 30f; along += 3f)
+                    {
+                        route.Sample(end ? route.Length - along : along, out float ax, out _, out float az, out _, out _);
+                        route.Sample(end ? route.Length - along - 3f : along + 3f, out float bx, out _, out float bz, out _, out _);
+                        if (!Inside(new Jobs.Way { X = ax, Z = az })) break;
+                        _ways.Add(new Vector4(ax, az, bx, bz));
+                    }
+            foreach (Stop stop in jobs.Stops) if (stop.Route < 0 && !stop.Alone) _yards.Add(new Vector2(stop.X, stop.Z));
             bool Inside(Jobs.Way p) => p.X >= _land.FlatMinX - 3f && p.X <= _land.FlatMaxX + 3f && p.Z >= _land.FlatMinZ - 3f && p.Z <= _land.FlatMaxZ + 3f;
         }
 

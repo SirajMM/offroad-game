@@ -125,7 +125,11 @@ namespace Offroad.Trial
             // Ground, shade and undergrowth go by all trees that are seen.
             var seen = new List<Vector3>(trees);
             foreach (Stands.Tree t in _stands.Trees) seen.Add(new Vector3(t.At.x, t.At.z, t.Size));
-            _map = new GroundMap(land, jobs, seen);
+            // Huts, stacks and crates on the field: boxes that wheels and winch find as rock.
+            var walls = new List<BoxCollider>();
+            foreach (SurfaceZone zone in FindObjectsByType<SurfaceZone>(FindObjectsSortMode.InstanceID))
+                if (zone.surface.Equals(land.Grounds.Rock) && zone.TryGetComponent(out BoxCollider box) && box.bounds.size.y > 0.5f) walls.Add(box);
+            _map = new GroundMap(land, jobs, seen, walls);
             float mapped = Time.realtimeSinceStartup;
             Shader.SetGlobalTexture("_TrialMap", _map.Picture);
             Shader.SetGlobalVector("_TrialMapPlace", _map.Place);

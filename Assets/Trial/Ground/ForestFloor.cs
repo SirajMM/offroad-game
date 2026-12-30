@@ -228,8 +228,11 @@ namespace Offroad.Trial
                     // Rain and light come down on the edge of the road: it is the greenest strip, and there earth and stones show in the banks.
                     float more = field ? 1f : 1f + 0.9f * beside;
                     (float dried, float high, float dense) = GroundMap.Patch(x, z, dry);
-                    carpet *= more;
-                    meadow *= more;
+                    float free = field ? 1f - _map.Worked(x, z) : 1f; // of trucks that load there
+                    carpet *= more * free;
+                    meadow *= more * (0.12f + 0.88f * free);
+                    fern *= free;
+                    bush *= free;
                     stone *= more * more;
                     K kind;
                     if ((pick -= carpet) < 0f) kind = K.Carpet;

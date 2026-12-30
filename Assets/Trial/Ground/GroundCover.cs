@@ -86,6 +86,10 @@ namespace Offroad.Trial
 
                     float grass = plants * Mathf.Lerp(plants, 1f, 0.6f) * 0.95f, tall = ways ? 0f : plants * plants * 0.15f * Mathf.Clamp01(edge * 1.5f), fern = ways || sand ? 0f : 0.055f * Mathf.Clamp01(plants + litter * 0.8f) * Mathf.Clamp01(litter * 2.5f + 0.15f), low = ways ? 0f : 0.10f * plants * Mathf.Clamp01(1.3f - here.a);
                     float fir = edge < 2.5f || field ? 0f : 0.0045f * Mathf.Clamp01(plants + litter), stones = (rocky ? 0.10f : sand ? 0.012f : 0.030f) + 0.16f * foot + (field ? 0.03f * (1f - plants) : 0f), twig = 0.05f * litter, firTwig = 0.04f * litter, needles = 0.22f * litter;
+                    float free = field ? 1f - _map.Worked(x, z) : 1f; // of trucks that load there
+                    tall *= free;
+                    fern *= free;
+                    low *= free;
                     (float dried, float high, float dense) = GroundMap.Patch(x, z, dry);
                     K kind;
                     if ((pick -= grass) < 0f) kind = K.Grass;
