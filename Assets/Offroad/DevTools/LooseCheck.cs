@@ -83,6 +83,7 @@ namespace Offroad
             {
                 _truck.MoveTo(new Vector3(-50f, 0.3f, -20f), 0f);
                 run.Resume(job, true, 1f, 0f, 0);
+                run.Moved(); // set down from above, as in the game
                 bed.Lay(0f, 0f, lashing);
                 yield return Drive(park, 3f);
                 yield return Stop();

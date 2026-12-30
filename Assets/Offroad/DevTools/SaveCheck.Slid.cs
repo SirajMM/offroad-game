@@ -26,7 +26,9 @@ namespace Offroad
             yield return Settle(3f);
             yield return SlidKept("on flat ground, half loose");
 
-            yield return Put(34f, 30f, 0f, 1f);
+            _run.bed.Lay(0f, 0f, 1f);
+            _input.Restore(false, false, true, GearMode.Auto); // set down from above with loose cargo it would roll before it is held
+            yield return Put(34f, 30f, 0f, 6f);
             _run.bed.Lay(0f, 0f, 0f);
             yield return Settle(6f);
             _check.Report("on the 25 degree hill it slid by itself", _truck.Loose.Z == -_truck.Loose.Rear, $"{_truck.Loose.Z:0.000} m");
