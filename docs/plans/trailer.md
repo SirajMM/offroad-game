@@ -13,10 +13,21 @@ settings of development builds puts one beside the start. Switched off, the truc
 - Its brakes follow the pedal and the hand brake of the truck, 0.3 s late.
 - A rocker on each side shares the load between its two axles. Without it a small tilt would move much of the load on the hitch.
 
+## One code for wheel and ground
+
+`Runtime/WheelContact.cs` finds the ground under a wheel, works out the bar between two wheels and presses the rut, for truck and trailer alike. Each keeps its own
+wheels, springs and forces. The truck drives to the same bit as with its own copy (test `vehicle`, `d65aef70`).
+
+The [tyres that give way](https://github.com/SirajMM/offroad-game/tree/feature/tyre-contact) are on a branch of their own that changes the same lines of `TruckController`. Whoever brings the two
+together moves their contact into this class too; then the trailer gets those tyres with it. Until then it does not have them.
+
 ## In the game
 
 - `Runtime/Towing/TrailerUse.cs` holds the one trailer there is. Within 8 m a third button stands beside WINCH and RECOVER, or key H: HOOK UP, LET GO,
   or UPRIGHT when it lies on its side. When it cannot be done the game says why: how far to back up, stop first, too far askew.
+- Two icons of its own: a trailer whose ring holds the truck's, and one the truck drives away from. UPRIGHT uses the one of RECOVER.
+- On the hook, and within 8 m of it, the camera looks between truck and trailer from further away, so that both are in the picture (test `interface-trailer`). The player's
+  own turning and zoom stay on top of that.
 - The ring has to be within 1 m of the hook. Nobody needs to get out; that is a decision about the game, not about the coupling.
 - While the winch cable is hooked its panel takes the place of the button.
 - RECOVER takes the truck off the trailer, and the player is told. So does everything else that puts the truck somewhere else.
@@ -54,7 +65,7 @@ It climbs the 15 degree hill with the full load and is held there, moving 1 mm i
 ## What is missing before it can be offered
 
 - Jobs with a trailer, and loading it. It is always empty in the game.
-- An icon of its own; the button borrows the one of a box. How it looks and where it stands need the owner's yes.
+- How the two icons look and where the button stands need the owner's yes.
 - A sign on the map for a trailer that was left somewhere, and a way to get it back from a place no truck reaches.
 - The old interface has only the key.
 - Finding the ground under a wheel is written a second time in `TrailerController`. It has to become one piece of code with `TruckController`

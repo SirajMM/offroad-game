@@ -53,7 +53,7 @@ namespace Offroad
             if (use != null && use.Now != TrailerUse.Offer.None)
             {
                 aside = (use.Trailer.transform.position - target.position) * 0.5f;
-                more = aside.magnitude * 1.2f;
+                more = aside.magnitude * 0.7f;
             }
             float glide = 1f - Mathf.Exp(-2f * Time.deltaTime);
             _aside = Vector3.Lerp(_aside, aside, glide);
