@@ -41,6 +41,7 @@ namespace Offroad
                 ("cab", t.TransformPoint(new Vector3(-0.52f, 1.80f, 0.84f)), t.TransformPoint(new Vector3(-0.35f, 1.45f, 8f))),
                 ("side", On(new Vector3(8f, 0f, 1f)) + 1.7f * Vector3.up, t.TransformPoint(new Vector3(0f, 1f, 3f))),
             };
+            PhoneQuality.On = false; // a lower resolution between two pictures would count as a change of the light
             string before = Seen();
             view.aspect = (float)Wide / High; // or places in the picture are worked out for the window
             var light = new Dictionary<string, (float Ahead, float Beside)>();
