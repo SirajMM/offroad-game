@@ -1,0 +1,73 @@
+# Trailers: the first part of A12
+
+**30 December 2026,** for workstream A of the [roadmap](../roadmap.md#a-simulation-engine). **On trial and switched off.** A line in the
+settings of development builds puts one beside the start. Switched off, the truck drives to the same bit as before (test `vehicle`, `d65aef70`).
+
+## What is built
+
+- A trailer is a body of its own, with weight, springs, brakes and four wheels on the truck's tyre model. `Core/Trailer.cs` holds its description
+  and its wheels, `Runtime/Towing` the body and a stand-in look made of plain shapes.
+- Truck and trailer push each other only through the hook. The ring turns freely sideways, 62 degrees up and down and 105 degrees round the drawbar;
+  sideways the two bodies end it by touching.
+- Hooking up closes the last half metre at 0.2 m/s, so nothing jumps. While it stands alone it rests on a leg with its brakes on.
+- Its brakes follow the pedal and the hand brake of the truck, 0.3 s late.
+- A rocker on each side shares the load between its two axles. Without it a small tilt would move much of the load on the hitch.
+
+## One code for wheel and ground
+
+`Runtime/WheelContact.cs` finds the ground under a wheel, works out the bar between two wheels and presses the rut, for truck and trailer alike. Each keeps its own
+wheels, springs and forces. The truck drives to the same bit as with its own copy (test `vehicle`, `d65aef70`).
+
+The [tyres that give way](https://github.com/SirajMM/offroad-game/tree/feature/tyre-contact) are on a branch of their own that changes the same lines of `TruckController`. Whoever brings the two
+together moves their contact into this class too; then the trailer gets those tyres with it. Until then it does not have them.
+
+## In the game
+
+- `Runtime/Towing/TrailerUse.cs` holds the one trailer there is. Within 8 m a third button stands beside WINCH and RECOVER, or key H: HOOK UP, LET GO,
+  or UPRIGHT when it lies on its side. When it cannot be done the game says why: how far to back up, stop first, too far askew.
+- Two icons of its own: a trailer whose ring holds the truck's, and one the truck drives away from. UPRIGHT uses the one of RECOVER.
+- On the hook, and within 8 m of it, the camera looks between truck and trailer from further away, so that both are in the picture (test `interface-trailer`). The player's
+  own turning and zoom stay on top of that.
+- The ring has to be within 1 m of the hook. Nobody needs to get out; that is a decision about the game, not about the coupling.
+- While the winch cable is hooked its panel takes the place of the button.
+- RECOVER takes the truck off the trailer, and the player is told. So does everything else that puts the truck somewhere else.
+- It is kept in a file of its own, `trailer.save`, beside the [progress](../save-system.md): place, load, wheels, and coupled or not. A coupled one is kept as it
+  stands to the truck. The truck is set down with the pull of the trailer, so neither jumps. A broken file puts the trailer beside the start; one of a
+  newer game is left alone.
+- Loaded and alone on a slope of 15 degrees, nose up, it tips back onto its tail: its weight is then behind its axles (worked out: from 12 degrees on). A real one needs a support there.
+
+## Where the values come from
+
+| Value | Figure | Source |
+|---|---|---|
+| Empty weight, load | 4,594 kg, 4,536 kg | Published for the M1095, a cargo trailer behind a 6x6 of this class ([data sheet](https://generalstaff.org/CDA/Veh/FMTV/FMTV_M1095.pdf)). [Another list](https://man.fas.org/dod-101/sys/land/m1095.htm) says 9,200 lb empty, about 4,170 kg |
+| Load on the hitch | 7 % of the weight | 750 lb empty and 1,400 lb loaded in a [transport test report](https://apps.dtic.mil/sti/pdfs/ADA386539.pdf); it is not certain which of its two trailers this belongs to |
+| Turning of the coupling | 62 and 105 degrees | Published for [one military coupling](https://safholland.com/de/en/products/vorlandi-un96) |
+| Tyres, grip, sinking | As under the truck | [Game values](../game.md) |
+| Measures, springs, brakes and their delay | | Judged, no source |
+
+Names of real products are named here as sources only. The trailer copies no design.
+
+## Measured in Unity
+
+Test `trailer`, 30 December 2026, on a computer. All its checks pass; the ones with a figure to compare:
+
+| | Measured | Worked out |
+|---|---|---|
+| Load on the hitch, empty and loaded | 3,036 and 6,240 N | 3,278 and 6,514 N |
+| Pull while the truck speeds up | 8,471 N | 8,435 N, from weight, acceleration and rolling resistance |
+| Circle of the trailer's axles, hook on 13.38 m | 12.61 m, both ways round | 12.64 m |
+| Folded as far as it goes | 93 degrees | 93, where the drawbar meets the corner of the frame |
+| Stops from 40 km/h, loaded | 11.2 m, folded 0.0 degrees | 9 to 18 m by published grip |
+
+It climbs the 15 degree hill with the full load and is held there, moving 1 mm in 8 s. Mud, rough routes and a phone are not tried.
+
+## What is missing before it can be offered
+
+- Jobs with a trailer, and loading it. It is always empty in the game.
+- How the two icons look and where the button stands need the owner's yes.
+- A sign on the map for a trailer that was left somewhere, and a way to get it back from a place no truck reaches.
+- The old interface has only the key.
+- A model that looks like a trailer, with its lights, cable and hoses.
+- The cost on a phone: four more wheels, measured there.
+- Loose cargo and a winch cable that bends, the other parts of A12.

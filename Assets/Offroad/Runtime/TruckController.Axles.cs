@@ -131,7 +131,7 @@ namespace Offroad
 
         private void OnWheel(int i, float along, float side)
         {
-            Contact c = _contacts[i];
+            WheelContact c = _contacts[i];
             _first[i] = _wall[i] + (_wheels[i].Grounded ? c.Normal * _wheels[i].Load + c.Forward * along : Vector3.zero);
             _second[i] = _wheels[i].Grounded ? c.Right * side : Vector3.zero;
         }

@@ -547,6 +547,7 @@ internal static partial class Program
         RainTests.Run(Check);
         GearsByHand(Check);
         SaveTests.Run(Check);
+        TrailerTests.Run(Check);
         AssemblyRules.Run(Check);
         SoilByPressure(Check);
         Console.WriteLine(_failed == 0 ? "All passed" : $"{_failed} failed");

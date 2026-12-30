@@ -106,7 +106,7 @@ namespace Offroad
             _under.Height(point.x, point.z, out int thing);
             SurfaceZone zone = thing < 0 ? null : _under.ZoneOf(thing);
             Vector3 forward = Vector3.ProjectOnPlane(heading, normal).normalized;
-            _contacts[i] = new Contact
+            _contacts[i] = new WheelContact
             {
                 Mud = zone != null ? zone.mud : null,
                 IsGround = zone != null,
@@ -122,7 +122,8 @@ namespace Offroad
             };
             w.Surface = zone != null ? zone.At(point) : defaultSurface;
             w.Soil = SoilUnder(w.Surface);
-            LookAhead(w, _contacts[i], point);
+            w.RutAhead = zone != null && zone.mud != null ? zone.mud.DepthAt(point + forward * WheelOnGround.Ahead(w, tyre)) : 0f;
+            LookAhead(w, _contacts[i]);
         }
 
         private void BarOfGiving(float sprungMass)
@@ -139,7 +140,7 @@ namespace Offroad
         private void PushGiving(int i, float dt)
         {
             Wheel w = _wheels[i];
-            Contact c = _contacts[i];
+            WheelContact c = _contacts[i];
             GivingWheel g = _given[i];
             Vector3 up = transform.up, hub = HubAt(i, g.Compression), at = w.Grounded ? c.Point : hub;
             Vector3 first = _wall[i], second = Vector3.zero;
@@ -250,7 +251,7 @@ namespace Offroad
                 if (_wheels[i].Grounded)
                 {
                     // Across a rock the grip carries a part too, as far as the tread is stretched already.
-                    Contact c = _contacts[i];
+                    WheelContact c = _contacts[i];
                     (float along, float side) = TyreModel.Standing(tyre, _wheels[i]);
                     ground = Vector3.Dot(c.Normal * _wheels[i].Load + c.Forward * along + c.Right * side, transform.up);
                 }

@@ -24,14 +24,14 @@ namespace Offroad
         private readonly SmallMap _map;
         private readonly WinchPanel _cable;
         private readonly WorldMarks _marks;
-        private readonly RoundButton _allWheel, _lock, _mode, _park, _recover, _up, _down;
+        private readonly RoundButton _allWheel, _lock, _mode, _park, _recover, _trailer, _up, _down;
         private readonly HoldPress _putBack;
         private readonly Image _held;
         private readonly Press _pause, _load;
         private readonly TMP_Text _loadWord;
         private float _text = 1f;
         private bool _open;
-        private int _shownLoad = -1;
+        private int _shownLoad = -1, _shownOffer = -1;
 
         public event System.Action Pause, Map, Jobs;
         /// <summary>Something the player should know.</summary>
@@ -63,6 +63,7 @@ namespace Offroad
             _up = new RoundButton(still, Shape.Right, Texts.GearUp, Look.Signal, 90f);
             _down = new RoundButton(still, Shape.Right, Texts.GearDown, Look.Signal, -90f);
             _recover = new RoundButton(still, Shape.Upright, Texts.Recover, Look.Signal);
+            _trailer = new RoundButton(still, Shape.HookUp, Texts.HookUp, Look.Good) { Shown = false };
             _held = Ui.Draw(_recover.Press.transform, Shape.Ring, Look.Signal, "Held");
             _held.fillMethod = Image.FillMethod.Radial360;
             _held.fillOrigin = (int)Image.Origin360.Top;
@@ -90,10 +91,11 @@ namespace Offroad
             _cable.Stowed.Press.Pressed += Choose;
             _cable.Unhook.Pressed += _winch.Unhook;
             _putBack.Pressed += _input.Recover;
+            _trailer.Press.Pressed += () => _input.trailer?.Press();
             _putBack.TooShort += () => Tell?.Invoke(Texts.HoldToRecover);
 
             foreach (RectTransform other in new[] { _pause.Rect, _job.Press.Rect, _map.Press.Rect, _load.Rect, _allWheel.Press.Rect, _lock.Press.Rect, _mode.Press.Rect, _park.Press.Rect, _up.Press.Rect, _down.Press.Rect,
-                _recover.Press.Rect, _cable.Stowed.Press.Rect, _cable.Rect, _dash.Plate, _dash.WheelPlate }) _controls.Keep(other);
+                _recover.Press.Rect, _trailer.Press.Rect, _cable.Stowed.Press.Rect, _cable.Rect, _dash.Plate, _dash.WheelPlate }) _controls.Keep(other);
             for (int i = 0; i < _marks.HookButtons; i++) _controls.Keep(_marks.HookButton(i).Rect);
         }
 
@@ -174,7 +176,8 @@ namespace Offroad
             _down.Arrange(X(x - round - space, round), rowTwo + lower, round, text);
 
             // Winch and the way back onto the wheels above the steering.
-            float top = bottom - steer - 10f, cable = Mathf.Max(wheel * size, 190f * text), cableTop = top - WinchPanel.High(text);
+            bool towing = _input.trailer != null && Options.Is(Option.Trailer); // a third button in this row
+            float top = bottom - steer - 10f, cable = Mathf.Max(wheel * size, 190f * text, towing ? round * 3f + 42f : 0f), cableTop = top - WinchPanel.High(text);
             _cable.Stowed.Arrange(X(edge + 2f, round), top - roundHigh, round, text);
             _recover.Arrange(X(edge + 2f + round + 20f, round), top - roundHigh, round, text);
             Ui.At(_held, 0f, 0f, round, round);
@@ -191,6 +194,11 @@ namespace Offroad
             RectTransform plate = _dash.WheelPlate;
             bool beside = aside || second.x <= 0f || (mirrored ? plate.anchoredPosition.x + second.x < width - edge - cable - 6f : plate.anchoredPosition.x > edge + cable + 6f);
             _cable.Arrange(X(edge, cable), beside ? top : Mathf.Min(top, _dash.Top - 8f), cable, text);
+            // The same for the third button there, and it leaves the place for loading free.
+            float third = edge + 2f + (round + 20f) * 2f, end = third + round + 14f * text, ends = mirrored ? width - middle : middle, thirdTop = top - roundHigh;
+            if (!aside && second.x > 0f && (mirrored ? plate.anchoredPosition.x + second.x > width - end : plate.anchoredPosition.x < end))
+                thirdTop = Mathf.Min(thirdTop, _dash.Top - 8f - roundHigh - (Mathf.Abs(ends - X(third, round) - round * 0.5f) < 90f + round * 0.5f + 14f * text ? 64f : 0f));
+            _trailer.Arrange(X(third, round), thirdTop, round, text);
             Ui.At(_load.Rect, (mirrored ? width - middle : middle) - 90f, _dash.Top - 10f - 54f, 180f, 54f);
             _loadWord.fontSize = Look.Word * Mathf.Min(text, 1.15f);
             Ui.At(_loadWord, 0f, 0f, 180f, 54f);
@@ -248,6 +256,15 @@ namespace Offroad
             bool stowed = !_winch.Hooked;
             if (_recover.Press.gameObject.activeSelf != stowed) _recover.Shown = stowed;
             _cable.Stowed.Press.Lit = _marks.Choosing;
+            TrailerUse.Offer offer = _input.trailer == null || !stowed ? TrailerUse.Offer.None : _input.trailer.Now; // the cable needs the place
+            if ((int)offer != _shownOffer)
+            {
+                _shownOffer = (int)offer;
+                _trailer.Shown = offer != TrailerUse.Offer.None;
+                _trailer.Draw(offer == TrailerUse.Offer.LetGo ? Shape.LetGo : offer == TrailerUse.Offer.StandUp ? Shape.Upright : Shape.HookUp);
+                _trailer.Say(offer == TrailerUse.Offer.LetGo ? Texts.LetGo : offer == TrailerUse.Offer.StandUp ? Texts.StandUp : Texts.HookUp, _text);
+                _trailer.Press.Lit = offer == TrailerUse.Offer.HookUp || offer == TrailerUse.Offer.LetGo;
+            }
             bool receipt = _run.Delivery.Last != null;
             _marks.Show(!receipt, notice);
             int load = !_run.CanHandle || receipt ? 0 : _run.Delivery.Stage == Stage.ToPickup ? 1 : 2;

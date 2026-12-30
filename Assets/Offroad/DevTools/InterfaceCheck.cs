@@ -62,6 +62,7 @@ namespace Offroad
                 yield return Switches();
                 yield return Layout();
             }
+            else if (part == "trailer") yield return WithTrailer();
             else if (part == "look-pages") yield return PagePictures();
             else if (part != "look")
             {

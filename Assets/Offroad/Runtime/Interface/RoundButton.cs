@@ -48,6 +48,8 @@ namespace Offroad
             Arrange(Press.Rect.anchoredPosition.x, -Press.Rect.anchoredPosition.y, Press.Rect.sizeDelta.x, text);
         }
 
+        public void Draw(Shape shape) => _icon.sprite = Look.Of(shape);
+
         public bool Shown
         {
             set { Press.gameObject.SetActive(value); _plate.gameObject.SetActive(value); }

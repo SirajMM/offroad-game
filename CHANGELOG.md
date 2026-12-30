@@ -25,6 +25,8 @@ Newest first. Tags in brackets.
 - The simulation tells how much diesel the engine burns, compared with published figures. Nothing in the game shows it yet, there is no tank, and the truck drives the same.
 - **On trial, off:** gears by hand. In development builds a line in the settings adds two buttons, one gear up and one down. A gear that would turn the engine too fast goes in step by step while the truck slows. The
   clutch still works by itself and the engine cannot stall. As long as it is off the truck drives the same to the bit.
+- **A trailer, on trial and switched off** (first part of A12): a body of its own with four wheels, springs, brakes and a coupling that turns like a real one. It can be hooked up, let go and set upright with a button, and is still there at the next start. The truck drives as before.
+  What is missing is in [the plan](docs/plans/trailer.md).
 - **The app is called WILDGRADE and has an icon of its own,** a ridge with a tyre track, drawn for this project. The app ID stays, so an update keeps the progress.
 - **Less garbage while driving, and a steady look at lost cargo** (0.12). The way to the goal, worked out twice a second, is written into lists that are used again, and so are the triangles of mud that
   changes between near and far (D29, part of D20). The ways are the same as before. The camera no longer jumps into the truck when lost cargo lies in front of it (D30); walls and ground still hold it back.

@@ -20,8 +20,8 @@ namespace Offroad
             public Image Line;
         }
 
-        private static readonly string[] Groups = NewInterface.CanChange ? new[] { Texts.Controls, Texts.Picture, Texts.Reading, Texts.TrialTruck, Texts.TrialPlace } : new[] { Texts.Controls, Texts.Picture, Texts.Reading };
-        private static readonly Shape[] Signs = { Shape.Wheel, Shape.Screen, Shape.Person, Shape.Wrench, Shape.Road };
+        private static readonly string[] Groups = NewInterface.CanChange ? new[] { Texts.Controls, Texts.Picture, Texts.Reading, Texts.TrialTruck, Texts.TrialPlace, Texts.TrialLoad } : new[] { Texts.Controls, Texts.Picture, Texts.Reading };
+        private static readonly Shape[] Signs = { Shape.Wheel, Shape.Screen, Shape.Person, Shape.Wrench, Shape.Road, Shape.Box };
 
         private readonly Image _side;
         private readonly Press _back;
@@ -57,6 +57,7 @@ namespace Offroad
             Add(0, Option.ControlSize, Texts.Size, Texts.SizeNote, Texts.SizeChoices);
             if (NewInterface.CanChange) Add(3, Option.View, Texts.View, Texts.ViewNote, Texts.ViewChoices);
             if (NewInterface.CanChange) Add(3, Option.GearsByHand, Texts.Gears, Texts.GearsNote, Texts.GearChoices);
+            if (NewInterface.CanChange) Add(5, Option.Trailer, Texts.Trailer, Texts.TrailerNote, Texts.OffOn);
             if (Application.isMobilePlatform) Add(1, Option.AutoResolution, Texts.Resolution, Texts.ResolutionNote, Texts.OffOn); // it does nothing on a computer
             if (Application.isMobilePlatform && NewInterface.CanChange) Add(1, Option.PictureLevel, Texts.Level, Texts.LevelNote, Texts.LevelChoices); // in releases once it was measured on phones
             if (NewInterface.CanChange) Add(1, Option.FrameRate, Texts.FrameRate, Texts.FrameRateNote, Texts.OffOn);
