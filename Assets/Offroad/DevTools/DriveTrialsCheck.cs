@@ -50,24 +50,24 @@ namespace Offroad
             check.Report("the light truck gains by it on gravel, the loaded one hardly changes", emptyOn < empty && Mathf.Abs(fullOn / full - 1f) < 0.05f && fullOn != full,
                 $"from 30 km/h, empty {empty:0.00} m, with it {emptyOn:0.00}; loaded {full:0.00} m, with it {fullOn:0.00}");
 
-            // Stalling, on the hill of 15 degrees, 27 %. With 6 t on the bed the third gear is worth about 14 %, and the swing from below does not carry it over.
-            _truck.SetLoad(6000f);
+            // Stalling, on the hill of 25 degrees, 47 %. Loaded, the second gear is worth 33 %; the first carries it up.
+            _truck.SetLoad(3200f);
             float reached = 0f;
             bool stalled = false;
-            var third = new DriverInput { Drive = 1f, AllWheelDrive = true, Hold = 3 };
-            yield return Climb(third, (h, s) => (reached, stalled) = (h, s));
-            check.Report("today no gear stalls the engine", !stalled, $"in third {reached:0.0} m up the hill");
+            var second = new DriverInput { Drive = 1f, AllWheelDrive = true, DiffLock = true, Hold = 2 };
+            yield return Climb(second, (h, s) => (reached, stalled) = (h, s));
+            check.Report("today no gear stalls the engine", !stalled, $"in second {reached:0.0} m up the hill");
             Options.Set(Option.GearsByHand, 1);
             bool byHand = !_truck.CanStall;
             Options.Set(Option.GearsByHand, 2);
-            yield return Climb(third, (h, s) => (reached, stalled) = (h, s));
-            check.Report("with the trial the third gear dies on the hill, and the player is told", byHand && stalled && _truck.State.EngineLoad == 0f && Notice.Now == Texts.EngineStalled, $"{reached:0.0} m up, {_truck.State.EngineRpm:0} rpm");
+            yield return Climb(second, (h, s) => (reached, stalled) = (h, s));
+            check.Report("with the trial the second gear dies on the hill, and the player is told", byHand && stalled && _truck.State.EngineLoad == 0f && Notice.Now == Texts.EngineStalled, $"{reached:0.0} m up, {_truck.State.EngineRpm:0} rpm");
             check.TakePicture("trials-1-stalled", _truck.transform.position + new Vector3(-9f, 3f, -5f), _truck.transform.position + Vector3.up);
             Vector3 stood = _truck.transform.position;
             yield return Drive(new DriverInput { AllWheelDrive = true, Hold = 1 }, 3f);
             float rolled = (_truck.transform.position - stood).magnitude, high = _truck.transform.position.y;
             bool waits = _truck.State.Stalled;
-            yield return Drive(new DriverInput { Drive = 1f, AllWheelDrive = true, Hold = 1 }, 8f);
+            yield return Drive(new DriverInput { Drive = 1f, AllWheelDrive = true, DiffLock = true, Hold = 1 }, 8f);
             check.Report("let go it stands there; pressed again in first it starts and climbs on", waits && rolled < 1f && !_truck.State.Stalled && _truck.transform.position.y > high + 1f, $"moved {rolled * 100f:0} cm, then {_truck.transform.position.y - high:0.0} m higher");
             Options.Set(Option.GearsByHand, 0);
 
@@ -107,10 +107,10 @@ namespace Offroad
 
         private static IEnumerator Climb(DriverInput input, System.Action<float, bool> found)
         {
-            _truck.MoveTo(new Vector3(20f, 0.3f, 4f), 0f);
+            _truck.MoveTo(new Vector3(34f, 0.3f, 4f), 0f);
             yield return Drive(new DriverInput { Handbrake = true }, 3f);
             float highest = 0f;
-            for (int i = 0; i < 2500 && !_truck.State.Stalled && _truck.transform.position.z < 40f; i++)
+            for (int i = 0; i < 2500 && !_truck.State.Stalled && _truck.transform.position.z < 42f; i++)
             {
                 yield return Drive(input, 0.01f);
                 highest = Mathf.Max(highest, _truck.transform.position.y);

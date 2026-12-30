@@ -33,7 +33,7 @@ The clutch opens as before when the pedal is let go, to brake, and to change gea
 
 First gear, low range and the truck's own gears climb 20 % without stalling. With the truck's own gears 6,000 steps with changing pedals are the same to the bit with the trial on and off.
 
-**Known to be simplified:** the engine does not shake before it dies. A loaded truck at rest on a hill does not roll while the starter runs.
+**Known to be simplified:** the clutch is only held once it was closed. Whoever starts off in too high a gear on a hill slips it for as long as they like, as today. The engine does not shake before it dies. A loaded truck at rest on a hill does not roll while the starter runs.
 
 ## Fuel tank
 
