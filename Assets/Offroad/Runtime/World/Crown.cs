@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace Offroad
@@ -40,22 +39,6 @@ namespace Offroad
             if (y > High + 1f) return y - High;
             if (y < Low) return Mathf.Max(away - Radius, Mathf.Min(Low - y, away - Trunk)); // below them it is free but for the trunk
             return away - Radius * Mathf.Clamp01((High - y) / (High - Low));
-        }
-
-        /// <summary>Those of the forest that is drawn at the moment, whichever that is, no further away than this. To be asked once in a while: it looks through all trees.</summary>
-        public static void Near(Vector3 place, float reach, List<Crown> into)
-        {
-            into.Clear();
-            var stream = Object.FindFirstObjectByType<WorldForest>();
-            if (stream != null) { stream.Near(place, reach, into); return; }
-            var trial = Object.FindFirstObjectByType<Trial.GroundLook>();
-            if (trial != null && trial.Near(place, reach, into)) return;
-            foreach (WinchAnchor tree in WinchAnchor.All)
-            {
-                if (tree.radius <= 0f || !tree.TryGetComponent(out LODGroup _)) continue;
-                Transform t = tree.transform;
-                if (Close(t.position, place, reach)) into.Add(Fir(t.position, t.localScale.x, 1f));
-            }
         }
 
         internal static bool Close(Vector3 a, Vector3 b, float reach) => (a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z) < reach * reach;

@@ -17,7 +17,7 @@ namespace Offroad
     /// </summary>
     internal partial class InterfaceCheck
     {
-        private struct Left { public string Name; public Vector3 At; public float Yaw; public bool Deep; }
+        private struct LeftPlace { public string Name; public Vector3 At; public float Yaw; public bool Deep; }
 
         private const float Free = 0.95f; // of the truck; from here on it counts as seen
         private Material _paint;
@@ -47,7 +47,7 @@ namespace Offroad
 
         private IEnumerator OnMap(string map, string file)
         {
-            List<Left> places = LeftAt();
+            List<LeftPlace> places = LeftAt();
             Report($"menu view, {map}: there are places on roads, beside them and in the forest", places.Count >= 40 && places.Count(p => p.Deep) >= 8 && _screens.Now == Shown.Menu, $"{places.Count}, {places.Count(p => p.Deep)} of them deep in the forest");
             var seen = new List<(float share, string name, bool deep)>();
             var round = new List<float>();
@@ -57,7 +57,7 @@ namespace Offroad
             Transform eye = Camera.main.transform;
             for (int n = 0; n < places.Count; n++)
             {
-                Left p = places[n];
+                LeftPlace p = places[n];
                 yield return Leave(p);
                 var clock = System.Diagnostics.Stopwatch.StartNew();
                 camera.Begin();
@@ -103,7 +103,7 @@ namespace Offroad
         }
 
         /// <summary>Puts the truck there and lets it come to rest.</summary>
-        private IEnumerator Leave(Left place)
+        private IEnumerator Leave(LeftPlace place)
         {
             _screens.guide.Ground(place.At);
             _screens.truck.MoveTo(place.At, place.Yaw);
@@ -117,10 +117,10 @@ namespace Offroad
             foreach (ParticleSystem dust in Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None)) dust.Clear();
         }
 
-        private List<Left> LeftAt()
+        private List<LeftPlace> LeftAt()
         {
-            var found = new List<Left>();
-            var deep = new List<(float full, Left place)>();
+            var found = new List<LeftPlace>();
+            var deep = new List<(float full, LeftPlace place)>();
             var near = new List<Vector2>();
             foreach (Route route in Ground.Routes)
             {
@@ -133,7 +133,7 @@ namespace Offroad
                 for (float along = 15f; along < route.Length - 15f; along += Mathf.Max(9f, route.Length / 60f))
                     foreach (float beside in new[] { 16f, -16f, 25f, -25f }) Try(route, along, beside, along * 37f, "in the forest at", true);
             }
-            foreach ((float full, Left place) in deep.OrderByDescending(d => d.full))
+            foreach ((float full, LeftPlace place) in deep.OrderByDescending(d => d.full))
             {
                 if (found.Count(f => f.Deep) >= 12) break;
                 if (!found.Any(f => f.Deep && (f.At - place.At).sqrMagnitude < 40f * 40f)) found.Add(place);
@@ -156,7 +156,7 @@ namespace Offroad
                     if (Mathf.Abs(Vector3.Dot(to, ahead)) < 4.6f && Mathf.Abs(Vector3.Dot(to, right)) < 1.9f) return; // the truck would stand in it
                     full += Mathf.Clamp01(1.4f - to.magnitude / 14f);
                 }
-                var place = new Left { Name = $"{how} {route.Name} {along:0} m, {beside:0} m aside", At = new Vector3(x, y, z), Yaw = yaw, Deep = inside };
+                var place = new LeftPlace { Name = $"{how} {route.Name} {along:0} m, {beside:0} m aside", At = new Vector3(x, y, z), Yaw = yaw, Deep = inside };
                 if (inside) deep.Add((full, place)); else found.Add(place);
             }
         }
