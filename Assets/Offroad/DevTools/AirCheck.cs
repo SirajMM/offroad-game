@@ -13,6 +13,8 @@ namespace Offroad
         {
             var air = Object.FindFirstObjectByType<AirSoundSource>();
             check.Report("there is air around the ear", air != null, "");
+            int trucks = Object.FindObjectsByType<TruckSoundSource>(FindObjectsSortMode.None).Length, airs = Object.FindObjectsByType<AirSoundSource>(FindObjectsSortMode.None).Length;
+            check.Report("truck and air are heard once each", trucks == 1 && airs == 1, $"{trucks} and {airs}");
             if (air == null) yield break;
             var follow = Camera.main.GetComponent<TruckCamera>();
             if (follow != null) follow.enabled = false; // the ear is put from place to place
