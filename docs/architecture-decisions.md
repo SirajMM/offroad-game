@@ -427,6 +427,6 @@ The truck has to know its parts before `GameSave` starts, so the save is looked 
 | Way | Judgement |
 |---|---|
 | **Work out in one step how deep a wheel sinks and what its spring then still presses, for the trailer only** | **Chosen.** Takes the cause away: nothing is smoothed, the depth is the same, step and solver stay. A method beside the old one, because one line more in the old one changed the bits of the truck in Unity |
-| The same for the truck at once | It has the same fault in sand and deep mud. But it would drive differently there, and that is for the owner to decide (D35) |
+| The same for the truck at once | It has the same fault in sand and deep mud. But it would drive differently there, and that is for the owner to decide (D35). Since then on trial for the truck too, switched off, with [figures of both](plans/steady-sinking.md) |
 | A shorter step | Tried without Unity with a tenth of it: it jumps as much. And it would change the truck |
 | Weaker dampers, or a limit on how fast the load may change | Hides it. The trailer would swing for longer everywhere, on ground that never trembled too |

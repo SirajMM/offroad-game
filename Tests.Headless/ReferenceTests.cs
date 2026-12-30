@@ -142,22 +142,11 @@ internal static partial class Program
         return best;
     }
 
-    /// <summary>
-    /// The sideways slope at which the wheels above carry nothing, as its tangent, which is also the sideways g. The body leans on its springs,
-    /// which moves the weight outwards. Good for the loaded truck; the empty one, heavier in front, tips a little earlier than this says.
-    /// </summary>
+    /// <summary>The sideways slope at which the wheels above carry nothing, as its tangent, which is also the sideways g.</summary>
     private static float Tipping(bool loaded)
     {
         VehicleSpec v = VehicleTests.Heavy;
-        SuspensionConfig s = SuspensionPreset.All[0].Suspension;
-        float mass = loaded ? v.DesignMass : v.KerbMass, height = Balance.Centre(loaded).Height, half = v.Axles[0].TrackWidth * 0.5f, tangent = 1f;
-        for (int i = 0; i < 50; i++)
-        {
-            float weight = mass * Mathx.Gravity / MathF.Sqrt(1f + tangent * tangent);
-            float difference = weight / (v.Axles.Length * SuspensionModel.SpringRate(s, v.DesignMass / 6f) * (1f + 2f * s.AntiRoll));
-            tangent = (half - height * difference / (2f * half)) / (height - v.RollAssist);
-        }
-        return tangent;
+        return (float)Math.Tan(new Offroad.WeightByHand(v, SuspensionPreset.All[0].Suspension, loaded ? v.DesignMass - v.KerbMass : 0f, v.Bed.Load.Y).Tips() * Math.PI / 180.0);
     }
 
     /// <summary>A wheel rolling at 10 m/s with a small slip along or to the side: how much force it gives, N for a slip of 1, and over how many metres 63 % of it build up.</summary>

@@ -245,8 +245,11 @@ namespace Offroad
             }
         }
 
-        /// <summary>It fell back onto its tail: nothing holds its ring, and its leg hangs more than 0.4 m above the ground.</summary>
-        public bool OnItsTail => !Coupled && !Physics.Raycast(_leg.transform.TransformPoint(_leg.center - Vector3.up * (_leg.size.y * 0.5f - 0.3f)), Vector3.down, 0.7f, groundMask, QueryTriggerInteraction.Ignore);
+        /// <summary>
+        /// It fell back onto its tail: nothing holds its ring, and its leg hangs more than 0.4 m above the ground, or its nose is up further than it could stand. With the
+        /// end of its rocker it lies back less far than that much, and still nobody could reach its ring.
+        /// </summary>
+        public bool OnItsTail => !Coupled && (NoseUp > TipsAt || !Physics.Raycast(_leg.transform.TransformPoint(_leg.center - Vector3.up * (_leg.size.y * 0.5f - 0.3f)), Vector3.down, 0.7f, groundMask, QueryTriggerInteraction.Ignore));
 
         /// <summary>What it does to the truck at the hook in the last step, N, in the axes of the world.</summary>
         public Vector3 PullOnTruck => -CouplingForce;

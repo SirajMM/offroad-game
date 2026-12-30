@@ -16,6 +16,12 @@ Newest first. Tags in brackets.
 - **New forest, on trial: less work for the same picture.** Far trees are painted only where they are and not on a whole empty sheet, and near trees before far ones. On a computer this saves no time that can
   be measured; on a phone it is not measured yet.
 - **Trees give way on the large map too,** with the line "Trees in the way" of development builds.
+- **The truck's wheels press evenly in sand and mud, on trial and switched off** (D35). Today their loads jump with every step there from about 3 m/s; with the trial they stay on the ground. A line in the settings of
+  development builds. It changes how the truck drives in soft ground, so it waits for the owner. [Before and after](docs/plans/steady-sinking.md).
+- **Fixed, on trial: the loaded trailer does not hop over humps in sand any more.** The rocker between its axles comes to a stop, as a real one does.
+- **The engine stalls when one starts off in too high a gear on a hill,** in the stall trial. Before, the clutch slipped for as long as one liked. [When it goes and when it dies](docs/plans/engine-stall.md).
+- **Measured soils, on trial: deep mud holds the truck more as it should.** The firm ground below it gives grip only to lugs that stand in it. [Figures](docs/plans/soil-pressure.md).
+- **Weight on each wheel and tipping checked for every cargo,** on the truck and on the trailer, against a calculation (A13). Nothing changed. [Figures](docs/results/2026-12-31-computer-weight-and-tipping.md).
 - **Fixed, on trial: the loaded trailer no longer trembles in sand.** It jumped from side to side with every step, 0.77 g to and fro; now 0.013 g while its wheels stay on the ground. They sank by a load that answered one step late.
   The truck was not changed. [How it was found](docs/results/2026-12-30-computer-trailer-trembling.md), and why the truck has a little of the same.
 - **The engine can stall, on trial and switched off** (part of A10). Third choice for the gears in the settings of development builds: too slow for the gear one holds, the engine dies. Let go of the pedal, change down, press again.

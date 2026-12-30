@@ -220,7 +220,7 @@ namespace Offroad
         /// <summary>A game without the trailer finds its cargo on the truck, and once.</summary>
         private IEnumerator Without(Job job)
         {
-            _behind.PutDown(new Vector3(-40f, 0f, 100f), 0f);
+            _behind.PutDown(new Vector3(-40f, 0f, 130f), 0f); // not onto the logs it has just lost: they would throw it up, and the new ones off
             _run.Resume(job, true, 0.9f, 20f, 0, true);
             yield return Settle(3f);
             _save.SaveNow();
