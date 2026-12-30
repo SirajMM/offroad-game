@@ -150,7 +150,7 @@ Shader "Trial/Tree"
                 half noise = Turnover(i.soft.r, i.positionCS.xy);
                 clip(min(noise - i.soft.a, i.sun.a - noise));
                 half4 picture = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv.xy);
-                half3 n = normalize(i.normalWS), along = normalize(cross(half3(0, 1, 0), n) + half3(0.001, 0, 0));
+                half3 n = normalize(i.normalWS), along = Along(n);
                 half2 bump = UnpackNormal(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, i.uv.xy)).xy;
                 n = normalize(n + (along * bump.x + half3(0, bump.y, 0)) * 1.3);
                 // Scales of bark, dark between them; what died long ago is grey and bare.

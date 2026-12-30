@@ -286,7 +286,7 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
         // Layers, all tilted by the same geology, broken into blocks.
         float2 wall = float2((p.x + p.z * other) * 0.7 / 24, (p.y + p.x * 0.10 + p.z * 0.06 + slope.x * 0.5) / 11);
         half4 layers = SAMPLE_TEXTURE2D_GRAD(_TrialBroad, sampler_TrialBroad, wall, float2((px.x + px.z * other) * 0.7 / 24, px.y / 11), float2((py.x + py.z * other) * 0.7 / 24, py.y / 11));
-        half3 along = normalize(half3(n.z, 0, -n.x) + half3(0.001, 0, 0));
+        half3 along = Along(n);
         stone = Deepen(stone, 0.42) * half3(0.40, 0.365, 0.33) * (0.42 + 0.95 * layers.a) * (0.8 + 0.4 * broad.b);
         // Dust and a little growth lie on the ledges.
         half ledge = saturate((layers.g - 0.56) * 5) * saturate(n.y * 1.6);
@@ -307,7 +307,7 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
 
     Ground g;
     g.albedo = albedo;
-    g.normal = normalize(normal);
+    g.normal = SafeNormalize(normal);
     g.open = lerp(1, 0.62 + 0.38 * broad.b * 1.6, 0.6) * lerp(1, 0.8, grown * (1 - far));
     #if defined(_LAND)
     g.open *= hollow;

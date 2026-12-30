@@ -11,6 +11,9 @@ float4 _TrialTruck, _TrialTruckWay;
 float4 _TrialWheels[6]; // where wheels stand, w: how wide they push plants aside
 float4 _TrialForest; // which of the parts that share a shader are on: x road, y shade of the trees, z forest floor
 
+// A level way along a face. Not in half: on a level face only the 0.001 is left, and a phone rounds its square to nothing and divides by it.
+half3 Along(float3 n) { return (half3)normalize(float3(n.z + 0.001, 0, -n.x)); }
+
 half3 SoftLight(half3 n)
 {
     return n.y > 0 ? lerp(_TrialSides.rgb, _TrialSky.rgb, n.y) : lerp(_TrialSides.rgb, _TrialGround.rgb, -n.y);
