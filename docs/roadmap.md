@@ -67,7 +67,7 @@ Nothing here may be cut or made simpler: [vision](vision.md#the-simulation-is-ne
 | A14 | **(V)** A soil model with sources: moisture, repeated passes, ground pressure | Open | A1, T8 |
 | A15 | One snow formula for grip and picture | Open | D |
 | A16 | **(N)** Water that resists and lifts, and an engine that takes it in | Open | D3 |
-| A17 | **(V)** Physics that stays exact far from the middle of the map | Open | D6 |
+| A17 | **(V)** Physics that stays exact far from the middle of the map | Open; a trial on a computer says 2 by 2 km need nothing for it ([plan](plans/large-map.md)) | D6 |
 | A18 | **(N)** The world stays as it was left: ruts, moved things, water | Open | D2 |
 
 ## 2. The workstreams
@@ -138,7 +138,7 @@ fixes: simpler far trees and mud, resolution that adapts, buttons for several fi
 | D5 | Weather, day and night | Open | C9 |
 | D6 | **(V)** Maps cut into cells that load and unload around the truck, without stops | Open | D8 |
 | D7 | **(V)** Tools to make landscapes by hand, on top of what the code generates | Open | D8 |
-| D8 | **(V)** First: a trial with one map of 2 by 2 km, measured on a fast and a mid-range phone | Open | T9 |
+| D8 | **(V)** First: a trial with one map of 2 by 2 km, measured on a fast and a mid-range phone | Trial runs on a computer, phones not measured ([plan](plans/large-map.md)) | T9 |
 
 ### E. Sound
 
