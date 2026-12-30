@@ -21,11 +21,11 @@ namespace Offroad
         private static TrailerUse _use;
         private static DeliveryRun _run;
         private static Land _land;
-        private static Bumps _bumps;
+        private static KnockWatch _bumps;
         private static TrailerController Trailer => _use.Trailer;
 
         /// <summary>What the bodies of truck and trailer ran against.</summary>
-        private class Bumps : MonoBehaviour
+        private class KnockWatch : MonoBehaviour
         {
             public float Hardest;
             public string Into = "nothing";
@@ -43,6 +43,9 @@ namespace Offroad
         {
             public float Fold, Lean, Nose, Beside, Truck, Slow, Clock;
             public bool Arrived;
+            /// <summary>Of a picture where the wheels of the trailer are furthest beside the road, and how far they were in the last one, m.</summary>
+            public string Name;
+            public float Seen = 0.2f;
             public string Text => $"{Clock:0} s, folded up to {Fold:0} degrees, trailer leaning up to {Lean:0} and climbing up to {Nose:0}, its wheels up to {Beside:0.0} m beside the road, those of the truck {Truck:0.0} m, {Slow:0} s slower than walking";
         }
 
@@ -61,7 +64,7 @@ namespace Offroad
             yield return null;
             _truck.GetComponent<TruckSetup>().Use(SuspensionPreset.All[0]);
             _truck.GetComponent<TruckSetup>().SetLogs(0);
-            _bumps = Trailer.gameObject.AddComponent<Bumps>();
+            _bumps = Trailer.gameObject.AddComponent<KnockWatch>();
             string[] parts = what == "" ? new[] { "room", "roads", "jobs" } : what.Split('+');
             Time.timeScale = 5f;
             if (parts.Contains("room")) yield return Room();
@@ -128,6 +131,11 @@ namespace Offroad
                 trip.Nose = Mathf.Max(trip.Nose, Mathf.Abs(Mathf.Asin(Mathf.Clamp(r.forward.y, -1f, 1f)) * Mathf.Rad2Deg));
                 if (_truck.Speed < 0.8f) trip.Slow += Time.fixedDeltaTime;
                 for (int i = 0; i < Trailer.WheelCount; i++) trip.Beside = Mathf.Max(trip.Beside, Beside(Trailer.Under(i)));
+                if (trip.Name != null && trip.Beside > trip.Seen + 0.1f)
+                {
+                    trip.Seen = trip.Beside;
+                    _check.TakePicture(trip.Name, r.position - r.forward * 11f + Vector3.up * 5f, r.position + r.forward * 3f); // the last one stays: the tightest place
+                }
                 for (int i = 0; i < 6; i++) trip.Truck = Mathf.Max(trip.Truck, Beside(t.TransformPoint(i % 2 == 0 ? -1.05f : 1.05f, 0f, i < 2 ? 2.7f : i < 4 ? -1.25f : -2.65f)));
             }
             trip.Clock += pilot.Clock;
@@ -150,12 +158,12 @@ namespace Offroad
         private static IEnumerator Road(int number, int way)
         {
             Route road = _land.Routes[number];
-            float load = _run.jobs.All.Where(j => (j.From.Route == number || j.To.Route == number) && j.Cargo.Mass <= Trailer.spec.MostLoad).Max(j => j.Cargo.Mass), begin = way > 0 ? 20f : road.Length - 20f;
+            float load = _run.jobs.All.Where(j => (j.From.Route == number || j.To.Route == number) && j.Cargo.Mass <= Trailer.spec.MostLoad).Max(j => j.Cargo.Mass), begin = way > 0 ? 2f : road.Length - 2f; // the trailer still on the flat field
             road.Sample(begin, out float x, out _, out float z, out float dx, out float dz);
             yield return Stand(x, z, Mathf.Atan2(dx * way, dz * way) * Mathf.Rad2Deg);
             Trailer.SetLoad(load);
             yield return Hold(2f);
-            var trip = new Trip();
+            var trip = new Trip { Name = $"towing-road{number + 1}{(way > 0 ? "a" : "b")}-tightest" };
             JobPilot pilot = Pilot(_run.jobs.Stops.First(s => s.Route < 0), way);
             float most = 0f;
             yield return Drive(pilot, () =>
