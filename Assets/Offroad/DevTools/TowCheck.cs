@@ -133,7 +133,7 @@ namespace Offroad
                 yield return step;
                 if (_truck.Speed < 0.8f) trip.Slow += Time.fixedDeltaTime;
                 CargoState cargo = _run.Delivery.State;
-                if (cargo == null && had != null) Debug.Log($"DRIVECHECK the cargo is gone: {had.Condition * 100f:0} % whole, strain {had.Strain:0.00}, {pilot.Clock:0.0} s, trailer at {r.position}, moving {was} and now {Trailer.Body.linearVelocity}, turning {spun} and now {Trailer.Body.angularVelocity}, {Trailer.NoseUp:0} degrees up, leaning {trip.Lean:0}, truck {_truck.Speed:0.0} m/s, wheels down {Enumerable.Range(0, Trailer.WheelCount).Count(i => Trailer.Wheels[i].Grounded)}, gap {Trailer.Gap:0.000}");
+                if (cargo == null && had != null) Debug.Log($"DRIVECHECK the cargo is gone: lost {had.Lost} {string.Join(" ", typeof(CargoState).GetFields(System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Select(f => $"{f.Name} {f.GetValue(had):0.00}"))}, {had.Condition * 100f:0} % whole, strain {had.Strain:0.00}, {pilot.Clock:0.0} s, trailer at {r.position}, moving {was} and now {Trailer.Body.linearVelocity}, turning {spun} and now {Trailer.Body.angularVelocity}, {Trailer.NoseUp:0} degrees up, leaning {trip.Lean:0}, truck {_truck.Speed:0.0} m/s, wheels down {Enumerable.Range(0, Trailer.WheelCount).Count(i => Trailer.Wheels[i].Grounded)}, gap {Trailer.Gap:0.000}");
                 (had, was, spun) = (cargo, Trailer.Body.linearVelocity, Trailer.Body.angularVelocity);
                 if (cargo != null && (cargo.Strain > trip.Strain || cargo.Condition < trip.Whole - 0.1f))
                 {

@@ -233,19 +233,8 @@ namespace Offroad
             }
         }
 
-        /// <summary>It fell back onto its tail, and its ring is high in the air: it leans back from the ground under its wheels. On its leg it lies along it.</summary>
-        public bool OnItsTail
-        {
-            get
-            {
-                if (Coupled) return false;
-                Vector3 along = Vector3.zero;
-                float middle = 0f;
-                for (int i = 0; i < _wheels.Length; i++) middle += Mount(i).z / _wheels.Length;
-                for (int i = 0; i < _wheels.Length; i++) along += Under(i) * (Mount(i).z - middle);
-                return Vector3.Angle(along, transform.forward) > 8f && transform.InverseTransformDirection(along).y < 0f;
-            }
-        }
+        /// <summary>It fell back onto its tail: nothing holds its ring, and its leg hangs more than 0.4 m above the ground.</summary>
+        public bool OnItsTail => !Coupled && !Physics.Raycast(_leg.transform.TransformPoint(_leg.center - Vector3.up * (_leg.size.y * 0.5f - 0.3f)), Vector3.down, 0.7f, groundMask, QueryTriggerInteraction.Ignore);
 
         /// <summary>What it does to the truck at the hook in the last step, N, in the axes of the world.</summary>
         public Vector3 PullOnTruck => -CouplingForce;
