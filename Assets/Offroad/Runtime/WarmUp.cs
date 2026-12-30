@@ -13,9 +13,10 @@ namespace Offroad
     {
         public static bool Done { get; private set; } = true;
 
-        public static void Begin(Camera view, Core.Land land)
+        /// <param name="anywhere">On a computer too, for a test.</param>
+        public static void Begin(Camera view, Core.Land land, bool anywhere = false)
         {
-            if (!Application.isMobilePlatform) return;
+            if (!Application.isMobilePlatform && !anywhere) return;
             Done = false;
             var warm = view.gameObject.AddComponent<WarmUp>();
             warm.StartCoroutine(warm.Run(view, land));
@@ -28,7 +29,8 @@ namespace Offroad
             follow.enabled = false;
             yield return null; // everything has started
             float far = view.farClipPlane, shadows = pipeline.shadowDistance, detail = QualitySettings.lodBias;
-            foreach (ParticleSystem system in FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None)) system.Emit(1);
+            ParticleSystem[] effects = FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None);
+            foreach (ParticleSystem effect in effects) effect.Emit(1);
             view.orthographic = true;
             view.orthographicSize = Mathf.Max(land.MaxX - land.MinX, land.MaxZ - land.MinZ) * 0.5f;
             view.farClipPlane = 1500f;
@@ -43,6 +45,9 @@ namespace Offroad
             view.farClipPlane = far;
             view.orthographic = false;
             follow.enabled = true;
+            // Time stands still in the menu: what was sent out would hang there as a white ball under the truck.
+            foreach (ParticleSystem effect in effects)
+                if (effect != null) effect.Clear();
             yield return null;
             Done = true;
             Destroy(this);
