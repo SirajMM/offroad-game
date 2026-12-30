@@ -195,6 +195,7 @@ namespace Offroad
                 case Stage.Baking:
                     cell.Piece.Collider.sharedMesh = cell.Mesh;
                     cell.Piece.Collider.enabled = true;
+                    if (cell.Piece.Collider.sharedMesh != cell.Mesh) Debug.LogError($"Large land: {cell.Id} has no collider, mesh {(cell.Mesh == null ? "gone" : "there")}.");
                     cell.Stage = Stage.Ready;
                     Made++;
                     break;
@@ -258,8 +259,9 @@ namespace Offroad
             (float x, float z) = _tree.Corner(cell.Id);
             piece.Object.name = "Land " + cell.Id;
             piece.Object.transform.localPosition = new Vector3(x, 0f, z);
-            Mesh mesh = piece.Mesh;
-            mesh.Clear();
+            var mesh = new Mesh { name = "Land" }; // never one that was used before: see docs/plans/large-map.md
+            piece.Mesh = mesh;
+            piece.Object.GetComponent<MeshFilter>().sharedMesh = mesh;
             mesh.SetVertices(cell.Shape.Vertices);
             mesh.SetNormals(cell.Shape.Normals);
             mesh.SetColors(cell.Shape.Colors);
@@ -273,11 +275,9 @@ namespace Offroad
         {
             var o = new GameObject("Land", typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));
             o.transform.SetParent(transform, false);
-            var piece = new Piece { Object = o, Picture = o.GetComponent<MeshRenderer>(), Collider = o.GetComponent<MeshCollider>(), Mesh = new Mesh { name = "Land" } };
-            piece.Mesh.MarkDynamic();
+            var piece = new Piece { Object = o, Picture = o.GetComponent<MeshRenderer>(), Collider = o.GetComponent<MeshCollider>() };
             piece.Picture.sharedMaterial = material;
             piece.Picture.enabled = piece.Collider.enabled = false;
-            o.GetComponent<MeshFilter>().sharedMesh = piece.Mesh;
             return piece;
         }
 
@@ -308,6 +308,7 @@ namespace Offroad
             if (cell.Piece == null) return;
             cell.Piece.Picture.enabled = cell.Piece.Collider.enabled = false;
             cell.Piece.Collider.sharedMesh = null;
+            Destroy(cell.Piece.Mesh);
             _free.Push(cell.Piece);
         }
 
@@ -315,7 +316,6 @@ namespace Offroad
         {
             foreach (Cell cell in _cells.Values) try { cell.Work?.Wait(); } catch (AggregateException e) { Debug.LogException(e); }
             foreach (Cell cell in _cells.Values) if (cell.Piece != null) Destroy(cell.Piece.Mesh);
-            foreach (Piece piece in _free) Destroy(piece.Mesh);
         }
     }
 }

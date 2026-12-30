@@ -159,7 +159,7 @@ namespace Offroad
                 yield return Follow(way, From, Length, track);
                 if (track == one)
                 {
-                    _check.Report("the truck drives over the seams by itself", track.Count > 500 && _stream.Late == 0 && _stream.Made > 20, $"{Length:0} m in {track.Count / 100f:0} s, {_stream.Made} squares made on the way, {_stream.Late} at the last moment");
+                    _check.Report("the truck drives over the seams by itself", track.Count > 500 && track.Count < 12000 && _stream.Late == 0 && _stream.Made > 20, $"{Length:0} m in {track.Count / 100f:0} s, {_stream.Made} squares made on the way, {_stream.Late} at the last moment");
                     Vector3 p = _truck.transform.position;
                     _check.TakePicture("world-1-truck", p + _truck.transform.rotation * new Vector3(6f, 4f, -13f), p + _truck.transform.forward * 12f);
                     _check.TakePicture("world-2-far", p + new Vector3(0f, 70f, -90f), p + new Vector3(60f, 0f, 200f));
