@@ -208,6 +208,13 @@ on the phone: **new truck, new forest and new tyres on.** The drives of 29 Decem
 | Graphics chip / main thread there | 12 to 15 / 8 to 9 ms | 18.2 / 11.8 ms |
 | Memory altogether (PSS) | 684 MB | 844 MB, level for 10 minutes |
 
+### Test app 19 on the same phone, two hours later
+
+The resolution now moves during ten minutes of jobs, between 65 and 85 %; before it stayed at 85 % after "New game". **60 pictures a second on average (58.7 to 60 by the minute), 0.7 % late, GPU 14.2 ms, main thread
+10.5 ms.** This is not a measure of the changes: Android ran the graphics chip at 401 to 615 MHz, with app 18 at 295. It shows what the same picture does when the phone allows more, and what that costs: 43.5 °C at the
+surface and heat level 2 after ten minutes, 40.7 °C and level 1 before. What the corrected light on the ground costs is therefore still open
+([log](results/2026-12-30-galaxy-s23-ultra-app-19.txt)).
+
 - **The 60 of the target is missed** with the three trials on. The graphics chip sets the speed: it stood at 295 MHz of 719 and was 90 to 93 % busy; the phone gave no more, with thermal status 0 and 1.
 - One physics step: 0.96 ms on average, within its budget. The game kept real time. The scripted drive is the same to the bit (`568420cd`).
 - The new driving display adds no garbage and about 70 draw calls while driving; its time was not measured.

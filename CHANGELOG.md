@@ -8,7 +8,7 @@ Newest first. Tags in brackets.
   less sharp than the last one ended.
 - **Fixed on phones: no white ball under the truck in the menu.** Behind the loading page each effect sends out one grain, so that the phone has drawn it once; now it is taken away again.
 - **Fixed, in test builds only: white points on the new ground and the new truck** that the glow made into balls of light. They came from pixels at the edge of flat triangles, up to 30,000 times as bright as they
-  should be, and from the sun mirrored in rivets, handles and lamp glasses.
+  should be, and from the sun mirrored in rivets, handles and lamp glasses. On a real phone a few points of level rock and wood were not a number at all; changed as well, not yet run on a phone.
 - **Trees give way where they hide the truck, on trial and switched off** (part of C10). A line in the settings of development builds. Only the picture changes: the tree keeps its body, its shadow and its use for
   the winch. Trunks no longer pull the camera close. Not measured on a phone.
 - **Fixed, in test builds only:** truck and air were heard twice since two branches were joined on 30 December. Not in `main`.
