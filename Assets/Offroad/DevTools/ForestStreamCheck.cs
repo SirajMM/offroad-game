@@ -492,7 +492,7 @@ namespace Offroad
                 int same = 0;
                 float apart = 0f;
                 for (int i = 0; i < tracks[0].Count; i++) { if (tracks[0][i].Equals(tracks[n][i]) && same == i) same++; apart = Mathf.Max(apart, Vector3.Distance(tracks[0][i], tracks[n][i])); }
-                _check.Report($"{(rock ? "over the rock" : "against the trunk")} it goes the same way {(n == 1 ? "when its collider was elsewhere before" : "with everything loaded")}", same == tracks[0].Count, $"{same} of {tracks[0].Count} steps the same to the bit, at most {apart * 1000f:0.000} mm apart");
+                _check.Report($"{(rock ? "over the rock" : "against the trunk")} it goes the same way {(n == 1 ? "when its collider was elsewhere before" : "with everything loaded")}", same == tracks[0].Count, $"{same} of {tracks[0].Count} steps the same to the bit, at most {apart * 1000f:0.000} mm apart, checksum {WorldCheck.Sum(tracks[n]):x16}");
             }
         }
 

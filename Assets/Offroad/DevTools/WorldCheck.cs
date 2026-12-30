@@ -190,10 +190,19 @@ namespace Offroad
                 }
             }
             WorldDriver one = drives[0];
-            _check.Report("the truck drives over the seams by itself", one.Arrived && one.Late == 0 && one.Made > 20, $"{WorldDriver.Length:0} m in {one.Track.Count / 100f:0} s, {one.Made} squares made on the way, {one.Late} at the last moment");
+            _check.Report("the truck drives over the seams by itself", one.Arrived && one.Late == 0 && one.Made > 20, $"{WorldDriver.Length:0} m in {one.Track.Count / 100f:0} s, {one.Made} squares made on the way, {one.Late} at the last moment, checksum {Sum(one.Track):x16}");
             Compare("the same drive again goes the same way", one, drives[1]);
             _check.Report("with everything there from the start nothing is made on the way", drives[2].Made == 0, $"{drives[2].Made} squares made");
             Compare("and that drive goes the same way too", one, drives[2]);
+        }
+
+        /// <summary>One number for a whole drive, to compare it with that of another version of the game.</summary>
+        internal static ulong Sum(System.Collections.Generic.List<Vector3> track)
+        {
+            ulong sum = 14695981039346656037;
+            foreach (Vector3 p in track)
+                for (int i = 0; i < 3; i++) sum = unchecked((sum ^ (uint)System.BitConverter.SingleToInt32Bits(p[i])) * 1099511628211);
+            return sum;
         }
 
         private static void Compare(string name, WorldDriver one, WorldDriver other)
