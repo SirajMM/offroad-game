@@ -44,6 +44,7 @@ namespace Offroad
         public const string Km = "KM/H", Mph = "MPH", AllWheel = "AWD", DiffLock = "LOCK", ParkBrake = "PARK", Auto = "AUTO", Low = "LOW", High = "HIGH", Neutral = "NEUTRAL";
         public const string Drive = "DRIVE", Brake = "BRAKE · BACK", Load = "LOAD", Unload = "UNLOAD";
         public const string PickUp = "Pick up at the {0}", TakeTo = "Take it to the {0}", At = "At the {0}", StopHere = "Stop here: {0}", LoadingCargo = "Loading...", UnloadingCargo = "Unloading...";
+        public const string AtTrailer = "At the {0}: loads the trailer", TrailerHere = "Drive on: the trailer has to stand here", HookFirst = "Your cargo is on the trailer: hook it up";
         public const string Free = "FREE DRIVING", FreeNote = "Tap for jobs", OnRoute = "{0:0} of {1:0} m", RouteDone = "Driven to the end";
         public const string Metres = "{0} m", Percent = "{0} %", Centimetres = "cm", SomeCentimetres = "{0} cm", Tonnes = "{0:0.0} t", Time = "{0}:{1:00}";
         public const string Cable = "CABLE {0} m", Pull = "{0:1} t pull", Loose = "Cable loose", Stalled = "Too heavy, stalled", PullIn = "PULL IN", LetOut = "LET OUT", Unhook = "UNHOOK";
@@ -94,7 +95,8 @@ namespace Offroad
         public const string Gears = "Gears", GearsNote = "On trial. By hand: two more buttons, or keys 1 and 2",  GearUp = "GEAR +", GearDown = "GEAR -";
         public const string Size = "Control size", SizeNote = "Buttons, steering and pedals";
         public const string View = "Camera", ViewNote = "Or tap the picture twice. Cab: new truck only";
-        public const string Trailer = "Trailer", TrailerNote = "On trial. Stands beside the start; back up to it and press HOOK UP";
+        public const string Trailer = "Trailer", TrailerNote = "On trial. Stands beside the start; back up to it and press HOOK UP. For jobs: their cargo goes onto it";
+        public const string TrailerFull = "The cargo of your job lies on it. Deliver it or give the job up first.";
         public const string LooseCargo = "Loose cargo", LooseCargoNote = "On trial. From the next loading on, cargo slides when it is thrown about";
         public const string BentCable = "Winch cable", BentCableNote = "On trial. From the next hooking on, it lies against trees instead of going through them";
         public const string Resolution = "Automatic resolution", ResolutionNote = "Draws less sharply when the phone gets slow. Off: stays as it is now";
@@ -116,6 +118,7 @@ namespace Offroad
             LevelChoices = { "SAVING", "USUAL", "FINE" },
             ViewChoices = { "BEHIND", "WHEEL", "CAB" },
             ClearChoices = { "STAY", "GIVE WAY" },
+            TrailerChoices = { "OFF", "EMPTY", "FOR JOBS" },
             GearChoices = { "TRUCK", "BY HAND" }, TimeChoices = { "DAY", "EVENING", "NIGHT" },
             RutChoices = { "OFF", "ON", "NEW SOIL" };
     }

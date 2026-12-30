@@ -303,6 +303,8 @@ namespace Offroad.Trial
             bool air = Has(GroundPart.Air), firs = Has(GroundPart.Firs);
             bool road = Has(GroundPart.Road), shade = Has(GroundPart.Shade), grove = Has(GroundPart.Trees) && _grove != null;
             foreach ((Renderer r, Material today, Material fresh) in _land) r.sharedMaterial = Has(GroundPart.Land) || road || shade ? fresh : today;
+            bool ground = Has(GroundPart.Land) || road || shade;
+            DrawGround(ground ? GroundLast : 2000, ground);
             Shader.SetGlobalVector(ForestId, new Vector4(road ? 1f : 0f, shade ? 1f : 0f, Has(GroundPart.Floor) ? 1f : 0f, 0f));
             _mist = shade ? 0.0052f : 0f;
             if (_floor != null) { _floor.Shades = shade; _floor.Show(Has(GroundPart.Floor), Has(GroundPart.Cover)); }
@@ -329,7 +331,8 @@ namespace Offroad.Trial
 
         /// <summary>
         /// The ground is drawn after truck, plants and trees, because a point of it costs more than one of any of them: what they cover is then not worked out.
-        /// Before the dark rounds below things (2470), which are laid over it. Changes no picture.
+        /// Before the dark rounds below things (2470), which are laid over it. How far away it is, is drawn before everything, so that it still hides what is behind
+        /// it. Changes no picture; the test "order" compares the ways.
         /// </summary>
         public const int GroundLast = 2460;
 

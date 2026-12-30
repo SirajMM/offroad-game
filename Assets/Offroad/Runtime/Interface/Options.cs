@@ -24,7 +24,7 @@ namespace Offroad
             new Rule { Name = "View", Most = 2, Usual = 0 },
             new Rule { Name = "GearsByHand", Most = 1, Usual = 0 },
             new Rule { Name = "DayTime", Most = 2, Usual = 0 }, new Rule { Name = "Rain", Most = 1, Usual = 0 },
-            new Rule { Name = "Trailer", Most = 1, Usual = 0 },
+            new Rule { Name = "Trailer", Most = 2, Usual = 0 },
             new Rule { Name = "LooseCargo", Most = 1, Usual = 0 }, new Rule { Name = "BentCable", Most = 1, Usual = 0 }, new Rule { Name = "ClearView", Most = 1, Usual = 0 },
         };
 

@@ -78,14 +78,15 @@ namespace Offroad
 
             Stop goal = now.Goal;
             Vector3 at = _run.truck.transform.position;
-            bool handling = now.Stage == Stage.Loading || now.Stage == Stage.Unloading, near = goal.Near(at.x, at.z);
-            int step = (int)now.Stage * 4 + (near ? _run.CanHandle ? 2 : 1 : 0);
+            bool handling = now.Stage == Stage.Loading || now.Stage == Stage.Unloading, there = _run.CarrierThere, near = there || goal.Near(at.x, at.z);
+            // 0 on the way, 1 there but driving, 2 can be loaded or unloaded, 3 the same with the trailer; 4 only the truck is there, 5 the trailer was left behind.
+            int what = _run.LeftBehind ? 5 : !near ? 0 : !there ? 4 : !_run.CanHandle ? 1 : _run.ByTrailer && now.Stage == Stage.ToPickup ? 3 : 2, step = (int)now.Stage * 8 + what;
             if (step != _shownStep)
             {
                 _shownStep = step;
                 _title.text = _job.Name;
                 _step.text = now.Stage == Stage.Loading ? Texts.LoadingCargo : now.Stage == Stage.Unloading ? Texts.UnloadingCargo
-                    : string.Format(near ? _run.CanHandle ? Texts.At : Texts.StopHere : now.Stage == Stage.ToPickup ? Texts.PickUp : Texts.TakeTo, goal.Name);
+                    : string.Format(what == 5 ? Texts.HookFirst : what == 4 ? Texts.TrailerHere : what == 3 ? Texts.AtTrailer : what == 2 ? Texts.At : what == 1 ? Texts.StopHere : now.Stage == Stage.ToPickup ? Texts.PickUp : Texts.TakeTo, goal.Name);
                 _shownFar = _shownWhole = _shownTime = -1;
                 Third(true, now.State != null || handling);
                 if (now.State == null && !handling) _whole.text = "";

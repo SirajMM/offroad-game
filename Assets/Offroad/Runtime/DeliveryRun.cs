@@ -14,8 +14,9 @@ namespace Offroad
         public Jobs jobs;
         /// <summary>Null in releases, while the trailer is on trial.</summary>
         public TrailerUse trailer;
-        /// <summary>On trial and chosen by a test only: with a trailer on the hook the cargo goes onto it. docs/plans/trailer-delivery.md.</summary>
-        public static bool ToTrailer { get; set; }
+        /// <summary>On trial: with a trailer on the hook the cargo goes onto it. Third choice of its line in the settings, or a test. docs/plans/trailer-delivery.md.</summary>
+        public static bool ToTrailer { get => _toTrailer || Options.Get(Option.Trailer) == 2; set => _toTrailer = value; }
+        private static bool _toTrailer;
         /// <summary>The cargo of this job lies on the trailer, or is being put there.</summary>
         public bool OnTrailer { get; private set; }
 
@@ -73,7 +74,7 @@ namespace Offroad
 
         public void GiveUp()
         {
-            if (Delivery.HasCargo) Empty();
+            if (Delivery.HasCargo || Delivery.Stage == Stage.Loading) Empty(); // also what was put there so far
             Delivery.GiveUp();
             Way = null;
             Changed?.Invoke();
@@ -100,8 +101,24 @@ namespace Offroad
         {
             get
             {
-                (Vector3 at, float speed) = Carrier(Delivery.HasCargo ? OnTrailer : Suits(Delivery.Job));
+                (Vector3 at, float speed) = Carrier(ByTrailer);
                 return Delivery.CanHandle(at.x, at.z, speed);
+            }
+        }
+
+        /// <summary>The trailer carries the cargo of this job, or would if it were loaded now.</summary>
+        public bool ByTrailer => Delivery.HasCargo || Delivery.Stage == Stage.Loading ? OnTrailer : Suits(Delivery.Job);
+
+        /// <summary>The cargo lies on a trailer that does not hang on the hook.</summary>
+        public bool LeftBehind => Delivery.HasCargo && OnTrailer && (Trailer == null || !Trailer.Locked);
+
+        /// <summary>What carries the cargo is at the goal, whether it stands still or not.</summary>
+        public bool CarrierThere
+        {
+            get
+            {
+                (Vector3 at, float _) = Carrier(ByTrailer);
+                return Delivery.Goal != null && Delivery.Goal.Near(at.x, at.z);
             }
         }
 

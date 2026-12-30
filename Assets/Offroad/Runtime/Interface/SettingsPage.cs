@@ -18,6 +18,7 @@ namespace Offroad
             public Press[] Choices;
             public TMP_Text[] Words;
             public Image Line;
+            public string Usual;
         }
 
         private static readonly string[] Groups = NewInterface.CanChange ? new[] { Texts.Controls, Texts.Picture, Texts.Reading, Texts.TrialTruck, Texts.TrialPlace, Texts.TrialLoad } : new[] { Texts.Controls, Texts.Picture, Texts.Reading };
@@ -32,6 +33,8 @@ namespace Offroad
         private int _group;
 
         public event Action Back;
+        /// <summary>Why a choice cannot be made now, or null. It is said in the place of the note.</summary>
+        public Func<Option, int, string> Refuse;
         /// <summary>In the editor and development builds only.</summary>
         public event Action OldInterface;
 
@@ -57,7 +60,7 @@ namespace Offroad
             Add(0, Option.ControlSize, Texts.Size, Texts.SizeNote, Texts.SizeChoices);
             if (NewInterface.CanChange) Add(3, Option.View, Texts.View, Texts.ViewNote, Texts.ViewChoices);
             if (NewInterface.CanChange) Add(3, Option.GearsByHand, Texts.Gears, Texts.GearsNote, Texts.GearChoices);
-            if (NewInterface.CanChange) Add(5, Option.Trailer, Texts.Trailer, Texts.TrailerNote, Texts.OffOn);
+            if (NewInterface.CanChange) Add(5, Option.Trailer, Texts.Trailer, Texts.TrailerNote, Texts.TrailerChoices);
             if (NewInterface.CanChange) Add(5, Option.LooseCargo, Texts.LooseCargo, Texts.LooseCargoNote, Texts.OffOn);
             if (NewInterface.CanChange) Add(5, Option.BentCable, Texts.BentCable, Texts.BentCableNote, Texts.OffOn);
             if (Application.isMobilePlatform) Add(1, Option.AutoResolution, Texts.Resolution, Texts.ResolutionNote, Texts.OffOn); // it does nothing on a computer
@@ -78,7 +81,7 @@ namespace Offroad
 
         private void Add(int group, Option option, string name, string note, string[] choices, bool ofInterface = false)
         {
-            var row = new Row { Group = group, Option = option, Interface = ofInterface, Choices = new Press[choices.Length], Words = new TMP_Text[choices.Length] };
+            var row = new Row { Group = group, Option = option, Interface = ofInterface, Usual = note, Choices = new Press[choices.Length], Words = new TMP_Text[choices.Length] };
             row.Name = Ui.Write(Inside, name, 16f, Look.Text);
             row.Note = Ui.Write(Inside, note, Look.Small, Look.Quiet, TextAlignmentOptions.TopLeft);
             row.Note.textWrappingMode = TextWrappingModes.Normal;
@@ -98,11 +101,15 @@ namespace Offroad
         private void Turn(int group)
         {
             _group = group;
+            foreach (Row row in _rows) row.Note.text = row.Usual;
             Arrange();
         }
 
         private void Choose(Row row, int choice)
         {
+            string why = row.Interface ? null : Refuse?.Invoke(row.Option, choice);
+            row.Note.text = why ?? row.Usual;
+            if (why != null) return;
             if (!row.Interface) Options.Set(row.Option, choice); // tells everybody, this page too
             else if (choice == 0) OldInterface?.Invoke();
         }

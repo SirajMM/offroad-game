@@ -45,7 +45,7 @@ namespace Offroad
             yield return Tap("Pause");
             yield return Tap(Texts.Settings);
             yield return Tap(Texts.TrialLoad);
-            yield return Tap(Texts.Trailer + " " + Texts.OffOn[1]);
+            yield return Tap(Texts.Trailer + " " + Texts.TrailerChoices[1]);
             yield return Tap("Back");
             yield return Tap(Texts.DriveOn);
             yield return Drive(2f);
@@ -162,11 +162,85 @@ namespace Offroad
                 _use.Trailer.PutDown(new Vector3(0f, 0f, 44f), 0f);
             }
 
+            yield return JobWithTrailer();
+
             // Off again: gone, and the truck does not notice.
             Options.Set(Option.Trailer, 0);
             yield return null;
             yield return null;
             Report("switched off again it is gone", _use.Trailer == null && Object.FindFirstObjectByType<TrailerController>() == null && Button(Texts.HookUp) == null, "");
+        }
+
+        private bool Reads(string text) => Object.FindObjectsByType<TMPro.TMP_Text>(FindObjectsSortMode.None).Any(t => t.text == text);
+
+        private IEnumerator Choose(int choice)
+        {
+            yield return Tap("Pause");
+            yield return Tap(Texts.Settings);
+            yield return Tap(Texts.TrialLoad);
+            yield return Tap(Texts.Trailer + " " + Texts.TrailerChoices[choice]);
+        }
+
+        private IEnumerator Leave()
+        {
+            yield return Tap("Back");
+            yield return Tap(Texts.DriveOn);
+            yield return Drive(1f);
+        }
+
+        /// <summary>What a player reads and can do on a delivery with the trailer. How it drives there is in "save-towed".</summary>
+        private IEnumerator JobWithTrailer()
+        {
+            DeliveryRun run = Work;
+            Job job = All.First(j => j.From.Route < 0 && j.Cargo.Mass < _use.Trailer.spec.MostLoad);
+            string at = string.Format(Texts.AtTrailer, job.From.Name);
+            IEnumerator Stop(float ahead) // both on flat ground in one line, the truck this far past the place
+            {
+                if (_use.Trailer.Coupled) _use.Trailer.Uncouple();
+                _screens.truck.MoveTo(new Vector3(job.From.X + ahead, 0f, job.From.Z), 90f);
+                run.Moved();
+                _use.Trailer.StandBehind(_screens.truck, TrailerBuilder.Hitch, 0.05f);
+                yield return Drive(3f, 2f);
+                _use.Press();
+                yield return Drive(4f, 2f);
+            }
+
+            run.Take(job);
+            yield return Stop(5f);
+            Report("chosen without jobs, the truck is loaded as before", _use.Trailer.Locked && !run.ByTrailer && run.CanHandle && Reads(string.Format(Texts.At, job.From.Name)), "");
+            yield return Choose(2);
+            yield return Leave();
+            Report("chosen for jobs, the card says that the trailer is loaded", run.ByTrailer && run.CanHandle && Reads(at), $"trailer {Vector3.Distance(_use.Trailer.transform.position, new Vector3(job.From.X, 0f, job.From.Z)):0.0} m from the place");
+            yield return Snap("23-trailer-job", true);
+            yield return Stop(-4f);
+            Report("with only the truck there, it says that the trailer has to stand there", !run.CanHandle && Reads(Texts.TrailerHere) && Button("Load") == null, "");
+            yield return Stop(5f);
+
+            // Given up half loaded, nothing stays on it.
+            run.Handle();
+            yield return Drive(2f);
+            float half = _use.Trailer.Load;
+            run.GiveUp();
+            yield return Drive(0.5f);
+            Report("given up while loading, it is empty again", half > 0f && _use.Trailer.Load == 0f && !run.OnTrailer, $"{half:0} kg before, {_use.Trailer.Load:0} after");
+
+            run.Take(job);
+            run.Handle();
+            yield return Drive(5f);
+            bool carries = run.Delivery.Stage == Stage.Carrying && run.OnTrailer && Mathf.Abs(_use.Trailer.Load - job.Cargo.Mass) < 1f && _screens.truck.load == 0f;
+            yield return Choose(0);
+            bool stays = Options.Get(Option.Trailer) == 2 && _use.Trailer != null && Reads(Texts.TrailerFull);
+            yield return Snap("24-trailer-refused", false);
+            yield return Leave();
+            Report("with the cargo on it, it cannot be switched off, and the game says why", carries && stays && run.OnTrailer, $"loaded {carries}, refused {stays}");
+            _use.Press();
+            yield return Drive(1f);
+            Report("left behind with the cargo, the card says so", !_use.Trailer.Locked && run.LeftBehind && Reads(Texts.HookFirst), _said);
+            run.GiveUp();
+            yield return Drive(0.5f);
+            yield return Choose(1);
+            yield return Leave();
+            Report("then it is empty and can be chosen without jobs again", _use.Trailer.Load == 0f && !run.ByTrailer && Options.Get(Option.Trailer) == 1 && !Reads(Texts.TrailerFull), "");
         }
 
         /// <summary>The scene anew, from its menu into the truck.</summary>

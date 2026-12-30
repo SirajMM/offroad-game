@@ -135,6 +135,7 @@ namespace Offroad
             _new.Start += StartOver;
             _settings.Back += () => Go(_back);
             _settings.OldInterface += UseOld;
+            _settings.Refuse = (option, choice) => option == Option.Trailer && choice == 0 && run.OnTrailer ? Texts.TrailerFull : null;
             _pause.DriveOn += DriveOn;
             _pause.Map += map.OpenJobs;
             _pause.Setup += setup.Toggle;
