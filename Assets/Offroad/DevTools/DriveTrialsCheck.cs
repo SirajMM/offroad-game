@@ -69,6 +69,17 @@ namespace Offroad
             bool waits = _truck.State.Stalled;
             yield return Drive(new DriverInput { Drive = 1f, AllWheelDrive = true, DiffLock = true, Hold = 1 }, 8f);
             check.Report("let go it stands there; pressed again in first it starts and climbs on", waits && rolled < 1f && !_truck.State.Stalled && _truck.transform.position.y > high + 1f, $"moved {rolled * 100f:0} cm, then {_truck.transform.position.y - high:0.0} m higher");
+
+            // Starting off on that hill in third, with nothing to carry it up.
+            _truck.MoveTo(new Vector3(34f, 0.3f, 14f), 0f);
+            yield return Drive(new DriverInput { AllWheelDrive = true, Hold = 1 }, 1f);
+            for (int i = 0; i < 1500 && _truck.transform.position.y < 3f; i++) yield return Drive(new DriverInput { Drive = 1f, AllWheelDrive = true, DiffLock = true, Hold = 1 }, 0.01f);
+            for (int i = 0; i < 300 && _truck.Speed > 0.3f; i++) yield return Drive(new DriverInput { Drive = -1f, AllWheelDrive = true, Hold = 1 }, 0.01f);
+            yield return Drive(new DriverInput { Handbrake = true, AllWheelDrive = true, Hold = 3 }, 2f);
+            Vector3 stands = _truck.transform.position;
+            float slips = 0f;
+            for (; slips < 20f && !_truck.State.Stalled; slips += Time.fixedDeltaTime) yield return Drive(new DriverInput { Drive = 1f, AllWheelDrive = true, DiffLock = true, Hold = 3 }, 0.01f);
+            check.Report("starting off on it in third, the clutch does not slip for ever: the engine stalls", stands.y > 2f && _truck.State.Stalled && slips > 2f && slips < 12f, $"at a height of {stands.y:0.0} m, after {slips:0.0} s, moved {(_truck.transform.position - stands).magnitude:0.0} m");
             Options.Set(Option.GearsByHand, 0);
             Options.Set(Option.SteadySinking, 1);
             bool steady = _truck.SteadySinking;

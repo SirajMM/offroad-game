@@ -94,7 +94,8 @@ namespace Offroad.Core
         private const float StallShare = 0.5f;  // of idle: slower than this the engine no longer runs by itself
         private const float StartTime = 1f;     // s of the starter
         private const float Cranking = 0.3f;    // of idle, while the starter turns it
-        private const float InStep = 30f;       // turns a minute between engine and gearbox, from where the clutch is closed
+        private const float Patience = 3f;      // s that a driver lets the clutch slip to get going, before the foot comes off it
+        private const float LetIn = 1f;         // s from there until it is closed, whatever the engine makes of it
 
         private readonly PowertrainConfig _c;
         private readonly TyreConfig _tyre;
@@ -107,10 +108,12 @@ namespace Offroad.Core
         private int _drivenAxles;
         private float _starter; // s until it runs
         private bool _canStall, _closed, _footOff;
+        private float _slipping; // s since the pedal was pressed, while the clutch is not closed
 
         /// <summary>
         /// On trial, docs/plans/engine-stall.md. In a gear the driver holds, the clutch stays closed once it is, as long as the pedal is pressed: a truck that
-        /// gets too slow for its gear then drags the engine down below its idle speed until it stops. Without it the clutch always opens in time.
+        /// gets too slow for its gear then drags the engine down below its idle speed until it stops. Nor does it slip for ever: who starts off in a gear that is too
+        /// high for the hill lets it in after a few seconds, and stalls. Without it the clutch always opens in time.
         /// </summary>
         public bool CanStall
         {
@@ -158,7 +161,7 @@ namespace Offroad.Core
             Gear = 0;
             Reversing = false;
             Stalled = _closed = _footOff = false;
-            _starter = 0f;
+            _starter = _slipping = 0f;
         }
 
         public float EngineTorque(float rpm)
@@ -180,7 +183,11 @@ namespace Offroad.Core
             SelectAxles(input);
             UpdateGear(speed, dt, input.Hold);
             // The driver treads on the clutch when the foot leaves the pedal, to brake, and to change gear.
-            if (!CanStall || input.Hold <= 0 || Mode != GearMode.Auto || Reversing || Shifting || Throttle <= 0f) _closed = false;
+            bool held = CanStall && input.Hold > 0 && Mode == GearMode.Auto && !Reversing && !Shifting;
+            if (!held || Throttle <= 0f) _closed = false;
+            // Rolling back with the pedal down it brakes in between. That is still the same try.
+            if (!held || input.Drive < 0.02f) _slipping = 0f;
+            else if (Throttle > 0f && !_closed && !Stalled && (_slipping += dt) >= Patience + LetIn) _closed = true;
 
             float ratio = TotalRatio();
             float throttle = Shifting ? 0f : Throttle;
@@ -325,8 +332,10 @@ namespace Offroad.Core
                 // Either side turning fast enough engages it, so the engine also brakes the truck downhill.
                 float clutchRpm = MathF.Max(rpm, shaft * Mathx.RadPerSecToRpm);
                 float engage = Mathx.Clamp01((clutchRpm - _c.ClutchStartRpm) / (_c.ClutchFullRpm - _c.ClutchStartRpm));
-                if (CanStall && input.Hold > 0 && Mode == GearMode.Auto && !Reversing && Throttle > 0f && !Stalled && engage >= 1f && MathF.Abs(ClutchSlip) < InStep) _closed = true;
+                if (_slipping > Patience && Throttle > 0f) engage = MathF.Max(engage, (_slipping - Patience) / LetIn);
                 float capacity = _c.ClutchTorque * engage;
+                // It no longer slips when it can carry all that keeps both sides in step. How much faster the engine then still turns is no measure: in a low gear and under load it is much.
+                if (_slipping > 0f && Throttle > 0f && !Stalled && engage >= 1f && MathF.Abs(sync) <= capacity) _closed = true;
                 if (_closed) capacity = _c.ClutchTorque;
                 // In gear with a dead engine its friction holds the truck, as far as it can.
                 if (Stalled) capacity = _c.DragAtMax;

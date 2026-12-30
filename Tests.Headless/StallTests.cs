@@ -15,6 +15,21 @@ internal static partial class Program
         return truck.Run(seconds, t => t.Powertrain.Stalled);
     }
 
+    /// <summary>From standing, held by its brakes until the pedal goes down. When it dies, s, or -1 when it still runs after a minute; and the speed it got to, m/s.</summary>
+    private static (float After, float Speed) StartOff(float slope, int gear, bool canStall, float pedal)
+    {
+        var truck = new Balance(On.Gravel, true, slope) { Input = new DriverInput { AllWheelDrive = true, Hold = gear } };
+        truck.Powertrain.CanStall = canStall;
+        truck.Run(3f);
+        truck.Input.Drive = pedal;
+        for (int i = 0; i < 6000; i++)
+        {
+            truck.Run(Balance.Dt);
+            if (truck.Powertrain.Stalled) return (i * Balance.Dt, truck.V);
+        }
+        return (-1f, truck.V);
+    }
+
     private static float InGear(float rpm, int gear)
     {
         PowertrainConfig c = VehicleTests.Heavy.Powertrain;
@@ -65,6 +80,28 @@ internal static partial class Program
         dead.Run(15f);
         check("let go it stands; pressed again the starter runs, holds it meanwhile, and it drives on in the lower gear", held && time > 0.9f && time < 1.2f && back < 0.05f && dead.V > 1f && !dead.Powertrain.Stalled, $"started after {time:0.00} s, rolled back {back * 100f:0.0} cm, then {dead.V * 3.6f:0.0} km/h");
 
+        // Starting off from standing on a hill: the clutch is let in after a few seconds, whatever comes of it.
+        string starts = "";
+        bool lets = true;
+        foreach (float slope in new[] { 0f, 0.05f, 0.10f, 0.20f, 0.30f })
+        {
+            starts += $"{slope * 100f:0} %:";
+            for (int gear = 1; gear <= 5; gear++)
+            {
+                (float after, float speed) = StartOff(slope, gear, true, 1f);
+                (float never60, float creeps) = StartOff(slope, gear, false, 1f);
+                starts += after > 0f ? $" {gear} dies after {after:0.0} s" : $" {gear} goes";
+                // Nobody slips it for longer than the driver's patience: it goes or it dies. Where it rolls back it brakes in between, which takes longer. Without the trial it never dies.
+                lets &= never60 < 0f && (after > 0f ? after < 8f : speed > 0.9f * creeps && speed > 1f);
+                if (gear == 1) lets &= after < 0f;
+            }
+            starts += "; ";
+        }
+        check("who starts off in too high a gear on a hill stalls within a few seconds, in a low enough one it goes", lets && StartOff(0.20f, 4, true, 1f).After > 0f && StartOff(0.30f, 2, true, 1f).After > 0f && StartOff(0.05f, 2, true, 1f).After < 0f, starts);
+        bool gentle = true;
+        foreach (float pedal in new[] { 0.05f, 0.2f, 0.5f }) foreach (float slope in new[] { 0f, 0.10f, 0.20f }) gentle &= StartOff(slope, 1, true, pedal).After < 0f;
+        check("a light foot does not stall it in first gear, up to 20 %", gentle, "");
+
         // Braking to a stop and starting off in any gear: the driver uses the clutch.
         bool polite = true;
         string each = "";
@@ -78,9 +115,9 @@ internal static partial class Program
             truck.Input.Drive = 0f;
             truck.Run(10f);
             each += $"{gear}: {truck.Powertrain.Rpm:0} rpm {truck.V:0.00} m/s; ";
-            polite &= !truck.Powertrain.Stalled && MathF.Abs(truck.V) < 0.1f;
+            polite &= truck.Powertrain.Stalled == (gear == 5) && MathF.Abs(truck.V) < 0.1f;
         }
-        check("starting off and braking to a stop on the flat never stalls it, whatever the gear", polite, each);
+        check("starting off and braking to a stop on the flat stalls it in top gear only, loaded with 12.4 t", polite, each);
 
         // Switched off, and with it on as long as it does not stall and the truck changes gear itself: the same bits as without any of it.
         var a = new Balance(On.Gravel, true, 0.05f);
