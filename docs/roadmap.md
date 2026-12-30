@@ -156,7 +156,7 @@ fixes: simpler far trees and mud, resolution that adapts, buttons for several fi
 |---|---|---|---|
 | F1 | Garage, upgrades, something to spend money on | Open | F3 |
 | F2 | More trucks, trailers, more jobs | Partly: a second truck exists in tests | C1, A12 |
-| F3 | **(V)** Truck parts that change the physics: engine, gearbox, tyres, differentials, snorkel | Open | A11 |
+| F3 | **(V)** Truck parts that change the physics: engine, gearbox, tyres, differentials, snorkel | Open; rules and tests exist, no parts ([plan](plans/truck-parts.md)) | A11 |
 | F4 | **(V)** Names, brands and trucks of our own; the game's final name | Open, owner | - |
 | F5 | **(N)** Recovery: find, winch out and bring home a stuck truck | Open | A12 |
 | F6 | **(N)** Exploration: areas and places that have to be found | Open | D6 |
