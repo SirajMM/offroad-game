@@ -14,13 +14,13 @@ namespace Offroad.Trial
     /// </summary>
     public class Grove : IDisposable
     {
-        private const int Sides = 8, CellWide = 128, CellHigh = 256;
+        private const int Sides = 8, CellWide = 128, CellHigh = 256, Rows = 5;
         /// <summary>
         /// Distances at size 1. From <see cref="Bends"/> on the fine shape bends into the plain one, and at <see cref="NearGone"/>, where both are the
         /// same, they change places. The picture of a far tree takes over from the plain one from the top down, over 6 m, with dots only in a narrow band.
         /// </summary>
         private const float Bends = 14f, NearGone = 21f, NearEnds = NearGone - 0.05f, PlainEnds = 41f, PlainGone = 47f;
-        private static readonly int PiecesId = Shader.PropertyToID("_Pieces"), FirstId = Shader.PropertyToID("_First"), StepsId = Shader.PropertyToID("_Steps"), BendsId = Shader.PropertyToID("_Bends");
+        private static readonly int PiecesId = Shader.PropertyToID("_Pieces"), FirstId = Shader.PropertyToID("_First"), StepsId = Shader.PropertyToID("_Steps"), BendsId = Shader.PropertyToID("_Bends"), OutlineId = Shader.PropertyToID("_Outline");
 
         private struct Order { public Mesh Mesh; public Material Material; public ShadowCastingMode Shadow; }
 
@@ -43,7 +43,16 @@ namespace Offroad.Trial
         private readonly float[] _falls; // how far the light comes down from the top of each tree to the lowest ground that its shadow reaches
         private readonly Land _land;
         private Vector3 _sun; // the way of the light while it comes down by 1 m
-        private Vector3 _eye;
+        private Vector3 _eye, _sortedFrom = Vector3.positiveInfinity;
+        private readonly int[] _order; // all trees from near to far, so that near ones hide far ones before these are painted
+        private readonly float[] _away;
+        private readonly float[] _outline, _full;
+        private bool _lastWhole;
+
+        /// <summary>For the test only: far trees on their whole sheet and in no order, as before. The picture must be the same.</summary>
+        public static bool Whole;
+        /// <summary>How much of its sheet a far tree needs, on average of the kinds.</summary>
+        public float Needed { get; private set; }
         private long _last = -1;
         private float _low = float.MaxValue, _high = float.MinValue;
 
@@ -63,6 +72,9 @@ namespace Offroad.Trial
             _kind = new int[all];
             _reach = new float[all];
             _height = new float[all];
+            _order = new int[all];
+            _away = new float[all];
+            for (int i = 0; i < all; i++) _order[i] = i;
             var each = new int[_kinds.Length];
             for (int i = 0; i < firs.Count; i++)
             {
@@ -126,9 +138,12 @@ namespace Offroad.Trial
             for (int k = 0; k < _kinds.Length; k++) sizes[k] = Size(_kinds[k]);
             _far.SetVectorArray("_Sizes", sizes);
             _far.SetTexture("_BaseMap", _sides);
-            _quad = new Mesh { name = "Far tree", vertices = new[] { new Vector3(-0.5f, 0f), new Vector3(0.5f, 0f), new Vector3(0.5f, 1f), new Vector3(-0.5f, 1f) }, normals = new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up }, triangles = new[] { 0, 1, 2, 0, 2, 3 } };
-            _quad.colors = new[] { Color.white, Color.white, Color.white, Color.white };
-            _quad.uv = new Vector2[4];
+            _quad = Sheet();
+            _outline = new float[8 * Rows];
+            _full = new float[8 * Rows];
+            for (int i = 0; i < _full.Length; i++) _full[i] = 1f;
+            for (int k = 0; k < _kinds.Length; k++) Needed += Outline(k) / _kinds.Length;
+            _far.SetFloatArray(OutlineId, _outline);
             Bake();
 
             _lists = new List<int>[_kinds.Length * 3 + 1];
@@ -160,7 +175,7 @@ namespace Offroad.Trial
             }
             var told = new System.Text.StringBuilder($"{all} trees");
             for (int k = 0; k < _kinds.Length; k++) told.Append($", {each[k]} {_kinds[k].Name} ({Count(_kinds[k].Needles) + Count(_kinds[k].Wood)} triangles, plain {Count(_kinds[k].PlainNeedles) + Count(_kinds[k].PlainWood)})");
-            told.Append($"; far pictures {_sides.width} x {_sides.height}");
+            told.Append($"; far pictures {_sides.width} x {_sides.height}, {Needed * 100f:0} % of a sheet is painted");
             Told = told.ToString();
         }
 
@@ -175,6 +190,57 @@ namespace Offroad.Trial
 
         /// <summary>Width, height and depth below the root of the picture of a kind, and the share of the sheet that one row takes.</summary>
         private Vector4 Size(TreeShapes.Kind k) => new Vector4((k.Height + 0.9f) * 0.5f, k.Height + 0.9f, 0.4f, 1f / _kinds.Length);
+
+        /// <summary>The sheet of a far tree: a strip whose width the shader takes from the outline of its kind.</summary>
+        private static Mesh Sheet()
+        {
+            var at = new Vector3[Rows * 2];
+            var up = new Vector3[Rows * 2];
+            var white = new Color[Rows * 2];
+            var corners = new int[(Rows - 1) * 6];
+            for (int i = 0; i < at.Length; i++) (at[i], up[i], white[i]) = (new Vector3(i % 2 - 0.5f, i / 2 / (Rows - 1f)), Vector3.up, Color.white);
+            for (int r = 0; r < Rows - 1; r++)
+                for (int c = 0; c < 6; c++) corners[r * 6 + c] = r * 2 + (c == 0 || c == 3 ? 0 : c == 1 ? 1 : c == 5 ? 2 : 3);
+            return new Mesh { name = "Far tree", vertices = at, normals = up, colors = white, uv = new Vector2[at.Length], triangles = corners };
+        }
+
+        /// <summary>
+        /// How wide the sheet of a kind must be at each row, as a share of its picture. Most of the picture beside a spruce is empty, and the graphics chip
+        /// would read every point of it only to throw it away. A little is added, because the small copies of the picture run over the edge.
+        /// </summary>
+        /// <returns>The share of the sheet that is left.</returns>
+        private float Outline(int k)
+        {
+            const float more = 0.05f;
+            const int steps = 8;
+            Vector4 size = Size(_kinds[k]);
+            int first = k * Rows;
+            for (int r = 0; r < Rows; r++) _outline[first + r] = more * 2f;
+            foreach (Mesh mesh in new[] { _kinds[k].Wood, _kinds[k].Needles })
+            {
+                if (mesh == null) continue;
+                Vector3[] at = mesh.vertices;
+                int[] corners = mesh.triangles;
+                for (int c = 0; c < corners.Length; c++)
+                {
+                    Vector3 from = at[corners[c]], to = at[corners[c % 3 == 2 ? c - 2 : c + 1]];
+                    for (int s = 0; s < steps; s++)
+                    {
+                        Vector3 p = Vector3.Lerp(from, to, s / (float)steps);
+                        float need = new Vector2(p.x, p.z).magnitude * 2f / size.x + more * 2f, row = Mathf.Clamp01((p.y + size.z) / size.y) * (Rows - 1);
+                        int low = Mathf.Min((int)row, Rows - 2);
+                        float lacks = need - Mathf.Lerp(_outline[first + low], _outline[first + low + 1], row - low);
+                        if (lacks <= 0f) continue;
+                        _outline[first + low] += lacks;
+                        _outline[first + low + 1] += lacks;
+                    }
+                }
+            }
+            float share = 0f;
+            for (int r = 0; r < Rows; r++) _outline[first + r] = Mathf.Min(1f, _outline[first + r]);
+            for (int r = 0; r < Rows - 1; r++) share += (_outline[first + r] + _outline[first + r + 1]) * 0.5f / (Rows - 1);
+            return share;
+        }
 
         /// <summary>Takes the pictures of all kinds, from eight sides each. The graphics chip may lose them while the app is away; then it is done again.</summary>
         private void Bake()
@@ -243,8 +309,15 @@ namespace Offroad.Trial
             Vector3 eye = _eye = view.transform.position;
             float shadow = UniversalRenderPipeline.asset == null ? 0f : UniversalRenderPipeline.asset.shadowDistance;
             foreach (List<int> l in _lists) l.Clear();
+            if (Whole != _lastWhole)
+            {
+                _lastWhole = Whole;
+                _far.SetFloatArray(OutlineId, Whole ? _full : _outline);
+                _sortedFrom = Vector3.positiveInfinity;
+            }
+            if (!((eye - _sortedFrom).sqrMagnitude < 4f * 4f)) Sort(eye);
             long now = 17;
-            for (int i = 0; i < _trees.Length; i++)
+            foreach (int i in _order)
             {
                 Vector3 at = _trees[i].At;
                 float dx = at.x - eye.x, dz = at.z - eye.z, away = Mathf.Sqrt(dx * dx + dz * dz), step = away / _trees[i].Size;
@@ -316,6 +389,18 @@ namespace Offroad.Trial
                 if (Vector3.Dot(n, middle) + _planes[p].distance < -(reach * (Mathf.Abs(n.x) + Mathf.Abs(n.z)) + half * Mathf.Abs(n.y))) return false;
             }
             return true;
+        }
+
+        private void Sort(Vector3 eye)
+        {
+            _sortedFrom = eye;
+            for (int i = 0; i < _order.Length; i++)
+            {
+                _order[i] = i;
+                float dx = _trees[i].At.x - eye.x, dz = _trees[i].At.z - eye.z;
+                _away[i] = Whole ? i : dx * dx + dz * dz;
+            }
+            Array.Sort(_away, _order);
         }
 
         private void Gather()

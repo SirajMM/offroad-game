@@ -27,6 +27,7 @@ Shader "Trial/Tree"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap); float4 _BaseMap_TexelSize;
         TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap);
         float4 _Sizes[8];  // far pictures: width, height and depth below the root of each kind, at size 1
+        float _Outline[40]; // how wide the sheet of a far tree is at each of its five rows, as a share of the picture, for each kind
         float4 _Bends;     // where the fine shape begins to bend into the plain one, and where it has done so, at size 1
         float4 _Steps;     // distance at size 1 where this step begins and has begun, begins to go and is gone
 
@@ -105,9 +106,11 @@ Shader "Trial/Tree"
                 float side = atan2(own.x, own.y) / 6.2831853 * 8 + 8, one = floor(side);
                 o.sides = half3(fmod(one, 8), fmod(one + 1, 8), saturate((side - one - 0.5) * 11 + 0.5));
                 float4 size = _Sizes[kind];
-                o.positionWS = piece.at + right * (i.positionOS.x * size.x * piece.size) + float3(piece.lean.x, sqrt(saturate(1 - dot(piece.lean, piece.lean))), piece.lean.y) * ((i.positionOS.y * size.y - size.z) * piece.size);
-                o.uv.xy = float2((i.positionOS.x + 0.5) / 8, (kind + i.positionOS.y) * size.w);
-                half3 n = normalize(right * (i.positionOS.x * 1.5) + to * 0.55 + float3(0, 0.55, 0));
+                float across = i.positionOS.x * _Outline[kind * 5 + (int)(i.positionOS.y * 4 + 0.5)];
+                o.positionWS = piece.at + right * (across * size.x * piece.size) + float3(piece.lean.x, sqrt(saturate(1 - dot(piece.lean, piece.lean))), piece.lean.y) * ((i.positionOS.y * size.y - size.z) * piece.size);
+                o.uv.xy = float2((across + 0.5) / 8, (kind + i.positionOS.y) * size.w);
+                // The light changes evenly from edge to edge of the whole picture, however narrow the sheet is.
+                half3 n = normalize(-0.75 * right + to * 0.55 + float3(0, 0.55, 0)), other = normalize(0.75 * right + to * 0.55 + float3(0, 0.55, 0));
                 half open = 1, tip = 0.35;
                 #else
                 float3 p = i.positionOS + i.move * smoothstep(_Bends.x, _Bends.y, away);
@@ -135,6 +138,10 @@ Shader "Trial/Tree"
                 mood *= lerp(half3(0.86, 0.90, 0.92), half3(1.30, 1.27, 1.02), tip) * lerp(0.86, 1.12, i.color.b);
                 #endif
                 o.soft = half4(SoftLight(n, o.positionWS) * mood * lerp(0.60, 1.10, open), fade.x);
+                #if defined(_FAR)
+                o.soft.rgb = lerp(o.soft.rgb, SoftLight(other, o.positionWS) * mood * 1.10, across + 0.5);
+                facing = lerp(facing, dot(other, _MainLightPosition.xyz), across + 0.5);
+                #endif
                 o.sun = half4(sun * mood * (saturate(facing * 0.75 + 0.25) * lerp(0.35, 1, open)), fade.y);
                 o.glow = half4(sun * mood * half3(1.15, 1.18, 0.60) * ((behind * behind * 0.80 + 0.10) * lerp(0.25, 1, tip) * open), high);
                 #endif
