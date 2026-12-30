@@ -64,7 +64,7 @@ namespace Offroad
 
         public void GiveUp()
         {
-            if (Delivery.HasCargo) bed.Clear();
+            if (Delivery.HasCargo || Delivery.Stage == Stage.Loading) bed.Clear(); // also what was put there so far
             Delivery.GiveUp();
             Way = null;
             Changed?.Invoke();
