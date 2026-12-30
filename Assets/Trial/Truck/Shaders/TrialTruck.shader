@@ -84,6 +84,9 @@ Shader "Offroad/Trial/Truck"
                     // Sun has bleached what faces up, and no panel has quite the same tone all over.
                     half bleached = _Age * (0.25 + 0.75 * saturate(i.normalOS.y)) * 0.35;
                     albedo = lerp(albedo, dot(albedo, half3(0.3, 0.5, 0.2)) * half3(1.22, 1.20, 1.08), bleached) * _Paint.rgb * (0.86 + 1.2 * cloud);
+                    // Parts that were painted at another time, as on every truck that works: bed, its middle board, cab and nose differ by a shade.
+                    half3 tone = p.z < -0.05 ? (p.z < -1.95 ? half3(0.93, 0.93, 0.90) : half3(1.00, 0.97, 0.90)) : p.z > 1.96 ? half3(1.03, 1.02, 0.98) : 1;
+                    albedo *= lerp(1, tone, _Age * 1.4 * (1 - cabin));
                     // Rubbed and bleached along every edge: a bend catches the light even where the paint still holds.
                     albedo *= 1 + 0.38 * smoothstep(0.10, 0.75, wear);
                     // Polished by sleeves here, chalky from the sun there.
@@ -121,6 +124,15 @@ Shader "Offroad/Trial/Truck"
                 half caked = smoothstep(0.10, -0.06, p.y - _Caked + speckle * 0.16) * (1 - _Wheel);
                 half wet = smoothstep(0.10, -0.03, i.positionWS.y - _MudLine + speckle * 0.12);
                 mud = max(mud, max(caked, wet));
+                // Splashes: drops and clots behind the wheels, dense low down and single ones further up.
+                half splash = 0;
+                float2 dropX = ddx(plane) * 3.1, dropY = ddy(plane) * 3.1;
+                UNITY_BRANCH if (_Wheel < 0.5 && _Dirt > 0.02 && cabin < 0.5)
+                {
+                    half drop = SAMPLE_TEXTURE2D_GRAD(_DirtMap, sampler_DirtMap, plane.yx * 3.1 + 0.27, dropX.yx, dropY.yx).g + cloud * 0.35;
+                    splash = smoothstep(0, 0.035, drop - lerp(0.36, 0.115, Thrown(p) * saturate(_Dirt * 1.6)));
+                }
+                mud = max(mud, splash * 0.92);
                 half thick = saturate(mud * 1.6 - 0.6);
 
                 half3 dry = clay * _MudTint.rgb, damp = dry * half3(0.62, 0.60, 0.58); // damp as the ground in the mud hole
@@ -134,6 +146,9 @@ Shader "Offroad/Trial/Truck"
                 normal = Bumped(normal, i.positionWS, i.uv.xy, slope);
                 half2 lumps = UnpackNormal(SAMPLE_TEXTURE2D(_DirtBump, sampler_DirtMap, plane * 0.9)).xy;
                 normal = Bumped(normal, i.positionWS, plane, lumps * mud * 0.9);
+                // Mud stands a finger's breadth above the paint, more in corners, and its edge shades what lies beside it.
+                normal = Raised(normal, i.positionWS, mud * (0.006 + 0.010 * gather + 0.05 * clay.g) * (1 - cabin));
+                open *= 1 - 0.30 * mud * (1 - mud) * 4 * (1 - cabin);
 
                 // Rain: dirt darkens, and what faces up has a film of water on it.
                 half wetted = _TrialRain * (1 - cabin) * saturate(open * 1.8 - 0.7) * saturate(normal.y * 0.7 + 0.45);
