@@ -20,7 +20,7 @@ half3 DialLight(float3 p, half3 n, half3 albedo, half3 printed, half metal)
     half through = smoothstep(0.12, 0.45, max(printed.r, printed.g)) * max(saturate(3 - far2 * 32), 0.10 * saturate(1.2 - far2)) * saturate(1 - metal * 2); // not the rings of chrome
     // What falls out of the panel onto the wheel, the knees and the dash: enough to see where the hand goes.
     half falls = 0.055 / (0.05 + far2) * saturate(1.6 - far2) * (0.25 + 0.75 * saturate(dot(n, (half3)(d * rsqrt(far2 + 1e-4)))));
-    return half3(1.0, 0.80, 0.50) * ((printed * through + (albedo + 0.02) * falls * 0.5) * _DialAt.w);
+    return half3(1.0, 0.80, 0.50) * ((printed * through + (albedo + 0.02) * falls * 1.3) * _DialAt.w);
 }
 
 half3 LampLight(float3 p, half3 n)

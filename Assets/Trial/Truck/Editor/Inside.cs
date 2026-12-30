@@ -24,9 +24,10 @@ namespace Offroad.Trial
         public const float LargeRadius = 0.072f, SmallRadius = 0.0245f;
         /// <summary>End of the scale of the winch, kN; it pulls 100.</summary>
         public const int PullEnd = 120;
-        /// <summary>The screen on the dash; what it shows is drawn by CabDisplay.</summary>
-        public static Vector3 ScreenAt => Face(0f, 1.318f, 0.016f) + FaceTurn * new Vector3(0f, 0.006f, 0.0182f);
-        public static Quaternion ScreenTurn => FaceTurn;
+        /// <summary>The screen on top of the dash, beside the hood and turned to the driver, where the camera of the game sees all of it; what it shows is drawn by CabDisplay.</summary>
+        private static readonly Vector3 Pod = new Vector3(-0.112f, 1.580f, 1.628f);
+        public static readonly Quaternion ScreenTurn = Quaternion.Euler(-17f, 198f, 0f);
+        public static Vector3 ScreenAt => Pod + ScreenTurn * new Vector3(0f, 0.006f, 0.0182f);
         public static readonly Vector2 ScreenHalf = new Vector2(0.086f, 0.047f);
         public const float Sweep = 250f; // degrees from the lowest mark to the highest
 
@@ -270,7 +271,7 @@ namespace Offroad.Trial
             // Middle, in a dark frame: a screen in a rubber case, two rows of switches, radio, three knobs.
             s.Skin = Skin.Black;
             s.Place(Face(0.160f, 1.295f), FaceTurn).Box(0.580f, 0.196f, 0.024f, 0.008f);
-            s.Within(Face(0.000f, 1.318f, 0.016f), FaceTurn, () =>
+            s.Within(Pod, ScreenTurn, () =>
             {
                 s.Skin = Skin.Rubber;
                 s.Place(0f, 0f, 0.004f).Plate(Line.Rect(s.Level, 0.215f, 0.132f, 0.016f), 0.024f, 0.005f, null, null, null, false);
@@ -278,6 +279,23 @@ namespace Offroad.Trial
                 s.Place(0f, 0.006f, 0.0165f).Plate(Line.Rect(s.Level, 0.176f, 0.098f, 0.006f), 0.002f, 0f, null, null, null, false, false);
                 s.Skin = Skin.Grey;
                 if (fine) for (int i = 0; i < 6; i++) s.Place(-0.070f + i * 0.028f, -0.055f, 0.0165f).Box(0.018f, 0.009f, 0.005f, 0.0015f);
+                // Its foot on the padding, and the lead that goes down behind it.
+                s.Skin = Skin.Black;
+                s.Place(0f, -0.070f, -0.012f).Box(0.110f, 0.030f, 0.050f, 0.006f);
+                if (fine) s.Pipe(0.004f, 0.02f, new Vector3(0.070f, -0.030f, -0.012f), new Vector3(0.078f, -0.060f, -0.040f), new Vector3(0.078f, -0.110f, -0.050f));
+            });
+            // Below it in the frame an open tray for papers, with a lip that holds them.
+            s.Within(Face(0.000f, 1.318f, 0.012f), FaceTurn, () =>
+            {
+                s.Skin = Skin.Slit;
+                s.Place(0f, 0.004f, 0.0005f).Box(0.200f, 0.104f, 0.002f, 0f);
+                s.Skin = Skin.Rubber;
+                s.Place(0f, -0.036f, 0.010f).Box(0.206f, 0.036f, 0.020f, 0.005f);
+                if (!fine) return;
+                s.Skin = Skin.White;
+                s.Place(-0.020f, 0.004f, 0.006f, 0f, 0f, 3f).Box(0.120f, 0.070f, 0.0015f, 0f);
+                s.Skin = Skin.Hide;
+                s.Place(0.052f, 0.000f, 0.007f, 0f, 0f, -2f).Box(0.062f, 0.078f, 0.008f, 0.002f);
             });
             for (int r = 0; r < 2; r++) for (int i = 0; i < 5; i++) Switch(s, Face(0.165f + i * 0.056f, 1.355f - r * 0.068f, 0.013f), FaceTurn, false);
             s.Within(Face(0.000f, 1.223f, 0.012f), FaceTurn, () =>

@@ -183,9 +183,9 @@ namespace Offroad.Trial
 
         private void Lamp(string word, int place, bool lit, Color colour)
         {
-            float x = (place - 2) * 0.0245f;
-            Box(x, -0.0665f, 0.0113f, 0.0072f, 0f, lit ? colour : colour * 0.035f + Dim * 0.25f, lit ? 1f : 0.12f);
-            Word(word, x, -0.0665f, 0.0024f, lit ? Back : Dim * 3.5f);
+            float x = (place - 2) * 0.0310f;
+            Box(x, -0.0668f, 0.0146f, 0.0072f, 0f, lit ? colour : colour * 0.035f + Dim * 0.25f, lit ? 1f : 0.12f);
+            Word(word, x, -0.0668f, 0.0030f, lit ? Back : Dim * 3.5f);
         }
 
         private void Number(int number, float x, float y, float size, Color colour)
