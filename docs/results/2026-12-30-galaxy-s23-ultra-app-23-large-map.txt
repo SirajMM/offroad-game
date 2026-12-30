@@ -2,7 +2,7 @@
 # The player's own settings: picture FINE, new truck, new tyres with axles, new forest, ruts in measured soils, trailer with jobs, loose cargo, cable that bends; only the map differs. Progress was in a test folder.
 # The large map has no undergrowth, mist, new forest or trailer: it draws less than the usual map. The two are not the same picture at different sizes, and the large one is not proven to be the cheaper map.
 # The phone was warm: the menu had been open for ten minutes. Thermal status 1 at the start, 2 from the second minute; skin 41.1 to 43.7 degrees; the usual map began warmer (39.4 against 37.0 degrees in the battery).
-# The buttons in the picture are the old interface, which the tests drive with. One drive each, no repeat. The clock of the graphics chip is not in here: its reading was not usable.
+# The buttons in the picture are the old interface, which the tests drive with. One drive each, no repeat. Android chose the clock of the graphics chip: large map 542 MHz on average (401 to 615), busy 86 %, 651 readings; usual map 505 MHz on average (401 to 615), busy 90 %, 586 readings.
 
 == large map
 23:48:51 state: thermal status 1, skin 41.0, battery 69% 37 C charging, memory 312 MB
