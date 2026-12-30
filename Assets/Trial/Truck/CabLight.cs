@@ -22,6 +22,10 @@ namespace Offroad.Trial
         private const float Raised = 3.2f;
         /// <summary>Light goes to and fro more than once, most of all in corners, where the four panes are hardly seen. Judgement.</summary>
         private const float Again = 1.5f;
+        /// <summary>Of the light of a closed sky so much reaches every place in the cab: it comes through all panes at once and from everywhere behind them, not from one side as the sun does. Judgement.</summary>
+        private const float Evenly = 0.20f;
+        /// <summary>And so much less comes straight from the panes, for it is the same light. Judgement.</summary>
+        private const float Taken = 0.35f;
 
         private static readonly int X = Shader.PropertyToID("_CabX"), Y = Shader.PropertyToID("_CabY"), Z = Shader.PropertyToID("_CabZ"), Sky = Shader.PropertyToID("_CabSky"), Sides = Shader.PropertyToID("_CabSides"), Ground = Shader.PropertyToID("_CabGround"),
             Room = Shader.PropertyToID("_CabRoom"), RoomSun = Shader.PropertyToID("_CabRoomSun"), Spot = Shader.PropertyToID("_CabSpot"), SpotLight = Shader.PropertyToID("_CabSpotLight"), Outside = Shader.PropertyToID("_CabOutside");
@@ -53,14 +57,19 @@ namespace Offroad.Trial
                 _known = now;
                 Worked++;
                 Color back = sun.color.linear * (sun.intensity * Mathf.Max(0f, toSun.y) * 0.5f) * new Color(0.12f, 0.10f, 0.065f), sky = RenderSettings.ambientSkyColor.linear * 1.3f, sides = RenderSettings.ambientEquatorColor.linear * 1.25f + back * 0.7f, ground = RenderSettings.ambientGroundColor.linear * 1.2f + back;
+                // How much of the light outside is the sky's, on the ground and on upright panes together: about 0.35 on a clear day, 0.5 with a low sun, 0.75 under clouds.
+                Color direct = sun.color.linear * (sun.intensity * (toSun.y > 0f ? 0.25f + 0.5f * toSun.y : 0f)), open = RenderSettings.ambientSkyColor.linear;
+                float closed = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.39f, 0.72f, Bright(open) / Mathf.Max(1e-4f, Bright(open) + Bright(direct))));
                 float area = 0f;
                 foreach (Pane p in Panes) area += p.Area;
                 // An upright pane sees half sky, half land.
                 Color comes = (sky * 0.25f + sides * 0.5f + ground * 0.25f) * (area * Through);
-                Shader.SetGlobalVector(Sky, sky * (Through * Raised));
-                Shader.SetGlobalVector(Sides, sides * (Through * Raised));
-                Shader.SetGlobalVector(Ground, ground * (Through * Raised));
-                Shader.SetGlobalVector(Room, comes * Paint * (Raised * Again * Back / (Surface * (1f - Back))));
+                float straight = Through * Raised * (1f - Taken * closed);
+                Shader.SetGlobalVector(Sky, sky * straight);
+                Shader.SetGlobalVector(Sides, sides * straight);
+                Shader.SetGlobalVector(Ground, ground * straight);
+                Color room = comes * Paint * (Raised * Again * Back / (Surface * (1f - Back))) + sky * (closed * Evenly);
+                Shader.SetGlobalVector(Room, new Vector4(room.r, room.g, room.b, closed));
             }
             // The world as seen from the truck: w is the shift.
             Vector3 at = truck.position, right = truck.right, up = truck.up, ahead = truck.forward;
@@ -90,6 +99,8 @@ namespace Offroad.Trial
             _outside[1] = next > 0f ? truck.TransformPoint(second + way * 1.3f) : truck.TransformPoint(first + way * 1.3f + Vector3.right * 0.6f);
             Shader.SetGlobalVectorArray(Outside, _outside);
         }
+
+        private static float Bright(Color c) => c.r * 0.3f + c.g * 0.59f + c.b * 0.11f;
 
         /// <summary>What comes back from olive paint, leather and grey cloth is a little warm.</summary>
         private static readonly Color Paint = new Color(1.02f, 1f, 0.92f);
