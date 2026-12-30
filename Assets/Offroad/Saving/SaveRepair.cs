@@ -42,6 +42,11 @@ namespace Offroad.Saving
                 changed.Add("job without cargo left");
                 data.Job = new JobSave();
             }
+            if (!TrailerSave.Usable(data.Trailer))
+            {
+                if (data.Trailer != null && data.Trailer.Placed) changed.Add("trailer");
+                data.Trailer = new TrailerSave();
+            }
             data.Route.Driven = Within(data.Route.Driven, 0f, 1e6f, 0f, "distance on the route", changed);
             return changed;
         }

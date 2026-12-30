@@ -3,15 +3,13 @@ using System;
 namespace Offroad.Saving
 {
     /// <summary>
-    /// The trailer of an earlier session, in a file of its own beside the progress while it is on trial. A coupled one is kept as it
-    /// stands to its truck, not to the land, so that it hangs on the hook even when only one of the two files could be written.
+    /// The trailer. A coupled one is kept as it stands to its truck, not to the land, so that it hangs on the hook wherever the truck is put.
     /// </summary>
     [Serializable]
     public class TrailerSave
     {
-        public const int Newest = 1;
-
-        public int Version = Newest;
+        /// <summary>False in every file from before there was a trailer.</summary>
+        public bool Placed;
         public bool Coupled;
         /// <summary>Place and turn: in the axes of the truck while it is coupled, otherwise on the land.</summary>
         public float X, Y, Z, TurnX, TurnY, TurnZ, TurnW = 1f;
@@ -24,17 +22,16 @@ namespace Offroad.Saving
         public float PullX, PullY, PullZ;
 
         /// <summary>Whether it can be used. What is out of its limits but does not matter much is put right.</summary>
-        public static SaveState Judge(TrailerSave data)
+        public static bool Usable(TrailerSave data)
         {
-            if (data == null || data.Version < 1) return SaveState.Damaged;
-            if (data.Version > Newest) return SaveState.Newer;
+            if (data == null || !data.Placed) return false;
             float length = MathF.Sqrt(data.TurnX * data.TurnX + data.TurnY * data.TurnY + data.TurnZ * data.TurnZ + data.TurnW * data.TurnW);
-            if (!(Real(data.X) && Real(data.Y) && Real(data.Z) && length > 0.9f && length < 1.1f)) return SaveState.Damaged;
+            if (!(Real(data.X) && Real(data.Y) && Real(data.Z) && length > 0.9f && length < 1.1f)) return false;
             if (!Real(data.Load) || data.Load < 0f) data.Load = 0f;
             if (!(Real(data.PullX) && Real(data.PullY) && Real(data.PullZ))) data.PullX = data.PullY = data.PullZ = 0f;
             data.Sink = Clean(data.Sink, 0f, 2f);
             data.Stretch = Clean(data.Stretch, -1f, 1f);
-            return SaveState.Good;
+            return true;
         }
 
         private static float[] Clean(float[] values, float least, float most)

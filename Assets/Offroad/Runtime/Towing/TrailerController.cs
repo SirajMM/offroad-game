@@ -219,7 +219,7 @@ namespace Offroad
         {
             Vector3 place = _body.position;
             Quaternion turn = _body.rotation;
-            var s = new TrailerSave { Coupled = Locked, Load = Load, Sink = new float[_wheels.Length] };
+            var s = new TrailerSave { Placed = true, Coupled = Locked, Load = Load, Sink = new float[_wheels.Length] };
             for (int i = 0; i < _wheels.Length; i++) s.Sink[i] = _wheels[i].Sink;
             if (_body.linearVelocity.sqrMagnitude < 0.05f * 0.05f && _body.angularVelocity.sqrMagnitude < 0.05f * 0.05f)
             {

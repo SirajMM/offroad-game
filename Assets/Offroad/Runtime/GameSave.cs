@@ -115,7 +115,6 @@ namespace Offroad
             string text = JsonUtility.ToJson(_data); // from here on it is only text, so another thread may have it
             LastText = clock.Elapsed.TotalMilliseconds - LastCollect;
             _writer.Queue(text);
-            if (trailer != null) trailer.Save(); // of the same moment: a coupled one and its truck only stand together
         }
 
         /// <summary>Saves and returns when it is on the disk.</summary>
@@ -123,7 +122,6 @@ namespace Offroad
         {
             Save();
             _writer?.Flush();
-            if (trailer != null) trailer.Flush();
         }
 
         /// <summary>
@@ -189,7 +187,9 @@ namespace Offroad
             List<string> changed = SaveRepair.Run(data);
             if (changed.Count > 0) Debug.LogWarning("Saved progress had impossible values, now inside their limits: " + string.Join(", ", changed));
             _data = data;
+            if (trailer != null) trailer.Give(data.Trailer); // the truck has to know what pulls at it
             Restore();
+            if (trailer != null) trailer.PutBack();
             _writer = new SaveWriter(_file, found.Text);
             _asked = true; // takes over old progress and repairs at once
         }
@@ -363,7 +363,9 @@ namespace Offroad
                 && (new Vector3(v.X, v.Y, v.Z) - p).sqrMagnitude < 0.01f * 0.01f && Quaternion.Angle(new Quaternion(v.TurnX, v.TurnY, v.TurnZ, v.TurnW), q) < 0.2f
                 && (!w.Hooked || (Mathf.Abs(w.Length - winch.Length) < 0.005f && (new Vector3(w.HookX, w.HookY, w.HookZ) - hook).sqrMagnitude < 1e-4f && w.Around.Length == winch.Corners * 4));
             for (int i = 0; same && i < wheels; i++) same = Mathf.Abs(v.Sink[i] - truck.Wheels[i].Sink) < 0.005f;
-            if (same) return;
+            TrailerSave towed = trailer != null ? trailer.Collect() : _data.Trailer;
+            if (same && TrailerUse.Alike(towed, _data.Trailer)) return;
+            _data.Trailer = towed; // both or neither
 
             v.Placed = true;
             v.X = p.x; v.Y = p.y; v.Z = p.z;

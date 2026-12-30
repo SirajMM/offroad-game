@@ -25,11 +25,10 @@ internal static class TrailerTests
         check("the hitch carries about 7 % of the trailer", Math.Abs(empty - 750f / 10128f) < 0.005f && Math.Abs(full - 1400f / 20128f) < 0.005f, $"{empty:P1} empty, {full:P1} loaded");
 
         // What was saved is judged before it is used.
-        SaveState Judged(Action<TrailerSave> change) { var s = new TrailerSave { X = 3f, Sink = new[] { 0.1f }, Load = 100f }; change(s); return TrailerSave.Judge(s); }
-        check("a saved trailer is taken, a broken one is not", Judged(s => { }) == SaveState.Good && TrailerSave.Judge(null) == SaveState.Damaged && Judged(s => s.X = float.NaN) == SaveState.Damaged
-            && Judged(s => s.TurnW = 0f) == SaveState.Damaged && Judged(s => s.Version = 0) == SaveState.Damaged && Judged(s => s.Version = 2) == SaveState.Newer, "");
-        var odd = new TrailerSave { Load = -5f, PullY = float.PositiveInfinity, Sink = new[] { 0.1f, float.NaN }, Stretch = null };
-        check("and what matters little is put right", TrailerSave.Judge(odd) == SaveState.Good && odd.Load == 0f && odd.PullY == 0f && odd.Sink.Length == 0 && odd.Stretch.Length == 0, "");
+        bool Taken(Action<TrailerSave> change) { var s = new TrailerSave { Placed = true, X = 3f, Sink = new[] { 0.1f }, Load = 100f }; change(s); return TrailerSave.Usable(s); }
+        check("a saved trailer is taken, a broken one is not", Taken(s => { }) && !TrailerSave.Usable(null) && !Taken(s => s.X = float.NaN) && !Taken(s => s.TurnW = 0f) && !Taken(s => s.Placed = false), "");
+        var odd = new TrailerSave { Placed = true, Load = -5f, PullY = float.PositiveInfinity, Sink = new[] { 0.1f, float.NaN }, Stretch = null };
+        check("and what matters little is put right", TrailerSave.Usable(odd) && odd.Load == 0f && odd.PullY == 0f && odd.Sink.Length == 0 && odd.Stretch.Length == 0, "");
 
         Wheel[] Rolling(float speed, float grip) => Enumerable.Range(0, 4).Select(_ => new Wheel
         {

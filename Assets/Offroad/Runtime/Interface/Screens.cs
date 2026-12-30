@@ -252,7 +252,6 @@ namespace Offroad
         private void StartOver()
         {
             string problem = save.StartOver();
-            if (problem == null && input.trailer != null) input.trailer.StartOver();
             if (problem != null)
             {
                 Go(Shown.Menu);

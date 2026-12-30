@@ -21,6 +21,7 @@ internal static class SaveTests
             Files(check);
             OutOfReach(check);
             Interrupted(check);
+            Pair(check);
             Writer(check);
             Old(check);
             Limits(check);
@@ -151,6 +152,34 @@ internal static class SaveTests
         none = Read(new SaveFile(folder, "progress"));
         File.SetUnixFileMode(folder, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         check("a damaged file that cannot be set aside stops saving, and the backup stays", root || (!none.MayWrite && none.Text == "older" && File.ReadAllText(stuck.Backup).EndsWith("older")), string.Join("; ", none.Problems));
+    }
+
+    /// <summary>A truck and what it tows, saved again and again and cut off at every byte of the file: never one of today with the other of yesterday.</summary>
+    private static void Pair(Action<string, bool, string> check)
+    {
+        string Text(int n)
+        {
+            var data = new SaveData { Trailer = new TrailerSave { Placed = true, Coupled = n % 2 == 0, X = n, PullZ = n * 1000f } };
+            data.Vehicles.Add(new VehicleSave { Id = "truck", X = n });
+            return JsonSerializer.Serialize(data, Fields);
+        }
+        SaveFile file = With(Text(1), Text(2)), next = With(Text(1), Text(2), Text(3));
+        byte[] whole = File.ReadAllBytes(next.Main);
+        int wrong = 0, before = 0, after = 0;
+        for (int length = 0; length <= whole.Length; length++)
+        {
+            File.WriteAllBytes(file.Unfinished, whole.Take(length).ToArray());
+            SaveData read = JsonSerializer.Deserialize<SaveData>(new SaveFile(Path.GetDirectoryName(file.Main), "progress").Read(_ => SaveState.Good).Text, Fields);
+            float truck = read.Vehicles[0].X;
+            if (read.Trailer.X != truck || read.Trailer.PullZ != truck * 1000f || read.Trailer.Coupled != (truck == 2f)) wrong++;
+            if (truck == 2f) before++; else if (truck == 3f) after++;
+        }
+        check("cut off at any byte, truck and trailer are of the same moment", wrong == 0 && before == whole.Length && after == 1, $"{before} times the one before, {after} the new one, {wrong} mixed");
+
+        SaveData old = JsonSerializer.Deserialize<SaveData>("{\"Version\":1,\"Player\":{\"Money\":5}}", Fields), odd = JsonSerializer.Deserialize<SaveData>(Text(4), Fields);
+        odd.Trailer.X = float.NaN;
+        List<string> none = SaveRepair.Run(old), said = SaveRepair.Run(odd);
+        check("progress from before there was a trailer is taken as it is, one that makes no sense is left out", none.Count == 0 && old.Player.Money == 5 && !old.Trailer.Placed && said.Contains("trailer") && !odd.Trailer.Placed && odd.Vehicles[0].X == 4f, string.Join(", ", said));
     }
 
     /// <summary>The state of the folder after each step of a write that was stopped there.</summary>

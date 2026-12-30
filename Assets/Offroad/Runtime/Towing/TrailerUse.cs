@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using Offroad.Core;
 using Offroad.Saving;
 using UnityEngine;
@@ -16,7 +15,6 @@ namespace Offroad
         public enum Offer { None, Closer, HookUp, LetGo, StandUp }
 
         private const float Near = 8f, Slow = 0.3f; // m; m/s
-        private const string FileName = "trailer";
         private static readonly Vector3 Home = new Vector3(-12f, 0f, -18f); // beside where a new game starts
 
         public TruckController truck;
@@ -28,23 +26,20 @@ namespace Offroad
         /// <summary>It was hooked up, let go, set upright or lost, and stands still again by now: worth saving. GameSave saves both at once.</summary>
         public event Action Settled;
 
-        private SaveWriter _writer;
-        private TrailerSave _saved; // read before the truck is set down, because the truck has to know what pulls at it
+        private TrailerSave _saved; // where it was before, while there is none here
         private float _settles = float.MaxValue;
         private bool _started;
 
-        /// <summary>Reads what was saved at once: behind the loading page the truck can be set down before this part starts.</summary>
         public static TrailerUse Add(GameObject game, TruckController truck, TrackLook look)
         {
             var use = game.AddComponent<TrailerUse>();
             use.truck = truck;
             use.look = look;
-            if (Options.Is(Option.Trailer)) use.Read();
             return use;
         }
 
         /// <summary>What a coupled trailer does to the truck, N, in its axes. The truck is set down with it, before the trailer is there.</summary>
-        public Vector3 Pull => _saved != null && _saved.Coupled ? new Vector3(_saved.PullX, _saved.PullY, _saved.PullZ) : Vector3.zero;
+        public Vector3 Pull => Options.Is(Option.Trailer) && _saved != null && _saved.Coupled ? new Vector3(_saved.PullX, _saved.PullY, _saved.PullZ) : Vector3.zero;
 
         private void OnEnable() => Options.Changed += Follow;
         private void OnDisable() => Options.Changed -= Follow;
@@ -62,29 +57,28 @@ namespace Offroad
             if (on == (Trailer != null)) return;
             if (on)
             {
-                if (_writer == null) Read();
                 Trailer = TrailerBuilder.Build(TrailerSpec.Cargo(truck.tyre), look, truck.defaultSurface);
                 Trailer.CameOff += Lost;
                 PutBack();
             }
             else
             {
-                Save();
-                Flush();
-                _writer = null;
+                _saved = Trailer.Collect(truck);
                 Destroy(Trailer.gameObject);
                 Trailer = null;
+                Settled?.Invoke();
             }
         }
 
-        private void PutBack()
+        /// <summary>Has it stand where it was. Does nothing while there is none: then it is built later, when this part starts or the setting is switched on.</summary>
+        public void PutBack()
         {
+            if (Trailer == null) return;
             TrailerSave s = _saved;
-            _saved = null;
-            bool good = s != null && Trailer.Restore(s, truck, TrailerBuilder.Hitch);
+            bool good = TrailerSave.Usable(s) && Trailer.Restore(s, truck, TrailerBuilder.Hitch);
             if (!good)
             {
-                if (s != null) Debug.LogWarning("Saved trailer: something is in its way now, so it stands at the start.");
+                if (s != null && s.Placed) Debug.LogWarning("Saved trailer: something is in its way now, so it stands at the start.");
                 Trailer.PutDown(Home, 0f);
             }
             _settles = 0f;
@@ -127,30 +121,21 @@ namespace Offroad
             Tell?.Invoke(Texts.TrailerLost);
         }
 
-        // Saving. The rules about files and damage are in Offroad.Saving.
+        // Saving. GameSave keeps it in the file of the truck, so that both are of the same moment.
 
-        private static string Folder => SavedProgress.Folder ?? Application.persistentDataPath;
+        /// <summary>What was saved. Before the truck is set down.</summary>
+        public void Give(TrailerSave saved) => _saved = saved;
 
-        private void Read()
+        /// <summary>What is worth keeping now; while the setting is off, what was there before.</summary>
+        public TrailerSave Collect() => Trailer != null ? Trailer.Collect(truck) : _saved ?? new TrailerSave();
+
+        /// <summary>Whether two states differ only by the trembling of a parked one. Then nothing has to be written.</summary>
+        public static bool Alike(TrailerSave a, TrailerSave b)
         {
-            _saved = null;
-            if (!SavedProgress.On) return;
-            var file = new SaveFile(Folder, FileName);
-            SaveReading found = file.Read(text => TrailerSave.Judge(Parse(text)));
-            foreach (string problem in found.Problems) Debug.LogWarning("Saved trailer: " + problem);
-            if (found.State == SaveState.Good)
-            {
-                _saved = Parse(found.Text);
-                TrailerSave.Judge(_saved);
-            }
-            // From a newer game, or out of reach now: the file is left alone.
-            if (found.MayWrite) _writer = new SaveWriter(file, found.Text);
-        }
-
-        private static TrailerSave Parse(string text)
-        {
-            try { return JsonUtility.FromJson<TrailerSave>(text); }
-            catch (ArgumentException) { return null; }
+            if (a.Placed != b.Placed || a.Coupled != b.Coupled || a.Load != b.Load || a.Sink.Length != b.Sink.Length || a.Stretch.Length != b.Stretch.Length) return false;
+            for (int i = 0; i < a.Sink.Length; i++) if (Mathf.Abs(a.Sink[i] - b.Sink[i]) > 0.005f) return false;
+            return (new Vector3(a.X, a.Y, a.Z) - new Vector3(b.X, b.Y, b.Z)).sqrMagnitude < 0.01f * 0.01f && Quaternion.Angle(new Quaternion(a.TurnX, a.TurnY, a.TurnZ, a.TurnW), new Quaternion(b.TurnX, b.TurnY, b.TurnZ, b.TurnW)) < 0.2f
+                && (new Vector3(a.PullX, a.PullY, a.PullZ) - new Vector3(b.PullX, b.PullY, b.PullZ)).sqrMagnitude < 100f * 100f;
         }
 
         private void LateUpdate()
@@ -159,31 +144,6 @@ namespace Offroad
             if (Time.unscaledTime < _settles) return;
             _settles = float.MaxValue;
             Settled?.Invoke();
-        }
-
-        private void OnDestroy() => Flush();
-
-        /// <summary>Called by GameSave together with the truck, never alone: what is on the disk has to be of one moment. Another thread writes it.</summary>
-        public void Save()
-        {
-            if (_writer == null || Trailer == null || truck == null) return; // switched off, or the scene is ending
-            _writer.Queue(JsonUtility.ToJson(Trailer.Collect(truck)));
-            string problem = _writer.TakeProblem();
-            if (problem != null) Debug.LogWarning("The trailer could not be saved: " + problem);
-        }
-
-        /// <summary>Returns when it is on the disk.</summary>
-        public void Flush() => _writer?.Flush();
-
-        /// <summary>For a new game: the trailer stands at the start again. After this nothing is saved until the scene starts anew.</summary>
-        public void StartOver()
-        {
-            _writer?.Flush();
-            _writer = null;
-            if (!SavedProgress.On) return;
-            var file = new SaveFile(Folder, FileName);
-            try { foreach (string path in new[] { file.Unfinished, file.Backup, file.Main }) File.Delete(path); }
-            catch (Exception error) when (error is IOException || error is UnauthorizedAccessException) { Debug.LogWarning("The old trailer stays: " + error.Message); }
         }
     }
 }

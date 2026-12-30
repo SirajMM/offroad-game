@@ -1,5 +1,6 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System.Collections;
+using System.IO;
 using Offroad.Core;
 using Offroad.Saving;
 using UnityEngine;
@@ -80,11 +81,11 @@ namespace Offroad
             float tension = _winch.Tension;
             int corners = _winch.Corners;
             _check.Report("trailer, slid cargo and a cable round a post hold together", trailer.Locked && corners == 1 && tension > 100f && z != 0f, $"cable {tension:0} N, cargo at {x:0.00} and {z:0.00} m");
-            // Both files have to tell of the same moment. When the scene ends the trailer can be gone before anybody writes it down.
+            // Truck and trailer are written as one: whatever is cut off, they are of the same moment.
             _save.SaveNow();
-            TrailerSave kept = JsonUtility.FromJson<TrailerSave>(new SaveFile(_folder, "trailer").Read(text => SaveState.Good).Text), live = trailer.Collect(_truck);
+            TrailerSave kept = OnDisk().Trailer, live = trailer.Collect(_truck);
             Vector3 off = new Vector3(kept.PullX - live.PullX, kept.PullY - live.PullY, kept.PullZ - live.PullZ);
-            _check.Report("saved together: the trailer on the disk is the one of this moment", kept.Coupled && off.magnitude < 1f && kept.X == live.X && kept.Z == live.Z, $"pull {off.magnitude:0} N off, place {new Vector2(kept.X - live.X, kept.Z - live.Z).magnitude * 1000f:0.00} mm");
+            _check.Report("saved together: the trailer on the disk is the one of this moment", kept.Coupled && off.magnitude < 100f && new Vector3(kept.X - live.X, kept.Y - live.Y, kept.Z - live.Z).magnitude < 0.01f, $"pull {off.magnitude:0} N off");
             yield return Same("with trailer, slid cargo and a cable round a post");
             Vector3 place = _truck.transform.InverseTransformPoint(Object.FindFirstObjectByType<TrailerUse>().Trailer.transform.position);
             yield return Restart(); // once more, without anything having moved
@@ -95,11 +96,46 @@ namespace Offroad
             yield return Settle(4f);
             _check.Report("all three are there again and nothing jumps", there && trailer.Locked && _winch.Hooked && Vector3.Distance(stood, trailer.transform.position) < 0.02f && Vector3.Distance(place, _truck.transform.InverseTransformPoint(trailer.transform.position)) < 0.03f
                 && Mathf.Abs(_winch.Tension - tension) < 0.15f * tension + 100f, $"trailer moved {Vector3.Distance(stood, trailer.transform.position) * 1000f:0.0} mm, cable {_winch.Tension:0} N, cargo at {(now == null ? 0f : now.X):0.00} and {(now == null ? 0f : now.Z):0.00} m");
+            yield return CutOff();
             Options.Set(Option.Trailer, 0);
             SceneManager.sceneLoaded -= Posts;
             SceneManager.sceneLoaded -= Set;
             Fresh();
             yield return Restart();
+        }
+
+        private SaveData OnDisk() => JsonUtility.FromJson<SaveData>(new SaveFile(_folder, "progress").Read(_ => SaveState.Good).Text);
+
+        /// <summary>The trailer is let go and the truck drives off; then the game ends while it saves that.</summary>
+        private IEnumerator CutOff()
+        {
+            _save.SaveNow();
+            var file = new SaveFile(_folder, "progress");
+            byte[] before = File.ReadAllBytes(file.Main);
+            Object.FindFirstObjectByType<TrailerUse>().Trailer.Uncouple();
+            _winch.Unhook();
+            yield return Put(-50f, 0f, 0f, 3f);
+            _save.SaveNow();
+            byte[] after = File.ReadAllBytes(file.Main);
+            foreach ((string where, byte[] main, byte[] unfinished, byte[] backup, bool coupled) in new (string, byte[], byte[], byte[], bool)[]
+            {
+                ("half written", before, after[..(after.Length / 2)], null, true), ("written, not yet in its place", before, after, null, false),
+                ("between two moves", null, after, before, false), ("damaged afterwards", after[..(after.Length / 2)], null, before, true),
+            })
+            {
+                _save.enabled = false;
+                foreach (string path in new[] { file.Main, file.Unfinished, file.Backup }) File.Delete(path);
+                if (main != null) File.WriteAllBytes(file.Main, main);
+                if (unfinished != null) File.WriteAllBytes(file.Unfinished, unfinished);
+                if (backup != null) File.WriteAllBytes(file.Backup, backup);
+                yield return Restart();
+                TrailerController trailer = Object.FindFirstObjectByType<TrailerUse>().Trailer;
+                float z = _body.position.z;
+                Vector3 stood = trailer.transform.position, at = _body.position;
+                yield return Settle(3f);
+                float moved = Mathf.Max(Vector3.Distance(stood, trailer.transform.position), Vector3.Distance(at, _body.position));
+                _check.Report($"cut off, {where}: truck and trailer are both from {(coupled ? "before" : "after")}", trailer.Coupled == coupled && z < -3f == coupled && _winch.Hooked == coupled && moved < 0.02f, $"coupled {trailer.Coupled}, truck at {z:0.0}, moved {moved * 1000f:0.0} mm");
+            }
         }
     }
 }

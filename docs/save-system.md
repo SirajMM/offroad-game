@@ -18,6 +18,7 @@ Unity objects. Layout version 1:
 | Driving | ID of the vehicle the player drives |
 | Job | ID, vehicle, cargo on the bed or not, its condition, time, tows; how far it has slid and what is left of the lashings ([on trial](plans/loose-cargo.md)) |
 | Route | ID, how far driven, finished or not |
+| Trailer | Place, load, wheels, on the hook or not and how it pulls at it ([on trial](plans/trailer.md)). In this file, not one of its own: it and the truck have to be of one moment |
 
 **IDs never change.** Jobs, routes and vehicles are named by an ID in the code (`logs-depot`), never by their name on screen
 or their place in a list. Trees, rocks and posts have no names; they never move, so the place of their foot tells them apart.

@@ -11,7 +11,7 @@ that slides, the cable that lies against trunks, water. All are switched off; wa
 | A bent cable was straight after a restart | The trunks it lies against are saved. In a file from before the list is empty; a way that makes no sense switches the winch off |
 | Water lifted the truck and went through the trailer | `InWater` pushes both with the same code |
 | The pull of the winch fluttered, on a straight cable too | In the game as it is, not new: [figures](../plans/winch-path.md#the-pull-of-todays-winch-flutters). The cure is on with the bent cable only |
-| After a sudden end the truck could come back with an older trailer: each had its own file, written at its own times. Found as a test that passed once and failed once; the trailer on the disk was 15 m away | `GameSave` writes both in the same moment, and a test compares the file with the trailer |
+| After a restart the truck could stand with an older trailer: each had its own file, written at its own times. Found as a test that passed once and failed once; the trailer on the disk was 15 m away | First both were written in the same moment (test app 16, `a88dd7d`). That still leaves two files: stopped between them, they do not fit. So the trailer now is part of the progress file (branch `fix/trailer-one-save`, not in that app) |
 | Truck setup, trailer and cargo each worked out the balance | One place, with cargo and without the wheels where the axles are bodies of their own |
 
 ## Together, in Unity

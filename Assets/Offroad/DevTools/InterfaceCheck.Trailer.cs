@@ -13,7 +13,7 @@ namespace Offroad
         private TrailerUse _use;
         private string _said = "";
 
-        private string TrailerFile => Path.Combine(Saves, "trailer.save");
+        private Saving.TrailerSave OnDisk() => JsonUtility.FromJson<Saving.SaveData>(new Saving.SaveFile(Saves, "progress").Read(_ => Saving.SaveState.Good).Text).Trailer;
 
         /// <summary>Whether truck and trailer are inside the picture, by the corners of what they hit things with.</summary>
         private bool Seen(out string how)
@@ -40,7 +40,7 @@ namespace Offroad
             yield return Again(Texts.NewGame);
             yield return Drive(1f);
             _screens.save.SaveNow();
-            Report("without the setting there is no trailer, no button and no file", _use != null && _use.Trailer == null && Button(Texts.HookUp) == null && !File.Exists(TrailerFile), "");
+            Report("without the setting there is no trailer, no button and nothing saved", _use != null && _use.Trailer == null && Button(Texts.HookUp) == null && !OnDisk().Placed, "");
 
             yield return Tap("Pause");
             yield return Tap(Texts.Settings);
@@ -143,23 +143,23 @@ namespace Offroad
             Report("the button is there for the next check", Button(Texts.HookUp) != null, $"{_use.Away:0.0} m");
             yield return Layout();
 
-            // A file that is broken, and one from a newer game.
-            foreach ((string what, string text, bool kept) in new[] { ("broken", "{ this is no trailer", false), ("newer", "", true) })
+            // What was saved of it makes no sense, or there is nothing, as in a file from before there was a trailer. The rest of the progress counts.
+            foreach (bool older in new[] { false, true })
             {
                 _screens.save.SaveNow();
-                _use.StartOver(); // it writes nothing any more
-                if (kept)
-                {
-                    var file = new Saving.SaveFile(Saves, "trailer");
-                    file.Read(_ => Saving.SaveState.Good); // it wants to know what is there before it writes
-                    file.Write("{\"Version\":99}");
-                }
-                else File.WriteAllText(TrailerFile, text);
-                string before = File.ReadAllText(TrailerFile);
+                _screens.save.enabled = false;
+                var file = new Saving.SaveFile(Saves, "progress");
+                var data = JsonUtility.FromJson<Saving.SaveData>(file.Read(_ => Saving.SaveState.Good).Text);
+                data.Player.Money = 77;
+                if (older) data.Trailer = new Saving.TrailerSave();
+                else data.Trailer.TurnW = data.Trailer.TurnX = data.Trailer.TurnY = data.Trailer.TurnZ = 0f;
+                string text = JsonUtility.ToJson(data);
+                file.Write(older ? text.Substring(0, text.IndexOf(",\"Trailer\"", System.StringComparison.Ordinal)) + "}" : text);
                 yield return Again(Texts.Continue);
                 yield return Drive(2f, 2f);
-                _screens.save.SaveNow();
-                Report($"with a file that is {what} it stands beside the start", Vector3.Distance(_use.Trailer.transform.position, home) < 0.1f && !_use.Trailer.Coupled && (File.ReadAllText(TrailerFile) == before) == kept, $"at {_use.Trailer.transform.position:0.0}");
+                Report($"{(older ? "progress from before there was a trailer" : "a trailer that makes no sense")}: it stands beside the start, the money is there", Vector3.Distance(_use.Trailer.transform.position, home) < 0.1f && !_use.Trailer.Coupled
+                    && _screens.run.Delivery.Money == 77, $"at {_use.Trailer.transform.position:0.0}, {_screens.run.Delivery.Money}");
+                _use.Trailer.PutDown(new Vector3(0f, 0f, 44f), 0f);
             }
 
             // Off again: gone, and the truck does not notice.

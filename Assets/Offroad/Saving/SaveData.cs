@@ -22,6 +22,8 @@ namespace Offroad.Saving
         public string Driving = "";
         public JobSave Job = new JobSave();
         public RouteSave Route = new RouteSave();
+        /// <summary>In the same file as the truck: a coupled trailer and its truck have to be of one moment, also when saving is cut off.</summary>
+        public TrailerSave Trailer = new TrailerSave();
 
         public VehicleSave Vehicle(string id) => Vehicles.Find(v => v.Id == id);
     }
