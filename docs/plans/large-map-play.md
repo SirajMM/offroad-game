@@ -1,7 +1,7 @@
 # Playing on the large map: a trial for D6 and D8
 
 **30 December 2026,** for workstreams D, F and B of the [roadmap](../roadmap.md), on top of the [large map](large-map.md) and [its forest](forest-stream.md). **On trial and switched off:** only
-development builds have the line for it, under Settings, Place, Map. The usual map stays the one the game starts on. **Never on a phone,** so nothing here says how it runs there.
+development builds have the line for it, under Settings, Place, Map. The usual map stays the one the game starts on. On a Galaxy S23 Ultra it was [driven once](#on-a-phone).
 
 ## What a player can do
 
@@ -70,9 +70,25 @@ Looked at from the driver's usual camera, at the depot, on the way and at the ca
 - **Plain:** the field round the depot is a bare brown plain with one repeating picture of the ground, hills far out are low and smooth, there is no undergrowth, and steep banks show a stretched pattern.
 - At the start the hut stands close to the left edge of the picture, behind the steering control.
 
+## On a phone
+
+Measured on 30 December 2026 with test app 23 on a warm Galaxy S23 Ultra, charging, all trials as the player had set them, picture FINE. One drive each. [Figures](../results/2026-12-30-galaxy-s23-ultra-app-23-large-map.txt).
+
+| | Large map, 1,646 m | Usual map, three jobs | Limit |
+|---|---|---|---|
+| Pictures a second, average | 59.5 | 56.8 | 60 |
+| Late pictures | 0.8 % (2 % in the last minute) | 5.5 % | |
+| Worst picture | 66.7 ms | 83.3 ms | 50 ms: **both miss it** |
+| Main thread, average | 11.0 ms | 12.2 ms | 10 ms: **both miss it** |
+| Graphics chip, average | 14.5 ms at 90 to 100 % resolution | 15.9 ms at 75 to 85 % | 13 ms: **both miss it** |
+| Memory, PSS | 760 to 797 MB | 852 to 911 MB | 1,400 MB |
+
+The large map draws less than the usual one: no undergrowth, no mist, no new forest. So this says that streaming the land does not hold up the game, not that a full forest of that size would run as well.
+Open: jumps, start of the map, 20 minutes, unplugged, a mid-range phone.
+
 ## What to measure on a phone
 
-A plan for the later app that has all trials together. **Nothing of it was run.** The limits are those of [performance.md](../performance.md#targets) and of the [budgets](../roadmap.md#12-budgets-on-phones); none is new.
+A plan. **Run so far:** frame time, main thread, graphics chip and memory in one drive each, [above](#on-a-phone). The limits are those of [performance.md](../performance.md#targets) and of the [budgets](../roadmap.md#12-budgets-on-phones); none is new.
 S23 Ultra first, then a mid-range phone, whose limits stand in the second place.
 
 | What | How | How long | Limit that counts |
