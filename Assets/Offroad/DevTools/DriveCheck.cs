@@ -432,6 +432,9 @@ namespace Offroad
             Debug.Log($"DRIVECHECK cost {what}: {(Time.realtimeSinceStartup - since) * 1000f / frames:0.0} ms a frame, GPU {gpu / counted:0.0}, main thread {cpu / counted:0.0}, render thread {render / counted:0.0}");
         }
 
+        private bool _away;
+        private void OnApplicationPause(bool paused) { if (paused) _away = true; }
+
         /// <summary>One line about frame times every ten seconds.</summary>
         private IEnumerator Frames()
         {
@@ -444,6 +447,7 @@ namespace Offroad
                 yield return null;
                 times.Add(Time.unscaledDeltaTime * 1000f);
                 FrameTimingManager.CaptureFrameTimings();
+                if (_away) { _away = false; Debug.Log($"DRIVECHECK the app was in the background, back after {times[times.Count - 1]:0} ms"); times.RemoveAt(times.Count - 1); continue; } // not a slow picture
                 if (times[times.Count - 1] > 100f) Debug.Log($"DRIVECHECK long frame {times[times.Count - 1]:0} ms at {_truck.transform.position.x:0} {_truck.transform.position.z:0}");
                 if (FrameTimingManager.GetLatestTimings(1, timing) > 0 && timing[0].gpuFrameTime < 1000.0) { cpu += (float)timing[0].cpuMainThreadFrameTime; gpu += (float)timing[0].gpuFrameTime; counted++; }
                 if (Time.realtimeSinceStartup - since < 10f) continue;

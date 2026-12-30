@@ -1,7 +1,9 @@
 # 30 December 2026, 17:28 to 17:43: test app 21 (46ce300, development build) on a Galaxy S23 Ultra, Vulkan, charging over USB.
 # Same settings as with apps 18 and 19: new truck, new forest and new tyres on. "phone" was ended by us after 185 s, on purpose, so it has no result line.
 # Android chose the clock of the graphics chip: 220 to 615 MHz in "order", on average 495 to 560 MHz in each minute of "play5". App 18 had 295 MHz, app 19 on average 499 to 604 MHz in the same minutes.
-# Not tried here: leaving the app with Home and coming back, jobs with the trailer.
+# Not tried here on purpose: leaving the app with Home and coming back, jobs with the trailer.
+# The "long frame 3600 ms" in "phone" is no slow picture: Android put the app into the background at 17:35:23.8 and back at 17:35:27.2 (onPause, onResume in its log; by whom is not known).
+# Afterwards the drive went on at 60 pictures a second with the same resolution. That is one short absence, not the test "resume".
 
 == vehicle
 DRIVECHECK PASS the values of the truck are written down [125 values]
