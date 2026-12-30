@@ -110,14 +110,21 @@ namespace Offroad
         /// <summary>RECOVER on a slope: the truck comes off the loaded trailer, which falls onto its tail. One press puts it upright and onto the hook.</summary>
         private IEnumerator Fallen(Job job, TrailerUse use)
         {
-            _input.Recover();
-            yield return Settle(5f);
-            bool tail = _behind.OnItsTail;
-            float before = Whole, up = _behind.NoseUp;
-            Picture("parked-on-its-tail");
-            TrailerUse.Offer offer = use.Now;
-            for (int i = 0; i < 2 && !_behind.Coupled; i++) { use.Press(); yield return Settle(4f); }
-            _check.Report("recovered on the steepest climb the truck comes off, and the trailer is brought back onto the hook with its cargo", tail && offer == TrailerUse.Offer.StandUp && _behind.Locked && OnlyOn(job) && before > 0.5f, $"on its tail {tail}, nose {up:0} degrees up, offered {offer}, {before * 100f:0} % whole, then {Whole * 100f:0}, hook {_behind.Gap:0.00} m");
+            foreach (bool recovers in new[] { true, false })
+            {
+                if (recovers) _input.Recover();
+                else _behind.Uncouple(); // the truck stays: the ring goes up out of its reach
+                yield return Settle(5f);
+                bool tail = _behind.OnItsTail;
+                float before = Whole, up = _behind.NoseUp;
+                if (recovers) Picture("parked-on-its-tail");
+                TrailerUse.Offer offer = use.Now;
+                float away = use.Away;
+                use.Press();
+                yield return Settle(6f);
+                _check.Report(recovers ? "recovered on the steepest climb the truck comes off, the trailer falls onto its tail, and one press brings it back onto the hook with its cargo" : "come off there with the truck still in front of it, one press sets it upright and hooks it up", tail && _behind.Locked && OnlyOn(job) && before > 0.5f,
+                    $"on its tail {tail}, nose {up:0} degrees up, ring {away:0.00} m from the hook, offered {offer}, {before * 100f:0} % whole, then {Whole * 100f:0}, hooked up {_behind.Locked}");
+            }
         }
     }
 }

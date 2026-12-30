@@ -52,7 +52,78 @@ Not tried: deep mud, other routes, driving with other cargo than logs, the new t
 
 ## Where there is room
 
-@@ROOM@@
+Measured on 30 December 2026 in the simulation, on a computer (test `towing`): the room from the land and everything that stands on it, the roads and the jobs by driving with pedals and wheel.
+
+**What truck and trailer need.** In one line they are 15.1 m long. At full lock their outermost corner draws a circle of 23.8 m, both ways round, folded 43 degrees; the lane is 5.2 m wide in it.
+
+| Place | Room across the road beside its buildings | Largest free circle within 20 m, no steeper than 15 % | Turns round | Way through |
+|---|---|---|---|---|
+| Depot | On the flat field | 40 m and more | Yes | |
+| Logging camp | 6.5 m | 11.7 m | No | Yes |
+| Quarry | 6.0 m | 7.3 m | No | Yes |
+| Radio station | 5.5 m, the tightest | 9.0 m | No | Yes |
+| Drill site | 7.0 m | 10.2 m | No | Yes, but not up to it with a load |
+
+No lay-by lets it turn, and none has to: all four roads begin and end on the field, so whoever drives in at one end comes out at the other.
+
+**The roads, both ways, with the heaviest cargo a job brings there:**
+
+| Road, load on the trailer | Gets through | Folded | Trailer leans, climbs | Its wheels beside the road |
+|---|---|---|---|---|
+| Forest Track, 2,905 kg | Both ways, through both mud holes | 20 degrees | 8 and 13 degrees | 0.3 m |
+| Rock Canyon, 1,850 kg | Both ways | 19 | 6 and 14 | 0 |
+| Ridge Ledge, 3,200 kg | Both ways | 18 | 3 and 14 | 0.7 m, on the bend of the narrowest road |
+| Sand Pit Climb, empty, 1.0 bar | Both ways | @@SANDFOLD@@ |
+| Sand Pit Climb, empty, 2.4 bar | No: stands after 20 m, where it gets 26 to 30 % steep | | | |
+| Sand Pit Climb, 1,600 or 3,200 kg, 1.0 bar | No, the same | | | |
+| For comparison: 3,200 kg on the truck, 1.0 bar | Both ways, also with the empty trailer behind | | | |
+
+**The eight jobs,** from the field, forwards only, as the map shows the way:
+
+| Job | On the trailer | Fits and arrives | Gets away | Seconds with the cargo; for the bonus |
+|---|---|---|---|---|
+| 1 Food and tools for the loggers | Yes | Yes | On through the forest | 115; 90 |
+| 2 Logs for the depot | Yes | Yes | On through the forest | 122; 90 |
+| 3 Fuel for the drill site | **No,** too steep in the sand | On the truck | @@J3@@ |
+| 4 Stone from the quarry | **No,** 4,600 kg is too heavy | On the truck, empty trailer behind | On through the canyon | 126; 100 |
+| 5 Radio parts for the ridge | Yes | Yes | On along the ledge | 201; 200 |
+| 6 Fuel for the quarry | Yes | Yes | On through the canyon | 114; 110 |
+| 7 Rock samples from the drill site | @@J7@@ |
+| 8 Logs for the radio cabin | Yes | Yes | Out by either end | 221; 220 |
+
+The driver of the test is careful and never backs up. It came late in every job, because the time counts the short way with a truck.
+
+**What the game does about it.** The map page says it before a job is taken, the card of the job before anything is loaded, and then the truck is loaded: too heavy for the trailer, or the way up too steep for
+a loaded one. For what is fetched from up there it says that the empty trailer needs little air. The land is as it was.
+
+## If a place should let it turn: a proposal, not built
+
+Needed only if the owner wants the short way back, and the bonus with it. A level round of 26 m, that is 23.8 m and one metre all round, beside the road, which cuts its edge. The earth to move is worked out
+from the land of today, without the banks round it:
+
+| Place | Middle of the round | Cut | Filled up |
+|---|---|---|---|
+| Logging camp | 12 m on from the lay-by, right of the road (163, -35) | 124 m³, up to 1.5 m | 43 m³, up to 0.9 m |
+| Drill site | 14 m before it, right of the road (207, 149) | 82 m³, up to 2.0 m | 582 m³, up to 4.8 m |
+| Radio station | Beside it, right of the road (-27, 293) | 593 m³, up to 8.3 m | 706 m³, up to 11 m, on the side of the drop |
+| Quarry | Either side | 5,400 m³, up to 27 m | None: a wall of rock |
+
+```
+                     . - ~ ~ - .
+                  .'   level     '.
+                 /    26 m wide    \
+                |    (tree or rock  |     lane 5.2 m, so the middle
+                 \   in the middle) /      12 m may stay as it is
+   ===============`-.___________.-'=====================  road, 3.2 to 4.4 m
+        ->  in        18 m lay-by           out  ->
+```
+
+- **The camp is the one worth it:** little earth, and two of the six jobs. The hut and the piles stand on the lay-by and stay.
+- **Quarry and radio station:** leave them as ways through.
+- **Drill site:** a round helps nothing as long as no loaded trailer gets up there. For that the climb would have to be longer: 14 to 17 % instead of 30, as on the other roads, so about twice as long. That is
+  another road, not a small change.
+- Such a round changes the land for everybody, because it is built once and the drive of comparison is on it. It could only be on trial with a second land, built when the setting is on at the start. That is not worth it before the
+  owner has said whether the way back is wanted.
 
 ## Letting it go
 

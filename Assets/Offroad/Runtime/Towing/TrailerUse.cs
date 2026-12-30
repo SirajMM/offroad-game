@@ -93,8 +93,9 @@ namespace Offroad
                 if (Trailer.Coupled) return Offer.LetGo;
                 float away = Away;
                 if (away > Near) return Offer.None;
-                if (Trailer.transform.up.y < 0.7f || Trailer.OnItsTail) return Offer.StandUp;
-                return away <= TrailerController.Reach ? Offer.HookUp : Offer.Closer;
+                if (Trailer.transform.up.y < 0.7f) return Offer.StandUp;
+                if (away <= TrailerController.Reach) return Offer.HookUp;
+                return Trailer.OnItsTail ? Offer.StandUp : Offer.Closer;
             }
         }
 
