@@ -120,6 +120,7 @@ namespace Offroad
         public const string BentCable = "Winch cable", BentCableNote = "On trial. Bends, from the next hooking";
         public const string LoadGrip = "Tyre grip", LoadGripNote = "On trial. Less for each kilo when heavy";
         public const string Tank = "Fuel tank", TankNote = "On trial. It counts, nothing stops", TankLeft = "On trial. {0:0.0} of {1:0} l left";
+        public const string SteadySinking = "Soft ground", SteadySinkingNote = "On trial. Wheels press evenly in mud";
         public const string EngineStalled = "The engine stalled: too slow for this gear. Let go of the pedal, change down, and press it again.";
         public const string Resolution = "Automatic resolution", ResolutionNote = "Draws less sharply when the phone gets slow. Off: stays as it is now";
         public const string Level = "Picture quality", LevelNote = "Sharpness and shadows. Driving is the same on each";

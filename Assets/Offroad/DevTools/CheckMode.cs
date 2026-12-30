@@ -60,6 +60,7 @@ namespace Offroad
             {
                 Parts = Parts.Substring(steady.Length);
                 Steady = true;
+                DriveTrials.SinkingWanted = false;
                 UnityEngine.SceneManagement.SceneManager.sceneLoaded += (scene, mode) =>
                 {
                     foreach (TruckController truck in Object.FindObjectsByType<TruckController>(FindObjectsSortMode.None)) truck.SteadySinking = true;

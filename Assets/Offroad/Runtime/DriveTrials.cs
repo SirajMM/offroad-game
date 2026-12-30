@@ -4,12 +4,15 @@ using UnityEngine;
 namespace Offroad
 {
     /// <summary>
-    /// Three lines in the settings of development builds, all off until somebody asks: tyres that grip a little less for each kilo under a heavy load (A8), an engine
-    /// that stalls in a gear the driver holds, and a fuel tank that only counts (both A10). See docs/plans/tyres.md and docs/plans/engine-stall.md.
+    /// Lines in the settings of development builds, all off until somebody asks: tyres that grip a little less for each kilo under a heavy load (A8), an engine
+    /// that stalls in a gear the driver holds, a fuel tank that only counts (both A10), and wheels that press evenly on soft ground (D35). See docs/plans/tyres.md, engine-stall.md and steady-sinking.md there.
     /// Goes when they are agreed or dropped.
     /// </summary>
     public class DriveTrials : MonoBehaviour
     {
+        /// <summary>False when a test chooses how the wheels sink, whatever the player set.</summary>
+        public static bool SinkingWanted = true;
+
         public TruckController truck;
         private TrailerUse _trailer;
         private bool _stalled;
@@ -40,6 +43,7 @@ namespace Offroad
             if (truck == null) return;
             GripByLoad.Choose(truck.tyre);
             if (_trailer != null && _trailer.Trailer != null) GripByLoad.Choose(_trailer.Trailer.spec.Tyre);
+            if (SinkingWanted) truck.SteadySinking = Is(Option.SteadySinking);
             truck.CanStall = Is(Option.GearsByHand, 2);
             Tank = Is(Option.FuelTank) ? _tank : null;
         }

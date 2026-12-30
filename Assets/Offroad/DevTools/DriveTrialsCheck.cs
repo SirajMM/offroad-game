@@ -23,7 +23,7 @@ namespace Offroad
             string keys = Options.Keys;
             Options.Keys = "TrialsTest.";
             Options.Forget();
-            bool Off() => trials != null && _truck.tyre.LoadLoss == 0f && _truck.tyre.ReferenceLoad == 0f && !_truck.CanStall && trials.Tank == null;
+            bool Off() => trials != null && _truck.tyre.LoadLoss == 0f && _truck.tyre.ReferenceLoad == 0f && !_truck.CanStall && !_truck.SteadySinking && trials.Tank == null;
             check.Report("nothing of it is on until somebody asks", Off(), "");
             if (trials == null || trailer == null) yield break;
 
@@ -70,6 +70,10 @@ namespace Offroad
             yield return Drive(new DriverInput { Drive = 1f, AllWheelDrive = true, DiffLock = true, Hold = 1 }, 8f);
             check.Report("let go it stands there; pressed again in first it starts and climbs on", waits && rolled < 1f && !_truck.State.Stalled && _truck.transform.position.y > high + 1f, $"moved {rolled * 100f:0} cm, then {_truck.transform.position.y - high:0.0} m higher");
             Options.Set(Option.GearsByHand, 0);
+            Options.Set(Option.SteadySinking, 1);
+            bool steady = _truck.SteadySinking;
+            Options.Set(Option.SteadySinking, 0);
+            check.Report("steady sinking follows its setting", steady && !_truck.SteadySinking, "");
 
             // The tank.
             Options.Set(Option.FuelTank, 1);

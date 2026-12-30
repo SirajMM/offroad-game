@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Offroad
 {
-    public enum Option { SteerBySlider, LeftHanded, ControlSize, AutoResolution, FrameRate, TextSize, LessMovement, Miles, NewTyres, NewTruck, NewForest, Ruts, PictureLevel, View, GearsByHand, DayTime, Rain, Trailer, LooseCargo, BentCable, ClearView, LargeMap, FitParts, LoadGrip, FuelTank }
+    public enum Option { SteerBySlider, LeftHanded, ControlSize, AutoResolution, FrameRate, TextSize, LessMovement, Miles, NewTyres, NewTruck, NewForest, Ruts, PictureLevel, View, GearsByHand, DayTime, Rain, Trailer, LooseCargo, BentCable, ClearView, LargeMap, FitParts, LoadGrip, FuelTank, SteadySinking }
 
     /// <summary>
     /// What the player set for controls, picture and reading. Kept in PlayerPrefs, apart from the saved game: a new game or a damaged
@@ -29,6 +29,7 @@ namespace Offroad
             new Rule { Name = "LargeMap", Most = 1, Usual = 0 },
             new Rule { Name = "FitParts", Most = 1, Usual = 0 },
             new Rule { Name = "LoadGrip", Most = 1, Usual = 0 }, new Rule { Name = "FuelTank", Most = 1, Usual = 0 },
+            new Rule { Name = "SteadySinking", Most = 1, Usual = 0 },
         };
 
         private static string _keys = "Interface.";
