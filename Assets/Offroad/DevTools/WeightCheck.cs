@@ -124,6 +124,16 @@ namespace Offroad
                 yield return step;
                 above = 0f;
                 for (int w = 0; w < wheels.Count; w += 2) above += wheels[w].Load;
+                if (trailer != null && (above < WeightByHand.Lifted || Mathf.Abs(_angle - 20f) < Turn * Time.fixedDeltaTime * 0.5f))
+                {
+                    // In the axes of the table: how it leans, turns and is held by the hook.
+                    Transform t = trailer.transform;
+                    Quaternion flat = Quaternion.Inverse(plate.rotation);
+                    Vector3 up = flat * t.up, ahead = flat * t.forward, held2 = flat * trailer.CouplingForce, ring = flat * (trailer.Eye - plate.position), truckUp = flat * _truck.transform.up;
+                    string at = "";
+                    for (int w = 0; w < wheels.Count; w++) at += $" {wheels[w].Load / 1000f:0.0} aside {wheels[w].ForceLat / 1000f:0.0}";
+                    Debug.Log($"DRIVECHECK weights, trailer at {_angle:0.0} degrees: leans {Mathf.Atan2(up.x, up.y) * Mathf.Rad2Deg:0.00}, turned {Mathf.Atan2(ahead.x, ahead.z) * Mathf.Rad2Deg:0.00}, nose up {Mathf.Asin(ahead.y) * Mathf.Rad2Deg:0.00}, hook gives {held2 / 1000f} kN, ring at {ring}, truck leans {Mathf.Atan2(truckUp.x, truckUp.y) * Mathf.Rad2Deg:0.00}, wheels{at}");
+                }
                 if (above < WeightByHand.Lifted) break;
             }
             if (hold != null) Object.Destroy(hold);
