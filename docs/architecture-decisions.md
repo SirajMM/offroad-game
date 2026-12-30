@@ -371,3 +371,16 @@ Price: a step takes 0.1 to 0.14 ms longer in the editor, 0.08 to 0.09 ms on a Ga
 
 **On trial, switched off.** 30 December 2026, for C10. The needle shader leaves out the points of a tree that would hide the truck; the few trees that can be in the way get a material for it. Unity's
 [cross-fade](https://docs.unity3d.com/6000.0/Documentation/Manual/class-LODGroup.html) fades whole trees only, and see-through needles would need sorting. [All ways, figures and what is open](plans/clear-view.md).
+
+## 35. The new ground is drawn twice: its depth first, its colour last
+
+**On trial, switched off** with the new look. 30 December 2026, for C6 and G. [Figures](performance.md#the-new-look-drawn-in-another-order), from a computer only.
+
+| Way | Judgement |
+|---|---|
+| **Depth of the ground alone, then truck, plants and trees, then its colour** | **Chosen.** The costly shader of the ground runs only where the ground is seen, and hills still hide the trees behind them. The picture is the same |
+| Ground last, without its depth first | Trees behind hills are worked out in full; dearer in the forest |
+| URP's own depth priming | Its code leaves it out as soon as MSAA is on, and we use MSAA. It would also draw every tree twice, not only the ground |
+| Near trees before far ones | Tried, gained nothing, taken out again |
+
+Price: the corners of the ground are worked out twice. Whether it helps on the tiles of a phone's graphics chip has to be measured there before it becomes the usual way.
