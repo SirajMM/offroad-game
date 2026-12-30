@@ -14,6 +14,7 @@ namespace Offroad
     public class TrailerController : MonoBehaviour
     {
         private const float ClosingSpeed = 0.2f, Torn = 0.3f; // m/s; m
+        private const float LeastReach = 0.001f; // m that a spring at its end keeps to follow the ground
 
         /// <summary>How far ring and hook may be apart to be brought together by hand, and how far the trailer may stand askew, m and degrees.</summary>
         public const float Reach = 1f, Askew = 70f;
@@ -28,6 +29,8 @@ namespace Offroad
         private Wheel[] _wheels;
         private WheelContact[] _contacts;
         private float[] _compression, _spring, _spin;
+        private float[] _pushed; // how far each spring is pushed in, with what the rocker does to it, m
+        private float[] _still, _answer, _sank; // what would press on a wheel that sank no further, how much less for each metre it does, and how far it did last, m
         private BoxCollider _leg;
         private ConfigurableJoint _joint;
         private TruckController _truck;
@@ -70,6 +73,10 @@ namespace Offroad
             _contacts = new WheelContact[count];
             _compression = new float[count];
             _spring = new float[count];
+            _pushed = new float[count];
+            _still = new float[count];
+            _answer = new float[count];
+            _sank = new float[count];
             _spin = new float[count];
             _brake = 1f;
             SetLoad(0f);
@@ -211,8 +218,11 @@ namespace Offroad
         /// <summary>Where the wheels leave ruts on the land, the same as for the truck, or null.</summary>
         public RutStore Ruts { get; set; }
 
-        /// <summary>How far a spring is pushed in, m.</summary>
+        /// <summary>How far a wheel is up from where its spring hangs free, m. Negative when the rocker lets it further down.</summary>
         public float Compression(int wheel) => _compression[wheel];
+
+        /// <summary>How far its spring is pushed in, with what the rocker does to it, m.</summary>
+        public float Pushed(int wheel) => _pushed[wheel];
 
         /// <summary>Straight below a hub, on the tread, in the world.</summary>
         public Vector3 Under(int wheel) => transform.TransformPoint(Mount(wheel)) - transform.up * (spec.Suspension.Travel - _compression[wheel] + spec.Tyre.Radius);
@@ -306,17 +316,21 @@ namespace Offroad
         {
             float dt = Time.fixedDeltaTime, sprung = spec.DesignMass / _wheels.Length;
             if (Coupled) Close(dt);
-            for (int i = 0; i < _wheels.Length; i++) Probe(i, sprung, dt);
+            for (int i = 0; i < _wheels.Length; i++) Probe(i);
+            for (int side = 0; side < 2; side++) Push(side, sprung, dt);
             _fresh = false;
-            if (_wheels.Length == 4)
-                for (int side = 0; side < 2; side++)
-                    FreeWheels.Share(_wheels[side].Grounded, _wheels[side + 2].Grounded, ref _spring[side], ref _spring[side + 2]);
-            WheelOnGround.AntiRoll(spec.Suspension, sprung, _wheels, _compression, _spring);
+            WheelOnGround.AntiRoll(spec.Suspension, sprung, _wheels, _pushed, _spring);
+            WheelOnGround.AntiRoll(spec.Suspension, sprung, _wheels, _pushed, _still);
             for (int i = 0; i < _wheels.Length; i++)
             {
                 Wheel w = _wheels[i];
                 w.Load = w.Grounded ? _spring[i] : 0f;
-                TyreModel.StepSink(spec.Tyre, w, spec.SinkLoad, dt);
+                float sink = w.Sink;
+                if (w.Grounded) TyreModel.StepSink(spec.Tyre, w, spec.SinkLoad, dt, _still[i], _answer[i]);
+                else FreeWheels.Lifted(spec.Tyre, w, dt);
+                // A rut can lead it further down than it reaches. It would lose the ground then.
+                if (w.Sink > sink) w.Sink = Mathf.Max(sink, Mathf.Min(w.Sink, sink + _compression[i] + Swing - LeastReach));
+                _sank[i] = w.Sink - sink;
                 if (w.Grounded) WheelOnGround.Feel(_body, _contacts[i], w);
             }
 
@@ -339,12 +353,36 @@ namespace Offroad
 
         private Vector3 Mount(int wheel) => new Vector3(spec.TrackWidth * (wheel % 2 == 0 ? -0.5f : 0.5f), spec.MountHeight, spec.Axles[wheel / 2]);
 
-        private void Probe(int i, float sprung, float dt)
+        /// <summary>How far the rockers let a wheel hang below the end of its spring, m.</summary>
+        private float Swing => _wheels.Length == 4 ? spec.RockerSwing : 0f;
+
+        private void Probe(int i)
         {
-            float previous = _compression[i];
-            _compression[i] = _ground.Find(transform.TransformPoint(Mount(i)), transform.up, transform.forward, spec.Tyre, spec.Suspension.Travel, groundMask, defaultSurface, _wheels[i], ref _contacts[i]);
+            float reach = Swing;
+            _compression[i] = _ground.Find(transform.TransformPoint(Mount(i)), transform.up, transform.forward, spec.Tyre, spec.Suspension.Travel + reach, groundMask, defaultSurface, _wheels[i], ref _contacts[i]) - reach;
             if (_wheels[i].Grounded) WheelOnGround.LookAhead(_wheels[i], _contacts[i], spec.Tyre, Ruts);
-            _spring[i] = _wheels[i].Grounded ? SuspensionModel.Force(spec.Suspension, sprung, _compression[i], _fresh ? 0f : (_compression[i] - previous) / dt) : 0f;
+        }
+
+        /// <summary>What the springs of one side give, with the rocker between them.</summary>
+        private void Push(int side, float sprung, float dt)
+        {
+            int rear = _wheels.Length == 4 ? side + 2 : side;
+            float most = Swing;
+            float swings = FreeWheels.Swing(_compression[side], _compression[rear], most);
+            // Where the springs would be if no wheel had sunk in the last step.
+            float alone = FreeWheels.Swing(_compression[side] + _sank[side], _compression[rear] + _sank[rear], most);
+            Push(side, swings, alone, sprung, dt);
+            if (rear != side) Push(rear, -swings, -alone, sprung, dt);
+        }
+
+        private void Push(int i, float swings, float alone, float sprung, float dt)
+        {
+            float previous = _pushed[i], speed, own;
+            _pushed[i] = Mathf.Max(0f, _compression[i] + swings);
+            (speed, own) = _fresh ? (0f, 0f) : ((_pushed[i] - previous) / dt, (Mathf.Max(0f, _compression[i] + _sank[i] + alone) - previous) / dt);
+            _spring[i] = _wheels[i].Grounded ? SuspensionModel.Force(spec.Suspension, sprung, _pushed[i], speed) : 0f;
+            _still[i] = _wheels[i].Grounded ? SuspensionModel.Force(spec.Suspension, sprung, _pushed[i], own) : 0f;
+            _answer[i] = SuspensionModel.Answer(spec.Suspension, sprung, _pushed[i], own, dt);
         }
 
         private void Update()

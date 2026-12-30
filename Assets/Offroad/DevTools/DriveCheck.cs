@@ -55,6 +55,8 @@ namespace Offroad
         {
             _truck = FindFirstObjectByType<TruckController>();
             if (CheckMode.Giving) Report("the tyres give way in this run", _truck != null && _truck.GivingTyres, "");
+            if (CheckMode.Grip) Report("grip depends on load in this run", _truck != null && _truck.tyre.LoadLoss == TyreModel.PublishedLoss, "");
+            if (CheckMode.Steady) Report("the wheels sink together with their springs in this run", _truck != null && _truck.SteadySinking, "");
             string parts = CheckMode.Parts.Replace(Trial.TruckModelCheck.Word, "");
             if (CheckMode.Solid) Report("the truck stands on solid axles in this run", _truck != null && _truck.SolidAxles, "");
             if (_truck == null)
@@ -90,6 +92,10 @@ namespace Offroad
             if (parts == "forest-drives") { yield return ForestStreamCheck.Drives(this); Finish(); yield break; }
             if (parts == "far") { yield return FarCheck.Run(this); Finish(); yield break; }
             if (parts == "borders") { yield return BorderCheck.Run(this); Finish(); yield break; }
+            if (parts == "trials") { yield return DriveTrialsCheck.Run(this); Finish(); yield break; }
+            if (parts == "sinking" || parts == "sinking-climb") { yield return SinkCheck.Run(this, parts != "sinking"); Finish(); yield break; }
+            if (parts == "brakes") { yield return BrakeCheck.Run(this); Finish(); yield break; }
+            if (parts == "weights") { yield return WeightCheck.Run(this); Finish(); yield break; }
             if (parts == "tyres") { yield return TyreCheck.Run(this); Finish(); yield break; }
             if (parts == "tracks+forest")
             {

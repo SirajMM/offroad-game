@@ -90,6 +90,12 @@ namespace Offroad.Core
     {
         private const float DirectionChangeSpeed = 0.6f;
         private const float HoldSpeed = 0.4f;
+        // Of stalling, all judgement; no source was found that could be read.
+        private const float StallShare = 0.5f;  // of idle: slower than this the engine no longer runs by itself
+        private const float StartTime = 1f;     // s of the starter
+        private const float Cranking = 0.3f;    // of idle, while the starter turns it
+        private const float Patience = 3f;      // s that a driver lets the clutch slip to get going, before the foot comes off it
+        private const float LetIn = 1f;         // s from there until it is closed, whatever the engine makes of it
 
         private readonly PowertrainConfig _c;
         private readonly TyreConfig _tyre;
@@ -100,6 +106,28 @@ namespace Offroad.Core
         private float _shiftTimer;
         private float _cooldown;
         private int _drivenAxles;
+        private float _starter; // s until it runs
+        private bool _canStall, _closed, _footOff;
+        private float _slipping; // s since the pedal was pressed, while the clutch is not closed
+
+        /// <summary>
+        /// On trial, docs/plans/engine-stall.md. In a gear the driver holds, the clutch stays closed once it is, as long as the pedal is pressed: a truck that
+        /// gets too slow for its gear then drags the engine down below its idle speed until it stops. Nor does it slip for ever: who starts off in a gear that is too
+        /// high for the hill lets it in after a few seconds, and stalls. Without it the clutch always opens in time.
+        /// </summary>
+        public bool CanStall
+        {
+            get => _canStall;
+            set
+            {
+                _canStall = value;
+                if (!value && Stalled) Reset(Gear); // nobody would know how to start it then
+            }
+        }
+        /// <summary>The engine has stopped. The pedal let go and pressed again starts it.</summary>
+        public bool Stalled { get; private set; }
+        /// <summary>The starter turns it.</summary>
+        public bool Starting => _starter > 0f;
 
         /// <summary>0-based forward gear.</summary>
         public int Gear { get; private set; }
@@ -132,6 +160,8 @@ namespace Offroad.Core
             _shiftTimer = _cooldown = 0f;
             Gear = 0;
             Reversing = false;
+            Stalled = _closed = _footOff = false;
+            _starter = _slipping = 0f;
         }
 
         public float EngineTorque(float rpm)
@@ -149,8 +179,15 @@ namespace Offroad.Core
             bool free = input.FreeRoll && MathF.Abs(input.Drive) < 0.02f;
             Mode = free ? GearMode.Neutral : input.Mode;
             ReadPedals(input, speed);
+            if (Stalled) Start(input, speed, dt);
             SelectAxles(input);
             UpdateGear(speed, dt, input.Hold);
+            // The driver treads on the clutch when the foot leaves the pedal, to brake, and to change gear.
+            bool held = CanStall && input.Hold > 0 && Mode == GearMode.Auto && !Reversing && !Shifting;
+            if (!held || Throttle <= 0f) _closed = false;
+            // Rolling back with the pedal down it brakes in between. That is still the same try.
+            if (!held || input.Drive < 0.02f) _slipping = 0f;
+            else if (Throttle > 0f && !_closed && !Stalled && (_slipping += dt) >= Patience + LetIn) _closed = true;
 
             float ratio = TotalRatio();
             float throttle = Shifting ? 0f : Throttle;
@@ -199,6 +236,32 @@ namespace Offroad.Core
             Throttle = MathF.Abs(drive);
         }
 
+        /// <summary>An engine that has stopped: waits for the pedal to be let go and pressed again, then the starter turns it, with the clutch open. Meanwhile the brake holds the truck.</summary>
+        private void Start(DriverInput input, float speed, float dt)
+        {
+            bool pressed = MathF.Abs(input.Drive) >= 0.02f;
+            _footOff |= !pressed;
+            if (speed < HoldSpeed && !input.FreeRoll) Brake = 1f; // or it would roll back down with nobody to stop it
+            if (_starter <= 0f)
+            {
+                if (_footOff && pressed) _starter = StartTime;
+                return;
+            }
+            Throttle = 0f;
+            _starter -= dt;
+            _engineSpeed = MathF.Max(_engineSpeed, Cranking * _c.IdleRpm * Mathx.RpmToRadPerSec);
+            if (_starter > 0f) return;
+            Reset(Gear);
+        }
+
+        /// <summary>It runs again, in the gear it stopped in.</summary>
+        private void Reset(int gear)
+        {
+            bool reversing = Reversing;
+            Reset();
+            (Gear, Reversing) = (gear, reversing);
+        }
+
         private void SelectAxles(DriverInput input)
         {
             _drivenAxles = 0;
@@ -217,7 +280,7 @@ namespace Offroad.Core
 
             if (hold > 0)
             {
-                // The driver's gear, or as near to it as the engine can be turned: further down as the truck gets slower. An engine that is too slow for its gear labours; it cannot stall yet.
+                // The driver's gear, or as near to it as the engine can be turned: further down as the truck gets slower. An engine that is too slow for its gear labours; it stalls only with <see cref="CanStall"/>.
                 float shaft = MathF.Abs(speed) / _tyre.Radius * _c.FinalDrive * Mathx.RadPerSecToRpm;
                 int wanted = Math.Min(hold, _c.Gears.Length) - 1;
                 while (wanted < Gear && shaft * _c.Gears[wanted] > _c.MaxRpm) wanted++;
@@ -241,7 +304,7 @@ namespace Offroad.Core
         /// <summary>Engine turns per wheel turn. Negative in reverse, 0 when disconnected.</summary>
         private float TotalRatio()
         {
-            if (Mode == GearMode.Neutral || Shifting || _drivenAxles == 0) return 0f;
+            if (Mode == GearMode.Neutral || Shifting || Starting || _drivenAxles == 0) return 0f;
             float range = Mode == GearMode.Low ? _c.LowRange : 1f;
             if (Reversing) return -_c.ReverseGear * _c.FinalDrive * range;
             int gear = Mode == GearMode.Low ? 0 : Mode == GearMode.High ? _c.Gears.Length - 1 : Gear;
@@ -269,17 +332,25 @@ namespace Offroad.Core
                 // Either side turning fast enough engages it, so the engine also brakes the truck downhill.
                 float clutchRpm = MathF.Max(rpm, shaft * Mathx.RadPerSecToRpm);
                 float engage = Mathx.Clamp01((clutchRpm - _c.ClutchStartRpm) / (_c.ClutchFullRpm - _c.ClutchStartRpm));
+                if (_slipping > Patience && Throttle > 0f) engage = MathF.Max(engage, (_slipping - Patience) / LetIn);
                 float capacity = _c.ClutchTorque * engage;
+                // It no longer slips when it can carry all that keeps both sides in step. How much faster the engine then still turns is no measure: in a low gear and under load it is much.
+                if (_slipping > 0f && Throttle > 0f && !Stalled && engage >= 1f && MathF.Abs(sync) <= capacity) _closed = true;
+                if (_closed) capacity = _c.ClutchTorque;
+                // In gear with a dead engine its friction holds the truck, as far as it can.
+                if (Stalled) capacity = _c.DragAtMax;
                 clutch = Mathx.Clamp(sync, -capacity, capacity);
             }
             ClutchLoad = clutch;
 
             // Engine, with a governor that keeps it at idle.
             float governed = MathF.Max(throttle, Mathx.Clamp01((_c.IdleRpm + 50f - rpm) / 100f));
+            if (Stalled) governed = 0f;
             EngineLoad = governed;
             float drag = Mathx.Lerp(_c.DragAtZero, _c.DragAtMax, rpm / _c.MaxRpm);
             float engine = EngineTorque(rpm) * governed - drag * (1f - governed);
             _engineSpeed = MathF.Max(0f, _engineSpeed + (engine - clutch) / _c.EngineInertia * h);
+            if (_closed && Rpm < StallShare * _c.IdleRpm) (Stalled, _closed, _footOff) = (true, false, false);
 
             float wheelTorque = drivenWheels > 0 ? clutch * ratio * _c.Efficiency / drivenWheels : 0f;
             for (int i = 0; i < wheels.Length; i++)

@@ -152,6 +152,7 @@ namespace Offroad
             _settings.Back += LeaveSettings;
             _settings.OldInterface += UseOld;
             _settings.Refuse = Refuse;
+            _settings.Figure = option => option == Option.FuelTank && save.trials != null && save.trials.Tank != null ? string.Format(Texts.TankLeft, save.trials.Tank.Left, save.trials.Tank.Capacity) : null;
             _pause.DriveOn += DriveOn;
             _pause.Map += map.OpenJobs;
             _pause.Setup += setup.Toggle;

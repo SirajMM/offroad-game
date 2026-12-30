@@ -7,7 +7,7 @@ using Offroad.Core;
 internal static partial class Program
 {
     /// <summary>From the curve through measurements of truck tyres on dry concrete, docs/reference-data.md.</summary>
-    private const float PublishedLoss = 0.179f;
+    private const float PublishedLoss = TyreModel.PublishedLoss;
     /// <summary>Load on one wheel of the loaded truck, N: the figures of the loaded truck were compared with published ones, so they shall stay where they are.</summary>
     private static readonly float LoadedWheel = VehicleTests.Heavy.DesignMass * Mathx.Gravity / 6f;
 
@@ -84,6 +84,8 @@ internal static partial class Program
     {
         TyreConfig off = VehicleTests.Heavy.Tyre, on = off.Copy();
         SwitchOn(LoadedWheel)(on);
+
+        Check("the trial in the game uses the published loss at the load of the loaded truck", PublishedLoss == 0.179f && MathF.Abs(TyreModel.ComparedLoad / LoadedWheel - 1f) < 0.001f, $"{PublishedLoss}, {TyreModel.ComparedLoad:0} N, a wheel of the loaded truck {LoadedWheel:0} N");
 
         // As it is in the game: not one bit different.
         var random = new Random(8);
@@ -206,8 +208,8 @@ internal static partial class Program
         foreach (bool loaded in new[] { true, false })
         {
             string truck = loaded ? "12.4 t" : "9.5 t";
-            Row($"stops from 60 km/h on asphalt, {truck}", "m", w => StopFrom(60f / 3.6f, On.Asphalt, loaded, w));
-            Row($"stops from 50 km/h on gravel, {truck}", "m", w => StopFrom(50f / 3.6f, On.Gravel, loaded, w));
+            Row($"stops from 60 km/h on asphalt, rear drive, {truck}", "m", w => StopFrom(60f / 3.6f, On.Asphalt, loaded, w));
+            Row($"stops from 50 km/h on gravel, rear drive, {truck}", "m", w => StopFrom(50f / 3.6f, On.Gravel, loaded, w));
             Row($"steepest climb on asphalt, {truck}", "%", w => SteepestClimb(On.Asphalt, loaded, w), "0");
             Row($"steepest climb on gravel, {truck}", "%", w => SteepestClimb(On.Gravel, loaded, w), "0");
             float tips = MathF.Atan(Tipping(loaded)) * 180f / MathF.PI;

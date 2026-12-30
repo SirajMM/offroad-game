@@ -515,6 +515,7 @@ internal static partial class Program
         RealWorld();
         ReferenceTests();
         TyreLoadTests();
+        BrakingWheelsTests();
         TyreContactTests();
         SolidAxleTests();
         RutStoreTests();
@@ -554,8 +555,14 @@ internal static partial class Program
         AirSoundTests.Run(Check);
         RainTests.Run(Check);
         GearsByHand(Check);
+        Stalling(Check);
+        FuelInTank(Check);
         SaveTests.Run(Check);
         TrailerTests.Run(Check);
+        TrailerTrembleTests.Run(Check);
+        TruckSinkTests.Run(Check);
+        TrailerRockerTests.Run(Check);
+        WeightTests.Run(Check);
         WayTests.Run(Check, new Jobs(Land.Create(On.List), Cargos, Works));
         AssemblyRules.Run(Check);
         SoilByPressure(Check);

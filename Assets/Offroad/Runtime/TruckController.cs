@@ -110,6 +110,13 @@ namespace Offroad
         /// <summary>The engine has stopped and gives nothing. The driver can still brake and steer. False without the trial of water.</summary>
         public bool EngineDead { get; set; }
 
+        /// <summary>On trial, <see cref="Core.Powertrain.CanStall"/>: a gear the driver holds can drag the engine down until it stops.</summary>
+        public bool CanStall
+        {
+            get => _powertrain.CanStall;
+            set => _powertrain.CanStall = value;
+        }
+
         /// <summary>What is left of a command without an engine: the brake.</summary>
         private DriverInput Rolling(DriverInput input)
         {
@@ -153,6 +160,7 @@ namespace Offroad
             _contacts = new WheelContact[count];
             _compression = new float[count];
             _springForce = new float[count];
+            MakeSinking(count);
             _steerAngle = new float[count];
             _spin = new float[count];
 
@@ -183,6 +191,7 @@ namespace Offroad
                 EngineRpm = _powertrain.Rpm,
                 EngineMaxRpm = powertrain.MaxRpm,
                 EngineLoad = _powertrain.EngineLoad,
+                Stalled = _powertrain.Stalled,
                 FuelRate = FuelUse.Rate(powertrain, _powertrain.EngineTorque(_powertrain.Rpm), _powertrain.Rpm, _powertrain.EngineLoad),
                 Throttle = _powertrain.Throttle,
                 Brake = _powertrain.Brake,
@@ -488,6 +497,7 @@ namespace Offroad
             _body.angularVelocity = Vector3.zero;
             _wheelsShown = false;
             RestLoad();
+            ForgetSinking();
             Physics.SyncTransforms();
         }
 
@@ -523,6 +533,7 @@ namespace Offroad
             _body.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
             foreach (Wheel wheel in _wheels) wheel.Reset();
             Array.Clear(_compression, 0, _compression.Length);
+            ForgetSinking();
             if (_given != null) foreach (GivingWheel wheel in _given) wheel.Place(0f, 0f);
             if (_beams != null) foreach (SolidAxle beam in _beams) beam.Place(0f, 0f, 0f, 0f);
             _powertrain.Reset();
@@ -540,8 +551,10 @@ namespace Offroad
             UpdateSteering(dt);
             if (_given == null)
             {
+                if (SteadySinking) BeforeSinking();
                 for (int i = 0; i < _wheels.Length; i++) ProbeGround(i, sprungMass, dt);
                 WheelOnGround.AntiRoll(suspension, sprungMass, _wheels, _compression, _springForce);
+                if (SteadySinking) AskSprings(sprungMass, dt);
             }
             else if (_beams == null)
             {
@@ -559,7 +572,8 @@ namespace Offroad
             {
                 Wheel w = _wheels[i];
                 if (_given == null) w.Load = w.Grounded ? _springForce[i] : 0f;
-                TyreModel.StepSink(tyre, w, _kerbMass / _wheels.Length * Mathx.Gravity, dt);
+                if (SteadySinking && _given == null) SinkSteadily(i, dt);
+                else TyreModel.StepSink(tyre, w, _kerbMass / _wheels.Length * Mathx.Gravity, dt);
                 if (!w.Grounded) continue;
                 WheelOnGround.Feel(_body, _contacts[i], w, _given != null ? AgainstBody(i) : Vector3.zero);
             }

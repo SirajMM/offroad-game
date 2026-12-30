@@ -25,6 +25,8 @@ namespace Offroad
         public DeliveryRun run;
         /// <summary>Null in releases, while the trailer is on trial.</summary>
         public TrailerUse trailer;
+        /// <summary>Null in releases, while the fuel tank is on trial.</summary>
+        public DriveTrials trials;
         [Tooltip("Longest time without a save while something changes, s.")]
         public float every = 30f;
 
@@ -296,6 +298,7 @@ namespace Offroad
             _condition = saved.Condition;
 
             if (v != null && v.Placed && v.Map == Map) Place(v);
+            if (v != null && trials != null) trials.Burned = v.FuelUsed;
             if (v != null) input.Restore(v.AllWheelDrive, v.DiffLock, v.Handbrake, (GearMode)v.Gears);
             int route = Array.FindIndex(guide.land.Routes, r => r.Id == _data.Route.Id);
             guide.Progress.Resume(route, route >= 0 ? _data.Route.Driven : 0f, route >= 0 && _data.Route.Finished);
@@ -375,6 +378,7 @@ namespace Offroad
             v.DiffLock = driver.DiffLock;
             v.Handbrake = driver.Handbrake;
             v.Gears = (int)driver.Mode;
+            if (trials != null && trials.Tank != null) v.FuelUsed = Mathf.Round(trials.Tank.Used * 10f) / 10f; // an engine at idle does not make a new file every time
             SuspensionConfig s = truck.suspension;
             v.Setup.Preset = setup.Preset;
             v.Setup.Travel = s.Travel; v.Setup.Frequency = s.Frequency; v.Setup.Bump = s.BumpDamping; v.Setup.Rebound = s.ReboundDamping; v.Setup.AntiRoll = s.AntiRoll;

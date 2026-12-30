@@ -61,6 +61,7 @@ namespace Offroad
             {
                 TrailerSpec spec = TrailerSpec.Cargo(tyre ?? truck.tyre);
                 spec.Tyre.Pressure = truck.tyre.Pressure;
+                GripByLoad.Choose(spec.Tyre);
                 Trailer = TrailerBuilder.Build(spec, look, truck.defaultSurface);
                 Trailer.CameOff += Lost;
                 PutBack();

@@ -419,3 +419,14 @@ Price: money and jobs done are separate. If the owner wants one purse, money mov
 | Change the values of the running truck | Quickest. The truck takes its mass, wheels and drivetrain from the description once, when it is built; wheels and mudguards are shapes made then. It would mean changing the simulation's own code for a menu |
 
 The truck has to know its parts before `GameSave` starts, so the save is looked into once more, earlier, without touching a file.
+
+## 39. The trailer's sinking is worked out together with its spring, the truck's is not
+
+**On trial, switched off** with the trailer. 31 December 2026, for D33. [How the cause was found](results/2026-12-30-computer-trailer-trembling.md).
+
+| Way | Judgement |
+|---|---|
+| **Work out in one step how deep a wheel sinks and what its spring then still presses, for the trailer only** | **Chosen.** Takes the cause away: nothing is smoothed, the depth is the same, step and solver stay. A method beside the old one, because one line more in the old one changed the bits of the truck in Unity |
+| The same for the truck at once | It has the same fault in sand and deep mud. But it would drive differently there, and that is for the owner to decide (D35) |
+| A shorter step | Tried without Unity with a tenth of it: it jumps as much. And it would change the truck |
+| Weaker dampers, or a limit on how fast the load may change | Hides it. The trailer would swing for longer everywhere, on ground that never trembled too |

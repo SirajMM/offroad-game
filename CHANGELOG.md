@@ -16,6 +16,13 @@ Newest first. Tags in brackets.
 - **New forest, on trial: less work for the same picture.** Far trees are painted only where they are and not on a whole empty sheet, and near trees before far ones. On a computer this saves no time that can
   be measured; on a phone it is not measured yet.
 - **Trees give way on the large map too,** with the line "Trees in the way" of development builds.
+- **Fixed, on trial: the loaded trailer no longer trembles in sand.** It jumped from side to side with every step, 0.77 g to and fro; now 0.013 g while its wheels stay on the ground. They sank by a load that answered one step late.
+  The truck was not changed. [How it was found](docs/results/2026-12-30-computer-trailer-trembling.md), and why the truck has a little of the same.
+- **The engine can stall, on trial and switched off** (part of A10). Third choice for the gears in the settings of development builds: too slow for the gear one holds, the engine dies. Let go of the pedal, change down, press again.
+- **A fuel tank, on trial and switched off** (part of A10). It counts what the engine burns, 300 l when full, and is kept in the saved game. An empty one stops nothing, and nobody can fill it: not decided.
+  [Both](docs/plans/engine-stall.md).
+- **Tyres that lose a little grip for each kilo under a heavy load can be tried** (A8), by a line in the settings of development builds; off as before. [What it changes](docs/plans/tyres.md#a8-grip-that-depends-on-load).
+- **More of the truck compared with published figures** (A1, A2): 51 figures instead of 37, and for every value of truck and grounds the [reference data](docs/reference-data.md) say whether it has a source or is judged. No value changed.
 - **Fixed: a truck that is put back up where its lost cargo lies stands on the ground, not on the crates.** Pieces under it go away; those beside it stay.
 - **Fixed: a job given up while it is being loaded leaves nothing on the truck.** Before, what was loaded so far stayed there, with its weight.
 - **A large map to play on, on trial and switched off** (part of D6 and D8). A line in the settings of development builds, under Place, starts the game on 2 by 2 km. The truck begins at a depot, all roads are

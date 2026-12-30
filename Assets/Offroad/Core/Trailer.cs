@@ -19,6 +19,11 @@ namespace Offroad.Core
         /// <summary>From front to back, m. Two axles share their load through a rocker on each side.</summary>
         public float[] Axles;
         public float MountHeight, TrackWidth;
+        /// <summary>
+        /// How far the rocker between two axles lets one wheel go down while the other goes up, from level to its stop, m. A wheel reaches that much
+        /// further down than its spring alone.
+        /// </summary>
+        public float RockerSwing;
         /// <summary>What can hit something.</summary>
         public BoxSpec[] Boxes;
         /// <summary>Holds up the drawbar while it is not coupled.</summary>
@@ -52,6 +57,7 @@ namespace Offroad.Core
             // A trailer that is heavier behind lifts the truck and starts to swing.
             Need(CentreOfMass.Z > 0f && CentreOfMass.Z < Eye.Z, "CentreOfMass: behind the axles");
             Need(Load.Z > 0f && Load.Z < Eye.Z, "Load: behind the axles");
+            Need(RockerSwing >= 0f && RockerSwing < 0.5f, "RockerSwing");
             Need(TrackWidth > 0.5f && TrackWidth < 4f, "TrackWidth");
             Need(Tyre.Radius > 0.1f && Tyre.Radius < 2f && Tyre.Inertia > 0f && Tyre.Stiffness > 0f && Tyre.RelaxationLength > 0f, "Tyre");
             Need(Suspension.Travel > 0.05f && Suspension.Travel < 1f && Suspension.Frequency > 0.5f && Suspension.Frequency < 5f, "Suspension");
@@ -64,14 +70,16 @@ namespace Offroad.Core
 
         /// <summary>
         /// A cargo trailer for a heavy 6x6, on the truck's own tyres. Weights, load on the hitch and turning of the coupling are published
-        /// figures of a comparable one; measures, springs and brakes are judged.
+        /// figures of a comparable one; measures, springs and brakes are judged. The rocker is 14.5 inches long between the ends of the springs, as published for a
+        /// heavy trailer with its axles as close; that it turns 20 degrees each way is judged. The wheels hang in the middle of their springs, so they go half as
+        /// far as its ends: 0.184 m x sin 20 / 2.
         /// </summary>
         public static TrailerSpec Cargo(TyreConfig tyre) => new TrailerSpec
         {
             KerbMass = 4594f, MostLoad = 4536f, DesignMass = 9130f,
             CentreOfMass = new Point3(0f, 0.30f, 0.32f), Load = new Point3(0f, 1.10f, 0.32f),
             Eye = new Point3(0f, 0.17f, 4.4f),
-            Axles = new[] { 0.65f, -0.65f }, MountHeight = 0.05f, TrackWidth = 2.1f,
+            Axles = new[] { 0.65f, -0.65f }, MountHeight = 0.05f, TrackWidth = 2.1f, RockerSwing = 0.031f,
             Boxes = new[]
             {
                 new BoxSpec { Centre = new Point3(0f, 0.52f, 0f), Size = new Point3(0.9f, 0.22f, 5.4f) },
@@ -107,12 +115,16 @@ namespace Offroad.Core
         }
 
         /// <summary>
-        /// What the springs of two axles on one side carry when a rocker joins them: the same, whichever wheel stands higher. With one
-        /// wheel in the air the rocker lies on its stop and the other carries all.
+        /// How far a rocker between two axles pushes the spring of the front wheel in and lets that of the rear one out, m: so far that both carry the same, whichever
+        /// wheel stands higher, or to its stop. There a wheel that hangs carries what its own spring still gives, and nothing at the end of its reach.
         /// </summary>
-        public static void Share(bool frontDown, bool rearDown, ref float front, ref float rear)
-        {
-            if (frontDown && rearDown) front = rear = 0.5f * (front + rear);
-        }
+        /// <param name="front">How far the wheels are up from where their springs hang free with a level rocker, m. Negative below it.</param>
+        public static float Swing(float front, float rear, float most) => Mathx.Clamp(0.5f * (rear - front), -most, most);
+
+        /// <summary>
+        /// A wheel in the air. The hollow under it stays where it is, so it forgets its depth only as far as it moves on from there. Before, it lost 2 cm with
+        /// each step, met the ground on top again, and came back with a blow.
+        /// </summary>
+        public static void Lifted(TyreConfig tyre, Wheel w, float dt) => w.Sink *= 1f - Mathx.Clamp01(MathF.Abs(w.VelLong) / tyre.Radius * dt);
     }
 }

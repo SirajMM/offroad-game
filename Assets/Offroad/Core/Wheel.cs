@@ -103,6 +103,13 @@ namespace Offroad.Core
         /// <summary>Loads for which the loss of grip is believed, as a share of the reference load. Outside of them it stays as at the limit.</summary>
         public const float LeastLoad = 0.5f, MostLoad = 4f;
 
+        // What the trial of it uses, docs/plans/tyres.md. The loss is from a published curve through measurements of truck tyres on dry concrete.
+        // The load is that on a wheel of the loaded truck, 12.4 t on six: with it our stops and climbs were compared with published ones.
+        public const float PublishedLoss = 0.179f, ComparedLoad = 12400f * Mathx.Gravity / 6f;
+
+        /// <summary>A wheel sinks deeper with its load up to this many times the usual one.</summary>
+        private const float HeaviestSink = 1.6f;
+
         /// <summary>
         /// What the load does to the grip of a wheel: 1 at the reference load, less above. A power of the load, because the force still
         /// grows with every newton of load then, as it does in measurements; a straight line would let it fall again. Soft ground is left
@@ -228,6 +235,32 @@ namespace Offroad.Core
                 w.Sink += c.DigRate * Mathx.Clamp01(w.SlipSpeed / 4f) * dt;
 
             if (depth > 0f) w.Sink = Mathx.Clamp(w.Sink, 0f, max);
+        }
+
+        /// <summary>
+        /// The same with a spring above that answers at once. A wheel that sinks lets its damper out and is pressed less, so it sinks less: both are worked out
+        /// together here. In the way above, which the truck uses, the sinking hears of the damper one step late and overshoots. Where speed, soft ground and
+        /// damper together are too much, the wheel then presses hard and lightly in turn with every step: docs/results/2026-12-30-computer-trailer-trembling.md.
+        /// Not for measured soils yet. It is a method of its own because the other one has to keep every bit: a line more in it, and Unity's compiler rounds
+        /// in other places.
+        /// </summary>
+        /// <param name="still">What would press on the wheel if it sank no further in this step, N.</param>
+        /// <param name="answer">What the spring takes off that for each metre it does sink within this step, N/m, <see cref="SuspensionModel.Answer"/>.</param>
+        public static void StepSink(TyreConfig c, Wheel w, float referenceLoad, float dt, float still, float answer)
+        {
+            float depth = w.Surface.SinkDepth * (1f - 0.35f * c.Softness);
+            if (!w.Grounded || depth <= 0f || answer <= 0f || w.Soil != null)
+            {
+                StepSink(c, w, referenceLoad, dt);
+                return;
+            }
+
+            float target = depth * Mathx.Clamp(still / referenceLoad, 0f, HeaviestSink), max = MathF.Min(MathF.Max(depth * 2.5f, target), 0.8f * c.Radius), rut = MathF.Min(w.RutAhead, max);
+            float share = Mathx.Clamp01((MathF.Abs(w.VelLong) / c.Radius + (w.Sink < MathF.Max(target, rut) ? 1.5f : 0f)) * dt);
+            // By the load that is left once it has sunk, but no less than a rut leads it down and no more than the most a load does.
+            float given = depth / referenceLoad, both = (given * still - w.Sink) * share / (1f + share * given * answer);
+            w.Sink += MathF.Max((rut - w.Sink) * share, MathF.Min((HeaviestSink * depth - w.Sink) * share, both));
+            w.Sink = Mathx.Clamp(w.Sink + c.DigRate * Mathx.Clamp01(w.SlipSpeed / 4f) * dt, 0f, max);
         }
     }
 }
