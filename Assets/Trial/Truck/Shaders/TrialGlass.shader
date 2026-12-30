@@ -78,12 +78,13 @@ Shader "Offroad/Trial/Glass"
 
                 half flat5 = pow(1 - saturate(dot(normal, view)), 5);
                 half mirror = front ? 0.055 + 0.70 * flat5 : 0;
-                half3 sky = GlossyEnvironmentReflection(reflect(-view, normal), lens ? 0.18 : 0.30, 1);
+                half3 sky = min(4, GlossyEnvironmentReflection(reflect(-view, normal), lens ? 0.18 : 0.30, 1)); // not the sun itself: one point of it would glow like a lamp
                 // Dust is lit from both sides, as light goes through it.
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
                 half facing = dot(normal, sun.direction);
                 half3 dust = half3(0.33, 0.29, 0.23) * (SampleSH(normal) + sun.color * sun.shadowAttenuation * (saturate(facing) * 0.32 + saturate(-facing) * 0.14));
                 half3 glass = half3(0.012, 0.016, 0.014);
+                cover = saturate(cover);
                 half alpha = 1 - (1 - cover) * (1 - film) * (1 - mirror);
                 half3 light = sky * mirror * (1 - film) + dust * film + glass * cover;
                 if (lens)

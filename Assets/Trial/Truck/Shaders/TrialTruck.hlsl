@@ -20,13 +20,13 @@ struct Varyings
 {
     float4 positionCS : SV_POSITION;
     float3 positionWS : TEXCOORD0;
-    half3 normalWS : TEXCOORD1;
+    centroid half3 normalWS : TEXCOORD1;
     float4 uv : TEXCOORD2;
     float3 positionOS : TEXCOORD3;
-    half3 normalOS : TEXCOORD4;
-    half4 color : TEXCOORD5;
+    centroid half3 normalOS : TEXCOORD4;
+    centroid half4 color : TEXCOORD5;
     nointerpolation half4 stuff : TEXCOORD6;
-    half4 shade : TEXCOORD7;      // fog in the last
+    centroid half4 shade : TEXCOORD7;      // fog in the last
 };
 
 CBUFFER_START(UnityPerMaterial)
@@ -79,9 +79,10 @@ half4 Shaded(Varyings i, half3 albedo, half3 normal, half smoothness, half metal
     surface.metallic = metallic;
     surface.occlusion = occlusion;
     surface.normalTS = half3(0, 0, 1);
-    surface.emission = emission;
     surface.alpha = alpha;
     half4 color = UniversalFragmentPBR(input, surface);
+    // The sun in a rivet or a door handle is a single point of up to 700, and the glow made a white ball of it. White paint in the sun has 3.
+    color.rgb = min(color.rgb, 8) + emission;
     color.rgb += albedo * (1 - metallic) * LampLight(i.positionWS, normal);
     return color;
 }

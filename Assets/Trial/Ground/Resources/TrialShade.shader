@@ -25,7 +25,7 @@ Shader "Trial/Shade"
             half _Deep;
             CBUFFER_END
 
-            struct Seen { float4 positionCS : SV_POSITION; half2 dark : TEXCOORD0; };
+            struct Seen { float4 positionCS : SV_POSITION; centroid half2 dark : TEXCOORD0; }; // centroid: these lie flat, and a point at their edge is else read far outside
 
             Seen Vert(float3 p : POSITION, half4 color : COLOR, uint index : SV_InstanceID)
             {
@@ -40,9 +40,9 @@ Shader "Trial/Shade"
 
             half4 Frag(Seen i) : SV_Target
             {
-                half a = i.dark.x;
+                half a = saturate(i.dark.x); // below 0 or above 1 the next line gives anything, and it is multiplied with the picture
                 a = a * a * (3 - 2 * a);
-                return half4((1 - a * i.dark.y).xxx, 1);
+                return half4((1 - a * saturate(i.dark.y)).xxx, 1);
             }
             ENDHLSL
         }

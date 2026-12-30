@@ -27,11 +27,12 @@ struct Corner
 struct Seen
 {
     float4 positionCS : SV_POSITION;
-    float3 positionWS : TEXCOORD0;
-    float3 normalWS : TEXCOORD1;
+    float3 positionWS : TEXCOORD0; // not centroid: how fast it changes chooses the size of the pictures that are read
+    // centroid: with MSAA a point at the edge of a triangle is else read beside it, where a flat one gives anything, up to 30,000 times the sun
+    centroid float3 normalWS : TEXCOORD1;
     float2 uv : TEXCOORD2;
-    half4 color : TEXCOORD3;
-    half4 air : TEXCOORD4;
+    centroid half4 color : TEXCOORD3;
+    centroid half4 air : TEXCOORD4;
 };
 
 struct Ground
