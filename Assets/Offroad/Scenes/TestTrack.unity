@@ -291,6 +291,7 @@ MonoBehaviour:
   work: {fileID: 11400000, guid: 0ea49bf048a0436d8f82abce850242cb, type: 2}
   largeWork: {fileID: 11400000, guid: 6ca173f6aa5a42639662081411179636, type: 2}
   grounds: {fileID: 11400000, guid: ea07c79b1495495a908966bcb30624d9, type: 2}
+  parts: {fileID: 11400000, guid: f9d3cadb793a4248942d9b89738d5e0c, type: 2}
 --- !u!4 &340589327
 Transform:
   m_ObjectHideFlags: 0

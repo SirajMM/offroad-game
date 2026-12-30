@@ -18,6 +18,8 @@ namespace Offroad
         public static string Metres(float metres) => With(Texts.Metres, Mathf.RoundToInt(metres));
         public static string Centimetres(float metres) => With(Texts.SomeCentimetres, Mathf.RoundToInt(metres * 100f));
         public static string Tonnes(float kilograms) => With(Texts.Tonnes, kilograms / 1000f);
+        /// <summary>A value of the truck's description in the unit the garage shows it in.</summary>
+        public static string Figure(TruckFigure figure, float value) => With(Texts.FigureUnits[(int)figure], figure == TruckFigure.WinchPull || figure == TruckFigure.WinchHold ? value / 1000f : value);
         /// <summary>Of something that breaks: 99.9 % is not whole yet.</summary>
         public static string Whole(float share) => With(Texts.Percent, Mathf.FloorToInt(share * 100f + 0.01f));
         public static string Percent(float share) => With(Texts.Percent, Mathf.RoundToInt(share * 100f));

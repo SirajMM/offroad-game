@@ -149,6 +149,7 @@ Why it is done like this: [decision 23](architecture-decisions.md#23-jobs-cargo-
 | `MapPage`, `MapCard`, `MapView`, `MapTouch`, `MapLines`, `AskPanel` | The page with map, jobs and routes; one line of its lists; the map itself; fingers on it; its roads; the question before giving up |
 | `SetupPage`, `ReceiptPage`, `Aside` | The truck setup and the receipt; moves the picture aside so the truck is seen beside the receipt |
 | `Say`, `ScrollList`, `Slide`, `WordButton` | How money, distances, weights and times are written, the same everywhere; a list that scrolls; a slider; a button that can be closed and says why |
+| `PartList`, `Workshop`, `TruckFigures` (Core), `TruckParts`, `Garage`, `GaragePage` | [The garage](plans/truck-parts.md#the-garage-on-trial), on trial and off: what parts there are and what may be fitted; the values shown; the asset; the parts of the truck in the scene and how they are changed; the page |
 | `TruckSetup`, `RouteMap`, `MapPicture`, `MapLists` | Setup of the truck and its old panel; which list and route the map shows, small map and old full page; the picture of the land; the old lists of jobs and routes |
 | `TruckCamera`, `WheelEffects` | Camera; mud, dust and dirt |
 | `TruckEar`, `GearTeeth` (Core) | Turn the state after each step into what can be heard: loudness of each ground, teeth a second, blows |

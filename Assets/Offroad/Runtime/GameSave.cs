@@ -163,6 +163,41 @@ namespace Offroad
             return problem;
         }
 
+        /// <summary>The parts on the truck in the saved game, by ID. Whether the truck has them is another question: the garage is on trial.</summary>
+        public string[] Parts => _data?.Vehicle(Truck)?.Parts ?? Array.Empty<string>();
+
+        /// <summary>The same before the scene is built, because a truck is built with its parts. Reads only.</summary>
+        /// <param name="type">The kind of truck there will be; parts of another one are not for it.</param>
+        /// <param name="land">Each has progress of its own, so also a truck of its own.</param>
+        public static string[] ReadParts(string type, Land land)
+        {
+            if (!SavedProgress.On) return Array.Empty<string>();
+            string text = new SaveFile(SavedProgress.Folder ?? Application.persistentDataPath, SavedProgress.File("progress", land)).Newest(t => SaveUpgrade.Judge(Parse(t)));
+            if (text == null) return Array.Empty<string>();
+            SaveData data = Parse(text);
+            SaveUpgrade.Run(data);
+            SaveRepair.Run(data);
+            VehicleSave v = data.Vehicle(Truck);
+            return v != null && v.Type == type ? v.Parts : Array.Empty<string>();
+        }
+
+        /// <summary>Saves everything as it is now, with other parts on the truck. They are on it once the scene is built again.</summary>
+        /// <returns>Null, or why not; then the saved parts are as they were.</returns>
+        public string Fit(string[] parts)
+        {
+            if (_writer == null) return "the saved progress cannot be read or written right now.";
+            Collect();
+            VehicleSave v = _data.Vehicle(Truck);
+            string[] before = v.Parts;
+            v.Parts = parts;
+            SaveNow();
+            string problem = _writer.TakeProblem();
+            if (problem == null) return null;
+            v.Parts = before;
+            _asked = true;
+            return problem;
+        }
+
         /// <summary>Finds the newest usable progress and gives it back to the game. Without a clear answer nothing is written.</summary>
         private void Load()
         {

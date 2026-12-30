@@ -87,6 +87,16 @@ namespace Offroad
             screens.loading = loading;
         }
 
+        /// <summary>The garage on trial, for development builds.</summary>
+        public static void Add(Garage garage, GameObject game, TruckController truck)
+        {
+            garage.truck = truck;
+            garage.winch = truck.GetComponent<Winch>();
+            garage.save = game.GetComponent<GameSave>();
+            game.GetComponent<Screens>().garage = garage;
+            game.GetComponent<TrailerUse>().tyre = garage.Factory.Tyre; // parts for the truck are not for the trailer
+        }
+
         private static void View(TruckController truck, TruckInput input, Land land, TrackLook look)
         {
             Camera view = Camera.main;

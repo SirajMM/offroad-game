@@ -111,6 +111,22 @@ namespace Offroad.Saving
             return found;
         }
 
+        /// <summary>
+        /// The newest whole text, for whoever has to know something of it before the game is there. Looks only: it moves no file, and writing is
+        /// allowed only after <see cref="Read"/>. Null when there is none, or when Read would say hands off.
+        /// </summary>
+        public string Newest(Func<string, SaveState> judge)
+        {
+            Entry best = default;
+            foreach (string path in new[] { Main, Unfinished, Backup })
+            {
+                Entry e = Open(path, judge);
+                if (e.State == SaveState.Newer || e.State == SaveState.Unreachable) return null;
+                if (e.State == SaveState.Good && (best.Text == null || e.Generation > best.Generation)) best = e;
+            }
+            return best.Text;
+        }
+
         /// <summary>Throws when the disk refuses; the saves that were there are then still there.</summary>
         public void Write(string text)
         {

@@ -124,7 +124,7 @@ internal static class VehicleTests
         return count;
     }
 
-    private static void Write(List<string> lines, string path, object value)
+    internal static void Write(List<string> lines, string path, object value)
     {
         if (value is string || value.GetType().IsPrimitive) lines.Add($"{path} = {(value is float f ? f.ToString("R", CultureInfo.InvariantCulture) : Convert.ToString(value, CultureInfo.InvariantCulture))}");
         else if (value is Array list) for (int i = 0; i < list.Length; i++) Write(lines, $"{path}[{i}]", list.GetValue(i));

@@ -46,13 +46,16 @@ namespace Offroad
             _sign.gameObject.SetActive(closed);
         }
 
+        /// <summary>The line below the name is about something that is not so yet.</summary>
+        public bool Bright { set => _line.color = value ? Look.Signal : Look.Quiet; }
+
         public static float High(float text) => Mathf.Max(52f, 16f + 40f * text);
 
         /// <returns>Its lower edge.</returns>
-        public float Arrange(float y, float width, float text)
+        public float Arrange(float y, float width, float text, float x = 0f)
         {
             float high = High(text), left = 14f, name = 22f * text, line = 18f * text, top = (high - name - line) * 0.5f;
-            Ui.At(Press.Rect, 0f, y, width, high);
+            Ui.At(Press.Rect, x, y, width, high);
             if (_tag != null)
             {
                 Ui.At(_tag, 12f, (high - 26f) * 0.5f, 26f, 26f);

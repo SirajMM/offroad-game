@@ -9,6 +9,9 @@ Newest first. Tags in brackets.
 - **A large map to play on, on trial and switched off** (part of D6 and D8). A line in the settings of development builds, under Place, starts the game on 2 by 2 km. The truck begins at a depot, all roads are
   connected, trees stand along them, and there is one delivery of 1.5 km. Ground and forest come and go round the truck, with little garbage. The large map has progress of its own; that of the usual map stays as it is.
   The trailer and the new forest are not there. Not measured on a phone. [What works and what is open](docs/plans/large-map-play.md).
+- **A garage, on trial and switched off** (first step of B7, F1 and F3). With a line in the settings of development builds the main menu has a garage: the player's own truck, turned with a finger, what it has in
+  four places, and three other parts: shorter axles, larger tyres, a stronger winch. It shows what each changes before it is fitted, and the truck then drives with it, also after a restart. Nothing has a price: that
+  is not decided. Values without a published source are named as judged. Without it the truck is the factory's, to the last digit.
 - **Fixed on phones: the game keeps adapting its resolution after "New game",** instead of staying at one until the app is started again. Loading is no longer counted as slow, so a new game does not begin
   less sharp than the last one ended.
 - **Fixed on phones: no white ball under the truck in the menu.** Behind the loading page each effect sends out one grain, so that the phone has drawn it once; now it is taken away again.
@@ -56,6 +59,7 @@ Newest first. Tags in brackets.
   Bare ground, not on a phone yet. [What was measured](docs/plans/large-map.md).
 - **On trial, only in tests:** trees and rocks along 900 m of road on that map, which come and go with the ground, can be hit and winched to, and leave every drive the same.
   They cost a lot to draw, a fifth to a third less since trees far away have a simpler shape. [What was measured](docs/plans/forest-stream.md).
+- **Rules for truck parts** (base of F3), with tests: a part is data and changes the values the simulation uses. There are no parts in the game yet. [Plan](docs/plans/truck-parts.md).
 - **The app is called WILDGRADE and has an icon of its own,** a ridge with a tyre track, drawn for this project. The app ID stays, so an update keeps the progress.
 - **Less garbage while driving, and a steady look at lost cargo** (0.12). The way to the goal, worked out twice a second, is written into lists that are used again, and so are the triangles of mud that
   changes between near and far (D29, part of D20). The ways are the same as before. The camera no longer jumps into the truck when lost cargo lies in front of it (D30); walls and ground still hold it back.

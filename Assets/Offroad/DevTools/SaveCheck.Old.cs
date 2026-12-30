@@ -16,7 +16,7 @@ namespace Offroad
         /// <summary>The text of a file without what came later than phase 1.2, and only where that says "nothing". Anything else stays and is found.</summary>
         private static string WithoutNewer(string text)
         {
-            foreach (string newer in new[] { ",\"Around\":[]", ",\"SlidX\":0.0,\"SlidZ\":0.0,\"Lashing\":1.0", ",\"OnTrailer\":false", ",\"Trailer\":" + JsonUtility.ToJson(new TrailerSave()) }) text = text.Replace(newer, "");
+            foreach (string newer in new[] { ",\"Around\":[]", ",\"SlidX\":0.0,\"SlidZ\":0.0,\"Lashing\":1.0", ",\"OnTrailer\":false", ",\"Parts\":[]", ",\"Trailer\":" + JsonUtility.ToJson(new TrailerSave()) }) text = text.Replace(newer, "");
             return text;
         }
 

@@ -185,6 +185,23 @@ namespace Offroad
             yield return Change(0);
             Same("after a cut-off save too, reached from a drive on the large map", left, old);
 
+            // With the garage on trial: each map has progress of its own, so the truck there has parts of its own.
+            usual = File.ReadAllText(FileOf("progress"));
+            yield return Tap(Texts.Settings);
+            yield return Tap(Texts.TrialPlace);
+            yield return Change(1);
+            yield return Switch(1);
+            yield return Tap(Texts.GarageTitle);
+            yield return FitOnTruck((PartSlot.Winch, StrongWinch));
+            Report("big map: a part fitted here is on the truck here, and the usual progress knows nothing of it", Ground.IsLarge && FittedNow() == StrongWinch && _screens.Now == Shown.Workshop && File.ReadAllText(FileOf("progress")) == usual, $"{Ground.Id}, '{FittedNow()}', {_screens.Now}");
+            yield return Tap("Back");
+            yield return Tap(Texts.Settings);
+            yield return Tap(Texts.TrialPlace);
+            yield return Change(0);
+            Report("big map: on the usual map the truck has the parts it had there", !Ground.IsLarge && FittedNow() == "", $"{Ground.Id}, '{FittedNow()}'");
+            Same("and all else as it was left", left, old);
+            yield return Switch(0);
+
             Application.logMessageReceived -= Listen;
             Report("big map: no error in all of it", errors == 0, errors == 0 ? "" : $"{errors}, the first: {first}");
             (TyreTrial.Wanted, RouteRuts.Wanted) = (tyres, ruts);

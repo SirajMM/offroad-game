@@ -14,6 +14,7 @@ Unity objects. Layout version 1:
 | Vehicles, a list | ID, type, map, place and direction; for each wheel its depth in the ground and how its tyre is stretched; to compare only: mass and the load on each wheel |
 | - switches | All-wheel drive, differential lock, parking brake, gears |
 | - setup | Preset, wheel travel, springs, damping up and down, anti-roll bar, tyre pressure, practice logs |
+| - parts | IDs of the parts fitted in the garage ([on trial](plans/truck-parts.md#the-garage-on-trial)). Empty, as in every older file: the truck of the factory |
 | - winch | Hooked or not, foot of the tree, rock or post, place of the hook, length of cable; the trunks it lies against ([on trial](plans/winch-path.md)) |
 | Driving | ID of the vehicle the player drives |
 | Job | ID, vehicle, cargo on the bed or not, its condition, time, tows; how far it has slid and what is left of the lashings ([on trial](plans/loose-cargo.md)) |
@@ -180,14 +181,16 @@ of it, and nothing is paid twice. The tests restart each of the eight jobs at 26
 
 ## Changing the layout
 
+- **Needed before the truck is built:** the fitted parts. `SaveFile.Newest` looks for the newest whole save without moving a file; `GameSave` reads it properly later, as always.
 - **A new value:** add a field. Older files leave it at the value written in the code. No new version.
 - **A changed meaning:** raise `SaveData.Newest`, add a step to `SaveUpgrade.Run`, and a test with a real old file.
 - **Never** reuse an ID or change the first line of the file.
 
 | Later | Where it goes |
 |---|---|
-| Several trucks, a garage | More entries in `Vehicles` |
-| Upgrades, fuel, damage | Fields of a vehicle |
+| Several trucks | More entries in `Vehicles` |
+| Which parts the player owns | With money for them, once that is decided. What is fitted is there already, on trial |
+| Fuel, damage | Fields of a vehicle |
 | Several maps | A file for each, [on trial](plans/large-map-play.md); its ID is also in `Map` of a vehicle |
 | Ruts and other changes to the world | A `SaveFile` of its own for each map, with the same safety |
 

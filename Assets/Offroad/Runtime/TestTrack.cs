@@ -22,6 +22,8 @@ namespace Offroad
         public Work largeWork;
         [Tooltip("What the ground does under a tyre.")]
         public GroundTypes grounds;
+        [Tooltip("Other parts for the truck, for the garage on trial. The game starts without them.")]
+        public TruckParts parts;
         private Land _land;
         private LoadingPage _loading;
 
@@ -115,7 +117,8 @@ namespace Offroad
             field.Trees();
             LightFromSky();
             yield return Texts.LoadTruck;
-            TruckController truck = VehicleBuilder.Build(vehicle.Copy(), look, _land.Grounds.Gravel, new Vector3(0f, 1.8f, -20f));
+            Garage garage = Garage.Begin(vehicle.Copy(), parts, _land); // on trial; null in releases
+            TruckController truck = VehicleBuilder.Build(garage != null ? garage.Truck : vehicle.Copy(), look, _land.Grounds.Gravel, new Vector3(0f, 1.8f, -20f));
             WorldStream stream = null;
             if (_land.IsLarge)
             {
@@ -129,6 +132,7 @@ namespace Offroad
             }
             // Together with the truck, so that all of them start in the same picture, in their order.
             GameParts.Build(gameObject, truck, _land, jobs, look, _loading, stream);
+            if (garage != null) GameParts.Add(garage, gameObject, truck);
         }
 
         /// <summary>Reflections from the sky picture.</summary>
