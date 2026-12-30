@@ -3,7 +3,8 @@
 // The light inside the cab, set by CabLight.cs: four panes that a point sees as large as they are from there, a patch of sun that lights what is round it, and what goes from wall to wall.
 float4 _CabX, _CabY, _CabZ;                         // the world in the frame of the truck; all zero: nobody is near
 float4 _CabSky, _CabSides, _CabGround;              // what is seen through a pane: up, level, down
-float4 _CabRoom, _CabRoomSun, _CabSpot, _CabSpotLight;
+float4 _CabRoom;                                    // w: 1 under a closed sky, 0 where the sun gives most of the light
+float4 _CabRoomSun, _CabSpot, _CabSpotLight;
 float4 _CabOutside[2];                              // before the panes that the sun shines on
 
 // 1 inside: faces of the walls that look inwards, and all that stands between them.
@@ -40,7 +41,7 @@ half3 CabLight(float3 q, half3 n, half3 view, half open, out half shows)
         light += _CabSpotLight.rgb * (sun * saturate(dot(to, n) * rsqrt(far2 + 1e-4) * 0.75 + 0.25) / (PI * far2 + 0.9)) * lerp(0.45, 1, clear);
         room += _CabRoomSun.rgb * sun;
     }
-    light += room * lerp(0.45, 1, clear);
+    light += room * lerp(0.45 + 0.5 * _CabRoom.w, 1, clear); // even light finds its way into corners
     // A glossy place mirrors a pane where one is, and the dim room elsewhere.
     half3 way = reflect(-view, n);
     shows = lerp(0.10, 0.85, smoothstep(0.25, 0.75, max(way.z, abs(way.x))) * smoothstep(-0.20, 0.10, way.y) * smoothstep(0.75, 0.45, way.y) * smoothstep(1.2, 1.5, q.y)) * lerp(0.4, 1, clear);

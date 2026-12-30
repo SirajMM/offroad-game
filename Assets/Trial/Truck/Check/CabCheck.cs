@@ -10,12 +10,14 @@ using Object = UnityEngine.Object;
 namespace Offroad.Trial
 {
     /// <summary>
-    /// "truckmodel-cab": the fuel gauge is there only while the truck has a tank and says what is in it; the light inside the cab leaves no corner black, none flat, changes nothing outside and
+    /// "truckmodel-cab": the fuel gauge is there only while the truck has a tank and says what is in it; the light inside the cab leaves no corner black, none flat, takes no more than a tenth away in rain and evening, changes nothing outside and
     /// is worked out only when the light outside changes. Pictures by day, in the evening, at night and in rain, with the light of before beside them.
     /// </summary>
     internal static class CabCheck
     {
         private const int Wide = 1600, High = 900;
+        /// <summary>Under a closed sky and a low sun the cab may lose so much of the light it had before.</summary>
+        private const float Least = 0.9f;
 
         public static IEnumerator Run(DriveCheck check, string folder)
         {
@@ -112,6 +114,7 @@ namespace Offroad.Trial
                     yield return null;
                     (float low, float middle, float spread) after = Darkness(Picture(ground, view, Path.Combine(folder, $"cab-{place.Name}-{name}.png")), place.Name);
                     Debug.Log($"DRIVECHECK cab {name}, {place.Name}: darkest twentieth {after.low:0.0} of 255 (before {before.low:0.0}), middle {after.middle:0.0} ({before.middle:0.0}), spread {after.spread:0.00} ({before.spread:0.00})");
+                    if (name is "evening" or "rain") check.Report($"{place.Name} by {name}: as much light as before", after.middle >= before.middle * Least, $"middle {after.middle:0.0}, before {before.middle:0.0}");
                     if (place.Name != "corner" || name == "night") continue;
                     check.Report($"corner by {name}: not black", after.low > 2.5f, $"darkest twentieth {after.low:0.0} of 255");
                     check.Report($"corner by {name}: not flat", after.spread > before.spread * 0.95f, $"{after.spread:0.00}, before {before.spread:0.00}");
