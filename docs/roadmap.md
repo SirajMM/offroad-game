@@ -138,7 +138,7 @@ fixes: simpler far trees and mud, resolution that adapts, buttons for several fi
 | D5 | Weather, day and night | Open | C9 |
 | D6 | **(V)** Maps cut into cells that load and unload around the truck, without stops | Open | D8 |
 | D7 | **(V)** Tools to make landscapes by hand, on top of what the code generates | Open | D8 |
-| D8 | **(V)** First: a trial with one map of 2 by 2 km, measured on a fast and a mid-range phone | Trial runs on a computer, phones not measured ([plan](plans/large-map.md)) | T9 |
+| D8 | **(V)** First: a trial with one map of 2 by 2 km, measured on a fast and a mid-range phone | Trial runs on a computer, phones not measured ([plan](plans/large-map.md)); trees and rocks along 900 m of it too ([plan](plans/forest-stream.md)) | T9 |
 
 ### E. Sound
 

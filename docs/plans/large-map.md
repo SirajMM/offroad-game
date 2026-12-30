@@ -52,7 +52,7 @@ Why Unity does this was not found out. The test looks for ground under the whole
 ## Missing
 
 - **Phones:** time, memory, heat, and loading the land at the start, which will take longer there.
-- Trees, rocks, houses, mud, ruts, jobs and the map page. Only bare ground comes and goes.
+- Houses, mud, ruts, jobs and the map page. Trees and rocks are [on trial](forest-stream.md) along one stretch of road.
 - A change between coarse and fine can be seen as a jump; nothing blends it.
 - Garbage was not measured. New meshes and new lists for each square make some.
 - A comparison with Unity's own Terrain and with content loaded from files, which the [technology rules](../../.claude/rules/technology.md) ask for before this becomes the game's.
