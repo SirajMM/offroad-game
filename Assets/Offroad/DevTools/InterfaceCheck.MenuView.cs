@@ -12,7 +12,7 @@ using Object = UnityEngine.Object;
 namespace Offroad
 {
     /// <summary>
-    /// "interface-view": the truck left at many places on both maps, on the roads, beside them and deep in the forest, and how much of it the main menu and the garage show. Counted in the picture itself: the truck
+    /// "interface-view", "interface-view-large" and "interface-view-new" (with the new forest): the truck left at many places on both maps, on the roads, beside them and deep in the forest, and how much of it the main menu and the garage show. Counted in the picture itself: the truck
     /// is painted in one colour and drawn once with all there is and once alone. So it knows nothing of how the camera reckons, and finds whatever stands in between.
     /// </summary>
     internal partial class InterfaceCheck
@@ -24,7 +24,7 @@ namespace Offroad
         private RenderTexture _small;
         private Texture2D _copied;
 
-        private IEnumerator MenuViews()
+        private IEnumerator MenuViews(string part)
         {
             Shader plain = Shader.Find("Universal Render Pipeline/Unlit");
             if (plain == null) { Report("menu view: there is a shader to paint the truck with", false, ""); yield break; }
@@ -32,17 +32,14 @@ namespace Offroad
             _paint.SetColor("_BaseColor", Color.magenta);
             _small = new RenderTexture(772, 360, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             _copied = new Texture2D(772, 360, TextureFormat.RGBA32, false);
-            foreach (int kind in new[] { 0, 1, 2 })
-            {
-                string map = new[] { "usual map", "large map", "usual map, new forest" }[kind];
-                TyreTrial.Wanted = true;
-                Options.Set(Option.LargeMap, kind == 1 ? 1 : 0);
-                Options.Set(Option.NewForest, kind == 2 ? 1 : 0);
-                Options.Set(Option.LessMovement, 1);
-                yield return Load();
-                yield return Use(_width, _height, _edge);
-                yield return OnMap(map, "menu-view-" + new[] { "usual", "large", "new" }[kind]);
-            }
+            bool large = part == "view-large", forest = part == "view-new";
+            TyreTrial.Wanted = true;
+            Options.Set(Option.LargeMap, large ? 1 : 0);
+            Options.Set(Option.NewForest, forest ? 1 : 0);
+            Options.Set(Option.LessMovement, 1);
+            yield return Load();
+            yield return Use(_width, _height, _edge);
+            yield return OnMap(large ? "large map" : forest ? "new forest" : "usual map", "menu-" + part);
             Object.Destroy(_paint);
             Object.Destroy(_small);
             Object.Destroy(_copied);
@@ -76,6 +73,7 @@ namespace Offroad
                     if (p.Deep) shot++;
                     if (Stream != null) Stream.forest.Draw();
                     _screen.Snap($"{file}-{n:00}");
+                    GC.Collect(); // its pictures are large
                 }
                 if (n % 5 != 0) continue;
                 // As in the garage: the truck in the middle, turned all the way round by a finger.
@@ -122,7 +120,7 @@ namespace Offroad
             var near = new List<Vector2>();
             foreach (Route route in Ground.Routes)
             {
-                int count = Ground.IsLarge ? 5 : 4;
+                int count = Ground.IsLarge ? 5 : 8;
                 for (int i = 0; i < count; i++)
                 {
                     float along = route.Length * (i + 0.5f) / count;

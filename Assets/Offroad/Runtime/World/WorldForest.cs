@@ -244,8 +244,7 @@ namespace Offroad
                     if (share > 0.07f) _groups[set + item.Kind * 4].Places.Add(at);
                     if (varied)
                     {
-                        // From its size alone, whatever is loaded.
-                        float wide = 1f + (Mathf.Repeat(item.Size * 977f, 1f) - 0.5f) / 3f;
+                        float wide = Wide(item.Size);
                         at.SetColumn(0, at.GetColumn(0) * wide);
                         at.SetColumn(2, at.GetColumn(2) * wide);
                     }
@@ -261,6 +260,17 @@ namespace Offroad
                 for (int first = 0; first < g.Places.Count; first += AtOnce, Orders++)
                     Graphics.RenderMeshInstanced(order, g.Mesh, 0, g.Places, Mathf.Min(AtOnce, g.Places.Count - first), first);
             }
+        }
+
+        // From its size alone, whatever is loaded.
+        private static float Wide(float size) => 1f + (Mathf.Repeat(size * 977f, 1f) - 0.5f) / 3f;
+
+        /// <summary>Adds the trees that are shown round a place.</summary>
+        internal void Near(Vector3 place, float reach, List<Crown> into)
+        {
+            foreach (Stand stand in _shown)
+                foreach (Item item in stand.Items)
+                    if (!item.Rock && Crown.Close(item.Foot, place, reach)) into.Add(Crown.Fir(item.Foot, item.Size, varied ? Wide(item.Size) : 1f));
         }
 
         /// <summary>For the test: needles of a tree, 0 near, 1 plain, 2 far.</summary>

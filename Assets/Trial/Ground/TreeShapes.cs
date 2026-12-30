@@ -12,7 +12,7 @@ namespace Offroad.Trial
     /// </summary>
     public class TreeShapes
     {
-        public class Kind { public string Name; public float Height, Reach; public Mesh Needles, Wood, PlainNeedles, PlainWood; }
+        public class Kind { public string Name; public float Height, Reach, /* of the lowest boughs */ Low; public Mesh Needles, Wood, PlainNeedles, PlainWood; }
 
         private struct Bough { public float Y, Turn, Length, Half, Rise, Droop, Lift, Roll, Tone; }
 
@@ -66,7 +66,7 @@ namespace Offroad.Trial
                 float length = f.Dead ? f.Reach * (1.1f - 0.75f * t) * (R(0f, 1f) < 0.35f ? R(0.12f, 0.4f) : R(0.6f, 1.1f)) : R(0.35f, 1.5f);
                 sticks.Add(new Bough { Y = y, Turn = turn, Length = length, Half = 0.028f * (1.15f - 0.6f * t), Rise = R(-0.25f, 0.15f), Droop = R(0.05f, 0.35f), Lift = R(0f, 0.15f), Roll = R(-0.5f, 0.5f), Tone = R(0.8f, 1.2f) });
             }
-            var kind = new Kind { Name = f.Name, Height = f.Height, Reach = f.Reach * 1.3f };
+            var kind = new Kind { Name = f.Name, Height = f.Height, Reach = f.Reach * 1.3f, Low = Mathf.Max(0.5f, f.Crown - f.Reach * 0.5f) };
             for (int level = 0; level < 2; level++)
             {
                 bool plain = level == 1;

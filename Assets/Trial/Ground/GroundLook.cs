@@ -346,6 +346,15 @@ namespace Offroad.Trial
             foreach (MudSkin mud in _muds) mud.Queue(queue);
         }
 
+        /// <summary>Adds the trees and boulders that are drawn round a place. False when the trees are those of today.</summary>
+        internal bool Near(Vector3 place, float reach, List<Crown> into)
+        {
+            if (!Has(GroundPart.Trees) || _grove == null) return false;
+            _grove.Near(place, reach, into);
+            foreach (Stands.Boulder b in _stands.Boulders) if (Crown.Close(b.At, place, reach)) into.Add(new Crown { Foot = b.At + Vector3.down * b.Size, Radius = b.Size * 0.75f, Low = 0f, High = b.Size * 1.8f });
+            return true;
+        }
+
         private bool Has(GroundPart part) => (Shown & part) != 0;
 
         /// <summary>What stands round each patch of mud, drawn once, for its water to show.</summary>

@@ -164,6 +164,13 @@ namespace Offroad.Trial
             Told = told.ToString();
         }
 
+        /// <summary>Adds the trees round a place.</summary>
+        internal void Near(Vector3 place, float reach, List<Crown> into)
+        {
+            for (int i = 0; i < _trees.Length; i++)
+                if (Crown.Close(_trees[i].At, place, reach)) into.Add(new Crown { Foot = _trees[i].At, Radius = _reach[i], Low = _kinds[_kind[i]].Low * _trees[i].Size, High = _height[i] });
+        }
+
         private static long Count(Mesh m) => m == null ? 0 : m.GetIndexCount(0) / 3;
 
         /// <summary>Width, height and depth below the root of the picture of a kind, and the share of the sheet that one row takes.</summary>
