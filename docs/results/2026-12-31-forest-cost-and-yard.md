@@ -7,7 +7,8 @@
 
 - **The yard of the depot** was a bare brown plane, and with the new ground a meadow with ferns in it. Now it is worked ground: pressed and darker where trucks turn, damp in patches, with bark and chips, short grass left
   over, and moss and shade along the foot of hut and stacks.
-- **Where a road ends on the field** its earth goes on for some metres instead of stopping at a line.
+- **Not solved: where a road ends on the field.** The pressed earth now reaches the edge of the field, but between it and the mud of the Forest Track a strip of some metres stays light and grassy, so the road still
+  ends at a hard line (picture `ground-entry`).
 - **A bough that was missing:** the lowest bough of some spruces had no place, because a root of a number below 0 was taken. Graphics chips leave such triangles out, or may not; it is there now.
 
 Colour and plants only. Ground, colliders and grip are the ones of before.
@@ -20,7 +21,7 @@ Colour and plants only. Ground, colliders and grip are the ones of before.
 | **Near trees first,** new forest: sorted again when the camera has gone 4 m, without garbage | Points of trees behind trees; how many was not counted | In the same comparison |
 
 No plant was left out and nothing is seen less far. **But the computer is not faster for it:** at 12 places a picture of 1158 x 540 takes 11.08 ms as before, 10.89 with near trees first and 11.02 with narrow sheets as well (middle of seven
-rounds by turns). That is within what two runs differ by. A phone has far less room for painting points, so it may show there; if it does not, both should go out again.
+rounds by turns); in a second run 11.41, 11.65 and 11.43. That is within what two runs differ by. A phone has far less room for painting points, so it may show there; if it does not, both should go out again.
 
 **Tried and taken out again:** drawing the near squares of the forest first on the large map. The picture is the same to the point, but at three places and two levels of detail it took between 1.2 % less and 1.1 % more time
 on the computer (nine rounds by turns, 22.1 to 27.5 ms a picture). That is no gain, so the code is as it was.
