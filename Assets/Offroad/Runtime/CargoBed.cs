@@ -8,6 +8,7 @@ namespace Offroad
     public class CargoBed : MonoBehaviour
     {
         private const float Floor = 0.84f; // of the bed that TruckModel makes
+        private const float Under = 3f; // m below the frame: wheels, and the 1.5 m it is lifted when it is put back up
 
         public TruckController truck;
         public TruckSetup setup;
@@ -17,6 +18,7 @@ namespace Offroad
 
         private readonly Dictionary<CargoKind, GameObject[]> _pieces = new Dictionary<CargoKind, GameObject[]>();
         private readonly Dictionary<CargoKind, GameObject> _straps = new Dictionary<CargoKind, GameObject>();
+        private readonly List<Rigidbody> _lost = new List<Rigidbody>(); // lies about, for a while
         private Cargo _cargo;
 
         public void Build()
@@ -111,8 +113,34 @@ namespace Offroad
                 fall.mass = _cargo.Mass / pieces.Length;
                 fall.linearVelocity = body.GetPointVelocity(piece.transform.position);
                 Destroy(loose, 90f);
+                _lost.Add(fall);
             }
             Clear();
+        }
+
+        /// <summary>
+        /// The truck was set down by hand: lost cargo that lies where it stands now goes away. Else it would stand on it, lean, and lose the
+        /// next cargo by that. What lies beside it stays.
+        /// </summary>
+        public void MakeRoom()
+        {
+            _lost.RemoveAll(piece => piece == null);
+            if (_lost.Count == 0) return;
+            Bounds truckSize = default;
+            foreach (BoxCollider part in truck.GetComponents<BoxCollider>())
+            {
+                var size = new Bounds(part.center, part.size);
+                if (truckSize.size == Vector3.zero) truckSize = size; else truckSize.Encapsulate(size);
+            }
+            var body = truck.GetComponent<Rigidbody>(); // the transform follows only with the next step
+            Vector3 half = truckSize.extents + new Vector3(0.1f, Under * 0.5f, 0.1f), middle = truckSize.center + Vector3.down * (Under * 0.5f);
+            Physics.SyncTransforms();
+            foreach (Collider found in Physics.OverlapBox(body.position + body.rotation * middle, half, body.rotation, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (found.attachedRigidbody == null || !_lost.Remove(found.attachedRigidbody)) continue;
+                found.gameObject.SetActive(false); // at once; destroying waits for the end of the picture
+                Destroy(found.gameObject);
+            }
         }
     }
 }

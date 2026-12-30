@@ -84,6 +84,7 @@ namespace Offroad
         {
             _quiet = quiet;
             Delivery.State?.Settle();
+            bed.MakeRoom();
             _nextLook = 0f;
         }
 

@@ -159,7 +159,7 @@ Do not add `-quit` or `-nographics`: the test ends Unity itself and takes pictur
 | `real` | Stopping distance, turning circle, tilt table (5) |
 | `route1` to `route4` | Each route from end to end (1 each) |
 | `job1` to `job8` | Each job from loading to payment (1 each) |
-| `spill` | Damaged and lost cargo, and a job given up while loading (6) |
+| `spill` | Damaged and lost cargo, a job given up while loading, and the truck set down where lost cargo lies (7) |
 | `start` | Broken starts: no look, a part missing, no truck, an impossible truck, no or impossible lists of cargo, jobs and ground, an error (17). Alone, not with others |
 | `scene` | Writes down every object of the built scene in its order, with place, shape, collider, ground and connections, and a checksum of the map picture; twice (3). [How to compare](#the-same-scene-and-session-as-before) |
 | `newgame` | Loads the place twice, as at the start and for a new game: nothing hangs in the air, one part looks after the resolution, loading does not change it and slow pictures lower it (8). About half a minute. On a computer it makes the parts that only phones have |
