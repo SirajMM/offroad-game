@@ -34,6 +34,7 @@ namespace Offroad
         private Vector3 _hitch; // in the truck's axes
         private float _gap, _brake;
         private bool _fresh; // just set down: no damper feels where the wheels were before
+        private Vector3 _savedPull; // on the hook, in the axes of the truck; counts until the first step, which is when the joint knows
 
         /// <summary>The ring came out of the hook by itself, because one of the two was set down somewhere else.</summary>
         public event Action CameOff;
@@ -107,6 +108,7 @@ namespace Offroad
             _body.linearVelocity = _body.angularVelocity = Vector3.zero;
             foreach (Wheel w in _wheels) w.Reset();
             _fresh = true;
+            _savedPull = Vector3.zero;
             Physics.SyncTransforms();
             PlacedByHand?.Invoke();
         }
@@ -257,7 +259,7 @@ namespace Offroad
                 Quaternion back = Quaternion.Inverse(tow.rotation);
                 place = back * (place - tow.position);
                 turn = back * turn;
-                Vector3 pull = back * PullOnTruck;
+                Vector3 pull = _fresh ? _savedPull : back * PullOnTruck;
                 (s.PullX, s.PullY, s.PullZ) = (pull.x, pull.y, pull.z);
             }
             (s.X, s.Y, s.Z, s.TurnX, s.TurnY, s.TurnZ, s.TurnW) = (place.x, place.y, place.z, turn.x, turn.y, turn.z, turn.w);
@@ -284,6 +286,7 @@ namespace Offroad
             Hang(truck, truck.GetComponent<Rigidbody>(), hitch);
             if (Gap > Torn) { Uncouple(); return false; }
             Lock();
+            _savedPull = new Vector3(s.PullX, s.PullY, s.PullZ);
             return true;
         }
 
