@@ -48,6 +48,7 @@ Newest first. Tags in brackets.
 - **A trailer left somewhere is found again, on trial with it:** a sign on the small map and the map page, yellow with cargo on it, and the way leads there first. With the trailer the way shown never turns round
   on a road. Before a job is taken, and before loading, the game says when it is not for the trailer: too heavy, or too steep in the sand. A loaded trailer is not let go where it would tip over.
   All eight jobs and four roads were driven with it ([figures](docs/plans/trailer-delivery.md#where-there-is-room)). Not tried on a phone.
+- **Fixed, with the trailer on trial: opening and closing the game without driving no longer forgets how the trailer pulls on the hook.** It is needed so that both stand still at the next start.
 - **Jobs with the trailer, on trial and switched off:** the third choice of Trailer in the settings of development builds. The cargo goes onto the trailer on the hook, and the card of the job says where
   the trailer has to stand ([plan](docs/plans/trailer-delivery.md)). Not tried on a phone.
 - **Fixed:** giving up a job while it is being loaded left what was loaded so far on the truck, with its weight.
