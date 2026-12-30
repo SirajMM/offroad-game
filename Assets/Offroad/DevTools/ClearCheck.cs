@@ -153,12 +153,12 @@ namespace Offroad
             // The cost on the processor, at the last place.
             clear.Show(true);
             clear.Set(1f);
-            long memory = System.GC.GetAllocatedBytesForCurrentThread();
+            object kept = null;
+            int seen = BorderCheck.Count(() => { for (int i = 0; i < 1000; i++) kept = new object(); }), made = BorderCheck.Count(() => { for (int i = 0; i < 1000; i++) clear.Set(1f); });
             var clock = Stopwatch.StartNew();
             for (int i = 0; i < 1000; i++) clear.Set(1f);
             clock.Stop();
-            memory = System.GC.GetAllocatedBytesForCurrentThread() - memory;
-            check.Report("cheap, and no garbage", clock.Elapsed.TotalMilliseconds < 100 && memory < 1000, $"{clock.Elapsed.TotalMilliseconds:0.0} us a picture, {memory} bytes in 1000");
+            check.Report("cheap, and no garbage", clock.Elapsed.TotalMilliseconds < 100 && made == 0 && seen >= 1000 && kept != null, $"{clock.Elapsed.TotalMilliseconds:0.0} us a picture, {made} objects made in 1000; the counter sees {seen} of 1000 made on purpose");
             clear.Show(false);
             _target.Release();
             _ground = null;

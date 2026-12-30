@@ -84,7 +84,7 @@ namespace Offroad
         }
 
         /// <summary>How many objects this makes on this thread. Works in the editor and in development builds.</summary>
-        private static int Count(Action what)
+        internal static int Count(Action what)
         {
             what(); // what only the first time makes does not count
             Recorder recorder = Recorder.Get("GC.Alloc");
