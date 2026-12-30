@@ -107,7 +107,7 @@ fixes: simpler far trees and mud, resolution that adapts, buttons for several fi
 | B4 | **(N)** Base: colours, type, buttons, changing screens, phone and tablet | Built, phone open | B3, T1 |
 | B5 | **(N)** Driving display and controls | Built, phone open | B4, 0.12 |
 | B6 | **(N)** Map, choice of jobs, receipt, truck setup as it is today | Built, phone open | B4 |
-| B7 | **(N)** Garage: choose, look at and change a truck | Open | B4, F3 |
+| B7 | **(N)** Garage: choose, look at and change a truck | On trial, off: [look at it and change three places](plans/truck-parts.md#the-garage-on-trial). No choice of trucks | B4, F3 |
 | B8 | **(N)** Continue and new game, loading, pause, settings, messages | Built, phone open | B4 |
 | B9 | **(N)** Vibration that follows the simulation | Open | 0.12 |
 
@@ -154,7 +154,7 @@ fixes: simpler far trees and mud, resolution that adapts, buttons for several fi
 
 | | Milestone | State | Needs |
 |---|---|---|---|
-| F1 | Garage, upgrades, something to spend money on | Open | F3 |
+| F1 | Garage, upgrades, something to spend money on | Open: on trial [parts can be fitted](plans/truck-parts.md#the-garage-on-trial), but nothing costs anything | F3 |
 | F2 | More trucks, trailers, more jobs | Partly: a second truck exists in tests | C1, A12 |
 | F3 | **(V)** Truck parts that change the physics: engine, gearbox, tyres, differentials, snorkel | Open; rules and tests exist, no parts ([plan](plans/truck-parts.md)) | A11 |
 | F4 | **(V)** Names, brands and trucks of our own; the game's final name | Open, owner | - |

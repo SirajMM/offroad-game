@@ -4,6 +4,9 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **A garage, on trial and switched off** (first step of B7, F1 and F3). With a line in the settings of development builds the main menu has a garage: the player's own truck, turned with a finger, what it has in
+  four places, and three other parts: shorter axles, larger tyres, a stronger winch. It shows what each changes before it is fitted, and the truck then drives with it, also after a restart. Nothing has a price: that
+  is not decided. Values without a published source are named as judged. Without it the truck is the factory's, to the last digit.
 - **Fixed on phones: the game keeps adapting its resolution after "New game",** instead of staying at one until the app is started again. Loading is no longer counted as slow, so a new game does not begin
   less sharp than the last one ended.
 - **Fixed on phones: no white ball under the truck in the menu.** Behind the loading page each effect sends out one grain, so that the phone has drawn it once; now it is taken away again.

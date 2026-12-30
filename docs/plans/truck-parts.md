@@ -40,19 +40,41 @@ Every value has the page it was read on beside it, or is **set by judgement, for
 - **Within what was tested:** axles up to 1.25 times as short were driven without Unity before; tyres and winch are tested with these parts.
 - 425/85 R21, the size in our [sources](../reference-data.md#tyres), was left out: 1.26 m across, 4 cm short of the 1.30 m between the rear axles, it would sit in the mudguards.
 
+## The garage, on trial
+
+Settings, TRUCK, Garage, in development builds. Off by default. The main menu then has a garage; it opens from nowhere else.
+
+- **The player's own truck,** where it stands, in the middle. A finger turns it. Before a wall or a trunk the camera comes closer.
+- **Left the places,** right the parts for the chosen one, its values now and with what is chosen, and one button. Several places can be chosen and are fitted together. Leaving without
+  fitting changes nothing.
+- **Only values the simulation drives with,** each with its unit (`TruckFigures`). Top speed and climbing are not shown: only a drive tells them, and there is no code in the game that works them out.
+- **Fitting** saves the game with the other parts and builds the place anew ([why](../architecture-decisions.md#36-another-part-is-fitted-by-saving-and-building-the-place-anew)). Job, cargo, setup,
+  switches and a trailer on the hook come back as after a restart. A truck in the mud stays in the mud.
+- **Not now, with the reason:** while the winch is hooked, while the truck rolls, on its side or roof, while nothing can be saved.
+- **Switched off,** the truck is the factory's to the last digit from the moment the settings are left in the main menu (while driving: from the next start). The chosen parts stay in the saved game for later.
+- **Larger tyres are drawn larger,** on today's truck and on the new model. There the whole wheel grows, the rim too: a stand-in until a size has a model of its own.
+- **The trailer keeps its own tyres.** They used to be copied from the truck; now they are the factory's.
+- **For the trial every part is there without owning it.** `Workshop` can buy and own, but refuses to sell what has no price, and nothing about owning is saved.
+
+Test: `garage`, and three groups without Unity (parts, reading the save early, the workshop).
+
 ## What is missing
 
 | | |
 |---|---|
 | More parts | Three to begin with. No engine; suspension and paint are not places yet |
-| In the game | A truck is built once when the scene starts. Fitting a part means building it anew, standing still |
-| Saving | Owned and fitted parts for each truck. It raises the version of the [saved game](../save-system.md), once, together with everything else that waits for it |
-| The look | Larger tyres have to be drawn larger. A part that changes the look needs its model |
-| Garage page | B7, in the agreed look, only with parts that really exist |
+| Time | How long the loading page takes after fitting: not measured on a phone |
+| Place | It works wherever the truck stands. Whether only at the depot is the owner's choice |
+| Saving | Fitted parts are saved, without a new version of the [saved game](../save-system.md). Owned ones are not, as long as nothing can be bought |
+| The look | The stronger winch and the axles look like the factory's. Mudguards do not change with the tyres |
+| Garage page | Paint, suspension and a choice of trucks. The look is a proposal and not yet agreed |
 | Raised air intake | After [water](../roadmap.md#a-simulation-engine) (A16) |
 
 ## Decisions of the owner before it goes on
 
+None of them is taken by the trial.
+
 1. Which parts come first. Proposed: axles, tyres and the winch, because they change most how it drives off-road.
 2. Prices. A job pays a few hundred dollars today; nothing has been compared.
 3. Whether parts can be sold again, and whether they belong to one truck or to all.
+4. Whether parts are fitted anywhere, as now, or only at the depot.

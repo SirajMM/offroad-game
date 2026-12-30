@@ -384,3 +384,15 @@ Price: a step takes 0.1 to 0.14 ms longer in the editor, 0.08 to 0.09 ms on a Ga
 | Near trees before far ones | Tried, gained nothing, taken out again |
 
 Price: the corners of the ground are worked out twice. On a Galaxy S23 Ultra the picture is the same, but no gain could be shown, so it does not become the usual way yet.
+
+## 36. Another part is fitted by saving and building the place anew
+
+**On trial, switched off.** 30 December 2026, for B7 and F3. [What it does and what is open](plans/truck-parts.md#the-garage-on-trial).
+
+| Way | Judgement |
+|---|---|
+| **Save the game with the other parts, load the scene, build the truck with them** | **Chosen.** One way back for truck, cargo, trailer and job, the one every restart takes and the `save-` tests hold. Nothing old can stay behind in the new truck. Price: the loading page after each fitting; so several places are chosen first and fitted at once |
+| Build only the truck anew in the running scene | Quicker to look at, but more than ten parts of the game hold on to the truck, its winch or its body. Each would need a way to let go, and a second way back for cargo and trailer beside the tested one |
+| Change the values of the running truck | Quickest. The truck takes its mass, wheels and drivetrain from the description once, when it is built; wheels and mudguards are shapes made then. It would mean changing the simulation's own code for a menu |
+
+The truck has to know its parts before `GameSave` starts, so the save is looked into once more, earlier, without touching a file.
