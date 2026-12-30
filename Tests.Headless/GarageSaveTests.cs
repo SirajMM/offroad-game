@@ -12,7 +12,7 @@ internal static partial class Program
         var fields = new JsonSerializerOptions { IncludeFields = true };
         SaveData old = JsonSerializer.Deserialize<SaveData>("{\"Version\":1,\"Vehicles\":[{\"Id\":\"truck-1\"},{\"Id\":\"truck-2\",\"Parts\":null},{\"Id\":\"truck-3\",\"Parts\":[\"winch-133\",null,\"\"]}]}", fields);
         SaveRepair.Run(old);
-        Check("a save from before the garage has the truck of the factory", old.Vehicles[0].Parts.Length == 0 && old.Vehicles[1].Parts.Length == 0 && old.Vehicles[2].Parts.SequenceEqual(new[] { "winch-133" }), "");
+        Check("a save from before the garage has the truck of the factory", old.Vehicles[0].Parts.Length == 0 && old.Vehicles[0].FuelUsed == 0f && old.Vehicles[1].Parts.Length == 0 && old.Vehicles[2].Parts.SequenceEqual(new[] { "winch-133" }), "");
 
         string folder = Path.Combine(Path.GetTempPath(), "offroad-garage-" + Guid.NewGuid().ToString("N"));
         SaveState Judge(string text) => text.StartsWith("newer") ? SaveState.Newer : text.StartsWith("bad") ? SaveState.Damaged : SaveState.Good;

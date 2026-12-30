@@ -1,0 +1,55 @@
+using Offroad.Core;
+using UnityEngine;
+
+namespace Offroad
+{
+    /// <summary>
+    /// Three lines in the settings of development builds, all off until somebody asks: tyres that grip a little less for each kilo under a heavy load (A8), an engine
+    /// that stalls in a gear the driver holds, and a fuel tank that only counts (both A10). See docs/plans/tyres.md and docs/plans/engine-stall.md.
+    /// Goes when they are agreed or dropped.
+    /// </summary>
+    public class DriveTrials : MonoBehaviour
+    {
+        public TruckController truck;
+        private TrailerUse _trailer;
+        private bool _stalled;
+
+        /// <summary>Null while the trial is off. Then nothing is counted, and what was counted before stays in the saved game.</summary>
+        public FuelTank Tank { get; private set; }
+        /// <summary>Litres gone, from the saved game. Known also while the trial is off, for when it is switched on.</summary>
+        public float Burned { set => _tank.Used = value; }
+        private readonly FuelTank _tank = new FuelTank();
+
+        /// <summary>Chooses at once, before a saved game is given back: a truck stands by the grip of its tyres.</summary>
+        public static DriveTrials Add(GameObject game, TruckController truck)
+        {
+            var trials = game.AddComponent<DriveTrials>();
+            trials.truck = truck;
+            trials._trailer = game.GetComponent<TrailerUse>();
+            trials.Follow();
+            return trials;
+        }
+
+        private static bool Is(Option option, int choice = 1) => NewInterface.CanChange && Options.Get(option) == choice;
+
+        private void OnEnable() => Options.Changed += Follow;
+        private void OnDisable() => Options.Changed -= Follow;
+
+        private void Follow()
+        {
+            if (truck == null) return;
+            GripByLoad.Choose(truck.tyre);
+            if (_trailer != null && _trailer.Trailer != null) GripByLoad.Choose(_trailer.Trailer.spec.Tyre);
+            truck.CanStall = Is(Option.GearsByHand, 2);
+            Tank = Is(Option.FuelTank) ? _tank : null;
+        }
+
+        private void FixedUpdate()
+        {
+            Tank?.Step(truck.State.FuelRate, Time.fixedDeltaTime);
+            if (truck.State.Stalled == _stalled) return;
+            _stalled = truck.State.Stalled;
+            if (_stalled) Notice.Show(Texts.EngineStalled);
+        }
+    }
+}

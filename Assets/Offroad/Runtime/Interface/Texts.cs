@@ -118,6 +118,9 @@ namespace Offroad
         public const string TrailerFull = "Not now: the cargo of your job lies on it";
         public const string LooseCargo = "Loose cargo", LooseCargoNote = "On trial. From the next loading on, cargo slides when it is thrown about";
         public const string BentCable = "Winch cable", BentCableNote = "On trial. From the next hooking on, it lies against trees instead of going through them";
+        public const string LoadGrip = "Tyre grip", LoadGripNote = "On trial. Less for each kilo when heavy";
+        public const string Tank = "Fuel tank", TankNote = "On trial. It counts, nothing stops", TankLeft = "On trial. {0:0.0} of {1:0} l left";
+        public const string EngineStalled = "The engine stalled: too slow for this gear. Let go of the pedal, change down, and press it again.";
         public const string Resolution = "Automatic resolution", ResolutionNote = "Draws less sharply when the phone gets slow. Off: stays as it is now";
         public const string Level = "Picture quality", LevelNote = "Sharpness and shadows. Driving is the same on each";
         public const string FrameRate = "Show the frame rate", FrameRateNote = "Development only. Pictures drawn in a second";
@@ -141,7 +144,7 @@ namespace Offroad
             ViewChoices = { "BEHIND", "WHEEL", "CAB" },
             ClearChoices = { "STAY", "GIVE WAY" }, MapChoices = { "USUAL", "LARGE" },
             TrailerChoices = { "OFF", "EMPTY", "FOR JOBS" },
-            GearChoices = { "TRUCK", "BY HAND" }, TimeChoices = { "DAY", "EVENING", "NIGHT" },
+            GearChoices = { "TRUCK", "BY HAND", "CAN STALL" }, TimeChoices = { "DAY", "EVENING", "NIGHT" },
             RutChoices = { "OFF", "ON", "NEW SOIL" };
     }
 }

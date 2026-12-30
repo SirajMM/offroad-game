@@ -75,6 +75,8 @@ namespace Offroad.Saving
         /// the garage switched off, so they are there again when it is switched on.
         /// </summary>
         public string[] Parts = Array.Empty<string>();
+        /// <summary>Litres burned since the tank was full; 0 is a full one, as in every file from before there was a tank. Stays as it is while the tank is switched off.</summary>
+        public float FuelUsed;
     }
 
     /// <summary>

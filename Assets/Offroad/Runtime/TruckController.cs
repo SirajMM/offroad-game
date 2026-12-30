@@ -110,6 +110,13 @@ namespace Offroad
         /// <summary>The engine has stopped and gives nothing. The driver can still brake and steer. False without the trial of water.</summary>
         public bool EngineDead { get; set; }
 
+        /// <summary>On trial, <see cref="Core.Powertrain.CanStall"/>: a gear the driver holds can drag the engine down until it stops.</summary>
+        public bool CanStall
+        {
+            get => _powertrain.CanStall;
+            set => _powertrain.CanStall = value;
+        }
+
         /// <summary>What is left of a command without an engine: the brake.</summary>
         private DriverInput Rolling(DriverInput input)
         {
@@ -183,6 +190,7 @@ namespace Offroad
                 EngineRpm = _powertrain.Rpm,
                 EngineMaxRpm = powertrain.MaxRpm,
                 EngineLoad = _powertrain.EngineLoad,
+                Stalled = _powertrain.Stalled,
                 FuelRate = FuelUse.Rate(powertrain, _powertrain.EngineTorque(_powertrain.Rpm), _powertrain.Rpm, _powertrain.EngineLoad),
                 Throttle = _powertrain.Throttle,
                 Brake = _powertrain.Brake,

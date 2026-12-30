@@ -66,6 +66,7 @@ namespace Offroad
             View(truck, input, land, look);
             if (stream != null) stream.forest.view = Camera.main;
             if (NewInterface.CanChange && TyreTrial.Wanted) TyreTrial.Add(game, truck, look, stream == null);
+            if (NewInterface.CanChange) save.trials = DriveTrials.Add(game, truck);
             if (NewInterface.CanChange && RouteRuts.Wanted) save.StartedOver += RouteRuts.Add(game, truck, land).StartOver;
             if (Debug.isDebugBuild) // sound: until its cost is measured on a phone and the player can set how loud it is
             {

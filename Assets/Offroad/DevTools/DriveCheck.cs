@@ -90,6 +90,7 @@ namespace Offroad
             if (parts == "forest-drives") { yield return ForestStreamCheck.Drives(this); Finish(); yield break; }
             if (parts == "far") { yield return FarCheck.Run(this); Finish(); yield break; }
             if (parts == "borders") { yield return BorderCheck.Run(this); Finish(); yield break; }
+            if (parts == "trials") { yield return DriveTrialsCheck.Run(this); Finish(); yield break; }
             if (parts == "tyres") { yield return TyreCheck.Run(this); Finish(); yield break; }
             if (parts == "tracks+forest")
             {
