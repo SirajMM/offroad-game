@@ -36,3 +36,13 @@ Without Unity all pass. In Unity these 28 groups pass: `vehicle` (`d65aef70`, th
 
 - **Not steady:** on a busy computer the headless test that compares the cost of the sounds fails now and then (79 % of the engine when quiet, 102 % when busy). It measures time.
 - **Hung once** before a test had begun, reason not known; the group passed when run again.
+
+## Test app 16 on the virtual phone
+
+Built from `a88dd7d`, 72 MB. It starts from the progress of test app 15, at the same place, with tyres, ruts, truck, forest, trailer, sliding cargo and bent cable switched on: no error. The six
+pages of the settings fit. `vehicle`, `trailer`, `loose`, `winch-path`, `joined`, `save-joined`, `save-bent` and `interface-trailer` pass. The virtual phone says nothing about speed.
+
+## The trailer in the progress file
+
+Branch `fix/trailer-one-save`, after that app. Without Unity a save is cut off at each of its 866 lengths: 865 times truck and trailer are those of the save before, once those of the new one, never mixed.
+In Unity the same with a truck that let its trailer go and drove on: half written, written but not yet in its place, between two moves, damaged afterwards. Each time both are of one moment, and nothing jumps.
