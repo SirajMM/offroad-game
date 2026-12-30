@@ -4,7 +4,7 @@ Newest first. Tags in brackets.
 
 ## Not released
 
-- **Fixed, on trial: the loaded trailer no longer trembles in sand.** It jumped from side to side with every step, 0.77 g to and fro; now 0.01 g while its wheels stay on the ground. They sank by a load that answered one step late.
+- **Fixed, on trial: the loaded trailer no longer trembles in sand.** It jumped from side to side with every step, 0.77 g to and fro; now 0.013 g while its wheels stay on the ground. They sank by a load that answered one step late.
   The truck was not changed. [How it was found](docs/results/2026-12-30-computer-trailer-trembling.md), and why the truck has a little of the same.
 - **The engine can stall, on trial and switched off** (part of A10). Third choice for the gears in the settings of development builds: too slow for the gear one holds, the engine dies. Let go of the pedal, change down, press again.
 - **A fuel tank, on trial and switched off** (part of A10). It counts what the engine burns, 300 l when full, and is kept in the saved game. An empty one stops nothing, and nobody can fill it: not decided.

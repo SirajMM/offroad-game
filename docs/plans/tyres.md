@@ -75,7 +75,8 @@ and sideways at once; a parked truck put back holds with the same force; soft gr
 Settings, LOADS, Tyre grip. It sets the loss of 0.179 and the reference load of 20.3 kN for the truck, whatever tyres it has, and for the trailer (`GripByLoad`), at once and before a saved game is given back.
 Off is the usual, and takes both away again.
 
-GRIPTABLE
+Tried in Unity on gravel (test `trials`), from 30 km/h: the empty truck stops in 6.23 instead of 6.27 m, with 3.2 t in 6.39 instead of 6.28. The way it goes for the loaded one is not the way of the table above
+(shorter from 50 km/h), the size is alike; the table leaves out the swing of the springs. Not driven with it on: slopes, jobs, a phone.
 
 ### To switch it on for everybody
 

@@ -53,14 +53,34 @@ from 1.6 to 3.5 m/s on, which is where it was measured.
 
 ## After it
 
-TABLE
+The same drive, 3.2 t down the Sand Pit, usual and most:
+
+| To and fro with every step | Before | After |
+|---|---|---|
+| Sideways, 1.3 m up, while all wheels stay on the ground | 0.82 g usual | **0.013 g** |
+| Sideways, 1.3 m up, all steps | 0.770, 1.18 g | 0.041, 0.32 g |
+| Roll | 0.055, 0.084 rad/s | 0.004, 0.030 rad/s |
+| Wheel loads tilt it by | 50.0, 77.0 kNm | 2.7, 21.1 kNm |
+| Hook sideways | 3.8, 7.0 kN | 0.2, 4.3 kN |
+| At 4 to 5 m/s, sideways | 0.973 g | 0.024 g |
+| A wheel leaves the ground | 445 times | 149 times |
+
+Wheels that do not sink at all give 0.011 g, so the first line is as low as it can be on this road.
+
+- `towing-tremble` asks for less than 0.03 g while the wheels stay down, less than 0.1 g in all steps, and that it arrives. The trailer of before misses all but the last by far.
+- Up and down the sand with every load, and the Forest Track both ways (`towing-sand`, `towing-road1`): the same roads can and cannot be driven as before, within a second.
 
 - **Without Unity:** calm on every soft ground, empty and loaded, at 1 to 8 m/s, 144 drives. The old way jumps in the same test.
 - **It sinks deeper at speed than it did.** While it trembled the wheels were without load half of the time and sank 115 to 119 mm instead of 160. So it rolls harder in deep sand now, as its weight asks for.
 
+- **The cargo on the trailer** was told the mean of two steps, because rock samples were lost by the trembling. That is taken out again: with each step as it is all eight jobs are delivered and paid
+  (`towing-jobs`), no cargo less than 99 % whole. The rock samples come nearest to harm, on this very road: strained up to 1.12, where damage begins at 1.
+
 ## What is left of it: another fault
 
-LEFT
+The 0.041 g over all steps come from the 149 times a wheel leaves the ground, on the humps at the top and bottom. One axle hangs there at the end of its springs, with 1 kN in them, while the other carries 33.
+The rocker of the simulation still gives both the same half. So the hanging wheel is pressed down, leaves the ground, and comes back with a blow of 25 kN on its damper, every 5 to 10 steps. A real rocker comes to
+its stop there. Not changed: [D34](../technical-debt.md).
 
 ## The truck
 

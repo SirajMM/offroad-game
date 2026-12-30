@@ -97,7 +97,8 @@ The driver of the test is careful and never backs up. In the turn from the field
 stands there. It came late in every job but the seventh, because the time counts the short way with a truck. No cargo lost more than 2 %.
 
 On the way down the sand the rock samples were lost at first, although nothing had knocked them: the loaded trailer trembled there from one step of the simulation to the next. That is
-[cured](../results/2026-12-30-computer-trailer-trembling.md) (D33). AVERAGING
+[cured](../results/2026-12-30-computer-trailer-trembling.md) (D33), and the cargo feels each step again, not the mean of two:
+all eight jobs are delivered, the rock samples 99 % whole.
 
 **What the game does about it.** The map page says it before a job is taken, the card of the job before anything is loaded, and then the truck is loaded: too heavy for the trailer, or the way up too steep for
 a loaded one. For what is fetched from up there it says that the empty trailer needs little air. The land is as it was.
