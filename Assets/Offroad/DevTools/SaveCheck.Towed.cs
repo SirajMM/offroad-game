@@ -222,7 +222,23 @@ namespace Offroad
         {
             _behind.PutDown(new Vector3(-40f, 0f, 100f), 0f);
             _run.Resume(job, true, 0.9f, 20f, 0, true);
-            yield return Settle(3f);
+            float knock = 0f;
+            Vector3 was = _behind.Body.linearVelocity;
+            for (float t = 0f; t < 3f; t += Time.fixedDeltaTime)
+            {
+                yield return Settle(Time.fixedDeltaTime);
+                knock = Mathf.Max(knock, (_behind.Body.linearVelocity - was).magnitude / Time.fixedDeltaTime / 9.81f);
+                was = _behind.Body.linearVelocity;
+            }
+            int about = Object.FindObjectsByType<Rigidbody>(FindObjectsSortMode.None).Count(b => Mathf.Abs(b.mass - job.Cargo.Mass / 7f) < 0.1f && Vector3.Distance(b.position, _behind.Body.position) < 4f);
+            Debug.Log($"DRIVECHECK set down where the logs were lost: {about} of them within 4 m, hardest knock {knock:0.0} g, whole {_run.Delivery.State?.Condition * 100f:0.0} %; {Where()}");
+            if (_run.Delivery.Job == null)
+            {
+                _behind.PutDown(new Vector3(-40f, 0f, 130f), 0f);
+                _run.Resume(job, true, 0.9f, 20f, 0, true);
+                yield return Settle(3f);
+                Debug.Log($"DRIVECHECK set down on clear ground: whole {_run.Delivery.State?.Condition * 100f:0.0} %; {Where()}");
+            }
             _save.SaveNow();
             bool written = OnDisk().Job.OnTrailer;
             Options.Set(Option.Trailer, 0);
