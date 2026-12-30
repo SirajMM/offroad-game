@@ -19,6 +19,12 @@ namespace Offroad
         private readonly Dictionary<CargoKind, GameObject> _straps = new Dictionary<CargoKind, GameObject>();
         private Cargo _cargo;
 
+        // Between the boards of the bed that TruckModel makes, local metres.
+        private const float Front = -0.10f, Rear = -3.80f, Half = 1.15f;
+        /// <summary>Whether cargo can slide: chosen by a test, otherwise by the setting, which is on trial.</summary>
+        [System.NonSerialized] public bool? slides;
+        private Vector3 _shown; // how far the pieces are drawn from where they were loaded
+
         public void Build()
         {
             _pieces[CargoKind.Logs] = setup.logs;
@@ -80,6 +86,42 @@ namespace Offroad
             if (Mathf.Abs(mass - truck.load) < 1f) return;
             truck.loadPosition = new Vector3(0f, cargo.Height, empty.z);
             truck.SetLoad(mass);
+            if (count == pieces.Length && (slides ?? Options.Is(Option.LooseCargo))) truck.LetSlide(Room(pieces));
+        }
+
+        /// <summary>The room the pieces have between the boards.</summary>
+        private static LooseLoad Room(GameObject[] pieces)
+        {
+            float front = float.MinValue, rear = float.MaxValue, half = 0f;
+            foreach (GameObject piece in pieces)
+            {
+                Bounds size = piece.GetComponent<MeshFilter>().sharedMesh.bounds;
+                Vector3 middle = piece.transform.localPosition + piece.transform.localRotation * size.center, reach = piece.transform.localRotation * size.extents;
+                front = Mathf.Max(front, middle.z + Mathf.Abs(reach.z));
+                rear = Mathf.Min(rear, middle.z - Mathf.Abs(reach.z));
+                half = Mathf.Max(half, Mathf.Abs(middle.x) + Mathf.Abs(reach.x));
+            }
+            return new LooseLoad(Front - front, rear - Rear, Half - half);
+        }
+
+        /// <summary>For a saved one: the cargo lies where it had slid to. When cargo does not slide any more, it lies where it is loaded.</summary>
+        public void Lay(float x, float z, float lashing)
+        {
+            if (truck.Loose == null) return;
+            truck.Loose.Restore(x, z, lashing);
+            truck.LetSlide(truck.Loose); // the balance goes with it
+            LateUpdate();
+        }
+
+        private void LateUpdate()
+        {
+            if (_cargo == null) return;
+            LooseLoad load = truck.Loose;
+            Vector3 at = load == null ? Vector3.zero : new Vector3(load.X, 0f, load.Z);
+            if (load != null && load.Lashing <= 0f && _straps.TryGetValue(_cargo.Kind, out GameObject strap) && strap.activeSelf) strap.SetActive(false);
+            if (at == _shown) return;
+            foreach (GameObject piece in _pieces[_cargo.Kind]) piece.transform.localPosition += at - _shown;
+            _shown = at;
         }
 
         /// <summary>Empties the bed.</summary>
@@ -87,6 +129,8 @@ namespace Offroad
         {
             foreach (GameObject[] pieces in _pieces.Values) foreach (GameObject piece in pieces) piece.SetActive(false);
             foreach (GameObject strap in _straps.Values) strap.SetActive(false);
+            truck.LetSlide(null);
+            LateUpdate(); // back to where they are loaded
             _cargo = setup.Carrying = null;
             truck.loadPosition = empty;
             setup.SetLogs(0);

@@ -238,6 +238,7 @@ namespace Offroad
                 setup.SetLogs(s.Logs);
             }
             if (job != null) run.Resume(job, saved.Loaded, saved.Condition, saved.Clock, saved.Tows);
+            if (job != null && saved.Loaded) run.bed.Lay(saved.SlidX, saved.SlidZ, saved.Lashing);
             _condition = saved.Condition;
 
             if (v != null && v.Placed && v.Map == Map) Place(v);
@@ -333,6 +334,10 @@ namespace Offroad
             job.Condition = _condition = now.State != null ? now.State.Condition : 1f;
             job.Clock = now.Clock;
             job.Tows = now.Tows;
+            LooseLoad loose = now.HasCargo ? truck.Loose : null;
+            job.SlidX = loose != null ? loose.X : 0f;
+            job.SlidZ = loose != null ? loose.Z : 0f;
+            job.Lashing = loose != null ? loose.Lashing : 1f;
 
             _data.Route.Id = guide.Progress.Chosen >= 0 ? guide.land.Routes[guide.Progress.Chosen].Id : "";
             _data.Route.Driven = Mathf.Round(guide.Progress.Driven * 10f) / 10f;

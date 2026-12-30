@@ -277,12 +277,12 @@ internal static class SaveTests
             Id = "truck-1", Placed = true, X = float.NaN, Gears = 9, Sink = new[] { 0.1f, float.PositiveInfinity }, Stretch = new[] { 0.01f, 5f, 0f }, Winch = new WinchSave { Hooked = true, Length = float.NaN },
             Setup = new SetupSave { Preset = 77, Travel = -1f, Frequency = 90f, Bump = float.NaN, Rebound = 0.45f, AntiRoll = 0.2f, Pressure = 0f, Logs = -3 },
         });
-        wild.Job = new JobSave { Id = "logs-depot", Loaded = true, Condition = 7f, Clock = -1f, Tows = -1 };
+        wild.Job = new JobSave { Id = "logs-depot", Loaded = true, Condition = 7f, Clock = -1f, Tows = -1, SlidX = float.NaN, SlidZ = 400f, Lashing = -2f };
         changed = SaveRepair.Run(wild);
         VehicleSave v = wild.Vehicles[0];
         check("impossible values are brought inside the limits and named", wild.Player.Money == 0 && !v.Placed && !v.Winch.Hooked && v.Gears == 0 && v.Sink.Length == 0 && v.Stretch.Length == 0
             && v.Setup.Preset == 0 && v.Setup.Travel == SetupLimits.LeastTravel && v.Setup.Frequency == SetupLimits.MostFrequency && v.Setup.Bump == 0.30f && v.Setup.Pressure == TyreConfig.LowestPressure
-            && wild.Job.Condition == 1f && wild.Job.Clock == 0f && wild.Job.Tows == 0, string.Join(", ", changed));
+            && wild.Job.Condition == 1f && wild.Job.Clock == 0f && wild.Job.Tows == 0 && wild.Job.SlidX == 0f && wild.Job.SlidZ == 20f && wild.Job.Lashing == 0f, string.Join(", ", changed));
 
         bool allInside = true;
         foreach (SuspensionPreset preset in SuspensionPreset.All)

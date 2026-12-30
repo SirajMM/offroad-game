@@ -75,6 +75,7 @@ namespace Offroad
             if (parts == "truckmodel" || parts == "truckmodel-look") { yield return Trial.TruckModelCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "vehicle") { yield return VehicleCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "trailer") { yield return TrailerCheck.Run(this); Finish(); yield break; }
+            if (parts == "loose") { yield return LooseCheck.Run(this); Finish(); yield break; }
             if (parts == "borders") { yield return BorderCheck.Run(this); Finish(); yield break; }
             if (parts == "tyres") { yield return TyreCheck.Run(this); Finish(); yield break; }
             if (parts == "tracks+forest")

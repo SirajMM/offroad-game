@@ -538,6 +538,7 @@ internal static partial class Program
         Check("inner wheel steers more", right > 30f && left < 30f && MathF.Abs(Steering.WheelAngle(-30f, 4.6f, -1.05f) + right) < 0.01f, $"left {left:0.0}, right {right:0.0}");
 
         VehicleTests.Run(Check);
+        LooseLoadTests.Run(Check);
         RouteTests.Run(Check);
         CircleTests.Run(Check);
         BorderTests.Run(Check);

@@ -16,7 +16,7 @@ Unity objects. Layout version 1:
 | - setup | Preset, wheel travel, springs, damping up and down, anti-roll bar, tyre pressure, practice logs |
 | - winch | Hooked or not, foot of the tree, rock or post, place of the hook, length of cable |
 | Driving | ID of the vehicle the player drives |
-| Job | ID, vehicle, cargo on the bed or not, its condition, time, tows |
+| Job | ID, vehicle, cargo on the bed or not, its condition, time, tows; how far it has slid and what is left of the lashings ([on trial](plans/loose-cargo.md)) |
 | Route | ID, how far driven, finished or not |
 
 **IDs never change.** Jobs, routes and vehicles are named by an ID in the code (`logs-depot`), never by their name on screen

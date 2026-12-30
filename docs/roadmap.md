@@ -62,7 +62,7 @@ Nothing here may be cut or made simpler: [vision](vision.md#the-simulation-is-ne
 | A9 | **(N)** Tyres that bend: a footprint that grows with load and with less pressure, and a side that gives way | Open | A6, A8 |
 | A10 | Manual gears, engine stall, fuel, damage | Open; gears by hand on trial, off, with the automatic clutch; fuel can be read, without a tank | A2 |
 | A11 | **(N)** Several kinds of differential and transfer case, as data of the truck | Open | A10 |
-| A12 | **(V)** Loose cargo that shifts, trailers with a real coupling, a winch cable that bends around things | Open; a first trailer on trial, switched off ([plan](plans/trailer.md)) | A7 |
+| A12 | **(V)** Loose cargo that shifts, trailers with a real coupling, a winch cable that bends around things | Open; a first trailer ([plan](plans/trailer.md)) and cargo that slides ([plan](plans/loose-cargo.md)) on trial, switched off | A7 |
 | A13 | **(N)** Weight on each wheel and tipping, checked against calculation for every load | Partly: tilt table | A2 |
 | A14 | **(V)** A soil model with sources: moisture, repeated passes, ground pressure | First step on trial, switched off: pressure, passes, grip from strength; deep mud holds too little ([figures](plans/soil-pressure.md)) | A1, T8 |
 | A15 | One snow formula for grip and picture | Open | D |
