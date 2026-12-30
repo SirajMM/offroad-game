@@ -39,29 +39,44 @@ namespace Offroad
             JobSave read = JsonUtility.FromJson<SaveData>(old).Job;
             _check.Report("a file without the new values means lashed in its place", !old.Contains("Slid") && !old.Contains("Lashing") && read.SlidX == 0f && read.SlidZ == 0f && read.Lashing == 1f, "");
 
-            // On flat ground, so that nothing slides again by itself.
+            // On flat ground, so that nothing slides again by itself. Each looks before the first physics step, then lets it stand.
             yield return Put(-60f, -40f, 30f);
-            _run.bed.Lay(0f, 0.31f, 0f);
-            yield return Settle(3f);
-            yield return Changed("cargo put back to where it was loaded, as from an old file", d => { d.Job.SlidX = d.Job.SlidZ = 0f; d.Job.Lashing = 1f; });
-            _check.Report("then it is lashed there", _truck.Loose.X == 0f && _truck.Loose.Z == 0f && _truck.Loose.Lashing == 1f, "");
-            yield return Changed("cargo further away than the bed is long", d => { d.Job.SlidZ = 15f; d.Job.Lashing = 0f; });
-            _check.Report("then it lies at the front board", _truck.Loose.Z == _truck.Loose.Front, $"{_truck.Loose.Z:0.000} m");
+            foreach (var (name, change, x, z, lashing) in new (string, System.Action<SaveData>, float, float, float)[]
+            {
+                ("from an old file it is lashed in its place", d => { d.Job.SlidX = d.Job.SlidZ = 0f; d.Job.Lashing = 1f; }, 0f, 0f, 1f),
+                ("further away than the bed is long, it lies at the front board", d => { d.Job.SlidZ = 15f; d.Job.Lashing = 0f; }, 0f, _truck.Loose.Front, 0f),
+            })
+            {
+                _run.bed.Lay(0f, 0.31f, 0f);
+                yield return Settle(3f);
+                _save.SaveNow();
+                Edit(change);
+                yield return Restart();
+                LooseLoad now = _truck.Loose;
+                bool there = now != null && now.X == x && Mathf.Abs(now.Z - z) < 1e-4f && now.Lashing == lashing;
+                yield return Settle(4f);
+                _check.Report("cargo " + name, there && _body.linearVelocity.magnitude < 0.05f && Down() == 6, now == null ? "it does not slide" : $"{now.X:0.000} and {now.Z:0.000} m, lashing {now.Lashing:0.00}, {_body.linearVelocity.magnitude * 1000f:0.0} mm/s");
+            }
 
             slides = false;
-            yield return Changed("sliding switched off", null);
-            _check.Report("then it is one with the truck, and whole", _truck.Loose == null && Mathf.Abs(_truck.load - 4600f) < 1f && _run.Delivery.Stage == Stage.Carrying, $"{_truck.load:0} kg");
+            _save.SaveNow();
+            yield return Restart();
+            yield return Settle(4f);
+            _check.Report("with sliding switched off again it is one with the truck, and whole", _truck.Loose == null && Mathf.Abs(_truck.load - 4600f) < 1f && _run.Delivery.Stage == Stage.Carrying && _body.linearVelocity.magnitude < 0.05f, $"{_truck.load:0} kg");
             SceneManager.sceneLoaded -= Set;
         }
 
         private IEnumerator SlidKept(string where)
         {
+            yield return Same(where); // the truck
+            yield return Settle(3f);
+            _save.SaveNow();
             (float x, float z, float lashing) = (_truck.Loose.X, _truck.Loose.Z, _truck.Loose.Lashing);
             Vector3 stone = _truck.transform.Find("Stone block").localPosition;
-            yield return Same(where);
+            yield return Restart();
             LooseLoad now = _truck.Loose;
             _check.Report($"the cargo lies where it lay, {where}", now != null && now.X == x && now.Z == z && now.Lashing == lashing && (_truck.transform.Find("Stone block").localPosition - stone).magnitude < 1e-4f,
-                now == null ? "it does not slide" : $"{now.X:0.000} and {now.Z:0.000} m, lashing {now.Lashing:0.00}");
+                now == null ? "it does not slide" : $"{now.X:0.0000} and {now.Z:0.0000} m, lashing {now.Lashing:0.00}, before {x:0.0000} and {z:0.0000}");
         }
     }
 }
