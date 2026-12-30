@@ -46,7 +46,7 @@ namespace Offroad
             truck.Input = new DriverInput { Handbrake = true };
             _target = new RenderTexture(Wide, High, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 2 };
             _copy = new Texture2D(Wide, High, TextureFormat.RGB24, false);
-            int today = look.land.renderQueue;
+            const int today = -1; // what the shader says; anything else would stay in the material file of the project
             foreach ((string name, int route, float along) in Places)
             {
                 if (route >= land.Routes.Length) continue;
