@@ -4,6 +4,8 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **Fixed: a truck that is put back up where its lost cargo lies stands on the ground, not on the crates.** Pieces under it go away; those beside it stay.
+- **Fixed: a job given up while it is being loaded leaves nothing on the truck.** Before, what was loaded so far stayed there, with its weight.
 - **A large map to play on, on trial and switched off** (part of D6 and D8). A line in the settings of development builds, under Place, starts the game on 2 by 2 km. The truck begins at a depot, all roads are
   connected, trees stand along them, and there is one delivery of 1.5 km. Ground and forest come and go round the truck, with little garbage. The large map has progress of its own; that of the usual map stays as it is.
   The trailer and the new forest are not there. Not measured on a phone. [What works and what is open](docs/plans/large-map-play.md).
