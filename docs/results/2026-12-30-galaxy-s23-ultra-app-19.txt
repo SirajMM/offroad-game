@@ -2,7 +2,7 @@
 # Same settings and saved place as with app 18: new truck, new forest and new tyres on. "phone" was ended by us after 185 s, on purpose, so it has no result line.
 # NOT a like for like comparison with app 18: Android ran the graphics chip at 295 MHz then, and at 401 to 615 MHz now. Why is not known. The higher speed is not a gain of this version.
 # Clock, two readings a second: "phone" 615 MHz 59 %, 550 MHz 41 %; "play10" 475 MHz 36 %, 615 MHz 29 %, 550 MHz 28 %, 401 MHz 7 %.
-# "glints" failed: 5 to 7 points in 3 of 96 pictures were not a number. Only on this phone. Changed after this run (Along in TrialLight.hlsl), NOT yet run on a phone.
+# "glints" failed: 5 to 7 points in 3 of 96 pictures were not a number. Only on this phone. Changed after this run (Along in TrialLight.hlsl) and run again at 15:21 as test app 20 (14f8735): 4 of 4, 0 points. That part stands at the end.
 
 == newgame
 13:46:19 newgame: thermal status 0, skin 36.3, battery 91% 32.8 C charging, memory 53 MB
@@ -141,3 +141,10 @@ DRIVECHECK meter whole drive, memory: garbage KB a frame: mean 8.5, median 6.0, 
 DRIVECHECK play 34 saves, money 2830
 DRIVECHECK PASSED
 14:02:12 end: thermal status 2, skin 43.4, battery 87% 40.1 C charging, memory 841 MB
+
+== glints, test app 20, the same phone, 15:21
+DRIVECHECK PASS no point is far too bright: nothing new, no truck [0 points in 0 of 96 pictures, brightest 2.2;]
+DRIVECHECK PASS no point is far too bright: the new truck [0 points in 0 of 96 pictures, brightest 8.0;]
+DRIVECHECK PASS no point is far too bright: the new land, no truck [0 points in 0 of 96 pictures, brightest 2.2;]
+DRIVECHECK PASS no point is far too bright: everything new [0 points in 0 of 96 pictures, brightest 8.0;]
+DRIVECHECK PASSED
