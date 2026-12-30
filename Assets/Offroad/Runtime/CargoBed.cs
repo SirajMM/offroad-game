@@ -7,7 +7,7 @@ namespace Offroad
     /// <summary>The job cargo standing on the truck's bed: shown piece by piece, and thrown off if the truck rolls over.</summary>
     public class CargoBed : MonoBehaviour
     {
-        private const float Floor = 0.84f; // of the bed that TruckModel makes
+        public const float Floor = 0.84f; // of the bed that TruckModel makes
 
         public TruckController truck;
         public TruckSetup setup;
@@ -136,27 +136,45 @@ namespace Offroad
             setup.SetLogs(0);
         }
 
+        /// <summary>The same pieces and lashings once more, hidden, for another bed.</summary>
+        /// <param name="shift">From this bed to that one, m.</param>
+        public (GameObject[] Pieces, GameObject Strap) Copy(CargoKind kind, Transform onto, Vector3 shift)
+        {
+            GameObject One(GameObject from)
+            {
+                GameObject copy = Instantiate(from, onto, false);
+                copy.SetActive(false);
+                copy.transform.localPosition += shift;
+                return copy;
+            }
+            return (System.Array.ConvertAll(_pieces[kind], One), _straps.TryGetValue(kind, out GameObject strap) ? One(strap) : null);
+        }
+
         /// <summary>The lashings gave way: the pieces fall to the ground and stay there for a while.</summary>
         public void Spill()
         {
             if (_cargo == null) return;
-            var body = truck.GetComponent<Rigidbody>();
-            GameObject[] pieces = _pieces[_cargo.Kind];
+            Drop(_pieces[_cargo.Kind], _cargo.Mass, truck.GetComponent<Rigidbody>());
+            Clear();
+        }
+
+        /// <summary>Has the pieces that are there fall from what carries them.</summary>
+        public static void Drop(GameObject[] pieces, float mass, Rigidbody body)
+        {
             foreach (GameObject piece in pieces)
             {
                 if (!piece.activeSelf) continue;
-                GameObject loose = Instantiate(piece, piece.transform.position + truck.transform.up * 0.25f, piece.transform.rotation);
+                GameObject loose = Instantiate(piece, piece.transform.position + body.transform.up * 0.25f, piece.transform.rotation);
                 foreach (Transform part in loose.GetComponentsInChildren<Transform>(true)) part.gameObject.layer = 0;
                 var box = loose.AddComponent<BoxCollider>(); // takes the size of the mesh
                 Bounds size = loose.GetComponent<MeshFilter>().sharedMesh.bounds;
                 box.center = size.center;
                 box.size = size.size * 0.96f;
                 var fall = loose.AddComponent<Rigidbody>();
-                fall.mass = _cargo.Mass / pieces.Length;
+                fall.mass = mass / pieces.Length;
                 fall.linearVelocity = body.GetPointVelocity(piece.transform.position);
                 Destroy(loose, 90f);
             }
-            Clear();
         }
     }
 }

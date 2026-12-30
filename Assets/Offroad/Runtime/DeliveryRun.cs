@@ -12,6 +12,12 @@ namespace Offroad
         public CargoBed bed;
         public Land land;
         public Jobs jobs;
+        /// <summary>Null in releases, while the trailer is on trial.</summary>
+        public TrailerUse trailer;
+        /// <summary>On trial and chosen by a test only: with a trailer on the hook the cargo goes onto it. docs/plans/trailer-delivery.md.</summary>
+        public static bool ToTrailer { get; set; }
+        /// <summary>The cargo of this job lies on the trailer, or is being put there.</summary>
+        public bool OnTrailer { get; private set; }
 
         public readonly Delivery Delivery = new Delivery();
         /// <summary>The way to the goal, from the truck. Two lists take turns: another one than before means that it was worked out anew. Do not keep it.</summary>
@@ -21,6 +27,7 @@ namespace Offroad
         public event Action Changed;
 
         private Rigidbody _body;
+        private TrailerController _towed; // the one that was there in the last step
         private Vector3 _velocity;
         private float _quiet, _nextLook;
         private int[] _best;
@@ -42,13 +49,15 @@ namespace Offroad
         }
 
         /// <summary>Goes on with a job from an earlier session, with the cargo back on the bed. Without a job there is none.</summary>
-        public void Resume(Job job, bool loaded, float condition, float clock, int tows)
+        /// <param name="onTrailer">It lies on the trailer, which may be set down later than this.</param>
+        public void Resume(Job job, bool loaded, float condition, float clock, int tows, bool onTrailer = false)
         {
-            if (Delivery.HasCargo || Delivery.Stage == Stage.Loading) bed.Clear();
+            if (Delivery.HasCargo || Delivery.Stage == Stage.Loading) Empty();
             Way = null;
             if (job == null) { Delivery.GiveUp(); return; }
             Delivery.Resume(job, loaded, condition, clock, tows);
-            if (loaded) bed.Show(job.Cargo, 1f);
+            OnTrailer = loaded && onTrailer;
+            if (loaded) Show(job.Cargo, 1f);
             Moved(0.5f);
         }
 
@@ -64,7 +73,7 @@ namespace Offroad
 
         public void GiveUp()
         {
-            if (Delivery.HasCargo) bed.Clear();
+            if (Delivery.HasCargo) Empty();
             Delivery.GiveUp();
             Way = null;
             Changed?.Invoke();
@@ -87,20 +96,79 @@ namespace Offroad
             _nextLook = 0f;
         }
 
-        public bool CanHandle => Delivery.CanHandle(truck.transform.position.x, truck.transform.position.z, truck.Speed);
+        public bool CanHandle
+        {
+            get
+            {
+                (Vector3 at, float speed) = Carrier(Delivery.HasCargo ? OnTrailer : Suits(Delivery.Job));
+                return Delivery.CanHandle(at.x, at.z, speed);
+            }
+        }
 
-        public void Handle() => Delivery.Handle(truck.transform.position.x, truck.transform.position.z, truck.Speed);
+        public void Handle()
+        {
+            if (!CanHandle) return;
+            if (!Delivery.HasCargo) OnTrailer = Suits(Delivery.Job);
+            (Vector3 at, float speed) = Carrier(OnTrailer);
+            Delivery.Handle(at.x, at.z, speed);
+        }
+
+        // The trailer, on trial. What carries the cargo has to stand at the place, and a trailer only counts on the hook.
+
+        private TrailerController Trailer => trailer != null ? trailer.Trailer : null;
+
+        /// <summary>Whether this job would be loaded onto the trailer now.</summary>
+        public bool Suits(Job job) => ToTrailer && job != null && Trailer != null && Trailer.Locked && job.Cargo.Mass <= Trailer.spec.MostLoad;
+
+        /// <summary>Where that which carries the cargo is, and how fast. Without its truck a trailer counts as driven off.</summary>
+        private (Vector3 At, float Speed) Carrier(bool towed)
+            => !towed ? (truck.transform.position, truck.Speed) : Trailer != null && Trailer.Locked ? (Trailer.transform.position, truck.Speed) : (truck.transform.position, float.PositiveInfinity);
+
+        private void Show(Cargo cargo, float part)
+        {
+            if (!OnTrailer) bed.Show(cargo, part);
+            else if (Trailer != null) TrailerBed.Of(Trailer, bed).Show(cargo, part); // otherwise when it is there, see Follow
+        }
+
+        private void Empty(bool spills = false)
+        {
+            if (!OnTrailer) { if (spills) bed.Spill(); else bed.Clear(); return; }
+            OnTrailer = false;
+            if (Trailer == null) return;
+            TrailerBed on = TrailerBed.Of(Trailer, bed);
+            if (spills) on.Spill(); else on.Clear();
+        }
+
+        /// <summary>The trailer comes after the truck at a start, and goes and comes with its setting.</summary>
+        private void Follow()
+        {
+            TrailerController now = Trailer;
+            if (now == _towed) return;
+            _towed = now;
+            if (now == null) return;
+            now.PlacedByHand += () =>
+            {
+                if (!OnTrailer || !Delivery.HasCargo) return;
+                Show(Delivery.Job.Cargo, 1f);
+                Moved();
+            };
+            if (!OnTrailer || !Delivery.HasCargo) return;
+            Show(Delivery.Job.Cargo, 1f);
+            Moved(0.5f);
+        }
 
         private void FixedUpdate()
         {
-            Transform t = truck.transform;
-            Vector3 velocity = _body.GetPointVelocity(t.TransformPoint(truck.loadPosition));
+            Follow();
+            bool towed = OnTrailer && _towed != null;
+            Transform t = towed ? _towed.transform : truck.transform;
+            Vector3 velocity = towed ? _towed.Body.GetPointVelocity(t.TransformPoint(TrailerBed.Middle(_towed.spec, Delivery.Job.Cargo))) : _body.GetPointVelocity(t.TransformPoint(truck.loadPosition));
             _quiet -= Time.fixedDeltaTime;
-            if (_quiet <= 0f && Delivery.State != null)
+            if (_quiet <= 0f && Delivery.State != null && towed == OnTrailer) // a trailer that is not there feels nothing
             {
                 // What lies on the bed feels gravity less the truck's own acceleration there.
                 Vector3 felt = (Physics.gravity - (velocity - _velocity) / Time.fixedDeltaTime) / Mathx.Gravity;
-                LooseLoad loose = truck.Loose;
+                LooseLoad loose = towed ? null : truck.Loose;
                 Delivery.State.Step(Vector3.Dot(felt, t.forward), Vector3.Dot(felt, t.right), -Vector3.Dot(felt, t.up), Time.fixedDeltaTime, loose != null && loose.Sliding);
                 if (loose != null) Delivery.State.Knock(loose.Knock); // each step has its own, 0 when there was none
             }
@@ -108,17 +176,18 @@ namespace Offroad
 
             Stage before = Delivery.Stage;
             Job job = Delivery.Job;
-            Delivery.Step(t.position.x, t.position.z, truck.Speed, Time.fixedDeltaTime);
-            if (Delivery.Stage == Stage.Loading) bed.Show(job.Cargo, Delivery.Progress);
-            else if (Delivery.Stage == Stage.Unloading) bed.Show(job.Cargo, 1f - Delivery.Progress);
+            (Vector3 at, float speed) = Carrier(OnTrailer);
+            Delivery.Step(at.x, at.z, speed, Time.fixedDeltaTime);
+            if (Delivery.Stage == Stage.Loading) Show(job.Cargo, Delivery.Progress);
+            else if (Delivery.Stage == Stage.Unloading) Show(job.Cargo, 1f - Delivery.Progress);
             if (Delivery.Stage == before) return;
 
             _nextLook = 0f;
-            if (Delivery.Stage == Stage.Carrying) bed.Show(job.Cargo, 1f); // loaded, or drove off while unloading
-            if (Delivery.Stage == Stage.ToPickup) bed.Clear();             // drove off while loading
+            if (Delivery.Stage == Stage.Carrying) Show(job.Cargo, 1f); // loaded, or drove off while unloading
+            if (Delivery.Stage == Stage.ToPickup) Empty();             // drove off while loading
             if (Delivery.Stage == Stage.Free && Delivery.Last != null)
             {
-                if (Delivery.Last.Lost) bed.Spill(); else bed.Clear();
+                Empty(Delivery.Last.Lost);
                 Way = null;
                 int index = Array.IndexOf(jobs.All, job);
                 _best[index] = Mathf.Max(_best[index], Delivery.Last.Total);

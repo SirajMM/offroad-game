@@ -58,7 +58,7 @@ namespace Offroad
             save.guide = guide;
             save.run = run;
 
-            if (NewInterface.CanChange) save.trailer = input.trailer = TrailerUse.Add(game, truck, look);
+            if (NewInterface.CanChange) save.trailer = input.trailer = run.trailer = TrailerUse.Add(game, truck, look);
 
             View(truck, input, land, look);
             if (NewInterface.CanChange && TyreTrial.Wanted) TyreTrial.Add(game, truck, look);

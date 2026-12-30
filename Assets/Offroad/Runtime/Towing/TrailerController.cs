@@ -37,6 +37,8 @@ namespace Offroad
 
         /// <summary>The ring came out of the hook by itself, because one of the two was set down somewhere else.</summary>
         public event Action CameOff;
+        /// <summary>It was put somewhere by hand. What lies on it must not feel that.</summary>
+        public event Action PlacedByHand;
 
         public IReadOnlyList<Wheel> Wheels => _wheels;
         public int WheelCount => _wheels.Length;
@@ -80,11 +82,12 @@ namespace Offroad
             return box;
         }
 
-        public void SetLoad(float kilograms)
+        /// <param name="at">Its middle; where the description says when it is not given.</param>
+        public void SetLoad(float kilograms, Vector3? at = null)
         {
             Load = kilograms > 0f ? Mathf.Min(kilograms, spec.MostLoad) : 0f; // also when it is not a number
             _body.mass = spec.KerbMass + Load;
-            _body.centerOfMass = (Vector(spec.CentreOfMass) * spec.KerbMass + Vector(spec.Load) * Load) / _body.mass;
+            _body.centerOfMass = (Vector(spec.CentreOfMass) * spec.KerbMass + (at ?? Vector(spec.Load)) * Load) / _body.mass;
             _body.ResetInertiaTensor();
         }
 
@@ -105,6 +108,7 @@ namespace Offroad
             foreach (Wheel w in _wheels) w.Reset();
             _fresh = true;
             Physics.SyncTransforms();
+            PlacedByHand?.Invoke();
         }
 
         /// <summary>Sets it down on its wheels at a place on the ground, looking that way.</summary>

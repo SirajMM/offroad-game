@@ -9,6 +9,9 @@ namespace Offroad
         /// <summary>The hook at the back of the heavy 6x6, in its own axes, m.</summary>
         public static readonly Vector3 Hitch = new Vector3(0f, 0.05f, -3.95f);
 
+        /// <summary>Of its bed, above its origin, m.</summary>
+        public const float Floor = 0.70f;
+
         public static TrailerController Build(TrailerSpec spec, TrackLook look, Surface ground)
         {
             var root = new GameObject("Trailer");
@@ -41,7 +44,7 @@ namespace Offroad
 
         private static void Show(Transform t, TrailerSpec spec, TrackLook look)
         {
-            const float half = 2.65f, floor = 0.70f, side = 1.17f;
+            const float half = 2.65f, floor = Floor, side = 1.17f;
             MeshBuilder metal = new MeshBuilder(), paint = new MeshBuilder(), wood = new MeshBuilder(), red = new MeshBuilder(), rubber = new MeshBuilder();
             foreach (float s in new[] { -1f, 1f })
             {
