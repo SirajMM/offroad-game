@@ -561,6 +561,7 @@ internal static partial class Program
         TrailerTrembleTests.Run(Check);
         TruckSinkTests.Run(Check);
         TrailerRockerTests.Run(Check);
+        WeightTests.Run(Check);
         WayTests.Run(Check, new Jobs(Land.Create(On.List), Cargos, Works));
         AssemblyRules.Run(Check);
         SoilByPressure(Check);

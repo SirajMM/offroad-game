@@ -11,5 +11,6 @@
   <ItemGroup>
     <Compile Include="../Assets/Offroad/Core/**/*.cs" />
     <Compile Include="../Assets/Offroad/Saving/**/*.cs" />
+    <Compile Include="../Assets/Offroad/DevTools/WeightByHand.cs" />
   </ItemGroup>
 </Project>
