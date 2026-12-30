@@ -82,6 +82,11 @@ namespace Offroad
             if (parts == "ford") { yield return FordCheck.Run(this); Finish(); yield break; }
             if (parts == "water") { yield return WaterCheck.Run(this); Finish(); yield break; }
             if (parts == "winch-path") { yield return WinchPathCheck.Run(this); Finish(); yield break; }
+            if (parts == "world") { yield return WorldCheck.Run(this); Finish(); yield break; }
+            if (parts == "forest-stream") { yield return ForestStreamCheck.Run(this, _folder); Finish(); yield break; }
+            if (parts == "forest-far") { yield return ForestStreamCheck.Far(this, _folder); Finish(); yield break; }
+            if (parts == "forest-drives") { yield return ForestStreamCheck.Drives(this); Finish(); yield break; }
+            if (parts == "far") { yield return FarCheck.Run(this); Finish(); yield break; }
             if (parts == "borders") { yield return BorderCheck.Run(this); Finish(); yield break; }
             if (parts == "tyres") { yield return TyreCheck.Run(this); Finish(); yield break; }
             if (parts == "tracks+forest")

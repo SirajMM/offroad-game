@@ -35,7 +35,8 @@ namespace Offroad.Core
         private readonly float[] _height;
         private readonly int[][] _near; // route * 65536 + point, per bucket
 
-        public Land(float flatMinX, float flatMinZ, float flatMaxX, float flatMaxZ, float reach, Route[] routes, Grounds grounds, Brook brook = null)
+        /// <param name="drops">Of rain that wear the hills. A larger land needs more for the same look.</param>
+        public Land(float flatMinX, float flatMinZ, float flatMaxX, float flatMaxZ, float reach, Route[] routes, Grounds grounds, Brook brook = null, int drops = 26000)
         {
             FlatMinX = flatMinX; FlatMinZ = flatMinZ; FlatMaxX = flatMaxX; FlatMaxZ = flatMaxZ;
             MinX = flatMinX - reach; MinZ = flatMinZ - reach; MaxX = flatMaxX + reach; MaxZ = flatMaxZ + reach;
@@ -45,7 +46,7 @@ namespace Offroad.Core
             _nz = (int)MathF.Ceiling((MaxZ - MinZ) / Cell) + 1;
             _height = new float[_nx * _nz];
             for (int i = 0; i < _height.Length; i++) _height[i] = Shape(MinX + i % _nx * Cell, MinZ + i / _nx * Cell);
-            Rain(26000);
+            Rain(drops);
             if (brook != null) for (int i = 0; i < _height.Length; i++) _height[i] = brook.Cut(_height[i], MinX + i % _nx * Cell, MinZ + i / _nx * Cell);
 
             foreach (Route route in routes) route.Grade(Natural, Snow);
@@ -56,9 +57,28 @@ namespace Offroad.Core
 
         /// <summary>The routes and hills of the test track.</summary>
         /// <param name="grounds">Checked before.</param>
-        public static Land Create(GroundList grounds)
+        public static Land Create(GroundList grounds) => new Land(-78f, -48f, 78f, 208f, 230f, TestRoutes(), new Grounds(grounds));
+
+        /// <summary>
+        /// On trial, not in the game: 2 by 2 km round the same field, with the routes of the test track, without their mud, and one long way
+        /// round the outside. docs/plans/large-map.md.
+        /// </summary>
+        public static Land CreateWide(GroundList grounds)
         {
-            return new Land(-78f, -48f, 78f, 208f, 230f, new[]
+            var routes = new List<Route>(TestRoutes());
+            foreach (Route route in routes) route.Mud = Array.Empty<MudHole>();
+            routes.Add(new Route("Long Way", "Round the outside of the map", new[]
+            {
+                -20f, -40f, -40f, -90f, -130f, -210f, -290f, -310f, -480f, -360f, -640f, -470f, -760f, -640f, -720f, -800f, -520f, -850f, -280f, -790f, -40f, -720f,
+                220f, -760f, 480f, -800f, 740f, -740f, 890f, -560f, 860f, -320f, 780f, -80f, 860f, 180f, 900f, 430f, 800f, 680f, 600f, 880f, 340f, 960f,
+            }) { Id = "long-way", Width = 5f, MaxGrade = 0.12f, Ground = Ground.Gravel, Roughness = 0.04f });
+            const float reach = 946f, small = 616f * 716f, wide = (156f + 2f * reach) * (256f + 2f * reach);
+            return new Land(-78f, -48f, 78f, 208f, reach, routes.ToArray(), new Grounds(grounds), drops: (int)(26000f * wide / small));
+        }
+
+        private static Route[] TestRoutes()
+        {
+            return new[]
             {
                 new Route("Forest Track", "Wet earth, mud holes, crossed ruts", new[]
                 {
@@ -77,7 +97,7 @@ namespace Offroad.Core
                 {
                     70f, 118f, 98f, 116f, 128f, 108f, 160f, 116f, 188f, 138f, 200f, 170f, 184f, 200f, 154f, 206f, 124f, 194f, 98f, 178f, 70f, 176f,
                 }) { Id = "sand-pit", Width = 4.4f, MaxGrade = 0.33f, Ground = Ground.Sand, Roughness = 0.06f, Stops = new[] { new LayBy(160f, 18f, 1) } },
-            }, new Grounds(grounds));
+            };
         }
 
         /// <summary>On trial, not in the game: a small land with a road that goes through a brook. docs/plans/water.md.</summary>

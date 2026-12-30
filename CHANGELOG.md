@@ -40,6 +40,10 @@ Newest first. Tags in brackets.
   What is missing is in [the plan](docs/plans/loose-cargo.md).
 - **Water that lifts and holds back a truck, on trial, not in the game** (first step of A16): only tests have some. In one the truck drives through a brook with waves, foam and spray. [Plan](docs/plans/water.md).
 - **A winch cable that lies against trunks, on trial and switched off** (part of A12). A line in the settings of development builds. A saved game keeps which trunks it lies against. With it on, the pull no longer flutters from step to step. [What it does and what is missing](docs/plans/winch-path.md).
+- **A map of 2 by 2 km, on trial and only in tests** (towards D8 and A17): the ground comes and goes in squares round the truck, and it drives the same to the bit as with all of it there.
+  Bare ground, not on a phone yet. [What was measured](docs/plans/large-map.md).
+- **On trial, only in tests:** trees and rocks along 900 m of road on that map, which come and go with the ground, can be hit and winched to, and leave every drive the same.
+  They cost a lot to draw, a fifth to a third less since trees far away have a simpler shape. [What was measured](docs/plans/forest-stream.md).
 - **The app is called WILDGRADE and has an icon of its own,** a ridge with a tyre track, drawn for this project. The app ID stays, so an update keeps the progress.
 - **Less garbage while driving, and a steady look at lost cargo** (0.12). The way to the goal, worked out twice a second, is written into lists that are used again, and so are the triangles of mud that
   changes between near and far (D29, part of D20). The ways are the same as before. The camera no longer jumps into the truck when lost cargo lies in front of it (D30); walls and ground still hold it back.

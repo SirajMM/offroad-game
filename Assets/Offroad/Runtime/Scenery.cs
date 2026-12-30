@@ -12,11 +12,7 @@ namespace Offroad
         {
             var random = new System.Random(11);
             float R(float a, float b) => a + (float)random.NextDouble() * (b - a);
-            var trunks = new Mesh[4];
-            var needles = new Mesh[4];
-            for (int i = 0; i < 4; i++) Fir(random, false, out trunks[i], out needles[i]);
-            var plain = new Mesh[4]; // for trees far away
-            for (int i = 0; i < 4; i++) Fir(new System.Random(40 + i), true, out _, out plain[i]);
+            Firs(random, out Mesh[] trunks, out Mesh[] needles, out Mesh[] plain);
 
             void Plant(float x, float y, float z)
             {
@@ -53,6 +49,15 @@ namespace Offroad
                 Plant(x, y - slope * 0.2f, z);
                 placed++;
             }
+        }
+
+        /// <summary>The four firs of the game.</summary>
+        /// <param name="plain">Needles for trees far away.</param>
+        internal static void Firs(System.Random random, out Mesh[] trunks, out Mesh[] needles, out Mesh[] plain)
+        {
+            (trunks, needles, plain) = (new Mesh[4], new Mesh[4], new Mesh[4]);
+            for (int i = 0; i < 4; i++) Fir(random, false, out trunks[i], out needles[i]);
+            for (int i = 0; i < 4; i++) Fir(new System.Random(40 + i), true, out _, out plain[i]);
         }
 
         private static Renderer Part(Transform parent, Mesh mesh, Material material)
@@ -117,12 +122,67 @@ namespace Offroad
             needles = green.Build(plain ? "Needles, plain" : "Needles");
         }
 
+        /// <summary>On trial: a fir far away, eight skirts of the same boughs instead of 72 single ones, a quarter of the triangles. Same height and width.</summary>
+        internal static Mesh FarFir(int seed)
+        {
+            var random = new System.Random(seed);
+            float R(float a, float b) => a + (float)random.NextDouble() * (b - a);
+            const int skirts = 8, sides = 4;
+            var green = new MeshBuilder();
+            for (int w = 0; w < skirts; w++)
+            {
+                float t = w / (skirts - 0.7f), y = Mathf.Lerp(2.9f, 9.3f, Mathf.Pow(t, 0.9f)), reach = Mathf.Lerp(3.0f, 0.55f, Mathf.Pow(t, 0.85f)) * R(0.86f, 1.12f), start = R(0f, 360f);
+                float fall = Mathf.Lerp(1.3f, 0.8f, t); // over the skirt below, so that no sky shows between them
+                for (int b = 0; b < sides; b++)
+                {
+                    Quaternion turn = Quaternion.Euler(0f, start + b * 360f / sides, 0f);
+                    float length = reach * R(0.85f, 1.12f);
+                    Vector3 normal = (turn * Vector3.forward * 0.55f + Vector3.up * 0.85f).normalized, side = turn * Vector3.right;
+                    Vector3 inner = Vector3.up * (y + 0.25f) + turn * Vector3.forward * 0.1f, outer = Vector3.up * (y - fall) + turn * Vector3.forward * length;
+                    int first = green.Vertex(inner - side * length * 0.3f, normal, new Vector2(0f, 0.1f));
+                    green.Vertex(inner + side * length * 0.3f, normal, new Vector2(1f, 0.1f));
+                    green.Vertex(outer + side * length * 0.85f, normal, new Vector2(1f, 1f));
+                    green.Vertex(outer - side * length * 0.85f, normal, new Vector2(0f, 1f));
+                    green.Quad(first, first + 1, first + 2, first + 3);
+                }
+            }
+            for (int i = 0; i < 2; i++) // the tip
+            {
+                Quaternion turn = Quaternion.Euler(0f, i * 90f, 0f);
+                Vector3 side = turn * Vector3.right * 0.38f, up = Vector3.up * 1.5f, at = Vector3.up * 8.9f, n = (turn * Vector3.forward + Vector3.up).normalized;
+                green.Quad(green.Vertex(at - side, n, Vector2.zero), green.Vertex(at + side, n, Vector2.right), green.Vertex(at + side + up, n, Vector2.one), green.Vertex(at - side + up, n, Vector2.up));
+            }
+            return green.Build("Needles, far");
+        }
+
         /// <summary>A lumpy boulder; its shape is also its collider.</summary>
         public static void Rock(Transform parent, Vector3 at, float size, int seed, Material material, Surface surface, bool solid = true)
         {
             var random = new System.Random(seed);
+            Mesh mesh = RockShape(random, size, solid ? 3 : 1, out System.Func<Vector3, Vector3> outside);
+            var rock = new GameObject("Rock", typeof(MeshFilter), typeof(MeshRenderer));
+            rock.transform.SetParent(parent, false);
+            rock.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, (float)random.NextDouble() * 360f, 0f));
+            rock.GetComponent<MeshRenderer>().sharedMaterial = material;
+            // The collider comes first: added later, it would take the detailed picture mesh by itself.
+            MeshCollider collider = solid ? rock.AddComponent<MeshCollider>() : null;
+            rock.GetComponent<MeshFilter>().sharedMesh = mesh;
+            if (!solid) return;
+            collider.sharedMesh = Hull(outside);
+            collider.convex = true;
+            rock.AddComponent<SurfaceZone>().surface = surface;
+            if (size < 1.2f) return;
+            var anchor = rock.AddComponent<WinchAnchor>();
+            anchor.solid = collider;
+            anchor.height = size * 0.25f;
+        }
+
+        /// <param name="splits">3 for one that is looked at closely, 1 for one far away.</param>
+        /// <param name="outside">Where its surface is in a direction, also for <see cref="Hull"/>.</param>
+        internal static Mesh RockShape(System.Random random, float size, int splits, out System.Func<Vector3, Vector3> outside)
+        {
             float ox = (float)random.NextDouble() * 50f, oy = (float)random.NextDouble() * 50f;
-            Icosphere(solid ? 3 : 1, out List<Vector3> points, out List<int> triangles);
+            Icosphere(splits, out List<Vector3> points, out List<int> triangles);
             var cuts = new Vector4[6]; // flat faces, as if split
             for (int i = 0; i < cuts.Length; i++)
             {
@@ -144,25 +204,12 @@ namespace Offroad
             mesh.SetVertices(points);
             mesh.SetTriangles(triangles, 0);
             mesh.RecalculateNormals();
-            var rock = new GameObject("Rock", typeof(MeshFilter), typeof(MeshRenderer));
-            rock.transform.SetParent(parent, false);
-            rock.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, (float)random.NextDouble() * 360f, 0f));
-            rock.GetComponent<MeshRenderer>().sharedMaterial = material;
-            // The collider comes first: added later, it would take the detailed picture mesh by itself.
-            MeshCollider collider = solid ? rock.AddComponent<MeshCollider>() : null;
-            rock.GetComponent<MeshFilter>().sharedMesh = mesh;
-            if (!solid) return;
-            collider.sharedMesh = Hull(Outside);
-            collider.convex = true;
-            rock.AddComponent<SurfaceZone>().surface = surface;
-            if (size < 1.2f) return;
-            var anchor = rock.AddComponent<WinchAnchor>();
-            anchor.solid = collider;
-            anchor.height = size * 0.25f;
+            outside = Outside;
+            return mesh;
         }
 
         /// <summary>120 points spread evenly over a shape. The physics engine allows a convex shape 255 faces.</summary>
-        private static Mesh Hull(System.Func<Vector3, Vector3> surface)
+        internal static Mesh Hull(System.Func<Vector3, Vector3> surface)
         {
             const int count = 120;
             var points = new Vector3[count];
