@@ -10,7 +10,7 @@ namespace Offroad.Trial
         {
             switch (c)
             {
-                case 'A': return "00042644400404264303";
+                case 'A': return "00040426264444400343";
                 case 'B': return "0006063636454544443303333342424141303000";
                 case 'C': return "460606000040";
                 case 'D': return "000606262644444242202000";
@@ -41,6 +41,8 @@ namespace Offroad.Trial
                 case '8': return "00060646464040000343";
                 case '9': return "43030306064646404000";
                 case '/': return "0046";
+                case 'Y': return "062346232320";
+                case '.': return "2021";
                 case '-': return "1333";
                 case '%': return "004605063031";
             }

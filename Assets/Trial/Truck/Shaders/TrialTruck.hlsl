@@ -60,6 +60,24 @@ half3 Bumped(half3 normal, float3 position, float2 uv, half2 slope)
     return normalize(normal + (half3)(t * (least * slope.x) + s * (least * slope.y)));
 }
 
+// The same for something that lies on the surface, by how high it stands, m: its edge catches the light and throws a small shade.
+half3 Raised(half3 normal, float3 position, float high)
+{
+    float3 px = ddx(position), py = ddy(position), a = cross(py, normal), b = cross(normal, px);
+    float area = dot(px, a);
+    float3 slope = (a * ddx(high) + b * ddy(high)) * (area < 0 ? -1 : 1) / max(abs(area), 1e-12);
+    slope *= min(1, 1.6 * rsqrt(max(dot(slope, slope), 1e-6))); // never steeper than about 60 degrees, or single points glitter
+    slope *= clamp(1.25 - 110 * sqrt(max(dot(px, px), dot(py, py))), 0.15, 1); // from further off, where a point of the picture is as large as a clot, it would only flicker
+    return normalize(normal - (half3)slope);
+}
+
+// Where the wheels throw what they pick up: on the panels behind and above each of them. 0 to 1.
+half Thrown(float3 p)
+{
+    half3 behind = 1 - saturate(abs(p.zzz - float3(2.25, -1.75, -3.05)) * half3(0.95, 1.1, 1.1));
+    return max(behind.x, max(behind.y, behind.z)) * saturate(1.25 - max(0, p.y - 0.1) * 0.95);
+}
+
 half4 Shaded(Varyings i, half3 albedo, half3 normal, half smoothness, half metallic, half occlusion, half3 emission, half alpha)
 {
     InputData input = (InputData)0;

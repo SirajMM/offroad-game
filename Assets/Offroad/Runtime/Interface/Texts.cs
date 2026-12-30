@@ -135,7 +135,7 @@ namespace Offroad
         public const string Clear = "Trees in the way", ClearNote = "On trial. Give way: they fade where they would hide the truck";
         public const string Units = "Speed", UnitsNote = "On the driving display";
         public const string Interface = "Interface", InterfaceNote = "Development only. Back key in the old one: this one again";
-        public static readonly string[] SteeringChoices = { "BUTTONS", "SLIDER" }, HandChoices = { "LEFT", "RIGHT" }, SizeChoices = { "SMALL", "NORMAL", "LARGE" }, OffOn = { "OFF", "ON" },
+        public static readonly string[] SteeringChoices = { "BUTTONS", "SLIDER", "WHEEL" }, HandChoices = { "LEFT", "RIGHT" }, SizeChoices = { "SMALL", "NORMAL", "LARGE" }, OffOn = { "OFF", "ON" },
             LetterChoices = { "NORMAL", "LARGE", "LARGEST" }, MovementChoices = { "FULL", "LESS" }, UnitChoices = { "KM/H", "MPH" }, InterfaceChoices = { "OLD", "NEW" }, TyreChoices = { "TODAY", "NEW", "NEW + AXLES" },
             LevelChoices = { "SAVING", "USUAL", "FINE" },
             ViewChoices = { "BEHIND", "WHEEL", "CAB" },

@@ -14,6 +14,7 @@ namespace Offroad
     /// <summary>
     /// Trial, never merged: pictures and cost of the richer ground, part by part. The words after "ground":
     /// nothing: measures every part alone and all together at two places, twice, forwards and backwards;
+    /// "missing" and "sheets": whether what is left out can be seen;
     /// "pictures" with names of parts and places: before and after from fixed places ("each": every part alone as well); "drive": all of it on, for a person to drive;
     /// "pictures walk": all of it on while the camera goes along the Forest Track in small steps ("slowly": 5 cm, "far": 5.5 m);
     /// "vehicle": all of it on during the scripted drive, whose checksum must stay the same.
@@ -50,6 +51,7 @@ namespace Offroad
             while (!WarmUp.Done) yield return null;
             if (asked.Contains("vehicle")) { _ground.Show(GroundPart.All); yield return VehicleCheck.Run(check, _folder); }
             else if (asked.Contains("missing")) yield return Missing(check);
+            else if (asked.Contains("sheets")) yield return SheetCheck.Run(check, _ground, _land, _view, _folder);
             else if (asked.Contains("pictures")) yield return Pictures(asked);
             else yield return Cost();
         }
@@ -285,6 +287,9 @@ namespace Offroad
             Add("bank", On(0, 218f, 0.6f, 1.6f), On(0, 221f, -4f, 0.6f)); // the left bank, close by
             Add("canyon", On(1, 60f, 1.2f, 2.2f), On(1, 74f, 0f, 0.8f));
             Add("ridge", On(2, 90f, -1f, 3f), On(2, 106f, 0f, 0.6f));
+            Add("depot", new Vector3(-20f, 2.6f, -24f), new Vector3(-38f, 0.4f, -41f)); // the yard, as a driver comes to it
+            Add("yard", new Vector3(-33f, 1.5f, -27f), new Vector3(-35f, 0.2f, -40f));
+            Add("entry", On(0, 5f, -1.4f, 2.2f), On(0, 20f, 0.4f, 0.4f)); // where the field ends and a road begins
             Add("valley", On(2, 150f, 0f, 7f), new Vector3(0f, 2f, 60f));
             Vector3 sun = -RenderSettings.sun.transform.forward;
             sun.y = 0f;

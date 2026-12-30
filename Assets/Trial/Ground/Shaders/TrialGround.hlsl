@@ -107,7 +107,8 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
     half kind = i.color.b * 4;
     #else
     float side = min((1 - map.b) * 4, lane);
-    half road = smoothstep(2.9, 1.7, side + (broad.b - 0.4)), kind = 1;
+    half road = smoothstep(2.9, 1.7, side + (broad.b - 0.4) + (fine.b - 0.42) * 1.6 * _TrialForest.x), kind = 1;
+    half trod = more.r; // pressed by trucks that turn and load there
     road = max(road, step(lane, 8.5));
     #endif
     half rocky = saturate(1 - abs(kind - 2)) * road, sandy = saturate(1 - abs(kind - 3)) * road, soaked = saturate(kind - 3) * road;
@@ -216,6 +217,10 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
     albedo *= lerp(1, lerp(half3(0.52, 0.48, 0.44), 0.74, sandy), pressed);
     #else
     albedo *= lerp(1, 0.74, wheels);
+    // Pressed ground is darker and finer, and where it stays damp it is as dark as the roads that begin beside it.
+    half damped = trod * smoothstep(0.30, 0.62, fine.b * 0.55 + broad.b * 0.50 + trod * 0.12);
+    albedo *= lerp(1, half3(0.80, 0.76, 0.70), trod) * lerp(1, half3(0.62, 0.57, 0.52), damped);
+    bump *= 1 - 0.45 * trod;
     #endif
     bump *= lerp(1, 0.6, wheels) * lerp(1, 0.55, grown);
     half3 normal = n + FromSide(bump, side_) + half3(slope.x, 0, slope.y) * lerp(0.22, 0.85, far) * (1 - road * 0.8);
@@ -314,6 +319,10 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
     #endif
     g.wet = soaked * wheels * 0.30 * saturate(broad.b * 2 - 0.3);
     g.pool = 0;
+    #if !defined(_LAND)
+    if (_TrialForest.x > 0.5) g.wet = max(g.wet, damped * 0.20);
+    road *= 1 - saturate(trod * 40); // the rule for hollows is one for roads
+    #endif
     // Damp earth in the hollows that the road really has, and water where they are deeper than about 5 cm; it stays level.
     half damp = smoothstep(0.03, 0.40, more.r + (fine.b - 0.42) * 0.12) * road * _TrialForest.x;
     if (_TrialForest.x > 0.5) g.wet = max(damp * 0.22 * (0.4 + 0.6 * wheels), film * (0.35 + 0.30 * mud.a));

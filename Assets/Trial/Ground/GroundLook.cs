@@ -125,7 +125,11 @@ namespace Offroad.Trial
             // Ground, shade and undergrowth go by all trees that are seen.
             var seen = new List<Vector3>(trees);
             foreach (Stands.Tree t in _stands.Trees) seen.Add(new Vector3(t.At.x, t.At.z, t.Size));
-            _map = new GroundMap(land, jobs, seen);
+            // Huts, stacks and crates on the field: boxes that wheels and winch find as rock.
+            var walls = new List<BoxCollider>();
+            foreach (SurfaceZone zone in FindObjectsByType<SurfaceZone>(FindObjectsSortMode.InstanceID))
+                if (zone.surface.Equals(land.Grounds.Rock) && zone.TryGetComponent(out BoxCollider box) && box.bounds.size.y > 0.5f) walls.Add(box);
+            _map = new GroundMap(land, jobs, seen, walls);
             float mapped = Time.realtimeSinceStartup;
             Shader.SetGlobalTexture("_TrialMap", _map.Picture);
             Shader.SetGlobalVector("_TrialMapPlace", _map.Place);
@@ -344,6 +348,16 @@ namespace Offroad.Trial
             foreach ((Renderer r, Material _, Material _) in _land) r.sharedMaterials = depthFirst ? new[] { r.sharedMaterial, _depth } : new[] { r.sharedMaterial };
             foreach ((Renderer _, Material today, Material fresh) in _land) fresh.renderQueue = queue;
             foreach (MudSkin mud in _muds) mud.Queue(queue);
+        }
+
+        /// <summary>Adds the trees and boulders that are drawn round a place. False when the trees are those of today.</summary>
+        internal bool Near(Vector3 place, float reach, List<Crown> into)
+        {
+            if (!Has(GroundPart.Trees) || _grove == null) return false;
+            _grove.Near(place, reach, into);
+            Plants?.Near(place, Mathf.Min(reach, 14f), into); // young firs near the truck
+            foreach (Stands.Boulder b in _stands.Boulders) if (Crown.Close(b.At, place, reach)) into.Add(new Crown { Foot = b.At + Vector3.down * b.Size, Radius = b.Size * 0.75f, Low = 0f, High = b.Size * 1.8f });
+            return true;
         }
 
         private bool Has(GroundPart part) => (Shown & part) != 0;

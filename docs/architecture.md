@@ -145,7 +145,9 @@ Why it is done like this: [decision 23](architecture-decisions.md#23-jobs-cargo-
 | `TruckInput`, `OldTouchControls`, `Pad`, `GuiStyles` | Keys and what the driver wants; buttons, wheel and pedals of the old interface; several fingers; the look of panels |
 | `Screens`, `ScreenArea`, `Look`, `Texts`, `Options`, `NewInterface` (Interface) | [The new interface](#the-new-interface): which page is open; sizes and safe area; colours and type; all words; the settings; the switch |
 | `MenuPage`, `NewGamePage`, `SettingsPage`, `PausePage`, `LoadingPage`, `MenuCamera` | One page each; the camera behind the menu |
+| `Crown`, `Crowns` | [What a tree covers](plans/menu-camera.md) when one looks past it; the trees that are shown near a place, whichever forest that is |
 | `DrivingDisplay`, `Dash`, `JobCard`, `SmallMap`, `WinchPanel`, `WorldMarks`, `SteeringField`, `Pedal` | What is on the screen while driving |
+| `SteeringWheel` (Core), `WheelGrip` | [The steering wheel for the thumb](plans/steering.md): what a finger going round it makes of the steering; the finger on it |
 | `MapPage`, `MapCard`, `MapView`, `MapTouch`, `MapLines`, `AskPanel` | The page with map, jobs and routes; one line of its lists; the map itself; fingers on it; its roads; the question before giving up |
 | `SetupPage`, `ReceiptPage`, `Aside` | The truck setup and the receipt; moves the picture aside so the truck is seen beside the receipt |
 | `Say`, `ScrollList`, `Slide`, `WordButton` | How money, distances, weights and times are written, the same everywhere; a list that scrolls; a slider; a button that can be closed and says why |

@@ -7,7 +7,7 @@ namespace Offroad.Trial
     /// Trial: trees do not hide the truck. What stands between the camera behind the truck and the truck, or the trailer with it, gives way in the picture, just there. Every tree keeps its
     /// place, its body, its shadow and what the winch holds on to; nothing here is read by the simulation. Off, no material and no number of the picture is different.
     /// </summary>
-    [DefaultExecutionOrder(200)] // when the camera has moved
+    [DefaultExecutionOrder(210)] // when the camera has moved, that of the menu too
     public class ClearView : MonoBehaviour
     {
         private static readonly int AxisId = Shader.PropertyToID("_ClearAxis"), FromId = Shader.PropertyToID("_ClearFrom"), LongId = Shader.PropertyToID("_ClearLong"), EndsId = Shader.PropertyToID("_ClearEnds");
@@ -21,9 +21,13 @@ namespace Offroad.Trial
         private TrackLook _look;
         private Material _bough, _trunk;
         private Tree[] _trees;
+        private WorldForest _large; // of the large map: it draws its trees together, so all of them wear it or none
+        private bool _worn;
         private float _much;
 
         public bool On { get; private set; }
+        /// <summary>The garage turns the truck where it stands, in the middle of a forest too, and the menu may find no side from which it is free: there trees give way whatever the player chose for driving.</summary>
+        public MenuCamera Menu;
         /// <summary>Trees that can give way now.</summary>
         public int Worn { get; private set; }
 
@@ -39,6 +43,7 @@ namespace Offroad.Trial
             foreach (LODGroup fir in FindObjectsByType<LODGroup>(FindObjectsSortMode.None))
                 if (fir.name == "Fir") trees.Add(new Tree { Foot = fir.transform.position, Parts = fir.GetComponentsInChildren<Renderer>(true) });
             view._trees = trees.ToArray();
+            view._large = FindFirstObjectByType<WorldForest>();
             return view;
         }
 
@@ -53,14 +58,27 @@ namespace Offroad.Trial
         {
             On = on;
             _follow.ThroughTrees = on;
-            if (on) return;
+            if (!on) Back();
+        }
+
+        private void Back()
+        {
             _much = 0f;
             Shader.SetGlobalVector(AxisId, Vector4.zero);
             for (int i = 0; i < _trees.Length; i++) if (_trees[i].Worn) Wear(ref _trees[i], false);
+            Large(false);
+        }
+
+        private void Large(bool on)
+        {
+            if (_large == null || on == _worn) return;
+            _worn = on;
+            _large.Wear(on ? _bough : null, on ? _trunk : null);
         }
 
         private void OnDestroy()
         {
+            Large(false);
             Shader.SetGlobalVector(AxisId, Vector4.zero);
             Destroy(_bough);
             Destroy(_trunk);
@@ -79,10 +97,15 @@ namespace Offroad.Trial
 
         private void LateUpdate()
         {
-            if (!On) return;
-            // Only behind the truck: at the wheel and in the cab nothing stands between, and the menu shows the place as it is.
+            bool menu = Menu != null && Menu.GiveWay;
+            if (!On && !menu)
+            {
+                if (_much > 0f) Back();
+                return;
+            }
+            // Behind the truck and in garage and menu: at the wheel and in the cab nothing stands between.
             bool wanted = _follow.isActiveAndEnabled && _follow.Now == View.Behind;
-            _much = wanted ? Mathf.MoveTowards(_much, 1f, Time.unscaledDeltaTime * 4f) : 0f;
+            _much = menu ? 1f : wanted ? Mathf.MoveTowards(_much, 1f, Time.unscaledDeltaTime * 4f) : 0f;
             Set(_much);
         }
 
@@ -106,6 +129,7 @@ namespace Offroad.Trial
                 Shader.SetGlobalVector(LongId, new Vector4(along.x, along.y, along.z, 1f / Mathf.Max(along.sqrMagnitude, 0.01f)));
                 Shader.SetGlobalVector(EndsId, new Vector4(a / middle, b / middle));
             }
+            Large(much > 0f);
             // Seen from above, a tree matters that reaches into the triangle of eye, front and rear.
             Vector2 e = Flat(eye), f = Flat(front), r = Flat(rear);
             for (int i = 0; i < _trees.Length; i++)

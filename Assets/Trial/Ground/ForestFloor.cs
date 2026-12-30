@@ -83,6 +83,7 @@ namespace Offroad.Trial
             kinds[(int)K.Shade] = _shade = Of(GroundShapes.Shadow(), GroundShapes.Shadow(), 60f, 50f, shade);
             kinds[(int)K.BankRoots] = Of(GroundShapes.BankRoots(73, 5, 5), GroundShapes.BankRoots(73, 4, 2), 7f, 26f, wood);
             kinds[(int)K.Sapling].High = 2.2f;
+            kinds[(int)K.Sapling].Hides = true;
             kinds[(int)K.Bush].High = kinds[(int)K.Log].High = kinds[(int)K.Roots].High = kinds[(int)K.BankRoots].High = 2.0f;
             _own = kinds;
             _cover = cover;
@@ -228,8 +229,11 @@ namespace Offroad.Trial
                     // Rain and light come down on the edge of the road: it is the greenest strip, and there earth and stones show in the banks.
                     float more = field ? 1f : 1f + 0.9f * beside;
                     (float dried, float high, float dense) = GroundMap.Patch(x, z, dry);
-                    carpet *= more;
-                    meadow *= more;
+                    float free = field ? 1f - _map.Worked(x, z) : 1f; // of trucks that load there
+                    carpet *= more * free;
+                    meadow *= more * (0.12f + 0.88f * free);
+                    fern *= free;
+                    bush *= free;
                     stone *= more * more;
                     K kind;
                     if ((pick -= carpet) < 0f) kind = K.Carpet;

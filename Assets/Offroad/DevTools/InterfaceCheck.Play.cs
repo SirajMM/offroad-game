@@ -258,6 +258,9 @@ namespace Offroad
             slide.Move(At(Controls.Steering.Slide.Rect, 0.02f));
             yield return Wait(0.5f);
             Report("the slider steers as far as the thumb goes", some > 0.2f && some < 0.95f && truck.SteerInput == -1f, $"{some:0.00}, {truck.SteerInput:0.00}");
+            slide.Move(At(Controls.Steering.Slide.Rect, 0.3f, 3f));
+            yield return Wait(0.4f);
+            Report("the slider holds on when the thumb slides off it, until it is lifted", truck.SteerInput < -0.2f && truck.SteerInput > -0.95f, $"{truck.SteerInput:0.00}");
             slide.Up();
             Options.Set(Option.SteerBySlider, 0);
             yield return Wait(0.4f);

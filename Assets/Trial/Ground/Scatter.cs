@@ -39,6 +39,8 @@ namespace Offroad.Trial
             public bool Hidden;
             /// <summary>No part of it is further from its place than this, m, at size 1.</summary>
             public float High = 0.9f;
+            /// <summary>Tall and dense enough to hide something behind it.</summary>
+            public bool Hides;
 
             internal int Level(float away) => Hidden || away > End ? 3 : away > Last ? 2 : away > Swap ? 1 : 0;
             internal Mesh Of(int level) => level == 0 ? Near : level == 1 ? Far : Plainest;
@@ -213,6 +215,28 @@ namespace Offroad.Trial
                 if (!hidden) return false;
             }
             return true;
+        }
+
+        /// <summary>Adds what hides something round a place, as far as the squares there are filled.</summary>
+        internal void Near(Vector3 place, float reach, List<Crown> into)
+        {
+            for (int k = 0; k < _kinds.Length; k++)
+            {
+                Kind kind = _kinds[k];
+                if (!kind.Hides || kind.Hidden) continue;
+                Bounds shape = kind.Near.bounds;
+                float wide = Mathf.Min(shape.extents.x, shape.extents.z), low = Mathf.Max(0f, shape.min.y);
+                for (int z = Mathf.FloorToInt((place.z - reach) / Side); z <= Mathf.FloorToInt((place.z + reach) / Side); z++)
+                for (int x = Mathf.FloorToInt((place.x - reach) / Side); x <= Mathf.FloorToInt((place.x + reach) / Side); x++)
+                {
+                    if (!_squares.TryGetValue(new Vector2Int(x, z), out Square s) || s.Starts == null) continue;
+                    for (int n = s.Starts[k]; n < s.Starts[k + 1]; n++)
+                    {
+                        Piece p = s.Pieces[n];
+                        if (Crown.Close(p.At, place, reach)) into.Add(new Crown { Foot = p.At, Radius = wide * p.Size, Low = low * p.Size, High = shape.max.y * p.Size });
+                    }
+                }
+            }
         }
 
         private void Fill(Vector2Int here, float time)

@@ -30,7 +30,7 @@ namespace Offroad.Trial
             switch (skin)
             {
                 case Skin.Paint: return new SkinValues(0.086f, 0.099f, 0.057f, 0f, 0.42f, Sheet, 2);
-                case Skin.Inner: return new SkinValues(0.150f, 0.160f, 0.115f, 0f, 0.36f, Sheet, 1);
+                case Skin.Inner: return new SkinValues(0.215f, 0.220f, 0.165f, 0f, 0.34f, Sheet, 1);
                 case Skin.Black: return new SkinValues(0.034f, 0.034f, 0.035f, 0f, 0.47f, Sheet, 1);
                 case Skin.Iron: return new SkinValues(0.055f, 0.050f, 0.045f, 0.25f, 0.34f, Cast, 1);
                 case Skin.Steel: return new SkinValues(0.40f, 0.385f, 0.36f, 1f, 0.52f, Brushed);
@@ -40,7 +40,7 @@ namespace Offroad.Trial
                 case Skin.Rubber: return new SkinValues(0.024f, 0.024f, 0.024f, 0f, 0.24f, Grain);
                 case Skin.Tyre: return new SkinValues(0.042f, 0.041f, 0.039f, 0f, 0.22f, Grain);
                 case Skin.Wood: return new SkinValues(0.255f, 0.178f, 0.108f, 0f, 0.20f, Planks);
-                case Skin.Plastic: return new SkinValues(0.040f, 0.040f, 0.041f, 0f, 0.36f, Leather);
+                case Skin.Plastic: return new SkinValues(0.058f, 0.057f, 0.055f, 0f, 0.30f, Leather);
                 case Skin.Cloth: return new SkinValues(0.085f, 0.075f, 0.058f, 0f, 0.10f, Weave);
                 case Skin.Canvas: return new SkinValues(0.170f, 0.150f, 0.095f, 0f, 0.12f, Weave);
                 case Skin.Cable: return new SkinValues(0.38f, 0.37f, 0.35f, 0.8f, 0.46f, Weave);
@@ -56,9 +56,9 @@ namespace Offroad.Trial
                 case Skin.Mark: return new SkinValues(0.72f, 0.70f, 0.62f, 0f, 0.20f, Sheet, 0, 0.12f);
                 case Skin.Needle: return new SkinValues(0.85f, 0.16f, 0.020f, 0f, 0.30f, Sheet, 0, 0.25f);
                 case Skin.Leaf: return new SkinValues(0.082f, 0.070f, 0.060f, 0.35f, 0.38f, Cast, 1);
-                case Skin.Lining: return new SkinValues(0.255f, 0.235f, 0.190f, 0f, 0.12f, Weave);
-                case Skin.Grey: return new SkinValues(0.135f, 0.134f, 0.127f, 0f, 0.32f, Leather);
-                case Skin.Hide: return new SkinValues(0.092f, 0.070f, 0.052f, 0f, 0.36f, Leather);
+                case Skin.Lining: return new SkinValues(0.330f, 0.300f, 0.240f, 0f, 0.12f, Weave);
+                case Skin.Grey: return new SkinValues(0.170f, 0.166f, 0.153f, 0f, 0.32f, Leather);
+                case Skin.Hide: return new SkinValues(0.185f, 0.098f, 0.050f, 0f, 0.38f, Leather);
                 // Lamps are off: the bowl shows what is round it, a little dulled; from afar the whole lamp is one dark glassy disc.
                 case Skin.Bowl: return new SkinValues(0.56f, 0.56f, 0.55f, 1f, 0.84f, Sheet);
                 case Skin.Far: return new SkinValues(0.34f, 0.35f, 0.36f, 0.5f, 0.66f, Sheet);

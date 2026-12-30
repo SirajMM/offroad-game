@@ -7,7 +7,7 @@ namespace Offroad.Trial
 {
     /// <summary>
     /// What lights up in the cab: the screen on the dash, the gear between the dials and the row of warning lamps. Every sign on it is a value
-    /// the simulation has: gear, speed, engine speed, driven axles, locks, parking brake, winch. It reads them and never sets any. All of it is
+    /// the simulation has: gear, driven axles, locks, parking brake, winch, how steep it stands, diesel, load, air in the tyres. It reads them and never sets any. All of it is
     /// one small mesh, drawn anew only when something on it changes.
     /// </summary>
     public class CabDisplay : MonoBehaviour
@@ -18,7 +18,6 @@ namespace Offroad.Trial
         [Tooltip("Half the width and height of the screen, m.")] public Vector2 half;
         [Tooltip("A white place in the picture of the material.")] public Vector2 clear;
 
-        private const int Cells = 22;
         private static readonly Color Ink = new Color(0.80f, 0.86f, 0.74f), Dim = new Color(0.085f, 0.095f, 0.085f), Back = new Color(0.010f, 0.016f, 0.014f);
         private static readonly Color Green = new Color(0.16f, 0.72f, 0.22f), Amber = new Color(0.95f, 0.42f, 0.03f), Red = new Color(0.90f, 0.05f, 0.03f);
 
@@ -30,9 +29,10 @@ namespace Offroad.Trial
         private readonly char[] _sign = new char[8];
         private Mesh _mesh;
         private float _burnt, _look;
-        private int _fuel; // litres an hour
+        private int _fuel, _nose, _lean; // litres an hour; degrees, up in front and down on the right
         private Vector3 _origin, _right, _up, _out;
-        private int _shown = -1, _shownPull = -1;
+        private Vector2 _pivot, _turned = Vector2.right; // what is drawn now is turned round this place
+        private int _shown = -1, _shownPull = -1, _shownStand = -1;
 
         /// <summary>How often the mesh was drawn anew; read by the test.</summary>
         public int Drawn { get; private set; }
@@ -42,6 +42,8 @@ namespace Offroad.Trial
         public int Speed { get; private set; }
         public bool Locked { get; private set; }
         public bool AllDriven { get; private set; }
+        public int Nose { get; private set; }
+        public int Lean { get; private set; }
 
         private void OnDestroy() { if (_mesh != null) Destroy(_mesh); }
 
@@ -50,26 +52,38 @@ namespace Offroad.Trial
         {
             Powertrain train = truck.Powertrain;
             if (train == null) return;
-            int speed = Mathf.Min(199, Mathf.RoundToInt(Mathf.Abs(truck.Speed) * 3.6f)), turns = Mathf.Clamp(Mathf.RoundToInt(train.Rpm / truck.powertrain.MaxRpm * Cells), 0, Cells);
+            int speed = Mathf.Min(199, Mathf.RoundToInt(Mathf.Abs(truck.Speed) * 3.6f));
             bool all = truck.Input.AllWheelDrive, locked = truck.Input.DiffLock, parked = truck.Input.Handbrake, low = train.Mode == GearMode.Low, hooked = winch != null && winch.Hooked;
             // Gear as the simulation calls it: N, R, RL, L, H or the number.
             int gear = train.Mode == GearMode.Neutral ? 'N' : train.Reversing ? 'R' : low ? 'L' : train.Mode == GearMode.High ? 'H' : '1' + train.Gear;
-            int now = speed | turns << 8 | (all ? 1 : 0) << 13 | (locked ? 1 : 0) << 14 | (parked ? 1 : 0) << 15 | (low ? 1 : 0) << 16 | (hooked ? 1 : 0) << 17 | gear << 18;
-            // Four times a second: what an engine burns jumps with every step of the simulation.
+            int now = speed | (all ? 1 : 0) << 13 | (locked ? 1 : 0) << 14 | (parked ? 1 : 0) << 15 | (low ? 1 : 0) << 16 | (hooked ? 1 : 0) << 17 | gear << 18;
+            // Four times a second: what an engine burns jumps with every step of the simulation, and nobody reads a number that trembles.
             _burnt += (truck.State.FuelRate - _burnt) * (1f - Mathf.Exp(-3f * Time.deltaTime));
-            if (Time.time >= _look) { _look = Time.time + 0.25f; _fuel = Mathf.Clamp(Mathf.RoundToInt(_burnt), 0, 999); }
+            if (Time.time >= _look)
+            {
+                _look = Time.time + 0.25f;
+                _fuel = Mathf.Clamp(Mathf.RoundToInt(_burnt), 0, 999);
+                Transform t = truck.transform;
+                _nose = Mathf.RoundToInt(Mathf.Asin(Mathf.Clamp(t.forward.y, -1f, 1f)) * Mathf.Rad2Deg);
+                _lean = Mathf.RoundToInt(Mathf.Atan2(-t.right.y, t.up.y) * Mathf.Rad2Deg);
+            }
             int pull = hooked ? Mathf.RoundToInt(winch.Tension * 0.001f) | Mathf.RoundToInt(winch.Length) << 12 : _fuel;
-            if (now == _shown && pull == _shownPull) return;
+            int air = Mathf.Clamp(Mathf.RoundToInt(truck.tyre.Pressure * 10f), 0, 99), load = Mathf.Clamp(Mathf.RoundToInt(truck.State.Load * 0.01f), 0, 999); // tenths of a bar and of a tonne
+            int stand = air | load << 7 | (_nose + 180 & 511) << 17 | (_lean + 180 >> 3) << 26;
+            if (now == _shown && pull == _shownPull && stand == _shownStand && _lean == Lean) return;
             _shown = now;
             _shownPull = pull;
+            _shownStand = stand;
             Speed = speed;
             Locked = locked;
             AllDriven = all;
             Gear = train.GearLabel;
-            Draw((char)gear, low && train.Reversing, speed, turns, all, locked, parked, low, hooked, pull & 4095, pull >> 12);
+            Nose = _nose;
+            Lean = _lean;
+            Draw((char)gear, low && train.Reversing, all, locked, parked, low, hooked, pull & 4095, pull >> 12, air, load);
         }
 
-        private void Draw(char gear, bool lowReverse, int speed, int turns, bool all, bool locked, bool parked, bool low, bool hooked, int pull, int length)
+        private void Draw(char gear, bool lowReverse, bool all, bool locked, bool parked, bool low, bool hooked, int pull, int length, int air, int load)
         {
             Drawn++;
             _at.Clear(); _way.Clear(); _colour.Clear(); _metres.Clear(); _atlas.Clear(); _stuff.Clear(); _shade.Clear(); _corners.Clear();
@@ -84,30 +98,18 @@ namespace Offroad.Trial
             Word("PARK", 0.0290f, y, 0.0042f, parked ? Red : Dim);
             Word("WINCH", 0.0650f, y, 0.0042f, hooked ? Amber : Dim);
             Box(0f, y - 0.0085f, half.x * 0.94f, 0.0003f, 0.0002f, Dim, 1f);
-            // Gear on the left, speed beside it.
-            if (lowReverse) { Sign('R', -0.0640f, 0.0045f, 0.0140f, Ink); Sign('L', -0.0430f, 0.0045f, 0.0140f, Ink); }
-            else Sign(gear, -0.0550f, 0.0045f, 0.0150f, Ink);
-            Word("GEAR", -0.0550f, -0.0205f, 0.0028f, Ink * 0.6f);
-            Number(speed, 0.0100f, 0.0045f, 0.0140f, Ink);
-            Word("KM/H", 0.0100f, -0.0205f, 0.0028f, Ink * 0.6f);
-            if (hooked)
-            {
-                Number(pull, 0.0560f, 0.0095f, 0.0055f, Amber); Word("KN", 0.0755f, 0.0080f, 0.0028f, Ink * 0.6f);
-                Number(length, 0.0560f, -0.0075f, 0.0055f, Ink); Word("M", 0.0755f, -0.0090f, 0.0028f, Ink * 0.6f);
-                Word("CABLE", 0.0620f, -0.0205f, 0.0028f, Ink * 0.6f);
-            }
-            else
-            {
-                Number(pull, 0.0660f, 0.0095f, 0.0055f, Ink);
-                Word("L/H", 0.0660f, -0.0060f, 0.0028f, Ink * 0.6f);
-            }
-            // Engine speed along the bottom, the last cells red.
-            Word("RPM", -0.0740f, -0.0345f, 0.0030f, Ink * 0.6f);
-            for (int i = 0; i < Cells; i++) Box(-0.0580f + i * 0.00625f, -0.0345f, 0.0024f, 0.0050f, 0.0002f, i >= turns ? Dim : i > Cells - 4 ? Red : Green, 1f);
+            // How the truck stands: from its right side and from behind, over a level line. On rough ground one feels it, but does not know it.
+            Stand(-0.0560f, _nose, true);
+            Stand(-0.0060f, _lean, false);
+            Box(0.0215f, -0.0110f, 0.0003f, 0.0300f, 0.0002f, Dim, 1f);
+            // What else the simulation can tell: diesel now, or the cable while it is hooked; air in the tyres; load on the bed.
+            if (hooked) { Row(0.0175f, pull, false, "CABLE KN", Amber); Row(-0.0060f, length, false, "CABLE M", Ink); }
+            else { Row(0.0175f, pull, false, "DIESEL L/H", Ink); Row(-0.0060f, load, true, "LOAD T", Ink); }
+            Row(-0.0295f, air, true, "TYRES BAR", Ink);
 
             On(panel, panelTurn);
-            if (lowReverse) { Sign('R', -0.0085f, 0.0290f, 0.0085f, Ink); Sign('L', 0.0070f, 0.0290f, 0.0085f, Ink); }
-            else Sign(gear, 0f, 0.0290f, 0.0110f, Ink);
+            if (lowReverse) { Sign('R', -0.0095f, 0.0410f, 0.0100f, Ink); Sign('L', 0.0085f, 0.0410f, 0.0100f, Ink); }
+            else Sign(gear, 0f, 0.0410f, 0.0135f, Ink);
             Lamp("PARK", 0, parked, Red); Lamp("LOCK", 1, locked, Amber); Lamp("6X6", 2, all, Green); Lamp("LOW", 3, low, Amber); Lamp("WINCH", 4, hooked, Amber);
 
             if (_mesh == null)
@@ -127,6 +129,50 @@ namespace Offroad.Trial
             _mesh.SetTriangles(_corners, 0);
         }
 
+        /// <summary>A small truck that leans as the large one does, and by how many degrees.</summary>
+        /// <param name="degrees">Nose up, seen from the right side; or down on the right, seen from behind.</param>
+        private void Stand(float x, int degrees, bool side)
+        {
+            const float ground = 0.0020f;
+            Box(x, ground, 0.0215f, 0.0003f, 0.0002f, Dim * 3f, 1f);
+            _pivot = new Vector2(x, ground);
+            float a = (side ? degrees : -degrees) * Mathf.Deg2Rad; // up in front turns the picture against the clock
+            _turned = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+            if (side)
+            {
+                Box(x - 0.0060f, ground + 0.0085f, 0.0085f, 0.0026f, 0.0004f, Ink, 1f);  // bed
+                Box(x + 0.0058f, ground + 0.0100f, 0.0030f, 0.0052f, 0.0004f, Ink, 1f);  // cab
+                Box(x + 0.0120f, ground + 0.0082f, 0.0034f, 0.0032f, 0.0004f, Ink, 1f);  // bonnet
+                foreach (float w in Axles) Box(x + w, ground + 0.0024f, 0.0024f, 0.0024f, 0.0005f, Ink, 1f);
+            }
+            else
+            {
+                Box(x, ground + 0.0112f, 0.0072f, 0.0066f, 0.0004f, Ink, 1f);
+                Box(x, ground + 0.0034f, 0.0060f, 0.0008f, 0.0004f, Ink, 1f);
+                Box(x - 0.0066f, ground + 0.0030f, 0.0020f, 0.0030f, 0.0005f, Ink, 1f);
+                Box(x + 0.0066f, ground + 0.0030f, 0.0020f, 0.0030f, 0.0005f, Ink, 1f);
+            }
+            _turned = Vector2.right;
+            Number(Mathf.Abs(degrees), x, -0.0165f, 0.0085f, Ink);
+            Word(side ? degrees >= 0 ? "NOSE UP" : "NOSE DOWN" : degrees > 0 ? "RIGHT DOWN" : degrees < 0 ? "LEFT DOWN" : "LEVEL", x, -0.0350f, 0.0026f, Ink * 0.6f);
+        }
+
+        private static readonly float[] Axles = { -0.0118f, -0.0062f, 0.0118f };
+
+        /// <summary>A number with what it means below it.</summary>
+        private void Row(float y, int number, bool tenths, string word, Color colour)
+        {
+            const float x = 0.0530f, size = 0.0056f;
+            if (tenths)
+            {
+                Number(number / 10, x - (number >= 100 ? 0.0085f : 0.0055f), y, size, colour);
+                Box(x + 0.0004f, y - size * 0.92f, 0.0008f, 0.0008f, 0.0005f, colour, 1f);
+                Sign((char)('0' + number % 10), x + 0.0062f, y, size, colour);
+            }
+            else Number(number, x, y, size, colour);
+            Word(word, x, y - 0.0102f, 0.0023f, Ink * 0.6f);
+        }
+
         private void On(Vector3 at, Quaternion turn)
         {
             _origin = at;
@@ -137,9 +183,9 @@ namespace Offroad.Trial
 
         private void Lamp(string word, int place, bool lit, Color colour)
         {
-            float x = (place - 2) * 0.0205f;
-            Box(x, -0.0665f, 0.0094f, 0.0055f, 0f, lit ? colour : colour * 0.035f + Dim * 0.25f, lit ? 1f : 0.12f);
-            Word(word, x, -0.0665f, 0.0019f, lit ? Back : Dim * 2.2f);
+            float x = (place - 2) * 0.0310f;
+            Box(x, -0.0668f, 0.0146f, 0.0072f, 0f, lit ? colour : colour * 0.035f + Dim * 0.25f, lit ? 1f : 0.12f);
+            Word(word, x, -0.0668f, 0.0030f, lit ? Back : Dim * 3.5f);
         }
 
         private void Number(int number, float x, float y, float size, Color colour)
@@ -185,6 +231,8 @@ namespace Offroad.Trial
 
         private void Corner(Vector2 p, float high, Color colour, float glow)
         {
+            Vector2 d = p - _pivot;
+            p = _pivot + new Vector2(d.x * _turned.x - d.y * _turned.y, d.x * _turned.y + d.y * _turned.x);
             _at.Add(_origin + _right * p.x + _up * p.y + _out * high);
             _way.Add(_out);
             // As the generator writes it: colour as a square root, smoothness; metal, layer, coat, glow; open to the sky, worn, dirty.

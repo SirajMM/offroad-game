@@ -8,7 +8,8 @@ stay as they are.
 - A tree between the camera behind the truck and the truck gives way where it hides the truck, the trailer with it, or the first 2 m of ground ahead. The edge is soft, in fine dots.
 - What the camera is about to run into, nearer than 3.5 m, gives way too, or the camera would sit in the middle of a tree.
 - A trunk no longer pulls the camera close to the truck. Rocks and the ground still do, as before.
-- Only behind the truck: not at the wheel, in the cab or in the menu.
+- Behind the truck, in the garage, and in the main menu where [no side of the truck is free](menu-camera.md). Not at the wheel and not in the cab.
+- On the large map as well, since 31 December. There every tree near by has the line in its shader, not only those in the way: what that costs is not measured.
 
 A line on the page READING in the settings of development builds: "Trees in the way".
 
