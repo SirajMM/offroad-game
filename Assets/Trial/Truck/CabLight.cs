@@ -20,6 +20,8 @@ namespace Offroad.Trial
         private const float Back = 0.28f, Surface = 17f, Through = 0.85f;
         /// <summary>An eye in the cab gets used to it, the picture has one brightness for inside and outside: the light within is raised by so much. Judgement.</summary>
         private const float Raised = 3.2f;
+        /// <summary>Light goes to and fro more than once, most of all in corners, where the four panes are hardly seen. Judgement.</summary>
+        private const float Again = 1.5f;
 
         private static readonly int X = Shader.PropertyToID("_CabX"), Y = Shader.PropertyToID("_CabY"), Z = Shader.PropertyToID("_CabZ"), Sky = Shader.PropertyToID("_CabSky"), Sides = Shader.PropertyToID("_CabSides"), Ground = Shader.PropertyToID("_CabGround"),
             Room = Shader.PropertyToID("_CabRoom"), RoomSun = Shader.PropertyToID("_CabRoomSun"), Spot = Shader.PropertyToID("_CabSpot"), SpotLight = Shader.PropertyToID("_CabSpotLight"), Outside = Shader.PropertyToID("_CabOutside");
@@ -58,7 +60,7 @@ namespace Offroad.Trial
                 Shader.SetGlobalVector(Sky, sky * (Through * Raised));
                 Shader.SetGlobalVector(Sides, sides * (Through * Raised));
                 Shader.SetGlobalVector(Ground, ground * (Through * Raised));
-                Shader.SetGlobalVector(Room, comes * Paint * (Raised * Back / (Surface * (1f - Back))));
+                Shader.SetGlobalVector(Room, comes * Paint * (Raised * Again * Back / (Surface * (1f - Back))));
             }
             // The world as seen from the truck: w is the shift.
             Vector3 at = truck.position, right = truck.right, up = truck.up, ahead = truck.forward;
@@ -82,7 +84,7 @@ namespace Offroad.Trial
             Color light = sun.color.linear * (sun.intensity * flux * Back * Raised);
             Shader.SetGlobalVector(Spot, middle);
             Shader.SetGlobalVector(SpotLight, light * Paint);
-            Shader.SetGlobalVector(RoomSun, light * Paint * (0.5f / (Surface * (1f - Back))));
+            Shader.SetGlobalVector(RoomSun, light * Paint * (0.5f * Again / (Surface * (1f - Back))));
             // Whether the sun reaches these panes at all is asked outside, clear of roof and visor.
             _outside[0] = truck.TransformPoint(first + way * 1.3f);
             _outside[1] = next > 0f ? truck.TransformPoint(second + way * 1.3f) : truck.TransformPoint(first + way * 1.3f + Vector3.right * 0.6f);

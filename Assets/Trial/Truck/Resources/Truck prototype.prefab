@@ -4791,7 +4791,7 @@ LODGroup:
     - renderer: {fileID: 3969937272399186942}
     - renderer: {fileID: 6665065545134491523}
     - renderer: {fileID: 8556569313705032559}
-  - screenRelativeHeight: 0.0316
+  - screenRelativeHeight: 0.0182
     fadeTransitionWidth: 0
     renderers:
     - renderer: {fileID: 1692763031091751695}

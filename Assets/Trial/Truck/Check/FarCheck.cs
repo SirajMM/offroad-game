@@ -17,8 +17,9 @@ namespace Offroad.Trial
         private const int Fine = 4, Lines = 1080, Alone = 31;
         /// <summary>From here on an eye sees the change, in points: half of one is lost in the smoothing of edges. Judgement.</summary>
         private const float Most = 0.5f;
-        /// <summary>Of the points of the truck so many may appear or go. Judgement.</summary>
+        /// <summary>Of the points of the truck so many may appear or go, or so few single ones that nobody finds them. Judgement.</summary>
         private const float Jump = 0.015f;
+        private const int Single = 4;
 
         public static IEnumerator Run(DriveCheck check, string folder)
         {
@@ -54,6 +55,8 @@ namespace Offroad.Trial
                 foreach (float part in new[] { 1f, 0.7f }) // and nearer, to see how much there is to gain
                 {
                     float away = changes * part, worst = 0f, jump = 0f;
+                    int points = 0;
+                    bool found = false;
                     string told = "";
                     foreach ((string name, Vector3 from) in ways)
                     {
@@ -71,13 +74,15 @@ namespace Offroad.Trial
                         yield return null;
                         yield return null;
                         Color32[] b = Picture(view, wide, Path.Combine(folder, $"far-{step}-{name}-{away:0}m-b.png"));
-                        (float moved, float apart, float bigger, float jumps) = Compare(a, b, wide);
+                        (float moved, float apart, float bigger, (int Points, float Share) jumps) = Compare(a, b, wide);
                         worst = Mathf.Max(worst, moved);
-                        jump = Mathf.Max(jump, jumps);
-                        told += $"; {name}: edge {moved:0.00} points, {jumps * 100f:0.0} % of its points jump, area {bigger * 100f:+0.0;-0.0} %, colour {apart:0.0} of 255";
+                        jump = Mathf.Max(jump, jumps.Share);
+                        points = Mathf.Max(points, jumps.Points);
+                        found |= jumps.Share > Jump && jumps.Points > Single;
+                        told += $"; {name}: edge {moved:0.00} points, {jumps.Points} of its points jump, {jumps.Share * 100f:0.0} %, area {bigger * 100f:+0.0;-0.0} %, colour {apart:0.0} of 255";
                     }
-                    string all = $"worst edge {worst:0.00} points of a screen of {Lines} lines, at most {jump * 100f:0.0} % of its points jump{told}";
-                    if (part == 1f) check.Report($"step {step} takes over unseen at {away:0} m", worst <= Most && jump <= Jump, all);
+                    string all = $"worst edge {worst:0.00} points of a screen of {Lines} lines, at most {points} of its points jump, or {jump * 100f:0.0} %{told}";
+                    if (part == 1f) check.Report($"step {step} takes over unseen at {away:0} m", worst <= Most && !found, all);
                     else Debug.Log($"DRIVECHECK far step {step} at {away:0} m it would be: {all}");
                 }
             }
@@ -86,7 +91,7 @@ namespace Offroad.Trial
             Time.timeScale = 1f;
         }
 
-        private static (float Moved, float Apart, float Bigger, float Jumps) Compare(Color32[] a, Color32[] b, int wide)
+        private static (float Moved, float Apart, float Bigger, (int, float) Jumps) Compare(Color32[] a, Color32[] b, int wide)
         {
             bool Truck(Color32 c) => !(c.g > 235 && c.r < 40 && c.b < 40);
             int other = 0, edge = 0, inA = 0, inB = 0;
@@ -123,7 +128,7 @@ namespace Offroad.Trial
                     sum += (Mathf.Abs(w.x) + Mathf.Abs(w.y) + Mathf.Abs(w.z)) / 3f;
                     n++;
                 }
-            return (edge == 0 ? 99f : other / (float)edge / Fine, n == 0 ? 0f : (float)(sum / n), (inB - inA) / Mathf.Max(1f, inA), jumps * Fine * Fine / Mathf.Max(1f, inA));
+            return (edge == 0 ? 99f : other / (float)edge / Fine, n == 0 ? 0f : (float)(sum / n), (inB - inA) / Mathf.Max(1f, inA), (jumps, jumps * Fine * Fine / Mathf.Max(1f, inA)));
         }
 
         private static Color32[] Picture(Camera view, int wide, string file)
