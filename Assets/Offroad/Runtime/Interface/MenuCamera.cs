@@ -33,6 +33,7 @@ namespace Offroad
         private readonly List<Crown> _trees = new List<Crown>();
         private readonly float[] _lensAt = new float[Turns], _riseAt = new float[Turns], _nearAt = new float[Turns]; // in the garage, for each direction
         private readonly RaycastHit[] _hits = new RaycastHit[8];
+        private readonly Collider[] _touched = new Collider[4];
         private float _middle = Middle, _share = Share, _turned;
         private bool _byHand;
         private Vector3 _from;
@@ -52,6 +53,12 @@ namespace Offroad
 
         /// <summary>For the tests: nothing stands before the truck, wherever the camera swings to.</summary>
         public bool Clear { get; private set; }
+
+        /// <summary>The player turns the truck.</summary>
+        public bool ByHand => _on && _byHand;
+
+        /// <summary>While the player turns it, trees give way in the picture, so only ground and rocks are in the way. In the menu they always count.</summary>
+        public bool ThroughTrees { get; set; }
 
         /// <summary>For a page that lets the player look at the truck: it stands in the free room between the lists, and turns only by hand.</summary>
         /// <param name="middle">Of the room, across the screen from 0 to 1.</param>
@@ -192,7 +199,7 @@ namespace Offroad
             float hidden = 0f, room = float.MaxValue;
             for (int i = 0; i < _trees.Count; i++) room = Mathf.Min(room, _trees[i].Away(at));
             if (room < Room) hidden += 0.3f + Mathf.Min(1f, Room - room);
-            if (hidden <= most && Physics.CheckSphere(at, 0.6f, ~(1 << 2), QueryTriggerInteraction.Ignore)) hidden += 1f;
+            if (hidden <= most && InSomething(at)) hidden += 1f;
             float side = _truck.InverseTransformPoint(at).x < 0f ? -1f : 1f;
             for (int n = 0; n < Points.Length && hidden <= most; n++)
             {
@@ -203,6 +210,13 @@ namespace Offroad
                 hidden += (1f - free) / Points.Length;
             }
             return hidden;
+        }
+
+        private bool InSomething(Vector3 at)
+        {
+            int count = Physics.OverlapSphereNonAlloc(at, 0.6f, _touched, ~(1 << 2), QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++) if (!(_byHand && ThroughTrees && Trunk(_touched[i]))) return true;
+            return false;
         }
 
         /// <summary>Boughs close before the lens on the side of the menu make its words hard to read.</summary>
@@ -227,6 +241,7 @@ namespace Offroad
         {
             _aspect = _view.aspect;
             Crowns.Near(_truck.position, Reach, _trees);
+            if (_byHand && ThroughTrees) _trees.Clear();
             Vector3 light = RenderSettings.sun != null ? RenderSettings.sun.transform.forward : new Vector3(0.4f, -0.7f, 0.5f), front = Vector3.ProjectOnPlane(_truck.forward, Vector3.up).normalized;
             light = -Vector3.ProjectOnPlane(light, Vector3.up).normalized;
             float best = float.MinValue, chosen = 34f, lens = Lenses[0], rise = 0f, least = 1f;

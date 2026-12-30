@@ -20,6 +20,7 @@ namespace Offroad
         private Trial.Daylight _day;
         private Trial.ClearView _clear;
         private TruckCamera _view;
+        private MenuCamera _menu;
         private TruckSoundSource _voice;
         private AirSoundSource _air;
         private bool _inCab, _marked, _whole = true;
@@ -45,6 +46,7 @@ namespace Offroad
         private void Update()
         {
             if (_view == null) return;
+            if (_clear == null && _menu != null && _menu.ByHand) Clear();
             bool cab = _view.Now == View.Cab && _view.isActiveAndEnabled;
             if (cab == _inCab) return;
             _inCab = cab;
@@ -64,7 +66,7 @@ namespace Offroad
             if (away && _marked) Mark(0); // a phone may end a game that is in the background without a word
         }
 
-        private void Start()
+        private IEnumerator Start()
         {
             // The last start with the new forest did not live long: today's look again, so that it cannot stop the game at every start.
             if (PlayerPrefs.GetInt(Starting, 0) == 1 && Options.Is(Option.NewForest))
@@ -76,6 +78,15 @@ namespace Offroad
             _voice = truck.GetComponentInChildren<TruckSoundSource>();
             _air = FindFirstObjectByType<AirSoundSource>();
             Follow();
+            yield return null; // the pages make their camera when they start, which is after this part
+            if (_view != null && _view.TryGetComponent(out _menu)) _menu.ThroughTrees = true;
+            if (_clear != null) _clear.Garage = _menu;
+        }
+
+        private void Clear()
+        {
+            _clear = Trial.ClearView.Begin(_view != null ? _view : Camera.main.GetComponent<TruckCamera>(), look);
+            _clear.Garage = _menu;
         }
 
         private void Mark(int starting)
@@ -114,7 +125,7 @@ namespace Offroad
             if (_ground != null && forest != (_ground.Shown != Trial.GroundPart.None)) _ground.Show(forest ? Trial.GroundPart.All : Trial.GroundPart.None);
             if (view != null && Options.Is(Option.ClearView))
             {
-                if (_clear == null) _clear = Trial.ClearView.Begin(view, look);
+                if (_clear == null) Clear();
                 _clear.Show(true);
             }
             // After the ground, which sets the haze anew.

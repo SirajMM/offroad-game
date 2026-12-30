@@ -7,7 +7,7 @@ namespace Offroad.Trial
     /// Trial: trees do not hide the truck. What stands between the camera behind the truck and the truck, or the trailer with it, gives way in the picture, just there. Every tree keeps its
     /// place, its body, its shadow and what the winch holds on to; nothing here is read by the simulation. Off, no material and no number of the picture is different.
     /// </summary>
-    [DefaultExecutionOrder(200)] // when the camera has moved
+    [DefaultExecutionOrder(210)] // when the camera has moved, that of the menu too
     public class ClearView : MonoBehaviour
     {
         private static readonly int AxisId = Shader.PropertyToID("_ClearAxis"), FromId = Shader.PropertyToID("_ClearFrom"), LongId = Shader.PropertyToID("_ClearLong"), EndsId = Shader.PropertyToID("_ClearEnds");
@@ -24,6 +24,8 @@ namespace Offroad.Trial
         private float _much;
 
         public bool On { get; private set; }
+        /// <summary>The garage turns the truck where it stands, in the middle of a forest too: there trees give way whatever the player chose for driving.</summary>
+        public MenuCamera Garage;
         /// <summary>Trees that can give way now.</summary>
         public int Worn { get; private set; }
 
@@ -53,7 +55,11 @@ namespace Offroad.Trial
         {
             On = on;
             _follow.ThroughTrees = on;
-            if (on) return;
+            if (!on) Back();
+        }
+
+        private void Back()
+        {
             _much = 0f;
             Shader.SetGlobalVector(AxisId, Vector4.zero);
             for (int i = 0; i < _trees.Length; i++) if (_trees[i].Worn) Wear(ref _trees[i], false);
@@ -79,10 +85,15 @@ namespace Offroad.Trial
 
         private void LateUpdate()
         {
-            if (!On) return;
-            // Only behind the truck: at the wheel and in the cab nothing stands between, and the menu shows the place as it is.
+            bool garage = Garage != null && Garage.ByHand;
+            if (!On && !garage)
+            {
+                if (_much > 0f) Back();
+                return;
+            }
+            // Behind the truck and in the garage: at the wheel and in the cab nothing stands between, and the menu shows the place as it is.
             bool wanted = _follow.isActiveAndEnabled && _follow.Now == View.Behind;
-            _much = wanted ? Mathf.MoveTowards(_much, 1f, Time.unscaledDeltaTime * 4f) : 0f;
+            _much = garage ? 1f : wanted ? Mathf.MoveTowards(_much, 1f, Time.unscaledDeltaTime * 4f) : 0f;
             Set(_much);
         }
 
