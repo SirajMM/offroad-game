@@ -73,9 +73,33 @@ One table of 49 numbers for each soil, worked out when the pressure changes. In 
 takes back a small part of it only. No value was turned until the tests pass: either the mud hole of the game is softer than any clay in the table, or something is still missing, most likely earth that is
 dug away and pushed ahead of the wheel. Until that is settled this is **not ready to be agreed to**.
 
+### Looked into on 30 December: why
+
+Worked out with the code of `SoilBed`, not driven: six equal loads of 20.3 kN, road pressure, wheels one behind the other. Forces as a share of the load of one wheel. "Left over" is what the four rear wheels hold minus
+what holds the truck back, just before they slip and when they spin.
+
+| Clay | Grip of what is below | Front wheels sink | Left over, rear drive | Spinning | All wheels, spinning |
+|---|---|---|---|---|---|
+| As published | 0.57, as now | 21 cm | **0.44** | -0.03 | 0.66 |
+| As published | 0.40 | 21 cm | 0.19 | -0.21 | 0.42 |
+| As published | none, clay all the way | 21 cm | **0.01** | -0.33 | 0.26 |
+| 20 % softer | 0.57 | 44 cm | 0.85 | 0.17 | 1.17 |
+| 20 % softer | none | 44 cm | -0.29 | -0.63 | -0.03 |
+
+- **It is the firm ground below, which is judgement.** Its grip comes in with the square of the depth and grows faster than what holds the truck back, so the deeper the wheels, the better they get away. With the
+  published clay alone rear drive has nothing left over and all wheels still get through: just what the two tests ask for.
+- **A softer clay is not the answer.** With the firm ground below as it is now, it lets the truck through more easily.
+- **Earth pushed ahead of the wheel is a small part.** By the passive earth pressure of Wong's book, as given in a [thesis](https://webthesis.biblio.polito.it/28757/1/tesi.pdf) (equation 1.2.7, clay of 17.3 kN/m³), it
+  adds 0.06 at 21 cm and 0.14 at 44 cm for each front wheel. Worth having, not enough alone.
+- **Backing out:** in both runs the truck went about 14 m back in the 12 s of the test. It was not stuck; it had gone in too far to be out in time.
+- Known from tests that a [report](https://conservancy.umn.edu/server/api/core/bitstreams/4be65704-ab96-494e-9385-92fb376b3585/content) names: in sticky soil a driven wheel sinks deeper than a towed one. No formula with
+  figures for clay was found.
+
+**Next, to be tried and not decided:** no grip from below until the wheel really stands on it, at the end of the soft layer. For that depth a source is still needed.
+
 ## Open
 
-- **Deep mud:** which soil it is, and what spinning wheels dig out of it. A source for either.
+- **Deep mud:** which soil it is, how deep it is, and what spinning wheels dig out of it. A source for each.
 - Drive by the owner. Phone.
 - `Softness` still gives 12 % more grip on soft ground at low pressure, by hand, and still makes the soft layer thinner.
 - Earth pushed aside in front of the wheel, moisture, slip that digs by the soil's strength.
