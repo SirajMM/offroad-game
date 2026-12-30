@@ -91,6 +91,12 @@ internal static partial class Program
         }
         check("the soil holds what its strength says, a dug in wheel reaches what is below", strong, "at 3.2, 2.4 and 1 bar: " + told);
 
+        // A wheel that only stands deep has nothing but clay; the firm ground is felt over the height of the lugs.
+        TyreConfig road = Tyre(3.2f);
+        var heavy40 = new SoilBed(Soil.HeavyClay, road);
+        float end = TyreModel.MostSink(road, On.DeepMud), above = heavy40.Grip(usual, end - SoilBed.Lugs, end), at21 = heavy40.Grip(usual, 0.21f, end), in2 = heavy40.Grip(usual, end - 0.5f * SoilBed.Lugs, end), on = heavy40.Grip(usual, end, end);
+        check("the firm ground below holds only where the lugs are in it", MathF.Abs(on - Soil.HeavyClay.Below) < 1e-4f && above < 0.4f && at21 < 0.4f && in2 > above && in2 < on, $"deep mud: {at21:0.00} at 21 cm, {above:0.00} above the firm ground at {end * 100f:0} cm, {on:0.00} in it");
+
         var list = new Grounds(On.List);
         var beds = new SoilBeds(usualTyre, list);
         check("hard ground and snow keep today's way", beds.Under(On.Gravel) == null && beds.Under(On.Rock) == null && beds.Under(On.Snow) == null && beds.Under(On.Sand) != null && beds.Under(On.DeepMud) != beds.Under(On.Mud), "");

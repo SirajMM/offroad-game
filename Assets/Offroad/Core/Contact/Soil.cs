@@ -31,6 +31,8 @@ namespace Offroad.Core
         /// and the third 32 %, between today's nothing and soil that gets no firmer at all.
         /// </summary>
         public const float Again = 4f;
+        /// <summary>How high the lugs of the tyre are, m: a tyre of our size, docs/plans/soil-pressure.md. They hold on to the firm ground below only as far as they are in it.</summary>
+        public const float Lugs = 0.025f;
         private const float Usual = 600f; // kN/m, up and down, at road pressure: docs/plans/tyre-contact.md
         private const float Deepest = 0.6f; // m
         private const int Steps = 48, Parts = 24;
@@ -90,8 +92,8 @@ namespace Offroad.Core
         }
 
         /// <summary>
-        /// Most the soil holds against a tyre, as a share of the load; 0 when it is not known. A soft tyre stands on more ground, and what sticks together holds for each bit of it. Close to the end of the
-        /// soft layer the lugs reach what is below.
+        /// Most the soil holds against a tyre, as a share of the load; 0 when it is not known. A soft tyre stands on more ground, and what sticks together holds for each bit of it. At the end of the
+        /// soft layer the lugs stand in what is below; above that the soft soil is all there is to hold on to.
         /// </summary>
         /// <param name="sink">Where the wheel stands in it, m, and how deep the soft layer lets it go.</param>
         public float Grip(float load, float sink, float end)
@@ -99,8 +101,7 @@ namespace Offroad.Core
             if (!(_soil.Friction > 0f)) return 0f;
             float held = _soil.Friction + MathF.Min(0.3f, _soil.Cohesion * 1000f * _width * At(_long, sink) / MathF.Max(1f, load));
             if (!(_soil.Below > held)) return held;
-            float near = Mathx.Clamp01(sink / end); // by its square: judgement
-            return Mathx.Lerp(held, _soil.Below, near * near);
+            return Mathx.Lerp(held, _soil.Below, Mathx.Clamp01((sink - end) / Lugs + 1f));
         }
 
         /// <summary>
