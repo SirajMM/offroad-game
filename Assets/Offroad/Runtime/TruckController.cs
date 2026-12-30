@@ -620,41 +620,13 @@ namespace Offroad
                 : 0f;
             if (!_wheels[i].Grounded) return;
             _wheels[i].Soil = SoilUnder(_wheels[i].Surface);
-            LookAhead(_wheels[i], _contacts[i]);
-        }
-
-        /// <summary>The rut the wheel is about to roll into, on the land. In mud it was found together with the ground.</summary>
-        private void LookAhead(Wheel w, in WheelContact c)
-        {
-            if (c.Mud != null || Ruts == null || !c.OnLand || !(w.Surface.SinkDepth > 0f)) return;
-            Vector3 ahead = c.Point + c.Forward * WheelOnGround.Ahead(w, tyre);
-            w.RutAhead = Ruts.Depth(ahead.x, ahead.z);
+            WheelOnGround.LookAhead(_wheels[i], _contacts[i], tyre, Ruts);
         }
 
         private void LeaveRut(int i)
         {
-            if (Ruts != null) PressLand(i);
+            if (Ruts != null) WheelOnGround.PressLand(_wheels[i], ref _contacts[i], HubAt(i, _compression[i]) - transform.up * tyre.Radius, tyre, Ruts);
             WheelOnGround.LeaveRut(_wheels[i], ref _contacts[i], tyre);
-        }
-
-        private void PressLand(int i)
-        {
-            Wheel w = _wheels[i];
-            WheelContact c = _contacts[i];
-            if (!w.Grounded || !c.OnLand || c.Mud != null || w.Surface.SinkDepth <= 0f) { _contacts[i].HasRolled = false; return; }
-            Vector3 under = HubAt(i, _compression[i]) - transform.up * tyre.Radius;
-            var at = new Vector2(under.x, under.z);
-            // Pressing changes nothing until the wheel has moved half a cell or sunk by what the cells can tell.
-            bool stands = Mathf.Abs(w.VelLong) < 0.05f;
-            if (c.HasRolled && (c.Whole || !stands) && (at - c.Rolled).sqrMagnitude < 0.0006f && Mathf.Abs(w.Sink - c.PressedSink) < 0.002f) return;
-            Vector2 from = c.HasRolled && (at - c.Rolled).sqrMagnitude < 1f ? c.Rolled : at, heading = new Vector2(c.Forward.x, c.Forward.z);
-            float length = heading.magnitude;
-            if (length < 0.1f) return;
-            Ruts.Roll(from.x, from.y, at.x, at.y, heading.x / length, heading.y / length, w.Sink, tyre.Radius, tyre.Width, stands || !c.HasRolled);
-            _contacts[i].Whole = stands || !c.HasRolled;
-            _contacts[i].Rolled = at;
-            _contacts[i].HasRolled = true;
-            _contacts[i].PressedSink = w.Sink;
         }
 
         private void Update()

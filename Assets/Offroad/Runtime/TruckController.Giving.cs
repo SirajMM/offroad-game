@@ -123,7 +123,7 @@ namespace Offroad
             w.Surface = zone != null ? zone.At(point) : defaultSurface;
             w.Soil = SoilUnder(w.Surface);
             w.RutAhead = zone != null && zone.mud != null ? zone.mud.DepthAt(point + forward * WheelOnGround.Ahead(w, tyre)) : 0f;
-            LookAhead(w, _contacts[i]);
+            WheelOnGround.LookAhead(w, _contacts[i], tyre, Ruts);
         }
 
         private void BarOfGiving(float sprungMass)

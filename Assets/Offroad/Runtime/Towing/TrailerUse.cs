@@ -153,6 +153,7 @@ namespace Offroad
 
         private void LateUpdate()
         {
+            if (Trailer != null) Trailer.Ruts = truck.Ruts; // the player can switch them at any time
             if (Trailer != null && _writer != null && Time.unscaledTime >= _next) Save(false);
         }
 

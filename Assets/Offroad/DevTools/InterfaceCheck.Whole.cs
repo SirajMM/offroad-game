@@ -12,7 +12,7 @@ namespace Offroad
     /// </summary>
     internal partial class InterfaceCheck
     {
-        private static readonly (Option Which, int Value)[] OnTrial = { (Option.NewTyres, 2), (Option.NewTruck, 1), (Option.NewForest, 1), (Option.Ruts, 2) };
+        private static readonly (Option Which, int Value)[] OnTrial = { (Option.NewTyres, 2), (Option.NewTruck, 1), (Option.NewForest, 1), (Option.Ruts, 2), (Option.Trailer, 1), (Option.LooseCargo, 1), (Option.BentCable, 1) };
 
         private IEnumerator Whole()
         {
@@ -92,6 +92,8 @@ namespace Offroad
             if (truck.GetComponentInChildren<Trial.TruckRig>() == null) missing += ", no new truck";
             var ground = Find<Trial.GroundLook>();
             if (ground == null || ground.Shown != Trial.GroundPart.All) missing += ", no new forest";
+            if (Find<TrailerUse>().Trailer == null) missing += ", no trailer";
+            if (Work.Delivery.Stage == Stage.Carrying && truck.Loose == null) missing += ", the cargo cannot slide";
             return missing == "";
         }
 

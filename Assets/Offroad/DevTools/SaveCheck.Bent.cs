@@ -46,6 +46,51 @@ namespace Offroad
             _winch.Unhook();
             yield return Restart();
         }
+
+        /// <summary>Slid cargo on the bed, a trailer on the hook and a cable round a post, all in one saved game.</summary>
+        private IEnumerator Joined()
+        {
+            void Set(Scene scene, LoadSceneMode mode) => Object.FindFirstObjectByType<CargoBed>().slides = true; // before GameSave starts
+            SceneManager.sceneLoaded += Posts;
+            SceneManager.sceneLoaded += Set;
+            Options.Set(Option.Trailer, 1);
+            yield return Restart();
+            yield return Load(3); // 4.6 t of stone
+            yield return Put(-50f, -20f, 0f, 3f);
+            _run.bed.Lay(0.05f, 0.31f, 0.4f);
+            TrailerController trailer = Object.FindFirstObjectByType<TrailerUse>().Trailer;
+            _input.Restore(false, false, true, GearMode.Neutral);
+            trailer.StandBehind(_truck, TrailerBuilder.Hitch, 0.05f);
+            yield return Settle(2f);
+            trailer.Couple(_truck, TrailerBuilder.Hitch);
+            yield return Settle(3f);
+            _winch.bends = true;
+            _winch.Hook(GameObject.Find("Post to hook to").GetComponent<WinchAnchor>());
+            _input.enabled = false;
+            var step = new WaitForFixedUpdate();
+            for (int i = 0; i < 3000 && _winch.PullPoint.z < -7f; i++) { _winch.Reel = 1f; _truck.Input = _winch.Assist(default); yield return step; }
+            _winch.Reel = 0f;
+            yield return Settle(6f);
+            (float x, float z, float lashing) = (_truck.Loose.X, _truck.Loose.Z, _truck.Loose.Lashing);
+            float tension = _winch.Tension;
+            int corners = _winch.Corners;
+            _check.Report("trailer, slid cargo and a cable round a post hold together", trailer.Locked && corners == 1 && tension > 100f && z != 0f, $"cable {tension:0} N, cargo at {x:0.00} and {z:0.00} m");
+            yield return Same("with trailer, slid cargo and a cable round a post");
+            Vector3 place = _truck.transform.InverseTransformPoint(Object.FindFirstObjectByType<TrailerUse>().Trailer.transform.position);
+            yield return Restart(); // once more, without anything having moved
+            trailer = Object.FindFirstObjectByType<TrailerUse>().Trailer;
+            LooseLoad now = _truck.Loose;
+            bool there = now != null && now.X == x && now.Z == z && now.Lashing == lashing && trailer.Locked && _winch.Corners == corners;
+            Vector3 stood = trailer.transform.position;
+            yield return Settle(4f);
+            _check.Report("all three are there again and nothing jumps", there && trailer.Locked && _winch.Hooked && Vector3.Distance(stood, trailer.transform.position) < 0.02f && Vector3.Distance(place, _truck.transform.InverseTransformPoint(trailer.transform.position)) < 0.03f
+                && Mathf.Abs(_winch.Tension - tension) < 0.15f * tension + 100f, $"trailer moved {Vector3.Distance(stood, trailer.transform.position) * 1000f:0.0} mm, cable {_winch.Tension:0} N, cargo at {(now == null ? 0f : now.X):0.00} and {(now == null ? 0f : now.Z):0.00} m");
+            Options.Set(Option.Trailer, 0);
+            SceneManager.sceneLoaded -= Posts;
+            SceneManager.sceneLoaded -= Set;
+            Fresh();
+            yield return Restart();
+        }
     }
 }
 #endif

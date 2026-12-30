@@ -138,5 +138,32 @@ namespace Offroad
             contact.Mud.Press(contact.Point, contact.Forward, w.Sink, tyre.Radius, tyre.Width);
             contact.PressedSink = w.Sink;
         }
+
+        /// <summary>The rut the wheel is about to roll into, on the land. In mud it was found together with the ground.</summary>
+        /// <param name="ruts">Null where the land keeps none.</param>
+        public static void LookAhead(Wheel w, in WheelContact contact, TyreConfig tyre, RutStore ruts)
+        {
+            if (contact.Mud != null || ruts == null || !contact.OnLand || !(w.Surface.SinkDepth > 0f)) return;
+            Vector3 ahead = contact.Point + contact.Forward * Ahead(w, tyre);
+            w.RutAhead = ruts.Depth(ahead.x, ahead.z);
+        }
+
+        /// <param name="under">Straight below the hub, on the tread, in the world.</param>
+        public static void PressLand(Wheel w, ref WheelContact contact, Vector3 under, TyreConfig tyre, RutStore ruts)
+        {
+            if (!w.Grounded || !contact.OnLand || contact.Mud != null || w.Surface.SinkDepth <= 0f) { contact.HasRolled = false; return; }
+            var at = new Vector2(under.x, under.z);
+            // Pressing changes nothing until the wheel has moved half a cell or sunk by what the cells can tell.
+            bool stands = Mathf.Abs(w.VelLong) < 0.05f;
+            if (contact.HasRolled && (contact.Whole || !stands) && (at - contact.Rolled).sqrMagnitude < 0.0006f && Mathf.Abs(w.Sink - contact.PressedSink) < 0.002f) return;
+            Vector2 from = contact.HasRolled && (at - contact.Rolled).sqrMagnitude < 1f ? contact.Rolled : at, heading = new Vector2(contact.Forward.x, contact.Forward.z);
+            float length = heading.magnitude;
+            if (length < 0.1f) return;
+            contact.Whole = stands || !contact.HasRolled;
+            ruts.Roll(from.x, from.y, at.x, at.y, heading.x / length, heading.y / length, w.Sink, tyre.Radius, tyre.Width, contact.Whole);
+            contact.Rolled = at;
+            contact.HasRolled = true;
+            contact.PressedSink = w.Sink;
+        }
     }
 }

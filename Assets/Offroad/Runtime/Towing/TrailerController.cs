@@ -201,6 +201,12 @@ namespace Offroad
             _leg.enabled = false; // only now the hook carries the drawbar
         }
 
+        /// <summary>Where the wheels leave ruts on the land, the same as for the truck, or null.</summary>
+        public RutStore Ruts { get; set; }
+
+        /// <summary>Straight below a hub, on the tread, in the world.</summary>
+        public Vector3 Under(int wheel) => transform.TransformPoint(Mount(wheel)) - transform.up * (spec.Suspension.Travel - _compression[wheel] + spec.Tyre.Radius);
+
         /// <summary>What it does to the truck at the hook in the last step, N, in the axes of the world.</summary>
         public Vector3 PullOnTruck => -CouplingForce;
 
@@ -294,6 +300,7 @@ namespace Offroad
                 if (!w.Grounded) continue;
                 WheelContact c = _contacts[i];
                 _body.AddForceAtPosition(c.Normal * w.Load + c.Forward * w.ForceLong + c.Right * w.ForceLat, c.Point);
+                if (Ruts != null) WheelOnGround.PressLand(w, ref _contacts[i], Under(i), spec.Tyre, Ruts);
                 WheelOnGround.LeaveRut(w, ref _contacts[i], spec.Tyre);
             }
         }
@@ -304,6 +311,7 @@ namespace Offroad
         {
             float previous = _compression[i];
             _compression[i] = _ground.Find(transform.TransformPoint(Mount(i)), transform.up, transform.forward, spec.Tyre, spec.Suspension.Travel, groundMask, defaultSurface, _wheels[i], ref _contacts[i]);
+            if (_wheels[i].Grounded) WheelOnGround.LookAhead(_wheels[i], _contacts[i], spec.Tyre, Ruts);
             _spring[i] = _wheels[i].Grounded ? SuspensionModel.Force(spec.Suspension, sprung, _compression[i], _fresh ? 0f : (_compression[i] - previous) / dt) : 0f;
         }
 
