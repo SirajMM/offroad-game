@@ -43,13 +43,25 @@ namespace Offroad
             public int Store; // 0 for trees, then one for each kind of rock
         }
 
-        private struct Group { public Mesh Mesh; public Material Material; public List<Matrix4x4> Places; }
+        /// <summary>One shape, once for what can throw a shadow into the picture and once for what cannot.</summary>
+        private struct Group { public Mesh Mesh; public Material Material; public List<Matrix4x4> Places; public bool Shadows; }
+        private const int Kinds = Planting.TreeKinds * 4 + Planting.RockKinds * 2;
 
         /// <summary>What the squares are chosen round; trees fade out by their distance from it.</summary>
         public Transform follow;
         public Planting planting;
         public Winch winch;
         public Camera view;
+        /// <summary>For comparing: false draws a shadow of everything, wherever it is.</summary>
+        public bool sparing = true;
+        /// <summary>Trees smaller than this part of the picture's height get the shape for far away. 0: none.</summary>
+        public float far = 0.11f;
+        /// <summary>The crowns of trees differ in width by up to a sixth, so that not all look alike.</summary>
+        public bool varied = true;
+        /// <summary>For comparing: nothing further away is drawn, m.</summary>
+        public float only = float.MaxValue;
+        /// <summary>For comparing: false draws no shadow at all.</summary>
+        public bool shadows = true;
 
         private readonly Stack<Post>[] _store = new Stack<Post>[1 + Planting.RockKinds];
         private readonly List<Post> _held = new List<Post>(); // the cable is round it while its square has gone
@@ -57,7 +69,7 @@ namespace Offroad
         /// <summary>Of all squares that are shown now.</summary>
         public IReadOnlyList<Stand> Shown => _shown;
         private readonly Plane[] _sides = new Plane[6];
-        private readonly Group[] _groups = new Group[Planting.TreeKinds * 3 + Planting.RockKinds * 2];
+        private readonly Group[] _groups = new Group[Kinds * 2];
         private readonly Mesh[] _hulls = new Mesh[Planting.RockKinds];
         private Material _rock;
         private Surface _stone;
@@ -74,14 +86,17 @@ namespace Offroad
             var forest = new GameObject("Large land, trees").AddComponent<WorldForest>();
             (forest.planting, forest.winch, forest.view, forest._stone) = (planting, winch, view, stone);
             for (int i = 0; i < forest._store.Length; i++) forest._store[i] = new Stack<Post>();
-            void Set(int at, Mesh mesh, Material material) => forest._groups[at] = new Group { Mesh = mesh, Material = material, Places = new List<Matrix4x4>(AtOnce) };
+            void Set(int at, Mesh mesh, Material material)
+            {
+                for (int s = 0; s < 2; s++) forest._groups[at + s * Kinds] = new Group { Mesh = mesh, Material = material, Places = new List<Matrix4x4>(AtOnce), Shadows = s == 0 };
+            }
             Scenery.Firs(new System.Random(11), out Mesh[] trunks, out Mesh[] needles, out Mesh[] plain); // the same four as on the test track
-            for (int i = 0; i < Planting.TreeKinds; i++) { Set(i * 3, trunks[i], look.trunk); Set(i * 3 + 1, needles[i], look.bough); Set(i * 3 + 2, plain[i], look.bough); }
+            for (int i = 0; i < Planting.TreeKinds; i++) { Set(i * 4, trunks[i], look.trunk); Set(i * 4 + 1, needles[i], look.bough); Set(i * 4 + 2, plain[i], look.bough); Set(i * 4 + 3, Scenery.FarFir(60 + i), look.bough); }
             forest._rock = new Material(look.rock) { enableInstancing = true };
             for (int i = 0; i < Planting.RockKinds; i++)
             {
-                Set(Planting.TreeKinds * 3 + i * 2, Scenery.RockShape(new System.Random(900 + i), 1f, 3, out var outside), forest._rock);
-                Set(Planting.TreeKinds * 3 + i * 2 + 1, Scenery.RockShape(new System.Random(900 + i), 1f, 1, out _), forest._rock);
+                Set(Planting.TreeKinds * 4 + i * 2, Scenery.RockShape(new System.Random(900 + i), 1f, 3, out var outside), forest._rock);
+                Set(Planting.TreeKinds * 4 + i * 2 + 1, Scenery.RockShape(new System.Random(900 + i), 1f, 1, out _), forest._rock);
                 forest._hulls[i] = Scenery.Hull(outside);
                 Physics.BakeMesh(forest._hulls[i].GetInstanceID(), true);
             }
@@ -172,6 +187,7 @@ namespace Offroad
         private void Store(Post post)
         {
             post.Object.SetActive(false);
+            post.Object.transform.position = 1000f * Vector3.down; // out of reach of a winch that still has it in a list
             _store[post.Store].Push(post);
             Standing--;
         }
@@ -195,7 +211,7 @@ namespace Offroad
             foreach (Group g in _groups) g.Places.Clear();
             Vector3 eye = view.transform.position, truck = follow.position;
             GeometryUtility.CalculateFrustumPlanes(view, _sides);
-            float shadows = QualitySettings.renderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset own ? own.shadowDistance
+            float shade = QualitySettings.renderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset own ? own.shadowDistance
                 : GraphicsSettings.currentRenderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset usual ? usual.shadowDistance : 0f;
             // As the levels of the test track: by the part of the picture's height that a tree of 10 m takes.
             float full = 10f * QualitySettings.lodBias / (2f * Mathf.Tan(view.fieldOfView * 0.5f * Mathf.Deg2Rad));
@@ -206,7 +222,8 @@ namespace Offroad
                     float dx = item.Foot.x - truck.x, dz = item.Foot.z - truck.z, out2 = dx * dx + dz * dz;
                     if (out2 >= End * End) continue;
                     float away = Vector3.Distance(eye, item.Foot), high = item.Rock ? item.Size : 10f * item.Size;
-                    if (away > shadows + 15f && !In(item.Foot + Vector3.up * high * 0.5f, high * 0.6f)) continue; // near ones may throw a shadow into the picture
+                    if (away > only) continue;
+                    if (away > shade + 15f && !In(item.Foot + Vector3.up * high * 0.5f, high * 0.6f)) continue; // near ones may throw a shadow into the picture
                     Matrix4x4 at = item.Matrix;
                     if (out2 > (End - Fade) * (End - Fade))
                     {
@@ -215,9 +232,17 @@ namespace Offroad
                     }
                     Drawn++;
                     float share = full * item.Size / Mathf.Max(away, 0.1f);
-                    if (item.Rock) { _groups[Planting.TreeKinds * 3 + item.Kind * 2 + (share > 0.36f ? 0 : 1)].Places.Add(at); continue; }
-                    if (share > 0.07f) _groups[item.Kind * 3].Places.Add(at);
-                    _groups[item.Kind * 3 + (share > 0.18f ? 1 : 2)].Places.Add(at);
+                    int set = sparing && away > shade + 30f ? Kinds : 0;
+                    if (item.Rock) { _groups[set + Planting.TreeKinds * 4 + item.Kind * 2 + (share > 0.36f ? 0 : 1)].Places.Add(at); continue; }
+                    if (share > 0.07f) _groups[set + item.Kind * 4].Places.Add(at);
+                    if (varied)
+                    {
+                        // From its size alone, whatever is loaded.
+                        float wide = 1f + (Mathf.Repeat(item.Size * 977f, 1f) - 0.5f) / 3f;
+                        at.SetColumn(0, at.GetColumn(0) * wide);
+                        at.SetColumn(2, at.GetColumn(2) * wide);
+                    }
+                    _groups[set + item.Kind * 4 + (share > 0.18f ? 1 : share > far ? 2 : 3)].Places.Add(at);
                 }
             Triangles = 0;
             Orders = 0;
@@ -225,11 +250,14 @@ namespace Offroad
             foreach (Group g in _groups)
             {
                 Triangles += g.Places.Count * (long)(g.Mesh.GetIndexCount(0) / 3);
-                var order = new RenderParams(g.Material) { worldBounds = bounds, shadowCastingMode = ShadowCastingMode.On, receiveShadows = true };
+                var order = new RenderParams(g.Material) { worldBounds = bounds, shadowCastingMode = g.Shadows && shadows ? ShadowCastingMode.On : ShadowCastingMode.Off, receiveShadows = true };
                 for (int first = 0; first < g.Places.Count; first += AtOnce, Orders++)
                     Graphics.RenderMeshInstanced(order, g.Mesh, 0, g.Places, Mathf.Min(AtOnce, g.Places.Count - first), first);
             }
         }
+
+        /// <summary>For the test: needles of a tree, 0 near, 1 plain, 2 far.</summary>
+        public Mesh Needles(int kind, int how) => _groups[kind * 4 + 1 + how].Mesh;
 
         private bool In(Vector3 middle, float radius)
         {

@@ -122,6 +122,39 @@ namespace Offroad
             needles = green.Build(plain ? "Needles, plain" : "Needles");
         }
 
+        /// <summary>On trial: a fir far away, eight skirts of the same boughs instead of 72 single ones, a quarter of the triangles. Same height and width.</summary>
+        internal static Mesh FarFir(int seed)
+        {
+            var random = new System.Random(seed);
+            float R(float a, float b) => a + (float)random.NextDouble() * (b - a);
+            const int skirts = 8, sides = 4;
+            var green = new MeshBuilder();
+            for (int w = 0; w < skirts; w++)
+            {
+                float t = w / (skirts - 0.7f), y = Mathf.Lerp(2.9f, 9.3f, Mathf.Pow(t, 0.9f)), reach = Mathf.Lerp(3.0f, 0.55f, Mathf.Pow(t, 0.85f)) * R(0.86f, 1.12f), start = R(0f, 360f);
+                float fall = Mathf.Lerp(1.3f, 0.8f, t); // over the skirt below, so that no sky shows between them
+                for (int b = 0; b < sides; b++)
+                {
+                    Quaternion turn = Quaternion.Euler(0f, start + b * 360f / sides, 0f);
+                    float length = reach * R(0.85f, 1.12f);
+                    Vector3 normal = (turn * Vector3.forward * 0.55f + Vector3.up * 0.85f).normalized, side = turn * Vector3.right;
+                    Vector3 inner = Vector3.up * (y + 0.25f) + turn * Vector3.forward * 0.1f, outer = Vector3.up * (y - fall) + turn * Vector3.forward * length;
+                    int first = green.Vertex(inner - side * length * 0.3f, normal, new Vector2(0f, 0.1f));
+                    green.Vertex(inner + side * length * 0.3f, normal, new Vector2(1f, 0.1f));
+                    green.Vertex(outer + side * length * 0.85f, normal, new Vector2(1f, 1f));
+                    green.Vertex(outer - side * length * 0.85f, normal, new Vector2(0f, 1f));
+                    green.Quad(first, first + 1, first + 2, first + 3);
+                }
+            }
+            for (int i = 0; i < 2; i++) // the tip
+            {
+                Quaternion turn = Quaternion.Euler(0f, i * 90f, 0f);
+                Vector3 side = turn * Vector3.right * 0.38f, up = Vector3.up * 1.5f, at = Vector3.up * 8.9f, n = (turn * Vector3.forward + Vector3.up).normalized;
+                green.Quad(green.Vertex(at - side, n, Vector2.zero), green.Vertex(at + side, n, Vector2.right), green.Vertex(at + side + up, n, Vector2.one), green.Vertex(at - side + up, n, Vector2.up));
+            }
+            return green.Build("Needles, far");
+        }
+
         /// <summary>A lumpy boulder; its shape is also its collider.</summary>
         public static void Rock(Transform parent, Vector3 at, float size, int seed, Material material, Surface surface, bool solid = true)
         {

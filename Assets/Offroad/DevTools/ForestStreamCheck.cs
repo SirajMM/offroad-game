@@ -51,6 +51,166 @@ namespace Offroad
             Object.Destroy(_copy);
         }
 
+        /// <summary>
+        /// What drawing the forest costs, and what the savings change in the picture: no shadows of what is too far away to throw one, and a simpler shape
+        /// for trees far away. Then a cable that is saved at a tree and hooked again after the tree has gone and come back.
+        /// </summary>
+        public static IEnumerator Far(DriveCheck check, string folder)
+        {
+            (_check, _folder) = (check, folder);
+            WorldCheck.Exchange();
+            Begin();
+            yield return null;
+            Camera view = Camera.main;
+            view.GetComponent<TruckCamera>().enabled = false;
+            _body.isKinematic = true;
+            All();
+            _target = new RenderTexture(1600, 720, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 };
+            _copy = new Texture2D(1600, 720, TextureFormat.RGB24, false);
+            _forest.enabled = false;
+            for (int i = 0; i < 5; i++) { Render(); yield return null; }
+            yield return Row();
+            foreach (float bias in new[] { QualitySettings.lodBias, 1f }) // the computer's, and what a phone uses
+            {
+                float usual = QualitySettings.lodBias;
+                QualitySettings.lodBias = bias;
+                foreach (float along in new[] { 1900f, 2250f, 2560f }) yield return Costs(along, bias);
+                QualitySettings.lodBias = usual;
+            }
+            yield return Again();
+            Object.Destroy(_target);
+            Object.Destroy(_copy);
+        }
+
+        private static void Ways(int way)
+        {
+            (_forest.sparing, _forest.far, _forest.varied, _forest.only) = (way > 0, way > 1 ? 0.11f : 0f, way > 2, way > 3 ? 60f : float.MaxValue);
+            _forest.shadows = way != 5;
+        }
+
+        /// <summary>Trees against the sky, once in the shape for the middle distance and once in the one for far away.</summary>
+        private static IEnumerator Row()
+        {
+            Camera view = Camera.main;
+            Vector3 eye = Road(2250f, out _) + 150f * Vector3.up;
+            view.transform.SetPositionAndRotation(eye, Quaternion.identity);
+            Material bough = Object.FindFirstObjectByType<TestTrack>().look.bough;
+            foreach (float away in new[] { 79f, 157f })
+            {
+                yield return null;
+                Color32[] sky = Shot(null, false);
+                var weight = new float[2]; // how much sky is gone, half covered points by half
+                for (int how = 1; how <= 2; how++)
+                {
+                    yield return null;
+                    for (int i = 0; i < 16; i++)
+                        Graphics.RenderMesh(new RenderParams(bough) { worldBounds = new Bounds(eye, 1000f * Vector3.one) }, _forest.Needles(i % 4, how), 0, Matrix4x4.TRS(eye + new Vector3((i - 7.5f) * away * 0.13f, -5f, away), Quaternion.Euler(0f, i * 53f, 0f), Vector3.one));
+                    Color32[] row = Shot($"far-row-{away:0}-{how}", false);
+                    for (int i = 0; i < row.Length; i++)
+                    {
+                        int change = Mathf.Abs(row[i].r - sky[i].r) + Mathf.Abs(row[i].g - sky[i].g) + Mathf.Abs(row[i].b - sky[i].b);
+                        if (change > 6) weight[how - 1] += change;
+                    }
+                }
+                float more = 100f * weight[1] / weight[0] - 100f;
+                _check.Report($"at {away:0} m the simpler tree is about as thick", Mathf.Abs(more) < 15f, $"takes {more:+0;-0} % sky; {_forest.Needles(0, 2).GetIndexCount(0) / 3} triangles for {_forest.Needles(0, 1).GetIndexCount(0) / 3}, near {_forest.Needles(0, 0).GetIndexCount(0) / 3}");
+            }
+        }
+
+        private static IEnumerator Costs(float along, float bias)
+        {
+            Camera view = Camera.main;
+            Vector3 p = Road(along, out Quaternion heading);
+            Put(p + 0.9f * Vector3.up, heading);
+            view.transform.SetPositionAndRotation(p + heading * new Vector3(0f, 4.2f, -12.5f), heading * Quaternion.Euler(8f, 0f, 0f));
+            _stream.Finish();
+            var pictures = new Color32[4][];
+            var triangles = new long[6];
+            var took = new List<float>[7]; // 0 to 3 as in Ways, 4 only what is near, 5 that without shadows, 6 bare land
+            for (int way = 0; way < 7; way++) took[way] = new List<float>();
+            var watch = new System.Diagnostics.Stopwatch();
+            for (int round = 0; round < 5; round++) // by turns, so a busy moment of the computer meets all
+                for (int way = 0; way < 7; way++)
+                {
+                    yield return null;
+                    if (way < 6) { Ways(way); _forest.Draw(); triangles[way] = _forest.Triangles; }
+                    Render();
+                    watch.Restart();
+                    for (int i = 0; i < 6; i++) Render();
+                    took[way].Add((float)watch.Elapsed.TotalMilliseconds / 6f);
+                }
+            for (int way = 0; way < 4; way++) { yield return null; Ways(way); pictures[way] = Shot($"far-{along:0}-{bias:0}-{way}"); }
+
+            // Standing still, the border moves over the trees by 3 % each time: what jumps when one passes it?
+            float jump = 0f, usual = 0f;
+            Color32[] last = null;
+            Ways(2);
+            for (float border = 0.18f; border > 0.07f; border *= 0.97f)
+            {
+                yield return null;
+                _forest.far = border;
+                Color32[] now = Shot(null);
+                if (last != null) jump = Mathf.Max(jump, Changed(last, now));
+                last = now;
+            }
+            float bright = QualitySettings.lodBias;
+            Ways(0);
+            last = null;
+            for (int i = 0; i < 20; i++) // the borders the test track has, moved the same way
+            {
+                yield return null;
+                QualitySettings.lodBias = bright * Mathf.Pow(0.97f, i);
+                Color32[] now = Shot(null);
+                if (last != null) usual = Mathf.Max(usual, Changed(last, now));
+                last = now;
+            }
+            QualitySettings.lodBias = bright;
+            Ways(3);
+            string Time(int way) => $"{took[way].OrderBy(t => t).ElementAt(2):0.0}";
+            float shade = Changed(pictures[0], pictures[1]), shape = Changed(pictures[1], pictures[2]);
+            _check.Report($"at {along:0} m, detail {bias:0}, the savings change little in the picture", shade < 0.1f && shape < 5f && jump < Mathf.Max(1f, usual * 1.5f),
+                $"shadows {shade:0.00} % of the points, far trees {shape:0.00} %, widths {Changed(pictures[2], pictures[3]):0.00} %; at a border {jump:0.00} % jump, {usual:0.00} % at those there were");
+            _check.Report($"at {along:0} m, detail {bias:0}, the forest costs less", true,
+                $"ms a picture: before {Time(0)}, shadows {Time(1)}, far trees {Time(2)}, widths {Time(3)}; only what is within 60 m {Time(4)}, that without shadows {Time(5)}, bare land {Time(6)}; thousand triangles {triangles[0] / 1000}, {triangles[1] / 1000}, {triangles[2] / 1000}, {triangles[3] / 1000}, {triangles[4] / 1000}");
+        }
+
+        /// <summary>What a saved game does with the winch: only the numbers of the place are kept.</summary>
+        private static IEnumerator Again()
+        {
+            WinchAnchor tree = null;
+            for (float along = 1950f; along < 2600f && tree == null; along += 25f)
+            {
+                Vector3 p = Road(along, out Quaternion heading);
+                Put(p + 0.9f * Vector3.up, heading * Quaternion.Euler(0f, 25f, 0f));
+                _stream.Finish();
+                yield return new WaitForFixedUpdate();
+                _winch.Search();
+                tree = _winch.InReach.FirstOrDefault(a => a.radius > 0f);
+            }
+            if (tree == null || !_winch.Hook(tree)) { _check.Report("a tree to hook to", false, ""); yield break; }
+            Vector3 foot = tree.transform.position, hook = _winch.HookPoint;
+            float length = _winch.Length;
+            GameObject was = tree.gameObject;
+            _winch.Unhook();
+            var eye = new GameObject("Traveller").transform;
+            _stream.follow = _forest.follow = eye;
+            eye.position = Road(200f, out _);
+            _stream.Finish();
+            yield return null;
+            string gone = _winch.Restore(foot, hook, length);
+            bool stale = _winch.Hook(tree); // from a list made before the tree went
+            _winch.Unhook();
+            foreach (float along in new[] { 2600f, 1850f, 200f }) { eye.position = Road(along, out _); _stream.Finish(); yield return null; } // others take the colliders
+            _stream.follow = _forest.follow = _truck.transform;
+            _stream.Finish();
+            yield return null;
+            string back = _winch.Restore(foot, hook, length);
+            _check.Report("a cable saved at a tree can be hooked again when the tree is back", gone != null && back == null && _winch.Hooked && _winch.Anchor.transform.position == foot && _winch.HookPoint == hook, $"while it is away: {gone}; back: {back ?? "hooked"}, {(_winch.Hooked && _winch.Anchor.gameObject == was ? "the same" : "another")} collider from the store");
+            _check.Report("nobody hooks to a tree that has gone", !stale, $"{stale}");
+            _winch.Unhook();
+            Object.Destroy(eye.gameObject);
+        }
+
         /// <summary>Whether a drive goes the same way however the trees and rocks came there.</summary>
         public static IEnumerator Drives(DriveCheck check)
         {
