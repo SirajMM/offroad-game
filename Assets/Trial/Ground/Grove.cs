@@ -48,6 +48,7 @@ namespace Offroad.Trial
         private readonly float[] _away;
         private readonly float[] _outline, _full;
         private bool _lastWhole;
+        private int _broken;
 
         /// <summary>For the test only: far trees on their whole sheet and in no order, as before. The picture must be the same.</summary>
         public static bool Whole;
@@ -176,6 +177,7 @@ namespace Offroad.Trial
             var told = new System.Text.StringBuilder($"{all} trees");
             for (int k = 0; k < _kinds.Length; k++) told.Append($", {each[k]} {_kinds[k].Name} ({Count(_kinds[k].Needles) + Count(_kinds[k].Wood)} triangles, plain {Count(_kinds[k].PlainNeedles) + Count(_kinds[k].PlainWood)})");
             told.Append($"; far pictures {_sides.width} x {_sides.height}, {Needed * 100f:0} % of a sheet is painted");
+            if (_broken > 0) told.Append($"; {_broken} CORNERS WITHOUT A PLACE");
             Told = told.ToString();
         }
 
@@ -228,6 +230,7 @@ namespace Offroad.Trial
                     {
                         Vector3 p = Vector3.Lerp(from, to, s / (float)steps);
                         float need = new Vector2(p.x, p.z).magnitude * 2f / size.x + more * 2f, row = Mathf.Clamp01((p.y + size.z) / size.y) * (Rows - 1);
+                        if (float.IsNaN(need + row)) { _broken++; continue; } // a corner that is nowhere is not drawn either
                         int low = Mathf.Min((int)row, Rows - 2);
                         float lacks = need - Mathf.Lerp(_outline[first + low], _outline[first + low + 1], row - low);
                         if (lacks <= 0f) continue;
