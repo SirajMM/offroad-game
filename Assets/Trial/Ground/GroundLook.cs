@@ -327,6 +327,19 @@ namespace Offroad.Trial
             Ready = false;
         }
 
+        /// <summary>
+        /// The ground is drawn after truck, plants and trees, because a point of it costs more than one of any of them: what they cover is then not worked out.
+        /// Before the dark rounds below things (2470), which are laid over it. Changes no picture.
+        /// </summary>
+        public const int GroundLast = 2460;
+
+        /// <summary>For the test that compares both ways.</summary>
+        public void DrawGround(int queue)
+        {
+            foreach ((Renderer _, Material today, Material fresh) in _land) fresh.renderQueue = queue;
+            foreach (MudSkin mud in _muds) mud.Queue(queue);
+        }
+
         private bool Has(GroundPart part) => (Shown & part) != 0;
 
         /// <summary>What stands round each patch of mud, drawn once, for its water to show.</summary>

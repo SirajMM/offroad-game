@@ -44,6 +44,8 @@ namespace Offroad.Trial
         public int Version { get; private set; }
         public CellRange Newest { get; private set; }
 
+        public void Queue(int queue) { _near.renderQueue = queue; _far.renderQueue = queue; }
+
         public MudSkin(MudField mud, Material skin, Material stamp)
         {
             _mud = mud;
