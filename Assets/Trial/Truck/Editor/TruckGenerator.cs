@@ -18,9 +18,9 @@ namespace Offroad.Trial
         private static readonly int[] BodyPicture = { 2048, 1024, 512, 0 }, CabinPicture = { 1024, 512 };
         // Part of the height of the screen at which the next step takes over, for a view of 60 degrees and a detail bias of 1.
         // With the size below: 17 m, 56 m, 145 m, gone at 900 m.
-        private static readonly float[] Steps = { 0.42f, 0.13f, 0.05f, 0.008f };
+        private static readonly float[] Steps = { 0.42f, 0.0909f, 0.0316f, 0.008f };
         // The cab inside has steps of its own: the full one only for an eye in the cab or close to a window, 3 m; the simple one to 56 m.
-        private static readonly float[] CabinSteps = { 0.60f, 0.034f };
+        private static readonly float[] CabinSteps = { 0.60f, 0.0238f };
         private const float Size = 8.4f, CabinSize = 2.2f;
 
         [MenuItem("Offroad/Trial/Build the truck prototype")]

@@ -188,8 +188,8 @@ namespace Offroad.Trial
                     if (_trials == null && Time.unscaledTime >= _asked) { _asked = Time.unscaledTime + 2f; _trials = FindFirstObjectByType<DriveTrials>(); }
                     display.Read(_truck, _winch, _trials != null ? _trials.Tank : null);
                 }
-                // From 56 m on there is no cab behind the panes.
-                CabLight.Follow(transform, eye != null && (eye.transform.position - transform.position).sqrMagnitude < 60f * 60f);
+                // From 80 m on there is no cab behind the panes.
+                CabLight.Follow(transform, eye != null && (eye.transform.position - transform.position).sqrMagnitude < 85f * 85f);
             }
             Soil();
         }

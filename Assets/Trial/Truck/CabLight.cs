@@ -17,9 +17,9 @@ namespace Offroad.Trial
             new Pane { At = new Vector3(1.08f, 1.79f, 1.20f), In = Vector3.left, Area = 0.56f }, new Pane { At = new Vector3(0f, 1.95f, 0.45f), In = Vector3.forward, Area = 0.36f },
         };
         /// <summary>Of the light that falls on dash, seats, floor and walls they give back so much; the inside of the cab has so many m2. Judgement.</summary>
-        private const float Back = 0.22f, Surface = 17f, Through = 0.85f;
+        private const float Back = 0.28f, Surface = 17f, Through = 0.85f;
         /// <summary>An eye in the cab gets used to it, the picture has one brightness for inside and outside: the light within is raised by so much. Judgement.</summary>
-        private const float Raised = 2.6f;
+        private const float Raised = 3.2f;
 
         private static readonly int X = Shader.PropertyToID("_CabX"), Y = Shader.PropertyToID("_CabY"), Z = Shader.PropertyToID("_CabZ"), Sky = Shader.PropertyToID("_CabSky"), Sides = Shader.PropertyToID("_CabSides"), Ground = Shader.PropertyToID("_CabGround"),
             Room = Shader.PropertyToID("_CabRoom"), RoomSun = Shader.PropertyToID("_CabRoomSun"), Spot = Shader.PropertyToID("_CabSpot"), SpotLight = Shader.PropertyToID("_CabSpotLight"), Outside = Shader.PropertyToID("_CabOutside");
@@ -90,7 +90,7 @@ namespace Offroad.Trial
         }
 
         /// <summary>What comes back from olive paint, leather and grey cloth is a little warm.</summary>
-        private static readonly Color Paint = new Color(1.05f, 1f, 0.86f);
+        private static readonly Color Paint = new Color(1.02f, 1f, 0.92f);
 
         /// <summary>Where a ray through the middle of a pane meets the dash, or else the inside of the cab.</summary>
         private static Vector3 Lands(Vector3 from, Vector3 way)

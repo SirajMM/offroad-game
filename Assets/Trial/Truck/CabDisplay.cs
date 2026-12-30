@@ -169,11 +169,11 @@ namespace Offroad.Trial
         /// <summary>Fuel, between the lower halves of the two large dials: eight fields from E to F. The last field but one lights amber, the last one red.</summary>
         private void Gauge(int left)
         {
-            const float y = -0.0480f, step = 0.0046f, half = 0.0019f, high = 0.0036f;
+            const float y = -0.0480f, step = 0.0058f, half = 0.0024f, high = 0.0043f;
             Color colour = left <= GaugeParts / 16 ? Red : left <= GaugeParts / 8 ? Amber : Ink;
-            Word("FUEL", 0f, y + 0.0092f, 0.0026f, Ink * 0.6f);
-            Sign('E', -4f * step - 0.0034f, y, 0.0034f, left <= GaugeParts / 8 ? colour : Ink);
-            Sign('F', 4f * step + 0.0034f, y, 0.0034f, Ink);
+            Word("FUEL", 0f, y + 0.0100f, 0.0030f, Ink * 0.6f);
+            Sign('E', -4f * step - 0.0040f, y, 0.0042f, left <= GaugeParts / 8 ? colour : Ink);
+            Sign('F', 4f * step + 0.0040f, y, 0.0042f, Ink);
             for (int i = 0; i < 8; i++)
             {
                 float x = (i - 3.5f) * step, full = Mathf.Clamp01((left - i * GaugeParts / 8f) / (GaugeParts / 8f));

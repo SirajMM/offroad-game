@@ -89,7 +89,7 @@ namespace Offroad.Trial
             s.Note("floor");
         }
 
-        /// <summary>From 56 m on there is no cab behind the panes, so they are dark and closed; that also saves a layer one has to look through.</summary>
+        /// <summary>From 80 m on there is no cab behind the panes, so they are dark and closed; that also saves a layer one has to look through.</summary>
         private static Skin Glass(Sculpt s) => s.Level < 2 ? Skin.Pane : Skin.Shut;
 
         private static void Walls(Sculpt s)

@@ -63,6 +63,7 @@ namespace Offroad.Trial
             int none = display.Tank, plain = display.GetComponent<MeshFilter>().sharedMesh.vertexCount;
             Options.Set(Option.FuelTank, 1);
             check.Report("the tank can be switched on", trials != null && trials.Tank != null, "");
+            if (trials == null || trials.Tank == null) yield break;
             float used = trials.Tank.Used;
             var said = new List<int>();
             foreach (float gone in new[] { 0f, 150f, 265f, 299.9f, 300f })
@@ -76,7 +77,7 @@ namespace Offroad.Trial
                 view.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(t.TransformPoint(display.panel) - eye));
                 view.fieldOfView = 50f;
                 yield return Settle(ground);
-                Picture(view, Path.Combine(folder, $"cab-gauge-{(gone == 150f ? "half" : "low")}.png"));
+                Picture(ground, view, Path.Combine(folder, $"cab-gauge-{(gone == 150f ? "half" : "low")}.png"));
                 Stand(places[0]);
             }
             int drawn = display.GetComponent<MeshFilter>().sharedMesh.vertexCount;
@@ -105,11 +106,11 @@ namespace Offroad.Trial
                     CabLight.Wanted = false;
                     yield return null;
                     yield return null;
-                    (float low, float middle, float spread) before = Darkness(Picture(view, Path.Combine(folder, $"cab-{place.Name}-{name}-before.png")), place.Name);
+                    (float low, float middle, float spread) before = Darkness(Picture(ground, view, Path.Combine(folder, $"cab-{place.Name}-{name}-before.png")), place.Name);
                     CabLight.Wanted = true;
                     yield return null;
                     yield return null;
-                    (float low, float middle, float spread) after = Darkness(Picture(view, Path.Combine(folder, $"cab-{place.Name}-{name}.png")), place.Name);
+                    (float low, float middle, float spread) after = Darkness(Picture(ground, view, Path.Combine(folder, $"cab-{place.Name}-{name}.png")), place.Name);
                     Debug.Log($"DRIVECHECK cab {name}, {place.Name}: darkest twentieth {after.low:0.0} of 255 (before {before.low:0.0}), middle {after.middle:0.0} ({before.middle:0.0}), spread {after.spread:0.00} ({before.spread:0.00})");
                     if (place.Name != "corner" || name == "night") continue;
                     check.Report($"corner by {name}: not black", after.low > 2.5f, $"darkest twentieth {after.low:0.0} of 255");
@@ -127,11 +128,11 @@ namespace Offroad.Trial
             CabLight.Wanted = false;
             yield return null;
             yield return null;
-            Color32[] a = Picture(view, null);
+            Color32[] a = Picture(ground, view, null);
             CabLight.Wanted = true;
             yield return null;
             yield return null;
-            Color32[] b = Picture(view, null);
+            Color32[] b = Picture(ground, view, null);
             int other = 0;
             for (int i = 0; i < a.Length; i++) if (Math.Abs(a[i].r - b[i].r) + Math.Abs(a[i].g - b[i].g) + Math.Abs(a[i].b - b[i].b) > 24) other++;
             check.Report("the light of the cab changes nothing outside", other < a.Length / 500, $"{other} of {a.Length} points");
@@ -156,8 +157,9 @@ namespace Offroad.Trial
             return (light[light.Count / 20], middle, (light[light.Count * 9 / 10] - light[light.Count / 10]) / Mathf.Max(1f, middle));
         }
 
-        private static Color32[] Picture(Camera view, string file)
+        private static Color32[] Picture(GroundLook ground, Camera view, string file)
         {
+            ground.Draw(); // plants are there only for the picture they are drawn for
             var target = new RenderTexture(Wide, High, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 };
             var copy = new Texture2D(Wide, High, TextureFormat.RGB24, false);
             view.targetTexture = target;
