@@ -119,7 +119,11 @@ namespace Offroad
             float above = 0f;
             for (_angle = 0f; _angle < 60f; _angle += Turn * Time.fixedDeltaTime)
             {
-                plate.MoveRotation(Quaternion.Euler(0f, 0f, -_angle)); // the left side goes up
+                // The left side goes up, turning about a line in its surface. The tyres take the ground as standing still: turned about its own middle the surface would also
+                // slide to the side, the wheels would hold against that, and push the ring of a trailer down the slope.
+                Quaternion turn = Quaternion.Euler(0f, 0f, -_angle);
+                plate.MoveRotation(turn);
+                plate.MovePosition(Middle + 0.5f * Vector3.up - turn * (0.5f * Vector3.up));
                 _truck.Input = held;
                 yield return step;
                 above = 0f;
