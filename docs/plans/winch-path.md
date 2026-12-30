@@ -23,7 +23,7 @@ In Unity, test `winch-path`, a post beside the straight way:
 |---|---|---|
 | Cable inside the post | 25 cm, right through | 0.4 cm |
 | Jump of the pull when it touches | - | None |
-| Way the truck is pulled close to the post | Towards the hook | Towards the post |
+| Way the truck is pulled close to the post | 12 degrees to the side, to the hook | 16 degrees, to the post |
 
 The truck itself comes out only 2 cm elsewhere: it rolls on its wheels, and those lead it more than the cable does.
 

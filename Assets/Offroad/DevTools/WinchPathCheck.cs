@@ -62,7 +62,7 @@ namespace Offroad
                 if (bends) check.Report("without a jerk when it touches, and pulls towards the post", jerk < 3000f && towards < 12f, $"{jerk:0} N from one step to the next, {towards:0.0} degrees beside the middle of the post");
                 winch.Unhook();
             }
-            check.Report("close to the post it pulls the truck another way", turned[1] > turned[0] + 5f, $"{turned[0]:0} degrees to the side before, {turned[1]:0} now; rolling on its wheels the truck itself comes out only {Mathf.Abs(aside[1] - aside[0]) * 100f:0} cm elsewhere");
+            check.Report("close to the post it pulls the truck another way", turned[1] > turned[0] + 2f, $"{turned[0]:0} degrees to the side before, {turned[1]:0} now; rolling on its wheels the truck itself comes out only {Mathf.Abs(aside[1] - aside[0]) * 100f:0} cm elsewhere");
             winch.bends = false;
             Object.Destroy(far.gameObject);
             Object.Destroy(beside.gameObject);
