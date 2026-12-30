@@ -33,6 +33,7 @@ namespace Offroad
                     var track = Object.FindFirstObjectByType<TestTrack>();
                     foreach (MonoBehaviour part in track.GetComponents<MonoBehaviour>()) if (part != track) part.enabled = false;
                     foreach (Transform child in track.transform) if (child != truck.transform && child.GetComponentInChildren<ReflectionProbe>() == null) child.gameObject.SetActive(false);
+                    foreach (MudField mud in Object.FindObjectsByType<MudField>(FindObjectsSortMode.None)) mud.gameObject.SetActive(false); // they do not hang under the track
                     land = Land.CreateFord(track.grounds.Copy(), out brook);
                     var root = new GameObject("Ford").transform;
                     LandMesh.Build(root, land, new Rect(-9000f, -9000f, 1f, 1f), track.look.land);
