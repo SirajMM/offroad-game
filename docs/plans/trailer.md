@@ -33,7 +33,7 @@ together moves their contact into this class too; then the trailer gets those ty
 - RECOVER takes the truck off the trailer, and the player is told. So does everything else that puts the truck somewhere else.
 - With ruts along the routes switched on, its wheels press the land and roll in what the truck has pressed, by the same code (`WheelOnGround`).
 - It is kept in a file of its own, `trailer.save`, beside the [progress](../save-system.md): place, load, wheels, and coupled or not. A coupled one is kept as it
-  stands to the truck. The truck is set down with the pull of the trailer, so neither jumps. A broken file puts the trailer beside the start; one of a
+  stands to the truck. `GameSave` writes both files in the same moment. The truck is set down with the pull of the trailer, so neither jumps. A broken file puts the trailer beside the start; one of a
   newer game is left alone.
 - Loaded and alone on a slope of 15 degrees, nose up, it tips back onto its tail: its weight is then behind its axles (worked out: from 12 degrees on). A real one needs a support there.
 

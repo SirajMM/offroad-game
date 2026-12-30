@@ -28,3 +28,11 @@ that slides, the cable that lies against trunks, water. All are switched off; wa
 | Saved and loaded with trailer, slid stone and bent cable | Back to 0.000 mm |
 | A delivery through the pages with every trial switched on | Paid. The trailer stood at the depot and was not towed: no job uses one |
 
+## Tests on the computer
+
+Without Unity all pass. In Unity these 28 groups pass: `vehicle` (`d65aef70`, the same drive as before), `borders`, `scene`, `drive`, `winch`, `real`, `beams`, `tyres`, `tracks`, `axles-drive`, `winch-path`, `ford`,
+`water`, `joined`, `ruts-joined`, `axles-joined`, `giving-joined`, `interface`, `interface-trailer`, `interface-whole`, `save-stand`, `save-winch`, `save-load`, `save-restarts`,
+`save-bent`, `save-joined`, `trailer`, `loose`. Not run again here: the routes, the other jobs, soil, cameras, daylight and sound; nothing of them was changed since the round before.
+
+- **Not steady:** on a busy computer the headless test that compares the cost of the sounds fails now and then (79 % of the engine when quiet, 102 % when busy). It measures time.
+- **Hung once** before a test had begun, reason not known; the group passed when run again.
