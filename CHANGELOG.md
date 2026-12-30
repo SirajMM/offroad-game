@@ -4,6 +4,11 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **Fixed on phones: the game keeps adapting its resolution after "New game",** instead of staying at one until the app is started again. Loading is no longer counted as slow, so a new game does not begin
+  less sharp than the last one ended.
+- **Fixed on phones: no white ball under the truck in the menu.** Behind the loading page each effect sends out one grain, so that the phone has drawn it once; now it is taken away again.
+- **Fixed, in test builds only: white points on the new ground and the new truck** that the glow made into balls of light. They came from pixels at the edge of flat triangles, up to 30,000 times as bright as they
+  should be, and from the sun mirrored in rivets, handles and lamp glasses.
 - **Trees give way where they hide the truck, on trial and switched off** (part of C10). A line in the settings of development builds. Only the picture changes: the tree keeps its body, its shadow and its use for
   the winch. Trunks no longer pull the camera close. Not measured on a phone.
 - **Fixed, in test builds only:** truck and air were heard twice since two branches were joined on 30 December. Not in `main`.
