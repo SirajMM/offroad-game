@@ -103,6 +103,10 @@ namespace Offroad.Core
         /// <summary>Loads for which the loss of grip is believed, as a share of the reference load. Outside of them it stays as at the limit.</summary>
         public const float LeastLoad = 0.5f, MostLoad = 4f;
 
+        // What the trial of it uses, docs/plans/tyres.md. The loss is from a published curve through measurements of truck tyres on dry concrete.
+        // The load is that on a wheel of the loaded truck, 12.4 t on six: with it our stops and climbs were compared with published ones.
+        public const float PublishedLoss = 0.179f, ComparedLoad = 12400f * Mathx.Gravity / 6f;
+
         /// <summary>A wheel sinks deeper with its load up to this many times the usual one.</summary>
         private const float HeaviestSink = 1.6f;
 

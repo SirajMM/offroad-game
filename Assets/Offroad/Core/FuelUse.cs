@@ -1,7 +1,7 @@
 namespace Offroad.Core
 {
     /// <summary>
-    /// How much diesel the engine burns, read from how fast it turns and how hard it is asked to pull. A reading only: there is no tank, nothing gets lighter and nothing stops. That comes with A10.
+    /// How much diesel the engine burns, read from how fast it turns and how hard it is asked to pull. A reading only: nothing gets lighter and nothing stops. <see cref="FuelTank"/> adds it up.
     /// The gas in the cylinders has to turn the clutch and also overcome the engine's own drag, so fuel burns at idle too, although nothing comes out of the engine then.
     /// </summary>
     public static class FuelUse
