@@ -145,7 +145,7 @@ namespace Offroad
                 {
                     Vector3 p = r.position;
                     Place at = _land.At(p.x, p.z);
-                    (trip.Strain, trip.Worst) = (Mathf.Max(trip.Strain, cargo.Strain), $"at {at.Along:0} m of {_land.Routes[at.Route].Name}, {_truck.Speed:0.0} m/s, trailer {Trailer.NoseUp:0} degrees up");
+                    (trip.Strain, trip.Worst) = (Mathf.Max(trip.Strain, cargo.Strain), $"{(at.Route < 0 || OnField(p) ? "on the field" : $"at {at.Along:0} m of {_land.Routes[at.Route].Name}")}, {_truck.Speed:0.0} m/s, trailer {Trailer.NoseUp:0} degrees up");
                     if (cargo.Condition < trip.Whole - 0.1f) Debug.Log($"DRIVECHECK cargo {cargo.Condition * 100f:0} % whole, strain {cargo.Strain:0.00} {trip.Worst}, truck {Mathf.Asin(t.forward.y) * Mathf.Rad2Deg:0} degrees up, wheels down {Enumerable.Range(0, Trailer.WheelCount).Count(i => Trailer.Wheels[i].Grounded)}");
                     trip.Whole = Mathf.Min(trip.Whole, cargo.Condition);
                 }
