@@ -105,6 +105,12 @@ namespace Offroad
             yield return Texts.LoadPlaces;
             var jobs = new Jobs(_land, cargo.Copy(), (_land.IsLarge ? largeWork : work).Copy());
             foreach (Stop stop in jobs.Stops) routes.Place(stop);
+            if (_land.IsLarge)
+            {
+                var side = new Roadside(transform, _land, look);
+                foreach (Stop stop in jobs.Stops) if (stop.Route < 0) side.Yard(stop); else side.Clearing(stop);
+                side.Posts(_land.Routes[_land.Routes.Length - 1]);
+            }
             yield return Texts.LoadTrees;
             field.Trees();
             LightFromSky();

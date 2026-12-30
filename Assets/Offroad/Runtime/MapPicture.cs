@@ -68,7 +68,8 @@ namespace Offroad
                     Dot(p.x, p.z, 0.8f, new Color(0.36f, 0.24f, 0.14f));
                 }
             }
-            foreach (float radius in new[] { 3.1f, 1.9f }) // dark edge first, colour on top
+            if (land.IsLarge) Roads(land, pixels, w, h);
+            else foreach (float radius in new[] { 3.1f, 1.9f }) // dark edge first, colour on top
                 for (int r = 0; r < land.Routes.Length; r++)
                     for (int i = 0; i < land.Routes[r].Count; i++)
                         Dot(land.Routes[r].X[i], land.Routes[r].Z[i], radius, radius > 2f ? new Color(0.10f, 0.09f, 0.08f) : RouteColors.Of(r));
@@ -77,6 +78,32 @@ namespace Offroad
             texture.SetPixels32(pixels);
             texture.Apply(true, land.IsLarge); // of the large one no second copy is kept: 6 MB
             return texture;
+        }
+
+        /// <summary>The roads with smooth edges: by how far each point is from the middle of the nearest one.</summary>
+        private void Roads(Land land, Color32[] pixels, int w, int h)
+        {
+            const float reach = 3.6f; // points of the picture
+            var near = new float[pixels.Length];
+            for (int i = 0; i < near.Length; i++) near[i] = reach;
+            var whose = new byte[pixels.Length];
+            for (int r = 0; r < land.Routes.Length; r++)
+                for (int i = 0; i < land.Routes[r].Count; i++)
+                {
+                    float cx = (land.Routes[r].X[i] - land.MinX) / Pixel, cz = (land.Routes[r].Z[i] - land.MinZ) / Pixel;
+                    for (int z = Mathf.Max(0, (int)(cz - reach)); z <= Mathf.Min(h - 1, (int)(cz + reach) + 1); z++)
+                    for (int x = Mathf.Max(0, (int)(cx - reach)); x <= Mathf.Min(w - 1, (int)(cx + reach) + 1); x++)
+                    {
+                        float away = Mathf.Sqrt((x - cx) * (x - cx) + (z - cz) * (z - cz));
+                        if (away < near[z * w + x]) (near[z * w + x], whose[z * w + x]) = (away, (byte)r);
+                    }
+                }
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                if (near[i] >= reach) continue;
+                Color c = Color.Lerp(pixels[i], new Color(0.10f, 0.09f, 0.08f), reach - near[i]);
+                pixels[i] = Color.Lerp(c, RouteColors.Of(whose[i]), 2.4f - near[i]);
+            }
         }
 
         private static Texture2D Pointer()
