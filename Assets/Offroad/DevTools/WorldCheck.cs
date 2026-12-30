@@ -110,7 +110,8 @@ namespace Offroad
                 _stream.ForgetWorst();
                 int most = 0, frames = 0, bare = 0;
                 long points = 0;
-                float part = speed < 30f ? 0.4f : 1f, sum = 0f;
+                float part = speed < 30f ? 0.4f : 1f, sum = 0f, off = 0f;
+                string first = "";
                 for (float along = 0f; along < way.Length * part; along += speed * Time.deltaTime)
                 {
                     way.Sample(along, out x, out _, out z, out _, out _);
@@ -120,9 +121,11 @@ namespace Offroad
                     sum += Time.unscaledDeltaTime;
                     most = Mathf.Max(most, _stream.Pieces);
                     points = System.Math.Max(points, _stream.Vertices);
-                    if (frames % 10 == 0 && !Ground(x, z, out _)) bare++;
+                    if (frames % 10 != 0) continue;
+                    if (!Ground(x, z, out float y)) { if (bare++ == 0) first = $", first at {along:0} m: {_stream.Says(x, z)}"; }
+                    else off = Mathf.Max(off, Mathf.Abs(y - _land.Height(x, z)));
                 }
-                _check.Report($"at {speed * 3.6f:0} km/h the ground is always there in time", _stream.Late == 0 && bare == 0, $"{way.Length * part:0} m, {_stream.Made} squares made, {_stream.Late} at the last moment, {bare} times none");
+                _check.Report($"at {speed * 3.6f:0} km/h the ground is always there in time", _stream.Late == 0 && bare == 0 && off < 0.06f, $"{way.Length * part:0} m, {_stream.Made} squares made, {_stream.Late} at the last moment, {bare} times none, at most {off * 100f:0.0} cm off{first}");
                 _check.Report("and it stays small", most < 400, $"at most {most} squares and {points / 1000} thousand points; longest handing over {_stream.Worst:0.0} ms on this computer, {frames / sum:0} pictures a second without a window");
             }
             _stream.follow = _truck.transform;

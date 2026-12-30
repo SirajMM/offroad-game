@@ -71,6 +71,15 @@ namespace Offroad
         public float Worst { get; private set; }
         public long Vertices { get { long sum = 0; foreach (Cell c in _cells.Values) if (c.Mesh != null) sum += c.Mesh.vertexCount; return sum; } }
         public CellTree Tree => _tree;
+        /// <summary>What is known about the finest square at a place.</summary>
+        public string Says(float x, float z)
+        {
+            CellId id = _tree.At(x, z);
+            if (!_cells.TryGetValue(id, out Cell c)) return id + " is not there";
+            MeshCollider ground = c.Piece?.Collider;
+            return $"{id} {c.Stage}, wanted {c.Wanted}, empty {c.Empty}" + (ground == null ? "" : $", collider {ground.enabled} with {(ground.sharedMesh == null ? -1 : ground.sharedMesh.vertexCount)} points, {ground.bounds}");
+        }
+
         public void ForgetWorst() => (Worst, Late, Made) = (0f, 0, 0);
 
         public static WorldStream Begin(Land land, Rect solid, Material material, Transform follow)
