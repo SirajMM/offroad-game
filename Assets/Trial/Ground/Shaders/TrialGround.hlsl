@@ -121,7 +121,7 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
         onLand = saturate(end.a * 1.7);
         half mixed = (fine.b - 0.42) * 0.85 + (broad.b - 0.42) * 0.5;
         half begins = smoothstep(0.24, 0.80, end.r + mixed * (1 - abs(end.r * 2 - 1) * 0.6));
-        carried = smoothstep(0.26, 0.74, end.a * 1.05 + mixed * 1.1 * saturate((1 - end.a) * 4));
+        carried = smoothstep(0.10, 0.90, end.a * 1.08 + mixed * 0.75 * saturate((1 - end.a) * 4));
         side = lerp(side, abs(end.g - 0.5) * 8, onLand);
         road = lerp(road, begins, onLand);
         kind = end.b * 4;
@@ -235,13 +235,18 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
     bump *= lerp(1, 0.6, wheels) * lerp(1, 0.55, grown);
     half3 normal = n + FromSide(bump, side_) + half3(slope.x, 0, slope.y) * lerp(0.22, 0.85, far) * (1 - road * 0.8);
 
+    half hollow = 1;
     #if defined(_LAND)
-    half bare = max(smoothstep(0.82, 0.68, n.y + (broad.a - 0.45) * 0.22 + slope.y * 0.06), rocky * 0.8 * smoothstep(0.25, 0.55, broad.a + 0.2)), hollow = 1;
+    half bare = max(smoothstep(0.82, 0.68, n.y + (broad.a - 0.45) * 0.22 + slope.y * 0.06), rocky * 0.8 * smoothstep(0.25, 0.55, broad.a + 0.2));
     // Banks along a road of wet earth are earth themselves. It is one or the other, never both, so that no point reads the pictures of two.
     bool earthy = _TrialForest.x > 0.5 && kind - 3 + (fine.b - 0.42) * 0.7 > 0.5;
     half cliff = bare; // where rock was read before, three pictures at least
     // Road and bank meet where the ground turns up, not along the line of the plan.
     if (earthy) bare = smoothstep(0.965, 0.86, n.y + (fine.b - 0.42) * 0.12 + (broad.b - 0.42) * 0.10) * (1 - smoothstep(0.45, 0.8, road) * smoothstep(0.86, 0.95, n.y));
+    #else
+    const bool earthy = false; // the field has no banks; the rock of a road goes on a little
+    half bare = rocky * 0.8 * smoothstep(0.25, 0.55, broad.a + 0.2), cliff = 0;
+    #endif
     UNITY_BRANCH
     if (earthy && bare > 0.01)
     {
@@ -311,6 +316,7 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
         normal = lerp(normal, cut, bare);
     }
 
+    #if defined(_LAND)
     // Snow above about 44 m, off steep faces, packed grey where wheels go.
     half snow = smoothstep(41, 49, p.y + (map.a - 0.5) * 9 + (broad.b - 0.4) * 5) * smoothstep(0.62, 0.80, n.y + (broad.a - 0.5) * 0.2);
     albedo = lerp(albedo, lerp(half3(0.72, 0.76, 0.82), half3(0.40, 0.41, 0.43), wheels), snow * lerp(1, 0.85, wheels));
@@ -324,9 +330,7 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
     g.albedo = albedo;
     g.normal = SafeNormalize(normal);
     g.open = lerp(1, 0.62 + 0.38 * broad.b * 1.6, 0.6) * lerp(1, 0.8, grown * (1 - far));
-    #if defined(_LAND)
     g.open *= hollow;
-    #endif
     g.wet = soaked * wheels * 0.30 * saturate(broad.b * 2 - 0.3);
     g.pool = 0;
     #if !defined(_LAND)

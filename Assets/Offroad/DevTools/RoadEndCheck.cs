@@ -32,9 +32,9 @@ namespace Offroad
             Bounds flat = field[0].bounds;
             foreach (MeshRenderer r in field) flat.Encapsulate(r.bounds);
             List<End> ends = Ends(land, flat);
-            var ways = new List<string> { "as it is" };
+            var ways = new List<string> { "as it is", "each mesh by itself" };
             if (asked.Contains("why")) ways.AddRange(new[] { "no shadows", "no water and yards", "no map", "one shader for both", "no pictures of the ground" });
-            int seen = 0;
+            int seen = 0, control = 0;
             string worst = "";
             foreach (End e in ends)
             {
@@ -48,8 +48,10 @@ namespace Offroad
                     back();
                     (float here, float usual, float most) = Step(line);
                     Debug.Log($"DRIVECHECK ground end {e.Name}, {way}: the road changes by {here * 100f:0} % at the edge of the field, elsewhere by {usual * 100f:0} %, at most {most * 100f:0} %; line {string.Join(" ", Enumerable.Range(0, 16).Select(i => (1000f * line.Skip(i * line.Length / 16).Take(line.Length / 16).Average()).ToString("0")))}");
+                    bool line_ = here > Mathf.Max(0.12f, most);
+                    if (way == ways[1] && line_) control++;
                     if (way != ways[0]) continue;
-                    if (here > Mathf.Max(0.12f, most)) { seen++; worst += $" {e.Name} {here * 100f:0} %"; }
+                    if (line_) { seen++; worst += $" {e.Name} {here * 100f:0} %"; }
                 }
                 if (!asked.Contains("pictures")) continue;
                 ground.Show(GroundPart.All);
@@ -64,6 +66,7 @@ namespace Offroad
                 }
             }
             Time.timeScale = 1f;
+            check.Report("the line of before would be noticed", control >= ends.Count / 2, $"at {control} of {ends.Count} places, with the field painted without knowing the roads");
             check.Report("no line where a road begins on the field", seen == 0, $"{ends.Count} places, {seen} with one:{worst}");
         }
 
@@ -104,6 +107,7 @@ namespace Offroad
                     LightShadows shadows = sun.shadows;
                     sun.shadows = LightShadows.None;
                     return () => sun.shadows = shadows;
+                case "each mesh by itself": return Without("_TrialEnds", Texture2D.blackTexture);
                 case "no water and yards": return Without("_TrialMore", Texture2D.blackTexture);
                 case "no map": return Without("_TrialMap", Texture2D.grayTexture);
                 case "one shader for both":
@@ -157,10 +161,10 @@ namespace Offroad
             return line;
         }
 
-        /// <summary>By how much the metre before differs from the metre after, as a share: at the edge, and the middle and the largest of all other places.</summary>
+        /// <summary>By how much 30 cm before differ from 30 cm after, as a share: a line is sharp, the rim of a puddle is not: at the edge, and the middle and the largest of all other places.</summary>
         private static (float Here, float Usual, float Most) Step(float[] line)
         {
-            int metre = Mathf.RoundToInt(1f / Bin), edge = line.Length / 2;
+            int metre = Mathf.RoundToInt(0.3f / Bin), edge = line.Length / 2;
             float At(int i)
             {
                 float before = 0f, after = 0f;
@@ -168,7 +172,7 @@ namespace Offroad
                 return Mathf.Max(before, after) / Mathf.Max(1e-5f, Mathf.Min(before, after)) - 1f;
             }
             var others = new List<float>();
-            for (int i = metre; i <= line.Length - metre; i++) if (Mathf.Abs(i - edge) > 2 * metre) others.Add(At(i));
+            for (int i = metre; i <= line.Length - metre; i++) if (Mathf.Abs(i - edge) > 10) others.Add(At(i));
             others.Sort();
             float here = 0f;
             for (int i = edge - 2; i <= edge + 2; i++) here = Mathf.Max(here, At(i));
