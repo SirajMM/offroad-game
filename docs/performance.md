@@ -223,19 +223,20 @@ surface and heat level 2 after ten minutes, 40.7 °C and level 1 before. What th
 
 ### The new look, drawn in another order
 
-30 December 2026, on a computer only (Intel UHD 730, 1600 x 738, MSAA with 2 samples, without glow), test `order`: ms a picture, the middle one of five rounds by turns.
-In every place the pictures are the same, at most 0.0015 % of the points differ by more than 2 of 255.
+30 December 2026, on a computer only (Intel UHD 730, 1600 x 738, MSAA with 2 samples, without glow), test `order`: ms a picture, the mean of the three fastest of nine rounds by turns, nothing else of ours running.
+In every place the pictures are the same; at most 0.0015 % of the points differ by more than 2 of 255.
 
 | | Field | Forest road | Ridge | Forest | Canyon |
 |---|---|---|---|---|---|
-| Ground first, trees in any order (before) | 18.7 | 19.5 | 15.6 | 16.6 | 15.0 |
-| Ground last | 18.2 | 18.2 | 15.7 | 16.5 | 14.9 |
-| **Depth of the ground first, its colour last, near trees first (chosen)** | **17.4** | **18.4** | **15.2** | **16.5** | **15.0** |
+| Ground first (before) | 18.3 | 19.1 | 14.7 | 15.4 | 14.9 |
+| **Its depth first, its colour last (chosen)** | **17.1** | **17.3** | **14.4** | **15.7** | **14.8** |
+| Today's look, before | 16.5 | 16.4 | 14.0 | 13.5 | 14.7 |
 
-- **Ground last alone is not enough:** in another round it cost 4 % more in the forest, and 14 % more with today's look, because the hills no longer hid the trees behind them. Depth first keeps that.
-- **What each part costs on this computer,** first round: the new truck 0.9 to 1.2 ms, the undergrowth up to 0.7 ms, shade and mist up to 0.5 ms. Today's trees are dearer than the new ones by 0.3 to 2.4 ms.
-- Two rounds of the same way differ by up to 1 ms, so differences below about 3 % say nothing.
-- **Open:** the phone. Its graphics chip works in tiles and may gain more or less; the ground's triangles are drawn twice there too. Today's look was not changed.
+- **Up to 9 % less where much stands on the ground,** nothing in the canyon, and 1.5 % more in the forest.
+- **The ground last, without its depth first, is not enough:** the hills no longer hide the trees behind them. With today's look that cost 17 % more in the forest.
+- **Near trees before far ones gained nothing** and was taken out again.
+- **What the parts cost on this computer:** the new truck 0.8 to 1.2 ms; undergrowth, things on the road, and shade and mist up to 0.4 ms each. Today's trees cost up to 1.1 ms more than the new ones.
+- **Open:** the phone. Its graphics chip works in tiles and may gain more or less, and the corners of the ground are worked out twice there too. Today's look was not changed.
 
 ## Measured on a computer
 

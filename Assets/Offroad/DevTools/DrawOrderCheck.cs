@@ -12,7 +12,7 @@ using UnityEngine.Rendering.Universal;
 namespace Offroad
 {
     /// <summary>
-    /// "order": the same places drawn with the ground first and with the ground last, trees in any order and near ones first. The pictures have to be the
+    /// "order": the same places drawn with the ground first, with it last, and with its depth first and its colour last. The pictures have to be the
     /// same; how long they take is measured, by turns. Then what each part of the new look costs at the same places. On a computer this says which way is
     /// cheaper, not what it costs on a phone.
     /// </summary>
@@ -65,9 +65,9 @@ namespace Offroad
                 TruckPrototype.Show(truck, true);
                 ground.Show(GroundPart.All);
                 for (int i = 0; i < 8 || !ground.Ready && i < 200; i++) { yield return null; ground.Draw(); Render(); }
-                string[] ways = { "ground first, trees in any order (before)", "near trees first", "depth of the ground first, its colour last", "both" };
+                string[] ways = { "ground first (before)", "ground last", "depth of the ground first, its colour last" };
                 float[] took = null;
-                yield return Compare(ways, way => { ground.DrawGround(way > 1 ? GroundLook.GroundLast : 2000, way > 1); Grove.NearFirst = way % 2 != 0; }, ground, (x, p) =>
+                yield return Compare(ways, way => ground.DrawGround(way > 0 ? GroundLook.GroundLast : 2000, way > 1), ground, (x, p) =>
                 {
                     took = x;
                     File.WriteAllBytes(Path.Combine(folder, $"order-{name.Replace(' ', '-')}.png"), _copy.EncodeToPNG());
@@ -75,7 +75,6 @@ namespace Offroad
                 });
                 UnityEngine.Debug.Log($"DRIVECHECK order {name}, new look, ms a picture: {string.Join(", ", ways.Select((w, i) => $"{w} {took[i]:0.0}"))}");
                 ground.DrawGround(2000);
-                Grove.NearFirst = true;
 
                 (string Name, GroundPart Part, bool Truck)[] parts =
                 {

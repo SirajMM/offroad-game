@@ -164,27 +164,6 @@ namespace Offroad.Trial
             Told = told.ToString();
         }
 
-        /// <summary>Near trees are drawn before far ones, so that a point covered by a near bough is not worked out for those behind it. Changes no picture.</summary>
-        public static bool NearFirst = true;
-        private const float Ring = 6f, Again = 3f; // width of a ring of trees, and how far the camera moves before they are put in order again, m
-        private readonly int[] _ringed = new int[65];
-        private int[] _byRing;
-        private Vector3 _ringsFrom;
-        private bool _wasNearFirst;
-
-        private void PutInOrder(Vector3 eye)
-        {
-            if (_byRing != null && NearFirst == _wasNearFirst && (!NearFirst || (eye - _ringsFrom).sqrMagnitude < Again * Again)) return;
-            _byRing ??= new int[_trees.Length];
-            (_ringsFrom, _wasNearFirst) = (eye, NearFirst);
-            if (!NearFirst) { for (int i = 0; i < _byRing.Length; i++) _byRing[i] = i; return; }
-            int RingOf(int i) => Mathf.Min(63, (int)(Mathf.Sqrt((_trees[i].At.x - eye.x) * (_trees[i].At.x - eye.x) + (_trees[i].At.z - eye.z) * (_trees[i].At.z - eye.z)) / Ring));
-            System.Array.Clear(_ringed, 0, _ringed.Length);
-            for (int i = 0; i < _trees.Length; i++) _ringed[RingOf(i) + 1]++;
-            for (int r = 1; r < _ringed.Length; r++) _ringed[r] += _ringed[r - 1];
-            for (int i = 0; i < _trees.Length; i++) _byRing[_ringed[RingOf(i)]++] = i;
-        }
-
         private static long Count(Mesh m) => m == null ? 0 : m.GetIndexCount(0) / 3;
 
         /// <summary>Width, height and depth below the root of the picture of a kind, and the share of the sheet that one row takes.</summary>
@@ -258,8 +237,7 @@ namespace Offroad.Trial
             float shadow = UniversalRenderPipeline.asset == null ? 0f : UniversalRenderPipeline.asset.shadowDistance;
             foreach (List<int> l in _lists) l.Clear();
             long now = 17;
-            PutInOrder(eye);
-            foreach (int i in _byRing)
+            for (int i = 0; i < _trees.Length; i++)
             {
                 Vector3 at = _trees[i].At;
                 float dx = at.x - eye.x, dz = at.z - eye.z, away = Mathf.Sqrt(dx * dx + dz * dz), step = away / _trees[i].Size;
