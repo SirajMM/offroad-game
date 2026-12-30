@@ -62,7 +62,7 @@ namespace Offroad
                 yield break;
             }
             FindFirstObjectByType<TruckInput>().enabled = false;
-            yield return part == "steps" ? t.Lengths(check) : t.Slow();
+            yield return part == "steps" ? t.Lengths(check) : t.Slow(check);
         }
 
         private struct Seen { public int Frames, Steps, Most; public float Longest, Speed; public double Real; }
@@ -88,8 +88,11 @@ namespace Offroad
 
         private static float At(List<float> sorted, float share) => sorted.Count == 0 ? 0f : sorted[Mathf.Min(sorted.Count - 1, (int)(sorted.Count * share))];
 
-        private IEnumerator Slow()
+        // Two rules hold on every machine, however slow: no picture has more steps than fit into the limit, and as long as every picture
+        // is shorter than the limit no game time is lost. How long steps and pictures take is measured only.
+        private IEnumerator Slow(DriveCheck check)
         {
+            const float lost = 0.05f; // a stretch begins and ends in the middle of a picture
             float limit = Time.maximumDeltaTime;
             Seen s = default;
             _truck.MoveTo(new Vector3(-60f, 0f, -40f), 0f);
@@ -101,19 +104,26 @@ namespace Offroad
             _cost.Sort();
             Debug.Log($"DRIVECHECK timing now: limit {limit:0.000} s, step {Time.fixedDeltaTime:0.000} s, {s.Frames / s.Real:0} frames a second, {(float)s.Steps / s.Frames:0.00} steps a frame, at most {s.Most}; one step {At(_cost, 0.5f):0.00} ms, 95 % within {At(_cost, 0.95f):0.00}, worst {At(_cost, 1f):0.00} ({_cost.Count} seen); longest frame {s.Longest:0.0} ms, game speed {s.Speed * 100f:0} %");
             float one = At(_cost, 0.5f);
+            check.Report("100 steps a second, and their cost was seen", Mathf.Approximately(Time.fixedDeltaTime, 0.01f) && _cost.Count > 100, $"{Time.fixedDeltaTime * 1000f:0.0} ms a step, {_cost.Count} seen");
+            check.Report("game time runs as fast as real time", s.Longest >= limit * 1000f || Mathf.Abs(s.Speed - 1f) < lost, $"{s.Speed * 100f:0.0} %, longest frame {s.Longest:0} ms");
             foreach (float most in new[] { limit, 0.2f, 0.1f, 0.05f })
             {
                 Time.maximumDeltaTime = most;
+                int fit = Mathf.RoundToInt(most / Time.fixedDeltaTime) + 1, steps = 0, whole = 0; // one more: what was left from the picture before
+                float slowest = 1f;
                 yield return Watch(0.5, _ => { });
                 double game = Time.timeAsDouble, real = Time.realtimeSinceStartupAsDouble;
                 Thread.Sleep(400);
                 yield return Watch(0.25, x => s = x);
+                steps = s.Most;
                 string line = $"DRIVECHECK timing limit {most:0.000}: after a 400 ms stop at most {s.Most} steps in a frame, about {s.Most * one:0.0} ms of work, longest frame {s.Longest:0} ms, game time {(Time.timeAsDouble - game) * 1000:0} of {(Time.realtimeSinceStartupAsDouble - real) * 1000:0} ms";
                 foreach (float slow in new[] { 45f, 120f, 250f }) // a picture that takes this much longer
                 {
                     _frameLoad = slow;
                     yield return Watch(0.4, _ => { });
                     yield return Watch(1.6, x => s = x);
+                    steps = Math.Max(steps, s.Most);
+                    if (s.Longest < most * 1000f) { whole++; slowest = Mathf.Min(slowest, s.Speed); }
                     line += $"; at {s.Frames / s.Real:0} fps {(float)s.Steps / s.Frames:0.0} steps a frame, speed {s.Speed * 100f:0} %";
                 }
                 _frameLoad = 0f;
@@ -122,7 +132,10 @@ namespace Offroad
                 yield return Watch(0.8, _ => { });
                 yield return Watch(1.6, x => s = x);
                 _load = 0f;
+                steps = Math.Max(steps, s.Most);
                 Debug.Log(line + $"; with steps 12 ms dearer {s.Real * 1000 / s.Frames:0} ms a frame, {(float)s.Steps / s.Frames:0.0} steps, speed {s.Speed * 100f:0} %");
+                check.Report($"with a limit of {most:0.000} s no picture has more steps than fit into it", steps > 1 && steps <= fit, $"{steps} of at most {fit}");
+                check.Report($"with a limit of {most:0.000} s shorter pictures lose no game time", slowest > 1f - lost, $"{whole} of 3 speeds were shorter, slowest {slowest * 100f:0.0} %");
                 yield return Watch(0.8, _ => { });
             }
             Time.maximumDeltaTime = limit;
