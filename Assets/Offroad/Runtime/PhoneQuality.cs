@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
 
 namespace Offroad
 {
@@ -24,7 +25,15 @@ namespace Offroad
         {
             if (!Application.isMobilePlatform || StartError.Shown) return;
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
-            new GameObject("Phone quality").AddComponent<PhoneQuality>();
+            Make();
+        }
+
+        /// <summary>Public so that a test can have one on a computer too.</summary>
+        public static PhoneQuality Make()
+        {
+            var holder = new GameObject("Phone quality");
+            DontDestroyOnLoad(holder); // Unity calls Begin once in the life of the app, and a new game loads the scene again
+            return holder.AddComponent<PhoneQuality>();
         }
 
         private void Start()
@@ -34,20 +43,33 @@ namespace Offroad
             _pipeline.renderScale = Scale;
             _pipeline.msaaSampleCount = 2;
             _pipeline.shadowDistance = 45f;
-            _since = Time.unscaledTime + 5f; // loading
+            SceneManager.sceneLoaded += Loaded;
+            Again(5f); // loading
+        }
+
+        private void OnDestroy() => SceneManager.sceneLoaded -= Loaded;
+
+        private void Loaded(Scene scene, LoadSceneMode mode) => Again(5f); // as at the first start
+
+        /// <summary>Forgets the frames so far and counts anew after some seconds.</summary>
+        private void Again(float wait)
+        {
+            _frames = _late = 0;
+            _since = Mathf.Max(_since, Time.unscaledTime + wait);
         }
 
         private void Update()
         {
-            if (_back)
+            if (_pipeline == null) return;
+            if (_back || !On || !WarmUp.Done)
             {
                 // The time in another app counts as one late frame, and the first pictures after it are late as well. In a short
-                // window that was enough to lower the resolution of a game that was not slow. So: a new window, once it runs again.
+                // window that was enough to lower the resolution of a game that was not slow. The same goes for loading, at the
+                // start and for a new game. So: a new window, once it runs again.
                 _back = false;
-                _frames = _late = 0;
-                _since = Mathf.Max(_since, Time.unscaledTime + 2f); // also called at the start, where loading takes longer
+                Again(2f);
             }
-            if (!On || !WarmUp.Done || _pipeline == null || Time.unscaledTime < _since) return;
+            if (Time.unscaledTime < _since) return;
             _frames++;
             if (Time.unscaledDeltaTime > 1.3f / Application.targetFrameRate) _late++;
             if (Time.unscaledTime - _since < 3f) return;
