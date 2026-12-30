@@ -216,7 +216,7 @@ namespace Offroad
                 case Stage.Waiting:
                     cell.Stage = Stage.Shaping;
                     cell.Shape = _shapes.Count > 0 ? _shapes.Pop() : new LandMesh.Shape((int)Smallest);
-                    if (forest != null && cell.Id.Level <= WorldForest.Coarsest) cell.Trees = forest.Take();
+                    if (forest != null && cell.Id.Level <= WorldForest.Coarsest) cell.Trees = forest.Take(cell.Id.Level);
                     cell.Work = Run(_make ??= c => Make((Cell)c), cell);
                     break;
                 case Stage.Shaping:

@@ -14,7 +14,7 @@ namespace Offroad
     public class WorldForest : MonoBehaviour
     {
         /// <summary>The coarsest squares with trees. Coarser ones begin at 384 m, where the last trees have gone.</summary>
-        public const int Coarsest = 2;
+        public const int Coarsest = 2; // _stands has one store for each
         private const float End = 376f, Fade = 50f; // m from the truck; there they shrink to nothing
         private const int AtOnce = 511; // of one shape in one order, Unity's limit with two matrices each
 
@@ -24,6 +24,7 @@ namespace Offroad
             public readonly List<Item> Items = new List<Item>();
             public readonly List<Post> Posts = new List<Post>();
             internal readonly List<Plant> Plants = new List<Plant>();
+            internal int Level;
         }
 
         public struct Item
@@ -65,7 +66,8 @@ namespace Offroad
         public bool shadows = true;
 
         private readonly Stack<Post>[] _store = new Stack<Post>[1 + Planting.RockKinds];
-        private readonly Stack<Stand> _stands = new Stack<Stand>(); // of squares that have gone, for the next ones
+        // Of squares that have gone, for the next ones of the same size: a large one has many times more trees, and its lists would have to grow each time.
+        private readonly Stack<Stand>[] _stands = { new Stack<Stand>(), new Stack<Stand>(), new Stack<Stand>() };
         private readonly List<Post> _held = new List<Post>(); // the cable is round it while its square has gone
         private readonly List<Stand> _shown = new List<Stand>();
         /// <summary>Of all squares that are shown now.</summary>
@@ -106,7 +108,7 @@ namespace Offroad
         }
 
         /// <summary>An empty stand for a new square. <see cref="Fell"/> takes it back.</summary>
-        internal Stand Take() => _stands.Count > 0 ? _stands.Pop() : new Stand();
+        internal Stand Take(int level) => _stands[level].Count > 0 ? _stands[level].Pop() : new Stand { Level = level };
 
         /// <summary>Fills a stand with what is on a piece of land, on the ground as it is drawn. Any thread.</summary>
         internal void Grow(Stand stand, LandMesh.Shape ground, float x, float z, float size, float step)
@@ -186,7 +188,7 @@ namespace Offroad
             stand.Items.Clear();
             stand.Plants.Clear();
             _shown.Remove(stand);
-            _stands.Push(stand);
+            _stands[stand.Level].Push(stand);
         }
 
         private void Store(Post post)
