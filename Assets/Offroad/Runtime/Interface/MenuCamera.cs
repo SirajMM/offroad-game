@@ -54,10 +54,10 @@ namespace Offroad
         /// <summary>For the tests: nothing stands before the truck, wherever the camera swings to.</summary>
         public bool Clear { get; private set; }
 
-        /// <summary>The player turns the truck.</summary>
-        public bool ByHand => _on && _byHand;
+        /// <summary>Trees should give way: the player turns the truck, or no side was found from which it is free.</summary>
+        public bool GiveWay => _on && (_byHand || !Clear);
 
-        /// <summary>While the player turns it, trees give way in the picture, so only ground and rocks are in the way. In the menu they always count.</summary>
+        /// <summary>While the player turns it, trees give way in the picture, so only ground and rocks are in the way. In the menu they count: it looks for a side without them first.</summary>
         public bool ThroughTrees { get; set; }
 
         /// <summary>For a page that lets the player look at the truck: it stands in the free room between the lists, and turns only by hand.</summary>

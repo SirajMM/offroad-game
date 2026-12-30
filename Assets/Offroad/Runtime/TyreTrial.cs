@@ -46,7 +46,7 @@ namespace Offroad
         private void Update()
         {
             if (_view == null) return;
-            if (_clear == null && _menu != null && _menu.ByHand) Clear();
+            if (_clear == null && _menu != null && _menu.GiveWay) Clear();
             bool cab = _view.Now == View.Cab && _view.isActiveAndEnabled;
             if (cab == _inCab) return;
             _inCab = cab;
@@ -80,13 +80,13 @@ namespace Offroad
             Follow();
             yield return null; // the pages make their camera when they start, which is after this part
             if (_view != null && _view.TryGetComponent(out _menu)) _menu.ThroughTrees = true;
-            if (_clear != null) _clear.Garage = _menu;
+            if (_clear != null) _clear.Menu = _menu;
         }
 
         private void Clear()
         {
             _clear = Trial.ClearView.Begin(_view != null ? _view : Camera.main.GetComponent<TruckCamera>(), look);
-            _clear.Garage = _menu;
+            _clear.Menu = _menu;
         }
 
         private void Mark(int starting)

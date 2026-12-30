@@ -75,7 +75,7 @@ namespace Offroad
         private readonly Plane[] _sides = new Plane[6];
         private readonly Group[] _groups = new Group[Kinds * 2];
         private readonly Mesh[] _hulls = new Mesh[Planting.RockKinds];
-        private Material _rock;
+        private Material _rock, _bough, _trunk;
         private Surface _stone;
 
         // For the test.
@@ -88,7 +88,7 @@ namespace Offroad
         public static WorldForest Begin(Planting planting, TrackLook look, Surface stone, Winch winch, Camera view)
         {
             var forest = new GameObject("Large land, trees").AddComponent<WorldForest>();
-            (forest.planting, forest.winch, forest.view, forest._stone) = (planting, winch, view, stone);
+            (forest.planting, forest.winch, forest.view, forest._stone, forest._bough, forest._trunk) = (planting, winch, view, stone, look.bough, look.trunk);
             for (int i = 0; i < forest._store.Length; i++) forest._store[i] = new Stack<Post>();
             void Set(int at, Mesh mesh, Material material)
             {
@@ -271,6 +271,13 @@ namespace Offroad
             foreach (Stand stand in _shown)
                 foreach (Item item in stand.Items)
                     if (!item.Rock && Crown.Close(item.Foot, place, reach)) into.Add(Crown.Fir(item.Foot, item.Size, varied ? Wide(item.Size) : 1f));
+        }
+
+        /// <summary>Draws all trees with other materials, such as those that give way before the truck. Null: with their own.</summary>
+        public void Wear(Material bough, Material trunk)
+        {
+            for (int i = 0; i < _groups.Length; i++)
+                if (i % Kinds < Planting.TreeKinds * 4) _groups[i].Material = i % Kinds % 4 == 0 ? trunk != null ? trunk : _trunk : bough != null ? bough : _bough;
         }
 
         /// <summary>For the test: needles of a tree, 0 near, 1 plain, 2 far.</summary>
