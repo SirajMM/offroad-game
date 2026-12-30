@@ -25,6 +25,7 @@ namespace Offroad
             public readonly List<Post> Posts = new List<Post>();
             internal readonly List<Plant> Plants = new List<Plant>();
             internal int Level;
+            internal float Away; // from the eye, squared, by its first tree
         }
 
         public struct Item
@@ -60,6 +61,8 @@ namespace Offroad
         public float far = 0.11f;
         /// <summary>The crowns of trees differ in width by up to a sixth, so that not all look alike.</summary>
         public bool varied = true;
+        /// <summary>Near squares are drawn first, so that the graphics chip need not paint what they hide. False for comparing: in the order they came.</summary>
+        public bool nearFirst = true;
         /// <summary>For comparing: nothing further away is drawn, m.</summary>
         public float only = float.MaxValue;
         /// <summary>For comparing: false draws no shadow at all.</summary>
@@ -223,6 +226,7 @@ namespace Offroad
             // As the levels of the test track: by the part of the picture's height that a tree of 10 m takes.
             float full = 10f * QualitySettings.lodBias / (2f * Mathf.Tan(view.fieldOfView * 0.5f * Mathf.Deg2Rad));
             Drawn = 0;
+            if (nearFirst) Sort(eye);
             foreach (Stand stand in _shown)
                 foreach (Item item in stand.Items)
                 {
@@ -259,6 +263,26 @@ namespace Offroad
                 var order = new RenderParams(g.Material) { worldBounds = bounds, shadowCastingMode = g.Shadows && shadows ? ShadowCastingMode.On : ShadowCastingMode.Off, receiveShadows = true };
                 for (int first = 0; first < g.Places.Count; first += AtOnce, Orders++)
                     Graphics.RenderMeshInstanced(order, g.Mesh, 0, g.Places, Mathf.Min(AtOnce, g.Places.Count - first), first);
+            }
+        }
+
+        /// <summary>For comparing: puts the squares into some order.</summary>
+        public void Mix(int seed)
+        {
+            var random = new System.Random(seed);
+            for (int i = _shown.Count - 1; i > 0; i--) { int with = random.Next(i + 1); (_shown[i], _shown[with]) = (_shown[with], _shown[i]); }
+        }
+
+        /// <summary>From one picture to the next the order hardly changes, so this has little to do.</summary>
+        private void Sort(Vector3 eye)
+        {
+            foreach (Stand s in _shown) s.Away = s.Items.Count > 0 ? (s.Items[0].Foot - eye).sqrMagnitude : float.MaxValue;
+            for (int i = 1; i < _shown.Count; i++)
+            {
+                Stand s = _shown[i];
+                int to = i;
+                while (to > 0 && _shown[to - 1].Away > s.Away) { _shown[to] = _shown[to - 1]; to--; }
+                _shown[to] = s;
             }
         }
 

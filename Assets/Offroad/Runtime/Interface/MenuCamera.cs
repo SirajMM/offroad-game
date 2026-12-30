@@ -282,7 +282,7 @@ namespace Offroad
         /// <summary>For the garage: from how near and how high the truck is seen best in each direction, so that turning it asks nothing any more. Neighbours differ little, or the picture would jump.</summary>
         private void AllRound()
         {
-            const float step = 360f / Turns, lensStep = 3f, riseStep = 0.3f, nearStep = 0.04f, floorStep = 0.6f; // degrees, m, share of the way and m from one to the next
+            const float step = 360f / Turns, lensStep = 2.2f, riseStep = 0.3f, nearStep = 0.03f, floorStep = 0.6f; // degrees, m, share of the way and m from one to the next
             for (int i = 0; i < Turns; i++)
             {
                 float best = float.MaxValue;
