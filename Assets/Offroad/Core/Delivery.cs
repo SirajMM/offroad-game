@@ -200,6 +200,8 @@ namespace Offroad.Core
     {
         public const float Front = 0.8f, SideRear = 0.5f, Down = 2.2f, Up = 0.1f; // g
         private const float Rate = 0.9f; // part broken per second, per g too much
+        /// <summary>How fast it may meet a board of the bed without harm, m/s: docs/plans/loose-cargo.md.</summary>
+        public const float SafeKnock = 1.1f;
 
         private readonly float _fragility;
         private float _forward, _side, _down = 1f, _lean;
@@ -223,7 +225,8 @@ namespace Offroad.Core
         }
 
         /// <param name="forward">What the load feels, in g: pushed to the front, to the right and onto the bed.</param>
-        public void Step(float forward, float side, float down, float dt)
+        /// <param name="slides">It slides just now: friction is all that pushes it along the bed, so only up and down can harm it.</param>
+        public void Step(float forward, float side, float down, float dt, bool slides = false)
         {
             if (Lost) return;
             float quick = MathF.Min(1f, dt / 0.06f), slow = MathF.Min(1f, dt / 0.4f);
@@ -234,10 +237,22 @@ namespace Offroad.Core
 
             float along = _forward > 0f ? _forward / Front : -_forward / SideRear, across = MathF.Abs(_side) / SideRear;
             Strain = MathF.Max(MathF.Max(along, across), _down / Down);
-            float over = MathF.Max(0f, _forward > 0f ? _forward - Front : -_forward - SideRear) + MathF.Max(0f, MathF.Abs(_side) - SideRear)
-                + MathF.Max(0f, _down - Down) + MathF.Max(0f, Up - _down);
+            float over = MathF.Max(0f, _down - Down) + MathF.Max(0f, Up - _down);
+            if (!slides) over += MathF.Max(0f, _forward > 0f ? _forward - Front : -_forward - SideRear) + MathF.Max(0f, MathF.Abs(_side) - SideRear);
             Condition = MathF.Max(0f, Condition - over * Rate * _fragility * dt);
             if (_lean > 0.82f || Condition <= 0f) Lost = true; // on its side
+        }
+
+        /// <summary>
+        /// Loose, it met a board of the bed. A push of 1 g for one second takes away 9.81 m/s, so what is too fast counts by the same
+        /// measure as a push that is too hard.
+        /// </summary>
+        /// <param name="speed">m/s.</param>
+        public void Knock(float speed)
+        {
+            if (Lost || !(speed > SafeKnock)) return;
+            Condition = MathF.Max(0f, Condition - (speed - SafeKnock) / Mathx.Gravity * Rate * _fragility);
+            if (Condition <= 0f) Lost = true;
         }
     }
 

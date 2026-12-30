@@ -104,15 +104,24 @@ namespace Offroad
             return new LooseLoad(Front - front, rear - Rear, Half - half);
         }
 
+        /// <summary>For a saved one: the cargo lies where it had slid to. When cargo does not slide any more, it lies where it is loaded.</summary>
+        public void Lay(float x, float z, float lashing)
+        {
+            if (truck.Loose == null) return;
+            truck.Loose.Restore(x, z, lashing);
+            truck.LetSlide(truck.Loose); // the balance goes with it
+            LateUpdate();
+        }
+
         private void LateUpdate()
         {
             if (_cargo == null) return;
             LooseLoad load = truck.Loose;
             Vector3 at = load == null ? Vector3.zero : new Vector3(load.X, 0f, load.Z);
+            if (load != null && load.Lashing <= 0f && _straps.TryGetValue(_cargo.Kind, out GameObject strap) && strap.activeSelf) strap.SetActive(false);
             if (at == _shown) return;
             foreach (GameObject piece in _pieces[_cargo.Kind]) piece.transform.localPosition += at - _shown;
             _shown = at;
-            if (load != null && load.Lashing <= 0f && _straps.TryGetValue(_cargo.Kind, out GameObject strap)) strap.SetActive(false);
         }
 
         /// <summary>Empties the bed.</summary>

@@ -100,6 +100,11 @@ namespace Offroad.Saving
         public bool Loaded;
         public float Condition = 1f, Clock;
         public int Tows;
+        /// <summary>
+        /// How far the cargo has slid on the bed, m, to the right and to the front, and what is left of the lashings. A file from before
+        /// this has none of it: the cargo then lies lashed where it was loaded.
+        /// </summary>
+        public float SlidX, SlidZ, Lashing = 1f;
     }
 
     /// <summary>The route chosen on the map.</summary>

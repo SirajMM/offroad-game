@@ -75,6 +75,21 @@ namespace Offroad
                 most = Mathf.Max(most, Mathf.Abs(Mathf.DeltaAngle(0f, t.eulerAngles.z)));
             }
             check.Report("thrown about for 14 s the truck stays on its wheels", t.up.y > 0.95f && !float.IsNaN(t.position.x) && Mathf.Abs(load.X) <= load.Side && load.Z <= load.Front && load.Z >= -load.Rear, $"leaned {most:0.0} degrees at most");
+            // The same full stop on a job: what the knock against the front board costs.
+            bed.Clear();
+            var run = Object.FindFirstObjectByType<DeliveryRun>();
+            Job job = System.Array.Find(run.jobs.All, j => j.Cargo.Kind == CargoKind.Stone);
+            foreach (float lashing in new[] { 1f, 0f })
+            {
+                _truck.MoveTo(new Vector3(-50f, 0.3f, -20f), 0f);
+                run.Resume(job, true, 1f, 0f, 0);
+                bed.Lay(0f, 0f, lashing);
+                yield return Drive(park, 3f);
+                yield return Stop();
+                float whole = run.Delivery.State.Condition, wants = lashing == 1f ? 1f : 1f - Mathf.Max(0f, _knock - CargoState.SafeKnock) / Mathx.Gravity * 0.9f * job.Cargo.Fragility;
+                check.Report(lashing == 1f ? "on a job, lashed stone comes through a full stop whole" : "loose, the knock against the board costs what it should", Mathf.Abs(whole - wants) < 0.0015f && (lashing == 1f || wants < 0.99f), $"{whole * 100f:0.0} % whole, worked out {wants * 100f:0.0} %, met the board with {_knock:0.0} m/s");
+                run.GiveUp();
+            }
             bed.Clear();
             check.Report("an empty bed has nothing that slides", _truck.Loose == null && _truck.load == 0f && (piece == null || Mathf.Abs(piece.localPosition.x + 0.55f) < 1e-3f), piece == null ? "no piece" : $"{piece.localPosition:0.000}");
         }

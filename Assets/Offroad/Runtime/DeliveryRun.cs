@@ -100,7 +100,9 @@ namespace Offroad
             {
                 // What lies on the bed feels gravity less the truck's own acceleration there.
                 Vector3 felt = (Physics.gravity - (velocity - _velocity) / Time.fixedDeltaTime) / Mathx.Gravity;
-                Delivery.State.Step(Vector3.Dot(felt, t.forward), Vector3.Dot(felt, t.right), -Vector3.Dot(felt, t.up), Time.fixedDeltaTime);
+                LooseLoad loose = truck.Loose;
+                Delivery.State.Step(Vector3.Dot(felt, t.forward), Vector3.Dot(felt, t.right), -Vector3.Dot(felt, t.up), Time.fixedDeltaTime, loose != null && loose.Sliding);
+                if (loose != null) Delivery.State.Knock(loose.Knock); // each step has its own, 0 when there was none
             }
             _velocity = velocity;
 

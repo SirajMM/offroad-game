@@ -33,6 +33,9 @@ namespace Offroad.Saving
             job.Condition = Within(job.Condition, 0f, 1f, 1f, "cargo condition", changed);
             job.Clock = Within(job.Clock, 0f, 1e6f, 0f, "job time", changed);
             job.Tows = AtLeast0(job.Tows, "tows", changed);
+            job.SlidX = Within(job.SlidX, -20f, 20f, 0f, "place of the cargo", changed); // the bed it lies on knows its own limits
+            job.SlidZ = Within(job.SlidZ, -20f, 20f, 0f, "place of the cargo", changed);
+            job.Lashing = Within(job.Lashing, 0f, 1f, 1f, "lashings", changed);
             if (string.IsNullOrEmpty(job.Id)) data.Job = new JobSave();
             else if (job.Loaded && job.Condition <= 0f)
             {
