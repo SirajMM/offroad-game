@@ -96,6 +96,7 @@ namespace Offroad
         public const string View = "Camera", ViewNote = "Or tap the picture twice. Cab: new truck only";
         public const string Trailer = "Trailer", TrailerNote = "On trial. Stands beside the start; back up to it and press HOOK UP";
         public const string LooseCargo = "Loose cargo", LooseCargoNote = "On trial. From the next loading on, cargo slides when it is thrown about";
+        public const string BentCable = "Winch cable", BentCableNote = "On trial. From the next hooking on, it lies against trees instead of going through them";
         public const string Resolution = "Automatic resolution", ResolutionNote = "Draws less sharply when the phone gets slow. Off: stays as it is now";
         public const string Level = "Picture quality", LevelNote = "Sharpness and shadows. Driving is the same on each";
         public const string FrameRate = "Show the frame rate", FrameRateNote = "Development only. Pictures drawn in a second";

@@ -80,6 +80,11 @@ namespace Offroad.Saving
         public float AnchorX, AnchorY, AnchorZ; // m, the foot of the tree, rock or post
         public float HookX, HookY, HookZ;       // m, where the hook holds it
         public float Length;                    // m of cable
+        /// <summary>
+        /// The trunks the cable lies against, from the hook on, four values each: x and z of its middle, m, the side it passes, and how far it
+        /// goes round, radians. Empty for a straight cable, as in every file from before this.
+        /// </summary>
+        public float[] Around = Array.Empty<float>();
     }
 
     [Serializable]

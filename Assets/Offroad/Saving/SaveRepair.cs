@@ -57,7 +57,10 @@ namespace Offroad.Saving
                 v.Placed = false;
             }
             WinchSave w = v.Winch ??= new WinchSave();
-            if (w.Hooked && !(Real(w.AnchorX) && Real(w.AnchorY) && Real(w.AnchorZ) && Real(w.HookX) && Real(w.HookY) && Real(w.HookZ) && Real(w.Length) && w.Length > 0f))
+            w.Around ??= Array.Empty<float>();
+            bool around = w.Around.Length % 4 == 0 && w.Around.Length <= 400;
+            foreach (float value in w.Around) around &= Real(value);
+            if (w.Hooked && !(Real(w.AnchorX) && Real(w.AnchorY) && Real(w.AnchorZ) && Real(w.HookX) && Real(w.HookY) && Real(w.HookZ) && Real(w.Length) && w.Length > 0f && around))
             {
                 changed.Add("winch of " + v.Id);
                 v.Winch = new WinchSave();

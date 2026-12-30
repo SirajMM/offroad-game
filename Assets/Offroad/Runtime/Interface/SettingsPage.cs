@@ -59,6 +59,7 @@ namespace Offroad
             if (NewInterface.CanChange) Add(3, Option.GearsByHand, Texts.Gears, Texts.GearsNote, Texts.GearChoices);
             if (NewInterface.CanChange) Add(5, Option.Trailer, Texts.Trailer, Texts.TrailerNote, Texts.OffOn);
             if (NewInterface.CanChange) Add(5, Option.LooseCargo, Texts.LooseCargo, Texts.LooseCargoNote, Texts.OffOn);
+            if (NewInterface.CanChange) Add(5, Option.BentCable, Texts.BentCable, Texts.BentCableNote, Texts.OffOn);
             if (Application.isMobilePlatform) Add(1, Option.AutoResolution, Texts.Resolution, Texts.ResolutionNote, Texts.OffOn); // it does nothing on a computer
             if (Application.isMobilePlatform && NewInterface.CanChange) Add(1, Option.PictureLevel, Texts.Level, Texts.LevelNote, Texts.LevelChoices); // in releases once it was measured on phones
             if (NewInterface.CanChange) Add(1, Option.FrameRate, Texts.FrameRate, Texts.FrameRateNote, Texts.OffOn);

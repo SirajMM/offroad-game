@@ -14,7 +14,7 @@ Unity objects. Layout version 1:
 | Vehicles, a list | ID, type, map, place and direction; for each wheel its depth in the ground and how its tyre is stretched; to compare only: mass and the load on each wheel |
 | - switches | All-wheel drive, differential lock, parking brake, gears |
 | - setup | Preset, wheel travel, springs, damping up and down, anti-roll bar, tyre pressure, practice logs |
-| - winch | Hooked or not, foot of the tree, rock or post, place of the hook, length of cable |
+| - winch | Hooked or not, foot of the tree, rock or post, place of the hook, length of cable; the trunks it lies against ([on trial](plans/winch-path.md)) |
 | Driving | ID of the vehicle the player drives |
 | Job | ID, vehicle, cargo on the bed or not, its condition, time, tows; how far it has slid and what is left of the lashings ([on trial](plans/loose-cargo.md)) |
 | Route | ID, how far driven, finished or not |

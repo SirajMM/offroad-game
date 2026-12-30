@@ -262,7 +262,7 @@ namespace Offroad
             float startYaw = truck.transform.eulerAngles.y;
             truck.Restore(place, turn, v.Sink);
             WinchSave w = v.Winch;
-            string loose = !w.Hooked ? null : winch.Restore(new Vector3(w.AnchorX, w.AnchorY, w.AnchorZ), new Vector3(w.HookX, w.HookY, w.HookZ), w.Length);
+            string loose = !w.Hooked ? null : winch.Restore(new Vector3(w.AnchorX, w.AnchorY, w.AnchorZ), new Vector3(w.HookX, w.HookY, w.HookZ), w.Length, w.Around);
             // While the cable holds, a little unrest is better than letting it go.
             if (trailer != null) truck.Towed = (turn * trailer.Pull, place + turn * TrailerBuilder.Hitch);
             string problem = truck.Hold(winch.Pull, winch.PullPoint, v.Stretch, loose == null ? v.Load : Array.Empty<float>(), v.Mass, winch.Hooked ? StartOnCable : StartStill);
@@ -357,7 +357,7 @@ namespace Offroad
             int wheels = truck.Wheels.Count;
             bool same = v.Placed && v.Sink.Length == wheels && v.Stretch.Length > 0 && w.Hooked == winch.Hooked
                 && (new Vector3(v.X, v.Y, v.Z) - p).sqrMagnitude < 0.01f * 0.01f && Quaternion.Angle(new Quaternion(v.TurnX, v.TurnY, v.TurnZ, v.TurnW), q) < 0.2f
-                && (!w.Hooked || (Mathf.Abs(w.Length - winch.Length) < 0.005f && (new Vector3(w.HookX, w.HookY, w.HookZ) - hook).sqrMagnitude < 1e-4f));
+                && (!w.Hooked || (Mathf.Abs(w.Length - winch.Length) < 0.005f && (new Vector3(w.HookX, w.HookY, w.HookZ) - hook).sqrMagnitude < 1e-4f && w.Around.Length == winch.Corners * 4));
             for (int i = 0; same && i < wheels; i++) same = Mathf.Abs(v.Sink[i] - truck.Wheels[i].Sink) < 0.005f;
             if (same) return;
 
@@ -378,6 +378,7 @@ namespace Offroad
             w.AnchorX = foot.x; w.AnchorY = foot.y; w.AnchorZ = foot.z;
             w.HookX = hook.x; w.HookY = hook.y; w.HookZ = hook.z;
             w.Length = winch.Hooked ? winch.Length : 0f;
+            w.Around = winch.Around;
         }
     }
 }

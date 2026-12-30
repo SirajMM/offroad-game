@@ -284,6 +284,16 @@ internal static class SaveTests
             && v.Setup.Preset == 0 && v.Setup.Travel == SetupLimits.LeastTravel && v.Setup.Frequency == SetupLimits.MostFrequency && v.Setup.Bump == 0.30f && v.Setup.Pressure == TyreConfig.LowestPressure
             && wild.Job.Condition == 1f && wild.Job.Clock == 0f && wild.Job.Tows == 0 && wild.Job.SlidX == 0f && wild.Job.SlidZ == 20f && wild.Job.Lashing == 0f, string.Join(", ", changed));
 
+        WinchSave Cable(float[] around)
+        {
+            var data = new SaveData();
+            data.Vehicles.Add(new VehicleSave { Id = "truck-1", Winch = new WinchSave { Hooked = true, Length = 12f, Around = around } });
+            SaveRepair.Run(data);
+            return data.Vehicles[0].Winch;
+        }
+        check("a cable from before it could bend stays hooked, straight", Cable(null).Hooked && Cable(null).Around.Length == 0 && Cable(new[] { 1f, 2f, 1f, 0.4f }).Around.Length == 4, "");
+        check("a cable with a broken way comes off", !Cable(new[] { 1f, 2f, 1f }).Hooked && !Cable(new[] { 1f, float.NaN, 1f, 0f }).Hooked, "");
+
         bool allInside = true;
         foreach (SuspensionPreset preset in SuspensionPreset.All)
         {
