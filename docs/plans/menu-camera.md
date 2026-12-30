@@ -31,12 +31,12 @@ average, and no move of more than 2.5 m for 4 degrees.
 
 | | Usual map, before | now | New forest, before | now | Large map, before | now |
 |---|---|---|---|---|---|---|
-| Places where the truck is free | 55 % of 51 | USUALFREE | 65 % | NEWFREE | not known | LARGEFREE |
-| Seen of it on average | 91.4 % | USUALAVG | 92.0 % | NEWAVG | not known | LARGEAVG |
-| At the worst place | 58 % | USUALMIN | 1 % | NEWMIN | 66 % or less | LARGEMIN |
-| Garage, on average | 88.3 % | USUALG | 87.3 % | NEWG | not known | LARGEG |
-| Farthest move for 4 degrees | 13.1 m | USUALJ | 13.1 m | NEWJ | not known | LARGEJ |
-| Choosing, longest | 3.8 ms | USUALMS | - | NEWMS | - | LARGEMS |
+| Places where the truck is free | 55 % of 51 | 98 % | 65 % | 96 % | not known | LARGEFREE |
+| Seen of it on average | 91.4 % | 99.4 % | 92.0 % | 99.1 % | not known | LARGEAVG |
+| At the worst place | 58 % | 90 % | 1 % | 90 % | 66 % or less | LARGEMIN |
+| Garage, on average | 88.3 % | 99.6 % | 87.3 % | 97.9 % | not known | LARGEG |
+| Farthest move for 4 degrees | 13.1 m | 1.9 m | 13.1 m | 1.9 m | not known | LARGEJ |
+| Choosing, longest | 3.8 ms | 20 ms | - | 55 ms | - | LARGEMS |
 
 The run of the old camera on the large map ended for want of memory. Until then it had called five places free of which 66 to 91 % was seen. Choosing happens once, while the page opens. It makes no garbage after that.
 
