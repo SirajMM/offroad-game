@@ -110,14 +110,14 @@ namespace Offroad
         public const string Controls = "CONTROLS", Picture = "PICTURE", Reading = "READING", TrialTruck = "TRUCK", TrialPlace = "PLACE", TrialLoad = "LOADS";
         public const string Steering = "Steering", SteeringNote = "What your steering thumb does";
         public const string Hand = "Steer with", HandNote = "The pedals go to the other side";
-        public const string Gears = "Gears", GearsNote = "On trial. By hand: two more buttons, or keys 1 and 2",  GearUp = "GEAR +", GearDown = "GEAR -";
+        public const string Gears = "Gears", GearsNote = "On trial. By hand: buttons, or 1 and 2",  GearUp = "GEAR +", GearDown = "GEAR -";
         public const string Size = "Control size", SizeNote = "Buttons, steering and pedals";
         public const string View = "Camera", ViewNote = "Or tap twice. Cab: new truck";
-        public const string Trailer = "Trailer", TrailerNote = "On trial. For jobs: it takes their cargo";
+        public const string Trailer = "Trailer", TrailerNote = "On trial. For jobs: with their cargo";
         public const string TrailerWithCargo = "Trailer with cargo";
         public const string TrailerFull = "Not now: the cargo of your job lies on it";
-        public const string LooseCargo = "Loose cargo", LooseCargoNote = "On trial. From the next loading on, cargo slides when it is thrown about";
-        public const string BentCable = "Winch cable", BentCableNote = "On trial. From the next hooking on, it lies against trees instead of going through them";
+        public const string LooseCargo = "Loose cargo", LooseCargoNote = "On trial. Slides, from the next loading";
+        public const string BentCable = "Winch cable", BentCableNote = "On trial. Bends, from the next hooking";
         public const string LoadGrip = "Tyre grip", LoadGripNote = "On trial. Less for each kilo when heavy";
         public const string Tank = "Fuel tank", TankNote = "On trial. It counts, nothing stops", TankLeft = "On trial. {0:0.0} of {1:0} l left";
         public const string EngineStalled = "The engine stalled: too slow for this gear. Let go of the pedal, change down, and press it again.";
