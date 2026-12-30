@@ -17,7 +17,9 @@ namespace Offroad.Trial
         Road = 256,
         /// <summary>Less light below trees and at the foot of things, and damp air between the trees. Needs the new land and shows it.</summary>
         Shade = 512,
-        All = 1023
+        /// <summary>Huts, trunks, drums, crates and boards of the loading places.</summary>
+        Places = 1024,
+        All = 2047
     }
 
     /// <summary>
@@ -40,6 +42,7 @@ namespace Offroad.Trial
         private float _mist;
         private RockShapes _rocks;
         private Stands _stands;
+        private PlaceLook _places;
         private readonly List<MeshRenderer> _boulders = new List<MeshRenderer>();
         private readonly List<MudSkin> _muds = new List<MudSkin>();
         private Scatter _clods;
@@ -134,6 +137,8 @@ namespace Offroad.Trial
             Shader.SetGlobalTexture("_TrialMap", _map.Picture);
             Shader.SetGlobalVector("_TrialMapPlace", _map.Place);
             Shader.SetGlobalTexture("_TrialMore", _map.More);
+            Shader.SetGlobalTexture("_TrialEnds", _map.Ends);
+            Shader.SetGlobalVector("_TrialEndsPlace", _map.EndsPlace);
             Shader.SetGlobalTexture("_TrialBroad", GroundPictures.Broad(512));
             Shader.SetGlobalTexture("_TrialCrumbs", GroundPictures.Crumbs(512));
             float painted = Time.realtimeSinceStartup;
@@ -218,10 +223,11 @@ namespace Offroad.Trial
             mossy.SetFloat("_Mossy", 1f);
             mossy.SetColor("_Tint", new Color(0.30f, 0.31f, 0.33f).gamma);
             foreach (Stands.Boulder b in _stands.Boulders) _boulders.Add(RockShapes.Boulder(transform, b, land, mossy));
+            _places = new PlaceLook(transform, look, Make);
             _fogDensity = RenderSettings.fogDensity;
             _fogColor = RenderSettings.fogColor;
             float end = Time.realtimeSinceStartup;
-            Told = $"prepared in {(end - start) * 1000f:0} ms: map of {trees.Count} trees and {_map.Ways} ways {(mapped - start) * 1000f:0}, pictures {(painted - mapped) * 1000f:0}, rocks {(end - grown) * 1000f:0}; {_rocks?.Told}{floorTold}";
+            Told = $"prepared in {(end - start) * 1000f:0} ms: map of {trees.Count} trees and {_map.Ways} ways {(mapped - start) * 1000f:0}, pictures {(painted - mapped) * 1000f:0}, rocks and places {(end - grown) * 1000f:0}; {_rocks?.Told}{floorTold}; {_places.Told}";
         }
 
         private static void Copy(Material from, Material to, params string[] pictures)
@@ -323,6 +329,7 @@ namespace Offroad.Trial
             _trunk.SetFloat("_New", firs ? 1f : 0f);
             foreach (MudSkin mud in _muds) mud.Show(Has(GroundPart.Mud));
             _rocks?.Show(Has(GroundPart.Rocks));
+            _places.Show(Has(GroundPart.Places));
             foreach (MeshRenderer b in _boulders) b.enabled = grove;
             if (Has(GroundPart.Mud) && _mirrors.Count == 0) Mirrors();
             // On the floor of the valley a sixth of the light is lost in 100 m, on the hills a twentieth.
@@ -413,6 +420,8 @@ namespace Offroad.Trial
             float ground = _hills.Natural(eye.x, eye.z);
             Shader.SetGlobalVector(MistId, new Vector4(_mist * Mathf.Clamp01(1.25f - ground / Land.SnowLine), ground + 5f, 1f / 12f, 0f));
 
+            _places.Light();
+
             Ready = true;
             float time = Application.isMobilePlatform ? 0.0012f : 0.004f;
             if (Has(GroundPart.Mud))
@@ -482,6 +491,7 @@ namespace Offroad.Trial
             _floor?.Floor.Dispose();
             _floor?.Roads.Dispose();
             _grove?.Dispose();
+            _places?.Dispose();
             foreach (MudSkin mud in _muds) mud.Dispose();
         }
     }

@@ -77,7 +77,7 @@ namespace Offroad
             if (parts == "glints") { yield return GlintCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "newgame") { yield return NewGameCheck.Run(this); Finish(); yield break; }
             if (parts == "scene") { yield return SceneCheck.Run(this, _folder); Finish(); yield break; }
-            if (parts == "truckmodel" || parts == "truckmodel-look") { yield return Trial.TruckModelCheck.Run(this, _folder); Finish(); yield break; }
+            if (parts == "truckmodel" || parts.StartsWith("truckmodel-")) { yield return Trial.TruckModelCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "vehicle") { yield return VehicleCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "joined") { yield return JoinedCheck.Run(this); Finish(); yield break; }
             if (parts.StartsWith("towing")) { yield return TowCheck.Run(this, parts.Substring(6).TrimStart('-')); Finish(); yield break; }

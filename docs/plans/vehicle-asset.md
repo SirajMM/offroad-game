@@ -134,10 +134,11 @@ downloaded. **A prototype, not a finished model. Its cost on a phone was not mea
 | Near | 125,150, aim 120,000 | 10 | 35,189, aim 40,000; 6 draw calls, 1 material |
 | Middle | 38,672, aim 40,000 | 10 | 4,364 |
 | Far | 9,174, aim 10,000 | 8 | None |
-| Very far, from 145 m | 2,336 | 7 | None |
+| Very far, from 400 m | 2,336 | 7 | None |
 
   Three materials outside. The textures of the truck's own take 20 MB outside and 12 MB in the cab as the editor holds them, not compressed; what they take on a phone is not measured, aims are 25 and 10 MB.
 - **Better since then:** the paint differs from panel to panel and is chipped at edges; mud has a relief and is thrown up behind the wheels; the cab has light walls, a dash with dials, a screen and lamps that show only
-  what the simulation has, and is lit by its dials at night ([what it shows](../../Assets/Trial/Truck/DESIGN.md#what-the-cab-shows)). **Still open:** no light is thrown back inside the cab, so it looks flatter than a photograph; the outline does not grow
+  what the simulation has, and is lit by its dials at night ([what it shows](../../Assets/Trial/Truck/DESIGN.md#what-the-cab-shows)). Light comes in through the panes and goes from wall to wall, as a
+  [stand-in](../results/2026-12-31-road-ends-places-and-cab.md#the-cab); there is a fuel gauge while the tank on trial is on; the far steps begin where nobody sees them change. **Still open:** the outline does not grow
   with mud; the far steps are still crude when looked at from near, where the game does not show them.
 - **Before it goes further:** a person has to look whether it resembles a real make too much; a decision about where a file of more than 10 MB is kept; the time and memory on a phone.

@@ -30,6 +30,8 @@ namespace Offroad.Trial
 
         public static IEnumerator Run(DriveCheck check, string folder)
         {
+            if (CheckMode.Parts.Contains("cab")) { yield return CabCheck.Run(check, folder); yield break; }
+            if (CheckMode.Parts.Contains("far")) { yield return FarCheck.Run(check, folder); yield break; }
             _folder = folder;
             _truck = Object.FindFirstObjectByType<TruckController>();
             Object.FindFirstObjectByType<TruckInput>().enabled = false;

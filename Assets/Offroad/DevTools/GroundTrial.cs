@@ -14,7 +14,7 @@ namespace Offroad
     /// <summary>
     /// Trial, never merged: pictures and cost of the richer ground, part by part. The words after "ground":
     /// nothing: measures every part alone and all together at two places, twice, forwards and backwards;
-    /// "missing" and "sheets": whether what is left out can be seen;
+    /// "missing" and "sheets": whether what is left out can be seen; "ends": whether a line is seen where a road begins on the field ("why", "pictures"); "places": the loading places ("pictures");
     /// "pictures" with names of parts and places: before and after from fixed places ("each": every part alone as well); "drive": all of it on, for a person to drive;
     /// "pictures walk": all of it on while the camera goes along the Forest Track in small steps ("slowly": 5 cm, "far": 5.5 m);
     /// "vehicle": all of it on during the scripted drive, whose checksum must stay the same.
@@ -52,6 +52,8 @@ namespace Offroad
             if (asked.Contains("vehicle")) { _ground.Show(GroundPart.All); yield return VehicleCheck.Run(check, _folder); }
             else if (asked.Contains("missing")) yield return Missing(check);
             else if (asked.Contains("sheets")) yield return SheetCheck.Run(check, _ground, _land, _view, _folder);
+            else if (asked.Contains("ends")) yield return RoadEndCheck.Run(check, _ground, _land, _view, _folder, asked);
+            else if (asked.Contains("places")) yield return PlaceCheck.Run(check, _ground, _land, _view, _folder, asked);
             else if (asked.Contains("pictures")) yield return Pictures(asked);
             else yield return Cost();
         }

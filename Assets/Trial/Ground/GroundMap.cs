@@ -15,6 +15,13 @@ namespace Offroad.Trial
         /// <summary>Where water stays on the roads, and on the field where trucks have pressed the ground (r); how much of the sky trees and walls hide (g). Same places as <see cref="Picture"/>.</summary>
         public readonly Texture2D More;
         public readonly Vector4 Place; // corner, 1 / size
+        /// <summary>
+        /// Where roads begin on the field: the ground of the field is one mesh and that of the roads another, and what makes a road (its earth, its tracks) is known to the second only. Here the first
+        /// finds the same values: road (r), distance from its middle (g), kind of ground (b), how near the edge of the field is (a).
+        /// </summary>
+        public readonly Texture2D Ends;
+        public readonly Vector4 EndsPlace; // corner, 1 / size
+        private const float Border = 2f; // m, the flat ground is laid out so much further than the land is flat (TestTrack.Flat)
         private readonly Color32[] _cells;
         private readonly byte[] _more;
         private readonly int _nx, _nz;
@@ -52,6 +59,8 @@ namespace Offroad.Trial
             Trees(trees);
             Walls(walls);
             Water();
+            EndsPlace = new Vector4(land.FlatMinX - Border, land.FlatMinZ - Border, 1f / (land.FlatMaxX - land.FlatMinX + 2f * Border), 1f / (land.FlatMaxZ - land.FlatMinZ + 2f * Border));
+            Ends = RoadEnds();
             Yards();
             More = new Texture2D(_nx, _nz, TextureFormat.RG16, true, true) { name = "Water and shade", wrapMode = TextureWrapMode.Clamp, anisoLevel = 2 };
             More.SetPixelData(_more, 0);
@@ -74,6 +83,31 @@ namespace Offroad.Trial
                 }
             }
             for (int i = 0; i < hidden.Length; i++) _more[i * 2 + 1] = (byte)Mathf.RoundToInt(hidden[i] * 255f);
+        }
+
+        /// <summary>Metres from the outer edge of the flat ground inwards; below 0 beside it.</summary>
+        private float Inside(float x, float z) => Mathf.Min(Mathf.Min(x - _land.FlatMinX, _land.FlatMaxX - x), Mathf.Min(z - _land.FlatMinZ, _land.FlatMaxZ - z)) + Border;
+
+        /// <summary>The colours that the mesh of the land has at its corners (LandMesh), for the outer metres of the field.</summary>
+        private Texture2D RoadEnds()
+        {
+            const float cell = 0.5f, reach = 11f; // m; how far inwards the land and its roads go on
+            int nx = Mathf.RoundToInt(1f / EndsPlace.z / cell), nz = Mathf.RoundToInt(1f / EndsPlace.w / cell);
+            var points = new Color32[nx * nz];
+            Parallel.For(0, nz, iz =>
+            {
+                for (int ix = 0; ix < nx; ix++)
+                {
+                    float x = EndsPlace.x + (ix + 0.5f) * cell, z = EndsPlace.y + (iz + 0.5f) * cell, near = 1f - Mathf.Clamp01((Inside(x, z) - 0.5f * cell) / reach);
+                    if (near <= 0f) continue;
+                    Place p = _land.At(x, z);
+                    points[iz * nx + ix] = new Color(p.Road, Mathf.Clamp01(p.Offset / 8f + 0.5f), p.Route < 0 ? 0f : (int)_land.Routes[p.Route].Ground * 0.25f, near);
+                }
+            });
+            var ends = new Texture2D(nx, nz, TextureFormat.RGBA32, false, true) { name = "Where roads begin", wrapMode = TextureWrapMode.Clamp };
+            ends.SetPixels32(points);
+            ends.Apply(false, true);
+            return ends;
         }
 
         /// <summary>Along the foot of a wall less light comes down, and it stays damp.</summary>
@@ -104,14 +138,16 @@ namespace Offroad.Trial
             for (int x = 0; x < _nx; x++)
             {
                 float px = _land.MinX + x + 0.5f, pz = _land.MinZ + z + 0.5f, worked = Worked(px, pz);
-                if (worked > 0f) _more[(z * _nx + x) * 2] = (byte)Mathf.RoundToInt(255f * worked * Mathf.Clamp01(0.62f + 0.75f * Land.Noise(px * 0.17f + 61f, pz * 0.17f + 23f)));
+                if (worked > 0f && !(Inside(px, pz) < 5f && _land.At(px, pz).Road > 0.1f)) // else the hollows of the road count
+                    _more[(z * _nx + x) * 2] = (byte)Mathf.RoundToInt(255f * worked * Mathf.Clamp01(0.62f + 0.75f * Land.Noise(px * 0.17f + 61f, pz * 0.17f + 23f)));
             }
         }
 
         /// <summary>How much a place on the field is driven over by trucks that load there, 0 to 1. Nothing higher than grass grows in it.</summary>
         public float Worked(float x, float z)
         {
-            if (x <= _land.FlatMinX || x >= _land.FlatMaxX || z <= _land.FlatMinZ || z >= _land.FlatMaxZ) return 0f;
+            float inside = Inside(x, z);
+            if (inside <= Border) return 0f;
             float most = 0f;
             foreach (Vector3 yard in _yards)
             {
@@ -119,7 +155,8 @@ namespace Offroad.Trial
                 float reach = yard.z;
                 if (away < reach * reach * 1.6f) most = Mathf.Max(most, Smooth(reach, reach * 0.5f, Mathf.Sqrt(away) + 0.22f * reach * Land.Noise(x * 0.13f + 9f, z * 0.13f + 44f)));
             }
-            return most;
+            // Beside the roads that lead away grass takes over again before the field ends: in the hills nobody turns.
+            return most * Smooth(Border, 9f, inside + 2.2f * Land.Noise(x * 0.21f + 3f, z * 0.21f + 12f));
         }
 
         /// <summary>
@@ -161,12 +198,13 @@ namespace Offroad.Trial
             float broad = Land.Noise(x * 0.031f + 40f, z * 0.031f + 9f), middle = Land.Noise(x * 0.11f + 3f, z * 0.11f + 70f), fine = Land.Noise(x * 0.37f + 21f, z * 0.37f);
             float height = _land.Natural(x, z), dx = _land.Natural(x + 1f, z) - height, dz = _land.Natural(x, z + 1f) - height, slope = Mathf.Sqrt(dx * dx + dz * dz);
             bool field = x > _land.FlatMinX && x < _land.FlatMaxX && z > _land.FlatMinZ && z < _land.FlatMaxZ;
-            float plants = Smooth(-0.35f, 0.35f, broad * 0.75f + middle * 0.6f + fine * 0.35f + (field ? -0.02f : 0.22f));
+            float plants = Smooth(-0.35f, 0.35f, broad * 0.75f + middle * 0.6f + fine * 0.35f + (field ? Mathf.Lerp(0.22f, -0.02f, Smooth(Border, 12f, Inside(x, z))) : 0.22f));
             // Little grows on steep, high or trodden ground, and grass gets thin in the shade of firs.
             plants *= 1f - Smooth(0.55f, 0.95f, slope + fine * 0.1f);
             plants *= 1f - Land.Snow(x, height, z);
             plants *= 1f - 0.65f * Mathf.Clamp01(litter);
-            float way = field ? Way(x, z) : 9f;
+            // Trucks do not stop where the flat ground ends: a road that goes on there is trodden on both sides of that line.
+            float inside = Inside(x, z), way = inside > -10f ? Mathf.Lerp(Way(x, z), 9f, Mathf.Clamp01(-inside / 10f)) : 9f;
             plants *= Smooth(1.7f, 3.6f, way + fine * 0.8f);
             float tone = 0.5f + broad * 0.28f + middle * 0.22f + fine * 0.16f;
             // Bark and chips lie about where wood is loaded.
@@ -255,7 +293,7 @@ namespace Offroad.Trial
     public static class GroundPictures
     {
         /// <summary>Smooth noise that repeats after <paramref name="round"/> steps, about -1 to 1.</summary>
-        private static float Noise(float x, float y, int round, int seed, int roundY = 0)
+        internal static float Noise(float x, float y, int round, int seed, int roundY = 0)
         {
             if (roundY == 0) roundY = round;
             int ix = Mathf.FloorToInt(x), iy = Mathf.FloorToInt(y);

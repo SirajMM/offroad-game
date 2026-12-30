@@ -154,8 +154,25 @@ Shader "Offroad/Trial/Truck"
                 half wetted = _TrialRain * (1 - cabin) * saturate(open * 1.8 - 0.7) * saturate(normal.y * 0.7 + 0.45);
                 albedo *= 1 - 0.28 * wetted * (1 - metal);
                 smoothness = lerp(smoothness, max(smoothness, 0.72), wetted);
-                open *= 1 - 0.45 * saturate(-normal.y); // the ground below gives back less than the sky
-                half4 color = Shaded(i, albedo, normal, saturate(smoothness), saturate(metal), open, i.color.rgb * i.stuff.w * _Glow * (1 - mud) + DialLight(i.positionWS, normal, albedo, i.color.rgb, i.stuff.x), 1);
+                // Outside the sky; in the cab what comes through the panes and from wall to wall.
+                float4 there = float4(i.positionWS, 1);
+                float3 q = float3(dot(_CabX, there), dot(_CabY, there), dot(_CabZ, there));
+                half3 inCab = half3(dot(_CabX.xyz, normal), dot(_CabY.xyz, normal), dot(_CabZ.xyz, normal)), around;
+                half3 flat = normalize(i.normalWS);
+                UNITY_BRANCH
+                if (InCab(q, half3(dot(_CabX.xyz, flat), dot(_CabY.xyz, flat), dot(_CabZ.xyz, flat))) > 0.5)
+                {
+                    half3 view = GetWorldSpaceNormalizeViewDir(i.positionWS);
+                    half shows;
+                    around = CabLight(q, inCab, half3(dot(_CabX.xyz, view), dot(_CabY.xyz, view), dot(_CabZ.xyz, view)), open, shows) / shows;
+                    open = shows;
+                }
+                else
+                {
+                    around = SampleSH(normal);
+                    open *= 1 - 0.45 * saturate(-normal.y); // the ground below gives back less than the sky
+                }
+                half4 color = Shaded(i, albedo, normal, saturate(smoothness), saturate(metal), around, open, i.color.rgb * i.stuff.w * _Glow * (1 - mud) + DialLight(i.positionWS, normal, albedo, i.color.rgb, i.stuff.x), 1);
                 color.rgb = MixFog(color.rgb, i.shade.w);
                 return color;
             }
