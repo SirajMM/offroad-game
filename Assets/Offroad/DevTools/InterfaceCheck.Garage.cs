@@ -188,22 +188,26 @@ namespace Offroad
             var gas = new MadeUpFinger(1).Down(At(_screens.Display.Controls.Drive.Area.Rect, 0.5f, 0.5f));
             var seen = new List<float>();
             var step = new WaitForFixedUpdate();
-            float fastest = 0f, least = 1e6f;
+            float fastest = 0f;
+            var slips = new List<float>();
             for (float until = Time.time + 9f; Time.time < until;)
             {
                 yield return step;
                 Powertrain p = Driven.Powertrain;
                 float speed = Driven.Speed;
                 fastest = Mathf.Max(fastest, speed);
-                if (speed > 2f) least = Mathf.Min(least, Mathf.Abs(p.ClutchSlip));
-                if (speed > 2f && !p.Shifting && Mathf.Abs(p.ClutchSlip) < 15f) seen.Add(p.Rpm * Mathx.RpmToRadPerSec / speed / Driven.powertrain.Gears[p.Gear]);
+                // The clutch swings a little around the speed of the wheels; it is closed when that is small. Half of the steps lie on either side.
+                if (speed < 2f || p.Shifting || Mathf.Abs(p.ClutchSlip) > 0.08f * p.Rpm) continue;
+                seen.Add(p.Rpm * Mathx.RpmToRadPerSec / speed / Driven.powertrain.Gears[p.Gear]);
+                slips.Add(p.ClutchSlip / p.Rpm);
             }
             gas.Up();
             yield return null;
             _screens.input.SwitchParkBrake();
             yield return Drive(5f, 2f);
             seen.Sort();
-            _drove += $"{seen.Count} steps, up to {fastest:0.0} m/s, clutch slips at least {least:0} rpm; ";
+            slips.Sort();
+            _drove += $"{seen.Count} steps, up to {fastest:0.0} m/s, clutch {(slips.Count > 0 ? slips[slips.Count / 2] * 100f : 0f):0.0} % ahead; ";
             tell(height, seen.Count > 20 ? seen[seen.Count / 2] : 0f);
         }
 
