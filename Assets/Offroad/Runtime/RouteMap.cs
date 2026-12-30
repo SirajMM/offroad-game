@@ -87,7 +87,7 @@ namespace Offroad
             {
                 Vector2 Near(float x, float z) => new Vector2(Corner.center.x + (x - p.x) * Corner.width / span, Corner.center.y - (z - p.z) * Corner.height / span);
                 Trail(Near, Corner, 5f);
-                Stop goal = run.Delivery.Goal;
+                Stop goal = run.Next;
                 Vector2 at = Near(goal.X, goal.Z);
                 at.x = Mathf.Clamp(at.x, Corner.x + 7f, Corner.xMax - 7f);
                 at.y = Mathf.Clamp(at.y, Corner.y + 7f, Corner.yMax - 7f);

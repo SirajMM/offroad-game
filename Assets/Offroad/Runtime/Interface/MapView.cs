@@ -41,6 +41,9 @@ namespace Offroad
         private readonly Vector2[][] _roads;
         private readonly Vector2 _low, _high; // of all roads and places, m
         private readonly RectTransform _truck, _arrow;
+        private readonly TrailerSign _trailer;
+        private readonly Image _trailerPlate;
+        private readonly TMP_Text _trailerName;
         private readonly Image _legend;
         private readonly TMP_Text _legendText;
         private readonly Press _larger, _smaller;
@@ -114,6 +117,10 @@ namespace Offroad
                 m.Ring = Ui.Draw(m.Sign.transform, Shape.Ring, Look.Signal);
                 m.Icon = Ui.Draw(m.Sign.transform, Shape.Box, Look.Signal);
             }
+            _trailerPlate = Ui.Draw(_all, Shape.Panel, Look.Panel, "Trailer plate");
+            _trailerName = Ui.Head(_trailerPlate.transform, "", 13f, Look.Text, TextAlignmentOptions.Capline);
+            _trailerName.characterSpacing = 2f;
+            _trailer = new TrailerSign(run, _all, Sign);
             Image under = Ui.Draw(_all, Shape.Disc, Look.Ground, "Truck");
             Ui.Draw(under.transform, Shape.Ring, Look.Text);
             _truck = under.rectTransform;
@@ -148,6 +155,8 @@ namespace Offroad
         public Vector2 Middle => _middle;
         public Vector2 Truck => _truckAt;
         public bool ShowsWay => _way != null;
+        public Vector2 WayEnds => _way[_way.Length - 1];
+        public TrailerSign Trailer => _trailer;
         /// <summary>A place on the land, m, as a share of the piece fingers touch, from its lower left.</summary>
         public Vector2 Share(Vector2 metres) => new Vector2(0.5f, 0.5f) + (metres - _middle) * _scale / _size;
         /// <summary>What a place is marked with: none, picked up here, brought here, or the goal of the job under way.</summary>
@@ -319,7 +328,28 @@ namespace Offroad
                 Ui.Middle(m.Icon.rectTransform, Sign * 0.5f, Sign * 0.5f, 16f, 16f);
                 _taken.Add(Square(m.At - new Vector2(0f, Post), Sign));
             }
+            ShowTrailer();
             foreach (Mark m in _marks) Name(m);
+        }
+
+        /// <summary>Where the trailer stands when it is not on the hook. Its name comes before those of the places: it is what the player looks for.</summary>
+        private void ShowTrailer()
+        {
+            _trailer.Changed();
+            _trailerPlate.gameObject.SetActive(_trailer.Shown);
+            if (!_trailer.Shown) return;
+            Vector2 at = On(_trailer.At);
+            _trailer.Put(at);
+            _taken.Add(Square(at, Sign));
+            _trailerName.text = _trailer.Loaded ? Texts.TrailerWithCargo : Texts.Trailer;
+            _trailerName.fontSize = 13f * _text;
+            float wide = _trailerName.GetPreferredValues(_trailerName.text).x + 12f, high = 19f * _text, side = Sign * 0.5f + 3f;
+            var spot = new Rect(at.x + side, at.y - high * 0.5f, wide, high);
+            var left = new Rect(at.x - side - wide, spot.y, wide, high);
+            if (Covers(spot) && !Covers(left)) spot = left;
+            _taken.Add(spot);
+            Ui.At(_trailerPlate, spot.x, spot.y, wide, high);
+            Ui.At(_trailerName, 0f, 0f, wide, high);
         }
 
         private static Rect Square(Vector2 middle, float size) => new Rect(middle.x - size * 0.5f, middle.y - size * 0.5f, size, size);

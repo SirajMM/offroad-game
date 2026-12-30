@@ -163,6 +163,7 @@ namespace Offroad
             }
 
             yield return JobWithTrailer();
+            yield return Signs();
             _use.Trailer.PutDown(home, 0f);
 
             // Off again: gone, and the truck does not notice.

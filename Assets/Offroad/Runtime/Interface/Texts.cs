@@ -53,7 +53,8 @@ namespace Offroad
         public const string FramesPerSecond = "{0} FPS";
         public const string HookUp = "HOOK UP", LetGo = "LET GO", StandUp = "UPRIGHT", BackUp = "Back up until the hook is at the ring of the trailer. {0} m to go.", StopFirst = "Stop first.";
         public const string NotStraight = "The trailer stands too far askew. Drive forward and back up to it straight.", TrailerOn = "The trailer is hooked up. Its brakes follow yours.";
-        public const string TrailerOff = "The trailer stands on its leg, brakes on.", TrailerUp = "The trailer stands on its wheels again.", TrailerLost = "The trailer has come off the hook.";
+        public const string TrailerOff = "The trailer stands on its leg, brakes on.", TrailerUp = "The trailer stands on its wheels again.", TrailerLost = "The trailer has come off the hook. The map shows where it stands.";
+        public const string TooSteep = "Too steep here: let go, the trailer would tip over backwards.";
 
         // Map, jobs and routes
         public const string Jobs = "JOBS", Routes = "ROUTES", TakeJob = "TAKE JOB", GiveUp = "GIVE UP", UnloadFirst = "UNLOAD FIRST", GoToStart = "GO TO START", Choose = "CHOOSE", IsChosen = "CHOSEN";
@@ -96,6 +97,7 @@ namespace Offroad
         public const string Size = "Control size", SizeNote = "Buttons, steering and pedals";
         public const string View = "Camera", ViewNote = "Or tap the picture twice. Cab: new truck only";
         public const string Trailer = "Trailer", TrailerNote = "On trial. For jobs: it takes their cargo";
+        public const string TrailerWithCargo = "Trailer, with your cargo";
         public const string TrailerFull = "Not now: the cargo of your job lies on it";
         public const string LooseCargo = "Loose cargo", LooseCargoNote = "On trial. From the next loading on, cargo slides when it is thrown about";
         public const string BentCable = "Winch cable", BentCableNote = "On trial. From the next hooking on, it lies against trees instead of going through them";

@@ -16,6 +16,7 @@ namespace Offroad
         private readonly RawImage _picture;
         private readonly RectTransform _arrow, _goal;
         private readonly Image _goalImage;
+        private readonly TrailerSign _trailer;
         private readonly WayLine _way;
         private Vector2 _size, _at;
         private float _turn = 999f;
@@ -39,6 +40,7 @@ namespace Offroad
             _way.color = Color.white;
             _goalImage = Ui.Draw(frame, Shape.Pin, Look.Signal);
             _goal = _goalImage.rectTransform;
+            _trailer = new TrailerSign(run, frame, 20f);
             _arrow = Ui.Draw(frame, Shape.Pointer, Look.Text).rectTransform;
             Ui.Draw(frame, Shape.Edge, Look.StrongBorder);
             Frame = frame;
@@ -66,18 +68,20 @@ namespace Offroad
                 _arrow.localRotation = Quaternion.Euler(0f, 0f, -turn);
             }
             var at = new Vector2(p.x, p.z);
-            if ((at - _at).sqrMagnitude < 0.2f * 0.2f && _shownWay == _run.Way) return;
+            if (!_trailer.Changed() && (at - _at).sqrMagnitude < 0.2f * 0.2f && _shownWay == _run.Way) return;
             _at = at;
             _shownWay = _run.Way;
             Land land = _map.land;
             float w = land.MaxX - land.MinX, h = land.MaxZ - land.MinZ, high = Shown * _size.y / _size.x, points = _size.x / Shown;
             _picture.uvRect = new Rect((p.x - Shown * 0.5f - land.MinX) / w, (p.z - high * 0.5f - land.MinZ) / h, Shown / w, high / h);
             _way.Follow(_shownWay, at, points);
-            Stop goal = _run.Delivery.Goal;
+            Vector2 Inside(float x, float z, float edge) => new Vector2(_size.x * 0.5f + Mathf.Clamp((x - p.x) * points, edge - _size.x * 0.5f, _size.x * 0.5f - edge), _size.y * 0.5f - Mathf.Clamp((z - p.z) * points, edge - _size.y * 0.5f, _size.y * 0.5f - edge));
+            if (_trailer.Shown) _trailer.Put(Inside(_trailer.At.x, _trailer.At.y, 12f));
+            Stop goal = _run.LeftBehind ? null : _run.Delivery.Goal; // then the way leads to the trailer
             if (_goal.gameObject.activeSelf != (goal != null)) _goal.gameObject.SetActive(goal != null);
             if (goal == null) return;
-            float gx = Mathf.Clamp((goal.X - p.x) * points, -_size.x * 0.5f + 10f, _size.x * 0.5f - 10f), gy = Mathf.Clamp((goal.Z - p.z) * points, -_size.y * 0.5f + 10f, _size.y * 0.5f - 10f);
-            Ui.Middle(_goal, _size.x * 0.5f + gx, _size.y * 0.5f - gy, 18f, 18f);
+            Vector2 pin = Inside(goal.X, goal.Z, 10f);
+            Ui.Middle(_goal, pin.x, pin.y, 18f, 18f);
         }
     }
 

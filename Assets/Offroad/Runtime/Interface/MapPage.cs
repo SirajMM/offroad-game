@@ -239,7 +239,7 @@ namespace Offroad
             bool mine = _route == way.Chosen, carrying = _run.Delivery.HasCargo;
             _facts.text = Say.With(Texts.RouteLine, Say.Metres(route.Length), route.Width, Say.Percent(route.SteepestGrade()), Say.Metres(route.HighestPoint()));
             string progress = !mine ? Texts.RouteNew : way.Finished ? Texts.RouteDone : way.Driven > 0f ? Say.With(Texts.RouteDriven, Say.Metres(way.Driven), Say.Metres(route.Length)) : Texts.RouteChosen;
-            _more.text = route.Note + "\n" + (carrying ? Texts.CarryingRoute : progress);
+            _more.text = route.Note + "\n" + (!carrying ? progress : _run.LeftBehind ? Texts.HookFirst : Texts.CarryingRoute);
             _go.Close(carrying ? Texts.UnloadFirst : null);
             _choose.Say(mine ? Texts.IsChosen : Texts.Choose);
         }

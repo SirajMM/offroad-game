@@ -98,6 +98,9 @@ namespace Offroad
             }
         }
 
+        /// <summary>It stands somewhere by itself. The maps show where.</summary>
+        public bool Alone => Trailer != null && !Trailer.Coupled;
+
         /// <summary>From the hook to the ring, m.</summary>
         public float Away => Vector3.Distance(truck.transform.TransformPoint(TrailerBuilder.Hitch), Trailer.Eye);
 
