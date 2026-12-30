@@ -67,6 +67,7 @@ half3 Raised(half3 normal, float3 position, float high)
     float area = dot(px, a);
     float3 slope = (a * ddx(high) + b * ddy(high)) * (area < 0 ? -1 : 1) / max(abs(area), 1e-12);
     slope *= min(1, 1.6 * rsqrt(max(dot(slope, slope), 1e-6))); // never steeper than about 60 degrees, or single points glitter
+    slope *= clamp(1.25 - 110 * sqrt(max(dot(px, px), dot(py, py))), 0.15, 1); // from further off, where a point of the picture is as large as a clot, it would only flicker
     return normalize(normal - (half3)slope);
 }
 

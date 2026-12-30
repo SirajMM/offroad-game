@@ -103,9 +103,9 @@ namespace Offroad.Trial
             Stand(-0.0060f, _lean, false);
             Box(0.0215f, -0.0110f, 0.0003f, 0.0300f, 0.0002f, Dim, 1f);
             // What else the simulation can tell: diesel now, or the cable while it is hooked; air in the tyres; load on the bed.
-            if (hooked) { Row(0.0130f, pull, false, "KN", Amber); Row(-0.0105f, length, false, "M", Ink); }
-            else { Row(0.0130f, pull, false, "L/H", Ink); Row(-0.0105f, load, true, "LOAD T", Ink); }
-            Row(-0.0340f, air, true, "TYRES BAR", Ink);
+            if (hooked) { Row(0.0175f, pull, false, "CABLE KN", Amber); Row(-0.0060f, length, false, "CABLE M", Ink); }
+            else { Row(0.0175f, pull, false, "DIESEL L/H", Ink); Row(-0.0060f, load, true, "LOAD T", Ink); }
+            Row(-0.0295f, air, true, "TYRES BAR", Ink);
 
             On(panel, panelTurn);
             if (lowReverse) { Sign('R', -0.0095f, 0.0410f, 0.0100f, Ink); Sign('L', 0.0085f, 0.0410f, 0.0100f, Ink); }
@@ -162,15 +162,15 @@ namespace Offroad.Trial
         /// <summary>A number with what it means below it.</summary>
         private void Row(float y, int number, bool tenths, string word, Color colour)
         {
-            const float x = 0.0530f;
+            const float x = 0.0530f, size = 0.0056f;
             if (tenths)
             {
-                Number(number / 10, x - (number >= 100 ? 0.0085f : 0.0055f), y, 0.0065f, colour);
-                Sign('.', x + 0.0008f, y, 0.0065f, colour);
-                Sign((char)('0' + number % 10), x + 0.0070f, y, 0.0065f, colour);
+                Number(number / 10, x - (number >= 100 ? 0.0085f : 0.0055f), y, size, colour);
+                Box(x + 0.0004f, y - size * 0.92f, 0.0008f, 0.0008f, 0.0005f, colour, 1f);
+                Sign((char)('0' + number % 10), x + 0.0062f, y, size, colour);
             }
-            else Number(number, x, y, 0.0065f, colour);
-            Word(word, x, y - 0.0105f, 0.0025f, Ink * 0.6f);
+            else Number(number, x, y, size, colour);
+            Word(word, x, y - 0.0102f, 0.0023f, Ink * 0.6f);
         }
 
         private void On(Vector3 at, Quaternion turn)
