@@ -37,6 +37,7 @@ namespace Offroad.Trial
             kinds[(int)K.FirTwig] = Of(GroundShapes.Twig(9, 3, true), GroundShapes.Twig(9, 3, true), 6f, 15f, plant);
             kinds[(int)K.Needles] = Of(GroundShapes.Needles(10, 46), GroundShapes.Needles(10, 20), 4f, 9f, plant);
             kinds[(int)K.YoungFir].High = 2.2f;
+            kinds[(int)K.YoungFir].Hides = true;
         }
 
         private static uint Next(ref uint state)

@@ -83,6 +83,7 @@ namespace Offroad.Trial
             kinds[(int)K.Shade] = _shade = Of(GroundShapes.Shadow(), GroundShapes.Shadow(), 60f, 50f, shade);
             kinds[(int)K.BankRoots] = Of(GroundShapes.BankRoots(73, 5, 5), GroundShapes.BankRoots(73, 4, 2), 7f, 26f, wood);
             kinds[(int)K.Sapling].High = 2.2f;
+            kinds[(int)K.Sapling].Hides = true;
             kinds[(int)K.Bush].High = kinds[(int)K.Log].High = kinds[(int)K.Roots].High = kinds[(int)K.BankRoots].High = 2.0f;
             _own = kinds;
             _cover = cover;

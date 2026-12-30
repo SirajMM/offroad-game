@@ -43,4 +43,4 @@ The run of the old camera on the large map ended for want of memory. Until then 
 ## Open
 
 - **Not seen on a phone.** Choosing takes several times as long there (assumed); it falls into the opening of the page.
-- Bushes, ferns and grass are not asked. They reach the wheels at most.
+- Of the undergrowth only the young firs of the new forest are asked. Bushes, ferns and grass reach the wheels at most.

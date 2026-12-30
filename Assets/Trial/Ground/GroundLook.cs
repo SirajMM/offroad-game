@@ -355,6 +355,7 @@ namespace Offroad.Trial
         {
             if (!Has(GroundPart.Trees) || _grove == null) return false;
             _grove.Near(place, reach, into);
+            Plants?.Near(place, Mathf.Min(reach, 14f), into); // young firs near the truck
             foreach (Stands.Boulder b in _stands.Boulders) if (Crown.Close(b.At, place, reach)) into.Add(new Crown { Foot = b.At + Vector3.down * b.Size, Radius = b.Size * 0.75f, Low = 0f, High = b.Size * 1.8f });
             return true;
         }
