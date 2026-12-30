@@ -46,3 +46,7 @@ pages of the settings fit. `vehicle`, `trailer`, `loose`, `winch-path`, `joined`
 
 Branch `fix/trailer-one-save`, after that app. Without Unity a save is cut off at each of its 866 lengths: 865 times truck and trailer are those of the save before, once those of the new one, never mixed.
 In Unity the same with a truck that let its trailer go and drove on: half written, written but not yet in its place, between two moves, damaged afterwards. Each time both are of one moment, and nothing jumps.
+
+On the computer with this change `save-joined`, `save-stand`, `save-restarts`, `save-load`, `save-job`, `save-files`, `interface-trailer`, `interface-whole`, `vehicle` (`d65aef70`), `borders` and `joined` pass.
+Test app 17, built from `6050061`, starts from the progress of app 16 without an error; on the virtual phone `vehicle` (the same drive as before there), `save-joined`, `save-restarts`, `interface-trailer` and
+`interface-whole` pass. Test app 16 should not be used: it still has the two files.
