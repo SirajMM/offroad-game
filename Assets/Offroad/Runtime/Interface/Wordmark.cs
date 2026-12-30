@@ -14,7 +14,7 @@ namespace Offroad
         {
             _line = Ui.Draw(parent, Shape.Fill, Look.Signal, "Line");
             _name = Ui.Head(parent, Texts.Name, Look.Name, Look.Text);
-            _place = Ui.Head(parent, Texts.Place, Look.Small, Look.Quiet);
+            _place = Ui.Head(parent, Options.WantsLargeMap ? Texts.LargePlace : Texts.Place, Look.Small, Look.Quiet);
             _place.characterSpacing = Look.WideSpaced;
         }
 

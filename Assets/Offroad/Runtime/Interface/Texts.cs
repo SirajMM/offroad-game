@@ -3,7 +3,7 @@ namespace Offroad
     /// <summary>Every text of the interface in one list, so that languages can follow. "{0}" is filled in while playing.</summary>
     public static class Texts
     {
-        public const string Name = "WILDGRADE", Place = "PROVING GROUND";
+        public const string Name = "WILDGRADE", Place = "PROVING GROUND", LargePlace = "LARGE MAP, ON TRIAL";
 
         // Main menu
         public const string Continue = "CONTINUE", NewGame = "NEW GAME", Settings = "SETTINGS", Quit = "QUIT";
