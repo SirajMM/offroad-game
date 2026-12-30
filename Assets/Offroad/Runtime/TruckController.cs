@@ -107,6 +107,17 @@ namespace Offroad
         public LooseLoad Loose { get; private set; }
         private Vector3 _loadVelocity;
         private bool _loadKnown; // its speed one step ago; not after the truck was set down
+        /// <summary>The engine has stopped and gives nothing. The driver can still brake and steer. False without the trial of water.</summary>
+        public bool EngineDead { get; set; }
+
+        /// <summary>What is left of a command without an engine: the brake.</summary>
+        private DriverInput Rolling(DriverInput input)
+        {
+            if (Mathf.Abs(Speed) < 0.3f || input.Drive * Speed >= 0f) input.Drive = 0f;
+            input.FreeRoll = input.Drive == 0f; // it would hold the truck with its brakes otherwise
+            return input;
+        }
+
         /// <summary>Forward speed, m/s.</summary>
         public float Speed { get; private set; }
 
@@ -553,7 +564,7 @@ namespace Offroad
                 WheelOnGround.Feel(_body, _contacts[i], w, _given != null ? AgainstBody(i) : Vector3.zero);
             }
 
-            _powertrain.Step(_wheels, Input, Speed, dt);
+            _powertrain.Step(_wheels, EngineDead ? Rolling(Input) : Input, Speed, dt);
 
             if (_beams != null) for (int a = 0; a < _beams.Length; a++) PushBeam(a, sprungMass, dt);
             else for (int i = 0; i < _wheels.Length; i++)

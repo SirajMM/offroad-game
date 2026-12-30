@@ -66,7 +66,7 @@ Nothing here may be cut or made simpler: [vision](vision.md#the-simulation-is-ne
 | A13 | **(N)** Weight on each wheel and tipping, checked against calculation for every load | Partly: tilt table | A2 |
 | A14 | **(V)** A soil model with sources: moisture, repeated passes, ground pressure | First step on trial, switched off: pressure, passes, grip from strength; deep mud holds too little ([figures](plans/soil-pressure.md)) | A1, T8 |
 | A15 | One snow formula for grip and picture | Open | D |
-| A16 | **(N)** Water that resists and lifts, and an engine that takes it in | Open | D3 |
+| A16 | **(N)** Water that resists and lifts, and an engine that takes it in | Open; a first trial in a test, no water in the game ([plan](plans/water.md)) | D3 |
 | A17 | **(V)** Physics that stays exact far from the middle of the map | Open | D6 |
 | A18 | **(N)** The world stays as it was left: ruts, moved things, water | Open | D2 |
 
@@ -133,7 +133,7 @@ fixes: simpler far trees and mud, resolution that adapts, buttons for several fi
 |---|---|---|---|
 | D1 | Ruts in snow, sand and wet earth | [First step on trial](plans/route-ruts.md) | T8 |
 | D2 | **(V)** Soft ground everywhere on the map, not in four patches: cells that are loaded and saved near the truck | [Storage in the game, on trial](plans/route-ruts.md); saving open | T8, A14 |
-| D3 | Water: depth, current, flooding | Open | T11 |
+| D3 | Water: depth, current, flooding | Open; a brook to look at in a test ([plan](plans/water.md)) | T11 |
 | D4 | Grass, bushes and dead wood | Open | C3, C4 |
 | D5 | Weather, day and night | On trial, off: [three times of day, rain](plans/daylight-and-rain.md); time does not pass | C9 |
 | D6 | **(V)** Maps cut into cells that load and unload around the truck, without stops | Open | D8 |

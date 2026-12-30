@@ -539,6 +539,7 @@ internal static partial class Program
 
         VehicleTests.Run(Check);
         LooseLoadTests.Run(Check);
+        WaterTests.Run(Check);
         RouteTests.Run(Check);
         CircleTests.Run(Check);
         BorderTests.Run(Check);

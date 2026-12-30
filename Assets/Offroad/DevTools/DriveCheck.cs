@@ -76,6 +76,8 @@ namespace Offroad
             if (parts == "vehicle") { yield return VehicleCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "trailer") { yield return TrailerCheck.Run(this); Finish(); yield break; }
             if (parts == "loose") { yield return LooseCheck.Run(this); Finish(); yield break; }
+            if (parts == "ford") { yield return FordCheck.Run(this); Finish(); yield break; }
+            if (parts == "water") { yield return WaterCheck.Run(this); Finish(); yield break; }
             if (parts == "borders") { yield return BorderCheck.Run(this); Finish(); yield break; }
             if (parts == "tyres") { yield return TyreCheck.Run(this); Finish(); yield break; }
             if (parts == "tracks+forest")
@@ -777,6 +779,8 @@ namespace Offroad
 
         private void Picture(string name)
             => Picture(name, _truck.transform.position + new Vector3(7f, 3.5f, 9f), _truck.transform.position + Vector3.up * 0.5f);
+
+        internal void TakePicture(string name, Vector3 from, Vector3 at) => Picture(name, from, at);
 
         private void Picture(string name, Vector3 from, Vector3 at)
         {
