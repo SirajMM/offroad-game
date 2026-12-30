@@ -11,7 +11,11 @@ settings of development builds puts one beside the start. Switched off, the truc
   sideways the two bodies end it by touching.
 - Hooking up closes the last half metre at 0.2 m/s, so nothing jumps. While it stands alone it rests on a leg with its brakes on.
 - Its brakes follow the pedal and the hand brake of the truck, 0.3 s late.
-- A rocker on each side shares the load between its two axles. Without it a small tilt would move much of the load on the hitch.
+- A rocker on each side shares the load between its two axles. Without it a small tilt would move much of the load on the hitch. **It has an end,** since 31 December 2026: a wheel goes 31 mm further down, or up, than
+  its spring alone lets it, then the rocker lies against its stop, and the hanging wheel carries only what its own spring still gives. The rocker is 14.5 inches between the ends of the springs, as published for
+  a [cast one](https://mpparts.com/part/trailmobile-700360-equalizer-reyco-aftermarket-replacement-700360) for axles 42 to 49 inches apart; that is an **excerpt**, the page itself was refused. That it turns 20
+  degrees each way is **judgement**: no published angle was found. A wheel hangs in the middle of its spring, so it goes half as far as the end: 0.184 m x sin 20° / 2.
+- A trailer wheel in the air keeps the depth of the hollow below it for as long as it stands over it, and forgets it as it moves on.
 
 ## One code for wheel and ground
 
@@ -38,7 +42,6 @@ together moves their contact into this class too; then the trailer gets those ty
 - Loaded and alone on a slope of 15 degrees, nose up, it tips back onto its tail: its weight is then behind its axles (worked out: from 12 degrees on with the full load, 13 with logs or rock samples). A real one
   needs a support there. LET GO is refused from 2 degrees before that on, and says why; one press brings a fallen one [back onto the hook](trailer-delivery.md#letting-it-go).
 - Rolling through sand it trembled from side to side with every step. [Found and cured](../results/2026-12-30-computer-trailer-trembling.md): its wheels sank by a load that answered one step late.
-- **Over humps one of its axles hangs** at the end of its springs and hops ([D34](../technical-debt.md)). Not solved.
 
 ## Where the values come from
 

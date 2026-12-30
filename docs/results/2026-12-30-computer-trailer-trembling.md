@@ -67,7 +67,7 @@ The same drive, 3.2 t down the Sand Pit, usual and most:
 
 Wheels that do not sink at all give 0.011 g, so the first line is as low as it can be on this road.
 
-- `towing-tremble` asks for less than 0.03 g while the wheels stay down, less than 0.1 g in all steps, and that it arrives. The trailer of before misses all but the last by far.
+- `towing-tremble` asked for less than 0.03 g while the wheels stay down, less than 0.1 g in all steps, and that it arrives. The trailer of before misses all but the last by far.
 - Up and down the sand with every load, and the Forest Track both ways (`towing-sand`, `towing-road1`): the same roads can and cannot be driven as before, within a second.
 
 - **Without Unity:** calm on every soft ground, empty and loaded, at 1 to 8 m/s, 144 drives. The old way jumps in the same test.
@@ -76,11 +76,26 @@ Wheels that do not sink at all give 0.011 g, so the first line is as low as it c
 - **The cargo on the trailer** was told the mean of two steps, because rock samples were lost by the trembling. That is taken out again: with each step as it is all eight jobs are delivered and paid
   (`towing-jobs`), no cargo less than 99 % whole. The rock samples come nearest to harm, on this very road: strained up to 1.12, where damage begins at 1.
 
-## What is left of it: another fault
+## What was left of it: another fault
 
-The 0.041 g over all steps come from the 149 times a wheel leaves the ground, on the humps at the top and bottom. One axle hangs there at the end of its springs, with 1 kN in them, while the other carries 33.
-The rocker of the simulation still gives both the same half. So the hanging wheel is pressed down, leaves the ground, and comes back with a blow of 25 kN on its damper, every 5 to 10 steps. A real rocker comes to
-its stop there. Not changed: [D34](../technical-debt.md).
+The 0.041 g over all steps came from the 149 times a wheel left the ground, on the humps at the top and bottom. One axle hung there at the end of its springs, with 1 kN in them, while the other carried 33.
+The rocker of the simulation still gave both the same half. So the hanging wheel was pressed down, left the ground, and came back with a blow of 25 kN on its damper, every 5 to 10 steps. A real rocker comes to
+its stop there ([D34](../technical-debt.md)).
+
+**Solved on 31 December** (`94ae096`, branch `trial/night-sim-2`): the rocker moves the springs instead of sharing out the force. Both carry the same until it meets its stop, 31 mm of a wheel's way
+([where that comes from](../plans/trailer.md)); then the hanging wheel has only what its own spring gives, and nothing at the end of its reach. In the air it keeps the depth of the hollow below it.
+The same drive again:
+
+| To and fro with every step, usual and most | After the first cure | With the new rocker |
+|---|---|---|
+| Sideways, 1.3 m up, all steps | 0.041, 0.32 g | **0.010, 0.15 g** |
+| Roll | 0.004, 0.030 rad/s | 0.001, 0.019 rad/s |
+| Wheel loads tilt it by | 2.7, 21.1 kNm | 0.7, 9.7 kNm |
+| Hook sideways | 0.2, 4.3 kN | 0.1, 2.3 kN |
+| A wheel leaves the ground | 149 times | **9 times** |
+
+`towing-tremble` now asks for less than 0.03 g in all steps, which the trailer before missed. Without Unity (`TrailerRockerTests`): over humps of 0.5 m in sand and mud the wheels leave the ground 848 times in 36
+drives, before 5,263; the shape of the humps alone makes 504 of them.
 
 ## The truck
 
@@ -100,5 +115,5 @@ Measured on the truck alone, wheel loads to and fro in kN, usual, both sums (all
 | Forest Track, the deepest mud, Mud, 2.9 t | - | - | 10.3 | - |
 
 So the truck has the same fault from about 3 m/s in loose sand and in deep mud, much less when it runs with little air. The empty truck weighs 93 kN, and most of it is left against right. What it would mean to cure it:
-the truck would press and grip steadily there, sink deeper at speed and roll harder, so sand and mud would drive differently, and the scripted drive would end with another checksum. That is a change of
-how the truck drives and **needs the owner's yes** ([D35](../technical-debt.md)).
+the truck would press and grip steadily there, with hard tyres sink deeper at speed and roll harder, so sand and mud would drive differently, and the scripted drive would end with another checksum. That is a change of
+how the truck drives and **needs the owner's yes** ([D35](../technical-debt.md)). Since 31 December it can be tried: [before and after](../plans/steady-sinking.md).

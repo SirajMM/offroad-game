@@ -146,9 +146,9 @@ namespace Offroad
                 + $"their difference tilts {tilt.Usual / 1000f:0.0} {tilt.Most / 1000f:0.0} kNm, sideways tyre force {lateral.Usual / 1000f:0.0} {lateral.Most / 1000f:0.0} kN tilts {tilting.Usual / 1000f:0.0} {tilting.Most / 1000f:0.0} kNm, hook sideways {hook.Usual / 1000f:0.0} {hook.Most / 1000f:0.0} kN, "
                 + $"sinking left against right {sink.Usual * 1000f:0.00} {sink.Most * 1000f:0.0} mm, wheels of the truck press {truck.Usual / 1000f:0.0} {truck.Most / 1000f:0.0} kN; {counted} steps");
             Debug.Log($"DRIVECHECK tremble, {name}: sideways by speed, g: {string.Join(", ", bySpeed.OrderBy(b => b.Key).Select(b => $"{b.Key} to {b.Key + 1} m/s {Math.Sqrt(b.Value.Sum / b.Value.Count):0.000} in {b.Value.Count} steps"))}; weight {body.mass:0} kg, middle {body.centerOfMass.y:0.00} m up, inertia {body.inertiaTensor}, axes {body.inertiaTensorRotation.eulerAngles}, air {spec.Tyre.Pressure:0.0} bar, spring {rate:0} N/m, sinks at {seat:0} N");
-            // Usual was 0.77 g before sinking and spring were worked out together, and 0.01 g for wheels that do not sink. On humps an axle hangs at the end of its
-            // springs, leaves the ground and comes back with a blow every few steps. That is another fault, so it is told apart: docs/technical-debt.md, D34.
-            bool calm = firm.Usual < 0.03f && side.Usual < 0.1f && tilt.Usual < 6000f;
+            // Usual was 0.77 g before sinking and spring were worked out together, 0.04 until the rocker came to a stop, and 0.01 g for wheels that do not sink. Steps close to a wheel
+            // that leaves the ground are told apart, because that was another fault: docs/technical-debt.md, D33 and D34.
+            bool calm = firm.Usual < 0.03f && side.Usual < 0.03f && tilt.Usual < 6000f;
             _check.Report($"down the sand with 3.2 t, {name}: arrives{(write ? " and does not tremble" : "")}", OnField(r.position) && Trailer.Locked && (calm || !write), $"{pilot.Clock:0} s, {firm.Usual:0.000} g to and fro 1.3 m up while the wheels stay down, {side.Usual:0.000} with the {left} times one left the ground");
         }
 
