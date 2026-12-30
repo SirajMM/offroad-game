@@ -7,7 +7,7 @@ Newest first. Tags in brackets.
 - **A map of 2 by 2 km, on trial and only in tests** (towards D8 and A17): the ground comes and goes in squares round the truck, and it drives the same to the bit as with all of it there.
   Bare ground, not on a phone yet. [What was measured](docs/plans/large-map.md).
 - **On trial, only in tests:** trees and rocks along 900 m of road on that map, which come and go with the ground, can be hit and winched to, and leave every drive the same.
-  They double the cost of a picture on a computer. [What was measured](docs/plans/forest-stream.md).
+  They cost a lot to draw, a fifth to a third less since trees far away have a simpler shape. [What was measured](docs/plans/forest-stream.md).
 - **The app is called WILDGRADE and has an icon of its own,** a ridge with a tyre track, drawn for this project. The app ID stays, so an update keeps the progress.
 - **Less garbage while driving, and a steady look at lost cargo** (0.12). The way to the goal, worked out twice a second, is written into lists that are used again, and so are the triangles of mud that
   changes between near and far (D29, part of D20). The ways are the same as before. The camera no longer jumps into the truck when lost cargo lies in front of it (D30); walls and ground still hold it back.
