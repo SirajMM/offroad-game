@@ -78,8 +78,8 @@ There is no fuel gauge, thermometer or clock, because the simulation has none of
 
 | Step | From | Outside, plan | Outside, measured in Unity | Cab inside, measured in Unity |
 |---|---|---|---|---|
-| 0 | 0 m | 120,000 | 125,150 | 35,044 (plan 40,000), only within 3 m |
-| 1 | 17 m | 40,000 | 38,672 | 4,332, from 3 to 56 m |
+| 0 | 0 m | 120,000 | 125,150 | 35,189 (plan 40,000), only within 3 m |
+| 1 | 17 m | 40,000 | 38,672 | 4,364, from 3 to 56 m |
 | 2 | 56 m | 10,000 | 9,174 | none: the panes are dark and closed |
 | 3 | 145 m, to 900 m | none was set | 2,336 | none |
 

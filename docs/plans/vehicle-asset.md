@@ -131,8 +131,8 @@ downloaded. **A prototype, not a finished model. Its cost on a phone was not mea
 
 | Step | Triangles outside, aim | Draw calls | Inside the cab, aim |
 |---|---|---|---|
-| Near | 125,150, aim 120,000 | 10 | 35,044, aim 40,000; 6 draw calls, 1 material |
-| Middle | 38,672, aim 40,000 | 10 | 4,332 |
+| Near | 125,150, aim 120,000 | 10 | 35,189, aim 40,000; 6 draw calls, 1 material |
+| Middle | 38,672, aim 40,000 | 10 | 4,364 |
 | Far | 9,174, aim 10,000 | 8 | None |
 | Very far, from 145 m | 2,336 | 7 | None |
 
