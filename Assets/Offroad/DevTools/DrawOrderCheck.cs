@@ -71,7 +71,7 @@ namespace Offroad
                 {
                     took = x;
                     File.WriteAllBytes(Path.Combine(folder, $"order-{name.Replace(' ', '-')}.png"), _copy.EncodeToPNG());
-                    for (int way = 1; way < ways.Length; way++) check.Report($"{name}: {ways[way]}: the same picture", Different(p[0], p[way]) <= 0.002f, $"{Different(p[0], p[way]):0.0000} % of the points differ by more than 2 of 255");
+                    for (int way = 1; way < ways.Length; way++) Same(check, $"{name}: {ways[way]}", p, way);
                 });
                 UnityEngine.Debug.Log($"DRIVECHECK order {name}, new look, ms a picture: {string.Join(", ", ways.Select((w, i) => $"{w} {took[i]:0.0}"))}");
                 ground.DrawGround(2000);
@@ -91,7 +91,7 @@ namespace Offroad
                 yield return Compare(new[] { "before, today's look", "ground last", "depth first, ground last" }, way => { look.land.renderQueue = way > 0 ? GroundLook.GroundLast : today; ground.DrawGround(2000, way == 2); }, ground, (x, p) =>
                 {
                     took = x;
-                    for (int way = 1; way < 3; way++) check.Report($"{name}: today's look, way {way}: the same picture", Different(p[0], p[way]) <= 0.002f, $"{Different(p[0], p[way]):0.0000} % of the points differ by more than 2 of 255");
+                    for (int way = 1; way < 3; way++) Same(check, $"{name}: today's look, way {way}", p, way);
                 });
                 look.land.renderQueue = today;
                 ground.DrawGround(2000);
@@ -104,7 +104,7 @@ namespace Offroad
         private static IEnumerator Compare(string[] ways, System.Action<int> use, GroundLook ground, System.Action<float[], Color32[][]> done)
         {
             var took = ways.Select(_ => new List<float>()).ToArray();
-            var pictures = new Color32[ways.Length][];
+            var pictures = new Color32[ways.Length + 1][]; // the last one: the first way once more, a round earlier
             var watch = new Stopwatch();
             for (int round = 0; round < Rounds; round++) // by turns, so a busy moment of the computer meets all
                 for (int way = 0; way < ways.Length; way++)
@@ -116,6 +116,7 @@ namespace Offroad
                     for (int i = 0; i < Each; i++) Render();
                     took[way].Add((float)watch.Elapsed.TotalMilliseconds / Each);
                     if (round == Rounds - 1) pictures[way] = _copy.GetPixels32();
+                    if (round == Rounds - 2 && way == 0) pictures[ways.Length] = _copy.GetPixels32();
                 }
             done(took.Select(t => t.OrderBy(v => v).ElementAt(Rounds / 2)).ToArray(), pictures);
             // The least disturbed ones say more while others use the computer.
@@ -130,6 +131,13 @@ namespace Offroad
             _copy.ReadPixels(new Rect(0, 0, Wide, High), 0, 0); // waits until the graphics chip is done
             RenderTexture.active = null;
             _view.targetTexture = null;
+        }
+
+        /// <summary>A few points move by themselves from one picture to the next, with the same order too. Only what comes on top of that counts.</summary>
+        private static void Same(DriveCheck check, string what, Color32[][] p, int way)
+        {
+            float apart = Different(p[0], p[way]), itself = Different(p[0], p[p.Length - 1]);
+            check.Report(what + ": the same picture", apart <= itself + 0.002f && itself < 0.01f, $"{apart:0.0000} % of the points differ by more than 2 of 255; {itself:0.0000} % with the same order twice");
         }
 
         private static float Different(Color32[] a, Color32[] b)
