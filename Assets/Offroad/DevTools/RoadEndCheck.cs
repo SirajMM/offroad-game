@@ -20,7 +20,7 @@ namespace Offroad
         private const int Points = 800;
         private const float Half = 8f, Bin = 0.1f; // m to each side of the edge; one step of the measured line
 
-        private struct End { public string Name; public Vector3 At, Out, Way; } // where the road leaves the field, away from the field, and along the road outwards
+        private struct RoadEnd { public string Name; public Vector3 At, Out, Way; } // where the road leaves the field, away from the field, and along the road outwards
 
         public static IEnumerator Run(DriveCheck check, GroundLook ground, Land land, Camera view, string folder, HashSet<string> asked)
         {
@@ -31,12 +31,12 @@ namespace Offroad
             MeshRenderer[] field = all.Where(r => r.name == "Ground").ToArray(), hills = all.Where(r => r.name.StartsWith("Land")).ToArray();
             Bounds flat = field[0].bounds;
             foreach (MeshRenderer r in field) flat.Encapsulate(r.bounds);
-            List<End> ends = Ends(land, flat);
+            List<RoadEnd> ends = Ends(land, flat);
             var ways = new List<string> { "as it is", "each mesh by itself" };
             if (asked.Contains("why")) ways.AddRange(new[] { "no shadows", "no water and yards", "no map", "one shader for both", "no pictures of the ground" });
             int seen = 0, control = 0;
             string worst = "";
-            foreach (End e in ends)
+            foreach (RoadEnd e in ends)
             {
                 Heights(e);
                 foreach (string way in ways)
@@ -70,9 +70,9 @@ namespace Offroad
             check.Report("no line where a road begins on the field", seen == 0, $"{ends.Count} places, {seen} with one:{worst}");
         }
 
-        private static List<End> Ends(Land land, Bounds flat)
+        private static List<RoadEnd> Ends(Land land, Bounds flat)
         {
-            var found = new List<End>();
+            var found = new List<RoadEnd>();
             foreach (Route route in land.Routes)
                 foreach (bool last in new[] { false, true })
                     for (float along = 0f; along < 40f; along += 0.05f)
@@ -83,13 +83,13 @@ namespace Offroad
                         if (along == 0f) break; // does not begin on the field
                         var way = new Vector3(dx, 0f, dz) * (last ? -1f : 1f);
                         Vector3 outwards = left < near ? new Vector3(Mathf.Sign(x - flat.center.x), 0f, 0f) : new Vector3(0f, 0f, Mathf.Sign(z - flat.center.z));
-                        found.Add(new End { Name = route.Id + (last ? "-last" : "-first"), At = new Vector3(x, 0f, z), Out = outwards, Way = way });
+                        found.Add(new RoadEnd { Name = route.Id + (last ? "-last" : "-first"), At = new Vector3(x, 0f, z), Out = outwards, Way = way });
                         break;
                     }
             return found;
         }
 
-        private static void Heights(End e)
+        private static void Heights(RoadEnd e)
         {
             string told = "";
             foreach (float d in new[] { -1f, -0.1f, 0.1f, 0.3f, 0.6f, 1f, 1.5f, 2f, 3f, 5f })
@@ -138,7 +138,7 @@ namespace Offroad
         }
 
         /// <summary>Brightness along the road, from inside the field outwards, over the middle 2.4 m.</summary>
-        private static float[] Above(GroundLook ground, Camera view, End e, string file)
+        private static float[] Above(GroundLook ground, Camera view, RoadEnd e, string file)
         {
             (float lens, float near) = (view.fieldOfView, view.nearClipPlane);
             view.orthographic = true;
