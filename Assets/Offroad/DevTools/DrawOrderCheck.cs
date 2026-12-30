@@ -65,16 +65,16 @@ namespace Offroad
                 TruckPrototype.Show(truck, true);
                 ground.Show(GroundPart.All);
                 for (int i = 0; i < 8 || !ground.Ready && i < 200; i++) { yield return null; ground.Draw(); Render(); }
-                string[] ways = { "ground first, trees in any order (before)", "ground last", "near trees first", "both" };
+                string[] ways = { "ground first, trees in any order (before)", "ground last", "near trees first", "both", "depth of the ground first, its colour last, near trees first" };
                 float[] took = null;
-                yield return Compare(ways, way => { ground.DrawGround((way & 1) != 0 ? GroundLook.GroundLast : 2000); Grove.NearFirst = (way & 2) != 0; }, ground, (x, p) =>
+                yield return Compare(ways, way => { ground.DrawGround(way % 2 != 0 || way == 4 ? GroundLook.GroundLast : 2000, way == 4); Grove.NearFirst = way > 1; }, ground, (x, p) =>
                 {
                     took = x;
                     File.WriteAllBytes(Path.Combine(folder, $"order-{name.Replace(' ', '-')}.png"), _copy.EncodeToPNG());
-                    for (int way = 1; way < 4; way++) check.Report($"{name}: {ways[way]}: the same picture", Different(p[0], p[way]) <= 0.002f, $"{Different(p[0], p[way]):0.0000} % of the points differ by more than 2 of 255");
+                    for (int way = 1; way < ways.Length; way++) check.Report($"{name}: {ways[way]}: the same picture", Different(p[0], p[way]) <= 0.002f, $"{Different(p[0], p[way]):0.0000} % of the points differ by more than 2 of 255");
                 });
                 UnityEngine.Debug.Log($"DRIVECHECK order {name}, new look, ms a picture: {string.Join(", ", ways.Select((w, i) => $"{w} {took[i]:0.0}"))}");
-                ground.DrawGround(GroundLook.GroundLast);
+                ground.DrawGround(2000);
                 Grove.NearFirst = true;
 
                 (string Name, GroundPart Part, bool Truck)[] parts =
@@ -89,13 +89,14 @@ namespace Offroad
                 // The game as it is, with its own ground: the same change of order.
                 TruckPrototype.Show(truck, false);
                 ground.Show(GroundPart.None);
-                yield return Compare(new[] { "before", "ground last" }, way => look.land.renderQueue = way == 1 ? GroundLook.GroundLast : today, ground, (x, p) =>
+                yield return Compare(new[] { "before", "ground last", "depth first, ground last" }, way => { look.land.renderQueue = way > 0 ? GroundLook.GroundLast : today; ground.DrawGround(2000, way == 2); }, ground, (x, p) =>
                 {
                     took = x;
-                    check.Report($"{name}: today's look, ground last: the same picture", Different(p[0], p[1]) <= 0.002f, $"{Different(p[0], p[1]):0.0000} % of the points differ by more than 2 of 255");
+                    for (int way = 1; way < 3; way++) check.Report($"{name}: today's look, way {way}: the same picture", Different(p[0], p[way]) <= 0.002f, $"{Different(p[0], p[way]):0.0000} % of the points differ by more than 2 of 255");
                 });
                 look.land.renderQueue = today;
-                UnityEngine.Debug.Log($"DRIVECHECK order {name}, today's look, ms a picture: before {took[0]:0.0}, ground last {took[1]:0.0}");
+                ground.DrawGround(2000);
+                UnityEngine.Debug.Log($"DRIVECHECK order {name}, today's look, ms a picture: before {took[0]:0.0}, ground last {took[1]:0.0}, depth first {took[2]:0.0}");
             }
             Time.timeScale = 1f;
             _target.Release();

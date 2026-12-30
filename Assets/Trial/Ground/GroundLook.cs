@@ -46,7 +46,7 @@ namespace Offroad.Trial
         private readonly List<int> _mudSeen = new List<int>();
         private readonly List<(Renderer Part, Material Today, Material New)> _land = new List<(Renderer, Material, Material)>(), _trees = new List<(Renderer, Material, Material)>();
         private readonly List<ReflectionProbe> _mirrors = new List<ReflectionProbe>();
-        private Material _needles, _trunk;
+        private Material _needles, _trunk, _depth;
         private readonly Vector4[] _wheels = new Vector4[6];
         private readonly Vector3[] _before = new Vector3[6];
         private readonly bool[] _rolling = new bool[6];
@@ -334,8 +334,11 @@ namespace Offroad.Trial
         public const int GroundLast = 2460;
 
         /// <summary>For the test that compares both ways.</summary>
-        public void DrawGround(int queue)
+        public void DrawGround(int queue, bool depthFirst = false)
         {
+            // A second material on a mesh of one part draws that part again.
+            if (depthFirst && _depth == null) _depth = Make("TrialGroundDepth");
+            foreach ((Renderer r, Material _, Material _) in _land) r.sharedMaterials = depthFirst ? new[] { r.sharedMaterial, _depth } : new[] { r.sharedMaterial };
             foreach ((Renderer _, Material today, Material fresh) in _land) fresh.renderQueue = queue;
             foreach (MudSkin mud in _muds) mud.Queue(queue);
         }
