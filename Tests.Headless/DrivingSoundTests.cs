@@ -416,7 +416,13 @@ internal static class DrivingSoundTests
             return float.IsNaN(keep) ? double.NaN : best;
         }
         Time(i => gravel); // the compiler does its work first
-        double engine = Time(i => still), gears = Time(i => turning) - engine, ground = Time(i => gravel) - engine - gears, soft = Time(i => mud) - engine - gears, winch = Time(i => reels) - engine, blows = Time(Struck) - engine;
+        // By turns, and the quickest of each: a computer that is busy for a moment would else slow down only some of them.
+        var cases = new Func<int, Moment>[] { i => still, i => turning, i => gravel, i => mud, i => reels, Struck };
+        double[] least = cases.Select(c => double.MaxValue).ToArray();
+        for (int round = 0; round < 4; round++)
+            for (int c = 0; c < cases.Length; c++) least[c] = Math.Min(least[c], Time(cases[c]));
+        double engine = least[0], gears = least[1] - engine, ground = least[2] - engine - gears, soft = least[3] - engine - gears, winch = least[4] - engine, blows = least[5] - engine;
+
         double most = gears + Math.Max(ground, soft) + winch + blows;
         check("the other sounds together cost less than the engine", most < engine, $"ns a sample on this computer: engine {engine:0}, gears {gears:0}, gravel {ground:0}, mud {soft:0}, winch {winch:0}, blows {blows:0}; all at once {most / engine * 100:0} % of the engine");
     }
