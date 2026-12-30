@@ -4,7 +4,7 @@ Newest first. Tags in brackets.
 
 ## Not released
 
-- **Cargo that slides on the bed, on trial and switched off** (part of A12): when friction and lashings are not enough it slides to the boards and takes the balance with it.
+- **Cargo that slides on the bed, on trial and switched off** (part of A12): when friction and lashings are not enough it slides to the boards and takes the balance with it. Where it lies is kept in the saved game, and a hard knock against a board harms it.
   What is missing is in [the plan](docs/plans/loose-cargo.md).
 - **The app is called WILDGRADE and has an icon of its own,** a ridge with a tyre track, drawn for this project. The app ID stays, so an update keeps the progress.
 - **Less garbage while driving, and a steady look at lost cargo** (0.12). The way to the goal, worked out twice a second, is written into lists that are used again, and so are the triangles of mud that
