@@ -20,7 +20,7 @@ namespace Offroad.Trial
         private readonly int _nx, _nz;
         private readonly Land _land;
         private readonly List<Vector4> _ways = new List<Vector4>(); // from x, z to x, z
-        private readonly List<Vector2> _yards = new List<Vector2>(); // on the field, where trucks load
+        private readonly List<Vector3> _yards = new List<Vector3>(); // on the field, where trucks load and where roads begin: x, z and how far it reaches
 
         /// <param name="trees">Where firs stand, with their size.</param>
         /// <param name="walls">Bodies of huts and stacks on the field.</param>
@@ -113,10 +113,11 @@ namespace Offroad.Trial
         {
             if (x <= _land.FlatMinX || x >= _land.FlatMaxX || z <= _land.FlatMinZ || z >= _land.FlatMaxZ) return 0f;
             float most = 0f;
-            foreach (Vector2 yard in _yards)
+            foreach (Vector3 yard in _yards)
             {
                 float dx = x - yard.x, dz = z - yard.y, away = dx * dx + dz * dz;
-                if (away < 20f * 20f) most = Mathf.Max(most, Smooth(16f, 8f, Mathf.Sqrt(away) + 3.5f * Land.Noise(x * 0.13f + 9f, z * 0.13f + 44f)));
+                float reach = yard.z;
+                if (away < reach * reach * 1.6f) most = Mathf.Max(most, Smooth(reach, reach * 0.5f, Mathf.Sqrt(away) + 0.22f * reach * Land.Noise(x * 0.13f + 9f, z * 0.13f + 44f)));
             }
             return most;
         }
@@ -199,6 +200,9 @@ namespace Offroad.Trial
             // A road begins a few metres inside the field, and trucks come to it from there.
             foreach (Route route in _land.Routes)
                 foreach (bool end in new[] { false, true })
+                {
+                    route.Sample(end ? route.Length : 0f, out float x0, out _, out float z0, out _, out _);
+                    if (Inside(new Jobs.Way { X = x0, Z = z0 })) _yards.Add(new Vector3(x0, z0, 9f)); // where it ends, wheels carry its earth on
                     for (float along = 0f; along < 30f; along += 3f)
                     {
                         route.Sample(end ? route.Length - along : along, out float ax, out _, out float az, out _, out _);
@@ -206,7 +210,8 @@ namespace Offroad.Trial
                         if (!Inside(new Jobs.Way { X = ax, Z = az })) break;
                         _ways.Add(new Vector4(ax, az, bx, bz));
                     }
-            foreach (Stop stop in jobs.Stops) if (stop.Route < 0 && !stop.Alone) _yards.Add(new Vector2(stop.X, stop.Z));
+                }
+            foreach (Stop stop in jobs.Stops) if (stop.Route < 0 && !stop.Alone) _yards.Add(new Vector3(stop.X, stop.Z, 16f));
             bool Inside(Jobs.Way p) => p.X >= _land.FlatMinX - 3f && p.X <= _land.FlatMaxX + 3f && p.Z >= _land.FlatMinZ - 3f && p.Z <= _land.FlatMaxZ + 3f;
         }
 
