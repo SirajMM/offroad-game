@@ -4,6 +4,11 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **A steering wheel on the screen, as a third way to steer** beside buttons and slider, in the settings under CONTROLS. It is turned with the thumb, 135 degrees to each side, and runs back when it is let go. Buttons
+  stay the usual way, and whoever chose the slider keeps it. New: nobody has judged yet how it feels on a phone. [How it works](docs/plans/steering.md).
+- **The slider for the steering is held until the thumb is lifted.** Before, the wheels went straight when the thumb slid a little off it in a bend.
+- **The menu shows the truck and not the branches before it.** The camera of the main menu now knows how far the boughs of each tree reach, on the large map and in the new forest too, looks at wheels and frame as well,
+  and finds a side, a distance and a height from which the truck is free. In the garage, on trial, trees between the camera and the truck give way while it is turned. [How it chooses](docs/plans/menu-camera.md).
 - **Fixed: a truck that is put back up where its lost cargo lies stands on the ground, not on the crates.** Pieces under it go away; those beside it stay.
 - **Fixed: a job given up while it is being loaded leaves nothing on the truck.** Before, what was loaded so far stayed there, with its weight.
 - **A large map to play on, on trial and switched off** (part of D6 and D8). A line in the settings of development builds, under Place, starts the game on 2 by 2 km. The truck begins at a depot, all roads are

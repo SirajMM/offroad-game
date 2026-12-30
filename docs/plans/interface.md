@@ -52,7 +52,7 @@ graph LR
 
 | | First choice | Also |
 |---|---|---|
-| Steering | Two buttons, as today | Wheel, slider, tilting the phone, controller |
+| Steering | Two buttons, as today | [Wheel and slider](steering.md), there since 31 December 2026; tilting the phone, controller |
 | Drive, brake | Two pedals that know how far they are pressed (thumb up and down) | Fixed buttons |
 | Drive switches | Four buttons at the top right, lit when on | Left-handed layout, own places |
 | View | A third finger, as today | Buttons for the cab and wheel cameras |
