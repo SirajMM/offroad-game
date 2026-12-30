@@ -31,6 +31,9 @@ The clutch opens as before when the pedal is let go, to brake, and to change gea
 | 4 | 9.7 % | 9.5 % |
 | 5 | 5.6 % | 5.4 % |
 
+**Checked in Unity** (test `trials`): with 3.2 t the second gear dies 5.8 m up the hill of 25 degrees, the player is told, the truck stands, and in first gear it starts and climbs on. Without the trial nothing
+stalls there. The tank adds up what the engine burns. With everything off the scripted drive ends with `d65aef70`, as before.
+
 First gear, low range and the truck's own gears climb 20 % without stalling. With the truck's own gears 6,000 steps with changing pedals are the same to the bit with the trial on and off.
 
 **Known to be simplified:** the clutch is only held once it was closed. Whoever starts off in too high a gear on a hill slips it for as long as they like, as today. The engine does not shake before it dies. A loaded truck at rest on a hill does not roll while the starter runs.
