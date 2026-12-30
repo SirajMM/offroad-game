@@ -78,6 +78,34 @@ a view from the cab, without which the sound of the cab is only in the demo.
 **Found on the way:** while the winch reels, its pull in the simulation jumps between two values from one step to the next, 0 and 100 kN against a resistance of 50 kN. The mean is right and
 the truck moves evenly. The sound uses the mean of two steps. The cause is in `WinchModel`: the damping answers to the speed of the cable, and that to the pull of the step before.
 
+### The engine that stalls
+
+31 December 2026, branch `trial/night-sound`, for the [engine that can stall](engine-stall.md), which is on trial and switched off. `StallVoice`, `TruckEar.CanStall`. Everything below is **judgement for the ear** unless it names the
+simulation; nobody has listened yet.
+
+| Moment | From the simulation | What is heard |
+|---|---|---|
+| Dragged down | Engine speed below 1.12 of idle, with a load on the clutch | The crank hesitates before each ignition, its mean stays; no two ignitions are alike; frame and sheet metal shake at 49, 103, 236 and 640 Hz |
+| Dies | `Stalled`, engine speed | No fire: it only breathes. It runs down as the simulation says, and falls back in its mounts |
+| Stands | Engine speed 0 | Nothing. After 1.4 s the voice does no work. Wind and forest go on, and the ear opens for them within 2.5 s, three times as loud |
+| Starter | `Starting`, new in the state of the truck | A motor whose pitch is the speed of the crank times 132 teeth of the flywheel, going in and out with a knock |
+| First ignitions | The simulation goes from 208 to 711 turns in one step | The ear takes 0.55 s for that, and 1.1 s until the engine runs evenly |
+
+Water in the engine, which only tests have: the simulation keeps it idling and lets it give nothing, so the ear makes it run down by its own drag (4.6 s).
+
+Checked without Unity, `Tests.Headless/StallSoundTests.cs`: the loaded truck on a slope of 20 % in fourth, driven by the simulation.
+
+| | Measured |
+|---|---|
+| Note at 500 turns | 25.0 Hz, as calculated |
+| Below 150 Hz, dragged down | 7.5 dB louder than without the shaking; ignitions differ by 15 % instead of 8 |
+| Pulling, last 0.4 s, running down, standing | -10.4, -18.5, -37.4 dB, then exactly 0 |
+| Starter | 437 Hz, 457 calculated; it wavers with the pistons |
+| First ignitions | Differ by 27 %, later 7 % |
+| Largest step between two samples from 2 s before it dies to 3 s after it runs | 0.118; 0.130 while pulling before. In the cab 0.025 and 0.022 |
+| While it stands | Forest -27.8 dB, calm valley -42.4; with the engine on the forest has -37.3 and the engine idles at -20.3 |
+| Trial off, compared with `0429768` over 94 s of driving and 20 s of wind | The same to the bit |
+
 ### Proposed
 
 1. The owner listens. If the engine is not believable: recordings of a real truck, blended with the worked-out load, instead of more formulas.

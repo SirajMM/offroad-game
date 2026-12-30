@@ -75,10 +75,12 @@ namespace Offroad.Core
         private readonly Body _stop = new Body(new[] { 58f, 124f, 330f }, new[] { 0.045f, 0.026f, 0.010f }, new[] { 0.80f, 0.50f, 0.22f }, 0.0050f);
         private readonly Body _droop = new Body(new[] { 105f, 290f, 760f }, new[] { 0.022f, 0.013f, 0.008f }, new[] { 0.30f, 0.20f, 0.10f }, 0.0026f, 0.35f);
         private readonly Body _cargo = new Body(new[] { 135f, 340f, 880f }, new[] { 0.020f, 0.013f, 0.006f }, new[] { 0.45f, 0.38f, 0.18f }, 0.0022f, 0.45f);
+        private readonly Body _halt = new Body(new[] { 41f, 88f, 205f }, new[] { 0.080f, 0.045f, 0.018f }, new[] { 0.42f, 0.34f, 0.18f }, 0.0070f, 0.45f);
+        private readonly Body _starter = new Body(new[] { 310f, 870f, 2050f }, new[] { 0.010f, 0.006f, 0.003f }, new[] { 0.20f, 0.17f, 0.08f }, 0.0012f);
         private Dice _dice = new Dice(521288629);
         private Ring _air;
         private float _puff, _puffs;
-        private int _left, _clunks, _outs, _ins, _stops, _droops, _cargos;
+        private int _left, _clunks, _outs, _ins, _stops, _droops, _cargos, _halts, _starters;
         private bool _awake, _knows;
 
         public KnockVoice(float rate)
@@ -103,6 +105,8 @@ namespace Offroad.Core
             if (_stop.Busy) sound += _stop.Next();
             if (_droop.Busy) sound += _droop.Next();
             if (_cargo.Busy) sound += _cargo.Next();
+            if (_halt.Busy) sound += _halt.Next();
+            if (_starter.Busy) sound += _starter.Next();
             if (_puffs > 0f || _puff > 0f)
             {
                 _puff += (_puffs - _puff) * 250f * _dt;
@@ -116,7 +120,7 @@ namespace Offroad.Core
             _left = _block - 1;
             if (!_knows)
             {
-                _clunks = s.Clunk.Count; _outs = s.GearOut.Count; _ins = s.GearIn.Count; _stops = s.Stop.Count; _droops = s.Droop.Count; _cargos = s.Cargo.Count;
+                _clunks = s.Clunk.Count; _outs = s.GearOut.Count; _ins = s.GearIn.Count; _stops = s.Stop.Count; _droops = s.Droop.Count; _cargos = s.Cargo.Count; _halts = s.Halt.Count; _starters = s.Starter.Count;
                 _knows = true;
             }
             if (New(s.Clunk, ref _clunks)) _clunk.Strike(s.Clunk.Strength, _rate, ref _dice);
@@ -126,15 +130,19 @@ namespace Offroad.Core
             if (New(s.Stop, ref _stops)) _stop.Strike(s.Stop.Strength, _rate, ref _dice);
             if (New(s.Droop, ref _droops)) _droop.Strike(s.Droop.Strength, _rate, ref _dice);
             if (New(s.Cargo, ref _cargos)) _cargo.Strike(s.Cargo.Strength, _rate, ref _dice);
+            if (New(s.Halt, ref _halts)) _halt.Strike(s.Halt.Strength, _rate, ref _dice);
+            if (New(s.Starter, ref _starters)) _starter.Strike(s.Starter.Strength, _rate, ref _dice);
             _clunk.Care(_beat, _rate, ref _dice);
             _gear.Care(_beat, _rate, ref _dice);
             _stop.Care(_beat, _rate, ref _dice);
             _droop.Care(_beat, _rate, ref _dice);
             _cargo.Care(_beat, _rate, ref _dice);
+            _halt.Care(_beat, _rate, ref _dice);
+            _starter.Care(_beat, _rate, ref _dice);
             _puffs *= MathF.Exp(-_beat / 0.055f);
             if (_puffs < 1e-5f) _puffs = 0f;
             if (_puffs == 0f && _puff < 1e-5f) _puff = 0f;
-            _awake = _clunk.Busy || _gear.Busy || _stop.Busy || _droop.Busy || _cargo.Busy || _puff > 0f || _puffs > 0f;
+            _awake = _clunk.Busy || _gear.Busy || _stop.Busy || _droop.Busy || _cargo.Busy || _halt.Busy || _starter.Busy || _puff > 0f || _puffs > 0f;
         }
 
         private static bool New(in Blow blow, ref int seen)

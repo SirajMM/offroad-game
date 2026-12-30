@@ -28,8 +28,11 @@ namespace Offroad
         /// <summary>The player looks from the driver's seat, and hears from there too.</summary>
         public bool Inside { set => _inside = value; }
 
+        /// <summary>Neither the engine nor its starter turns: only what is around the truck can be heard.</summary>
+        public bool EngineSilent => _ear != null && _ear.Silent;
+
         /// <summary>Puts the sound where the engine is.</summary>
-        public static void Add(TruckController truck, Winch winch, DeliveryRun run = null)
+        public static TruckSoundSource Add(TruckController truck, Winch winch, DeliveryRun run = null)
         {
             var holder = new GameObject("Truck sound");
             holder.transform.SetParent(truck.transform, false);
@@ -38,6 +41,7 @@ namespace Offroad
             sound.truck = truck;
             sound.winch = winch;
             sound.run = run;
+            return sound;
         }
 
         private void Awake()
@@ -72,6 +76,8 @@ namespace Offroad
 
         private void FixedUpdate()
         {
+            _ear.CanStall = truck.CanStall;
+            _ear.Drowned = truck.EngineDead;
             _ear.Begin(truck.State, truck.WheelCount, Time.fixedDeltaTime);
             for (int i = 0; i < truck.WheelCount; i++) _ear.Add(truck.WheelState(i), truck.suspension);
             if (winch != null && winch.Hooked) _ear.Winch(winch.Length, winch.Tension, winch.Reel);

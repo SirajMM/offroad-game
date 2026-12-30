@@ -48,10 +48,13 @@ namespace Offroad.Core
         private readonly GroundVoice _ground;
         private readonly WinchVoice _winch;
         private readonly KnockVoice _blows;
+        private readonly StallVoice _stall;
         private Ring _air1, _suck;
         private int _pipeAt;
         private float _pipeEnd, _knock, _knockNoise, _load, _boost, _turbinePhase, _airLeft, _hiss, _low, _low2, _dc, _wander, _open;
         private bool _braked;
+        private float _still; // s since a dead engine came to rest
+        private const float Fading = 1f, Silent = 1.4f; // s from there until the last hiss goes, and is gone
         private float _heard; // 0 silent, 1 as loud as it is
 
         public TruckVoice(VoiceConfig config, float rate)
@@ -74,6 +77,7 @@ namespace Offroad.Core
             _ground = new GroundVoice(rate);
             _winch = new WinchVoice(rate);
             _blows = new KnockVoice(rate);
+            _stall = new StallVoice(rate);
         }
 
         private float Noise() // -1 to 1
@@ -103,12 +107,33 @@ namespace Offroad.Core
         {
             float noise = Noise();
             if (_in != Inside) _in = Mathx.MoveTowards(_in, Mathx.Clamp01(Inside), _dt / DoorTime);
+            _still = s.Dead >= 1f && s.EngineRpm < 3f ? _still + _dt : 0f;
+            float all = _still < Silent ? Engine(s, noise) : 0f;
+            all += _gears.Next(s.Driving) * Heard(_c.Gears, _cab.Gears) + _ground.Next(s) * Heard(_c.Ground, _cab.Ground) + _winch.Next(s) * _c.Winch + _blows.Next(s.Driving) * Heard(_c.Blows, _cab.Blows);
+
+            if (_braked && !s.Braked) _airLeft = 1f;
+            _braked = s.Braked;
+            _airLeft = _airLeft > 1e-20f ? _airLeft * MathF.Exp(-_dt / 0.20f) : 0f;
+            all += _air1.Next(noise) * 1.6f * _airLeft * _c.Air;
+
+            if (all == 0f && MathF.Abs(_dc) + MathF.Abs(_open) < 1e-9f) { _dc = _open = 0f; return 0f; } // nothing at all moves: silence, and no work
+            _dc += (all - _dc) * 2f * MathF.PI * 24f * _dt; // nothing below what a speaker can do
+            all -= _dc;
+            _open += (all - _open) * MathF.Min(1f, 2f * MathF.PI * 650f * _dt);
+            all = Mathx.Lerp(_open * 0.8f, all, Heard(_c.Open, _cab.Open));
+            return MathF.Tanh(all * 0.85f);
+        }
+
+        private float Engine(in TruckSound s, float noise)
+        {
             _wander += (Noise() * 40f - _wander) * 3f * _dt;
             float turns = MathF.Max(0f, s.EngineRpm) / 60f, fast = MathF.Min(1f, turns / 40f);
             float share = MathF.Max(-1f, MathF.Min(1f, _wander));
             _load += (Mathx.Clamp01(s.EngineLoad) - _load) * 12f * _dt; // fuel follows, not at once
             float load = 0.14f + 0.86f * _load;
 
+            float phase = Wave.Turn((float)_crank * 3f);
+            turns *= StallVoice.Speed(s, phase);
             _crank += turns * (1f + _c.Hunting * share * (1f - fast)) * _dt;
             if (_crank >= 2.0) _crank -= 2.0;
             int slot = (int)(_crank * 3.0) % Cylinders;
@@ -117,8 +142,11 @@ namespace Offroad.Core
                 _fired = slot;
                 int cylinder = Order[slot];
                 _cycle[slot] = _strength[cylinder] * (1f + _c.Restless * Noise());
+                if (s.Labour + s.Catch + s.Starter > 0f) _cycle[slot] *= _stall.Fire(s);
                 // Late, hard burning at idle gives the nail of a diesel; under load the pressure rises more softly but higher.
                 _knock = _cycle[slot] * (0.62f + 0.38f * load) * (1.25f - 0.5f * fast);
+                if (s.Catch > 0f) _knock *= 1f - 0.35f * s.Catch; // a single piece that rings alone would crack
+                if (s.Dead > 0f) _knock *= 1f - 0.9f * s.Dead; // only air is pressed together
             }
 
             // Exhaust: the valve opens against high pressure: a steep blow, then the piston pushes out the rest.
@@ -135,6 +163,7 @@ namespace Offroad.Core
             }
             float blow = pulses * (0.2f + 0.8f * load);
             blow += noise * pulses * pulses * 0.13f * load; // the gas tears at the valve
+            if (s.Dead > 0f) blow *= 1f - s.Dead + s.Dead * 0.42f * MathF.Min(1f, turns); // no fire: it breathes out what it breathed in, and stands with a valve half open in silence
             int back = Math.Min(PipeRoom - 1, (int)(_c.PipeTime * _rate));
             float returned = _pipe[(_pipeAt - back + PipeRoom) & (PipeRoom - 1)];
             _pipeEnd += (returned - _pipeEnd) * 0.32f;
@@ -163,18 +192,20 @@ namespace Offroad.Core
             float turbo = MathF.Sin(2f * MathF.PI * _turbinePhase) * 0.010f * _boost * _boost + _hiss * 0.055f * _boost * (0.4f + 0.6f * fast);
 
             float all = exhaust * 0.66f * _c.Exhaust + block * 0.50f * Heard(_c.Knock, _cab.Knock) + intake * 0.5f * _c.Intake + turbo * _c.Turbo;
-            all += _gears.Next(s.Driving) * Heard(_c.Gears, _cab.Gears) + _ground.Next(s) * Heard(_c.Ground, _cab.Ground) + _winch.Next(s) * _c.Winch + _blows.Next(s.Driving) * Heard(_c.Blows, _cab.Blows);
+            all += _stall.Next(s, turns, phase) * Heard(1f, 1.3f);
+            if (_still <= Fading) return all;
+            if (_still + _dt >= Silent) Rest();
+            return all * (Silent - _still) / (Silent - Fading);
+        }
 
-            if (_braked && !s.Braked) _airLeft = 1f;
-            _braked = s.Braked;
-            _airLeft *= MathF.Exp(-_dt / 0.20f);
-            all += _air1.Next(noise) * 1.6f * _airLeft * _c.Air;
-
-            _dc += (all - _dc) * 2f * MathF.PI * 24f * _dt; // nothing below what a speaker can do
-            all -= _dc;
-            _open += (all - _open) * MathF.Min(1f, 2f * MathF.PI * 650f * _dt);
-            all = Mathx.Lerp(_open * 0.8f, all, Heard(_c.Open, _cab.Open));
-            return MathF.Tanh(all * 0.85f);
+        /// <summary>Nothing is left in pipe and filters: the engine is started from rest, and numbers that get smaller for ever are slow to work with.</summary>
+        private void Rest()
+        {
+            Array.Clear(_pipe, 0, PipeRoom);
+            for (int i = 0; i < _block.Length; i++) _block[i].Rest();
+            for (int i = 0; i < _box.Length; i++) _box[i].Rest();
+            _suck.Rest();
+            _pipeEnd = _knock = _knockNoise = _load = _boost = _hiss = _low = _low2 = 0f;
         }
     }
 }

@@ -20,6 +20,8 @@ namespace Offroad.Core
             _y1 = y;
             return y;
         }
+
+        public void Rest() => _y1 = _y2 = 0f;
     }
 
     /// <summary>One small thing that is struck and rings: a stone, a bubble, a plate. Can be tuned anew while it rings, without a crack.</summary>

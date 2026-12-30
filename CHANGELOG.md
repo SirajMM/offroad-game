@@ -4,6 +4,8 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **An engine that stalls is heard doing so,** in the stall trial of development builds: it is dragged down, shudders, dies and is silent; then the starter and the first uneven ignitions. Meanwhile wind and forest are heard better.
+  Without the trial the sound is the same to the bit. To be judged by ear. [What follows what](docs/plans/sound-and-environment.md#the-engine-that-stalls).
 - **A steering wheel on the screen, as a third way to steer** beside buttons and slider, in the settings under CONTROLS. It is turned with the thumb, 135 degrees to each side, and runs back when it is let go. Buttons
   stay the usual way, and whoever chose the slider keeps it. New: nobody has judged yet how it feels on a phone. [How it works](docs/plans/steering.md).
 - **The slider for the steering is held until the thumb is lifted.** Before, the wheels went straight when the thumb slid a little off it in a bend.

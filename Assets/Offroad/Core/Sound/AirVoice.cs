@@ -13,9 +13,11 @@ namespace Offroad.Core
         public float Inside;
         /// <summary>How hard it rains, 0 to 1.</summary>
         public float Rain;
+        /// <summary>1 while the truck itself is silent, 0 else. The ear opens then, and hears what the engine covered.</summary>
+        public float Quiet;
 
         /// <summary>Not a number, or out of range, is silent.</summary>
-        internal AirSound Checked() => new AirSound { Wind = Wind > 0f ? MathF.Min(Wind, 40f) : 0f, Trees = Mathx.Clamp01(Trees > 0f ? Trees : 0f), Inside = Mathx.Clamp01(Inside > 0f ? Inside : 0f), Rain = Mathx.Clamp01(Rain > 0f ? Rain : 0f) };
+        internal AirSound Checked() => new AirSound { Wind = Wind > 0f ? MathF.Min(Wind, 40f) : 0f, Trees = Mathx.Clamp01(Trees > 0f ? Trees : 0f), Inside = Mathx.Clamp01(Inside > 0f ? Inside : 0f), Rain = Mathx.Clamp01(Rain > 0f ? Rain : 0f), Quiet = Mathx.Clamp01(Quiet > 0f ? Quiet : 0f) };
     }
 
     /// <summary>
@@ -25,11 +27,12 @@ namespace Offroad.Core
     public class AirVoice
     {
         private const float FadeTime = 0.4f; // s
+        private const float Opened = 2f; // three times as loud, 9.5 dB; judgement
         private readonly float _dt, _even, _beat, _soon, _kNeedleLow, _kNeedleHigh;
         private readonly int _block;
         private Dice _dice = new Dice(521288629);
         private Side _left = new Side { Dice = new Dice(1812433253), Drops = new Dice(907633409) }, _right = new Side { Dice = new Dice(2736577883), Drops = new Dice(3141592653) };
-        private float _gust, _gustGoal = 0.5f, _late, _heard, _wind, _trees, _inside, _rain;
+        private float _gust, _gustGoal = 0.5f, _late, _heard, _wind, _trees, _inside, _rain, _quiet;
         private readonly float _dropChance, _ringTurn, _ringKeep;
         private int _wait;
 
@@ -73,6 +76,7 @@ namespace Offroad.Core
             _trees += (air.Trees - _trees) * _soon;
             _rain += (air.Rain - _rain) * _soon;
             _inside += (air.Inside - _inside) * MathF.Min(1f, _beat / 0.06f);
+            if (_quiet != air.Quiet) _quiet = Mathx.MoveTowards(_quiet, air.Quiet, _beat / (air.Quiet > _quiet ? 2.5f : 0.5f)); // s; an ear opens slowly and shuts quickly
             // A gust every few seconds, no two alike.
             if (_dice.Share() < _beat / 2.6f) _gustGoal = _dice.Share();
             _gust += (_gustGoal - _gust) * MathF.Min(1f, _beat / 0.9f);
@@ -88,8 +92,9 @@ namespace Offroad.Core
             // Loudness of wind at an ear grows about with the square of its speed; the ear is not blown through at 10 m/s, so it is held.
             float open = 0.26f * MathF.Min(1f, blows * blows / 220f) * (1f - 0.35f * _trees), needles = 0.050f * _trees * MathF.Min(1.4f, _wind * (0.35f + 1.1f * _late) * own / 6f);
             side.Cut = 1f - MathF.Exp(-2f * MathF.PI * (140f + 22f * MathF.Min(blows, 25f)) * (1f - 0.55f * _inside) * _dt);
-            side.Open.To(open * (1f - 0.72f * _inside), _block);
-            side.Needles.To(needles * (1f - 0.985f * _inside), _block);
+            float ear = 1f + Opened * _quiet;
+            side.Open.To(ear * open * (1f - 0.72f * _inside), _block);
+            side.Needles.To(ear * needles * (1f - 0.985f * _inside), _block);
             side.Falling.To(0.10f * _rain * (1f - 0.93f * _inside) * (0.85f + 0.3f * _late), _block);
             side.Roof.To(0.045f * _rain * _inside, _block);
         }

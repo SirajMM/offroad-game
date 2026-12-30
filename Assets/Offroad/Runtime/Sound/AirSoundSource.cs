@@ -12,6 +12,8 @@ namespace Offroad
     {
         [Range(0f, 1f)] public float volume = 0.8f;
         public bool Inside { private get; set; }
+        [Tooltip("When its engine stands, wind and forest are heard better. May be missing.")]
+        public TruckSoundSource truck;
         /// <summary>0 to 1.</summary>
         public float Rain { private get; set; }
 
@@ -67,7 +69,7 @@ namespace Offroad
                 _trees = Mathf.Clamp01(near / Crowd);
             }
             float wind = Mathf.Lerp(Calm, High, Mathf.Clamp01(at.y / Land.SnowLine));
-            Now = new AirSound { Wind = wind + 0.8f * _speed, Trees = _trees, Inside = Inside ? 1f : 0f, Rain = Rain };
+            Now = new AirSound { Wind = wind + 0.8f * _speed, Trees = _trees, Inside = Inside ? 1f : 0f, Rain = Rain, Quiet = truck != null && truck.EngineSilent ? 1f : 0f };
             _steps.Give(Now);
         }
 

@@ -556,6 +556,7 @@ internal static partial class Program
         RainTests.Run(Check);
         GearsByHand(Check);
         Stalling(Check);
+        StallSounds(Check);
         FuelInTank(Check);
         SaveTests.Run(Check);
         TrailerTests.Run(Check);

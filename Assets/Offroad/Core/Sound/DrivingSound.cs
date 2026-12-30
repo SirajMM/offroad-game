@@ -82,5 +82,7 @@ namespace Offroad.Core
         public float WinchReel, CableWork;
         /// <summary>The play in the drivetrain when the load changes direction; a gear going out and in; a spring at its upper and its lower end; cargo that shifts.</summary>
         public Blow Clunk, GearOut, GearIn, Stop, Droop, Cargo;
+        /// <summary>Only of an engine that can stall: it comes to rest and falls back in its mounts; the starter puts its wheel into the flywheel, and takes it out.</summary>
+        public Blow Halt, Starter;
     }
 }

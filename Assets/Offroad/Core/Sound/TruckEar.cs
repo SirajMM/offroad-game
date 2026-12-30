@@ -23,6 +23,13 @@ namespace Offroad.Core
         private GearMode _mode;
         private bool _shifting, _reversing, _began, _hooked;
 
+        // Of an engine that can stall. How long it takes to run evenly after the starter, and to get from the speed of the starter to its own, s; judgement. The simulation does the second in one step.
+        private const float CatchTime = 1.1f, RiseTime = 0.55f;
+        private Blow _halt, _starter;
+        private float _catching, _starterRpm;
+        private bool _off, _starts, _turned;
+        private float _runsDown;
+
         /// <param name="mostPull">Of the winch, N.</param>
         public TruckEar(PowertrainConfig config, float mostPull)
         {
@@ -32,6 +39,13 @@ namespace Offroad.Core
             foreach (float torque in config.TorqueCurve) _mostTorque = MathF.Max(_mostTorque, torque);
             Array.Fill(_pushed, -1f);
         }
+
+        /// <summary>On trial: the engine may be dragged down below its idle speed, <see cref="Powertrain.CanStall"/>. Else it is heard as it always was.</summary>
+        public bool CanStall { get; set; }
+        /// <summary>The engine has breathed water. The simulation lets it turn at idle and give nothing then; it is heard running down, by its own drag, and standing.</summary>
+        public bool Drowned { get; set; }
+        /// <summary>Neither engine nor starter turns.</summary>
+        public bool Silent => _off && !_turned;
 
         /// <summary>First in each step. Then every wheel in its order, winch and cargo if there are any, and <see cref="End"/>.</summary>
         public void Begin(in TruckState truck, int wheels, float dt)
@@ -43,7 +57,51 @@ namespace Offroad.Core
             _hitStop = _hitDroop = 0f;
             _hooked = false;
             _s = TruckSound.Of(truck, _mostTorque);
+            if (Drowned || CanStall || _off || _catching > 0f) Engine(Drowned ? Under(truck) : truck);
             Drivetrain(truck);
+        }
+
+        private TruckState Under(TruckState truck)
+        {
+            _runsDown = MathF.Max(0f, (_off ? _runsDown : truck.EngineRpm) - _c.DragAtZero / _c.EngineInertia * Mathx.RadPerSecToRpm * _dt);
+            if (!(_runsDown < 10000f)) _runsDown = 0f;
+            (truck.Stalled, truck.Starting, truck.EngineRpm, truck.EngineLoad) = (true, false, _runsDown, 0f);
+            (_s.EngineRpm, _s.EngineLoad) = (_runsDown, 0f);
+            return truck;
+        }
+
+        /// <summary>An engine that is dragged down, dies, stands, is started.</summary>
+        private void Engine(in TruckState truck)
+        {
+            float rpm = truck.EngineRpm;
+            if (!(rpm >= 0f && rpm < 10000f)) rpm = 0f;
+            if (truck.Stalled)
+            {
+                _s.Dead = 1f;
+                if (truck.Starting != _starts) _starter.Strike(truck.Starting ? 0.9f : 0.5f);
+                if (truck.Starting) { _s.Starter = 1f; _starterRpm = rpm; }
+                // It falls back against the last piston it could not get over.
+                if (_turned && rpm < 40f && !truck.Starting) _halt.Strike(0.9f);
+                _catching = 0f;
+            }
+            else if (_off)
+            {
+                if (_starts) _starter.Strike(0.5f);
+                _catching = CatchTime;
+            }
+            _turned = rpm >= 40f;
+            _starts = truck.Stalled && truck.Starting;
+            _off = truck.Stalled;
+            if (_catching > 0f)
+            {
+                _s.Catch = _catching / CatchTime;
+                float t = Mathx.Clamp01((CatchTime - _catching) / RiseTime);
+                _s.EngineRpm = Mathx.Lerp(_starterRpm, _s.EngineRpm, t * t * (3f - 2f * t));
+                _catching = MathF.Max(0f, _catching - _dt);
+            }
+            // The clutch is closed and the truck is slower than the engine can go: every ignition is felt. At idle the clutch is open and carries nothing.
+            if (_off || !CanStall) return;
+            _s.Labour = Mathx.Clamp01((1.12f * _c.IdleRpm - rpm) / (0.5f * _c.IdleRpm)) * Mathx.Clamp01(_s.Carried * 2.5f);
         }
 
         private void Drivetrain(in TruckState truck)
@@ -162,6 +220,8 @@ namespace Offroad.Core
             _s.Driving.Stop = _stop;
             _s.Driving.Droop = _droop;
             _s.Driving.Cargo = _cargo;
+            _s.Driving.Halt = _halt;
+            _s.Driving.Starter = _starter;
             if (!_hooked) { _length = -1f; _pull = _cableWork = 0f; } // the next cable starts from new
             return _s.Checked();
         }

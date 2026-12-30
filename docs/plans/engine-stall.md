@@ -50,7 +50,7 @@ Starting off from standing on the test field's first hill in third: the engine s
 
 First gear, low range and the truck's own gears climb 20 % without stalling. With the truck's own gears 6,000 steps with changing pedals are the same to the bit with the trial on and off.
 
-**Known to be simplified:** the clutch neither gets hot nor wears, and three seconds count for every driver and every hill. The engine does not shake before it dies. A loaded truck at rest on a hill does not roll while the starter runs.
+**Known to be simplified:** the clutch neither gets hot nor wears, and three seconds count for every driver and every hill. The truck does not shake before the engine dies; it is only heard shaking. A loaded truck at rest on a hill does not roll while the starter runs.
 
 ## Fuel tank
 
@@ -68,4 +68,4 @@ First gear, low range and the truck's own gears climb 20 % without stalling. Wit
 2. Whether the engine starts by the pedal, as now, or by a button.
 3. What an empty tank does, where fuel is bought and what it costs, and whether its weight counts.
 
-**Not tried on a phone.** How it sounds when the engine dies was not listened to.
+**Not tried on a phone.** [How it sounds](sound-and-environment.md#the-engine-that-stalls) when the engine dies is worked out and measured, but nobody has listened yet.
