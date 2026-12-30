@@ -4,6 +4,8 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **The cab on trial sounds like a cab from the seat:** the room between its walls sings along with the engine, high tones stay outside, and it is one to nine decibels quieter than behind the truck. Outside nothing changed.
+  To be judged by ear. [Figures](docs/plans/sound-and-environment.md#from-the-seat).
 - **An engine that stalls is heard doing so,** in the stall trial of development builds: it is dragged down, shudders, dies and is silent; then the starter and the first uneven ignitions. Meanwhile wind and forest are heard better.
   Without the trial the sound is the same to the bit. To be judged by ear. [What follows what](docs/plans/sound-and-environment.md#the-engine-that-stalls).
 - **A steering wheel on the screen, as a third way to steer** beside buttons and slider, in the settings under CONTROLS. It is turned with the thumb, 135 degrees to each side, and runs back when it is let go. Buttons
@@ -98,7 +100,7 @@ Newest first. Tags in brackets.
 - **A test run that checks nothing fails now.** Before, a misspelled part, or two parts together that only run alone, ended with "passed" without having tested anything. The part `timing` only measured and
   therefore always failed; it has checks of its own now.
 - **Wind and forest can be heard,** in development builds, still to be judged by ear. The wind comes in gusts, grows with height and with one's own speed; needles rustle where
-  trees stand. Without recordings, and no wind pushes the truck. The sound can now move into the cab and out again without a crack; no view uses that yet.
+  trees stand. Without recordings, and no wind pushes the truck. The sound can move into the cab and out again without a crack, and does with the view from the seat.
 - **The drive can be heard, not only the engine,** in development builds, still to be judged by ear. Gears whine at the pitch at which their teeth meet and knock when the
   load changes direction; tyres sound different on gravel, earth, mud, sand, snow and rock, by speed, load, slip and depth of each wheel; the winch sinks in pitch
   the harder it pulls; springs are heard at their stops. All of it follows the simulation and changes nothing in it.

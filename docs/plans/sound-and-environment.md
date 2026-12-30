@@ -72,8 +72,7 @@ Checked without Unity, `Tests.Headless/DrivingSoundTests.cs`, 29 December 2026, 
 | Engine alone against the version before | The same to the bit |
 | Cost, 48 kHz | Engine 116 ns a sample; gears 33, gravel 19 or mud 42, winch 14, blows 3. Over the demo drive 220 against 148 ns |
 
-**Open:** whether it sounds good, which only ears can tell; Unity's own build and the self-driving tests; the cost on a phone; how much of the low tones a phone's loudspeaker gives;
-a view from the cab, without which the sound of the cab is only in the demo.
+**Open:** whether it sounds good, which only ears can tell; Unity's own build and the self-driving tests; the cost on a phone; how much of the low tones a phone's loudspeaker gives.
 
 **Found on the way:** while the winch reels, its pull in the simulation jumps between two values from one step to the next, 0 and 100 kN against a resistance of 50 kN. The mean is right and
 the truck moves evenly. The sound uses the mean of two steps. The cause is in `WinchModel`: the damping answers to the speed of the cable, and that to the pull of the step before.
@@ -105,6 +104,22 @@ Checked without Unity, `Tests.Headless/StallSoundTests.cs`: the loaded truck on 
 | Largest step between two samples from 2 s before it dies to 3 s after it runs | 0.118; 0.130 while pulling before. In the cab 0.025 and 0.022 |
 | While it stands | Forest -27.8 dB, calm valley -42.4; with the engine on the forest has -37.3 and the engine idles at -20.3 |
 | Trial off, compared with `0429768` over 94 s of driving and 20 s of wind | The same to the bit |
+
+### From the seat
+
+31 December 2026. **From the code:** the view from the cab was already joined to the ear: `TyreTrial.Update` tells `TruckSoundSource` and `AirSoundSource` whether the camera sits there. Only development builds have that view, with the new
+truck on trial. No line had to be added; the part `hearing` now holds it.
+
+What was missing is the cab itself. Until now it only took high tones away. Now what comes in excites the **room between its walls**: 1.9 by 1.7 by 1.4 m, the cab that can hit something less 5 cm of wall. A box of that size sings at
+90, 101, 122, 152 and 182 Hz, by calculation; how much, and that seats swallow it within 18 ms, is judgement. Rain on the roof is as it was.
+
+| `Tests.Headless/CabSoundTests.cs`, loudness as the ear weighs it, against 12 m behind the truck | |
+|---|---|
+| Idle; slow and pulling; 1500 turns; 2300 pulling; rolling; spinning | -5.8, -1.0, -6.6, -7.1, -7.7, -8.6 dB(A) |
+| Every engine speed from 700 to 2500, pulling | -2.5 (at 1100) to -7.0 dB(A): none booms |
+| 4 to 8 kHz against 63 to 125 Hz | 24.0 dB less than outside; 19.7 before |
+| In and out ten times while it drives and knocks | Largest step 0.095, for who stays outside 0.102 |
+| Outside | The same to the bit as before |
 
 ### Proposed
 

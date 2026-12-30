@@ -16,6 +16,8 @@ namespace Offroad.Core
         public float Exhaust = 1f, Knock = 1f, Intake = 1f, Turbo = 1f, Air = 1f, Gears = 1f, Ground = 1f, Winch = 1f, Blows = 1f;
         /// <summary>1 outside, 0 inside the cab: how much of the high tones arrives.</summary>
         public float Open = 1f;
+        /// <summary>The room inside the cab, m, across, up and along: it sings with the tones that fit between its walls. The size of the cab that can hit something, less its walls.</summary>
+        public float CabWidth = 1.9f, CabHeight = 1.7f, CabLength = 1.4f;
 
         /// <summary>How it is heard from the driver's seat: less of the high tones and of the ground, more of what comes through the frame.</summary>
         public static VoiceConfig Cab() => new VoiceConfig { Open = 0f, Knock = 0.7f, Gears = 1.6f, Ground = 0.7f, Blows = 1.2f };
@@ -34,6 +36,7 @@ namespace Offroad.Core
         private const int Cylinders = 6, PipeRoom = 2048;
         private const float FadeTime = 0.12f; // s
         private static readonly int[] Order = { 0, 4, 2, 5, 1, 3 }; // 1-5-3-6-2-4, usual for six in a row
+        private const float RoomLoud = 0.9f; // judgement
         private const float DoorTime = 0.10f; // s, from outside into the cab and back
         private readonly VoiceConfig _c, _cab = VoiceConfig.Cab();
         private float _in;
@@ -43,7 +46,8 @@ namespace Offroad.Core
         private int _fired = -1;
         private readonly float[] _strength = new float[Cylinders], _cycle = new float[Cylinders], _late = new float[Cylinders];
         private readonly float[] _pipe = new float[PipeRoom];
-        private readonly Ring[] _block = new Ring[8], _box = new Ring[4];
+        private readonly Ring[] _block = new Ring[8], _box = new Ring[4], _room = new Ring[5];
+        private const float Air = 343f; // m/s, the speed of sound
         private readonly GearVoice _gears;
         private readonly GroundVoice _ground;
         private readonly WinchVoice _winch;
@@ -71,6 +75,10 @@ namespace Offroad.Core
             float[] block = { 290f, 465f, 720f, 1080f, 1520f, 2150f, 3050f, 4300f }, box = { 62f, 118f, 205f, 340f };
             for (int i = 0; i < block.Length; i++) _block[i] = Ring.Tuned(block[i], 0.010f / (1f + i * 0.55f), rate);
             for (int i = 0; i < box.Length; i++) _box[i] = Ring.Tuned(box[i], 0.014f / (1f + i * 0.6f), rate);
+            // The standing waves of a box: across, up, along, and two that go slantwise.
+            float across = 1f / config.CabWidth, up = 1f / config.CabHeight, along = 1f / config.CabLength;
+            float[] waves = { across, up, along, MathF.Sqrt(across * across + along * along), MathF.Sqrt(across * across + up * up + along * along) };
+            for (int i = 0; i < waves.Length; i++) _room[i] = Ring.Tuned(Air / 2f * waves[i], 0.018f, rate); // seats and lining swallow it soon
             _air1 = Ring.Tuned(3100f, 0.0006f, rate);
             _suck = Ring.Tuned(165f, 0.004f, rate);
             _gears = new GearVoice(rate);
@@ -120,7 +128,9 @@ namespace Offroad.Core
             _dc += (all - _dc) * 2f * MathF.PI * 24f * _dt; // nothing below what a speaker can do
             all -= _dc;
             _open += (all - _open) * MathF.Min(1f, 2f * MathF.PI * 650f * _dt);
-            all = Mathx.Lerp(_open * 0.8f, all, Heard(_c.Open, _cab.Open));
+            float open = Heard(_c.Open, _cab.Open), room = _open * 0.8f, side = RoomLoud;
+            if (open < 1f) for (int i = 0; i < _room.Length; i++, side = -side) room += _room[i].Next(_open) * side; // by turns, or they would take away what lies between them
+            all = Mathx.Lerp(room, all, open);
             return MathF.Tanh(all * 0.85f);
         }
 

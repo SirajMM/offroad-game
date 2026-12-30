@@ -553,6 +553,7 @@ internal static partial class Program
         SoundTests.Run(Check);
         DrivingSoundTests.Run(Check);
         AirSoundTests.Run(Check);
+        CabSoundTests.Run(Check);
         RainTests.Run(Check);
         GearsByHand(Check);
         Stalling(Check);

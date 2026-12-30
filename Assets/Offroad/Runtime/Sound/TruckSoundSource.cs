@@ -26,7 +26,7 @@ namespace Offroad
         private volatile bool _inside;
 
         /// <summary>The player looks from the driver's seat, and hears from there too.</summary>
-        public bool Inside { set => _inside = value; }
+        public bool Inside { get => _inside; set => _inside = value; }
 
         /// <summary>Neither the engine nor its starter turns: only what is around the truck can be heard.</summary>
         public bool EngineSilent => _ear != null && _ear.Silent;

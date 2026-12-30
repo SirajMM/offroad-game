@@ -454,7 +454,7 @@ internal static class DrivingSoundTests
     }
 
     /// <summary>Energy in the octaves from 31 Hz to 16 kHz, dB, by a plain fast Fourier transform over many windows.</summary>
-    private static double[] Octaves(float[] s)
+    internal static double[] Octaves(float[] s)
     {
         const int size = 8192;
         var sums = new double[9];
