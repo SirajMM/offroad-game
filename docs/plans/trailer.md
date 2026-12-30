@@ -65,7 +65,7 @@ It climbs the 15 degree hill with the full load and is held there, moving 1 mm i
 
 ## What is missing before it can be offered
 
-- Jobs with a trailer. It is always empty in the game; a delivery with it is [tried in a test](trailer-delivery.md).
+- Jobs with a trailer: [on trial](trailer-delivery.md), as a choice of its own in the settings.
 - How the two icons look and where the button stands need the owner's yes.
 - A sign on the map for a trailer that was left somewhere, and a way to get it back from a place no truck reaches.
 - The old interface has only the key.

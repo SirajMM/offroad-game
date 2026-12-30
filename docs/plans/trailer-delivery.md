@@ -1,7 +1,7 @@
 # A delivery with the trailer
 
-**30 December 2026,** for workstreams A and F of the [roadmap](../roadmap.md) (A12, F2). **On trial. Only a test can switch it on** (`DeliveryRun.ToTrailer`); no setting and no
-button does. Without it the logs go onto the truck as before, and the truck drives to the same bit (test `vehicle`, `d65aef70`).
+**30 December 2026,** for workstreams A and F of the [roadmap](../roadmap.md) (A12, F2). **On trial and switched off.** In development builds the third choice of
+Trailer in the settings, FOR JOBS, switches it on. Without it the logs go onto the truck as before, and the truck drives to the same bit (test `vehicle`, `d65aef70`).
 
 ## What it does
 
@@ -15,6 +15,13 @@ The job is one that exists, `logs-depot`: the same logs, weight, places, time an
 - **Kept:** the [progress](../save-system.md) says that the cargo lies on the trailer (`JobSave.OnTrailer`), in the same file as truck, trailer and money. Loading or unloading that was cut off starts again, for
   the job and for the weight on the trailer. A game without the trailer finds the cargo on the truck, and only there.
 - **Pieces:** copies of those of the truck, made when they are first needed. They are lashed; sliding is for the truck only.
+
+## What the player reads
+
+- At the loading place the card of the job says "loads the trailer", or, as before, only where one is: then the truck is loaded.
+- With only the truck there: "Drive on: the trailer has to stand here". With the cargo on a trailer that was let go: "Your cargo is on the trailer: hook it up".
+- While cargo lies on the trailer the setting cannot be switched off, and says why. A job given up while loading leaves nothing on truck or trailer; before, what was loaded so far stayed there.
+- The old interface says none of this.
 
 ## Tried
 
@@ -35,9 +42,9 @@ Not tried: deep mud, other routes, other cargo than logs, the new tyres, ruts an
 
 ## What is missing before a player can have it
 
-1. **Saying it.** The game says "stop here" by the place of the truck. With a trailer it has to say that the trailer must stand there, and at the loading place whether the cargo goes onto truck or trailer.
-2. **Choosing.** Whether the player chooses between truck and trailer. Proposal: the trailer when it is hooked up, and no question. Needs the owner's yes.
+1. **Saying it: built,** see above (test `interface-trailer`). Whether it is understood while driving, only a player can say.
+2. **Choosing.** Whether the player chooses between truck and trailer. On trial it is the trailer when it is hooked up, without a question. Needs the owner's yes.
 3. **Turning round.** The way on from a lay-by may lead back, and a narrow road does not let a trailer turn. Each place needs room, or a way through; to be tried for all eight jobs.
 4. **Pay.** Whether both beds together may carry two loads, and what that pays. Needs the owner.
 5. **A trailer left with cargo** has no sign on the map.
-6. **Switching the trailer off in the settings** while it carries: the job goes on without its cargo until the next start or until it is switched on again. It has to be refused then.
+6. **Switching the trailer off in the settings** while it carries: refused now.

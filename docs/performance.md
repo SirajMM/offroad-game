@@ -221,6 +221,22 @@ surface and heat level 2 after ten minutes, 40.7 °C and level 1 before. What th
 - One long picture in the drive over the routes, 133 ms. Saving causes none of its own above 33 ms.
 - **Not measured:** the same drives with the three off in this app, the sound's cost, unplugged, longer than 11 minutes, the end of the Sand Pit Climb.
 
+### The new look, drawn in another order
+
+30 December 2026, on a computer only (Intel UHD 730, 1600 x 738, MSAA with 2 samples, without glow), test `order`: ms a picture, the middle one of five rounds by turns.
+In every place the pictures are the same, at most 0.0015 % of the points differ by more than 2 of 255.
+
+| | Field | Forest road | Ridge | Forest | Canyon |
+|---|---|---|---|---|---|
+| Ground first, trees in any order (before) | 18.7 | 19.5 | 15.6 | 16.6 | 15.0 |
+| Ground last | 18.2 | 18.2 | 15.7 | 16.5 | 14.9 |
+| **Depth of the ground first, its colour last, near trees first (chosen)** | **17.4** | **18.4** | **15.2** | **16.5** | **15.0** |
+
+- **Ground last alone is not enough:** in another round it cost 4 % more in the forest, and 14 % more with today's look, because the hills no longer hid the trees behind them. Depth first keeps that.
+- **What each part costs on this computer,** first round: the new truck 0.9 to 1.2 ms, the undergrowth up to 0.7 ms, shade and mist up to 0.5 ms. Today's trees are dearer than the new ones by 0.3 to 2.4 ms.
+- Two rounds of the same way differ by up to 1 ms, so differences below about 3 % say nothing.
+- **Open:** the phone. Its graphics chip works in tiles and may gain more or less; the ground's triangles are drawn twice there too. Today's look was not changed.
+
 ## Measured on a computer
 
 Views at 2316x1080 in the editor, **before** the phone fixes, so without simpler far trees:

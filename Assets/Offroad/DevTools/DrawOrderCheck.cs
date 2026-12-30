@@ -18,7 +18,7 @@ namespace Offroad
     /// </summary>
     internal static class DrawOrderCheck
     {
-        private const int Wide = 1600, High = 738, Rounds = 5, Each = 6;
+        private const int Wide = 1600, High = 738, Rounds = 9, Each = 4;
         private static readonly (string Name, int Route, float Along)[] Places =
         {
             ("field", -1, 0f), ("forest road", 0, 122f), ("ridge", 0, 420f), ("forest", 1, 150f), ("canyon", 2, 150f),
@@ -65,9 +65,9 @@ namespace Offroad
                 TruckPrototype.Show(truck, true);
                 ground.Show(GroundPart.All);
                 for (int i = 0; i < 8 || !ground.Ready && i < 200; i++) { yield return null; ground.Draw(); Render(); }
-                string[] ways = { "ground first, trees in any order (before)", "ground last", "near trees first", "both", "depth of the ground first, its colour last, near trees first" };
+                string[] ways = { "ground first, trees in any order (before)", "near trees first", "depth of the ground first, its colour last", "both" };
                 float[] took = null;
-                yield return Compare(ways, way => { ground.DrawGround(way % 2 != 0 || way == 4 ? GroundLook.GroundLast : 2000, way == 4); Grove.NearFirst = way > 1; }, ground, (x, p) =>
+                yield return Compare(ways, way => { ground.DrawGround(way > 1 ? GroundLook.GroundLast : 2000, way > 1); Grove.NearFirst = way % 2 != 0; }, ground, (x, p) =>
                 {
                     took = x;
                     File.WriteAllBytes(Path.Combine(folder, $"order-{name.Replace(' ', '-')}.png"), _copy.EncodeToPNG());
@@ -89,7 +89,7 @@ namespace Offroad
                 // The game as it is, with its own ground: the same change of order.
                 TruckPrototype.Show(truck, false);
                 ground.Show(GroundPart.None);
-                yield return Compare(new[] { "before", "ground last", "depth first, ground last" }, way => { look.land.renderQueue = way > 0 ? GroundLook.GroundLast : today; ground.DrawGround(2000, way == 2); }, ground, (x, p) =>
+                yield return Compare(new[] { "before, today's look", "ground last", "depth first, ground last" }, way => { look.land.renderQueue = way > 0 ? GroundLook.GroundLast : today; ground.DrawGround(2000, way == 2); }, ground, (x, p) =>
                 {
                     took = x;
                     for (int way = 1; way < 3; way++) check.Report($"{name}: today's look, way {way}: the same picture", Different(p[0], p[way]) <= 0.002f, $"{Different(p[0], p[way]):0.0000} % of the points differ by more than 2 of 255");
@@ -119,6 +119,8 @@ namespace Offroad
                     if (round == Rounds - 1) pictures[way] = _copy.GetPixels32();
                 }
             done(took.Select(t => t.OrderBy(v => v).ElementAt(Rounds / 2)).ToArray(), pictures);
+            // The least disturbed ones say more while others use the computer.
+            UnityEngine.Debug.Log($"DRIVECHECK order least: {string.Join(", ", ways.Select((w, i) => $"{w} {took[i].OrderBy(v => v).Take(3).Average():0.00}"))}");
         }
 
         private static void Render()

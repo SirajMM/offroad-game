@@ -197,7 +197,7 @@ namespace Offroad
             IEnumerator Stop(float ahead) // both on flat ground in one line, the truck this far past the place
             {
                 if (_use.Trailer.Coupled) _use.Trailer.Uncouple();
-                _screens.truck.MoveTo(new Vector3(job.From.X + ahead, 0f, job.From.Z), 90f);
+                _screens.truck.MoveTo(new Vector3(job.From.X + ahead, 0f, job.From.Z + 4f), 90f); // clear of the hut and the logs
                 run.Moved();
                 _use.Trailer.StandBehind(_screens.truck, TrailerBuilder.Hitch, 0.05f);
                 yield return Drive(3f, 2f);
@@ -205,6 +205,7 @@ namespace Offroad
                 yield return Drive(4f, 2f);
             }
 
+            run.GiveUp(); // of the check before
             run.Take(job);
             yield return Stop(5f);
             Report("chosen without jobs, the truck is loaded as before", _use.Trailer.Locked && !run.ByTrailer && run.CanHandle && Reads(string.Format(Texts.At, job.From.Name)), "");

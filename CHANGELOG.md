@@ -7,6 +7,8 @@ Newest first. Tags in brackets.
 - **Fixed on phones: the game keeps adapting its resolution after "New game",** instead of staying at one until the app is started again. Loading is no longer counted as slow, so a new game does not begin
   less sharp than the last one ended.
 - **Fixed on phones: no white ball under the truck in the menu.** Behind the loading page each effect sends out one grain, so that the phone has drawn it once; now it is taken away again.
+- **New look, on trial: the ground is drawn after truck, plants and trees,** its depth before them, so that nothing is worked out that something else covers. The picture is the same. On a computer up to 7 % less time
+  a picture; not measured on a phone.
 - **Fixed, in test builds only: white points on the new ground and the new truck** that the glow made into balls of light. They came from pixels at the edge of flat triangles, up to 30,000 times as bright as they
   should be, and from the sun mirrored in rivets, handles and lamp glasses. On a real phone a few points of level rock and wood were not a number at all; corrected as well, and checked on the Galaxy S23 Ultra.
 - **Trees give way where they hide the truck, on trial and switched off** (part of C10). A line in the settings of development builds. Only the picture changes: the tree keeps its body, its shadow and its use for
@@ -35,7 +37,9 @@ Newest first. Tags in brackets.
   clutch still works by itself and the engine cannot stall. As long as it is off the truck drives the same to the bit.
 - **A trailer, on trial and switched off** (first part of A12): a body of its own with four wheels, springs, brakes and a coupling that turns like a real one. It can be hooked up, let go and set upright with a button, and is still there at the next start. The truck drives as before.
   What is missing is in [the plan](docs/plans/trailer.md).
-- **The logs for the depot on the trailer, in a test only:** weight, balance, harm, new starts and pay ([plan](docs/plans/trailer-delivery.md)). No setting switches it on.
+- **Jobs with the trailer, on trial and switched off:** the third choice of Trailer in the settings of development builds. The cargo goes onto the trailer on the hook, and the card of the job says where
+  the trailer has to stand ([plan](docs/plans/trailer-delivery.md)). Not tried on a phone.
+- **Fixed:** giving up a job while it is being loaded left what was loaded so far on the truck, with its weight.
 - **Cargo that slides on the bed, on trial and switched off** (part of A12): when friction and lashings are not enough it slides to the boards and takes the balance with it. Where it lies is kept in the saved game, and a hard knock against a board harms it.
   What is missing is in [the plan](docs/plans/loose-cargo.md).
 - **Water that lifts and holds back a truck, on trial, not in the game** (first step of A16): only tests have some. In one the truck drives through a brook with waves, foam and spray. [Plan](docs/plans/water.md).
