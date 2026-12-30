@@ -192,11 +192,11 @@ A restored truck passes when, in the 3 s after the start, it moves less than 5 c
 0.25 g, wheel loads change by less than 25 % of the heaviest, and springs and cable pull stay within 3 cm and 15 %. The line also
 gives the real differences, what the truck does without a restart, and how exact the numbers are; these are what to compare.
 
-**Timing.** These measure and change nothing for good:
+**Timing.** These measure and change nothing for good. Only what is named as checked can fail; the times themselves are for reading:
 
 | Part | What it measures |
 |---|---|
-| `timing` | Cost of a physics step, and what slow frames and slow steps do, with four limits. About a minute |
+| `timing` | Cost of a physics step, and what slow frames and slow steps do, with four limits. It checks that 100 steps are made a second, that no picture has more steps than fit into the limit, and that shorter pictures lose no game time (10). About a minute |
 | `tyres` | The tyres that give way: weight, standing still, garbage, changing them while driving, and what a step costs beside the wheels of today |
 | `giving-` before any name | The same part with these tyres, such as `giving-drive` |
 | `beams` | The same on solid axles, and one wheel on a block beside wheels that move alone |
