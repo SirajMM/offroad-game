@@ -133,7 +133,7 @@ fixes: simpler far trees and mud, resolution that adapts, buttons for several fi
 |---|---|---|---|
 | D1 | Ruts in snow, sand and wet earth | Open | T8 |
 | D2 | **(V)** Soft ground everywhere on the map, not in four patches: cells that are loaded and saved near the truck | Open | T8, A14 |
-| D3 | Water: depth, current, flooding | Open | T11 |
+| D3 | Water: depth, current, flooding | Open; a brook to look at in a test ([plan](plans/water.md)) | T11 |
 | D4 | Grass, bushes and dead wood | Open | C3, C4 |
 | D5 | Weather, day and night | Open | C9 |
 | D6 | **(V)** Maps cut into cells that load and unload around the truck, without stops | Open | D8 |
