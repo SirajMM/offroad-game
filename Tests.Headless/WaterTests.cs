@@ -33,5 +33,30 @@ internal static class WaterTests
         check("a splash leaves the engine running, breathing water stops it for good", splash && engine.Dead, "");
         engine.Dry();
         check("until it is dried", !engine.Dead, "");
+
+        // Waves, only to look at.
+        var waves = new Ripples();
+        waves.Follow(0f, 0f);
+        void Stand(float x) { waves.Give(x, 0f, 0.8f, 0.3f); waves.Give(x, 0f, 0.8f, -0.3f); }
+        for (int i = 0; i < 50; i++) { Stand(0f); waves.Advance(); }
+        check("something that stands in the water makes no waves", waves.Height.Max(Math.Abs) < 1e-6f, "");
+        waves.Give(0f, 0f, 0.8f, -0.3f);
+        float taken = waves.Volume();
+        for (int i = 0; i < 80; i++) waves.Advance(); // 3.2 s, 7.8 m: not yet at the edge of 16 m
+        int crest = 0;
+        for (int i = 0; i < Ripples.Size / 2; i++) if (Math.Abs(waves.Height[Ripples.Size / 2 * Ripples.Size + Ripples.Size / 2 + i]) > Math.Abs(waves.Height[Ripples.Size / 2 * Ripples.Size + Ripples.Size / 2 + crest])) crest = i;
+        check("a wave runs as fast as long waves in water that deep", Math.Abs(crest * Ripples.Cell - 3.2f * Ripples.Speed) < 1.2f && Math.Abs(taken + 0.3f) < 0.01f, $"{crest * Ripples.Cell:0.0} m in 3.2 s, worked out {3.2f * Ripples.Speed:0.0}");
+        for (int i = 0; i < 3000; i++) waves.Advance();
+        check("and then the water is calm again", waves.Height.Max(Math.Abs) < 1e-3f, $"{waves.Height.Max(Math.Abs) * 1000f:0.000} mm");
+        waves.Give(float.NaN, 1e9f, 1f, float.NaN);
+        waves.Froth(1e9f, float.NaN, 1f, 1f);
+        waves.Advance();
+        check("nonsense does no harm to the waves", waves.Height.All(h => h == h), "");
+
+        Land land = Land.CreateFord(On.List, out Brook brook);
+        Route way = land.Routes[0];
+        float deepest = 0f, dry = 9f;
+        for (float a = 0f; a <= way.Length; a += 0.5f) { way.Sample(a, out float x, out _, out float z, out _, out _); float d = brook.Level - land.Height(x, z); deepest = Math.Max(deepest, d); if (a < 20f || a > way.Length - 20f) dry = Math.Min(dry, -d); }
+        check("the road goes through the brook, as deep as such a truck may wade, and is dry on both sides", deepest > 0.45f && deepest < 0.8f && dry > 0.3f, $"{deepest:0.00} m deep, ends at least {dry:0.0} m above it, {way.SteepestGrade() * 100f:0} % steep");
     }
 }

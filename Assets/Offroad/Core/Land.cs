@@ -35,7 +35,7 @@ namespace Offroad.Core
         private readonly float[] _height;
         private readonly int[][] _near; // route * 65536 + point, per bucket
 
-        public Land(float flatMinX, float flatMinZ, float flatMaxX, float flatMaxZ, float reach, Route[] routes, Grounds grounds)
+        public Land(float flatMinX, float flatMinZ, float flatMaxX, float flatMaxZ, float reach, Route[] routes, Grounds grounds, Brook brook = null)
         {
             FlatMinX = flatMinX; FlatMinZ = flatMinZ; FlatMaxX = flatMaxX; FlatMaxZ = flatMaxZ;
             MinX = flatMinX - reach; MinZ = flatMinZ - reach; MaxX = flatMaxX + reach; MaxZ = flatMaxZ + reach;
@@ -46,6 +46,7 @@ namespace Offroad.Core
             _height = new float[_nx * _nz];
             for (int i = 0; i < _height.Length; i++) _height[i] = Shape(MinX + i % _nx * Cell, MinZ + i / _nx * Cell);
             Rain(26000);
+            if (brook != null) for (int i = 0; i < _height.Length; i++) _height[i] = brook.Cut(_height[i], MinX + i % _nx * Cell, MinZ + i / _nx * Cell);
 
             foreach (Route route in routes) route.Grade(Natural, Snow);
             _bx = (int)MathF.Ceiling((MaxX - MinX) / Bucket);
@@ -77,6 +78,17 @@ namespace Offroad.Core
                     70f, 118f, 98f, 116f, 128f, 108f, 160f, 116f, 188f, 138f, 200f, 170f, 184f, 200f, 154f, 206f, 124f, 194f, 98f, 178f, 70f, 176f,
                 }) { Id = "sand-pit", Width = 4.4f, MaxGrade = 0.33f, Ground = Ground.Sand, Roughness = 0.06f, Stops = new[] { new LayBy(160f, 18f, 1) } },
             }, new Grounds(grounds));
+        }
+
+        /// <summary>On trial, not in the game: a small land with a road that goes through a brook. docs/plans/water.md.</summary>
+        public static Land CreateFord(GroundList grounds, out Brook brook)
+        {
+            brook = new Brook { X = 128f, Level = 8f, Half = 17f, Depth = 1.3f };
+            return new Land(-1f, -1f, 1f, 1f, 230f, new[]
+            {
+                new Route("Ford", "Through the brook", new[] { 68f, -22f, 84f, -10f, 102f, -3f, 120f, 0f, 140f, 1f, 158f, 6f, 176f, 18f, 190f, 34f })
+                    { Id = "ford", Width = 4.5f, MaxGrade = 0.16f, Ground = Ground.Gravel, Roughness = 0.05f, FreeEnds = true },
+            }, new Grounds(grounds), brook);
         }
 
         // The untouched land.
