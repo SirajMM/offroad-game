@@ -58,12 +58,31 @@ The source does not say at which load the grip in our [list of grounds](../game.
 | 20 kN moved | 68.0 kN | 66.8 kN, -1.8 % | 59.0 kN, -13.2 % |
 | 40 kN moved, one axle in the air | 68.0 kN | 60.2 kN, -11.5 % | 53.2 kN, -21.8 % |
 
-- **Why it stops shorter with 20.3 kN:** the front wheels press hard but do not lock; their brakes end at 16 kN, below their grip. The rear wheels are light
-  and locked, and a light wheel gains grip. With brakes of 25,000 N m, tried once,
-  all wheels lock and it stops later: 19.0 m instead of 18.7. Whether 9000 N m is right for the front brake has no source.
+- **Stops in this table are with rear drive.** With all-wheel drive the loaded truck stops a little later instead, see [the next section](#shorter-or-longer-the-stop-of-the-loaded-truck).
 - **What a player notices:** a truck leaning on two or three wheels, or standing across a slope, lets go earlier. The empty truck climbs better than the loaded one, which it
   does not today.
-- **Not checked:** the long driving tests in Unity were not run with it on, only calculations without Unity and the short stops below.
+- **Driven with it on:** GRIPDRIVEN
+
+### Shorter or longer: the stop of the loaded truck
+
+Until 31 December 2026 two results stood against each other here: worked out, the loaded truck stopped shorter from 50 km/h; in Unity it stopped longer from 30 km/h. **Both were right.** It was neither the speed
+nor the swing of the springs: the calculation braked with rear drive, the test in Unity with all-wheel drive. Now both do both (`BrakingWheelsTests`, and the part `brakes` in Unity).
+
+Gravel, 12.4 t, measured in Unity. For one wheel of each axle, front to back, means over the stop from 50 km/h, in kN. The brake alone gives 16.4 kN at the tread, on every wheel:
+
+| | Way from 30 km/h | From 50 km/h | Load | What its grip can give | What it brakes with | Locked |
+|---|---|---|---|---|---|---|
+| Rear drive, off | 6.41 m | 17.70 m | 31.5, 17.0, 12.3 | 20.5, 11.1, 8.0 | 16.7, 10.1, 7.2 | 0, 91, 93 % |
+| Rear drive, on | 6.26 m, **-2.3 %** | 17.28 m, **-2.4 %** | 31.8, 17.0, 12.1 | 19.0, 11.4, 8.6 | 16.7, 10.4, 7.8 | 0, 90, 92 % |
+| All-wheel drive, off | 6.07 m | 16.85 m | 32.1, 16.9, 11.8 | 20.9, 11.0, 7.7 | 19.1, 10.0, 7.0 | 90, 90, 90 % |
+| All-wheel drive, on | 6.15 m, **+1.3 %** | 17.07 m, **+1.3 %** | 32.0, 16.9, 11.9 | 19.1, 11.4, 8.5 | 17.5, 10.3, 7.7 | 90, 90, 90 % |
+
+- **Rear drive:** the front wheels keep rolling. Their brake ends at 16.4 kN, below their grip in both cases, so they lose nothing by it. The light, locked wheels behind gain 0.3 and 0.6 kN each.
+- **All-wheel drive:** the transfer case ties the axles together. The light axles lock, and pull the front one along, which then brakes with all its grip: more than its own brake could give. That is why the truck
+  stops shorter with all-wheel drive in both cases. But now the grip of the heavy wheel counts, and it loses 1.6 kN, more than the others gain.
+- **The empty truck** stops 0.7 to 1.3 % shorter either way.
+- Without the springs the calculation says the same: 17.17 to 16.86 m with rear drive, 16.66 to 16.82 with all-wheel drive.
+- **It hangs on the brake.** With 25,000 N m, tried once, all wheels lock with rear drive too. Whether 9000 N m is right for the front brake has no source.
 
 ### Tests
 
@@ -75,8 +94,7 @@ and sideways at once; a parked truck put back holds with the same force; soft gr
 Settings, LOADS, Tyre grip. It sets the loss of 0.179 and the reference load of 20.3 kN for the truck, whatever tyres it has, and for the trailer (`GripByLoad`), at once and before a saved game is given back.
 Off is the usual, and takes both away again.
 
-Tried in Unity on gravel (test `trials`), from 30 km/h: the empty truck stops in 6.23 instead of 6.27 m, with 3.2 t in 6.39 instead of 6.28. The way it goes for the loaded one is not the way of the table above
-(shorter from 50 km/h), the size is alike; the table leaves out the swing of the springs. Not driven with it on: slopes, jobs, a phone.
+Tried in Unity (tests `trials` and `brakes`), and any other part with `grip-` before its name. Not tried on a phone.
 
 ### To switch it on for everybody
 
