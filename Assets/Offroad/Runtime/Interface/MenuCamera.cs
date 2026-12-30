@@ -29,9 +29,9 @@ namespace Offroad
         private Transform _truck;
         private bool _on;
         private TruckCamera _follow;
-        private float _angle, _since, _lens, _seen = Lenses[0], _rise, _aspect, _left = -1f;
+        private float _angle, _since, _lens, _seen = Lenses[0], _rise, _near, _aspect, _left = -1f;
         private readonly List<Crown> _trees = new List<Crown>();
-        private readonly float[] _lensAt = new float[Turns], _riseAt = new float[Turns]; // in the garage, for each direction
+        private readonly float[] _lensAt = new float[Turns], _riseAt = new float[Turns], _nearAt = new float[Turns]; // in the garage, for each direction
         private readonly RaycastHit[] _hits = new RaycastHit[8];
         private float _middle = Middle, _share = Share, _turned;
         private bool _byHand;
@@ -131,10 +131,11 @@ namespace Offroad
                 int a = (int)on % Turns, b = (a + 1) % Turns;
                 _seen = Mathf.Lerp(_lensAt[a], _lensAt[b], part);
                 _rise = Mathf.Lerp(_riseAt[a], _riseAt[b], part);
+                _near = Mathf.Lerp(_nearAt[a], _nearAt[b], part);
                 _view.fieldOfView = _seen;
             }
             Place(_angle + swing, out Vector3 at, out Quaternion turn);
-            if (_byHand) at = Before(at);
+            if (_byHand) at = Vector3.LerpUnclamped(From, at, _near);
             transform.SetPositionAndRotation(at, turn);
         }
 
@@ -152,14 +153,16 @@ namespace Offroad
             turn = Quaternion.LookRotation(turn * Vector3.forward, Vector3.up);
         }
 
-        /// <summary>Turned by hand, a wall or a rock may be in the way. Then it stands before it, as the camera behind the truck does.</summary>
-        private Vector3 Before(Vector3 at)
+        private Vector3 From => _truck.position + Vector3.up * 1.6f;
+
+        /// <summary>How much of the way to the camera is free of walls and rocks: 1 all of it. It then stands before them, as the camera behind the truck does.</summary>
+        private float Free(Vector3 at)
         {
-            Vector3 from = _truck.position + Vector3.up * 1.6f, way = at - from;
+            Vector3 way = at - From;
             float free = way.magnitude;
-            int count = Physics.SphereCastNonAlloc(from, 0.4f, way.normalized, _hits, way.magnitude, ~(1 << 2), QueryTriggerInteraction.Ignore);
+            int count = Physics.SphereCastNonAlloc(From, 0.4f, way / free, _hits, free, ~(1 << 2), QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++) if (!Trunk(_hits[i].collider)) free = Mathf.Min(free, Mathf.Max(_hits[i].distance, Nearest));
-            return from + way.normalized * free;
+            return free / way.magnitude;
         }
 
         /// <summary>A trunk hides little and is passed in a moment; to draw near for each would be a jump.</summary>
@@ -256,7 +259,7 @@ namespace Offroad
         /// <summary>For the garage: from how near and how high the truck is seen best in each direction, so that turning it asks nothing any more. Neighbours differ little, or the picture would jump.</summary>
         private void AllRound()
         {
-            const float step = 360f / Turns, lensStep = 5f, riseStep = 0.4f; // degrees, m from one to the next
+            const float step = 360f / Turns, lensStep = 5f, riseStep = 0.4f, nearStep = 0.06f; // degrees, m and share of the way from one to the next
             for (int i = 0; i < Turns; i++)
             {
                 float best = float.MaxValue;
@@ -268,7 +271,7 @@ namespace Offroad
                     float hidden = Hidden(at);
                     float cost = hidden <= Enough ? 0f : hidden + 0.01f * wide + 0.02f * high;
                     if (cost >= best) continue;
-                    (best, _lensAt[i], _riseAt[i]) = (cost, _seen, _rise);
+                    (best, _lensAt[i], _riseAt[i], _nearAt[i]) = (cost, _seen, _rise, Free(at));
                 }
             }
             // The nearest one counts: what is free from afar is so from nearer by too.
@@ -281,8 +284,9 @@ namespace Offroad
             {
                 _lensAt[i] = Mathf.Max(_lensAt[i], _lensAt[other] - lensStep);
                 _riseAt[i] = Mathf.Max(_riseAt[i], _riseAt[other] - riseStep);
+                _nearAt[i] = Mathf.Min(_nearAt[i], _nearAt[other] + nearStep);
             }
-            (_seen, _rise) = (_lensAt[0], _riseAt[0]);
+            (_seen, _rise, _near) = (_lensAt[0], _riseAt[0], _nearAt[0]);
         }
     }
 }

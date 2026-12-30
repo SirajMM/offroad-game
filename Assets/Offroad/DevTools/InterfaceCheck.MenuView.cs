@@ -67,6 +67,7 @@ namespace Offroad
                 float share = Seen();
                 seen.Add((share, p.Name, p.Deep));
                 if (InSomething(eye.position)) { stuck++; Debug.Log($"DRIVECHECK menu view, {map}, {p.Name}: the lens is in something"); }
+                if (share < Free) Glance($"{file}-less-{n:00}");
                 if (share < Free) Debug.Log($"DRIVECHECK menu view, {map}, {p.Name}: {share:P0} of the truck is seen, from {Vector3.Distance(eye.position, _screens.truck.transform.position):0.0} m, the camera says {(camera.Clear ? "free" : "not free")}");
                 if (n % 14 == 3 || p.Deep && shot < 3)
                 {
@@ -84,6 +85,7 @@ namespace Offroad
                     yield return null;
                     if (turn > 0) jump = Mathf.Max(jump, (eye.position - from).magnitude);
                     if (turn % 9 == 0) round.Add(Seen());
+                    if (turn % 9 == 0 && round[round.Count - 1] < 0.7f) Glance($"{file}-round-{n:00}-{turn:00}");
                     camera.Turn(4f);
                 }
                 camera.Usual();
@@ -208,6 +210,21 @@ namespace Offroad
                 parts[i].gameObject.layer = layers[i];
             }
             return alone < 1000 ? 0f : with / (float)alone; // a truck that is hardly in the picture is not seen either
+        }
+
+        /// <summary>A small picture of what is in the way, with the truck as it is.</summary>
+        private void Glance(string name)
+        {
+            Camera view = Camera.main;
+            RenderTexture target = view.targetTexture;
+            if (Stream != null) Stream.forest.Draw();
+            view.targetTexture = _small;
+            view.Render();
+            RenderTexture.active = _small;
+            _copied.ReadPixels(new Rect(0, 0, _small.width, _small.height), 0, 0);
+            RenderTexture.active = null;
+            view.targetTexture = target;
+            System.IO.File.WriteAllBytes(System.IO.Path.Combine(_folder, name + ".png"), _copied.EncodeToPNG());
         }
 
         private int Painted(Camera view)
