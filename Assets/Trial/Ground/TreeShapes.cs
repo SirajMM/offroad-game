@@ -43,7 +43,7 @@ namespace Offroad.Trial
             for (int i = 0; i < f.Boughs; i++)
             {
                 // A spiral, loosely gathered into the rings that a spruce grows each year. Closer together towards the top.
-                float t = Mathf.Pow((i + R(-0.4f, 0.4f)) / f.Boughs, 0.86f);
+                float t = Mathf.Pow(Mathf.Max(0f, i + R(-0.4f, 0.4f)) / f.Boughs, 0.86f);
                 t = Mathf.Clamp01(t);
                 float ring = Mathf.Round(t * 15f) / 15f, y = Mathf.Lerp(f.Crown, f.Height - 0.8f, Mathf.Lerp(t, ring, 0.45f));
                 turn += 2.39996f + R(-0.35f, 0.35f);
