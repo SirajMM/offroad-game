@@ -94,7 +94,7 @@ namespace Offroad
             garage.winch = truck.GetComponent<Winch>();
             garage.save = game.GetComponent<GameSave>();
             game.GetComponent<Screens>().garage = garage;
-            game.GetComponent<TrailerUse>().tyre = garage.Factory.Tyre; // parts for the truck are not for the trailer
+            if (game.TryGetComponent(out TrailerUse trailer)) trailer.tyre = garage.Factory.Tyre; // parts for the truck are not for the trailer; the large map has none
         }
 
         private static void View(TruckController truck, TruckInput input, Land land, TrackLook look)
