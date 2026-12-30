@@ -153,7 +153,7 @@ namespace Offroad
                     if (way == 0) _forest.Mix(round); // as squares come in while driving
                     _forest.nearFirst = way == 1;
                     if (round == 0) same[way] = Shot(null);
-                    else Render();
+                    else { _forest.Draw(); Render(); }
                     watch.Restart();
                     for (int i = 0; i < 6; i++) Render();
                     order[way].Add((float)watch.Elapsed.TotalMilliseconds / 6f);
