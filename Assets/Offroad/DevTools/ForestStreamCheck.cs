@@ -39,8 +39,7 @@ namespace Offroad
             yield return null;
             Camera.main.GetComponent<TruckCamera>().enabled = false;
             _body.isKinematic = true;
-            _all.Clear();
-            for (float x = -1024f; x < 1024f; x += 32f) for (float z = -944f; z < 1104f; z += 32f) _planting.In(x, z, 32f, _all);
+            All();
             int rocks = _all.Count(p => p.Rock);
             check.Report("a forest stands along 900 m of road", _all.Count > 1500 && rocks > 100, $"{_all.Count - rocks} trees and {rocks} rocks");
 
@@ -48,10 +47,21 @@ namespace Offroad
             foreach (float along in new[] { 1990f, 2250f, 2600f }) yield return Standing(along);
             yield return Along();
             yield return Cable();
-            yield return Trunk();
-            Time.timeScale = 1f;
             Object.Destroy(_target);
             Object.Destroy(_copy);
+        }
+
+        /// <summary>Whether a drive goes the same way however the trees and rocks came there.</summary>
+        public static IEnumerator Drives(DriveCheck check)
+        {
+            _check = check;
+            Object.DontDestroyOnLoad(check.gameObject);
+            WorldCheck.Exchange();
+            Begin();
+            All();
+            Time.timeScale = 5f;
+            yield return Meet(false);
+            yield return Meet(true);
 
             WorldCheck.Grow = () => { Begin(false); return _forest; };
             yield return WorldCheck.Same(check);
@@ -68,6 +78,12 @@ namespace Offroad
             _forest = WorldForest.Begin(_planting, Object.FindFirstObjectByType<TestTrack>().look, WorldCheck._land.Grounds.Rock, _winch, Camera.main);
             _forest.follow = _truck.transform;
             if (land) _stream = WorldStream.Begin(WorldCheck._land, WorldCheck.Flat, WorldCheck._material, _truck.transform, _forest);
+        }
+
+        private static void All()
+        {
+            _all.Clear();
+            for (float x = -1024f; x < 1024f; x += 32f) for (float z = -944f; z < 1104f; z += 32f) _planting.In(x, z, 32f, _all);
         }
 
         private static Vector3 Road(float along, out Quaternion heading)
@@ -259,42 +275,65 @@ namespace Offroad
             Object.Destroy(eye.gameObject);
         }
 
-        /// <summary>The truck drives against a trunk.</summary>
-        private static IEnumerator Trunk()
+        /// <summary>
+        /// The truck drives against a trunk and over a rock: set down there at once, after the store of colliders was used in other places first, and with
+        /// everything loaded. Each from a scene of its own.
+        /// </summary>
+        private static IEnumerator Meet(bool rock)
         {
             Plant target = default;
             Quaternion toward = Quaternion.identity;
             float best = float.MaxValue;
-            foreach (Plant plant in _all.Where(q => !q.Rock))
-            {
+            foreach (Plant plant in _all.Where(q => q.Rock == rock && (!rock || (q.Size > 0.7f && q.Size < 1f))))
                 for (int side = 0; side < 8; side++)
                 {
                     Quaternion turn = Quaternion.Euler(0f, side * 45f, 0f);
-                    Vector3 middle = new Vector3(plant.X, 0f, plant.Z) - turn * Vector3.forward * 8f;
-                    if (_all.Any(o => !(o.X == plant.X && o.Z == plant.Z) && Vector3.Distance(new Vector3(o.X, 0f, o.Z), middle) < 8f)) continue;
+                    var at = new Vector3(plant.X, 0f, plant.Z);
+                    if (_all.Any(o => !(o.X == plant.X && o.Z == plant.Z) && Vector3.Distance(new Vector3(o.X, 0f, o.Z), at - turn * Vector3.forward * (rock ? 2f : 8f)) < (rock ? 14f : 8f))) continue;
                     float rough = 0f, y = WorldCheck._land.Height(plant.X, plant.Z);
-                    for (float d = 2f; d < 16f; d += 2f) { Vector3 q = new Vector3(plant.X, 0f, plant.Z) - turn * Vector3.forward * d; rough = Mathf.Max(rough, Mathf.Abs(WorldCheck._land.Height(q.x, q.z) - y)); }
+                    for (float d = rock ? -10f : 2f; d < 16f; d += 2f) { Vector3 q = at - turn * Vector3.forward * d; rough = Mathf.Max(rough, Mathf.Abs(WorldCheck._land.Height(q.x, q.z) - y)); }
                     if (rough >= best) continue;
                     (best, target, toward) = (rough, plant, turn);
                 }
-            }
             var foot = new Vector3(target.X, WorldCheck._land.Height(target.X, target.Z), target.Z);
-            Put(foot - toward * Vector3.forward * 11f + 1.4f * Vector3.up, toward);
-            _stream.Finish();
-            _body.isKinematic = false;
-            var step = new WaitForFixedUpdate();
-            for (int i = 0; i < 200; i++) { _truck.Input = new DriverInput { Handbrake = true }; yield return step; }
-            float fastest = 0f, closest = float.MaxValue;
-            for (int i = 0; i < 800; i++)
+            Vector3 start = foot - toward * new Vector3(rock ? 1f : 0f, 0f, 11f); // the rock under the right wheels
+            start.y = WorldCheck._land.Height(start.x, start.z) + 1.2f;
+
+            var tracks = new List<Vector3>[3];
+            for (int n = 0; n < 3; n++)
             {
-                _truck.Input = new DriverInput { Drive = 0.6f, AllWheelDrive = true };
-                yield return step;
-                fastest = Mathf.Max(fastest, _truck.Speed);
-                Vector3 way = _truck.transform.InverseTransformPoint(foot);
-                closest = Mathf.Min(closest, way.z);
+                MeetDriver driver = null;
+                void Loaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
+                {
+                    WorldCheck.Exchange();
+                    Begin();
+                    if (n > 0)
+                    {
+                        Transform eye = new GameObject("Traveller").transform;
+                        _stream.follow = eye;
+                        _stream.keep = n == 2;
+                        foreach (float along in new[] { 2600f, 2450f, 2300f, 2150f, 2000f, 1850f }) { eye.position = Road(along, out _); _stream.Finish(); }
+                        _stream.follow = _truck.transform;
+                    }
+                    driver = _truck.gameObject.AddComponent<MeetDriver>();
+                    (driver.Target, driver.From, driver.Heading, driver.Rock, driver.Stream) = (foot, start, toward.eulerAngles.y, rock, _stream);
+                }
+                UnityEngine.SceneManagement.SceneManager.sceneLoaded += Loaded;
+                yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
+                UnityEngine.SceneManagement.SceneManager.sceneLoaded -= Loaded;
+                while (!driver.Done) yield return null;
+                tracks[n] = driver.Track;
+                if (n > 0) continue;
+                if (rock) _check.Report("the truck drives over a rock", driver.Tilt > 1.5f && driver.Ahead < -5f, $"{target.Size:0.0} m wide, leans by up to {driver.Tilt:0.0} degrees, then the rock is {-driver.Ahead:0.0} m behind its middle and it drives {_truck.Speed * 3.6f:0.0} km/h; ground within {best:0.0} m");
+                else _check.Report("the truck is stopped by a trunk", driver.Fastest > 1f && driver.Ahead > 1.5f && driver.Ahead < 4.8f && _truck.Speed < 1f, $"up to {driver.Fastest * 3.6f:0} km/h, trunk {driver.Ahead:0.0} m ahead of its middle at last, then {_truck.Speed * 3.6f:0.0} km/h; ground within {best:0.0} m");
             }
-            _check.Report("the truck is stopped by a trunk", fastest > 1f && closest > 1.5f && closest < 4.5f && _truck.Speed < 1f, $"up to {fastest * 3.6f:0} km/h, trunk {closest:0.0} m ahead of its middle at last, then {_truck.Speed * 3.6f:0.0} km/h; ground within {best:0.0} m");
-            _body.isKinematic = true;
+            for (int n = 1; n < 3; n++)
+            {
+                int same = 0;
+                float apart = 0f;
+                for (int i = 0; i < tracks[0].Count; i++) { if (tracks[0][i].Equals(tracks[n][i]) && same == i) same++; apart = Mathf.Max(apart, Vector3.Distance(tracks[0][i], tracks[n][i])); }
+                _check.Report($"{(rock ? "over the rock" : "against the trunk")} it goes the same way {(n == 1 ? "when its collider was elsewhere before" : "with everything loaded")}", same == tracks[0].Count, $"{same} of {tracks[0].Count} steps the same to the bit, at most {apart * 1000f:0.000} mm apart");
+            }
         }
 
         // Pictures.
@@ -332,6 +371,7 @@ namespace Offroad
             _copy = new Texture2D(1600, 720, TextureFormat.RGB24, false);
             Camera view = Camera.main;
             _forest.enabled = false; // ordered here, once for each picture
+            for (int i = 0; i < 5; i++) { Render(); yield return null; } // light and textures are not there in the very first
             var watch = new System.Diagnostics.Stopwatch();
             foreach (float along in new[] { 1900f, 2250f, 2560f })
             {
@@ -364,37 +404,83 @@ namespace Offroad
                 _check.Report($"at {along:0} m it looks the same, set down there or arrived by road", other < 1f, $"{other:0.00} % of the points differ; {drawn} plants, {triangles / 1000} thousand triangles, {orders} orders; {took[0]:0.0} ms a picture bare and {took[1]:0.0} ms with them on this computer; the forest changes {Changed(bare, there):0} % of the points");
             }
 
-            // The camera stands still and the truck goes on: what jumps in the picture when squares change?
-            Vector3 stand = Road(1900f, out Quaternion look);
-            view.transform.SetPositionAndRotation(stand + look * new Vector3(0f, 9f, -12.5f), look * Quaternion.Euler(6f, 0f, 0f));
-            float jump = 0f, soil = 0f, at = 0f;
-            Color32[] last = null, plain = null;
-            float shift = 0f;
-            var heights = new Dictionary<long, float>();
-            for (float a = 1900f; a < 2020f; a += 5f)
+            // The camera stands still and the truck, unseen, goes on: what jumps in the picture when squares change?
+            foreach (Renderer part in _truck.GetComponentsInChildren<Renderer>()) part.forceRenderingOff = true;
+            float focal = 720f / (2f * Mathf.Tan(view.fieldOfView * 0.5f * Mathf.Deg2Rad)), jump = 0f, soil = 0f, move = 0f, points = 0f, where = 0f;
+            foreach (float along in new[] { 1900f, 2250f, 2500f })
             {
-                Put(Road(a, out Quaternion h) + 0.9f * Vector3.up, h);
-                _stream.Finish();
-                yield return null;
-                Color32[] ground = Shot(null, false);
-                yield return null;
-                Color32[] now = Shot(null);
-                foreach (WorldForest.Stand s in _forest.Shown) foreach (WorldForest.Item i in s.Items)
+                Vector3 stand = Road(along, out Quaternion look);
+                view.transform.SetPositionAndRotation(stand + look * new Vector3(0f, 9f, -12.5f), look * Quaternion.Euler(6f, 0f, 0f));
+                Color32[] last = null, plain = null;
+                var heights = new Dictionary<long, float>();
+                for (float a = along; a < along + 100f; a += 5f)
                 {
-                    long key = Key(i.Foot.x, i.Foot.z);
-                    if (heights.TryGetValue(key, out float was)) shift = Mathf.Max(shift, Mathf.Abs(was - i.Foot.y));
-                    heights[key] = i.Foot.y;
+                    Put(Road(a, out Quaternion h) + 0.9f * Vector3.up, h);
+                    _stream.Finish();
+                    yield return null;
+                    Color32[] ground = Shot(null, false);
+                    yield return null;
+                    Color32[] now = Shot(null);
+                    foreach (WorldForest.Stand s in _forest.Shown) foreach (WorldForest.Item i in s.Items)
+                    {
+                        long key = Key(i.Foot.x, i.Foot.z);
+                        float away = Vector3.Distance(i.Foot, view.transform.position);
+                        if (heights.TryGetValue(key, out float was) && Mathf.Abs(was - i.Foot.y) * focal / away > points) (move, where, points) = (Mathf.Abs(was - i.Foot.y), away, Mathf.Abs(was - i.Foot.y) * focal / away);
+                        heights[key] = i.Foot.y;
+                    }
+                    if (last != null)
+                    {
+                        jump = Mathf.Max(jump, Changed(last, now));
+                        soil = Mathf.Max(soil, Changed(plain, ground));
+                    }
+                    (last, plain) = (now, ground);
                 }
-                if (last != null)
-                {
-                    float change = Changed(last, now);
-                    soil = Mathf.Max(soil, Changed(plain, ground));
-                    if (change > jump) { (jump, at) = (change, a); }
-                }
-                (last, plain) = (now, ground);
             }
-            _check.Report("how much jumps when squares change is known", jump < 100f, $"at most {jump:0.0} % of the points in 5 m, at {at:0} m, and {soil:0.0} % with bare land; a tree moves up or down by at most {shift:0.00} m, together with its ground");
+            foreach (Renderer part in _truck.GetComponentsInChildren<Renderer>()) part.forceRenderingOff = false;
+            _check.Report("little jumps when squares change", jump < 3f && points < 15f, $"at most {jump:0.00} % of the points in 5 m, {soil:0.00} % with bare land; the largest jump of a tree is {move:0.00} m at {where:0} m from the eye, {points:0} points in a picture 720 high");
             _forest.enabled = true;
+        }
+    }
+
+    /// <summary>Straight ahead in the steps of the physics, against or over something.</summary>
+    internal class MeetDriver : MonoBehaviour
+    {
+        public Vector3 Target, From;
+        public float Heading;
+        public WorldStream Stream;
+        public bool Rock;
+        public readonly List<Vector3> Track = new List<Vector3>();
+        public bool Done { get; private set; }
+        public float Fastest { get; private set; }
+        public float Ahead { get; private set; }
+        public float Tilt { get; private set; }
+
+        private TruckController _truck;
+        private Rigidbody _body;
+        private float _level;
+
+        private void Start() => (_truck, _body) = (GetComponent<TruckController>(), GetComponent<Rigidbody>());
+
+        private void FixedUpdate()
+        {
+            if (Done) return;
+            if (Track.Count == 0)
+            {
+                _truck.MoveTo(From, Heading);
+                transform.position = From;
+                Stream.Finish();
+                Physics.SyncTransforms();
+            }
+            Track.Add(_body.position);
+            _truck.SteerInput = 0f;
+            _truck.Input = Track.Count <= 200 ? new DriverInput { Handbrake = true } : new DriverInput { Drive = 0.6f, AllWheelDrive = true };
+            Vector3 right = _body.rotation * Vector3.right;
+            float roll = Mathf.Asin(Mathf.Clamp(right.y, -1f, 1f)) * Mathf.Rad2Deg;
+            if (Track.Count <= 200) { _level = roll; return; }
+            Tilt = Mathf.Max(Tilt, Mathf.Abs(roll - _level));
+            Fastest = Mathf.Max(Fastest, _truck.Speed);
+            Ahead = (Quaternion.Inverse(_body.rotation) * (Target - _body.position)).z;
+            Done = Track.Count >= (Rock ? 1800 : 1200);
         }
     }
 }
