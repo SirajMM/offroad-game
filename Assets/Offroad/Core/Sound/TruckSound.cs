@@ -23,6 +23,11 @@ namespace Offroad.Core
         public float WinchSpeed, WinchPull;
         /// <summary>The brakes hold. When they let go, their air is heard.</summary>
         public bool Braked;
+        /// <summary>
+        /// Only of an engine that can stall, which is on trial; all 0 for one that cannot. 1: nothing burns in it. How much it is dragged below the speed it can hold, 0 to 1. The starter turns it.
+        /// It has just come to life and does not run evenly yet, from 1 down to 0.
+        /// </summary>
+        public float Dead, Labour, Starter, Catch;
         /// <summary>Gears, wheels on their ground, what strikes.</summary>
         public DrivingSound Driving;
 
@@ -79,6 +84,17 @@ namespace Offroad.Core
             Soft = Mathx.Lerp(Soft, goal.Soft, t);
             WinchSpeed = Mathx.Lerp(WinchSpeed, goal.WinchSpeed, t);
             WinchPull = Mathx.Lerp(WinchPull, goal.WinchPull, t);
+            if (Dead != goal.Dead) Near(ref Dead, goal.Dead, t);
+            if (Labour != goal.Labour) Near(ref Labour, goal.Labour, t);
+            if (Starter != goal.Starter) Near(ref Starter, goal.Starter, t);
+            if (Catch != goal.Catch) Near(ref Catch, goal.Catch, t);
+        }
+
+        /// <summary>Arrives, unlike the others: a dead engine is quite silent, and one that runs again sounds as if nothing had been.</summary>
+        private static void Near(ref float value, float goal, float t)
+        {
+            value += (goal - value) * t;
+            if (MathF.Abs(goal - value) < 1e-3f) value = goal;
         }
 
         /// <summary>The same without anything that would hurt the voice: one value that is not a number would stay in its filters for ever.</summary>
@@ -98,6 +114,10 @@ namespace Offroad.Core
             Keep(ref s.Soft, 1f);
             Keep(ref s.WinchSpeed, 5f);
             Keep(ref s.WinchPull, 1f);
+            Keep(ref s.Dead, 1f);
+            Keep(ref s.Labour, 1f);
+            Keep(ref s.Starter, 1f);
+            Keep(ref s.Catch, 1f);
             Keep(ref s.Driving.InputTeeth, 20000f);
             Keep(ref s.Driving.PairTeeth, 20000f);
             Keep(ref s.Driving.TransferTeeth, 20000f);
@@ -107,6 +127,8 @@ namespace Offroad.Core
             Keep(ref s.Driving.Tread, 100f);
             Keep(ref s.Driving.WinchReel, 1f);
             Keep(ref s.Driving.CableWork, 5f);
+            Keep(ref s.Driving.Water, 1f);
+            Keep(ref s.Driving.Clods, 1f);
             return s;
         }
 

@@ -70,8 +70,9 @@ namespace Offroad
             if (NewInterface.CanChange && RouteRuts.Wanted) save.StartedOver += RouteRuts.Add(game, truck, land).StartOver;
             if (Debug.isDebugBuild) // sound: until its cost is measured on a phone and the player can set how loud it is
             {
-                TruckSoundSource.Add(truck, winch, run);
-                AirSoundSource.Add(Camera.main);
+                TruckSoundSource voice = AirSoundSource.Add(Camera.main).truck = TruckSoundSource.Add(truck, winch, run);
+                voice.land = land;
+                TrailerSoundSource.Add(input.trailer, voice);
             }
 
             if (!NewInterface.On && !NewInterface.CanChange) return;

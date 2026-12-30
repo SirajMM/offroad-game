@@ -7,6 +7,15 @@ Newest first. Tags in brackets.
 - **New ground, on trial: roads begin on the field without a line.** The last metres of the field are painted as the land behind it. [What made the line](docs/results/2026-12-31-road-ends-places-and-cab.md).
 - **New ground, on trial: huts, logs, drums, crates and boards of the loading places** in a design of our own, with a lamp and a lit window in the evening. They stand where they stood, and what one bumps into is the same.
 - **The truck on trial:** a fuel gauge while the tank on trial is switched on, light in the cab that comes in through the panes, and far steps that begin where they are not seen to change.
+- **Echo, on trial and switched off:** rock beside the road throws the sound of the truck back after the time it needs for the way, a forest a little from everywhere, open country not at all. With it, wheels that go through
+  water and clods of mud against the mudguards. A line in the settings of development builds, to be judged by ear. [How](docs/plans/sound-and-environment.md#echo-water-and-clods).
+- **Fixed: the sound of the truck took twice as long to work out a few seconds after the last load,** and calm air 13 times as long, measured on a computer. What is heard is the same.
+- **The trailer on trial can be heard:** its ring knocks in the hook when the truck goes from pulling to braking, empty boards rattle over bumps and are quiet under a load, and its tyres sound like the ground they are on.
+  To be judged by ear. [What follows what](docs/plans/sound-and-environment.md#the-trailer).
+- **The cab on trial sounds like a cab from the seat:** the room between its walls sings along with the engine, high tones stay outside, and it is one to nine decibels quieter than behind the truck. Outside nothing changed.
+  To be judged by ear. [Figures](docs/plans/sound-and-environment.md#from-the-seat).
+- **An engine that stalls is heard doing so,** in the stall trial of development builds: it is dragged down, shudders, dies and is silent; then the starter and the first uneven ignitions. Meanwhile wind and forest are heard better.
+  Without the trial the sound is the same to the bit. To be judged by ear. [What follows what](docs/plans/sound-and-environment.md#the-engine-that-stalls).
 - **A steering wheel on the screen, as a third way to steer** beside buttons and slider, in the settings under CONTROLS. It is turned with the thumb, 135 degrees to each side, and runs back when it is let go. Buttons
   stay the usual way, and whoever chose the slider keeps it. New: nobody has judged yet how it feels on a phone. [How it works](docs/plans/steering.md).
 - **The slider for the steering is held until the thumb is lifted.** Before, the wheels went straight when the thumb slid a little off it in a bend.
@@ -99,7 +108,7 @@ Newest first. Tags in brackets.
 - **A test run that checks nothing fails now.** Before, a misspelled part, or two parts together that only run alone, ended with "passed" without having tested anything. The part `timing` only measured and
   therefore always failed; it has checks of its own now.
 - **Wind and forest can be heard,** in development builds, still to be judged by ear. The wind comes in gusts, grows with height and with one's own speed; needles rustle where
-  trees stand. Without recordings, and no wind pushes the truck. The sound can now move into the cab and out again without a crack; no view uses that yet.
+  trees stand. Without recordings, and no wind pushes the truck. The sound can move into the cab and out again without a crack, and does with the view from the seat.
 - **The drive can be heard, not only the engine,** in development builds, still to be judged by ear. Gears whine at the pitch at which their teeth meet and knock when the
   load changes direction; tyres sound different on gravel, earth, mud, sand, snow and rock, by speed, load, slip and depth of each wheel; the winch sinks in pitch
   the harder it pulls; springs are heard at their stops. All of it follows the simulation and changes nothing in it.

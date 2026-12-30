@@ -192,6 +192,7 @@ namespace Offroad
                 EngineMaxRpm = powertrain.MaxRpm,
                 EngineLoad = _powertrain.EngineLoad,
                 Stalled = _powertrain.Stalled,
+                Starting = _powertrain.Starting,
                 FuelRate = FuelUse.Rate(powertrain, _powertrain.EngineTorque(_powertrain.Rpm), _powertrain.Rpm, _powertrain.EngineLoad),
                 Throttle = _powertrain.Throttle,
                 Brake = _powertrain.Brake,

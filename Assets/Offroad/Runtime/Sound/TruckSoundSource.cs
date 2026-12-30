@@ -15,21 +15,38 @@ namespace Offroad
         public Winch winch;
         [Tooltip("The job whose cargo may shift. Without it cargo is silent.")]
         public DeliveryRun run;
+        [Tooltip("What throws the sound back, on trial. Without it there is no echo.")]
+        public Land land;
         [Range(0f, 1f)] public float volume = 0.8f;
 
         private readonly Handover<TruckSound> _steps = new Handover<TruckSound>();
         private TruckSound _now;
         private TruckEar _ear;
         private TruckVoice _voice;
-        private float _follow;
+        private readonly Handover<Surroundings> _places = new Handover<Surroundings>();
+        private EchoVoice _echo;
+        private PlaceEar _place;
+        private float _follow, _look;
         private volatile bool _runs;
         private volatile bool _inside;
 
         /// <summary>The player looks from the driver's seat, and hears from there too.</summary>
-        public bool Inside { set => _inside = value; }
+        public bool Inside { get => _inside; set => _inside = value; }
+
+        /// <summary>How much forest there is round the ear, 0 to 1, from whoever counts the trees.</summary>
+        public float Forest { private get; set; }
+
+        /// <summary>What answers now; nothing while <see cref="Option.PlaceSound"/> is off. For the tests.</summary>
+        public Surroundings Around { get; private set; }
+
+        /// <summary>What it heard in the last step, for the tests.</summary>
+        public TruckSound Heard { get; private set; }
+
+        /// <summary>Neither the engine nor its starter turns: only what is around the truck can be heard.</summary>
+        public bool EngineSilent => _ear != null && _ear.Silent;
 
         /// <summary>Puts the sound where the engine is.</summary>
-        public static void Add(TruckController truck, Winch winch, DeliveryRun run = null)
+        public static TruckSoundSource Add(TruckController truck, Winch winch, DeliveryRun run = null)
         {
             var holder = new GameObject("Truck sound");
             holder.transform.SetParent(truck.transform, false);
@@ -38,15 +55,18 @@ namespace Offroad
             sound.truck = truck;
             sound.winch = winch;
             sound.run = run;
+            return sound;
         }
 
-        private void Awake()
+        private void Awake() => Prepare(GetComponent<AudioSource>(), "Truck");
+
+        /// <summary>A source whose sound is worked out while it plays, at a place in the world.</summary>
+        internal static void Prepare(AudioSource source, string name)
         {
-            var source = GetComponent<AudioSource>();
             // A sound that is always 1: Unity turns it into how loud and from which side, and the voice is multiplied with that.
             var ones = new float[1024];
             for (int i = 0; i < ones.Length; i++) ones[i] = 1f;
-            AudioClip clip = AudioClip.Create("Truck", ones.Length, 1, AudioSettings.outputSampleRate, false);
+            AudioClip clip = AudioClip.Create(name, ones.Length, 1, AudioSettings.outputSampleRate, false);
             clip.SetData(ones, 0);
             source.clip = clip;
             source.loop = true;
@@ -62,22 +82,55 @@ namespace Offroad
         {
             _ear = new TruckEar(truck.powertrain, winch != null ? winch.config.MaxPull : 1f);
             _voice = new TruckVoice(new VoiceConfig(), AudioSettings.outputSampleRate);
+            _echo = new EchoVoice(AudioSettings.outputSampleRate);
+            if (land != null) _place = new PlaceEar(land);
             _follow = 1f - Mathf.Exp(-1f / (0.012f * AudioSettings.outputSampleRate));
             GetComponent<AudioSource>().Play();
         }
 
         // The map and other pages stop time; without this the engine would hold its last note behind them. While the game hurries, as
         // behind a loading page, there is nothing to hear either.
-        private void Update() => _runs = Time.timeScale == 1f;
+        private void Update()
+        {
+            _runs = Time.timeScale == 1f;
+            if (Time.time < _look) return;
+            _look = Time.time + 0.1f; // one of eight directions each time, a few heights of the land
+            Surroundings now = default;
+            if (Options.Is(Option.PlaceSound))
+            {
+                Vector3 at = truck.transform.position;
+                _place?.Look(at.x, at.z);
+                now = _place != null ? _place.Now(Forest) : new Surroundings { Forest = Forest };
+            }
+            Around = now.From(_inside);
+            _places.Give(Around);
+        }
 
         private void FixedUpdate()
         {
+            _ear.CanStall = truck.CanStall;
+            _ear.Drowned = truck.EngineDead;
             _ear.Begin(truck.State, truck.WheelCount, Time.fixedDeltaTime);
+            _ear.Place = Options.Is(Option.PlaceSound);
             for (int i = 0; i < truck.WheelCount; i++) _ear.Add(truck.WheelState(i), truck.suspension);
+            if (_ear.Place && Waters.All.Count > 0) Wade();
             if (winch != null && winch.Hooked) _ear.Winch(winch.Length, winch.Tension, winch.Reel);
             CargoState cargo = run != null ? run.Delivery.State : null;
             if (cargo != null && !cargo.Lost) _ear.Cargo(cargo.Strain);
-            _steps.Give(_ear.End());
+            Heard = _ear.End();
+            _steps.Give(Heard);
+        }
+
+        private void Wade()
+        {
+            for (int i = 0; i < truck.WheelCount; i++)
+            {
+                Vector3 hub = truck.WheelMiddle(i);
+                Waters water = Waters.At(hub);
+                if (water == null) continue;
+                WheelState wheel = truck.WheelState(i);
+                _ear.Water(water.level - hub.y + truck.tyre.Radius, Mathf.Max(Mathf.Abs(wheel.TreadSpeed), wheel.GroundSpeed));
+            }
         }
 
         private void OnAudioFilterRead(float[] data, int channels)
@@ -87,12 +140,17 @@ namespace Offroad
             bool runs = _runs;
             voice.Inside = _inside ? 1f : 0f;
             ref readonly TruckSound goal = ref _steps.Take();
+            ref readonly Surroundings around = ref _places.Take();
+            bool echoes = around.Any || !_echo.Silent;
+            if (!echoes) _echo.Rest();
             _now.Braked = goal.Braked;
             _now.Driving = goal.Driving;
             for (int i = 0; i < data.Length; i += channels)
             {
                 _now.Follow(goal, _follow); // glides, because sound and physics have clocks of their own
-                float sample = voice.Next(_now, runs) * volume;
+                float sample = voice.Next(_now, runs);
+                if (echoes) sample = EchoVoice.Join(sample, _echo.Next(sample, around));
+                sample *= volume;
                 for (int c = 0; c < channels; c++) data[i + c] *= sample;
             }
         }

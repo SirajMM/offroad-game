@@ -441,3 +441,8 @@ The truck has to know its parts before `GameSave` starts, so the save is looked 
 | A mesh for each kind of thing, drawn many times by instancing | Better once there are many places. With five it saves little memory and costs several calls a place |
 | Bought or free models | Need a licence that fits a public repository, and would not match each other. Open to the owner |
 | Pictures stored as compressed files | Would load faster and take less memory. The next step if the phone shows that loading is too slow |
+
+## 41. An echo is worked out from the distance to the walls, not from a preset
+
+**On trial, switched off.** 31 December 2026, for E2. A store of a third of a second that is read where the walls of the land are, instead of Unity's reverb or Steam Audio.
+[The ways compared](plans/sound-and-environment.md#echo-water-and-clods).

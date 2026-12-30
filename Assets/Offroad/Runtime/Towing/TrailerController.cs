@@ -224,6 +224,9 @@ namespace Offroad
         /// <summary>How far its spring is pushed in, with what the rocker does to it, m.</summary>
         public float Pushed(int wheel) => _pushed[wheel];
 
+        /// <summary>A copy of what a wheel does, for whoever shows it or makes its sound; with how far its spring is pushed in as a share.</summary>
+        public WheelState WheelState(int wheel) => Core.WheelState.Of(_wheels[wheel], spec.Tyre, _pushed[wheel] / spec.Suspension.Travel, 0f, false);
+
         /// <summary>Straight below a hub, on the tread, in the world.</summary>
         public Vector3 Under(int wheel) => transform.TransformPoint(Mount(wheel)) - transform.up * (spec.Suspension.Travel - _compression[wheel] + spec.Tyre.Radius);
 

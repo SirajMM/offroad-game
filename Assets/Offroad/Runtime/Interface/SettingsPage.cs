@@ -71,6 +71,7 @@ namespace Offroad
             if (Application.isMobilePlatform) Add(1, Option.AutoResolution, Texts.Resolution, Texts.ResolutionNote, Texts.OffOn); // it does nothing on a computer
             if (Application.isMobilePlatform && NewInterface.CanChange) Add(1, Option.PictureLevel, Texts.Level, Texts.LevelNote, Texts.LevelChoices); // in releases once it was measured on phones
             if (NewInterface.CanChange) Add(1, Option.FrameRate, Texts.FrameRate, Texts.FrameRateNote, Texts.OffOn);
+            if (NewInterface.CanChange) Add(1, Option.PlaceSound, Texts.PlaceSound, Texts.PlaceSoundNote, Texts.OffOn); // no picture, but there is room; a page for sound comes with the player's volume
             if (NewInterface.CanChange) Add(3, Option.NewTyres, Texts.Tyres, Texts.TyresNote, Texts.TyreChoices);
             if (NewInterface.CanChange) Add(3, Option.NewTruck, Texts.TruckLook, Texts.TruckNote, Texts.InterfaceChoices);
             if (NewInterface.CanChange) Add(3, Option.FitParts, Texts.FitParts, Texts.FitPartsNote, Texts.OffOn);

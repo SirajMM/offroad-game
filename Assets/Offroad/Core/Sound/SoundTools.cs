@@ -20,6 +20,8 @@ namespace Offroad.Core
             _y1 = y;
             return y;
         }
+
+        public void Rest() => _y1 = _y2 = 0f;
     }
 
     /// <summary>One small thing that is struck and rings: a stone, a bubble, a plate. Can be tuned anew while it rings, without a crack.</summary>
@@ -96,10 +98,21 @@ namespace Offroad.Core
         public float Value;
         private float _step;
 
-        public void To(float goal, int samples) => _step = (goal - Value) / samples;
+        public void To(float goal, int samples)
+        {
+            if (goal == 0f) Value = Small.Gone(Value);
+            _step = (goal - Value) / samples;
+        }
+
         public float Next() => Value += _step;
         /// <summary>At the end of the way, so that rounding does not add up.</summary>
         public void Stay(float value) { Value = value; _step = 0f; }
+    }
+
+    internal static class Small
+    {
+        /// <summary>Numbers that get smaller for ever cost a processor many times as much as 0, and nobody hears them: far below what a sample can hold they are 0.</summary>
+        public static float Gone(float value) => MathF.Abs(value) < 1e-12f ? 0f : value;
     }
 
     internal static class Wave

@@ -72,11 +72,126 @@ Checked without Unity, `Tests.Headless/DrivingSoundTests.cs`, 29 December 2026, 
 | Engine alone against the version before | The same to the bit |
 | Cost, 48 kHz | Engine 116 ns a sample; gears 33, gravel 19 or mud 42, winch 14, blows 3. Over the demo drive 220 against 148 ns |
 
-**Open:** whether it sounds good, which only ears can tell; Unity's own build and the self-driving tests; the cost on a phone; how much of the low tones a phone's loudspeaker gives;
-a view from the cab, without which the sound of the cab is only in the demo.
+**Open:** whether it sounds good, which only ears can tell; Unity's own build and the self-driving tests; the cost on a phone; how much of the low tones a phone's loudspeaker gives.
 
 **Found on the way:** while the winch reels, its pull in the simulation jumps between two values from one step to the next, 0 and 100 kN against a resistance of 50 kN. The mean is right and
 the truck moves evenly. The sound uses the mean of two steps. The cause is in `WinchModel`: the damping answers to the speed of the cable, and that to the pull of the step before.
+
+### The engine that stalls
+
+31 December 2026, branch `trial/night-sound`, for the [engine that can stall](engine-stall.md), which is on trial and switched off. `StallVoice`, `TruckEar.CanStall`. Everything below is **judgement for the ear** unless it names the
+simulation; nobody has listened yet.
+
+| Moment | From the simulation | What is heard |
+|---|---|---|
+| Dragged down | Engine speed below 1.12 of idle, with a load on the clutch | The crank hesitates before each ignition, its mean stays; no two ignitions are alike; frame and sheet metal shake at 49, 103, 236 and 640 Hz |
+| Dies | `Stalled`, engine speed | No fire: it only breathes. It runs down as the simulation says, and falls back in its mounts |
+| Stands | Engine speed 0 | Nothing. After 1.4 s the voice does no work. Wind and forest go on, and the ear opens for them within 2.5 s, three times as loud |
+| Starter | `Starting`, new in the state of the truck | A motor whose pitch is the speed of the crank times 132 teeth of the flywheel, going in and out with a knock |
+| First ignitions | The simulation goes from 208 to 711 turns in one step | The ear takes 0.55 s for that, and 1.1 s until the engine runs evenly |
+
+Water in the engine, which only tests have: the simulation keeps it idling and lets it give nothing, so the ear makes it run down by its own drag (4.6 s).
+
+Checked without Unity, `Tests.Headless/StallSoundTests.cs`: the loaded truck on a slope of 20 % in fourth, driven by the simulation.
+
+| | Measured |
+|---|---|
+| Note at 500 turns | 25.0 Hz, as calculated |
+| Below 150 Hz, dragged down | 7.5 dB louder than without the shaking; ignitions differ by 15 % instead of 8 |
+| Pulling, last 0.4 s, running down, standing | -10.4, -18.5, -37.4 dB, then exactly 0 |
+| Starter | 437 Hz, 457 calculated; it wavers with the pistons |
+| First ignitions | Differ by 27 %, later 7 % |
+| Largest step between two samples from 2 s before it dies to 3 s after it runs | 0.118; 0.130 while pulling before. In the cab 0.025 and 0.022 |
+| While it stands | Forest -27.8 dB, calm valley -42.4; with the engine on the forest has -37.3 and the engine idles at -20.3 |
+| Trial off, compared with `0429768` over 94 s of driving and 20 s of wind | The same to the bit |
+
+### From the seat
+
+31 December 2026. **From the code:** the view from the cab was already joined to the ear: `TyreTrial.Update` tells `TruckSoundSource` and `AirSoundSource` whether the camera sits there. Only development builds have that view, with the new
+truck on trial. No line had to be added; the part `hearing` now holds it.
+
+What was missing is the cab itself. Until now it only took high tones away. Now what comes in excites the **room between its walls**: 1.9 by 1.7 by 1.4 m, the cab that can hit something less 5 cm of wall. A box of that size sings at
+90, 101, 122, 152 and 182 Hz, by calculation; how much, and that seats swallow it within 18 ms, is judgement. Rain on the roof is as it was.
+
+| `Tests.Headless/CabSoundTests.cs`, loudness as the ear weighs it, against 12 m behind the truck | |
+|---|---|
+| Idle; slow and pulling; 1500 turns; 2300 pulling; rolling; spinning | -5.8, -1.0, -6.6, -7.1, -7.7, -8.6 dB(A) |
+| Every engine speed from 700 to 2500, pulling | -2.5 (at 1100) to -7.0 dB(A): none booms |
+| 4 to 8 kHz against 63 to 125 Hz | 24.0 dB less than outside; 19.7 before |
+| In and out ten times while it drives and knocks | Largest step 0.095, for who stays outside 0.102 |
+| Outside | The same to the bit as before |
+
+### The trailer
+
+31 December 2026, on trial with the trailer; without one nothing is made or worked out. `TrailerEar`, `TrailerVoice`, `TrailerSoundSource`: a sound of its own, at the place of the trailer, so it is behind the ear in the cab.
+
+| Heard | From the simulation | Judgement |
+|---|---|---|
+| The ring knocks in the hook | The force in the coupling changes its side, along the drawbar or upwards; the faster it changes, the louder. Also when it is hung in and taken out | From 1.2 % of the weight on, all of it from five times the weight in a second |
+| Boards and chains | What wheels and hook carry against the weight, so how much the floor is thrown up or falls away; from 0.12 g on | A load holds nine tenths of it down |
+| Tyres on their ground | Each wheel by speed, load, slip and depth, like those of the truck, with noise of their own | - |
+| Springs | At their ends, like those of the truck | - |
+
+**Missing in the simulation, and not invented:** the play in the coupling, in mm: the ring is held without any, so a knock is told from the force alone. Boards, chains and lashings as moving things. Brakes as a sound: only their torque is
+known, not whether they squeal.
+
+| `Tests.Headless/TrailerSoundTests.cs`, on real springs and weights | |
+|---|---|
+| Pulled steadily, trembling by 200 N, pulled ever harder | No knock. From pulling to braking: one |
+| Changing to 1 kN and to 9 kN the other way | Strength 0.39 and 1.00 |
+| Boards over bumps of 2 cm at 7 m/s | Empty 0.55, loaded 0.02, on a smooth road and at 1 m/s 0 |
+| Loaded against empty over the same bumps | 4.9 dB less at 500 Hz, 5.9 at 1 kHz; on the whole the same, because loaded tyres press harder |
+| Grounds | The closest two 3.7 dB apart |
+| Engine in front of it | 9.9 dB on bumps of 2 cm, 7.5 on 4 cm |
+| Standing, coupled or not | Exactly 0 |
+| Garbage | None |
+
+### Echo, water and clods
+
+31 December 2026, **on trial, switched off:** the line "Echo" under PICTURE in the settings of development builds. Off, the sound is the same to the bit, and nothing of it is worked out.
+
+| Way to an echo | Judgement |
+|---|---|
+| **A store of a third of a second, read at two walls and four places in a forest** (`EchoVoice`) | **Chosen.** Times are calculated from the distance, open country is exactly silent, a tenth of the engine in time (**measured** on a computer), tested without Unity |
+| Unity's [reverb zone](https://docs.unity.com/en-us/engine/6000.0/manual/audio/reference/class-audio-reverb-zone) or [reverb filter](https://docs.unity.com/en-us/engine/6000.0/manual/audio/reference/filters/class-audio-reverb-filter) | Made for rooms: presets, delay and decay, nothing about distances to walls or cost in its description. It would have to be steered from the land anyway and can only be judged inside Unity |
+| Steam Audio | Follows the real shape of the place, but is a package more, and wants the land as a mesh of its own. Only with the owner's yes, if this one is not good enough |
+
+| Heard | From where | Judgement |
+|---|---|---|
+| Two walls | `PlaceEar` looks at the heights of the land in one of eight directions each tenth of a second, up to 45 m. Later by the way there and back at 343 m/s, weaker with the way; between two walls to and fro | Answers from a slope of 0.8 on, fully from 1.8; snow swallows most |
+| Forest | The trees the wind already counts | Four faint, dull answers between 9 and 31 m |
+| Open country | Neither | Nothing |
+| Wheels in water | Depth at the wheel and its speed | Wash, spray, bubbles. The game has no water yet, only the tests: silent until then |
+| Clods on the mudguards | A wheel in mud that slips, by the speed of its tread | Dull and short |
+
+**Not there:** boulders, trunks and buildings do not answer as walls, only the land does. The trailer, wind and rain have no echo. How rough or wet a wall is, the land does not say.
+
+| `Tests.Headless/PlaceSoundTests.cs` | |
+|---|---|
+| A click against a wall 34 and 8 m away | Back after 198.3 and 46.7 ms; calculated 198.3 and 46.6 |
+| Between rocks 8 and 12 m away; in a forest | The echo is 10.3 and 20.3 dB below the truck; the whole changes by 0.1 dB |
+| Walls that come, go and jump | Largest step 0.077, without echo 0.076 |
+| Roads of the large map | A wall answers at 67 of 337 places, at 34 from two sides |
+| Wheels in water | 0 standing, -33 dB at 1.5 m/s, -27 at 5; clods -32; the truck pulling -17.5 |
+
+### What it costs
+
+**Measured** on a computer, 31 December 2026, `Tests.Headless/SoundCost.cs`; a phone is not measured.
+
+| | Share of the engine |
+|---|---|
+| Engine | 1, about 125 ns a sample |
+| All other sounds of the truck at once | 0.67 |
+| With water and clods; echo; the room of the cab | 0.07; 0.12; 0.09 |
+| Trailer, everything rattling; standing | 0.33; 0.04 |
+| Air with forest and rain | 0.24 |
+| **Everything at once** | **2.4**, that is 1.5 % of one core |
+
+- **Voices do not add up.** Three sources in the world: truck, trailer, air. In each the number of things that can ring at once is fixed: 8 on the ground, 6 in water, 6 boards, 4 of the winch.
+- **Found and fixed: numbers that get smaller for ever.** About 6 s after the last load the truck cost twice as much on this computer (117, then 239 ns), and calm air 13 times as much (12, then 157), because some values fell
+  towards 0 without reaching it, which a processor works on slowly. They are now 0 as soon as they are far below what a sample can hold; everything that was heard before is the same to the bit. Whether phones were slowed down too is not known.
+- **The check of the cost no longer depends on what else the computer does.** All voices take turns every hundredth of a second, each is compared with the engine beside it, and the middle of 41 such comparisons counts, for
+  each step on its own, so that rare blows still count. The limit is the old one. With four other programs on the same two cores: 72 and 77 %, else 67 and 68.
 
 ### Proposed
 

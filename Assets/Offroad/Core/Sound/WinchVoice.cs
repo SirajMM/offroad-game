@@ -55,6 +55,7 @@ namespace Offroad.Core
 
             // The cable settles on the drum whenever its pull changes, higher the tighter it is. A steady pull is quiet.
             _mean += (s.WinchPull - _mean) * _soon;
+            _mean = Small.Gone(_mean);
             float work = MathF.Min(1f, s.Driving.CableWork / 0.5f) + 0.25f * MathF.Min(1f, s.WinchSpeed);
             if (_mean > 0.08f && work > 0.01f && _dice.Share() < 16f * work * _mean * _beat)
             {

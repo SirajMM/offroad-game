@@ -52,7 +52,7 @@ namespace Offroad
             int off = 0;
             foreach (MonoBehaviour part in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
             {
-                if (!(part is WheelEffects || part is TruckInput || part is OldTouchControls || part is TruckSoundSource || part is AirSoundSource || part is TruckCamera || part is RouteMap || part is RouteGuide || part is DeliveryRun || part is DeliveryScreen || part is GameSave)) continue;
+                if (!(part is WheelEffects || part is TruckInput || part is OldTouchControls || part is TruckSoundSource || part is AirSoundSource || part is TrailerSoundSource || part is TruckCamera || part is RouteMap || part is RouteGuide || part is DeliveryRun || part is DeliveryScreen || part is GameSave)) continue;
                 part.enabled = false;
                 off++;
             }
@@ -174,6 +174,7 @@ namespace Offroad
             Same("clutch", s.ClutchTorque, p.ClutchLoad);
             Same("gear", s.Gear, p.Gear + 1);
             if (s.GearLabel != p.GearLabel || s.Mode != p.Mode || s.Reversing != p.Reversing || s.Shifting != p.Shifting) Wrong ??= $"step {Steps}: gears";
+            if (s.Stalled != p.Stalled || s.Starting != p.Starting) Wrong ??= $"step {Steps}: whether the engine runs";
             if (!(s.EngineLoad >= 0f && s.EngineLoad <= 1f)) Wrong ??= $"step {Steps}: engine load {s.EngineLoad}";
             Same("load on the bed", s.Load, _truck.load);
             Same("number of wheels", _truck.WheelCount, _truck.Wheels.Count);
