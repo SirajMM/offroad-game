@@ -7,7 +7,7 @@ namespace Offroad.Trial
 {
     /// <summary>
     /// What lights up in the cab: the screen on the dash, the gear between the dials and the row of warning lamps. Every sign on it is a value
-    /// the simulation has: gear, driven axles, locks, parking brake, winch, how steep it stands, diesel, load, air in the tyres. It reads them and never sets any. All of it is
+    /// the simulation has: gear, driven axles, locks, parking brake, winch, how steep it stands, diesel, load, air in the tyres, and what is left in the tank while there is one. It reads them and never sets any. All of it is
     /// one small mesh, drawn anew only when something on it changes.
     /// </summary>
     public class CabDisplay : MonoBehaviour
@@ -32,7 +32,7 @@ namespace Offroad.Trial
         private int _fuel, _nose, _lean; // litres an hour; degrees, up in front and down on the right
         private Vector3 _origin, _right, _up, _out;
         private Vector2 _pivot, _turned = Vector2.right; // what is drawn now is turned round this place
-        private int _shown = -1, _shownPull = -1, _shownStand = -1;
+        private int _shown = -1, _shownPull = -1, _shownStand = -1, _shownTank = -1;
 
         /// <summary>How often the mesh was drawn anew; read by the test.</summary>
         public int Drawn { get; private set; }
@@ -44,11 +44,14 @@ namespace Offroad.Trial
         public bool AllDriven { get; private set; }
         public int Nose { get; private set; }
         public int Lean { get; private set; }
+        /// <summary>What the fuel gauge says, in 32 parts of a full tank; -1: there is no tank and so no gauge.</summary>
+        public int Tank { get; private set; } = -1;
 
         private void OnDestroy() { if (_mesh != null) Destroy(_mesh); }
 
         /// <summary>Takes the readings as they are now.</summary>
-        public void Read(TruckController truck, Winch winch)
+        /// <param name="tank">Null while the truck has none, which is usual: the tank is a trial.</param>
+        public void Read(TruckController truck, Winch winch, FuelTank tank)
         {
             Powertrain train = truck.Powertrain;
             if (train == null) return;
@@ -70,10 +73,12 @@ namespace Offroad.Trial
             int pull = hooked ? Mathf.RoundToInt(winch.Tension * 0.001f) | Mathf.RoundToInt(winch.Length) << 12 : _fuel;
             int air = Mathf.Clamp(Mathf.RoundToInt(truck.tyre.Pressure * 10f), 0, 99), load = Mathf.Clamp(Mathf.RoundToInt(truck.State.Load * 0.01f), 0, 999); // tenths of a bar and of a tonne
             int stand = air | load << 7 | (_nose + 180 & 511) << 17 | (_lean + 180 >> 3) << 26;
-            if (now == _shown && pull == _shownPull && stand == _shownStand && _lean == Lean) return;
+            int left = tank == null ? -1 : Mathf.Clamp(Mathf.CeilToInt(tank.Left / tank.Capacity * GaugeParts), 0, GaugeParts); // empty only when it is
+            if (now == _shown && pull == _shownPull && stand == _shownStand && left == _shownTank && _lean == Lean) return;
             _shown = now;
             _shownPull = pull;
             _shownStand = stand;
+            _shownTank = Tank = left;
             Speed = speed;
             Locked = locked;
             AllDriven = all;
@@ -111,6 +116,8 @@ namespace Offroad.Trial
             if (lowReverse) { Sign('R', -0.0095f, 0.0410f, 0.0100f, Ink); Sign('L', 0.0085f, 0.0410f, 0.0100f, Ink); }
             else Sign(gear, 0f, 0.0410f, 0.0135f, Ink);
             Lamp("PARK", 0, parked, Red); Lamp("LOCK", 1, locked, Amber); Lamp("6X6", 2, all, Green); Lamp("LOW", 3, low, Amber); Lamp("WINCH", 4, hooked, Amber);
+
+            if (Tank >= 0) Gauge(Tank);
 
             if (_mesh == null)
             {
@@ -155,6 +162,24 @@ namespace Offroad.Trial
             _turned = Vector2.right;
             Number(Mathf.Abs(degrees), x, -0.0165f, 0.0085f, Ink);
             Word(side ? degrees >= 0 ? "NOSE UP" : "NOSE DOWN" : degrees > 0 ? "RIGHT DOWN" : degrees < 0 ? "LEFT DOWN" : "LEVEL", x, -0.0350f, 0.0026f, Ink * 0.6f);
+        }
+
+        private const int GaugeParts = 32;
+
+        /// <summary>Fuel, between the lower halves of the two large dials: eight fields from E to F. The last field but one lights amber, the last one red.</summary>
+        private void Gauge(int left)
+        {
+            const float y = -0.0480f, step = 0.0046f, half = 0.0019f, high = 0.0036f;
+            Color colour = left <= GaugeParts / 16 ? Red : left <= GaugeParts / 8 ? Amber : Ink;
+            Word("FUEL", 0f, y + 0.0092f, 0.0026f, Ink * 0.6f);
+            Sign('E', -4f * step - 0.0034f, y, 0.0034f, left <= GaugeParts / 8 ? colour : Ink);
+            Sign('F', 4f * step + 0.0034f, y, 0.0034f, Ink);
+            for (int i = 0; i < 8; i++)
+            {
+                float x = (i - 3.5f) * step, full = Mathf.Clamp01((left - i * GaugeParts / 8f) / (GaugeParts / 8f));
+                Box(x, y, half, high, 0f, Dim, 0.6f);
+                if (full > 0f) Box(x - half * (1f - full), y, half * full, high, 0.0003f, colour, 1f);
+            }
         }
 
         private static readonly float[] Axles = { -0.0118f, -0.0062f, 0.0118f };

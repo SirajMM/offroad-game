@@ -51,6 +51,8 @@ namespace Offroad.Trial
         private TruckController _truck;
         private Winch _winch;
         private WheelEffects _effects;
+        private DriveTrials _trials; // whether there is a tank
+        private float _asked;
         private readonly List<Renderer> _old = new List<Renderer>();
         private readonly List<Material> _bodyLooks = new List<Material>(), _wheelMaterials = new List<Material>();
         private float _turn, _lastSpin, _caked = -10f, _mud = -1000f;
@@ -99,6 +101,8 @@ namespace Offroad.Trial
             foreach (Material m in _bodyLooks) Destroy(m);
             foreach (Material m in _wheelMaterials) Destroy(m);
         }
+
+        private void OnDisable() => CabLight.Off();
 
         public void Swap(bool prototype)
         {
@@ -179,7 +183,13 @@ namespace Offroad.Trial
                 Camera eye = Camera.main;
                 bool near = eye != null && (eye.transform.position - display.transform.TransformPoint(display.screen)).sqrMagnitude < 9f;
                 if (display.gameObject.activeSelf != near) display.gameObject.SetActive(near);
-                if (near) display.Read(_truck, _winch);
+                if (near)
+                {
+                    if (_trials == null && Time.unscaledTime >= _asked) { _asked = Time.unscaledTime + 2f; _trials = FindFirstObjectByType<DriveTrials>(); }
+                    display.Read(_truck, _winch, _trials != null ? _trials.Tank : null);
+                }
+                // From 56 m on there is no cab behind the panes.
+                CabLight.Follow(transform, eye != null && (eye.transform.position - transform.position).sqrMagnitude < 60f * 60f);
             }
             Soil();
         }

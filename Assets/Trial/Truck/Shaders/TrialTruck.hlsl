@@ -4,6 +4,7 @@
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "../../Day/Shaders/TrialLamps.hlsl"
+#include "TrialCab.hlsl"
 
 struct Attributes
 {
@@ -78,7 +79,8 @@ half Thrown(float3 p)
     return max(behind.x, max(behind.y, behind.z)) * saturate(1.25 - max(0, p.y - 0.1) * 0.95);
 }
 
-half4 Shaded(Varyings i, half3 albedo, half3 normal, half smoothness, half metallic, half occlusion, half3 emission, half alpha)
+// around: soft light that falls on it, before occlusion
+half4 Shaded(Varyings i, half3 albedo, half3 normal, half smoothness, half metallic, half3 around, half occlusion, half3 emission, half alpha)
 {
     InputData input = (InputData)0;
     input.positionWS = i.positionWS;
@@ -87,7 +89,7 @@ half4 Shaded(Varyings i, half3 albedo, half3 normal, half smoothness, half metal
     input.viewDirectionWS = GetWorldSpaceNormalizeViewDir(i.positionWS);
     input.shadowCoord = TransformWorldToShadowCoord(i.positionWS);
     input.fogCoord = i.shade.w;
-    input.bakedGI = SampleSH(normal);
+    input.bakedGI = around;
     input.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS);
     input.shadowMask = half4(1, 1, 1, 1);
 
