@@ -14,7 +14,7 @@ namespace Offroad
     {
         public enum Offer { None, Closer, HookUp, LetGo, StandUp }
 
-        private const float Near = 8f, Slow = 0.3f; // m; m/s
+        private const float Near = 8f, Slow = 0.3f, Safe = 2f; // m; m/s; degrees before it would tip
         private static readonly Vector3 Home = new Vector3(-12f, 0f, -18f); // beside where a new game starts
 
         public TruckController truck;
@@ -94,9 +94,13 @@ namespace Offroad
                 float away = Away;
                 if (away > Near) return Offer.None;
                 if (Trailer.transform.up.y < 0.7f) return Offer.StandUp;
-                return away <= TrailerController.Reach ? Offer.HookUp : Offer.Closer;
+                if (away <= TrailerController.Reach) return Offer.HookUp;
+                return Trailer.OnItsTail ? Offer.StandUp : Offer.Closer;
             }
         }
+
+        /// <summary>It stands somewhere by itself. The maps show where.</summary>
+        public bool Alone => Trailer != null && !Trailer.Coupled;
 
         /// <summary>From the hook to the ring, m.</summary>
         public float Away => Vector3.Distance(truck.transform.TransformPoint(TrailerBuilder.Hitch), Trailer.Eye);
@@ -108,8 +112,13 @@ namespace Offroad
             if (now == Offer.None) return;
             if (now == Offer.Closer) { Tell?.Invoke(string.Format(Texts.BackUp, Away.ToString("0.0"))); return; }
             if (Mathf.Abs(truck.State.Speed) > Slow) { Tell?.Invoke(Texts.StopFirst); return; }
+            if (now == Offer.LetGo && Trailer.Locked && Trailer.NoseUp > Trailer.TipsAt - Safe) { Tell?.Invoke(Texts.TooSteep); return; }
             if (now == Offer.LetGo) Trailer.Uncouple();
-            else if (now == Offer.StandUp) Trailer.PutDown(Trailer.transform.position, Trailer.transform.eulerAngles.y);
+            else if (now == Offer.StandUp)
+            {
+                Trailer.PutDown(Trailer.transform.position, Trailer.transform.eulerAngles.y);
+                if (Trailer.Couple(truck, TrailerBuilder.Hitch)) now = Offer.HookUp; // on a slope it would tip again before the driver could
+            }
             else if (!Trailer.Couple(truck, TrailerBuilder.Hitch)) { Tell?.Invoke(Vector3.Angle(Trailer.transform.forward, truck.transform.forward) > TrailerController.Askew ? Texts.NotStraight : Texts.StopFirst); return; }
             Tell?.Invoke(now == Offer.LetGo ? Texts.TrailerOff : now == Offer.StandUp ? Texts.TrailerUp : Texts.TrailerOn);
             _settles = Time.unscaledTime + 3f; // when it hangs on the hook, or stands on its leg

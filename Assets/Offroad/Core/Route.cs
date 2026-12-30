@@ -41,6 +41,8 @@ namespace Offroad.Core
         public Ground Ground = Ground.Earth;
         /// <summary>Its ends lie on the land as it is, instead of on the flat field at height 0. No road of the game has it.</summary>
         public bool FreeEnds;
+        /// <summary>The truck pulls a loaded trailer up here. An empty one it pulls up everywhere. Measured by driving, see docs/plans/trailer-delivery.md.</summary>
+        public bool UpWithTrailer = true;
         public MudHole[] Mud = Array.Empty<MudHole>();
         public LayBy[] Stops = Array.Empty<LayBy>();
 

@@ -21,7 +21,9 @@ namespace Offroad
         public bool OnTrailer { get; private set; }
 
         public readonly Delivery Delivery = new Delivery();
-        /// <summary>The way to the goal, from the truck. Two lists take turns: another one than before means that it was worked out anew. Do not keep it.</summary>
+        /// <summary>Where the way leads: to the goal, or first to the trailer that was left behind with the cargo. Null without a job.</summary>
+        public Stop Next => LeftBehind && _left != null ? _left : Delivery.Goal;
+        /// <summary>The way there, from the truck. Two lists take turns: another one than before means that it was worked out anew. Do not keep it.</summary>
         public List<Jobs.Way> Way { get; private set; }
         public float WayLength { get; private set; }
         /// <summary>A job was taken, went a stage further or ended, or the truck was put back up.</summary>
@@ -29,8 +31,9 @@ namespace Offroad
 
         private Rigidbody _body;
         private TrailerController _towed; // the one that was there in the last step
-        private Vector3 _velocity;
+        private Vector3 _velocity, _earlier; // one step ago, and two
         private float _quiet, _nextLook;
+        private Stop _left; // the trailer that was left behind with the cargo
         private int[] _best;
         private List<Jobs.Way> _way = new List<Jobs.Way>(), _spare = new List<Jobs.Way>();
 
@@ -135,7 +138,18 @@ namespace Offroad
         private TrailerController Trailer => trailer != null ? trailer.Trailer : null;
 
         /// <summary>Whether this job would be loaded onto the trailer now.</summary>
-        public bool Suits(Job job) => ToTrailer && job != null && Trailer != null && Trailer.Locked && job.Cargo.Mass <= Trailer.spec.MostLoad;
+        public bool Suits(Job job) => Hooked && job != null && job.With(land, Trailer.spec.MostLoad) == Towing.Can;
+
+        /// <summary>There is a trailer, and it takes the cargo of jobs.</summary>
+        public bool TrailerForJobs => ToTrailer && Trailer != null;
+
+        private bool Hooked => TrailerForJobs && Trailer.Locked;
+
+        /// <summary>Why the job under way goes onto the truck though the trailer is there; Can when it does not.</summary>
+        public Towing Against => Hooked && Delivery.Job != null && !OnTrailer ? Delivery.Job.With(land, Trailer.spec.MostLoad) : Towing.Can;
+
+        /// <summary>The same for any job, before it is taken. Can when there is no trailer for jobs.</summary>
+        public Towing Hinders(Job job) => TrailerForJobs ? job.With(land, Trailer.spec.MostLoad) : Towing.Can;
 
         /// <summary>Where that which carries the cargo is, and how fast. Without its truck a trailer counts as driven off.</summary>
         private (Vector3 At, float Speed) Carrier(bool towed)
@@ -184,11 +198,15 @@ namespace Offroad
             if (_quiet <= 0f && Delivery.State != null && towed == OnTrailer) // a trailer that is not there feels nothing
             {
                 // What lies on the bed feels gravity less the truck's own acceleration there.
-                Vector3 felt = (Physics.gravity - (velocity - _velocity) / Time.fixedDeltaTime) / Mathx.Gravity;
+                // On the trailer over two steps: rolling down sand with a load it trembles from side to side with every step, up to 1 g
+                // to and fro, which is the arithmetic and no knock. docs/technical-debt.md, D33.
+                Vector3 change = towed ? (velocity - _earlier) * 0.5f : velocity - _velocity;
+                Vector3 felt = (Physics.gravity - change / Time.fixedDeltaTime) / Mathx.Gravity;
                 LooseLoad loose = towed ? null : truck.Loose;
                 Delivery.State.Step(Vector3.Dot(felt, t.forward), Vector3.Dot(felt, t.right), -Vector3.Dot(felt, t.up), Time.fixedDeltaTime, loose != null && loose.Sliding);
                 if (loose != null) Delivery.State.Knock(loose.Knock); // each step has its own, 0 when there was none
             }
+            _earlier = _velocity;
             _velocity = velocity;
 
             Stage before = Delivery.Stage;
@@ -222,9 +240,27 @@ namespace Offroad
             // Far from the field, the way begins at the nearest road.
             if (route < 0 && land.IsLarge && !land.OnField(p.x, p.z)) (route, along) = land.NearestRoad(p.x, p.z);
             (_way, _spare) = (_spare, _way);
-            jobs.Path(p.x, p.z, route, along, Delivery.Goal, _way);
+            LookForTrailer();
+            jobs.Path(p.x, p.z, route, along, Next, _way, place.Road > 0f ? Ahead(land.Routes[route], along) : 0);
             Way = _way;
             WayLength = Jobs.Length(_way);
+        }
+
+        /// <summary>A trailer that stands still is looked up once, so that this makes no garbage while it stands.</summary>
+        private void LookForTrailer()
+        {
+            if (!LeftBehind || Trailer == null) { _left = null; return; }
+            Vector3 at = Trailer.transform.position;
+            if (_left == null || Mathf.Abs(_left.X - at.x) + Mathf.Abs(_left.Z - at.z) > 1f) _left = new Stop(Texts.Trailer, at.x, at.z, land);
+        }
+
+        /// <summary>With a trailer on the hook nobody turns round on a road: 1 when it looks along the road, -1 when against it, 0 without one.</summary>
+        private int Ahead(Route road, float along)
+        {
+            if (Trailer == null || !Trailer.Locked) return 0;
+            road.Sample(along, out _, out _, out _, out float dx, out float dz);
+            Vector3 forward = truck.transform.forward;
+            return forward.x * dx + forward.z * dz > 0f ? 1 : -1;
         }
     }
 }

@@ -229,6 +229,9 @@ namespace Offroad
             string line = Say.With(Texts.JobLine, Say.Metres(job.Distance), Say.Money(job.Bonus), Say.Time(job.Par));
             bool closed = Closed && job != now.Job;
             _more.text = line + "\n" + (closed ? Say.With(Texts.CarryingJob, now.Job.Cargo.Name) : best > 0 ? Say.With(Texts.BestLine, Say.Money(best)) : Texts.NeverDriven);
+            Towing against = _run.Hinders(job); // on trial
+            bool up = _run.TrailerForJobs && job.From.Route >= 0 && !_map.land.Routes[job.From.Route].UpWithTrailer;
+            if (against != Towing.Can || up) _more.text += "\n" + (against == Towing.TooSteep ? Texts.SteepForTrailer : against == Towing.TooHeavy ? Texts.HeavyForTrailer : Texts.SoftForTrailer);
             _take.Close(closed ? Texts.UnloadFirst : null);
         }
 
@@ -239,7 +242,7 @@ namespace Offroad
             bool mine = _route == way.Chosen, carrying = _run.Delivery.HasCargo;
             _facts.text = Say.With(Texts.RouteLine, Say.Metres(route.Length), route.Width, Say.Percent(route.SteepestGrade()), Say.Metres(route.HighestPoint()));
             string progress = !mine ? Texts.RouteNew : way.Finished ? Texts.RouteDone : way.Driven > 0f ? Say.With(Texts.RouteDriven, Say.Metres(way.Driven), Say.Metres(route.Length)) : Texts.RouteChosen;
-            _more.text = route.Note + "\n" + (carrying ? Texts.CarryingRoute : progress);
+            _more.text = route.Note + "\n" + (!carrying ? progress : _run.LeftBehind ? Texts.HookFirst : Texts.CarryingRoute);
             _go.Close(carrying ? Texts.UnloadFirst : null);
             _choose.Say(mine ? Texts.IsChosen : Texts.Choose);
         }

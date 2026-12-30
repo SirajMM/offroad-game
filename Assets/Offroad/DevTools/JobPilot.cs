@@ -24,11 +24,16 @@ namespace Offroad
         public float Stuck { get; private set; }
         public bool There => At > _line.Count - 14 && _to.Near(_truck.transform.position.x, _truck.transform.position.z);
 
+        /// <summary>With a trailer it never backs up: where the way lies behind, it drives a circle towards the middle of the field.</summary>
+        public bool Tows;
+
         /// <param name="route">The one the truck is on, or -1.</param>
-        public JobPilot(TruckController truck, DeliveryRun run, float x, float z, int route, float along, Stop to)
+        /// <param name="ahead">See <see cref="Jobs.Path(float, float, int, float, Stop, List{Jobs.Way}, int)"/>.</param>
+        public JobPilot(TruckController truck, DeliveryRun run, float x, float z, int route, float along, Stop to, int ahead = 0)
         {
             (_truck, _run, _to) = (truck, run, to);
-            var way = run.jobs.Path(x, z, route, along, to);
+            var way = new List<Jobs.Way>();
+            run.jobs.Path(x, z, route, along, to, way, ahead);
             for (int i = 1; i < way.Count; i++)
             {
                 Vector2 a = new Vector2(way[i - 1].X, way[i - 1].Z), b = new Vector2(way[i].X, way[i].Z);
@@ -68,6 +73,24 @@ namespace Offroad
             return true;
         }
 
+        /// <summary>The way lies behind, with a trailer: full lock at walking pace until it lies ahead. Only the field has room for that.</summary>
+        private bool Circle(float angle, float v)
+        {
+            if (_turning == 0)
+            {
+                if (Mathf.Abs(angle) < 70f) return false;
+                _turning = 1;
+                Vector3 middle = _truck.transform.InverseTransformPoint(new Vector3(0f, 0f, 80f));
+                _side = Mathf.Abs(middle.x) > 20f ? Mathf.Sign(middle.x) : Mathf.Sign(angle);
+            }
+            if (Mathf.Abs(angle) < 25f) { _turning = 0; return false; }
+            Clock += Time.fixedDeltaTime;
+            Stuck = Mathf.Abs(v) < 0.15f ? Stuck + Time.fixedDeltaTime : 0f;
+            _truck.SteerInput = _side;
+            _truck.Input = new DriverInput { Drive = Mathf.Clamp((2.2f - v) * 0.9f, -0.6f, 0.9f), Mode = GearMode.Auto };
+            return true;
+        }
+
         /// <summary>Once before each physics step.</summary>
         public void Steer()
         {
@@ -83,7 +106,8 @@ namespace Offroad
             Vector2 goal = _line[Mathf.Min(_line.Count - 1, At + Mathf.RoundToInt((5.5f + v * 0.7f) * 2f))];
             Vector3 rear = t.TransformPoint(0f, 0f, -1.95f), aim = t.InverseTransformDirection(new Vector3(goal.x - rear.x, 0f, goal.y - rear.z));
             float wanted = Mathf.Atan(2f * 4.65f * Mathf.Sin(Mathf.Atan2(aim.x, aim.z)) / new Vector2(aim.x, aim.z).magnitude) * Mathf.Rad2Deg;
-            if (Turn(p, Mathf.Atan2(aim.x, aim.z) * Mathf.Rad2Deg, v)) return;
+            float off = Mathf.Atan2(aim.x, aim.z) * Mathf.Rad2Deg;
+            if (Tows ? Circle(off, v) : Turn(p, off, v)) return;
             Place place = _run.land.At(t.position.x, t.position.z);
             bool field = place.Road <= 0f;
             float cruise = field ? 7f : _run.land.Routes[place.Route].Ground == Ground.Rock ? 2.6f : 4.5f;

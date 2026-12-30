@@ -396,3 +396,14 @@ Price: the corners of the ground are worked out twice. On a Galaxy S23 Ultra the
 | One file, truck back at the start with each change of map | Loses the place and the job under way |
 
 Price: money and jobs done are separate. If the owner wants one purse, money moves to a small file for all maps, with a step that takes over what is there.
+
+## 37. Which jobs the trailer can do stands with the road
+
+**On trial, switched off** with the jobs for the trailer. 30 December 2026, for A12 and F2. [Figures](plans/trailer-delivery.md#where-there-is-room).
+
+| Way | Judgement |
+|---|---|
+| **A mark on the road, `Route.UpWithTrailer`, set after driving it** | **Chosen.** One road has it. The game can say it before the job is taken, and a test drives the road and fails when the mark is wrong |
+| Worked out from slope, ground, load and air | Would follow the player's tyre pressure and new trucks. The game would promise what a formula says, and 26 % in loose sand is just where a small error decides |
+| Another land with room for the trailer while the setting is on | Changes the place for the trial only, but means two lands to keep, two pictures of the map and saved games between them |
+| Nothing: the player finds out | Finds it out half way up, with the cargo |

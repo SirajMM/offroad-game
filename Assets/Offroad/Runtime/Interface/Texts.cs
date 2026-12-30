@@ -45,6 +45,7 @@ namespace Offroad
         public const string Drive = "DRIVE", Brake = "BRAKE · BACK", Load = "LOAD", Unload = "UNLOAD";
         public const string PickUp = "Pick up at the {0}", TakeTo = "Take it to the {0}", At = "At the {0}", StopHere = "Stop here: {0}", LoadingCargo = "Loading...", UnloadingCargo = "Unloading...";
         public const string AtTrailer = "At the {0}: loads the trailer", TrailerHere = "Drive on: the trailer has to stand here", HookFirst = "Your cargo is on the trailer: hook it up";
+        public const string AtTruck = "Too heavy for the trailer: loads the truck", TooSteepUp = "Too steep for the trailer: loads the truck";
         public const string Free = "FREE DRIVING", FreeNote = "Tap for jobs", OnRoute = "{0:0} of {1:0} m", RouteDone = "Driven to the end";
         public const string Metres = "{0} m", Percent = "{0} %", Centimetres = "cm", SomeCentimetres = "{0} cm", Tonnes = "{0:0.0} t", Time = "{0}:{1:00}";
         public const string Cable = "CABLE {0} m", Pull = "{0:1} t pull", Loose = "Cable loose", Stalled = "Too heavy, stalled", PullIn = "PULL IN", LetOut = "LET OUT", Unhook = "UNHOOK";
@@ -53,12 +54,15 @@ namespace Offroad
         public const string FramesPerSecond = "{0} FPS";
         public const string HookUp = "HOOK UP", LetGo = "LET GO", StandUp = "UPRIGHT", BackUp = "Back up until the hook is at the ring of the trailer. {0} m to go.", StopFirst = "Stop first.";
         public const string NotStraight = "The trailer stands too far askew. Drive forward and back up to it straight.", TrailerOn = "The trailer is hooked up. Its brakes follow yours.";
-        public const string TrailerOff = "The trailer stands on its leg, brakes on.", TrailerUp = "The trailer stands on its wheels again.", TrailerLost = "The trailer has come off the hook.";
+        public const string TrailerOff = "The trailer stands on its leg, brakes on.", TrailerUp = "The trailer stands on its wheels again.", TrailerLost = "The trailer has come off the hook. The map shows where it stands.";
+        public const string TooSteep = "Too steep here: let go, the trailer would tip over backwards.";
 
         // Map, jobs and routes
         public const string Jobs = "JOBS", Routes = "ROUTES", TakeJob = "TAKE JOB", GiveUp = "GIVE UP", UnloadFirst = "UNLOAD FIRST", GoToStart = "GO TO START", Choose = "CHOOSE", IsChosen = "CHOSEN";
         public const string UnderWay = "Under way", Chosen = "Chosen", Finished = "Finished", Best = "Best {0}", BestLine = "Your best pay for it: {0}", NeverDriven = "Not driven yet", Fragile = ", fragile", Heavy = ", heavy";
         public const string JobLine = "{0} by road, {1} more within {2}", CarryingJob = "Still on the bed: {0}", CarryingRoute = "The cargo on the bed has to be driven";
+        public const string SteepForTrailer = "The way up is too steep for a loaded trailer. The truck carries it.", HeavyForTrailer = "Too heavy for the trailer. The truck carries it.",
+            SoftForTrailer = "The empty trailer gets up there only with little air in the tyres.";
         public const string RouteShort = "{0}, up to {1} steep", RouteLine = "{0} long, {1:0.0} m wide, up to {2} steep and {3} high";
         public const string RouteNew = "Choose it to follow how far you get", RouteChosen = "Chosen, not driven yet", RouteDriven = "{0} of {1} driven";
         public const string MapLegend = "North is up, a line every 5 m of height", Larger = "Larger", Smaller = "Smaller";
@@ -96,6 +100,7 @@ namespace Offroad
         public const string Size = "Control size", SizeNote = "Buttons, steering and pedals";
         public const string View = "Camera", ViewNote = "Or tap the picture twice. Cab: new truck only";
         public const string Trailer = "Trailer", TrailerNote = "On trial. For jobs: it takes their cargo";
+        public const string TrailerWithCargo = "Trailer with cargo";
         public const string TrailerFull = "Not now: the cargo of your job lies on it";
         public const string LooseCargo = "Loose cargo", LooseCargoNote = "On trial. From the next loading on, cargo slides when it is thrown about";
         public const string BentCable = "Winch cable", BentCableNote = "On trial. From the next hooking on, it lies against trees instead of going through them";

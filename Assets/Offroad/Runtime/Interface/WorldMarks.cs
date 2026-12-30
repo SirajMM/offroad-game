@@ -88,7 +88,7 @@ namespace Offroad
 
         private void ShowGoal(bool open)
         {
-            Stop goal = _run.Delivery.Goal;
+            Stop goal = _run.Next;
             Vector3 truck = _run.truck.transform.position;
             bool on = open && !_tight && goal != null && !_choosing && !goal.Near(truck.x, truck.z);
             if (_goal.gameObject.activeSelf != on) _goal.gameObject.SetActive(on);
