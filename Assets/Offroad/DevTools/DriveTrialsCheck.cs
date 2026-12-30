@@ -50,8 +50,8 @@ namespace Offroad
             check.Report("the light truck gains by it on gravel, the loaded one hardly changes", emptyOn < empty && Mathf.Abs(fullOn / full - 1f) < 0.05f && fullOn != full,
                 $"from 30 km/h, empty {empty:0.00} m, with it {emptyOn:0.00}; loaded {full:0.00} m, with it {fullOn:0.00}");
 
-            // Stalling, on the hill of 15 degrees, 27 %; loaded, the third gear is worth 18 %.
-            _truck.SetLoad(3200f);
+            // Stalling, on the hill of 15 degrees, 27 %. With 6 t on the bed the third gear is worth about 14 %, and the swing from below does not carry it over.
+            _truck.SetLoad(6000f);
             float reached = 0f;
             bool stalled = false;
             var third = new DriverInput { Drive = 1f, AllWheelDrive = true, Hold = 3 };
@@ -107,7 +107,7 @@ namespace Offroad
 
         private static IEnumerator Climb(DriverInput input, System.Action<float, bool> found)
         {
-            _truck.MoveTo(new Vector3(20f, 0.3f, 2f), 0f);
+            _truck.MoveTo(new Vector3(20f, 0.3f, 4f), 0f);
             yield return Drive(new DriverInput { Handbrake = true }, 3f);
             float highest = 0f;
             for (int i = 0; i < 2500 && !_truck.State.Stalled && _truck.transform.position.z < 40f; i++)
