@@ -171,12 +171,13 @@ namespace Offroad
             _strap.localScale = new Vector3(1f, anchor.radius, anchor.radius);
             _inReach.Clear();
             _bent = bends ?? Options.Is(Option.BentCable);
+            _model.Even = _bent;
             if (_bent) LieOnPosts(anchor);
         }
 
         private void LieOnPosts(WinchAnchor anchor)
         {
-            _bent = true;
+            _bent = _model.Even = true;
             _posts.Clear();
             foreach (WinchAnchor other in WinchAnchor.All) // trees stand still, so once is enough
                 if (other != anchor && other.radius > 0f && other.transform.up.y > 0.9f && (other.transform.position - transform.position).sqrMagnitude < 4f * config.MaxLength * config.MaxLength)

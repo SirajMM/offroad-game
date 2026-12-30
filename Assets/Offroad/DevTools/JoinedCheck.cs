@@ -53,8 +53,8 @@ namespace Offroad
             _truck.LetSlide(load);
             yield return Hitched(new Vector3(-50f, 0.3f, -20f), 0f);
             yield return Drive(roll, 6f);
-            float weight = (_body.mass + _trailer.Body.mass) * G, all = On(), hitch = Mathf.Abs(_trailer.CouplingForce.y), share = _trailer.spec.HitchLoad(_trailer.Load);
-            check.Report("truck, cargo and trailer stand with their whole weight on the wheels", _trailer.Locked && Mathf.Abs(all / weight - 1f) < 0.01f && Mathf.Abs(hitch / share - 1f) < 0.12f, $"{all / weight:P1} of {weight / G / 1000f:0.0} t, hook {hitch:0} N, worked out {share:0} N");
+            float weight = (_body.mass + _trailer.Body.mass) * G, all = On(), hitch = Mathf.Abs(_trailer.CouplingForce.y), share = OnHook(), level = _trailer.spec.HitchLoad(_trailer.Load);
+            check.Report("truck, cargo and trailer stand with their whole weight on the wheels", _trailer.Locked && Mathf.Abs(all / weight - 1f) < 0.01f && Mathf.Abs(hitch / share - 1f) < 0.05f, $"{all / weight:P1} of {weight / G / 1000f:0.0} t, hook {hitch:0} N, worked out {share:0} N as it stands, {level:0} N if it stood level");
 
             // A full stop: the trailer pushes, the loose stone goes to the front board.
             _gap = _tilt = 0f;
@@ -80,7 +80,11 @@ namespace Offroad
                 _truck.SteerInput = 0f;
                 yield return new WaitForFixedUpdate();
                 Watch();
-                if (winch.Corners > corners) { corners = winch.Corners; jerk = Mathf.Abs(winch.Tension - last); }
+                if (winch.Corners > corners)
+                {
+                    corners = winch.Corners;
+                    jerk = Mathf.Abs(winch.Tension - last);
+                }
                 longer = Mathf.Max(longer, winch.Length - cable); // it is only pulled in, so it may give way under load but never jump
                 cable = winch.Length;
                 last = winch.Tension;
@@ -174,6 +178,15 @@ namespace Offroad
         }
 
         private static float Fold() => Mathf.Abs(Mathf.DeltaAngle(_truck.transform.eulerAngles.y, _trailer.transform.eulerAngles.y));
+
+        /// <summary>What the trailer has to lay on the hook, N, from where its weight is and where it stands: both axles carry the same.</summary>
+        private static float OnHook()
+        {
+            Transform r = _trailer.transform;
+            Vector3 ahead = Vector3.ProjectOnPlane(r.forward, Vector3.up).normalized, stands = Vector3.zero;
+            for (int i = 0; i < _trailer.Wheels.Count; i++) stands += _trailer.Under(i) / _trailer.Wheels.Count;
+            return _trailer.Body.mass * G * Vector3.Dot(_trailer.Body.worldCenterOfMass - stands, ahead) / Vector3.Dot(_trailer.Eye - stands, ahead);
+        }
 
         private static float On()
         {

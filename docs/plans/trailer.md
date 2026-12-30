@@ -31,6 +31,7 @@ together moves their contact into this class too; then the trailer gets those ty
 - The ring has to be within 1 m of the hook. Nobody needs to get out; that is a decision about the game, not about the coupling.
 - While the winch cable is hooked its panel takes the place of the button.
 - RECOVER takes the truck off the trailer, and the player is told. So does everything else that puts the truck somewhere else.
+- With ruts along the routes switched on, its wheels press the land and roll in what the truck has pressed, by the same code (`WheelOnGround`).
 - It is kept in a file of its own, `trailer.save`, beside the [progress](../save-system.md): place, load, wheels, and coupled or not. A coupled one is kept as it
   stands to the truck. The truck is set down with the pull of the trailer, so neither jumps. A broken file puts the trailer beside the start; one of a
   newer game is left alone.
@@ -70,4 +71,4 @@ It climbs the 15 degree hill with the full load and is held there, moving 1 mm i
 - The old interface has only the key.
 - A model that looks like a trailer, with its lights, cable and hoses.
 - The cost on a phone: four more wheels, measured there.
-- Loose cargo and a winch cable that bends, the other parts of A12.
+- Water: only the truck floats and is held back. Measured soils and the new tyres: the trailer still stands on today's.

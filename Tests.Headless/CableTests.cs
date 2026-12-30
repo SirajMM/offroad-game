@@ -82,6 +82,40 @@ internal static partial class Program
         path.Move(float.NaN, 0f, wood);
         Check("nonsense does not move it", path.Length == path.Length, "");
 
+        // The same truck on the same cable, with the motor as it is today and with motor and pull worked out together.
+        WinchConfig motor = VehicleTests.Heavy.Winch.Motor;
+        foreach (float slope in new[] { 0f, 20f, 35f })
+        {
+            var swing = new float[2];
+            var mean = new float[2];
+            var way = new float[2];
+            for (int even = 0; even < 2; even++)
+            {
+                var rig = new Rig(On.Gravel, slope) { Input = new DriverInput { Handbrake = true } }.Run(0.5f).HookTo(35f);
+                rig.Input = default;
+                rig.Reel = 1f;
+                rig.Winch.Even = even == 1;
+                rig.Run(6f);
+                float at = rig.X, before = rig.Winch.Tension;
+                for (int i = 0; i < 500; i++)
+                {
+                    rig.Run(Rig.Dt);
+                    swing[even] = MathF.Max(swing[even], MathF.Abs(rig.Winch.Tension - before));
+                    before = rig.Winch.Tension;
+                    mean[even] += before / 500f;
+                }
+                way[even] = rig.X - at;
+            }
+            float curve = motor.LineSpeed * (1f - mean[1] / motor.MaxPull) * 5f;
+            if (slope == 0f) Check("rolling ahead and caught again by the cable, the jerk is no more than half of today's", swing[1] < 0.5f * swing[0], $"{swing[1] / 1000f:0} and {swing[0] / 1000f:0} kN");
+            else Check($"worked out together, motor and pull are even on {slope:0} degrees, and as fast as the motor can", swing[1] < 100f && MathF.Abs(mean[1] / mean[0] - 1f) < 0.02f && MathF.Abs(way[1] / curve - 1f) < 0.02f,
+                $"pull changes by up to {swing[0]:0} N in a step today, {swing[1]:0} N together; {mean[0] / 1000f:0.0} and {mean[1] / 1000f:0.0} kN; {way[0]:0.00} and {way[1]:0.00} m in 5 s, by the motor's own curve {curve:0.00}");
+        }
+        var stalled = new WinchModel(VehicleTests.Heavy.Winch.Motor) { Even = true };
+        stalled.Hook(20f);
+        for (int i = 0; i < 3000; i++) stalled.Step(20f, 0f, 1f, Rig.Dt);
+        Check("and it stalls at the same limit", MathF.Abs(stalled.Tension / VehicleTests.Heavy.Winch.Motor.MaxPull - 1f) < 0.02f, $"{stalled.Tension / 1000f:0.0} kN");
+
         float worst = 0f;
         var table = new[] { 20000f, 18173f, 16663f, 15361f, 14254f };
         for (int i = 0; i < table.Length; i++) worst = MathF.Max(worst, MathF.Abs(20000f * DrumPull.Share(i + 1) / table[i] - 1f));
