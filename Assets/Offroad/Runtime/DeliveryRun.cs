@@ -31,7 +31,7 @@ namespace Offroad
 
         private Rigidbody _body;
         private TrailerController _towed; // the one that was there in the last step
-        private Vector3 _velocity, _earlier; // one step ago, and two
+        private Vector3 _velocity; // one step ago
         private float _quiet, _nextLook;
         private Stop _left; // the trailer that was left behind with the cargo
         private int[] _best;
@@ -199,15 +199,11 @@ namespace Offroad
             if (_quiet <= 0f && Delivery.State != null && towed == OnTrailer) // a trailer that is not there feels nothing
             {
                 // What lies on the bed feels gravity less the truck's own acceleration there.
-                // On the trailer over two steps: rolling down sand with a load it trembles from side to side with every step, up to 1 g
-                // to and fro, which is the arithmetic and no knock. docs/technical-debt.md, D33.
-                Vector3 change = towed ? (velocity - _earlier) * 0.5f : velocity - _velocity;
-                Vector3 felt = (Physics.gravity - change / Time.fixedDeltaTime) / Mathx.Gravity;
+                Vector3 felt = (Physics.gravity - (velocity - _velocity) / Time.fixedDeltaTime) / Mathx.Gravity;
                 LooseLoad loose = towed ? null : truck.Loose;
                 Delivery.State.Step(Vector3.Dot(felt, t.forward), Vector3.Dot(felt, t.right), -Vector3.Dot(felt, t.up), Time.fixedDeltaTime, loose != null && loose.Sliding);
                 if (loose != null) Delivery.State.Knock(loose.Knock); // each step has its own, 0 when there was none
             }
-            _earlier = _velocity;
             _velocity = velocity;
 
             Stage before = Delivery.Stage;
