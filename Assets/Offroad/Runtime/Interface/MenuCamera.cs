@@ -14,6 +14,7 @@ namespace Offroad
         private static readonly float[] Lenses = { 30f, 42f }; // degrees; the wide one stands closer, where trees leave no other place
         private const float TruckSeen = 8.2f, Share = 0.56f, Middle = 0.665f; // m seen from the front corner, of the width of the screen, and where on it
         private const float Handover = 1.1f; // s
+        private const float Nearest = 5.5f; // m from the truck; closer the camera would be in it
         private static readonly float[] Around = { 34f, -34f, 46f, -46f, 24f, -24f, 60f, -60f, 145f, -145f, 160f, -160f, 90f, -90f }; // from the front of the truck; the best looking first
 
         private Camera _view;
@@ -22,6 +23,8 @@ namespace Offroad
         private TruckCamera _follow;
         private float _angle, _since, _lens, _seen = Lenses[0], _aspect, _left = -1f;
         private readonly List<(Vector2 at, float crown)> _trees = new List<(Vector2, float)>();
+        private float _middle = Middle, _share = Share, _turned;
+        private bool _byHand;
         private Vector3 _from;
         private Quaternion _fromTurn;
 
@@ -39,6 +42,41 @@ namespace Offroad
 
         /// <summary>For the tests: nothing stands before the truck, wherever the camera swings to.</summary>
         public bool Clear { get; private set; }
+
+        /// <summary>For a page that lets the player look at the truck: it stands in the free room between the lists, and turns only by hand.</summary>
+        /// <param name="middle">Of the room, across the screen from 0 to 1.</param>
+        /// <param name="share">Of the width of the screen the truck may take.</param>
+        public void Between(float middle, float share)
+        {
+            if (_byHand && Mathf.Abs(_middle - middle) < 0.002f && Mathf.Abs(_share - share) < 0.002f) return;
+            if (!_byHand) _turned = 0f;
+            _byHand = true;
+            _middle = middle;
+            _share = share;
+            Again();
+        }
+
+        /// <summary>As the menu has it.</summary>
+        public void Usual()
+        {
+            if (!_byHand) return;
+            _byHand = false;
+            _middle = Middle;
+            _share = Share;
+            _turned = 0f;
+            Again();
+        }
+
+        /// <summary>Round the truck, degrees.</summary>
+        public void Turn(float degrees) => _turned = Mathf.Repeat(_turned + degrees, 360f);
+
+        private void Again()
+        {
+            if (!_on) return;
+            _since = Time.unscaledTime;
+            Choose();
+            Stand();
+        }
 
         public void Begin()
         {
@@ -75,12 +113,13 @@ namespace Offroad
         private void Stand()
         {
             if (Mathf.Abs(_view.aspect - _aspect) > 0.05f) Choose(); // a screen that was unfolded or turned is seen from another distance
-            float swing = Options.Is(Option.LessMovement) ? 0f : Swing * Mathf.Sin((Time.unscaledTime - _since) / Round * 2f * Mathf.PI);
+            float swing = _byHand ? _turned : Options.Is(Option.LessMovement) ? 0f : Swing * Mathf.Sin((Time.unscaledTime - _since) / Round * 2f * Mathf.PI);
             Place(_angle + swing, out Vector3 at, out Quaternion turn);
+            if (_byHand) at = Before(at);
             transform.SetPositionAndRotation(at, turn);
         }
 
-        private float Away => TruckSeen / (Share * 2f * Mathf.Tan(_seen * 0.5f * Mathf.Deg2Rad) * Mathf.Max(1f, _view.aspect));
+        private float Away => TruckSeen / (_share * 2f * Mathf.Tan(_seen * 0.5f * Mathf.Deg2Rad) * Mathf.Max(1f, _view.aspect));
 
         private void Place(float angle, out Vector3 at, out Quaternion turn)
         {
@@ -89,9 +128,17 @@ namespace Offroad
             at.y = Mathf.Max(Ground(at) + 0.95f, middle.y + 0.1f);
             Vector3 way = middle - at;
             // Turned a little to the left, so that the truck stands at the right.
-            float half = Mathf.Tan(_seen * 0.5f * Mathf.Deg2Rad) * _view.aspect, aside = Mathf.Atan((Middle - 0.5f) * 2f * half) * Mathf.Rad2Deg;
+            float half = Mathf.Tan(_seen * 0.5f * Mathf.Deg2Rad) * _view.aspect, aside = Mathf.Atan((_middle - 0.5f) * 2f * half) * Mathf.Rad2Deg;
             turn = Quaternion.LookRotation(way) * Quaternion.AngleAxis(-aside, Vector3.up);
             turn = Quaternion.LookRotation(turn * Vector3.forward, Vector3.up);
+        }
+
+        /// <summary>Turned by hand, a wall or a trunk may be in the way. Then it stands before it, as the camera behind the truck does.</summary>
+        private Vector3 Before(Vector3 at)
+        {
+            Vector3 from = _truck.position + Vector3.up * 1.6f, way = at - from;
+            float free = Physics.SphereCast(from, 0.4f, way.normalized, out RaycastHit hit, way.magnitude, ~(1 << 2), QueryTriggerInteraction.Ignore) ? Mathf.Max(hit.distance, Nearest) : way.magnitude;
+            return from + way.normalized * Mathf.Min(free, way.magnitude);
         }
 
         private float Ground(Vector3 at) => Physics.Raycast(new Vector3(at.x, _truck.position.y + 40f, at.z), Vector3.down, out RaycastHit hit, 120f, ~(1 << 2), QueryTriggerInteraction.Ignore) ? hit.point.y : _truck.position.y;

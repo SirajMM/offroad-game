@@ -117,6 +117,7 @@ namespace Offroad
             if (parts == "clear" || parts == "clear+new") { yield return ClearCheck.Run(this, _folder, parts == "clear+new"); Finish(); yield break; }
             if (parts == "views") { yield return ViewCheck.Run(this, _folder); Finish(); yield break; }
             if (parts.StartsWith("interface")) { yield return new InterfaceCheck(this, _folder).Run(parts.Substring(9).TrimStart('-')); Finish(); yield break; }
+            if (parts == "garage") { yield return new InterfaceCheck(this, _folder).Run(parts); Finish(); yield break; }
             if (parts == "air") { yield return AirCheck.Run(this); Finish(); yield break; }
             if (parts == "keep") { yield return new SaveCheck(this, _folder).Keep(); yield break; }
             if (parts == "kept") { yield return new SaveCheck(this, _folder).Kept(); Finish(); yield break; }

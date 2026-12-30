@@ -91,6 +91,15 @@ namespace Offroad
         // Garage, on trial. What Workshop says is put into GarageNo.
         public const string GarageMoving = "The truck is still rolling. Drive on, stop, and come back.", GarageLies = "The truck does not stand on its wheels. Recover it first.";
         public const string GarageHooked = "The winch is hooked to something. Unhook it first.", GarageUnsaved = "Nothing can be saved right now, so nothing can be fitted.";
+        public const string GarageTitle = "GARAGE", GarageNote = "On trial: other parts for the truck", GarageNow = "NOW", GarageThen = "WITH IT", FitThem = "FIT", FittedAll = "FITTED", FitCount = "FIT {0} PARTS";
+        public const string FactoryPart = "From the factory", TrialPart = "Trial part", SourcedPart = "Published values", OnTruck = "On the truck", ToFit = "To be fitted";
+        public const string JudgedNote = "Set by judgement, for the test: {0}.", SourcedNote = "Every value of this part was read from a published page.", TurnTruck = "Turn the truck with a finger", PartWeight = "weight";
+        /// <summary>In the order of <see cref="Core.PartSlot"/>.</summary>
+        public static readonly string[] GaragePlaces = { "ENGINE", "AXLES", "TYRES", "WINCH" }, FactoryParts = { "Factory engine", "Factory axles", "Factory tyres", "Factory winch" },
+            PlaceNotes = { "There is no other engine yet.", "A higher ratio pulls harder and drives slower.", "Larger tyres lift the truck and make every gear longer.", "The motor is as strong as before: more pull, less speed." };
+        /// <summary>In the order of <see cref="Core.TruckFigure"/>, with the unit of each value.</summary>
+        public static readonly string[] FigureNames = { "Truck, empty", "Most torque", "Clutch carries", "Highest speed", "Axle ratio", "Low range", "Diameter", "Width", "Inertia, each", "Pulls", "Brake holds", "Speed, no load", "Cable" },
+            FigureUnits = { "{0:0} kg", "{0:0} N m", "{0:0} N m", "{0:0} rpm", "{0:0.00} : 1", "{0:0.00} : 1", "{0:0.00} m", "{0:0.00} m", "{0:0} kg m²", "{0:0} kN", "{0:0} kN", "{0:0.00} m/s", "{0:0} m" };
         public const string GarageOld = "The truck does not have its saved parts yet. Open the garage again.", GarageNo = "Not possible: {0}.";
 
         // Settings
@@ -109,6 +118,7 @@ namespace Offroad
         public const string FrameRate = "Show the frame rate", FrameRateNote = "Development only. Pictures drawn in a second";
         public const string Tyres = "Tyres", TyresNote = "On trial. New: they give way over stones and logs";
         public const string TruckLook = "Truck", TruckNote = "On trial. New: more detail. It drives the same";
+        public const string FitParts = "Garage", FitPartsNote = "On trial. A page in the main menu: other axles, tyres and winch";
         public const string Rain = "Rain", RainNote = "On trial. To see and hear; it drives the same";
         public const string DayTime = "Time of day", DayTimeNote = "On trial. The headlights come on by themselves";
         public const string ForestLook = "Forest and ground", ForestNote = "On trial. New: plants, trees, wet roads. May run slowly";

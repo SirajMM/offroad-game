@@ -89,6 +89,7 @@ namespace Offroad
             garage.truck = truck;
             garage.winch = truck.GetComponent<Winch>();
             garage.save = game.GetComponent<GameSave>();
+            game.GetComponent<Screens>().garage = garage;
             game.GetComponent<TrailerUse>().tyre = garage.Factory.Tyre; // parts for the truck are not for the trailer
         }
 
