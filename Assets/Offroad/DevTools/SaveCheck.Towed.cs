@@ -174,7 +174,18 @@ namespace Offroad
             _save.SaveNow();
             CargoState state = _run.Delivery.State;
             (float whole, float clock, Vector3 truck, Vector3 trailer) = (state.Condition, _run.Delivery.Clock, _body.position, _behind.Body.position);
+            // Opened and closed again without driving: nothing has moved, so what is saved then may not differ. What the trailer does to the hook is not known before the first step.
+            TrailerSave left = OnDisk().Trailer;
+            float speed = Time.timeScale;
+            Time.timeScale = 0f;
             yield return Restart();
+            _save.SaveNow();
+            TrailerSave seen = OnDisk().Trailer;
+            var pull = new Vector3(left.PullX, left.PullY, left.PullZ);
+            float off = Vector3.Distance(pull, new Vector3(seen.PullX, seen.PullY, seen.PullZ));
+            _check.Report($"opened and closed without driving {where}, the pull of the trailer on the hook is still in the file", left.Coupled && seen.Coupled && pull.magnitude > 1000f && off < 1f, $"{pull.magnitude:0} N, {off:0.0} N off");
+            yield return Restart();
+            Time.timeScale = speed;
             bool same = _run.Delivery.Job?.Id == job.Id && _run.Delivery.Stage == Stage.Carrying && _run.OnTrailer && Mathf.Abs(_run.Delivery.State.Condition - whole) < 1e-4f && Mathf.Abs(_run.Delivery.Clock - clock) < 0.1f && _truck.load == 0f;
             yield return Settle(4f);
             FindBehind();
