@@ -285,6 +285,9 @@ namespace Offroad
             Add("bank", On(0, 218f, 0.6f, 1.6f), On(0, 221f, -4f, 0.6f)); // the left bank, close by
             Add("canyon", On(1, 60f, 1.2f, 2.2f), On(1, 74f, 0f, 0.8f));
             Add("ridge", On(2, 90f, -1f, 3f), On(2, 106f, 0f, 0.6f));
+            Add("depot", new Vector3(-20f, 2.6f, -24f), new Vector3(-38f, 0.4f, -41f)); // the yard, as a driver comes to it
+            Add("yard", new Vector3(-33f, 1.5f, -27f), new Vector3(-35f, 0.2f, -40f));
+            Add("entry", On(0, 5f, -1.4f, 2.2f), On(0, 20f, 0.4f, 0.4f)); // where the field ends and a road begins
             Add("valley", On(2, 150f, 0f, 7f), new Vector3(0f, 2f, 60f));
             Vector3 sun = -RenderSettings.sun.transform.forward;
             sun.y = 0f;
