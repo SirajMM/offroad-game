@@ -204,7 +204,7 @@ on the phone: **new truck, new forest and new tyres on.** The drives of 29 Decem
 |---|---|---|
 | Mud and routes, resolution adapts | 60 a second, mostly at 85 % | **56 on average, 42 to 60, mostly at 65 %, the lowest** |
 | Graphics chip / main thread there | 12.7 / 9.3 ms | 16.1 / 10.8 ms |
-| Jobs for 10 minutes, resolution stuck at 85 % ([D34](technical-debt.md)) | 60, once 56 (8 minutes) | **51 on average, 39 to 60 by the minute, 17 % of the pictures late** |
+| Jobs for 10 minutes, resolution stuck at 85 % (a fault after "New game", solved since) | 60, once 56 (8 minutes) | **51 on average, 39 to 60 by the minute, 17 % of the pictures late** |
 | Graphics chip / main thread there | 12 to 15 / 8 to 9 ms | 18.2 / 11.8 ms |
 | Memory altogether (PSS) | 684 MB | 844 MB, level for 10 minutes |
 

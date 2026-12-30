@@ -43,8 +43,6 @@ solved, and name it in the changelog. Numbers are not used again.
 | D28 | Branches between the camera and the truck are drawn in full and can hide the truck. The camera only keeps clear of what has a collider, and branches have none. Seen in the pictures of the new driving display | from the code, pictures | `TruckCamera`, needle shader; milestone C10. On trial, off: [they give way](plans/clear-view.md) |
 | D31 | The tyres that give way, on trial and switched off, have simplifications of their own: one body with the weight of the whole truck, full rolling radius, small stones between the points missed ([list](plans/tyre-contact.md#known-to-be-simplified)) | code | `TruckController.Giving`; with the axles (A7) |
 | D32 | The winch's pull goes up and down by up to 110 kN from one step to the next under steady load; its mean is right, but it hauls 12 % faster than its motor allows on 35 degrees. A cure is on trial and needs the owner's yes ([figures](plans/winch-path.md#the-pull-of-todays-winch-flutters)) | measured | `Core/Winch.cs` |
-| D34 | On phones the part that adapts the resolution is made once when the app starts and ends with the scene. After "New game" the resolution stays as it was until the app is started again. Also in `main`; releases have no such button yet | code; a 10-minute drive stayed at 85 % with 17 % late pictures | `Runtime/PhoneQuality.cs` |
-| D35 | A white glowing spot under the truck for a moment after loading, on phones. Likely the one particle of each effect that is sent out to be drawn once behind the loading screen, and never taken away | seen in a picture; the cause is assumed | `Runtime/WarmUp.cs` |
 
 ## Not known
 
