@@ -104,7 +104,6 @@ namespace Offroad
             _lowest = float.MaxValue;
             yield return Roll(job.To, 0.3f, 8f);
             yield return Costs("the large map", job.To);
-            yield return Garbage();
             yield return Roll(job.To, 0.35f, 8f);
             yield return Photo("big-map-3-on-the-way");
             at = _screens.truck.transform.position;
@@ -189,47 +188,6 @@ namespace Offroad
             Application.logMessageReceived -= Listen;
             Report("big map: no error in all of it", errors == 0, errors == 0 ? "" : $"{errors}, the first: {first}");
             (TyreTrial.Wanted, RouteRuts.Wanted) = (tyres, ruts);
-        }
-
-        /// <summary>What coming and going squares leave behind: the squares follow a traveller along the road or stay, by turns, while the truck and time stand still.</summary>
-        private IEnumerator Garbage()
-        {
-            const float speed = 20f, turn = 4f; // m/s, s
-            Route way = Ground.Routes[Ground.Routes.Length - 1];
-            var eye = new GameObject("Traveller").transform;
-            Transform truck = Stream.follow;
-            Time.timeScale = 0f;
-            way.Sample(400f, out float x, out _, out float z, out _, out _);
-            eye.position = new Vector3(x, 0f, z);
-            Stream.follow = eye;
-            Stream.Finish();
-            Stream.ForgetWorst();
-            double still = 0.0, moving = 0.0;
-            int stills = 0, movings = 0;
-            float along = 400f;
-            using (ProfilerRecorder garbage = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame"))
-                for (int i = 0; i < 8; i++)
-                {
-                    bool moves = i % 2 == 1;
-                    for (float until = Time.realtimeSinceStartup + turn; Time.realtimeSinceStartup < until;)
-                    {
-                        if (moves)
-                        {
-                            along += speed * Time.unscaledDeltaTime;
-                            way.Sample(along, out x, out _, out z, out _, out _);
-                            eye.position = new Vector3(x, 0f, z);
-                        }
-                        yield return null;
-                        if (moves) { moving += garbage.LastValue; movings++; } else { still += garbage.LastValue; stills++; }
-                    }
-                    while (Stream.Open > 0) yield return null;
-                }
-            double more = (moving - still / stills * movings) / 1024.0;
-            Report("big map: what coming and going squares leave behind is known", movings > 50 && Stream.Made > 20, $"{more / (along - 400f) * 100.0:0} KB of garbage for each 100 m, over {along - 400f:0} m at {speed * 3.6f:0} km/h, {Stream.Made} squares; {still / stills / 1024.0:0.0} KB in each picture without them; longest handing over {Stream.Worst:0.0} ms");
-            Stream.follow = truck;
-            Stream.Finish();
-            Object.Destroy(eye.gameObject);
-            Time.timeScale = 1f;
         }
 
         private void Same(string what, Vector3 place, Job job)
@@ -350,7 +308,7 @@ namespace Offroad
             _screens.input.enabled = true;
             sizes.Sort();
             string land = Stream == null ? "" : $"; land: longest handing over in one picture {Stream.Worst:0.0} ms, {Stream.Made} squares made, {Stream.Late} of them late";
-            Report($"big map: what {where} costs while driving is known", sizes.Count > 100, $"{sizes.Count} pictures, garbage {sizes[sizes.Count / 2]} bytes in the middle one, {sizes.Sum() / sizes.Count} on average, {sizes[sizes.Count - 1] / 1024} KB at most{land}");
+            Report($"what {where} costs while driving is known", sizes.Count > 100, $"{sizes.Count} pictures, garbage {sizes[sizes.Count / 2]} bytes in the middle one, {sizes.Sum() / sizes.Count} on average, {sizes[sizes.Count - 1] / 1024} KB at most{land}");
             if (Stream != null) Report("big map: the land hands over little at a time and is never late", Stream.Worst < 8f && Stream.Late == 0, $"{Stream.Worst:0.0} ms, {Stream.Late} late");
         }
     }

@@ -55,6 +55,7 @@ namespace Offroad
             else if (part == "pages") yield return NewPages();
             else if (part == "whole") yield return Whole();
             else if (part == "big-map") yield return BigMap();
+            else if (part == "big-map-garbage") yield return BigMapGarbage();
             else if (part == "driving")
             {
                 yield return Load();
