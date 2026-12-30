@@ -60,6 +60,7 @@ namespace Offroad
             Add(0, Option.SteerBySlider, Texts.Steering, Texts.SteeringNote, Texts.SteeringChoices);
             Add(0, Option.LeftHanded, Texts.Hand, Texts.HandNote, Texts.HandChoices);
             Add(0, Option.ControlSize, Texts.Size, Texts.SizeNote, Texts.SizeChoices);
+            if (NewInterface.CanChange) Add(0, Option.SteadySinking, Texts.SteadySinking, Texts.SteadySinkingNote, Texts.OffOn); // a sixth line has no room on the pages of the truck, the place and the loads
             if (NewInterface.CanChange) Add(3, Option.View, Texts.View, Texts.ViewNote, Texts.ViewChoices);
             if (NewInterface.CanChange) Add(3, Option.GearsByHand, Texts.Gears, Texts.GearsNote, Texts.GearChoices);
             if (NewInterface.CanChange) Add(5, Option.Trailer, Texts.Trailer, Texts.TrailerNote, Texts.TrailerChoices);
@@ -67,7 +68,6 @@ namespace Offroad
             if (NewInterface.CanChange) Add(5, Option.BentCable, Texts.BentCable, Texts.BentCableNote, Texts.OffOn);
             if (NewInterface.CanChange) Add(5, Option.LoadGrip, Texts.LoadGrip, Texts.LoadGripNote, Texts.OffOn);
             if (NewInterface.CanChange) Add(5, Option.FuelTank, Texts.Tank, Texts.TankNote, Texts.OffOn);
-            if (NewInterface.CanChange) Add(5, Option.SteadySinking, Texts.SteadySinking, Texts.SteadySinkingNote, Texts.OffOn);
             if (Application.isMobilePlatform) Add(1, Option.AutoResolution, Texts.Resolution, Texts.ResolutionNote, Texts.OffOn); // it does nothing on a computer
             if (Application.isMobilePlatform && NewInterface.CanChange) Add(1, Option.PictureLevel, Texts.Level, Texts.LevelNote, Texts.LevelChoices); // in releases once it was measured on phones
             if (NewInterface.CanChange) Add(1, Option.FrameRate, Texts.FrameRate, Texts.FrameRateNote, Texts.OffOn);
