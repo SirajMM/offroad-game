@@ -13,7 +13,7 @@ namespace Offroad
     /// Where the trailer has room: the circle truck and trailer need, the room each place has, every road both ways with the heaviest load
     /// a job brings there, and all eight jobs the way the map shows, forwards only. By pedals and wheel. docs/plans/trailer-delivery.md.
     /// </summary>
-    internal static class TowCheck
+    internal static partial class TowCheck
     {
         private const float Hook = 8.35f; // m from the middle of the truck to that of the trailer
         private static DriveCheck _check;
@@ -52,7 +52,7 @@ namespace Offroad
             public string Text => $"{Clock:0} s, folded up to {Fold:0} degrees, trailer leaning up to {Lean:0} and climbing up to {Nose:0}, its wheels up to {Beside:0.0} m beside the road, those of the truck {Truck:0.0} m, {Slow:0} s slower than walking{(Strain > 0f ? $", cargo strained up to {Strain:0.00} {Worst}" : "")}";
         }
 
-        /// <param name="what">Nothing for all of it; else "room", "roads", "jobs", "sand", "road1" to "road4" or "job1" to "job8", several with a plus.</param>
+        /// <param name="what">Nothing for all of it; else "room", "roads", "jobs", "sand", "tremble", "road1" to "road4" or "job1" to "job8", several with a plus.</param>
         public static IEnumerator Run(DriveCheck check, string what)
         {
             _check = check;
@@ -75,6 +75,7 @@ namespace Offroad
                 if (parts.Contains("roads") || parts.Contains("road" + (i + 1)))
                     foreach (int way in new[] { 1, -1 }) yield return Road(i, way);
             if (parts.Contains("sand")) yield return Sand();
+            if (parts.Contains("tremble")) yield return Tremble();
             for (int i = 0; i < _run.jobs.All.Length; i++)
                 if (parts.Contains("jobs") || parts.Contains("job" + (i + 1))) yield return Whole(i);
             Time.timeScale = 1f;
