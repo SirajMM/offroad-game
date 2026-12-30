@@ -126,15 +126,21 @@ namespace Offroad
             var step = new WaitForFixedUpdate();
             Transform t = _truck.transform, r = Trailer.transform;
             CargoState had = null;
-            Vector3 was = Vector3.zero, spun = Vector3.zero;
+            Vector3 was = Vector3.zero;
+            List<float> shakes = new List<float>(), rolls = new List<float>();
             while (pilot.Clock < 500f && pilot.Stuck < 25f && (!pilot.Tows || Trailer.Locked && r.up.y > 0.5f) && !(trip.Arrived = there()))
             {
                 pilot.Steer();
                 yield return step;
                 if (_truck.Speed < 0.8f) trip.Slow += Time.fixedDeltaTime;
                 CargoState cargo = _run.Delivery.State;
-                if (cargo == null && had != null) Debug.Log($"DRIVECHECK the cargo is gone: lost {had.Lost} {string.Join(" ", typeof(CargoState).GetFields(System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Select(f => $"{f.Name} {f.GetValue(had):0.00}"))}, {had.Condition * 100f:0} % whole, strain {had.Strain:0.00}, {pilot.Clock:0.0} s, trailer at {r.position}, moving {was} and now {Trailer.Body.linearVelocity}, turning {spun} and now {Trailer.Body.angularVelocity}, {Trailer.NoseUp:0} degrees up, leaning {trip.Lean:0}, truck {_truck.Speed:0.0} m/s, wheels down {Enumerable.Range(0, Trailer.WheelCount).Count(i => Trailer.Wheels[i].Grounded)}, gap {Trailer.Gap:0.000}");
-                (had, was, spun) = (cargo, Trailer.Body.linearVelocity, Trailer.Body.angularVelocity);
+                // What is pushed sideways where the cargo lies, step by step, for when it is lost.
+                Vector3 now = Trailer.Body.GetPointVelocity(r.TransformPoint(0f, 1.3f, 0f));
+                shakes.Add(Vector3.Dot((now - was) / Time.fixedDeltaTime - Physics.gravity, r.right) / 9.81f);
+                rolls.Add(r.InverseTransformDirection(Trailer.Body.angularVelocity).z);
+                if (shakes.Count > 40) { shakes.RemoveAt(0); rolls.RemoveAt(0); }
+                if (cargo == null && had != null) Debug.Log($"DRIVECHECK the cargo is gone, {trip.Worst}; sideways in the last steps, g: {string.Join(" ", shakes.Select(g => g.ToString("0.0")))}; rolling, rad/s: {string.Join(" ", rolls.Select(g => g.ToString("0.00")))}");
+                (had, was) = (cargo, now);
                 if (cargo != null && (cargo.Strain > trip.Strain || cargo.Condition < trip.Whole - 0.1f))
                 {
                     Vector3 p = r.position;
