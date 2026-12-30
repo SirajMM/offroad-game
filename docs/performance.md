@@ -236,8 +236,17 @@ here the mean of three runs with nothing else of ours beside them.
 - **The ground last, without its depth first, is not enough:** the hills no longer hide the trees behind them. With today's look that cost 15 to 17 % more in the forest.
 - **Near trees before far ones gained nothing** and was taken out again.
 - **What the parts cost on this computer:** the new truck 0.6 to 1.2 ms, everything else up to 0.6 ms each. Today's trees cost up to 2 ms more than the new ones.
-- **Open:** the phone. Its graphics chip works in tiles and may gain more or less, and the corners of the ground are worked out twice there too. On the virtual phone the pictures are the same as well; its
-  times say nothing. Today's look was not changed.
+- Today's look was not changed.
+
+**On the phone the gain is not proven.** Galaxy S23 Ultra, app 21, the same evening ([all lines](results/2026-12-30-galaxy-s23-ultra-app-21.txt)):
+
+| | |
+|---|---|
+| The picture | The same: at most 0.0002 % of the points differ |
+| Test `order`, ground first to chosen way, middle of nine rounds | Field -3 %, forest road -4 %, ridge +3 %, forest +1 %, canyon +9 %. Android moved the clock between 220 and 615 MHz meanwhile, so these differences say nothing |
+| The first six minutes of the same deliveries, app 19 to app 21 | 59.7 to 59.8 pictures a second; graphics time 14.0 to 13.9 ms, at a clock that was 5 % lower on average |
+
+It is not slower in play, and may do about 5 % less work, but work and clock hang together, so that is no proof either. It stays on trial. To know, both ways have to be drawn at one fixed clock, or by turns for much longer.
 
 ## Measured on a computer
 

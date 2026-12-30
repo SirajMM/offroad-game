@@ -383,4 +383,4 @@ Price: a step takes 0.1 to 0.14 ms longer in the editor, 0.08 to 0.09 ms on a Ga
 | URP's own depth priming | Its code leaves it out as soon as MSAA is on, and we use MSAA. It would also draw every tree twice, not only the ground |
 | Near trees before far ones | Tried, gained nothing, taken out again |
 
-Price: the corners of the ground are worked out twice. Whether it helps on the tiles of a phone's graphics chip has to be measured there before it becomes the usual way.
+Price: the corners of the ground are worked out twice. On a Galaxy S23 Ultra the picture is the same, but no gain could be shown, so it does not become the usual way yet.
