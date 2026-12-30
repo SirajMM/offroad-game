@@ -51,7 +51,7 @@ namespace Offroad
 
         private void FixedUpdate()
         {
-            if (use.Trailer != _trailer)
+            if (!ReferenceEquals(use.Trailer, _trailer)) // Unity calls one that was taken away the same as none
             {
                 _trailer = use.Trailer;
                 _ear = _trailer != null ? new TrailerEar() : null;
