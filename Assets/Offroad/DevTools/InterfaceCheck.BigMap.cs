@@ -9,6 +9,7 @@ using Offroad.Saving;
 using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.Profiling;
+using Object = UnityEngine.Object;
 
 namespace Offroad
 {
@@ -20,7 +21,7 @@ namespace Offroad
     internal partial class InterfaceCheck
     {
         private int _steps, _bare;
-        private float _lowest;
+        private float _lowest, _held;
 
         private WorldStream Stream => _screens.guide.stream;
         private Land Ground => _screens.guide.land;
@@ -55,13 +56,15 @@ namespace Offroad
             // Over to the large one, by the line in the settings.
             yield return Tap(Texts.Settings);
             yield return Tap(Texts.TrialPlace);
-            yield return Shot("big-map-0-settings");
-            long before = Profiler.GetTotalAllocatedMemoryLong();
+            yield return Photo("big-map-0-settings");
+            yield return Held();
+            float before = _held;
             var clock = System.Diagnostics.Stopwatch.StartNew();
             yield return Change(1);
             double seconds = clock.Elapsed.TotalSeconds;
+            yield return Held();
             Report("big map: chosen in the settings, the game starts anew on the large map, at its menu", Ground.IsLarge && Stream != null && _screens.Now == Shown.Menu && Button(Texts.Continue) == null && Work.Delivery.Money == 0,
-                $"{Ground.Id}, {_screens.Now}, {seconds:0.0} s from the finger to the menu, {(Profiler.GetTotalAllocatedMemoryLong() - before) / 1048576f:0} MB more than the usual map, {Stream.Pieces} squares with {Stream.Vertices / 1000} thousand points");
+                $"{Ground.Id}, {_screens.Now}, {seconds:0.0} s from the finger to the menu, {_held:0} MB in use, {before:0} on the usual map, {Stream.Pieces} squares with {Stream.Vertices / 1000} thousand points");
             Report("big map: the usual progress is untouched on the disk", File.ReadAllText(FileOf("progress")) == usual, "");
             yield return Tap(Texts.Settings);
             yield return Tap(Texts.TrialPlace);
@@ -74,14 +77,21 @@ namespace Offroad
             yield return Tap(Texts.NewGame);
             yield return Drive(1f, 2f);
 
+            clock.Restart();
+            Land.CreateWide(Object.FindFirstObjectByType<TestTrack>().grounds.Copy());
+            seconds = clock.Elapsed.TotalSeconds;
+            clock.Restart();
+            new MapPicture(Ground).Free();
+            Report("big map: what loading takes is known", true, $"numbers of the land {seconds:0.0} s, picture of the map {clock.Elapsed.TotalSeconds:0.0} s");
+
             // The depot.
             Job job = Work.jobs.All[0];
             Vector3 at = _screens.truck.transform.position;
             Report("big map: the truck stands at the depot, on the ground", job.From.Near(at.x, at.z) && Mathf.Abs(_screens.truck.Speed) < 0.05f && Stands(), $"at {at:0.0}");
-            yield return Shot("big-map-1-depot");
+            yield return Photo("big-map-1-depot");
             yield return Tap("Job");
             yield return Pick(Map.List, job.Name);
-            yield return Shot("big-map-2-map");
+            yield return Photo("big-map-2-map");
             string says = Says(Map);
             yield return Tap(Texts.TakeJob);
             Report("big map: its one job is in the list, with its pay", Work.jobs.All.Length == 1 && Work.Delivery.Job == job && Has(says, Say.Money(job.Pay)), $"{job.Name}, {job.Pay} and {job.Bonus}, {job.Distance:0} m");
@@ -94,8 +104,9 @@ namespace Offroad
             _lowest = float.MaxValue;
             yield return Roll(job.To, 0.3f, 8f);
             yield return Costs("the large map", job.To);
+            yield return Garbage();
             yield return Roll(job.To, 0.35f, 8f);
-            yield return Shot("big-map-3-on-the-way");
+            yield return Photo("big-map-3-on-the-way");
             at = _screens.truck.transform.position;
             _screens.input.Recover();
             yield return Drive(4f, 2f);
@@ -119,7 +130,7 @@ namespace Offroad
             // The rest of the way, and the pay.
             yield return Roll(job.To, 1f, 8f);
             Report("big map: there was ground under the truck all the way", _bare == 0 && _steps > 5000 && _lowest > 0f, $"{_steps} steps, {_bare} without ground, its middle at least {_lowest:0.0} m above the land");
-            yield return Shot("big-map-4-goal");
+            yield return Photo("big-map-4-goal");
             yield return Tap("Load");
             yield return Drive(6f, 4f);
             for (int i = 0; i < 3; i++) yield return null;
@@ -146,10 +157,14 @@ namespace Offroad
             // Back to the usual map.
             yield return Tap(Texts.Settings);
             yield return Tap(Texts.TrialPlace);
+            Report("big map: a whole visit has not changed a letter of the usual progress", File.ReadAllText(FileOf("progress")) == usual, $"{usual.Length} letters");
+            clock.Restart();
             yield return Change(0);
-            Report("big map: back on the usual map", !Ground.IsLarge && Stream == null && _screens.Now == Shown.Menu && Button(Texts.Continue) != null, Ground.Id);
+            seconds = clock.Elapsed.TotalSeconds;
+            Report("big map: back on the usual map", !Ground.IsLarge && Stream == null && _screens.Now == Shown.Menu && Button(Texts.Continue) != null, $"{Ground.Id}, {seconds:0.0} s from the finger to the menu");
             Same("its progress is as it was left", left, old);
-            Report("big map: not a letter of its file has changed", File.ReadAllText(FileOf("progress")) == usual, "");
+            _screens.save.SaveNow();
+            usual = File.ReadAllText(FileOf("progress"));
             string large = File.ReadAllText(FileOf("progress-large-map"));
 
             // The save of the large map was cut off while it was written, and lies there in half beside the one before it.
@@ -176,11 +191,71 @@ namespace Offroad
             (TyreTrial.Wanted, RouteRuts.Wanted) = (tyres, ruts);
         }
 
+        /// <summary>What coming and going squares leave behind: the squares follow a traveller along the road or stay, by turns, while the truck and time stand still.</summary>
+        private IEnumerator Garbage()
+        {
+            const float speed = 20f, turn = 4f; // m/s, s
+            Route way = Ground.Routes[Ground.Routes.Length - 1];
+            var eye = new GameObject("Traveller").transform;
+            Transform truck = Stream.follow;
+            Time.timeScale = 0f;
+            way.Sample(400f, out float x, out _, out float z, out _, out _);
+            eye.position = new Vector3(x, 0f, z);
+            Stream.follow = eye;
+            Stream.Finish();
+            Stream.ForgetWorst();
+            double still = 0.0, moving = 0.0;
+            int stills = 0, movings = 0;
+            float along = 400f;
+            using (ProfilerRecorder garbage = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame"))
+                for (int i = 0; i < 8; i++)
+                {
+                    bool moves = i % 2 == 1;
+                    for (float until = Time.realtimeSinceStartup + turn; Time.realtimeSinceStartup < until;)
+                    {
+                        if (moves)
+                        {
+                            along += speed * Time.unscaledDeltaTime;
+                            way.Sample(along, out x, out _, out z, out _, out _);
+                            eye.position = new Vector3(x, 0f, z);
+                        }
+                        yield return null;
+                        if (moves) { moving += garbage.LastValue; movings++; } else { still += garbage.LastValue; stills++; }
+                    }
+                    while (Stream.Open > 0) yield return null;
+                }
+            double more = (moving - still / stills * movings) / 1024.0;
+            Report("big map: what coming and going squares leave behind is known", movings > 50 && Stream.Made > 20, $"{more / (along - 400f) * 100.0:0} KB of garbage for each 100 m, over {along - 400f:0} m at {speed * 3.6f:0} km/h, {Stream.Made} squares; {still / stills / 1024.0:0.0} KB in each picture without them; longest handing over {Stream.Worst:0.0} ms");
+            Stream.follow = truck;
+            Stream.Finish();
+            Object.Destroy(eye.gameObject);
+            Time.timeScale = 1f;
+        }
+
         private void Same(string what, Vector3 place, Job job)
         {
             float away = (_screens.truck.transform.position - place).magnitude;
             Report("big map: " + what, Work.Delivery.Money == 1230 && Work.Delivery.Done == 3 && Work.Best(Array.FindIndex(Work.jobs.All, j => j.Id == "fuel-drill")) == 640 && Work.Delivery.Job?.Id == job.Id && away < 0.05f,
                 $"{Work.Delivery.Money}, {Work.Delivery.Done} done, job {Work.Delivery.Job?.Id}, {away * 100f:0.0} cm away");
+        }
+
+        private IEnumerator Held()
+        {
+            yield return Resources.UnloadUnusedAssets();
+            GC.Collect();
+            yield return null;
+            _held = Profiler.GetTotalAllocatedMemoryLong() / 1048576f;
+        }
+
+        /// <summary>A picture from the driver's usual camera. The streamed trees are ordered for the picture that comes next, so for this one they are ordered once more.</summary>
+        private IEnumerator Photo(string name)
+        {
+            float time = Time.timeScale;
+            Time.timeScale = 0f;
+            yield return Wait(0.5f);
+            if (Stream != null) Stream.forest.Draw();
+            _screen.Snap(name);
+            Time.timeScale = time;
         }
 
         /// <summary>Presses the line for the map, and waits until the game is there again.</summary>

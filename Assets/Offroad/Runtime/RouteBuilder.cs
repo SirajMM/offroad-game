@@ -62,7 +62,11 @@ namespace Offroad
         private Material Paint(int route)
         {
             if (route < _look.signs.Length) return _look.signs[route];
-            if (_further == null) _further = new Material(_look.signs[0]) { name = "Sign, further route", color = RouteColors.Of(route) };
+            if (_further != null) return _further;
+            _further = new Material(_look.signs[0]) { name = "Sign, further route" };
+            Color paint = RouteColors.Of(route) * 0.6f; // darker than on the map, as the others are
+            paint.a = 1f;
+            _further.SetColor("_BaseColor", paint);
             return _further;
         }
 

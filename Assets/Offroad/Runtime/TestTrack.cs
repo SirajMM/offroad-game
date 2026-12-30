@@ -113,8 +113,9 @@ namespace Offroad
             WorldStream stream = null;
             if (_land.IsLarge)
             {
-                // Beside the hut, facing the road out of the depot.
-                truck.transform.SetPositionAndRotation(new Vector3(jobs.Stops[0].X, 1.8f, jobs.Stops[0].Z), Quaternion.Euler(0f, 90f, 0f));
+                // Beside the hut, facing the side on which the long way leaves the field.
+                Route way = _land.Routes[_land.Routes.Length - 1];
+                truck.transform.SetPositionAndRotation(new Vector3(jobs.Stops[0].X, 1.8f, jobs.Stops[0].Z), Quaternion.Euler(0f, way.X[0] < jobs.Stops[0].X ? 270f : 90f, 0f));
                 stream = WorldStream.Begin(_land, Flat, look.land, truck.transform, WorldForest.Begin(new Planting(_land, ForestReach), look, _land.Grounds.Rock, truck.GetComponent<Winch>(), null));
                 stream.transform.SetParent(transform, false);
                 stream.forest.transform.SetParent(transform, false);

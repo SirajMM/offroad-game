@@ -18,7 +18,7 @@ MonoBehaviour:
       Name: Depot
       Kind: 0
       Route: 
-      X: -50
+      X: 2
       Z: -38
     - Id: far-camp
       Name: Far camp
