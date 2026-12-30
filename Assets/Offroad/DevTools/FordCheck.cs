@@ -38,7 +38,6 @@ namespace Offroad
                     LandMesh.Build(root, land, new Rect(-9000f, -9000f, 1f, 1f), track.look.land);
                     Scenery.Forest(root, land, track.look, new Vector2[0]);
                     foreach (WinchAnchor tree in root.GetComponentsInChildren<WinchAnchor>()) if (tree.transform.position.y < brook.Level + 0.35f) tree.gameObject.SetActive(false); // none in the water
-                    truck.GetComponent<TruckSetup>().SetLogs(0);
                     var wet = truck.gameObject.AddComponent<TruckInWater>();
                     wet.parts = Wading.Parts(track.vehicle.Copy());
                     wet.intake = new Vector3(0.6f, 0.7f, 2.6f);
@@ -82,7 +81,12 @@ namespace Offroad
                 {
                     yield return null;
                     float high = 0f;
-                    foreach (float h in picture.Ripples.Height) high = Mathf.Max(high, Mathf.Abs(h));
+                    Ripples waves = picture.Ripples; // the square is centred on the truck; under it the water has to make room, so only what runs away from it counts
+                    for (int i = 0; i < waves.Height.Length; i++)
+                    {
+                        float dx = (i % Ripples.Size - Ripples.Size / 2) * Ripples.Cell, dz = (i / Ripples.Size - Ripples.Size / 2) * Ripples.Cell;
+                        if (dx * dx + dz * dz > 36f) high = Mathf.Max(high, Mathf.Abs(waves.Height[i]));
+                    }
                     if (driver.Step < 300) standing = Mathf.Max(standing, high); else moving = Mathf.Max(moving, high);
                     float x = t.position.x - brook.X;
                     Vector3 p = t.position;
@@ -94,7 +98,7 @@ namespace Offroad
                 watch.Start();
                 for (int i = 0; i < 200; i++) picture.Ripples.Advance();
                 worst = (float)watch.Elapsed.TotalMilliseconds / 200f;
-                check.Report("before the truck comes the water is calm, then it is not", standing < 0.001f && moving > 0.02f && moving < 0.25f, $"{standing * 1000f:0.0} mm, then up to {moving * 100f:0} cm");
+                check.Report("before the truck comes the water is calm, then it is not", standing < 0.001f && moving > 0.01f && moving < 0.2f, $"{standing * 1000f:0.0} mm, then up to {moving * 100f:0} cm, 6 m and more from the middle of the truck");
                 check.Report("spray flies", picture.Thrown > 100, $"{picture.Thrown} drops");
                 check.Report("one step of the waves is worked out", worst > 0f, $"{worst:0.00} ms on this computer, 25 a second");
             }
