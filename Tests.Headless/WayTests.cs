@@ -32,6 +32,16 @@ internal static class WayTests
                 }
         check("with a trailer the way goes on forwards from every lay-by", wrong == "" && ways > 0, $"{ways} ways{wrong}");
 
+        // Which jobs a trailer that carries 4,536 kg can do: not the stone, and nothing up the sand. Down from there it can.
+        wrong = "";
+        foreach (Job j in jobs.All)
+        {
+            bool sand = j.To.Route >= 0 && land.Routes[j.To.Route].Ground == Ground.Sand;
+            if (j.With(land, 4536f) != (j.Cargo.Id == "stone-blocks" ? Towing.TooHeavy : sand ? Towing.TooSteep : Towing.Can)) wrong += " " + j.Id;
+        }
+        int can = Array.FindAll(jobs.All, j => j.With(land, 4536f) == Towing.Can).Length;
+        check("the trailer does six of the eight jobs: the stone is too heavy, and it does not get up the sand with a load", wrong == "" && can == 6, $"{can}{wrong}");
+
         // The place lies behind on the same road: a little way back is backed up, a long one driven round.
         Stop camp = Array.Find(jobs.Stops, s => s.Route == 0);
         Route road = land.Routes[0];

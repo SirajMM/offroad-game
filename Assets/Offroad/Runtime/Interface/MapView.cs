@@ -157,6 +157,7 @@ namespace Offroad
         public bool ShowsWay => _way != null;
         public Vector2 WayEnds => _way[_way.Length - 1];
         public TrailerSign Trailer => _trailer;
+        public RectTransform TrailerPlate => _trailerPlate.rectTransform;
         /// <summary>A place on the land, m, as a share of the piece fingers touch, from its lower left.</summary>
         public Vector2 Share(Vector2 metres) => new Vector2(0.5f, 0.5f) + (metres - _middle) * _scale / _size;
         /// <summary>What a place is marked with: none, picked up here, brought here, or the goal of the job under way.</summary>
@@ -344,9 +345,15 @@ namespace Offroad
             _trailerName.text = _trailer.Loaded ? Texts.TrailerWithCargo : Texts.Trailer;
             _trailerName.fontSize = 13f * _text;
             float wide = _trailerName.GetPreferredValues(_trailerName.text).x + 12f, high = 19f * _text, side = Sign * 0.5f + 3f;
-            var spot = new Rect(at.x + side, at.y - high * 0.5f, wide, high);
-            var left = new Rect(at.x - side - wide, spot.y, wide, high);
-            if (Covers(spot) && !Covers(left)) spot = left;
+            Rect spot = default;
+            for (int i = 0; i < 4; i++) // right, left, below, above
+            {
+                var here = new Rect(at.x + (i == 0 ? side : i == 1 ? -side - wide : -wide * 0.5f), at.y + (i < 2 ? -high * 0.5f : i == 2 ? side : -side - high), wide, high);
+                if (i == 0) spot = here;
+                if (!OnLand(here) || Covers(here)) continue;
+                spot = here;
+                break;
+            }
             _taken.Add(spot);
             Ui.At(_trailerPlate, spot.x, spot.y, wide, high);
             Ui.At(_trailerName, 0f, 0f, wide, high);
@@ -360,7 +367,6 @@ namespace Offroad
             m.Name.fontSize = 13f * _text;
             float wide = m.Name.GetPreferredValues(m.Stop.Name).x + 12f, high = 19f * _text, off = Spot * 0.5f + 6f, side = Sign * 0.5f + 3f;
             bool sign = m.Sign.gameObject.activeSelf;
-            Vector2 a = On(new Vector2(_low.x - Around, _high.y + Around)), b = On(new Vector2(_high.x + Around, _low.y - Around));
             Rect best = default;
             for (int n = 0; n < 12; n++) // first where it covers no road either
             {
@@ -369,13 +375,20 @@ namespace Offroad
                 float y = i < 2 ? -high * 0.5f : i == 2 ? off : i == 3 ? -(sign ? Post + Sign * 0.5f + 3f : off) - high : -Post - high * 0.5f;
                 var spot = new Rect(m.At.x + x, m.At.y + y, wide, high);
                 if (n == 0) best = spot;
-                if (spot.xMin < a.x || spot.xMax > b.x || spot.yMin < a.y || spot.yMax > b.y || Covers(spot) || (n < 6 && OnRoad(spot))) continue;
+                if (!OnLand(spot) || Covers(spot) || (n < 6 && OnRoad(spot))) continue;
                 best = spot;
                 break;
             }
             _taken.Add(m.Label = best);
             Ui.At(m.Plate, best.x, best.y, wide, high);
             Ui.At(m.Name, 0f, 0f, wide, high);
+        }
+
+        /// <summary>No further out than what is seen of the land when the map opens.</summary>
+        private bool OnLand(Rect spot)
+        {
+            Vector2 a = On(new Vector2(_low.x - Around, _high.y + Around)), b = On(new Vector2(_high.x + Around, _low.y - Around));
+            return spot.xMin >= a.x && spot.xMax <= b.x && spot.yMin >= a.y && spot.yMax <= b.y;
         }
 
         private bool OnRoad(Rect spot)

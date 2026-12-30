@@ -138,7 +138,18 @@ namespace Offroad
         private TrailerController Trailer => trailer != null ? trailer.Trailer : null;
 
         /// <summary>Whether this job would be loaded onto the trailer now.</summary>
-        public bool Suits(Job job) => ToTrailer && job != null && Trailer != null && Trailer.Locked && job.Cargo.Mass <= Trailer.spec.MostLoad;
+        public bool Suits(Job job) => Hooked && job != null && job.With(land, Trailer.spec.MostLoad) == Towing.Can;
+
+        /// <summary>There is a trailer, and it takes the cargo of jobs.</summary>
+        public bool TrailerForJobs => ToTrailer && Trailer != null;
+
+        private bool Hooked => TrailerForJobs && Trailer.Locked;
+
+        /// <summary>Why the job under way goes onto the truck though the trailer is there; Can when it does not.</summary>
+        public Towing Against => Hooked && Delivery.Job != null && !OnTrailer ? Delivery.Job.With(land, Trailer.spec.MostLoad) : Towing.Can;
+
+        /// <summary>The same for any job, before it is taken. Can when there is no trailer for jobs.</summary>
+        public Towing Hinders(Job job) => TrailerForJobs ? job.With(land, Trailer.spec.MostLoad) : Towing.Can;
 
         /// <summary>Where that which carries the cargo is, and how fast. Without its truck a trailer counts as driven off.</summary>
         private (Vector3 At, float Speed) Carrier(bool towed)

@@ -55,7 +55,15 @@ namespace Offroad.Core
         public float Distance; // m, by road with the cargo
         public float Par;      // s, on time
         public int Pay, Bonus; // the bonus is for being on time
+
+        /// <summary>Whether a trailer can do it, else why not.</summary>
+        /// <param name="most">What it may carry, kg.</param>
+        public Towing With(Land land, float most)
+            => Cargo.Mass > most ? Towing.TooHeavy : To.Route >= 0 && !land.Routes[To.Route].UpWithTrailer ? Towing.TooSteep : Towing.Can;
     }
+
+    /// <summary>Whether a job can be done with the trailer: yes; its cargo is too heavy for it; or the truck does not pull it up to the goal. From up there it goes down.</summary>
+    public enum Towing { Can, TooHeavy, TooSteep }
 
     /// <summary>The places, the roads between them and the jobs.</summary>
     public class Jobs

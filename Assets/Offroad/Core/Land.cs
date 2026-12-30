@@ -96,7 +96,7 @@ namespace Offroad.Core
                 new Route("Sand Pit Climb", "Loose sand and a 30 % climb", new[]
                 {
                     70f, 118f, 98f, 116f, 128f, 108f, 160f, 116f, 188f, 138f, 200f, 170f, 184f, 200f, 154f, 206f, 124f, 194f, 98f, 178f, 70f, 176f,
-                }) { Id = "sand-pit", Width = 4.4f, MaxGrade = 0.33f, Ground = Ground.Sand, Roughness = 0.06f, Stops = new[] { new LayBy(160f, 18f, 1) } },
+                }) { Id = "sand-pit", Width = 4.4f, MaxGrade = 0.33f, Ground = Ground.Sand, Roughness = 0.06f, UpWithTrailer = false, Stops = new[] { new LayBy(160f, 18f, 1) } },
             };
         }
 

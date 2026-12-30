@@ -65,6 +65,57 @@ namespace Offroad
             Report("on the hook there is no sign", _use.Trailer.Locked && !shown && !Map.View.Trailer.Shown && !Plate(Texts.Trailer), $"small map {shown}, map page {Map.View.Trailer.Shown}");
             yield return Tap("Back");
 
+            // What the trailer cannot do is said before the job is taken, and again before anything is loaded.
+            Job up = All.First(j => j.Id == "fuel-drill"), stone = All.First(j => j.Id == "stone-depot"), logs = All.First(j => j.Id == "logs-depot");
+            yield return Tap("Map");
+            if (!Map.Jobs) yield return Tap(Texts.Jobs);
+            yield return Pick(Map.List, up.Name);
+            bool steep = Map.Facts.Contains(Texts.SteepForTrailer);
+            yield return Snap("24-trailer-not", true);
+            yield return Pick(Map.List, stone.Name);
+            bool heavy = Map.Facts.Contains(Texts.HeavyForTrailer);
+            yield return Pick(Map.List, logs.Name);
+            yield return Pick(Map.List, All.First(j => j.Id == "samples-radio").Name);
+            Report("and that the empty trailer needs little air to get up the sand", Map.Facts.Contains(Texts.SoftForTrailer), Map.Facts.Replace('\n', ' '));
+            yield return Pick(Map.List, logs.Name);
+            Report("the map page says which jobs are not for the trailer, and why", steep && heavy && !Map.Facts.Contains(Texts.SteepForTrailer) && !Map.Facts.Contains(Texts.HeavyForTrailer), $"steep {steep}, heavy {heavy}");
+            yield return Tap("Back");
+            foreach (Job sample in new[] { up, stone })
+            {
+                Stop from = sample.From;
+                float heading = 270f;
+                if (from.Route >= 0)
+                {
+                    land.Routes[from.Route].Sample(from.Along, out _, out _, out _, out float dx, out float dz);
+                    heading = Mathf.Atan2(dx, dz) * Mathf.Rad2Deg;
+                }
+                if (_use.Trailer.Coupled) _use.Trailer.Uncouple();
+                _use.Trailer.PutDown(new Vector3(-50f, 0f, 150f), 0f);
+                _screens.truck.MoveTo(new Vector3(from.X, land.Height(from.X, from.Z), from.Z), heading);
+                run.Moved();
+                yield return Drive(3f, 2f);
+                _use.Trailer.StandBehind(_screens.truck, TrailerBuilder.Hitch, 0.05f);
+                yield return Drive(2f, 2f);
+                _use.Trailer.Couple(_screens.truck, TrailerBuilder.Hitch);
+                yield return Drive(3f, 2f);
+                run.Take(sample);
+                yield return Drive(0.5f);
+                bool says = Reads(sample == up ? Texts.TooSteepUp : Texts.AtTruck);
+                run.Handle();
+                yield return Drive(6f, 2f);
+                Report($"{sample.Cargo.Name}: the card says it before loading, and the truck is loaded", _use.Trailer.Locked && says && !run.OnTrailer && run.Delivery.HasCargo && _use.Trailer.Load == 0f && _screens.truck.load > 0f, $"says {says}, on the truck {_screens.truck.load:0} kg, on the trailer {_use.Trailer.Load:0}");
+                run.GiveUp();
+            }
+            if (_use.Trailer.Coupled) _use.Trailer.Uncouple();
+            _use.Trailer.PutDown(new Vector3(-50f, 0f, 150f), 0f);
+            _screens.truck.MoveTo(new Vector3(0f, 0f, -38f), 270f);
+            run.Moved();
+            yield return Drive(3f, 2f);
+            _use.Trailer.StandBehind(_screens.truck, TrailerBuilder.Hitch, 0.05f);
+            yield return Drive(2f, 2f);
+            _use.Trailer.Couple(_screens.truck, TrailerBuilder.Hitch);
+            yield return Drive(3f, 2f);
+
             // To the start of a road: the trailer stays, the player is told, and the sign is back.
             Vector2 before = Trailer2;
             _said = "";
@@ -95,6 +146,8 @@ namespace Offroad
                 yield return Snap(where == "field" ? "25-trailer-left-field" : "26-trailer-left-road", where != "field");
                 yield return Tap("Map");
                 Report($"the map page says that the cargo is on it and shows the way ({where})", Map.View.Trailer.Loaded && Plate(Texts.TrailerWithCargo) && Map.View.ShowsWay && Vector2.Distance(Map.View.WayEnds, Trailer2) < 2f, "");
+                Rect plate = OnScreen(Map.View.TrailerPlate);
+                Report($"its name is all to be read ({where})", InView(Trailer2) && plate.xMin >= 0f && plate.xMax <= OnScreen(Map.View.TrailerPlate.parent.parent as RectTransform).xMax && plate.xMax <= OnScreen(Map.List.View).xMin && plate.yMin >= 0f, $"{plate}");
                 yield return Snap(where == "field" ? "27-trailer-map-field" : "28-trailer-map-road", where != "field");
                 yield return Tap(Texts.Routes);
                 Report($"no start of a road without the cargo, and it says why ({where})", Map.Facts.Contains(Texts.HookFirst) && !_screens.guide.GoTo(1), Map.Facts.Replace('\n', ' '));

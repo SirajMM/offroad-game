@@ -46,7 +46,10 @@ namespace Offroad
             /// <summary>Of a picture where the wheels of the trailer are furthest beside the road, and how far they were in the last one, m.</summary>
             public string Name;
             public float Seen = 0.2f;
-            public string Text => $"{Clock:0} s, folded up to {Fold:0} degrees, trailer leaning up to {Lean:0} and climbing up to {Nose:0}, its wheels up to {Beside:0.0} m beside the road, those of the truck {Truck:0.0} m, {Slow:0} s slower than walking";
+            /// <summary>What the cargo felt at worst, where 1 is all it stands, and where that was.</summary>
+            public float Strain, Whole = 1f;
+            public string Worst = "";
+            public string Text => $"{Clock:0} s, folded up to {Fold:0} degrees, trailer leaning up to {Lean:0} and climbing up to {Nose:0}, its wheels up to {Beside:0.0} m beside the road, those of the truck {Truck:0.0} m, {Slow:0} s slower than walking{(Strain > 0f ? $", cargo strained up to {Strain:0.00} {Worst}" : "")}";
         }
 
         /// <param name="what">Nothing for all of it; else "room", "roads", "jobs", "sand", "road1" to "road4" or "job1" to "job8", several with a plus.</param>
@@ -115,21 +118,31 @@ namespace Offroad
                 _land.Routes[road].Sample(on.Along, out _, out _, out _, out float dx, out float dz);
                 ahead = Vector3.Dot(_truck.transform.forward, new Vector3(dx, 0f, dz)) > 0f ? 1 : -1;
             }
-            return new JobPilot(_truck, _run, p.x, p.z, road, on.Along, to, road < 0 ? 0 : ahead) { Tows = true };
+            return new JobPilot(_truck, _run, p.x, p.z, road, on.Along, to, road < 0 || !Trailer.Locked ? 0 : ahead) { Tows = Trailer.Locked };
         }
 
         private static IEnumerator Drive(JobPilot pilot, Func<bool> there, Trip trip)
         {
             var step = new WaitForFixedUpdate();
             Transform t = _truck.transform, r = Trailer.transform;
-            while (pilot.Clock < 500f && pilot.Stuck < 25f && Trailer.Locked && r.up.y > 0.5f && !(trip.Arrived = there()))
+            while (pilot.Clock < 500f && pilot.Stuck < 25f && (!pilot.Tows || Trailer.Locked && r.up.y > 0.5f) && !(trip.Arrived = there()))
             {
                 pilot.Steer();
                 yield return step;
+                if (_truck.Speed < 0.8f) trip.Slow += Time.fixedDeltaTime;
+                CargoState cargo = _run.Delivery.State;
+                if (cargo != null && (cargo.Strain > trip.Strain || cargo.Condition < trip.Whole - 0.1f))
+                {
+                    Vector3 p = r.position;
+                    Place at = _land.At(p.x, p.z);
+                    (trip.Strain, trip.Worst) = (Mathf.Max(trip.Strain, cargo.Strain), $"at {at.Along:0} m of {_land.Routes[at.Route].Name}, {_truck.Speed:0.0} m/s, trailer {Trailer.NoseUp:0} degrees up");
+                    if (cargo.Condition < trip.Whole - 0.1f) Debug.Log($"DRIVECHECK cargo {cargo.Condition * 100f:0} % whole, strain {cargo.Strain:0.00} {trip.Worst}, truck {Mathf.Asin(t.forward.y) * Mathf.Rad2Deg:0} degrees up, wheels down {Enumerable.Range(0, Trailer.WheelCount).Count(i => Trailer.Wheels[i].Grounded)}");
+                    trip.Whole = Mathf.Min(trip.Whole, cargo.Condition);
+                }
+                if (!pilot.Tows) continue;
                 trip.Fold = Mathf.Max(trip.Fold, Mathf.Abs(Mathf.DeltaAngle(t.eulerAngles.y, r.eulerAngles.y)));
                 trip.Lean = Mathf.Max(trip.Lean, Mathf.Abs(Mathf.Asin(Mathf.Clamp(r.right.y, -1f, 1f)) * Mathf.Rad2Deg));
                 trip.Nose = Mathf.Max(trip.Nose, Mathf.Abs(Mathf.Asin(Mathf.Clamp(r.forward.y, -1f, 1f)) * Mathf.Rad2Deg));
-                if (_truck.Speed < 0.8f) trip.Slow += Time.fixedDeltaTime;
                 for (int i = 0; i < Trailer.WheelCount; i++) trip.Beside = Mathf.Max(trip.Beside, Beside(Trailer.Under(i)));
                 if (trip.Name != null && trip.Beside > trip.Seen + 0.1f)
                 {
@@ -161,7 +174,7 @@ namespace Offroad
         private static IEnumerator Road(int number, int way)
         {
             Route road = _land.Routes[number];
-            float load = _run.jobs.All.Where(j => (j.From.Route == number || j.To.Route == number) && j.Cargo.Mass <= Trailer.spec.MostLoad).Max(j => j.Cargo.Mass), begin = way > 0 ? 2f : road.Length - 2f; // the trailer still on the flat field
+            float load = _run.jobs.All.Where(j => (j.From.Route == number || j.To.Route == number) && j.Cargo.Mass <= Trailer.spec.MostLoad).Max(j => j.Cargo.Mass) * (road.UpWithTrailer ? 1f : 0f), begin = way > 0 ? 2f : road.Length - 2f; // the trailer still on the flat field
             road.Sample(begin, out float x, out _, out float z, out float dx, out float dz);
             Prepare(road.Ground);
             yield return Stand(x, z, Mathf.Atan2(dx * way, dz * way) * Mathf.Rad2Deg);
@@ -211,9 +224,24 @@ namespace Offroad
                     }
                     road.Sample(way > 0 ? most : road.Length - most, out _, out float y0, out _, out _, out _);
                     road.Sample(way > 0 ? most + 6f : road.Length - most - 6f, out _, out float y1, out _, out _, out _);
-                    Debug.Log($"DRIVECHECK sand from its {(way > 0 ? "beginning" : "end")}, {SuspensionPreset.All[preset].Name} at {SuspensionPreset.All[preset].Pressure:0.0} bar, {(tows ? $"trailer with {behind:0} kg" : "no trailer")}, truck with {on:0} kg: came {most:0} of {road.Length:0} m in {pilot.Clock:0} s, {(y1 - y0) / 6f * 100f:0} % steep there");
+                    bool gets = most >= road.Length - 8f;
+                    _check.Report($"sand from its {(way > 0 ? "beginning" : "end")}, {SuspensionPreset.All[preset].Name} at {SuspensionPreset.All[preset].Pressure:0.0} bar, {(tows ? $"trailer with {behind:0} kg" : "no trailer")}, truck with {on:0} kg: {(gets ? "gets through" : "does not get up")}", gets == (preset == 3 && behind == 0f), $"came {most:0} of {road.Length:0} m in {pilot.Clock:0} s, {(y1 - y0) / 6f * 100f:0} % steep there");
                     _truck.load = 0f;
                 }
+            // From the lay-by on top, with what is fetched there, out by either end.
+            foreach (int way in new[] { 1, -1 })
+            {
+                float top = road.Stops[0].At, load = _run.jobs.All.Where(j => j.From.Route == number).Max(j => j.Cargo.Mass);
+                road.Sample(top, out float x, out _, out float z, out float dx, out float dz);
+                Prepare(Ground.Sand);
+                yield return Stand(x, z, Mathf.Atan2(dx * way, dz * way) * Mathf.Rad2Deg);
+                Trailer.SetLoad(load);
+                yield return Hold(2f);
+                var trip = new Trip();
+                yield return Drive(Pilot(_run.jobs.Stops.First(s => s.Route < 0), way), () => OnField(Trailer.transform.position), trip);
+                if (!trip.Arrived) Look($"towing-sand-{(way > 0 ? "end" : "beginning")}-stuck");
+                _check.Report($"from the drill site down to the {(way > 0 ? "end" : "beginning")} of the sand, {load:0} kg on the trailer", trip.Arrived && Trailer.Locked, $"{trip.Text}, hardest knock {_bumps.Hardest:0.0} kNs into {_bumps.Into}");
+            }
             Trailer.SetLoad(0f);
         }
 
@@ -251,7 +279,7 @@ namespace Offroad
             if (paid && job.To.Route >= 0) { pilot = Pilot(depot); yield return Drive(pilot, () => OnField(Trailer.transform.position), trips[2]); }
             else trips[2].Arrived = paid;
             if (!trips.All(t => t.Arrived)) Look($"towing-job{number + 1}-stuck");
-            _check.Report($"job {number + 1} {job.Name}, {(towed ? "on the trailer" : "on the truck, with the trailer behind")}", can && loaded && paid && trips.All(t => t.Arrived) && whole > 0.85f && Trailer.Locked,
+            _check.Report($"job {number + 1} {job.Name}, {(towed ? "on the trailer" : "on the truck, with the trailer behind")}", can && loaded && paid && trips.All(t => t.Arrived) && whole > 0.85f && towed == (job.With(_land, Trailer.spec.MostLoad) == Towing.Can) && Trailer.Locked,
                 $"{job.From.Name} to {job.To.Name}, arrived {trips[0].Arrived}, loaded {loaded}, delivered {trips[1].Arrived} {whole * 100f:0} % whole after {clock:0} s of {job.Par:0}, paid {slip?.Total}, away {trips[2].Arrived}, hardest knock {_bumps.Hardest:0.0} kNs into {_bumps.Into}");
             for (int i = 0; i < 3; i++) if (trips[i].Clock > 0f) Debug.Log($"DRIVECHECK job {number + 1} {(i == 0 ? "there" : i == 1 ? "with the cargo" : "away")}: {trips[i].Text}");
             _run.GiveUp();

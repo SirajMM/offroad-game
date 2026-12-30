@@ -229,6 +229,9 @@ namespace Offroad
             string line = Say.With(Texts.JobLine, Say.Metres(job.Distance), Say.Money(job.Bonus), Say.Time(job.Par));
             bool closed = Closed && job != now.Job;
             _more.text = line + "\n" + (closed ? Say.With(Texts.CarryingJob, now.Job.Cargo.Name) : best > 0 ? Say.With(Texts.BestLine, Say.Money(best)) : Texts.NeverDriven);
+            Towing against = _run.Hinders(job); // on trial
+            bool up = _run.TrailerForJobs && job.From.Route >= 0 && !_map.land.Routes[job.From.Route].UpWithTrailer;
+            if (against != Towing.Can || up) _more.text += "\n" + (against == Towing.TooSteep ? Texts.SteepForTrailer : against == Towing.TooHeavy ? Texts.HeavyForTrailer : Texts.SoftForTrailer);
             _take.Close(closed ? Texts.UnloadFirst : null);
         }
 

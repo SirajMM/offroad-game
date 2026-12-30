@@ -42,11 +42,43 @@ The same test passes on a virtual phone.
 
 Not tried: deep mud, other routes, driving with other cargo than logs, the new tyres, ruts and soils together with it, a real phone.
 
+## Finding it, and the way
+
+- **Its sign.** While the trailer stands alone, the small map and the map page show where: a trailer in a ring, yellow with the cargo of a job on it, else white. On the small map it stays at the edge when it is
+  further away. On the hook there is none.
+- **The way** leads to a trailer that was left with the cargo, not to the goal: line, distance and mark in the picture. The goal has no pin on the small map until the cargo hangs on the hook again.
+- **Forwards only.** With a trailer on the hook the way shown never turns round on a road: it goes on to the other end and round the field. The time for the bonus is still that of the
+  short way with a truck.
+
+## Where there is room
+
+@@ROOM@@
+
+## Letting it go
+
+- It stands on its leg with its brakes on, and after a new start it is where it was, with its cargo, also on the steepest piece of forest road and ridge (test `save-parked`).
+- **Too steep:** loaded, with its nose up, it would fall onto its tail as soon as the ring is free. The game works out from its weight where that begins, says so 2 degrees before, and does not let go.
+- **On its tail** it can still come: RECOVER and GO TO START take the truck away without asking. UPRIGHT then sets it down and, with the hook within 1 m, hooks it up at once, because on the slope it would
+  fall again.
+- GO TO START is refused with cargo, wherever it lies. With an empty trailer the truck goes alone, and the player is told that the trailer came off and that the map shows it.
+
+## Choosing truck or trailer: for the owner
+
+Not decided. On trial it is the trailer when it hangs on the hook, without a question.
+
+1. **As on trial.** Whoever wants the truck loaded lets the trailer go first. No new button, and the card says before loading what will be loaded. But one who takes the empty trailer along cannot load the truck.
+2. **A question at the loading place.** With the trailer there, two buttons, TRUCK and TRAILER, instead of LOAD. Clear, but one more decision while driving, and one more place on a small screen. It would only
+   show where both can carry the cargo.
+3. **When the job is taken.** The map page asks, and shows distance, time and where the trailer stands for each. The way can then lead to the trailer first. The most to build, and the choice has to be kept in
+   the saved game.
+
 ## What is missing before a player can have it
 
-1. **Saying it: built,** see above (test `interface-trailer`). Whether it is understood while driving, only a player can say.
-2. **Choosing.** Whether the player chooses between truck and trailer. On trial it is the trailer when it is hooked up, without a question. Needs the owner's yes.
-3. **Turning round.** The way on from a lay-by may lead back, and a narrow road does not let a trailer turn. Each place needs room, or a way through; to be tried for all eight jobs.
-4. **Pay.** Whether both beds together may carry two loads, and what that pays. Needs the owner.
-5. **A trailer left with cargo** has no sign on the map.
+1. **Saying it: built,** see above (tests `interface-trailer`, `interface-trailer-sign`). Whether it is understood while driving, only a player can say.
+2. **Choosing,** see above. Needs the owner's yes.
+3. **Turning round: measured,** see above. @@OPEN@@
+4. **Pay.** Whether both beds together may carry two loads, and what that pays. Whether the time for the bonus should count the longer way with a trailer. Needs the owner.
+5. **A trailer left with cargo: built,** see above.
 6. **Switching the trailer off in the settings** while it carries: refused now.
+7. **A trailer where no truck gets** can only be fetched with the truck. One lost for good, down the slope of the ridge, comes back by a new game or by switching the setting off and on only when its place
+   makes no sense. A way to have it brought back, and what that costs, needs the owner.
