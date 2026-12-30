@@ -71,6 +71,7 @@ namespace Offroad
             if (Debug.isDebugBuild) // sound: until its cost is measured on a phone and the player can set how loud it is
             {
                 TruckSoundSource voice = AirSoundSource.Add(Camera.main).truck = TruckSoundSource.Add(truck, winch, run);
+                voice.land = land;
                 TrailerSoundSource.Add(input.trailer, voice);
             }
 
