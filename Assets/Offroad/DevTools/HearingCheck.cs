@@ -42,13 +42,12 @@ namespace Offroad
             var watch = voice.gameObject.AddComponent<StepWatch>();
             yield return new WaitForSeconds(3f);
             float usual = watch.Largest;
-            double loud = watch.Level;
+            double loud = watch.Level, bright = watch.Steps - watch.Level;
             watch.Forget();
             Options.Set(Option.View, (int)View.Cab);
             yield return new WaitForSeconds(3f);
             bool inside = follow.Now == View.Cab && voice.Inside && air.Now.Inside == 1f;
-            double seated = watch.Level;
-            float dull = watch.Largest;
+            double seated = watch.Level, dull = watch.Steps - watch.Level;
             for (int i = 0; i < 12; i++)
             {
                 Options.Set(Option.View, i % 2 == 0 ? (int)View.Behind : (int)View.Cab);
@@ -59,7 +58,7 @@ namespace Offroad
             yield return new WaitForSeconds(0.3f);
             check.Report("the view from the seat is heard from the seat, by engine and air, and left again", outside && inside && !voice.Inside && air.Now.Inside == 0f, $"{outside} {inside}");
             // Idling is mostly low tones, and those come in: duller, but about as loud. As the ear weighs it, it is quieter: CabSoundTests.
-            check.Report("it is duller there, and no jump in loudness", dull < usual * 0.6f && System.Math.Abs(seated - loud) < 4, $"at idle {loud:0.0} dB behind the truck, {seated:0.0} dB on the seat; largest step {usual:0.0000}, then {dull:0.0000}");
+            check.Report("it is duller there, and no jump in loudness", dull < bright - 3 && System.Math.Abs(seated - loud) < 4, $"at idle {loud:0.0} dB behind the truck, {seated:0.0} dB on the seat; the steps between samples against that {bright:0.0} dB, then {dull:0.0}");
             check.Report("changing the view does not crack", changing < usual * 1.3f, $"largest step to the sound card {changing:0.0000} in 13 changes, {usual:0.0000} before; {watch.Seen} samples seen");
             Object.Destroy(watch);
             Object.Destroy(trial.gameObject);
@@ -196,17 +195,24 @@ namespace Offroad
         public float Loudest { get; private set; }
         public int Seen { get; private set; }
         public double Level => 10 * System.Math.Log10(_sum / System.Math.Max(1, Seen) + 1e-14);
-        private double _sum;
+        /// <summary>The steps between samples on average, dB: the higher against <see cref="Level"/>, the more high tones there are.</summary>
+        public double Steps => 10 * System.Math.Log10(_steps / System.Math.Max(1, Seen) + 1e-14);
+        private double _sum, _steps;
         private readonly float[] _part = new float[4096];
 
-        public void Forget() { Largest = Loudest = 0f; Seen = 0; _sum = 0; }
+        public void Forget() { Largest = Loudest = 0f; Seen = 0; _sum = _steps = 0; }
 
         private void Update()
         {
             AudioListener.GetOutputData(_part, 0);
             for (int i = 0; i < _part.Length; i++)
             {
-                if (i > 0) Largest = Mathf.Max(Largest, Mathf.Abs(_part[i] - _part[i - 1]));
+                if (i > 0)
+                {
+                    float step = _part[i] - _part[i - 1];
+                    Largest = Mathf.Max(Largest, Mathf.Abs(step));
+                    _steps += step * step;
+                }
                 Loudest = Mathf.Max(Loudest, Mathf.Abs(_part[i]));
                 _sum += _part[i] * _part[i];
             }
