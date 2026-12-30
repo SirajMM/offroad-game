@@ -9,7 +9,7 @@ using Offroad.Core;
 internal static class BorderTests
 {
     // Who may touch the moving parts and the body. Everybody else reads TruckController.State.
-    private static readonly string[] Simulation = { "TruckController", "TruckController.Giving", "TruckController.Axles", "TrailerController", "TruckInWater", "Winch", "VehicleBuilder" };
+    private static readonly string[] Simulation = { "TruckController", "TruckController.Giving", "TruckController.Axles", "TrailerController", "InWater", "Winch", "VehicleBuilder" };
     // Reads the parts themselves, because it has to put them back exactly.
     private static readonly string[] Saves = { "GameSave" };
 

@@ -54,18 +54,29 @@ namespace Offroad.Core
             var parts = new WetPart[truck.Boxes.Length + truck.WheelCount];
             for (int i = 0; i < truck.Boxes.Length; i++)
                 parts[i] = new WetPart { Name = i < tight.Length ? tight[i].Item1 : "Box", Centre = truck.Boxes[i].Centre, Size = truck.Boxes[i].Size, Tight = i < tight.Length ? tight[i].Item2 : 0.3f };
-            float r = truck.Tyre.Radius;
             for (int w = 0; w < truck.WheelCount; w++)
             {
                 AxleSpec axle = truck.Axles[w / 2];
-                parts[truck.Boxes.Length + w] = new WetPart
-                {
-                    Name = "Wheel", Centre = new Point3(axle.TrackWidth * (w % 2 == 0 ? -0.5f : 0.5f), axle.MountHeight, axle.Z),
-                    Size = new Point3(truck.Tyre.Width, r * 2f, r * 2f), Tight = MathF.PI / 4f, // round, and full of air
-                };
+                parts[truck.Boxes.Length + w] = Wheel(truck.Tyre, new Point3(axle.TrackWidth * (w % 2 == 0 ? -0.5f : 0.5f), axle.MountHeight, axle.Z));
             }
             return parts;
         }
+
+        /// <summary>The same for a trailer: frame, bed and drawbar, then the wheels. Its bed is as open as that of the truck.</summary>
+        public static WetPart[] Parts(TrailerSpec trailer)
+        {
+            var tight = new[] { ("Frame", 0.35f), ("Bed", 0.08f), ("Drawbar", 0.35f) };
+            int boxes = trailer.Boxes.Length, wheels = trailer.Axles.Length * 2;
+            var parts = new WetPart[boxes + wheels];
+            for (int i = 0; i < boxes; i++) parts[i] = new WetPart { Name = i < tight.Length ? tight[i].Item1 : "Box", Centre = trailer.Boxes[i].Centre, Size = trailer.Boxes[i].Size, Tight = i < tight.Length ? tight[i].Item2 : 0.3f };
+            for (int w = 0; w < wheels; w++) parts[boxes + w] = Wheel(trailer.Tyre, new Point3(trailer.TrackWidth * (w % 2 == 0 ? -0.5f : 0.5f), trailer.MountHeight, trailer.Axles[w / 2]));
+            return parts;
+        }
+
+        private static WetPart Wheel(TyreConfig tyre, Point3 centre) => new WetPart
+        {
+            Name = "Wheel", Centre = centre, Size = new Point3(tyre.Width, tyre.Radius * 2f, tyre.Radius * 2f), Tight = MathF.PI / 4f, // round, and full of air
+        };
     }
 
     /// <summary>An engine that breathes water stops, and does not start again by itself.</summary>

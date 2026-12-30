@@ -98,22 +98,25 @@ namespace Offroad
             Object.Destroy(far.gameObject);
             Object.Destroy(beside.gameObject);
 
-            // In water. The trailer feels none yet.
+            // In water, both of them.
             var wet = _truck.gameObject.AddComponent<TruckInWater>();
             wet.parts = Wading.Parts(Object.FindFirstObjectByType<TestTrack>().vehicle.Copy());
             wet.intake = new Vector3(0.6f, 0.7f, 2.6f);
+            var towed = _trailer.gameObject.AddComponent<TrailerInWater>();
+            towed.parts = Wading.Parts(_trailer.spec);
             yield return Hitched(new Vector3(-50f, 0.3f, -20f), 0f);
             var pool = new GameObject("Water of the test").AddComponent<Waters>();
             pool.area = new Rect(-80f, -50f, 160f, 260f);
             pool.level = 0.76f;
             yield return Drive(roll, 6f);
             all = On();
-            check.Report("in 0.76 m of water the wheels lose what it lifts", _trailer.Locked && Mathf.Abs(all + wet.Lift - weight) < 0.01f * weight && wet.Lift > 0.05f * _body.mass * G, $"{all / G:0} kg on them, lifted {wet.Lift / G:0} of {weight / G:0} kg");
+            check.Report("in 0.76 m of water the wheels lose what it lifts", _trailer.Locked && Mathf.Abs(all + wet.Lift + towed.Lift - weight) < 0.01f * weight && wet.Lift > 0.05f * _body.mass * G && towed.Lift > 0.05f * _trailer.Body.mass * G, $"{all / G:0} kg on them, truck lifted by {wet.Lift / G:0} and trailer by {towed.Lift / G:0} of {weight / G:0} kg");
             yield return Drive(new DriverInput { Drive = 1f, AllWheelDrive = true, DiffLock = true }, 12f);
             check.Report("and it wades on with the trailer", _trailer.Locked && _truck.Speed > 1f && !_truck.EngineDead && Fold() < 6f, $"{_truck.Speed * 3.6f:0} km/h after 12 s");
             check.TakePicture("joined-2-together", t.position + new Vector3(9f, 3f, 4f), (t.position + r.position) * 0.5f + Vector3.up * 0.6f);
             Object.DestroyImmediate(pool.gameObject);
             Object.DestroyImmediate(wet);
+            Object.DestroyImmediate(towed);
 
             if (_truck.Ruts != null) yield return Ruts(check);
             check.Report("nothing was thrown about", !float.IsNaN(t.position.x) && !float.IsNaN(r.position.x) && t.up.y > 0.9f && r.up.y > 0.9f, $"upright {t.up.y:0.00} and {r.up.y:0.00}");

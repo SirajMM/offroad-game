@@ -9,7 +9,7 @@
   the water. So a stream pushes a standing truck, and both pull at the place where the part is.
 - The parts come from the description of the truck: its five boxes and its wheels. Lifted, the wheels carry less, and grip goes down by itself.
 - An engine that breathes water for half a second stops. Then nothing drives the truck; brake and steering stay. It runs again when it is dried.
-- `Runtime/Water`: `Waters`, a level surface over a rectangle, with a current; `TruckInWater`, which pushes the truck.
+- `Runtime/Water`: `Waters`, a level surface over a rectangle, with a current; `InWater`, which pushes a body on wheels, the truck (`TruckInWater`) and a trailer (`TrailerInWater`) in the same way.
 
 ## Where the values come from
 

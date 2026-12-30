@@ -23,6 +23,10 @@ internal static class WaterTests
         float all = parts.Sum(p => Wading.Lift(p, 1f)) / Mathx.Gravity, tyres = parts.Skip(parts.Length - 6).Sum(p => Wading.Lift(p, 1f)) / Mathx.Gravity;
         check("the wheels of the truck push away what six cylinders do", Math.Abs(tyres - 6f * MathF.PI * 0.55f * 0.55f * 0.4f * 1000f) < 5f, $"{tyres:0} kg, all parts together {all:0} kg");
 
+        WetPart[] towed = Wading.Parts(TrailerSpec.Cargo(VehicleTests.Heavy.Tyre));
+        float wheels = towed.Skip(towed.Length - 4).Sum(p => Wading.Lift(p, 1f)) / Mathx.Gravity;
+        check("the trailer has the same wheels, four of them, and a frame, a bed and a drawbar", towed.Length == 7 && Math.Abs(wheels - tyres * 4f / 6f) < 1f, $"{wheels:0} kg, all parts together {towed.Sum(p => Wading.Lift(p, 1f)) / Mathx.Gravity:0} kg");
+
         var engine = new DrownedEngine();
         for (int i = 0; i < 40; i++) engine.Step(true, 0.01f);
         engine.Step(false, 0.01f);

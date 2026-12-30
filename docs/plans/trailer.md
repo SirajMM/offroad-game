@@ -71,4 +71,4 @@ It climbs the 15 degree hill with the full load and is held there, moving 1 mm i
 - The old interface has only the key.
 - A model that looks like a trailer, with its lights, cable and hoses.
 - The cost on a phone: four more wheels, measured there.
-- Water: only the truck floats and is held back. Measured soils and the new tyres: the trailer still stands on today's.
+- Measured soils and the new tyres: the trailer still stands on today's.

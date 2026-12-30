@@ -39,6 +39,7 @@ namespace Offroad
         public event Action CameOff;
 
         public IReadOnlyList<Wheel> Wheels => _wheels;
+        public int WheelCount => _wheels.Length;
         public Rigidbody Body => _body;
         public float Load { get; private set; }
         public bool Coupled => _joint != null;
@@ -203,6 +204,9 @@ namespace Offroad
 
         /// <summary>Where the wheels leave ruts on the land, the same as for the truck, or null.</summary>
         public RutStore Ruts { get; set; }
+
+        /// <summary>How far a spring is pushed in, m.</summary>
+        public float Compression(int wheel) => _compression[wheel];
 
         /// <summary>Straight below a hub, on the tread, in the world.</summary>
         public Vector3 Under(int wheel) => transform.TransformPoint(Mount(wheel)) - transform.up * (spec.Suspension.Travel - _compression[wheel] + spec.Tyre.Radius);
