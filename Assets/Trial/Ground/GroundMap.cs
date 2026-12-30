@@ -198,7 +198,7 @@ namespace Offroad.Trial
             float broad = Land.Noise(x * 0.031f + 40f, z * 0.031f + 9f), middle = Land.Noise(x * 0.11f + 3f, z * 0.11f + 70f), fine = Land.Noise(x * 0.37f + 21f, z * 0.37f);
             float height = _land.Natural(x, z), dx = _land.Natural(x + 1f, z) - height, dz = _land.Natural(x, z + 1f) - height, slope = Mathf.Sqrt(dx * dx + dz * dz);
             bool field = x > _land.FlatMinX && x < _land.FlatMaxX && z > _land.FlatMinZ && z < _land.FlatMaxZ;
-            float plants = Smooth(-0.35f, 0.35f, broad * 0.75f + middle * 0.6f + fine * 0.35f + (field ? -0.02f : 0.22f));
+            float plants = Smooth(-0.35f, 0.35f, broad * 0.75f + middle * 0.6f + fine * 0.35f + (field ? Mathf.Lerp(0.22f, -0.02f, Smooth(Border, 12f, Inside(x, z))) : 0.22f));
             // Little grows on steep, high or trodden ground, and grass gets thin in the shade of firs.
             plants *= 1f - Smooth(0.55f, 0.95f, slope + fine * 0.1f);
             plants *= 1f - Land.Snow(x, height, z);
