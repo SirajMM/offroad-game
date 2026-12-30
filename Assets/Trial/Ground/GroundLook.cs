@@ -134,6 +134,8 @@ namespace Offroad.Trial
             Shader.SetGlobalTexture("_TrialMap", _map.Picture);
             Shader.SetGlobalVector("_TrialMapPlace", _map.Place);
             Shader.SetGlobalTexture("_TrialMore", _map.More);
+            Shader.SetGlobalTexture("_TrialEnds", _map.Ends);
+            Shader.SetGlobalVector("_TrialEndsPlace", _map.EndsPlace);
             Shader.SetGlobalTexture("_TrialBroad", GroundPictures.Broad(512));
             Shader.SetGlobalTexture("_TrialCrumbs", GroundPictures.Crumbs(512));
             float painted = Time.realtimeSinceStartup;
