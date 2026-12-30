@@ -48,12 +48,12 @@ namespace Offroad
                         Vector3 way = new Vector3(pull.x, 0f, pull.z).normalized, to = beside.Centre - from;
                         to.y = 0f;
                         through = Mathf.Max(through, beside.radius - Vector3.Cross(way, to).magnitude);
+                        turned[bends ? 1 : 0] = Vector3.Angle(Vector3.ProjectOnPlane(truck.transform.forward, Vector3.up), way);
                         if (winch.Corners > 0) towards = Vector3.Angle(way, to);
                     }
                 }
                 moved = truck.transform.position.z - before.z;
                 aside[bends ? 1 : 0] = truck.transform.position.x - before.x;
-                turned[bends ? 1 : 0] = Vector3.Angle(truck.transform.forward, Vector3.ProjectOnPlane(winch.Pull, Vector3.up));
                 winch.DrawCable();
                 Vector3 look = beside.transform.position + Vector3.up;
                 check.TakePicture(bends ? "winch-path-2-bent" : "winch-path-1-straight", look + new Vector3(-4.5f, 4.5f, 6.5f), look + new Vector3(-0.3f, -0.4f, -0.5f));
