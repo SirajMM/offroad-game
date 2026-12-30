@@ -52,7 +52,8 @@ internal static class TrailerTrembleTests
             }
             foreach (float[] force in new[] { spring, still })
             {
-                for (int l = 0; l < 2; l++) FreeWheels.Share(wheels[l].Grounded, wheels[l + 2].Grounded, ref force[l], ref force[l + 2]);
+                // On level ground the rocker never comes to its stop, so it halves the load.
+                for (int l = 0; l < 2; l++) if (wheels[l].Grounded && wheels[l + 2].Grounded) force[l] = force[l + 2] = 0.5f * (force[l] + force[l + 2]);
                 for (int l = 0; l < 4; l += 2)
                 {
                     float bar = SuspensionModel.AntiRollForce(t.Suspension, sprung, pushed[l], pushed[l + 1]);

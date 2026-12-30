@@ -50,10 +50,7 @@ internal static class TrailerTests
         float push = Pull(back, 0f, 3f);
         check("the same backwards", Math.Abs(push - 400f) < 25f && back[0].AngularSpeed < 0f, $"{push:0} N");
 
-        float front = 30000f, rear = 10000f;
-        FreeWheels.Share(true, true, ref front, ref rear);
-        bool even = front == 20000f && rear == 20000f;
-        FreeWheels.Share(true, false, ref front, ref rear);
-        check("the rocker shares the load of two axles, and does not carry a wheel in the air", even && front == 20000f && rear == 20000f, "");
+        float within = FreeWheels.Swing(0.14f, 0.10f, 0.031f), over = FreeWheels.Swing(0.20f, 0f, 0.031f), under = FreeWheels.Swing(0f, 0.20f, 0.031f);
+        check("the rocker pushes both springs in as far as each other, up to its stop", MathF.Abs(0.14f + within - (0.10f - within)) < 1e-6f && over == -0.031f && under == 0.031f, $"{within * 1000f:0} mm for wheels 4 cm apart");
     }
 }

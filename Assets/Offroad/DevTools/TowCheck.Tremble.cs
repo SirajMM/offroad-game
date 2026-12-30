@@ -133,7 +133,7 @@ namespace Offroad
                 for (int i = 0; i < wheels; i++)
                 {
                     Wheel w = Trailer.Wheels[i];
-                    float c = Trailer.Compression(i), bar = SuspensionModel.AntiRollForce(spec.Suspension, mass, Trailer.Compression(i / 2 * 2), Trailer.Compression(i / 2 * 2 + 1)) * (i % 2 == 0 ? 1f : -1f);
+                    float c = Trailer.Pushed(i), bar = SuspensionModel.AntiRollForce(spec.Suspension, mass, Trailer.Pushed(i / 2 * 2), Trailer.Pushed(i / 2 * 2 + 1)) * (i % 2 == 0 ? 1f : -1f);
                     float whole = w.Grounded ? SuspensionModel.Force(spec.Suspension, mass, c, (c - had[i]) / Time.fixedDeltaTime) : 0f, still = w.Grounded ? SuspensionModel.Force(spec.Suspension, mass, c, 0f) : 0f;
                     had[i] = c;
                     rows.Append(FormattableString.Invariant($",{(w.Grounded ? 1 : 0)},{w.Load:0},{still:0},{whole - still:0},{bar:0},{w.ForceLat:0},{Mathf.Atan2(w.VelLat, Mathf.Abs(w.VelLong)) * Mathf.Rad2Deg:0.00},{w.Sink:0.00000},{w.RutAhead:0.0000},{w.PushBack:0}"));
