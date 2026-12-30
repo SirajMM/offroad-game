@@ -316,6 +316,22 @@ namespace Offroad
                 Report(i == 0 ? "careful over the logs spares the cargo" : "flat out over the logs breaks some of it", i == 0 ? kept[0] > 0.95f && t.position.z > 35f : kept[1] < 0.95f && kept[1] < kept[0], $"{kept[i] * 100f:0} % whole, up to {fastest:0} km/h, got to z {t.position.z:0}");
                 run.GiveUp();
             }
+
+            // Given up half loaded, nothing of it stays on the truck.
+            _truck.MoveTo(new Vector3(job.From.X, 0f, job.From.Z), 90f);
+            run.Moved();
+            yield return Drive(parked, 0f, 3f);
+            float bare = body.mass;
+            run.Take(job);
+            run.Handle();
+            yield return Drive(parked, 0f, 2f);
+            Stage stage = run.Delivery.Stage;
+            float half = _truck.load;
+            var setup = FindFirstObjectByType<TruckSetup>();
+            run.GiveUp();
+            bool shown = FindObjectsByType<Transform>(FindObjectsSortMode.None).Any(p => p.IsChildOf(t) && (p.name.StartsWith("Crate") || p.name == "Straps"));
+            Report("given up while loading, the truck is empty again", stage == Stage.Loading && half > 100f && half < job.Cargo.Mass - 100f && _truck.load < 1f && Mathf.Abs(body.mass - bare) < 1f && !shown && setup.Carrying == null,
+                $"{half:0} of {job.Cargo.Mass:0} kg were on it, {_truck.load:0} kg after{(shown ? ", crates still to be seen" : "")}");
         }
 
         /// <summary>Drives at normal speed and reports how smoothly the phone draws it.</summary>
