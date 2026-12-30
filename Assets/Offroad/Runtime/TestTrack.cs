@@ -19,6 +19,8 @@ namespace Offroad
         public Work work;
         [Tooltip("What the ground does under a tyre.")]
         public GroundTypes grounds;
+        [Tooltip("Other parts for the truck, for the garage on trial. The game starts without them.")]
+        public TruckParts parts;
         private Land _land;
         private LoadingPage _loading;
 

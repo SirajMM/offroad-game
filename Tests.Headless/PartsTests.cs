@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Offroad.Core;
 
-/// <summary>Truck parts as data. The parts here are made up for the tests; the game has none yet.</summary>
+/// <summary>Truck parts as data. The parts here are made up for the tests; those of the game are in GaragePartsTests.</summary>
 internal static partial class Program
 {
     private static PartList MadeUpParts() => new PartList
@@ -25,7 +25,7 @@ internal static partial class Program
         Check("the made-up parts make sense", list.Problems().Count == 0, string.Join(", ", list.Problems()));
         var broken = new Action<PartList>[]
         {
-            l => l.All[0].Id = "Engine 1", l => l.All[0].Id = "gears-low", l => l.All[0].Name = " ", l => l.All[0].Slot = (PartSlot)9, l => l.All[0].Price = -1, l => l.All[0].Weight = float.NaN, l => l.All[0].Fits = null,
+            l => l.All[0].Id = "Engine 1", l => l.All[0].Id = "gears-low", l => l.All[0].Name = " ", l => l.All[0].Slot = (PartSlot)9, l => l.All[0].Price = -2, l => l.All[0].WeightSource = "a friend", l => l.All[0].Changes[0].Source = "http://no", l => l.All[0].Weight = float.NaN, l => l.All[0].Fits = null,
             l => l.All[0].Needs = "nothing", l => l.All[0].Needs = "engine-too-much", l => l.All[0].Changes = null, l => l.All[2].Changes = Array.Empty<PartChange>(), l => l.All[0].Changes[0] = null,
             l => l.All[0].Changes[0].Factor = float.NaN, l => l.All[0].Changes[0].Factor = 0f, l => l.All[0].Changes[0].Value = (PartValue)99, l => l.All[0].Changes[1].Value = PartValue.Torque, l => l.All = null, l => l.All[3] = null,
         };
