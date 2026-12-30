@@ -16,7 +16,7 @@ namespace Offroad
         /// Finds what jumps to and fro with every step: of three values in a row, how far the middle one is from the mean of its neighbours, halved. For a value
         /// that goes up and down by as much each step that is how far; for anything a body does by itself, slower than a few steps, next to nothing.
         /// </summary>
-        private class Jump
+        private class ToAndFro
         {
             private float _last, _before;
             private double _sum;
@@ -49,12 +49,14 @@ namespace Offroad
             ("wheels do not sink", s => s.SinkLoad *= 1e6f),
         };
 
-        /// <summary>D33: down the sand with 3.2 t, every step written down, as it is and with one suspect changed at a time.</summary>
-        private static IEnumerator Tremble()
+        /// <summary>D33: down the sand with 3.2 t, every step written down.</summary>
+        /// <param name="suspects">Also with one suspect changed at a time.</param>
+        private static IEnumerator Tremble(bool suspects)
         {
             TrailerSpec was = Trailer.spec;
             foreach ((string name, Action<TrailerSpec> change) in Suspects)
             {
+                if (!suspects && name != Suspects[0].Name) continue;
                 var spec = JsonUtility.FromJson<TrailerSpec>(JsonUtility.ToJson(was));
                 change(spec);
                 Trailer.spec = spec;
@@ -78,7 +80,7 @@ namespace Offroad
             TrailerSpec spec = Trailer.spec;
             int wheels = Trailer.WheelCount;
             JobPilot pilot = Pilot(_run.jobs.Stops.First(s => s.Route < 0), 1);
-            Jump side = new Jump(), roll = new Jump(), press = new Jump(), tilt = new Jump(), lateral = new Jump(), tilting = new Jump(), hook = new Jump(), sink = new Jump(), truck = new Jump();
+            ToAndFro side = new ToAndFro(), roll = new ToAndFro(), press = new ToAndFro(), tilt = new ToAndFro(), lateral = new ToAndFro(), tilting = new ToAndFro(), hook = new ToAndFro(), sink = new ToAndFro(), truck = new ToAndFro();
             var bySpeed = new Dictionary<int, (double Sum, int Count)>();
             Vector3 before = Vector3.zero;
             var rows = new StringBuilder("step,speed,noseup,sideways_g,roll,hook_x,hook_y,hook_z,truck_press");
@@ -135,7 +137,54 @@ namespace Offroad
                 + $"their difference tilts {tilt.Usual / 1000f:0.0} {tilt.Most / 1000f:0.0} kNm, sideways tyre force {lateral.Usual / 1000f:0.0} {lateral.Most / 1000f:0.0} kN tilts {tilting.Usual / 1000f:0.0} {tilting.Most / 1000f:0.0} kNm, hook sideways {hook.Usual / 1000f:0.0} {hook.Most / 1000f:0.0} kN, "
                 + $"sinking left against right {sink.Usual * 1000f:0.00} {sink.Most * 1000f:0.0} mm, wheels of the truck press {truck.Usual / 1000f:0.0} {truck.Most / 1000f:0.0} kN; {counted} steps");
             Debug.Log($"DRIVECHECK tremble, {name}: sideways by speed, g: {string.Join(", ", bySpeed.OrderBy(b => b.Key).Select(b => $"{b.Key} to {b.Key + 1} m/s {Math.Sqrt(b.Value.Sum / b.Value.Count):0.000} in {b.Value.Count} steps"))}; weight {body.mass:0} kg, middle {body.centerOfMass.y:0.00} m up, inertia {body.inertiaTensor}, axes {body.inertiaTensorRotation.eulerAngles}, air {spec.Tyre.Pressure:0.0} bar, spring {rate:0} N/m, sinks at {seat:0} N");
-            _check.Report($"down the sand with 3.2 t, {name}", OnField(r.position) && Trailer.Locked, $"{pilot.Clock:0} s");
+            // 0.77 g before sinking and spring were worked out together, 0.01 g for wheels that do not sink.
+            bool calm = side.Usual < 0.03f && tilt.Usual < 3000f;
+            _check.Report($"down the sand with 3.2 t, {name}: arrives{(write ? " and does not tremble" : "")}", OnField(r.position) && Trailer.Locked && (calm || !write), $"{pilot.Clock:0} s, {side.Usual:0.000} g to and fro 1.3 m up");
+        }
+
+        /// <summary>The truck alone, whose sinking hears of the spring one step late, as it always did: only measured, nothing is asked of it. docs/technical-debt.md.</summary>
+        private static IEnumerator TrembleOfTruck()
+        {
+            var step = new WaitForFixedUpdate();
+            foreach ((int number, float from, int preset, float load) in new[] { (3, -1f, 0, 0f), (3, -1f, 1, 0f), (3, -1f, 3, 0f), (3, -1f, 0, 3200f), (3, -1f, 3, 3200f), (0, 2f, 0, 0f), (0, 2f, 3, 2905f) })
+            {
+                Route road = _land.Routes[number];
+                road.Sample(from < 0f ? road.Stops[0].At : from, out float x, out _, out float z, out float dx, out float dz);
+                _truck.GetComponent<TruckSetup>().Use(SuspensionPreset.All[preset]);
+                yield return Stand(x, z, Mathf.Atan2(dx, dz) * Mathf.Rad2Deg);
+                Trailer.Uncouple();
+                Trailer.PutDown(new Vector3(-50f, 0f, 150f), 0f);
+                _truck.SetLoad(load);
+                yield return Hold(2f);
+                JobPilot pilot = Pilot(_run.jobs.Stops.First(s => s.Route < 0), 1);
+                ToAndFro press = new ToAndFro(), tilt = new ToAndFro();
+                var soft = new Dictionary<string, (double Sum, float Most, int Count)>();
+                float most = 0f;
+                Transform t = _truck.transform;
+                while (pilot.Clock < 250f && pilot.Stuck < 25f && !(OnField(t.position) && most > road.Length * 0.3f))
+                {
+                    pilot.Steer();
+                    yield return step;
+                    Place at = _land.At(t.position.x, t.position.z);
+                    if (at.Route == number) most = Mathf.Max(most, at.Along);
+                    float all = 0f, turns = 0f, depth = 0f;
+                    for (int i = 0; i < _truck.WheelCount; i++)
+                    {
+                        Wheel w = _truck.Wheels[i];
+                        all += w.Load;
+                        turns += w.Load * (i % 2 == 0 ? -1.05f : 1.05f);
+                        if (w.Grounded) depth = Mathf.Max(depth, w.Surface.SinkDepth);
+                    }
+                    press.Add(all, true);
+                    tilt.Add(turns, true);
+                    string bin = $"ground {depth:0.00} at {Mathf.FloorToInt(Mathf.Abs(_truck.Speed))} m/s";
+                    soft.TryGetValue(bin, out (double Sum, float Most, int Count) had);
+                    soft[bin] = (had.Sum + (double)press.Now * press.Now + (double)tilt.Now * tilt.Now, Mathf.Max(had.Most, Mathf.Abs(press.Now)), had.Count + 1);
+                }
+                Debug.Log($"DRIVECHECK tremble of the truck alone, {road.Name}, {SuspensionPreset.All[preset].Name} {SuspensionPreset.All[preset].Pressure:0.0} bar, {load:0} kg, load of its wheels to and fro with every step, both sums together, kN: {string.Join("; ", soft.Where(b => b.Value.Count > 30).OrderBy(b => b.Key).Select(b => $"{b.Key} {Math.Sqrt(b.Value.Sum / b.Value.Count) / 1000.0:0.0}, most {b.Value.Most / 1000f:0.0}, {b.Value.Count} steps"))}");
+                _check.Report($"the truck alone was measured, {road.Name}, {SuspensionPreset.All[preset].Name}, {load:0} kg", press.Usual >= 0f && soft.Count > 0, $"{pilot.Clock:0} s");
+            }
+            _truck.SetLoad(0f);
         }
     }
 }

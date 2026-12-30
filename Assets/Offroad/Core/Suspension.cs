@@ -80,6 +80,18 @@ namespace Offroad.Core
             return MathF.Max(0f, force); // a wheel cannot pull the truck down
         }
 
+        /// <summary>
+        /// How much more <see cref="Force"/> gives for each metre the spring is pushed in further within this step, N/m. Nearly all of it is the
+        /// damper: a metre more in one step is a hundred metres a second.
+        /// </summary>
+        public static float Answer(SuspensionConfig c, float sprungMass, float compression, float speed, float dt)
+        {
+            if (compression <= 0f) return 0f;
+            float k = SpringRate(c, sprungMass), zone = c.Travel * c.BumpStopZone, into = compression - (c.Travel - zone);
+            float answer = k + (speed > 0f ? c.BumpDamping : c.ReboundDamping) * 2f * MathF.Sqrt(k * sprungMass) / dt;
+            return into > 0f && zone > 0f ? answer + 4f * k * into / zone : answer;
+        }
+
         /// <summary>Force to add on the left wheel and take from the right one, N.</summary>
         public static float AntiRollForce(SuspensionConfig c, float sprungMass, float left, float right)
             => SpringRate(c, sprungMass) * c.AntiRoll * (left - right);

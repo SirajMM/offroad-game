@@ -28,6 +28,7 @@ namespace Offroad
         private Wheel[] _wheels;
         private WheelContact[] _contacts;
         private float[] _compression, _spring, _spin;
+        private float[] _still, _answer, _sank; // what would press on a wheel that sank no further, how much less for each metre it does, and how far it did last, m
         private BoxCollider _leg;
         private ConfigurableJoint _joint;
         private TruckController _truck;
@@ -70,6 +71,9 @@ namespace Offroad
             _contacts = new WheelContact[count];
             _compression = new float[count];
             _spring = new float[count];
+            _still = new float[count];
+            _answer = new float[count];
+            _sank = new float[count];
             _spin = new float[count];
             _brake = 1f;
             SetLoad(0f);
@@ -310,13 +314,19 @@ namespace Offroad
             _fresh = false;
             if (_wheels.Length == 4)
                 for (int side = 0; side < 2; side++)
+                {
                     FreeWheels.Share(_wheels[side].Grounded, _wheels[side + 2].Grounded, ref _spring[side], ref _spring[side + 2]);
+                    FreeWheels.Share(_wheels[side].Grounded, _wheels[side + 2].Grounded, ref _still[side], ref _still[side + 2]);
+                }
             WheelOnGround.AntiRoll(spec.Suspension, sprung, _wheels, _compression, _spring);
+            WheelOnGround.AntiRoll(spec.Suspension, sprung, _wheels, _compression, _still);
             for (int i = 0; i < _wheels.Length; i++)
             {
                 Wheel w = _wheels[i];
                 w.Load = w.Grounded ? _spring[i] : 0f;
-                TyreModel.StepSink(spec.Tyre, w, spec.SinkLoad, dt);
+                float sink = w.Sink;
+                TyreModel.StepSink(spec.Tyre, w, spec.SinkLoad, dt, _still[i], _answer[i]);
+                _sank[i] = w.Sink - sink;
                 if (w.Grounded) WheelOnGround.Feel(_body, _contacts[i], w);
             }
 
@@ -344,7 +354,10 @@ namespace Offroad
             float previous = _compression[i];
             _compression[i] = _ground.Find(transform.TransformPoint(Mount(i)), transform.up, transform.forward, spec.Tyre, spec.Suspension.Travel, groundMask, defaultSurface, _wheels[i], ref _contacts[i]);
             if (_wheels[i].Grounded) WheelOnGround.LookAhead(_wheels[i], _contacts[i], spec.Tyre, Ruts);
-            _spring[i] = _wheels[i].Grounded ? SuspensionModel.Force(spec.Suspension, sprung, _compression[i], _fresh ? 0f : (_compression[i] - previous) / dt) : 0f;
+            float speed = _fresh ? 0f : (_compression[i] - previous) / dt, alone = _fresh ? 0f : speed + _sank[i] / dt; // without what the wheel itself sank
+            _spring[i] = _wheels[i].Grounded ? SuspensionModel.Force(spec.Suspension, sprung, _compression[i], speed) : 0f;
+            _still[i] = _wheels[i].Grounded ? SuspensionModel.Force(spec.Suspension, sprung, _compression[i], alone) : 0f;
+            _answer[i] = SuspensionModel.Answer(spec.Suspension, sprung, _compression[i], alone, dt);
         }
 
         private void Update()
