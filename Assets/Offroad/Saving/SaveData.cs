@@ -70,6 +70,11 @@ namespace Offroad.Saving
         public int Gears; // GearMode
         public WinchSave Winch = new WinchSave();
         public SetupSave Setup = new SetupSave();
+        /// <summary>
+        /// Parts fitted in the garage, by ID. Empty: as it came from the factory. Never changed by a game that does not use them, such as one with
+        /// the garage switched off, so they are there again when it is switched on.
+        /// </summary>
+        public string[] Parts = Array.Empty<string>();
     }
 
     /// <summary>

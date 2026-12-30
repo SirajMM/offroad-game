@@ -70,6 +70,7 @@ namespace Offroad.Saving
                 changed.Add("winch of " + v.Id);
                 v.Winch = new WinchSave();
             }
+            v.Parts = Array.FindAll(v.Parts ?? Array.Empty<string>(), id => !string.IsNullOrEmpty(id)); // whether there is such a part is asked in the garage
             v.Sink = Wheels(v.Sink, 0f, 1f);
             v.Load = Wheels(v.Load, 0f, 1e6f);
             if (!Real(v.Mass)) v.Mass = 0f;

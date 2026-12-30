@@ -88,6 +88,11 @@ namespace Offroad
                 "More: leans less in bends. Less: keeps wheels on the ground",
             };
 
+        // Garage, on trial. What Workshop says is put into GarageNo.
+        public const string GarageMoving = "The truck is still rolling. Drive on, stop, and come back.", GarageLies = "The truck does not stand on its wheels. Recover it first.";
+        public const string GarageHooked = "The winch is hooked to something. Unhook it first.", GarageUnsaved = "Nothing can be saved right now, so nothing can be fitted.";
+        public const string GarageOld = "The truck does not have its saved parts yet. Open the garage again.", GarageNo = "Not possible: {0}.";
+
         // Settings
         public const string Controls = "CONTROLS", Picture = "PICTURE", Reading = "READING", TrialTruck = "TRUCK", TrialPlace = "PLACE", TrialLoad = "LOADS";
         public const string Steering = "Steering", SteeringNote = "What your steering thumb does";

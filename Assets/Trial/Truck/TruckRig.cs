@@ -61,6 +61,8 @@ namespace Offroad.Trial
         /// <summary>Mud that has stuck to the truck up to this height above its frame; read by the test.</summary>
         public float CakedTo => _caked;
 
+        private const float ModelRadius = 0.55f, ModelWidth = 0.40f; // m, as in Editor/Plan.cs
+
         public void Attach(TruckController truck)
         {
             _truck = truck;
@@ -76,6 +78,9 @@ namespace Offroad.Trial
             // Own copies: the materials in the project keep their values.
             Own(body, _bodyLooks);
             Own(wheelLooks, _wheelMaterials);
+            // Other tyres from the garage are drawn as large as they are. The rim grows along; a model of its own for each size comes with the parts that stay.
+            var size = new Vector3(truck.tyre.Width / ModelWidth, truck.tyre.Radius / ModelRadius, truck.tyre.Radius / ModelRadius);
+            foreach (Transform wheel in wheels) wheel.localScale = size;
         }
 
         private static void Own(Renderer[] looks, List<Material> made)

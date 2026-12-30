@@ -527,6 +527,7 @@ internal static partial class Program
         WorldTests();
         PartsTests();
         GaragePartsTests();
+        GarageSaveTests();
         GroundTests();
 
         var spring = new SuspensionConfig();

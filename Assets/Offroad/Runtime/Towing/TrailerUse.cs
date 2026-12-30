@@ -19,6 +19,8 @@ namespace Offroad
 
         public TruckController truck;
         public TrackLook look;
+        /// <summary>The tyres of the trailer, when they are not the same as the truck's. It has the pressure the truck has either way.</summary>
+        public TyreConfig tyre;
         /// <summary>Null while the setting is off.</summary>
         public TrailerController Trailer { get; private set; }
         /// <summary>Something the player should know.</summary>
@@ -57,7 +59,9 @@ namespace Offroad
             if (on == (Trailer != null)) return;
             if (on)
             {
-                Trailer = TrailerBuilder.Build(TrailerSpec.Cargo(truck.tyre), look, truck.defaultSurface);
+                TrailerSpec spec = TrailerSpec.Cargo(tyre ?? truck.tyre);
+                spec.Tyre.Pressure = truck.tyre.Pressure;
+                Trailer = TrailerBuilder.Build(spec, look, truck.defaultSurface);
                 Trailer.CameOff += Lost;
                 PutBack();
             }
