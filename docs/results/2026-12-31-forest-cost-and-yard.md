@@ -7,7 +7,7 @@
 
 - **The yard of the depot** was a bare brown plane, and with the new ground a meadow with ferns in it. Now it is worked ground: pressed and darker where trucks turn, damp in patches, with bark and chips, short grass left
   over, and moss and shade along the foot of hut and stacks.
-- **Not solved: where a road ends on the field.** The pressed earth now reaches the edge of the field, but between it and the mud of the Forest Track a strip of some metres stays light and grassy, so the road still
+- **Not solved here, but [since then](2026-12-31-road-ends-places-and-cab.md#the-line-where-a-road-begins-on-the-field): where a road ends on the field.** The pressed earth now reaches the edge of the field, but between it and the mud of the Forest Track a strip of some metres stays light and grassy, so the road still
   ends at a hard line (picture `ground-entry`).
 - **A bough that was missing:** the lowest bough of some spruces had no place, because a root of a number below 0 was taken. Graphics chips leave such triangles out, or may not; it is there now.
 

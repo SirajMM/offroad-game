@@ -430,3 +430,14 @@ The truck has to know its parts before `GameSave` starts, so the save is looked 
 | The same for the truck at once | It has the same fault in sand and deep mud. But it would drive differently there, and that is for the owner to decide (D35). Since then on trial for the truck too, switched off, with [figures of both](plans/steady-sinking.md) |
 | A shorter step | Tried without Unity with a tenth of it: it jumps as much. And it would change the truck |
 | Weaker dampers, or a limit on how fast the load may change | Hides it. The trailer would swing for longer everywhere, on ground that never trembled too |
+
+## 40. A loading place is one mesh, drawn by code
+
+**On trial, switched off** with the new ground. 31 December 2026. [Figures](results/2026-12-31-road-ends-places-and-cab.md#the-loading-places).
+
+| Way | Judgement |
+|---|---|
+| **One mesh and one material for each place, made when it is loaded, its pictures drawn by code as layers of one texture** | **Chosen.** One draw call instead of up to 45, three steps of detail with `LODGroup`, no file and no licence. Costs about 0.6 s of loading on the computer |
+| A mesh for each kind of thing, drawn many times by instancing | Better once there are many places. With five it saves little memory and costs several calls a place |
+| Bought or free models | Need a licence that fits a public repository, and would not match each other. Open to the owner |
+| Pictures stored as compressed files | Would load faster and take less memory. The next step if the phone shows that loading is too slow |

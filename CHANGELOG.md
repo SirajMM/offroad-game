@@ -4,6 +4,9 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **New ground, on trial: roads begin on the field without a line.** The last metres of the field are painted as the land behind it. [What made the line](docs/results/2026-12-31-road-ends-places-and-cab.md).
+- **New ground, on trial: huts, logs, drums, crates and boards of the loading places** in a design of our own, with a lamp and a lit window in the evening. They stand where they stood, and what one bumps into is the same.
+- **The truck on trial:** a fuel gauge while the tank on trial is switched on, light in the cab that comes in through the panes, and far steps that begin where they are not seen to change.
 - **A steering wheel on the screen, as a third way to steer** beside buttons and slider, in the settings under CONTROLS. It is turned with the thumb, 135 degrees to each side, and runs back when it is let go. Buttons
   stay the usual way, and whoever chose the slider keeps it. New: nobody has judged yet how it feels on a phone. [How it works](docs/plans/steering.md).
 - **The slider for the steering is held until the thumb is lifted.** Before, the wheels went straight when the thumb slid a little off it in a bend.

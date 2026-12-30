@@ -62,7 +62,10 @@ Only what the simulation has, read by `TruckRig` and `CabDisplay`, which never s
 
 The screen stands on the dash, in the driver's line of sight and turned to them. Diesel is what the engine burns now, not what is left.
 
-There is no fuel gauge, thermometer or clock, because the simulation has none of these.
+A fuel gauge, eight fields from E to F, is there only while the tank on trial is switched on (`DriveTrials.Tank`). There is no thermometer or clock, because the simulation has neither.
+
+The inside is lit by `CabLight`: sky and land through four panes, the patch of sun, and a share that goes from wall to wall. A stand-in judged by eye, with
+[figures](../../../docs/results/2026-12-31-road-ends-places-and-cab.md#the-cab).
 
 ## Glass, lamps and wear
 
@@ -79,13 +82,14 @@ There is no fuel gauge, thermometer or clock, because the simulation has none of
 | Step | From | Outside, plan | Outside, measured in Unity | Cab inside, measured in Unity |
 |---|---|---|---|---|
 | 0 | 0 m | 120,000 | 125,150 | 35,189 (plan 40,000), only within 3 m |
-| 1 | 17 m | 40,000 | 38,672 | 4,364, from 3 to 56 m |
-| 2 | 56 m | 10,000 | 9,174 | none: the panes are dark and closed |
-| 3 | 145 m, to 900 m | none was set | 2,336 | none |
+| 1 | 17 m | 40,000 | 38,672 | 4,364, from 3 to 80 m |
+| 2 | 80 m | 10,000 | 9,174 | none: the panes are dark and closed |
+| 3 | 400 m, to 900 m | none was set | 2,336 | none |
 
 The numbers are printed by `truckmodel`, which fails when a step has more than a tenth above the plan. The distances hold for a view of 60 degrees and a detail bias of 1.
 
-- What a step leaves out follows from the size of a point of the picture at its distance: 18, 60 and 155 mm on a screen 1,080 high.
+- What a step leaves out was planned for the size of a point of the picture at 17, 56 and 145 m: 18, 60 and 155 mm on a screen 1,080 high. The last two begin further away since `truckmodel-far` showed parts that
+  vanish there ([figures](../../../docs/results/2026-12-31-road-ends-places-and-cab.md#the-far-steps-of-the-truck)).
 - Thin parts that stand against the sky, such as mirrors, bar and rack, stay one step longer. So do coloured lamps.
 - The cab has steps of its own, because its full detail is only worth drawing for an eye inside it.
 - The last step has no moving parts and no picture of its own; its shade is in its corners. It adds no memory for textures.
