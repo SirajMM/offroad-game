@@ -177,25 +177,31 @@ namespace Offroad
             return high > float.MinValue ? high : _truck.position.y;
         }
 
+        /// <summary>Where the truck is looked at, in its own frame, on the side of the camera: wheels, frame, bed and bonnet, cab. Its origin is 0.85 m above the ground.</summary>
+        private static readonly Vector3[] Points =
+        {
+            new Vector3(1f, -0.60f, 2.6f), new Vector3(1f, -0.60f, -2.4f), new Vector3(1f, 1.10f, 3.2f), new Vector3(1f, 1.10f, -3.7f), new Vector3(0f, 2.10f, 1.2f), new Vector3(1f, 0.30f, 0f),
+            new Vector3(1f, -0.60f, -1.0f), new Vector3(1f, 0.30f, 3.6f), new Vector3(1f, 0.30f, -3.7f), new Vector3(1f, 0.30f, 1.8f), new Vector3(1f, 0.30f, -1.9f), new Vector3(1f, 1.10f, 1.8f),
+            new Vector3(1f, 1.10f, -0.1f), new Vector3(1f, 1.10f, -1.9f), new Vector3(-1f, -0.60f, 2.6f), new Vector3(-1f, 1.10f, 3.2f), new Vector3(-1f, 0.80f, -3.7f), new Vector3(1f, 1.70f, 0.7f)
+        };
+
         /// <summary>How much of the truck is hidden from the camera when it stands there, 0 to 1, and more when it stands in something.</summary>
-        private float Hidden(Vector3 at)
+        /// <param name="most">More than this is not of interest: it stops counting there.</param>
+        private float Hidden(Vector3 at, float most = float.MaxValue)
         {
             float hidden = 0f, room = float.MaxValue;
-            int points = 0;
-            for (float along = -3.6f; along < 3.7f; along += 1.8f)
-            {
-                for (float high = 0.5f; high < 2.7f; high += 1f, points++)
-                {
-                    Vector3 seen = _truck.TransformPoint(new Vector3(0f, high, along));
-                    float free = Physics.Linecast(at, seen, out RaycastHit hit, ~(1 << 2), QueryTriggerInteraction.Ignore) && !Trunk(hit.collider) ? 0f : 1f;
-                    for (int i = 0; i < _trees.Count && free > 0f; i++) free *= 1f - _trees[i].Covers(at, seen);
-                    hidden += 1f - free;
-                }
-            }
             for (int i = 0; i < _trees.Count; i++) room = Mathf.Min(room, _trees[i].Away(at));
-            hidden /= points;
             if (room < Room) hidden += 0.3f + Mathf.Min(1f, Room - room);
-            if (Physics.CheckSphere(at, 0.6f, ~(1 << 2), QueryTriggerInteraction.Ignore)) hidden += 1f;
+            if (hidden <= most && Physics.CheckSphere(at, 0.6f, ~(1 << 2), QueryTriggerInteraction.Ignore)) hidden += 1f;
+            float side = _truck.InverseTransformPoint(at).x < 0f ? -1f : 1f;
+            for (int n = 0; n < Points.Length && hidden <= most; n++)
+            {
+                Vector3 seen = _truck.TransformPoint(new Vector3(Points[n].x * side, Points[n].y, Points[n].z));
+                float free = 1f;
+                for (int i = 0; i < _trees.Count && free > 0f; i++) free *= 1f - _trees[i].Covers(at, seen);
+                if (free > 0f && Physics.Linecast(at, seen, out RaycastHit hit, ~(1 << 2), QueryTriggerInteraction.Ignore) && !Trunk(hit.collider)) free = 0f;
+                hidden += (1f - free) / Points.Length;
+            }
             return hidden;
         }
 
@@ -240,7 +246,7 @@ namespace Offroad
                     for (int swing = -1; swing <= 1 && score > best; swing++)
                     {
                         Place(angle + swing * Swing, out Vector3 at, out Quaternion turn);
-                        float now = Hidden(at);
+                        float now = Hidden(at, Mathf.Max(Enough, (score - best - 1.2f) / 8f)); // hidden more than that it cannot win
                         hidden = Mathf.Max(hidden, now);
                         score -= (now > Enough ? 1.2f + 8f * now : 0f) + 0.6f * Foreground(at, turn);
                         score -= Mathf.Abs(at.y - _rise - _truck.position.y - 0.7f) * 0.25f; // neither from a hill nor from a hole
@@ -259,7 +265,7 @@ namespace Offroad
         /// <summary>For the garage: from how near and how high the truck is seen best in each direction, so that turning it asks nothing any more. Neighbours differ little, or the picture would jump.</summary>
         private void AllRound()
         {
-            const float step = 360f / Turns, lensStep = 5f, riseStep = 0.4f, nearStep = 0.06f; // degrees, m and share of the way from one to the next
+            const float step = 360f / Turns, lensStep = 3.5f, riseStep = 0.4f, nearStep = 0.05f; // degrees, m and share of the way from one to the next
             for (int i = 0; i < Turns; i++)
             {
                 float best = float.MaxValue;
@@ -268,7 +274,7 @@ namespace Offroad
                 {
                     (_seen, _rise) = (Lenses[wide], Rise[high]);
                     Place(_angle + i * step, out Vector3 at, out _);
-                    float hidden = Hidden(at);
+                    float hidden = Hidden(at, best);
                     float cost = hidden <= Enough ? 0f : hidden + 0.01f * wide + 0.02f * high;
                     if (cost >= best) continue;
                     (best, _lensAt[i], _riseAt[i], _nearAt[i]) = (cost, _seen, _rise, Free(at));
