@@ -1,5 +1,6 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using Offroad.Core;
 using Offroad.Trial;
@@ -32,6 +33,9 @@ namespace Offroad
             const int few = 60;
             int most = 0, mostAt = 0, seen = 0, all = land.Routes.Length * places;
             double sum = 0;
+            var middle = new double[3];
+            int timed = 0;
+            var watch = new System.Diagnostics.Stopwatch();
             for (int n = 0; n < all; n++)
             {
                 Route route = land.Routes[n / places];
@@ -43,13 +47,30 @@ namespace Offroad
                 Color32[][] taken = new Color32[4][];
                 for (int way = 0; way < 4; way++) // the first only lets everything settle at the new place; the last has sheets that are too narrow
                 {
-                    Grove.Whole = way < 2;
+                    Grove.Whole = Grove.AnyOrder = way < 2;
                     Grove.Narrower = way == 3 ? 0.7f : 1f;
                     yield return null;
                     ground.Draw();
                     taken[way] = Now();
                 }
                 Grove.Narrower = 1f;
+                if (n % 4 == 0) // what it saves here, by turns
+                {
+                    var took = new[] { new List<double>(), new List<double>(), new List<double>() };
+                    for (int round = 0; round < 7; round++)
+                        for (int way = 0; way < 3; way++)
+                        {
+                            (Grove.Whole, Grove.AnyOrder) = (way < 2, way < 1);
+                            yield return null;
+                            ground.Draw();
+                            Now();
+                            watch.Restart();
+                            for (int i = 0; i < 6; i++) Now();
+                            took[way].Add(watch.Elapsed.TotalMilliseconds / 6.0);
+                        }
+                    for (int way = 0; way < 3; way++) { took[way].Sort(); middle[way] += took[way][3]; }
+                    timed++;
+                }
                 int other = Other(taken[1], taken[2], out double by);
                 seen = Mathf.Max(seen, Other(taken[1], taken[3], out _));
                 sum += by;
@@ -61,6 +82,7 @@ namespace Offroad
             view.targetTexture = null;
             Time.timeScale = 1f;
             check.Report("far trees on narrow sheets, near ones first: the same picture", most <= few, $"{all} places; at most {most} of {wide * high} points differ by more than 24 of 765 (at {mostAt}); {sum / all:0.0000} of 765 on average; {ground.Told}");
+            check.Report("what it saves is written down", timed > 0, $"ms a picture of {wide} x {high} on this computer, {timed} places: as before {middle[0] / timed:0.00}, near trees first {middle[1] / timed:0.00}, narrow sheets as well {middle[2] / timed:0.00}");
             check.Report("sheets that are too narrow would be noticed", seen > few, $"{seen} points");
         }
 

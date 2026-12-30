@@ -141,27 +141,6 @@ namespace Offroad
                 }
             for (int way = 0; way < 4; way++) { yield return null; Ways(way); pictures[way] = Shot($"far-{along:0}-{bias:0}-{way}"); }
 
-            // Near squares first: the same picture, for less time or not.
-            var order = new[] { new List<float>(), new List<float>() };
-            var same = new Color32[2][];
-            Ways(3);
-            for (int round = 0; round < 9; round++)
-                for (int way = 0; way < 2; way++)
-                {
-                    yield return null;
-                    _forest.nearFirst = false;
-                    if (way == 0) _forest.Mix(round); // as squares come in while driving
-                    _forest.nearFirst = way == 1;
-                    if (round == 0) same[way] = Shot(null);
-                    else { _forest.Draw(); Render(); }
-                    watch.Restart();
-                    for (int i = 0; i < 6; i++) Render();
-                    order[way].Add((float)watch.Elapsed.TotalMilliseconds / 6f);
-                }
-            _forest.nearFirst = true;
-            float differs = Changed(same[0], same[1]);
-            _check.Report($"at {along:0} m, detail {bias:0}, near trees first give the same picture", differs < 0.01f, $"{differs:0.000} % of the points; ms a picture: in any order {order[0].OrderBy(t => t).ElementAt(4):0.00}, near first {order[1].OrderBy(t => t).ElementAt(4):0.00}");
-
             // Standing still, the border moves over the trees by 3 % each time: what jumps when one passes it?
             float jump = 0f, usual = 0f;
             Color32[] last = null;

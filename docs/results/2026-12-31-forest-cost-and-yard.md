@@ -18,9 +18,11 @@ Colour and plants only. Ground, colliders and grip are the ones of before.
 |---|---|---|
 | **Far trees on narrow sheets.** From about 41 m a tree is one picture of itself on an upright sheet. Most of the sheet was empty and was read only to be thrown away. Now it follows the outline of its kind, with a little room for the small copies of the picture | 35 % of the points of all far trees; 8 triangles a tree instead of 2 | At most 17 of 625,320 points differ, at 48 places along all roads (`ground-sheets`) |
 | **Near trees first,** new forest: sorted again when the camera has gone 4 m, without garbage | Points of trees behind trees; how many was not counted | In the same comparison |
-| **Near squares first,** large map | The same | FARSAME (`forest-far`) |
 
 No plant was left out and nothing is seen less far. FARTIME
+
+**Tried and taken out again:** drawing the near squares of the forest first on the large map. The picture is the same to the point, but at three places and two levels of detail it took between 1.2 % less and 1.1 % more time
+on the computer (nine rounds by turns, 22.1 to 27.5 ms a picture). That is no gain, so the code is as it was.
 
 **Looked at and left alone:** the small plants are already sorted from near to far and shrink away one by one; shadows already leave out trees whose shadow cannot reach the picture.
 
@@ -37,7 +39,7 @@ No plant was left out and nothing is seen less far. FARTIME
 In this order, each with the clock of the graphics chip beside it, in a cool phone, by turns with the state before:
 
 1. Forest Track and the ridge with the new forest: time of the graphics chip with narrow sheets, near ones first, and without.
-2. The large map in dense forest: near squares first, and the line "Trees in the way" on and off. With it every tree near by has the longer shader.
+2. The large map in dense forest: the line "Trees in the way" on and off. With it every tree near by has the longer shader.
 3. The new truck from near: the mud reads its picture once or twice more a point than before.
 4. The cab: the panes lie over most of the picture and are drawn from both sides. Also the memory of its textures.
 5. Opening the menu and the garage: choosing the camera takes up to 34 ms on a computer, once.

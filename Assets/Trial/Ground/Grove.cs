@@ -47,12 +47,12 @@ namespace Offroad.Trial
         private readonly int[] _order; // all trees from near to far, so that near ones hide far ones before these are painted
         private readonly float[] _away;
         private readonly float[] _outline, _full;
-        private bool _lastWhole;
+        private bool _lastWhole, _lastAny;
         private float _lastNarrower = 1f;
         private int _broken;
 
-        /// <summary>For the test only: far trees on their whole sheet and in no order, as before. The picture must be the same.</summary>
-        public static bool Whole;
+        /// <summary>For the test only: far trees on their whole sheet, and trees in no order, as before. The picture must be the same.</summary>
+        public static bool Whole, AnyOrder;
         /// <summary>For the test only: less than 1 makes the sheets too narrow, which it has to notice.</summary>
         public static float Narrower = 1f;
         /// <summary>How much of its sheet a far tree needs, on average of the kinds.</summary>
@@ -315,10 +315,10 @@ namespace Offroad.Trial
             Vector3 eye = _eye = view.transform.position;
             float shadow = UniversalRenderPipeline.asset == null ? 0f : UniversalRenderPipeline.asset.shadowDistance;
             foreach (List<int> l in _lists) l.Clear();
-            if (Whole != _lastWhole || Narrower != _lastNarrower)
+            if (Whole != _lastWhole || AnyOrder != _lastAny || Narrower != _lastNarrower)
             {
                 for (int i = 0; i < _outline.Length; i++) _outline[i] *= Narrower / _lastNarrower;
-                (_lastWhole, _lastNarrower) = (Whole, Narrower);
+                (_lastWhole, _lastAny, _lastNarrower) = (Whole, AnyOrder, Narrower);
                 _far.SetFloatArray(OutlineId, Whole ? _full : _outline);
                 _sortedFrom = Vector3.positiveInfinity;
             }
@@ -405,7 +405,7 @@ namespace Offroad.Trial
             {
                 _order[i] = i;
                 float dx = _trees[i].At.x - eye.x, dz = _trees[i].At.z - eye.z;
-                _away[i] = Whole ? i : dx * dx + dz * dz;
+                _away[i] = AnyOrder ? i : dx * dx + dz * dz;
             }
             Array.Sort(_away, _order);
         }
