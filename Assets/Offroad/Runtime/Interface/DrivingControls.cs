@@ -52,6 +52,7 @@ namespace Offroad
         public bool Owns(Vector2 screen)
         {
             for (int i = 0; i < _holds.Count; i++) if (_holds[i].isActiveAndEnabled && (_holds[i].Follows(screen) || On(_holds[i].Rect, screen))) return true;
+            if (Steering.Grip.isActiveAndEnabled && (Steering.Grip.Follows(screen) || On(Steering.Grip.Rect, screen))) return true;
             for (int i = 0; i < _others.Count; i++) if (_others[i].gameObject.activeInHierarchy && On(_others[i], screen)) return true;
             return false;
         }

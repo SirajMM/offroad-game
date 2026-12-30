@@ -43,7 +43,7 @@ namespace Offroad
 
         private static TMP_FontAsset _heading, _body;
         private static Sprite[] _shapes;
-        private static Sprite _drivePedal, _brakePedal;
+        private static Sprite _drivePedal, _brakePedal, _steeringWheel;
 
         /// <summary>Titles, words on buttons, figures. To change the typeface, change these two files.</summary>
         public static TMP_FontAsset Heading => _heading != null ? _heading : _heading = Resources.Load<TMP_FontAsset>("Interface/Heading");
@@ -58,6 +58,20 @@ namespace Offroad
 
         public static Sprite DrivePedal { get { if (_drivePedal == null) Cut(); return _drivePedal; } }
         public static Sprite BrakePedal { get { if (_brakePedal == null) Cut(); return _brakePedal; } }
+
+        /// <summary>Apart from the others: only those who steer with it load it.</summary>
+        public static Sprite SteeringWheel
+        {
+            get
+            {
+                if (_steeringWheel == null)
+                {
+                    var picture = Resources.Load<Texture2D>("Interface/SteeringWheel");
+                    _steeringWheel = Cut(picture, 0, 0, picture.width, picture.height, 0);
+                }
+                return _steeringWheel;
+            }
+        }
 
         private static void Cut()
         {

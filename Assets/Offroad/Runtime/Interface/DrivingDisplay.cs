@@ -157,7 +157,14 @@ namespace Offroad
             float driveWide = drive * size, driveHigh = Mathf.Min(152f * size, bottom - under - 20f - (48f + word) * 2f), brakeWide = brake * size, brakeHigh = Mathf.Min(112f, driveHigh * 0.74f / size) * size;
             float round = Mathf.Clamp((bottom - driveHigh - 20f - under) * 0.5f - word, 48f, Look.Round * size), roundHigh = round + word;
             float driveX = width - edge - driveWide - level, brakeX = driveX - gap - brakeWide - level * 0.5f, steer = 104f * size;
-            _controls.Steering.Arrange(X(edge, wheel * size), bottom - steer, wheel * size, steer, Options.Is(Option.SteerBySlider));
+            var by = (SteerBy)Options.Get(Option.SteerBySlider);
+            if (by == SteerBy.Wheel)
+            {
+                // Round, and as high as the drive pedal on the other side, in the middle of the room the buttons take.
+                steer = Mathf.Min(156f * size, wheel * size);
+                _controls.Steering.Arrange(X(edge, wheel * size) + (wheel * size - steer) * 0.5f, bottom - steer, steer, steer, by);
+            }
+            else _controls.Steering.Arrange(X(edge, wheel * size), bottom - steer, wheel * size, steer, by);
             _controls.Drive.Arrange(X(driveX, driveWide), bottom - driveHigh, driveWide, driveHigh, text);
             _controls.Brake.Arrange(X(brakeX, brakeWide), bottom - brakeHigh, brakeWide, brakeHigh, text);
 

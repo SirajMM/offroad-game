@@ -17,6 +17,9 @@ namespace Offroad
         private readonly List<Finger> _fingers = new List<Finger>(4);
         private Camera _through;
 
+        /// <summary>A finger holds until it is lifted, wherever it goes. Else it lets go when it slides off.</summary>
+        public bool UntilLifted { get; set; }
+
         public RectTransform Rect => (RectTransform)transform;
         public bool Held { get; private set; }
         /// <summary>Where the last finger is, 0 to 1 from the bottom left. Only means something while it is held.</summary>
@@ -40,7 +43,7 @@ namespace Offroad
                 Finger f = _fingers[i];
                 if (f.Id != e.pointerId) continue;
                 f.At = e.position;
-                f.Holds &= Reaches(f.At);
+                f.Holds &= UntilLifted || Reaches(f.At);
                 _fingers[i] = f;
                 Feel();
                 return;

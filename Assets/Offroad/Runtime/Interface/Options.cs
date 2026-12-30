@@ -16,7 +16,8 @@ namespace Offroad
         // In the order of the list above.
         private static readonly Rule[] Rules =
         {
-            new Rule { Name = "SteerBySlider", Most = 1, Usual = 0 }, new Rule { Name = "LeftHanded", Most = 1, Usual = 0 }, new Rule { Name = "ControlSize", Most = 2, Usual = 1 },
+            new Rule { Name = "SteerBySlider", Most = 2, Usual = 0 }, // SteerBy: 0 buttons and 1 slider as ever, so nobody loses their choice; 2 is the wheel
+            new Rule { Name = "LeftHanded", Most = 1, Usual = 0 }, new Rule { Name = "ControlSize", Most = 2, Usual = 1 },
             new Rule { Name = "AutoResolution", Most = 1, Usual = 1 }, new Rule { Name = "FrameRate", Most = 1, Usual = 0 },
             new Rule { Name = "TextSize", Most = 2, Usual = 0 }, new Rule { Name = "LessMovement", Most = 1, Usual = 0 }, new Rule { Name = "Miles", Most = 1, Usual = 0 },
             new Rule { Name = "NewTyres", Most = 2, Usual = 0 }, new Rule { Name = "NewTruck", Most = 1, Usual = 0 }, new Rule { Name = "NewForest", Most = 1, Usual = 0 }, new Rule { Name = "Ruts", Most = 2, Usual = 0 },
