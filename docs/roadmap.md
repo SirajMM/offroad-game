@@ -51,16 +51,16 @@ Nothing here may be cut or made simpler: [vision](vision.md#the-simulation-is-ne
 
 | | Milestone | State | Needs |
 |---|---|---|---|
-| A1 | **(V)** Reference data: engine curves, tyre and soil measurements with sources, instead of values set by judgement | Open | - |
-| A2 | **(V)** Automatic comparison with that data, with limits for how far off each figure may be | Open | A1 |
+| A1 | **(V)** Reference data: engine curves, tyre and soil measurements with sources, instead of values set by judgement | Partly: 51 figures with a source, and for every value of the truck it is said whether it has one ([list](reference-data.md)). Winch, clutch and gear changes are judged | - |
+| A2 | **(V)** Automatic comparison with that data, with limits for how far off each figure may be | Built: every figure with a source is compared in the tests, 35 of 51 inside their limits | A1 |
 | A3 | **(V)** A test that driving is the same on every quality level and at low frame rates | Built: same on the three levels and with slow frames; the phone is open | G1 |
 | A4 | Shorter longest physics catch-up after a slow frame (now up to 33 steps) | Open | Phone |
 | A5 | **(V)** Decide how several threads fit with Core: Jobs and Burst cannot use its classes, and Core may not use Unity. Only once a measurement shows the need | Open | Phone, T6 |
 | A6 | Wheels with width and side contact | On trial, switched off ([figures](plans/tyre-contact.md)) | A2 |
 | A7 | Real solid axles | First step on trial, switched off ([figures](plans/solid-axles.md)) | A2 |
-| A8 | Tyres that lose some grip per kilo under heavy load | Open | A1, A2 |
+| A8 | Tyres that lose some grip per kilo under heavy load | On trial, switched off ([figures](plans/tyres.md#a8-grip-that-depends-on-load)) | A1, A2 |
 | A9 | **(N)** Tyres that bend: a footprint that grows with load and with less pressure, and a side that gives way | Open | A6, A8 |
-| A10 | Manual gears, engine stall, fuel, damage | Open; gears by hand on trial, off, with the automatic clutch; fuel can be read, without a tank | A2 |
+| A10 | Manual gears, engine stall, fuel, damage | On trial, switched off: gears by hand, an engine that stalls, a tank that only counts ([plan](plans/engine-stall.md)). Damage is open | A2 |
 | A11 | **(N)** Several kinds of differential and transfer case, as data of the truck | Open | A10 |
 | A12 | **(V)** Loose cargo that shifts, trailers with a real coupling, a winch cable that bends around things | Open; a first trailer ([plan](plans/trailer.md)), jobs with it as a choice in development builds, on trial ([plan](plans/trailer-delivery.md)), cargo that slides ([plan](plans/loose-cargo.md)) and a cable that lies against trunks ([plan](plans/winch-path.md)) on trial, switched off | A7 |
 | A13 | **(N)** Weight on each wheel and tipping, checked against calculation for every load | Partly: tilt table | A2 |
