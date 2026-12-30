@@ -18,6 +18,8 @@ namespace Offroad
         public int Thrown { get; private set; }
 
         private const float Grid = 1f; // m, of the surface
+        /// <summary>How much of the water it pushes aside is seen as a wave. All of it would be waves of half a metre, which break in real water. Judged.</summary>
+        private const float Seen = 0.22f;
         private static readonly int Square = Shader.PropertyToID("_Square"), Current = Shader.PropertyToID("_Current");
         private Material _look;
         private Texture2D _ripples, _waves;
@@ -184,13 +186,13 @@ namespace Offroad
                 WetPart part = truck.parts[i];
                 Vector3 at = Where(i, first);
                 float under = water.area.Contains(new Vector2(at.x, at.z)) ? Under(part, at) : 0f, radius = Mathf.Clamp(Mathf.Sqrt(part.Size.X * part.Size.Z) * 0.6f, 0.5f, 1.4f);
-                float now = i < first && part.Tight < 0.1f ? 0f : part.Size.X * part.Size.Y * part.Size.Z * part.Tight * under;
+                float now = i < first && part.Tight < 0.1f ? 0f : part.Size.X * part.Size.Y * part.Size.Z * part.Tight * under * Seen;
                 if (volume > 0f) Ripples.Give(x, z, radius, volume);
                 if (now > 0f) Ripples.Give(at.x - flowX, at.z - flowZ, radius, -now);
                 _before[i] = (at.x - flowX, at.z - flowZ, now);
                 if (i < first || under <= 0f) continue;
                 float speed = (_body.GetPointVelocity(at) - water.current).magnitude;
-                Ripples.Froth(at.x - flowX, at.z - flowZ, 0.55f, Mathf.Clamp01((speed - 0.6f) * 0.11f));
+                Ripples.Froth(at.x - flowX, at.z - flowZ, 0.5f, Mathf.Clamp01((speed - 0.8f) * 0.028f));
             }
         }
 

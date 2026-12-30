@@ -37,12 +37,13 @@ namespace Offroad
                     var root = new GameObject("Ford").transform;
                     LandMesh.Build(root, land, new Rect(-9000f, -9000f, 1f, 1f), track.look.land);
                     Scenery.Forest(root, land, track.look, new Vector2[0]);
+                    foreach (WinchAnchor tree in root.GetComponentsInChildren<WinchAnchor>()) if (tree.transform.position.y < brook.Level + 0.35f) tree.gameObject.SetActive(false); // none in the water
                     truck.GetComponent<TruckSetup>().SetLogs(0);
                     var wet = truck.gameObject.AddComponent<TruckInWater>();
                     wet.parts = Wading.Parts(track.vehicle.Copy());
                     wet.intake = new Vector3(0.6f, 0.7f, 2.6f);
                     water = new GameObject("Brook").AddComponent<Waters>();
-                    water.area = new Rect(brook.X - 24f, land.MinZ, 48f, land.MaxZ - land.MinZ);
+                    water.area = new Rect(brook.X - 36f, land.MinZ, 72f, land.MaxZ - land.MinZ);
                     water.level = brook.Level;
                     water.current = new Vector3(0f, 0f, 0.8f);
                     if (seen) picture = WaterPicture.Show(water, wet, (x, z) => land.Height(x, z), Shader.Find("Offroad/Water"), track.look.dust);
@@ -85,7 +86,7 @@ namespace Offroad
                     if (driver.Step < 300) standing = Mathf.Max(standing, high); else moving = Mathf.Max(moving, high);
                     float x = t.position.x - brook.X;
                     Vector3 p = t.position;
-                    if (shot == 0 && x > -21f) { shot++; check.TakePicture("water-1-before", new Vector3(brook.X - 3f, water.level + 3.2f, -19f), new Vector3(brook.X - 3f, water.level, 2f)); }
+                    if (shot == 0 && x > -21f) { shot++; check.TakePicture("water-1-before", new Vector3(brook.X + 9f, water.level + 2.6f, -12f), new Vector3(brook.X - 10f, water.level, 2f)); }
                     if (shot == 1 && x > -8f) { shot++; check.TakePicture("water-2-in", p + new Vector3(8f, 2.4f, -7.5f), p + new Vector3(1.5f, 0f, 0f)); }
                     if (shot == 2 && x > 0f) { shot++; check.TakePicture("water-3-deep", p + new Vector3(-4f, 5.2f, -12f), p); check.TakePicture("water-4-low", p + new Vector3(9f, 1.6f, 5f), p); }
                     if (shot == 3 && x > 8f) { shot++; check.TakePicture("water-5-wake", p + new Vector3(3f, 8f, -13f), p + new Vector3(-6f, -1f, 2f)); }
@@ -93,7 +94,7 @@ namespace Offroad
                 watch.Start();
                 for (int i = 0; i < 200; i++) picture.Ripples.Advance();
                 worst = (float)watch.Elapsed.TotalMilliseconds / 200f;
-                check.Report("before the truck comes the water is calm, then it is not", standing < 0.001f && moving > 0.02f, $"{standing * 1000f:0.0} mm, then up to {moving * 100f:0} cm");
+                check.Report("before the truck comes the water is calm, then it is not", standing < 0.001f && moving > 0.02f && moving < 0.25f, $"{standing * 1000f:0.0} mm, then up to {moving * 100f:0} cm");
                 check.Report("spray flies", picture.Thrown > 100, $"{picture.Thrown} drops");
                 check.Report("one step of the waves is worked out", worst > 0f, $"{worst:0.00} ms on this computer, 25 a second");
             }

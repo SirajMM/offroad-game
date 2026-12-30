@@ -63,9 +63,10 @@ Shader "Offroad/Water"
                 half clear = exp(-way * _Murk * 0.5);
                 half3 silt = _Silt.rgb * (lit * 0.32 + SampleSH(float3(0, 1, 0)));
 
-                half froth = made.b * inside * (0.55 + fine.b * 1.3);
+                half2 specks = half2(fine.b, SAMPLE_TEXTURE2D(_Waves, sampler_Waves, p * 1.7 + slope * 0.3).b);
+                half froth = made.b * inside * (0.25 + specks.x * 0.9 + specks.y * 0.7);
                 half shore = saturate(1 - depth * 14) * saturate(depth * 90) * saturate(fine.b * 2 - 0.75) * 0.5;
-                half foam = saturate(smoothstep(0.22, 0.8, froth) * 0.85 + shore);
+                half foam = saturate(smoothstep(0.12, 0.75, froth) * 0.8 + shore);
 
                 half3 color = silt * (1 - clear) * (1 - mirror) + sky * mirror + sun.color * glint * mirror * 4;
                 half cover = 1 - clear * (1 - mirror);

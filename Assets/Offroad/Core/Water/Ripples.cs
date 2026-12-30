@@ -13,7 +13,7 @@ namespace Offroad.Core
         public const float Cell = 0.25f, Step = 0.04f; // m, s
         /// <summary>Speed of the waves, m/s: that of long waves in 0.6 m of water, the root of gravity times depth.</summary>
         public const float Speed = 2.43f;
-        private const float Keeps = 0.988f, Foams = 0.965f; // of each step; judged
+        private const float Keeps = 0.985f, Foams = 0.955f; // of each step; judged
 
         public float[] Height = new float[Size * Size], Foam = new float[Size * Size];
         private float[] _before = new float[Size * Size], _next = new float[Size * Size], _spare = new float[Size * Size];
@@ -80,7 +80,7 @@ namespace Offroad.Core
                 float h = Height[i], keep = edge < 12 ? Keeps * (0.88f + 0.01f * edge) : Keeps; // the edge swallows waves instead of throwing them back
                 float next = h + (h - _before[i]) * keep + k * (Height[i - 1] + Height[i + 1] + Height[i - Size] + Height[i + Size] - 4f * h);
                 _next[i] = Mathx.Clamp(next * (edge < 12 ? 0.97f : 0.999f), -0.4f, 0.4f);
-                Foam[i] = MathF.Min(1f, Foam[i] * Foams + MathF.Max(0f, MathF.Abs(next - h) - 0.012f) * 2f);
+                Foam[i] = MathF.Min(1f, Foam[i] * Foams + MathF.Max(0f, MathF.Abs(next - h) - 0.014f) * 1.6f);
             }
             float[] old = _before;
             _before = Height;
