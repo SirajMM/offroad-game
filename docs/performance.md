@@ -195,6 +195,25 @@ So the branches cost 0.1 to 0.2 ms, the old buttons about 1.0 to 1.5, and the ne
 **New interface** (3 s each, about 60 frames a second everywhere): garbage standing, in pause and with no interface 1.18 KB a frame on average; driving with the new display 3.0 and 6.9 KB, with the old interface
 8.7 KB. The part above 1.18 comes in bursts from the driving display. Its own time on the main thread was not measured.
 
+### Test app 18, with new truck, forest and tyres
+
+30 December 2026, `f00a211`, development build, charging, surface 38 to 41 °C ([lines](results/2026-12-30-galaxy-s23-ultra-app-18.txt)). Both drives used the settings
+on the phone: **new truck, new forest and new tyres on.** The drives of 29 December had them off, so the difference is not one of the app alone, and which part costs how much is not measured.
+
+| | 29 December, all off | App 18, all three on |
+|---|---|---|
+| Mud and routes, resolution adapts | 60 a second, mostly at 85 % | **56 on average, 42 to 60, mostly at 65 %, the lowest** |
+| Graphics chip / main thread there | 12.7 / 9.3 ms | 16.1 / 10.8 ms |
+| Jobs for 10 minutes, resolution stuck at 85 % ([D34](technical-debt.md)) | 60, once 56 (8 minutes) | **51 on average, 39 to 60 by the minute, 17 % of the pictures late** |
+| Graphics chip / main thread there | 12 to 15 / 8 to 9 ms | 18.2 / 11.8 ms |
+| Memory altogether (PSS) | 684 MB | 844 MB, level for 10 minutes |
+
+- **The 60 of the target is missed** with the three trials on. The graphics chip sets the speed: it stood at 295 MHz of 719 and was 90 to 93 % busy; the phone gave no more, with thermal status 0 and 1.
+- One physics step: 0.96 ms on average, within its budget. The game kept real time. The scripted drive is the same to the bit (`568420cd`).
+- The new driving display adds no garbage and about 70 draw calls while driving; its time was not measured.
+- One long picture in the drive over the routes, 133 ms. Saving causes none of its own above 33 ms.
+- **Not measured:** the same drives with the three off in this app, the sound's cost, unplugged, longer than 11 minutes, the end of the Sand Pit Climb.
+
 ## Measured on a computer
 
 Views at 2316x1080 in the editor, **before** the phone fixes, so without simpler far trees:
