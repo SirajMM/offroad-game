@@ -112,7 +112,7 @@ namespace Offroad
         public const string Hand = "Steer with", HandNote = "The pedals go to the other side";
         public const string Gears = "Gears", GearsNote = "On trial. By hand: two more buttons, or keys 1 and 2",  GearUp = "GEAR +", GearDown = "GEAR -";
         public const string Size = "Control size", SizeNote = "Buttons, steering and pedals";
-        public const string View = "Camera", ViewNote = "Or tap the picture twice. Cab: new truck only";
+        public const string View = "Camera", ViewNote = "Or tap twice. Cab: new truck";
         public const string Trailer = "Trailer", TrailerNote = "On trial. For jobs: it takes their cargo";
         public const string TrailerWithCargo = "Trailer with cargo";
         public const string TrailerFull = "Not now: the cargo of your job lies on it";
@@ -121,9 +121,9 @@ namespace Offroad
         public const string Resolution = "Automatic resolution", ResolutionNote = "Draws less sharply when the phone gets slow. Off: stays as it is now";
         public const string Level = "Picture quality", LevelNote = "Sharpness and shadows. Driving is the same on each";
         public const string FrameRate = "Show the frame rate", FrameRateNote = "Development only. Pictures drawn in a second";
-        public const string Tyres = "Tyres", TyresNote = "On trial. New: they give way over stones and logs";
+        public const string Tyres = "Tyres", TyresNote = "On trial. New: they give way";
         public const string TruckLook = "Truck", TruckNote = "On trial. New: more detail. It drives the same";
-        public const string FitParts = "Garage", FitPartsNote = "On trial. A page in the main menu: other axles, tyres and winch";
+        public const string FitParts = "Garage", FitPartsNote = "On trial. In the main menu: other parts";
         public const string Rain = "Rain", RainNote = "On trial. To see and hear; it drives the same";
         public const string DayTime = "Time of day", DayTimeNote = "On trial. With headlights";
         public const string ForestLook = "Forest and ground", ForestNote = "On trial. New: plants, trees, wet roads. May run slowly";
