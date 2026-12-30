@@ -430,3 +430,8 @@ The truck has to know its parts before `GameSave` starts, so the save is looked 
 | The same for the truck at once | It has the same fault in sand and deep mud. But it would drive differently there, and that is for the owner to decide (D35). Since then on trial for the truck too, switched off, with [figures of both](plans/steady-sinking.md) |
 | A shorter step | Tried without Unity with a tenth of it: it jumps as much. And it would change the truck |
 | Weaker dampers, or a limit on how fast the load may change | Hides it. The trailer would swing for longer everywhere, on ground that never trembled too |
+
+## 40. An echo is worked out from the distance to the walls, not from a preset
+
+**On trial, switched off.** 31 December 2026, for E2. A store of a third of a second that is read where the walls of the land are, instead of Unity's reverb or Steam Audio.
+[The ways compared](plans/sound-and-environment.md#echo-water-and-clods).

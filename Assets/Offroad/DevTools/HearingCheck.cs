@@ -25,6 +25,8 @@ namespace Offroad
             yield return Cab(check, truck, voice, air, follow);
             yield return Silence(check, truck, voice, air);
             yield return Trailer(check, truck, air);
+            yield return Place(check, truck, voice);
+            check.Report("three places in the world make all sounds", Object.FindObjectsByType<AudioSource>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length == 3, "truck, trailer, air: the number of voices does not grow with what happens");
             Options.Forget();
             Options.Keys = keys;
         }
@@ -112,6 +114,55 @@ namespace Offroad
             Options.Set(Option.Trailer, 0);
             yield return new WaitForSeconds(0.5f);
             check.Report("and gone with it", !ear.GetComponent<AudioSource>().isPlaying, "");
+        }
+
+        private static IEnumerator Place(DriveCheck check, TruckController truck, TruckSoundSource voice)
+        {
+            truck.Input = new DriverInput { Handbrake = true };
+            Land land = voice.land;
+            // The best wall beside a road.
+            var look = new PlaceEar(land);
+            Vector3 best = default;
+            float answers = 0f;
+            foreach (Route route in land.Routes)
+                for (int k = 0; k < route.Count; k += 12)
+                {
+                    for (int i = 0; i < PlaceEar.Directions; i++) look.Look(route.X[k], route.Z[k]);
+                    float now = look.Now(0f).NearAnswers;
+                    if (now > answers) (answers, best) = (now, new Vector3(route.X[k], land.Height(route.X[k], route.Z[k]) + 0.4f, route.Z[k]));
+                }
+            truck.MoveTo(best, 0f);
+            yield return new WaitForSeconds(3f);
+            bool off = !voice.Around.Any && voice.Heard.Driving.Water == 0f;
+            var watch = voice.gameObject.AddComponent<StepWatch>();
+            yield return new WaitForSeconds(2f);
+            float usual = watch.Largest;
+            Options.Set(Option.PlaceSound, 1);
+            yield return new WaitForSeconds(2f);
+            Surroundings wall = voice.Around;
+            for (int i = 0; i < 9; i++)
+            {
+                Options.Set(Option.PlaceSound, i % 2);
+                yield return new WaitForSeconds(0.4f);
+            }
+            check.Report("off there is no echo; on a wall beside a road answers", off && answers > 0f && wall.NearAnswers > 0f, $"at x {best.x:0}, z {best.z:0}: {wall.Near:0} m away, answers {wall.NearAnswers:0.00}; forest {wall.Forest:0.00}");
+            check.Report("switching the echo does not crack", watch.Largest < usual * 1.4f, $"largest step to the sound card {watch.Largest:0.0000}, {usual:0.0000} without");
+            Object.Destroy(watch);
+
+            truck.MoveTo(new Vector3(-50f, 0.3f, -20f), 0f);
+            Options.Set(Option.PlaceSound, 1);
+            var pool = new GameObject("Water of the test").AddComponent<Waters>();
+            pool.area = new Rect(-65f, -40f, 30f, 90f);
+            pool.level = 0.45f;
+            yield return new WaitForSeconds(2f);
+            float stands = voice.Heard.Driving.Water, drives = 0f;
+            truck.Input = new DriverInput { Drive = 0.5f, AllWheelDrive = true };
+            for (float t = 0f; t < 5f; t += Time.deltaTime) { drives = Mathf.Max(drives, voice.Heard.Driving.Water); yield return null; }
+            truck.Input = new DriverInput { Handbrake = true };
+            check.Report("wheels that go through water are heard, wheels that stand in it are not", stands < 0.05f && drives > 0.3f, $"{stands:0.00} standing, {drives:0.00} driving");
+            Object.Destroy(pool.gameObject);
+            Options.Set(Option.PlaceSound, 0);
+            yield return new WaitForSeconds(0.5f);
         }
 
         private static IEnumerator Silence(DriveCheck check, TruckController truck, TruckSoundSource voice, AirSoundSource air)

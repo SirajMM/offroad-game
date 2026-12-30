@@ -53,6 +53,7 @@ namespace Offroad.Core
         private readonly WinchVoice _winch;
         private readonly KnockVoice _blows;
         private readonly StallVoice _stall;
+        private readonly WetVoice _wet;
         private Ring _air1, _suck;
         private int _pipeAt;
         private float _pipeEnd, _knock, _knockNoise, _load, _boost, _turbinePhase, _airLeft, _hiss, _low, _low2, _dc, _wander, _open;
@@ -86,6 +87,7 @@ namespace Offroad.Core
             _winch = new WinchVoice(rate);
             _blows = new KnockVoice(rate);
             _stall = new StallVoice(rate);
+            _wet = new WetVoice(rate);
         }
 
         private float Noise() // -1 to 1
@@ -117,7 +119,7 @@ namespace Offroad.Core
             if (_in != Inside) _in = Mathx.MoveTowards(_in, Mathx.Clamp01(Inside), _dt / DoorTime);
             _still = s.Dead >= 1f && s.EngineRpm < 3f ? _still + _dt : 0f;
             float all = _still < Silent ? Engine(s, noise) : 0f;
-            all += _gears.Next(s.Driving) * Heard(_c.Gears, _cab.Gears) + _ground.Next(s) * Heard(_c.Ground, _cab.Ground) + _winch.Next(s) * _c.Winch + _blows.Next(s.Driving) * Heard(_c.Blows, _cab.Blows);
+            all += _gears.Next(s.Driving) * Heard(_c.Gears, _cab.Gears) + (_ground.Next(s) + _wet.Next(s.Driving)) * Heard(_c.Ground, _cab.Ground) + _winch.Next(s) * _c.Winch + _blows.Next(s.Driving) * Heard(_c.Blows, _cab.Blows);
 
             if (_braked && !s.Braked) _airLeft = 1f;
             _braked = s.Braked;

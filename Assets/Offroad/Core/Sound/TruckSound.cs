@@ -127,6 +127,8 @@ namespace Offroad.Core
             Keep(ref s.Driving.Tread, 100f);
             Keep(ref s.Driving.WinchReel, 1f);
             Keep(ref s.Driving.CableWork, 5f);
+            Keep(ref s.Driving.Water, 1f);
+            Keep(ref s.Driving.Clods, 1f);
             return s;
         }
 

@@ -555,6 +555,7 @@ internal static partial class Program
         AirSoundTests.Run(Check);
         CabSoundTests.Run(Check);
         TrailerSoundTests.Run(Check);
+        PlaceSoundTests.Run(Check);
         RainTests.Run(Check);
         GearsByHand(Check);
         Stalling(Check);

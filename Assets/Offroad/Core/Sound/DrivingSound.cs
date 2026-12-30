@@ -84,5 +84,7 @@ namespace Offroad.Core
         public Blow Clunk, GearOut, GearIn, Stop, Droop, Cargo;
         /// <summary>Only of an engine that can stall: it comes to rest and falls back in its mounts; the starter puts its wheel into the flywheel, and takes it out.</summary>
         public Blow Halt, Starter;
+        /// <summary>Only with the sounds of the place, on trial: how much the wheels stir water, and how much mud they fling against the mudguards, 0 to 1.</summary>
+        public float Water, Clods;
     }
 }

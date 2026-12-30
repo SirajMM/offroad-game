@@ -4,6 +4,9 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **Echo, on trial and switched off:** rock beside the road throws the sound of the truck back after the time it needs for the way, a forest a little from everywhere, open country not at all. With it, wheels that go through
+  water and clods of mud against the mudguards. A line in the settings of development builds, to be judged by ear. [How](docs/plans/sound-and-environment.md#echo-water-and-clods).
+- **Fixed: the sound of the truck took twice as long to work out a few seconds after the last load,** and calm air 13 times as long, measured on a computer. What is heard is the same.
 - **The trailer on trial can be heard:** its ring knocks in the hook when the truck goes from pulling to braking, empty boards rattle over bumps and are quiet under a load, and its tyres sound like the ground they are on.
   To be judged by ear. [What follows what](docs/plans/sound-and-environment.md#the-trailer).
 - **The cab on trial sounds like a cab from the seat:** the room between its walls sings along with the engine, high tones stay outside, and it is one to nine decibels quieter than behind the truck. Outside nothing changed.

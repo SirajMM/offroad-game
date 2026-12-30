@@ -146,6 +146,53 @@ known, not whether they squeal.
 | Standing, coupled or not | Exactly 0 |
 | Garbage | None |
 
+### Echo, water and clods
+
+31 December 2026, **on trial, switched off:** the line "Echo" under PICTURE in the settings of development builds. Off, the sound is the same to the bit, and nothing of it is worked out.
+
+| Way to an echo | Judgement |
+|---|---|
+| **A store of a third of a second, read at two walls and four places in a forest** (`EchoVoice`) | **Chosen.** Times are calculated from the distance, open country is exactly silent, a tenth of the engine in time (**measured** on a computer), tested without Unity |
+| Unity's [reverb zone](https://docs.unity.com/en-us/engine/6000.0/manual/audio/reference/class-audio-reverb-zone) or [reverb filter](https://docs.unity.com/en-us/engine/6000.0/manual/audio/reference/filters/class-audio-reverb-filter) | Made for rooms: presets, delay and decay, nothing about distances to walls or cost in its description. It would have to be steered from the land anyway and can only be judged inside Unity |
+| Steam Audio | Follows the real shape of the place, but is a package more, and wants the land as a mesh of its own. Only with the owner's yes, if this one is not good enough |
+
+| Heard | From where | Judgement |
+|---|---|---|
+| Two walls | `PlaceEar` looks at the heights of the land in one of eight directions each tenth of a second, up to 45 m. Later by the way there and back at 343 m/s, weaker with the way; between two walls to and fro | Answers from a slope of 0.8 on, fully from 1.8; snow swallows most |
+| Forest | The trees the wind already counts | Four faint, dull answers between 9 and 31 m |
+| Open country | Neither | Nothing |
+| Wheels in water | Depth at the wheel and its speed | Wash, spray, bubbles. The game has no water yet, only the tests: silent until then |
+| Clods on the mudguards | A wheel in mud that slips, by the speed of its tread | Dull and short |
+
+**Not there:** boulders, trunks and buildings do not answer as walls, only the land does. The trailer, wind and rain have no echo. How rough or wet a wall is, the land does not say.
+
+| `Tests.Headless/PlaceSoundTests.cs` | |
+|---|---|
+| A click against a wall 34 and 8 m away | Back after 198.3 and 46.7 ms; calculated 198.3 and 46.6 |
+| Between rocks 8 and 12 m away; in a forest | The echo is 10.3 and 20.3 dB below the truck; the whole changes by 0.1 dB |
+| Walls that come, go and jump | Largest step 0.077, without echo 0.076 |
+| Roads of the large map | A wall answers at 67 of 337 places, at 34 from two sides |
+| Wheels in water | 0 standing, -33 dB at 1.5 m/s, -27 at 5; clods -32; the truck pulling -17.5 |
+
+### What it costs
+
+**Measured** on a computer, 31 December 2026, `Tests.Headless/SoundCost.cs`; a phone is not measured.
+
+| | Share of the engine |
+|---|---|
+| Engine | 1, about 125 ns a sample |
+| All other sounds of the truck at once | 0.67 |
+| With water and clods; echo; the room of the cab | 0.07; 0.12; 0.09 |
+| Trailer, everything rattling; standing | 0.33; 0.04 |
+| Air with forest and rain | 0.24 |
+| **Everything at once** | **2.4**, that is 1.5 % of one core |
+
+- **Voices do not add up.** Three sources in the world: truck, trailer, air. In each the number of things that can ring at once is fixed: 8 on the ground, 6 in water, 6 boards, 4 of the winch.
+- **Found and fixed: numbers that get smaller for ever.** About 6 s after the last load the truck cost twice as much on this computer (117, then 239 ns), and calm air 13 times as much (12, then 157), because some values fell
+  towards 0 without reaching it, which a processor works on slowly. They are now 0 as soon as they are far below what a sample can hold; everything that was heard before is the same to the bit. Whether phones were slowed down too is not known.
+- **The check of the cost no longer depends on what else the computer does.** All voices take turns every hundredth of a second, each is compared with the engine beside it, and the middle of 41 such comparisons counts, for
+  each step on its own, so that rare blows still count. The limit is the old one. With four other programs on the same two cores: 72 and 77 %, else 67 and 68.
+
 ### Proposed
 
 1. The owner listens. If the engine is not believable: recordings of a real truck, blended with the worked-out load, instead of more formulas.

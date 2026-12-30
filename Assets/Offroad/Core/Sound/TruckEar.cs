@@ -45,6 +45,9 @@ namespace Offroad.Core
         /// <summary>Neither engine nor starter turns.</summary>
         public bool Silent => _off && !_turned;
 
+        /// <summary>On trial: mud is heard flying against the mudguards, and water at the wheels if somebody tells of it by <see cref="Water"/>.</summary>
+        public bool Place { get; set; }
+
         /// <summary>First in each step. Then every wheel in its order, winch and cargo if there are any, and <see cref="End"/>.</summary>
         public void Begin(in TruckState truck, int wheels, float dt)
         {
@@ -137,6 +140,17 @@ namespace Offroad.Core
             _s.Driving.Tread += MathF.Abs(wheel.TreadSpeed) * _share;
             Press(ref _s.Driving, wheel, _share);
             _springs.Add(wheel, springs, _dt);
+            // The tread lets go of its mud by its own speed, and only a wheel that digs brings up enough of it.
+            if (Place && wheel.Grounded && GroundLevels.Kind(wheel.Ground) == GroundKind.Mud) _s.Driving.Clods += Mathx.Clamp01((MathF.Abs(wheel.TreadSpeed) - 2f) / 8f) * Mathx.Clamp01(wheel.SlipSpeed / 3f) * _share * 1.5f;
+        }
+
+        /// <summary>A wheel that stands in water. After <see cref="Begin"/>.</summary>
+        /// <param name="depth">From the bottom of the wheel to the surface, m.</param>
+        /// <param name="speed">How fast the wheel goes through the water or turns in it, m/s.</param>
+        public void Water(float depth, float speed)
+        {
+            speed = MathF.Abs(speed);
+            if (Place && depth > 0f && speed < 1000f) _s.Driving.Water += Mathx.Clamp01(depth / 0.35f) * speed / (speed + 2.5f) * _share;
         }
 
         /// <summary>How loud a wheel is on its ground.</summary>
