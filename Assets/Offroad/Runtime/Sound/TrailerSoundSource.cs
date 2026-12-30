@@ -62,7 +62,7 @@ namespace Offroad
             Vector3 force = _trailer.transform.InverseTransformDirection(_trailer.CouplingForce);
             int count = _trailer.WheelCount;
             _ear.Begin(_trailer.Locked, force.z, force.y, (spec.KerbMass + _trailer.Load) * Mathx.Gravity, _trailer.Load / Mathf.Max(1f, spec.MostLoad), count, Time.fixedDeltaTime);
-            for (int i = 0; i < count; i++) _ear.Add(WheelState.Of(_trailer.Wheels[i], spec.Tyre, _trailer.Pushed(i) / spec.Suspension.Travel, 0f, false), spec.Suspension);
+            for (int i = 0; i < count; i++) _ear.Add(_trailer.WheelState(i), spec.Suspension);
             Now = _ear.End();
             _steps.Give(Now);
         }
