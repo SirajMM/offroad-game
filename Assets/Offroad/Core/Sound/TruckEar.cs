@@ -9,17 +9,16 @@ namespace Offroad.Core
     public class TruckEar
     {
         private const float UsualLoad = 20000f; // N on a wheel, at which the levels are meant; judgement
-        private const int MostWheels = 16;
 
         private readonly PowertrainConfig _c;
         private readonly GearTeeth _teeth;
         private readonly float _mostTorque, _mostPull;
-        private readonly float[] _pushed = new float[MostWheels], _rested = new float[MostWheels];
+        private readonly SpringEar _springs = new SpringEar();
         private TruckState _truck;
         private TruckSound _s;
-        private Blow _clunk, _out, _in, _stop, _droop, _cargo;
-        private float _dt, _share, _hitStop, _hitDroop, _torque, _sinceClunk = 10f, _length = -1f, _lengthBefore, _shareBefore, _pull, _cableWork, _sinceCargo = 10f;
-        private int _side, _wheel, _gear;
+        private Blow _clunk, _out, _in, _cargo;
+        private float _dt, _share, _torque, _sinceClunk = 10f, _length = -1f, _lengthBefore, _shareBefore, _pull, _cableWork, _sinceCargo = 10f;
+        private int _side, _gear;
         private GearMode _mode;
         private bool _shifting, _reversing, _began, _hooked;
 
@@ -37,7 +36,6 @@ namespace Offroad.Core
             _teeth = new GearTeeth(config);
             _mostPull = mostPull;
             foreach (float torque in config.TorqueCurve) _mostTorque = MathF.Max(_mostTorque, torque);
-            Array.Fill(_pushed, -1f);
         }
 
         /// <summary>On trial: the engine may be dragged down below its idle speed, <see cref="Powertrain.CanStall"/>. Else it is heard as it always was.</summary>
@@ -53,8 +51,7 @@ namespace Offroad.Core
             _truck = truck;
             _dt = dt;
             _share = 1f / Math.Max(1, wheels);
-            _wheel = 0;
-            _hitStop = _hitDroop = 0f;
+            _springs.Begin();
             _hooked = false;
             _s = TruckSound.Of(truck, _mostTorque);
             if (Drowned || CanStall || _off || _catching > 0f) Engine(Drowned ? Under(truck) : truck);
@@ -137,40 +134,24 @@ namespace Offroad.Core
         public void Add(in WheelState wheel, SuspensionConfig springs)
         {
             _s.Add(wheel, _share);
-            float tread = MathF.Abs(wheel.TreadSpeed);
-            _s.Driving.Tread += tread * _share;
-            if (wheel.Grounded)
-            {
-                GroundKind kind = GroundLevels.Kind(wheel.Ground);
-                // Rolling is as fast as tread and ground go together; the rest slides. A tyre that grips creeps a little, that is not heard.
-                float roll = MathF.Min(tread, MathF.Sqrt(wheel.GroundSpeed * wheel.GroundSpeed + wheel.SideSpeed * wheel.SideSpeed));
-                float slide = MathF.Max(0f, wheel.SlipSpeed - 0.2f), press = Mathx.Clamp(wheel.Load / UsualLoad, 0f, 2.5f);
-                float deep = 0.75f + 0.75f * Mathx.Clamp01(wheel.Sink / 0.3f);
-                float rolls = roll / (roll + 7f) * deep, slides = slide / (slide + 2.2f) * deep;
-                // Squares, because noises of several wheels add up like that; so the load goes in by its root.
-                _s.Driving.Roll.Add(kind, press * rolls * rolls * _share);
-                _s.Driving.Slide.Add(kind, press * slides * slides * _share);
-            }
-            if (_wheel < MostWheels) Spring(_wheel, wheel, springs);
-            _wheel++;
+            _s.Driving.Tread += MathF.Abs(wheel.TreadSpeed) * _share;
+            Press(ref _s.Driving, wheel, _share);
+            _springs.Add(wheel, springs, _dt);
         }
 
-        private void Spring(int i, in WheelState wheel, SuspensionConfig springs)
+        /// <summary>How loud a wheel is on its ground.</summary>
+        internal static void Press(ref DrivingSound s, in WheelState wheel, float share)
         {
-            float now = wheel.Compression, before = _pushed[i], stop = 1f - springs.BumpStopZone;
-            _pushed[i] = now >= 0f ? now : -1f;
-            _rested[i] += _dt;
-            if (!(before >= 0f && now >= 0f)) return;
-            // The damper of the simulation does not know more than 3 m/s either: a ray that finds a rock jumps.
-            float speed = Mathx.Clamp((now - before) * springs.Travel / _dt, 0f, 3f);
-            if (now >= stop && before < stop && speed > 0.15f) _hitStop = MathF.Max(_hitStop, speed / 2.5f);
-            if (now >= 1f && before < 1f && speed > 0.15f) _hitStop = MathF.Max(_hitStop, 0.4f + speed / 2.5f); // through the rubber
-            // The simulation lets a wheel drop in no time, so how far it dropped says how hard it lands in its strap, not how fast.
-            if (!wheel.Grounded && before > 0.05f && _rested[i] > 0.4f)
-            {
-                _hitDroop = MathF.Max(_hitDroop, before);
-                _rested[i] = 0f;
-            }
+            if (!wheel.Grounded) return;
+            GroundKind kind = GroundLevels.Kind(wheel.Ground);
+            // Rolling is as fast as tread and ground go together; the rest slides. A tyre that grips creeps a little, that is not heard.
+            float roll = MathF.Min(MathF.Abs(wheel.TreadSpeed), MathF.Sqrt(wheel.GroundSpeed * wheel.GroundSpeed + wheel.SideSpeed * wheel.SideSpeed));
+            float slide = MathF.Max(0f, wheel.SlipSpeed - 0.2f), press = Mathx.Clamp(wheel.Load / UsualLoad, 0f, 2.5f);
+            float deep = 0.75f + 0.75f * Mathx.Clamp01(wheel.Sink / 0.3f);
+            float rolls = roll / (roll + 7f) * deep, slides = slide / (slide + 2.2f) * deep;
+            // Squares, because noises of several wheels add up like that; so the load goes in by its root.
+            s.Roll.Add(kind, press * rolls * rolls * share);
+            s.Slide.Add(kind, press * slides * slides * share);
         }
 
         /// <summary>While the cable is hooked.</summary>
@@ -210,15 +191,14 @@ namespace Offroad.Core
         public TruckSound End()
         {
             _teeth.Hear(_truck, ref _s, _dt);
-            _stop.Strike(_hitStop);
-            _droop.Strike(_hitDroop);
+            _springs.End();
             _s.Driving.Roll = _s.Driving.Roll.Root();
             _s.Driving.Slide = _s.Driving.Slide.Root();
             _s.Driving.Clunk = _clunk;
             _s.Driving.GearOut = _out;
             _s.Driving.GearIn = _in;
-            _s.Driving.Stop = _stop;
-            _s.Driving.Droop = _droop;
+            _s.Driving.Stop = _springs.Stop;
+            _s.Driving.Droop = _springs.Droop;
             _s.Driving.Cargo = _cargo;
             _s.Driving.Halt = _halt;
             _s.Driving.Starter = _starter;

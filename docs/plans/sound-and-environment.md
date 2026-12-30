@@ -121,6 +121,31 @@ What was missing is the cab itself. Until now it only took high tones away. Now 
 | In and out ten times while it drives and knocks | Largest step 0.095, for who stays outside 0.102 |
 | Outside | The same to the bit as before |
 
+### The trailer
+
+31 December 2026, on trial with the trailer; without one nothing is made or worked out. `TrailerEar`, `TrailerVoice`, `TrailerSoundSource`: a sound of its own, at the place of the trailer, so it is behind the ear in the cab.
+
+| Heard | From the simulation | Judgement |
+|---|---|---|
+| The ring knocks in the hook | The force in the coupling changes its side, along the drawbar or upwards; the faster it changes, the louder. Also when it is hung in and taken out | From 1.2 % of the weight on, all of it from five times the weight in a second |
+| Boards and chains | What wheels and hook carry against the weight, so how much the floor is thrown up or falls away; from 0.12 g on | A load holds nine tenths of it down |
+| Tyres on their ground | Each wheel by speed, load, slip and depth, like those of the truck, with noise of their own | - |
+| Springs | At their ends, like those of the truck | - |
+
+**Missing in the simulation, and not invented:** the play in the coupling, in mm: the ring is held without any, so a knock is told from the force alone. Boards, chains and lashings as moving things. Brakes as a sound: only their torque is
+known, not whether they squeal.
+
+| `Tests.Headless/TrailerSoundTests.cs`, on real springs and weights | |
+|---|---|
+| Pulled steadily, trembling by 200 N, pulled ever harder | No knock. From pulling to braking: one |
+| Changing to 1 kN and to 9 kN the other way | Strength 0.39 and 1.00 |
+| Boards over bumps of 2 cm at 7 m/s | Empty 0.55, loaded 0.02, on a smooth road and at 1 m/s 0 |
+| Loaded against empty over the same bumps | 4.9 dB less at 500 Hz, 5.9 at 1 kHz; on the whole the same, because loaded tyres press harder |
+| Grounds | The closest two 3.7 dB apart |
+| Engine in front of it | 9.9 dB on bumps of 2 cm, 7.5 on 4 cm |
+| Standing, coupled or not | Exactly 0 |
+| Garbage | None |
+
 ### Proposed
 
 1. The owner listens. If the engine is not believable: recordings of a real truck, blended with the worked-out load, instead of more formulas.

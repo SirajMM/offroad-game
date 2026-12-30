@@ -4,6 +4,8 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **The trailer on trial can be heard:** its ring knocks in the hook when the truck goes from pulling to braking, empty boards rattle over bumps and are quiet under a load, and its tyres sound like the ground they are on.
+  To be judged by ear. [What follows what](docs/plans/sound-and-environment.md#the-trailer).
 - **The cab on trial sounds like a cab from the seat:** the room between its walls sings along with the engine, high tones stay outside, and it is one to nine decibels quieter than behind the truck. Outside nothing changed.
   To be judged by ear. [Figures](docs/plans/sound-and-environment.md#from-the-seat).
 - **An engine that stalls is heard doing so,** in the stall trial of development builds: it is dragged down, shudders, dies and is silent; then the starter and the first uneven ignitions. Meanwhile wind and forest are heard better.

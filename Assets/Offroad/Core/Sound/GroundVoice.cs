@@ -16,15 +16,16 @@ namespace Offroad.Core
         private readonly int _block;
         private readonly Grain[] _grains = new Grain[Grains];
         private Grain _scrub;
-        private Dice _dice = new Dice(362436069);
+        private Dice _dice;
         private GroundLevels _roll, _slide;
         private Glide _g1, _g2, _g3, _g4, _hum, _rub;
         private float _low1, _low, _mid1, _mid, _high1, _high, _crunch, _slow, _suck, _suckGoal, _judder, _lug, _lugLoud = 0.7f, _lugLength = 1f;
         private int _left, _next;
         private bool _awake, _ringing;
 
-        public GroundVoice(float rate)
+        public GroundVoice(float rate, uint seed = 362436069)
         {
+            _dice = new Dice(seed);
             _rate = rate;
             _even = MathF.Sqrt(rate / 48000f); // the same noise in each band whatever the sample rate is
             _block = Math.Max(8, (int)(rate / 1500f));

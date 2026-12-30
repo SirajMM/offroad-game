@@ -44,13 +44,15 @@ namespace Offroad
             return sound;
         }
 
-        private void Awake()
+        private void Awake() => Prepare(GetComponent<AudioSource>(), "Truck");
+
+        /// <summary>A source whose sound is worked out while it plays, at a place in the world.</summary>
+        internal static void Prepare(AudioSource source, string name)
         {
-            var source = GetComponent<AudioSource>();
             // A sound that is always 1: Unity turns it into how loud and from which side, and the voice is multiplied with that.
             var ones = new float[1024];
             for (int i = 0; i < ones.Length; i++) ones[i] = 1f;
-            AudioClip clip = AudioClip.Create("Truck", ones.Length, 1, AudioSettings.outputSampleRate, false);
+            AudioClip clip = AudioClip.Create(name, ones.Length, 1, AudioSettings.outputSampleRate, false);
             clip.SetData(ones, 0);
             source.clip = clip;
             source.loop = true;

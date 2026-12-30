@@ -24,6 +24,7 @@ namespace Offroad
             if (voice == null || air == null) yield break;
             yield return Cab(check, truck, voice, air, follow);
             yield return Silence(check, truck, voice, air);
+            yield return Trailer(check, truck, air);
             Options.Forget();
             Options.Keys = keys;
         }
@@ -44,7 +45,8 @@ namespace Offroad
             Options.Set(Option.View, (int)View.Cab);
             yield return new WaitForSeconds(3f);
             bool inside = follow.Now == View.Cab && voice.Inside && air.Now.Inside == 1f;
-            double quieter = watch.Level;
+            double seated = watch.Level;
+            float dull = watch.Largest;
             for (int i = 0; i < 12; i++)
             {
                 Options.Set(Option.View, i % 2 == 0 ? (int)View.Behind : (int)View.Cab);
@@ -54,7 +56,8 @@ namespace Offroad
             Options.Set(Option.View, 0);
             yield return new WaitForSeconds(0.3f);
             check.Report("the view from the seat is heard from the seat, by engine and air, and left again", outside && inside && !voice.Inside && air.Now.Inside == 0f, $"{outside} {inside}");
-            check.Report("it is quieter there, but not silent", quieter < loud && quieter > loud - 14, $"at idle {loud:0.0} dB behind the truck, {quieter:0.0} dB on the seat");
+            // Idling is mostly low tones, and those come in: duller, but about as loud. As the ear weighs it, it is quieter: CabSoundTests.
+            check.Report("it is duller there, and no jump in loudness", dull < usual * 0.6f && System.Math.Abs(seated - loud) < 4, $"at idle {loud:0.0} dB behind the truck, {seated:0.0} dB on the seat; largest step {usual:0.0000}, then {dull:0.0000}");
             check.Report("changing the view does not crack", changing < usual * 1.3f, $"largest step to the sound card {changing:0.0000} in 13 changes, {usual:0.0000} before; {watch.Seen} samples seen");
             Object.Destroy(watch);
             Object.Destroy(trial.gameObject);
@@ -62,9 +65,57 @@ namespace Offroad
             yield return null;
         }
 
+        private static IEnumerator Trailer(DriveCheck check, TruckController truck, AirSoundSource air)
+        {
+            var ear = Object.FindFirstObjectByType<TrailerSoundSource>();
+            var use = Object.FindFirstObjectByType<TrailerUse>();
+            check.Report("without a trailer nothing is made for one", ear != null && !ear.GetComponent<AudioSource>().isPlaying && ear.Now.Hitch.Count == 0, "");
+            if (ear == null) yield break;
+            truck.MoveTo(new Vector3(-50f, 0.3f, -20f), 0f);
+            truck.Input = new DriverInput { Handbrake = true };
+            Options.Set(Option.Trailer, 1);
+            yield return new WaitForSeconds(1f);
+            TrailerController trailer = use.Trailer;
+            trailer.StandBehind(truck, TrailerBuilder.Hitch, 0.05f);
+            yield return new WaitForSeconds(2f);
+            int before = ear.Now.Hitch.Count;
+            trailer.Couple(truck, TrailerBuilder.Hitch);
+            for (float t = 0f; t < 8f && !trailer.Locked; t += Time.deltaTime) yield return null;
+            yield return new WaitForSeconds(1f);
+            int hung = ear.Now.Hitch.Count - before;
+            bool stands = ear.Now.Wheels.Driving.Roll.Earth + ear.Now.Wheels.Driving.Roll.Gravel + ear.Now.Rattle == 0f;
+            yield return new WaitForSeconds(3f);
+            int waits = ear.Now.Hitch.Count - before - hung;
+            check.Report("hung in it knocks once, and standing it is quiet", trailer.Locked && hung >= 1 && hung <= 2 && waits == 0 && stands, $"{hung} knocks, then {waits} in 3 s");
+            int[] knocks = new int[4];
+            float[] rattles = new float[4], hardest = new float[4];
+            float rolls = 0f;
+            var pedals = new[] { 0.5f, 0.35f, 0f, -0.7f };
+            var lasts = new[] { 5f, 6f, 3f, 3f };
+            for (int part = 0; part < 4; part++)
+            {
+                truck.Input = new DriverInput { Drive = pedals[part], AllWheelDrive = true };
+                int count = ear.Now.Hitch.Count;
+                for (float t = 0f; t < lasts[part]; t += Time.fixedDeltaTime)
+                {
+                    yield return new WaitForFixedUpdate();
+                    rattles[part] = Mathf.Max(rattles[part], ear.Now.Rattle);
+                    if (ear.Now.Hitch.Count != count + knocks[part]) hardest[part] = Mathf.Max(hardest[part], ear.Now.Hitch.Strength);
+                    knocks[part] = ear.Now.Hitch.Count - count;
+                    if (part == 1) rolls = Mathf.Max(rolls, ear.Now.Wheels.Driving.Tread);
+                }
+            }
+            truck.Input = new DriverInput { Handbrake = true };
+            string told = "";
+            for (int part = 0; part < 4; part++) told += $"{new[] { "setting off", "going", "rolling", "braking" }[part]} {knocks[part]} knocks, hardest {hardest[part]:0.00}, boards {rattles[part]:0.00}; ";
+            check.Report("driven with the trailer it knocks when the truck pulls and brakes, not all the time", rolls > 2f && knocks[2] + knocks[3] >= 1 && knocks[1] <= 4, told + $"{rolls:0.0} m/s");
+            Options.Set(Option.Trailer, 0);
+            yield return new WaitForSeconds(0.5f);
+            check.Report("and gone with it", !ear.GetComponent<AudioSource>().isPlaying, "");
+        }
+
         private static IEnumerator Silence(DriveCheck check, TruckController truck, TruckSoundSource voice, AirSoundSource air)
         {
-            var wind = air.GetComponent<AudioSource>();
             var watch = voice.gameObject.AddComponent<StepWatch>();
             truck.Input = new DriverInput { Handbrake = true };
             truck.EngineDead = true; // the shortest way to an engine that stands; stalling itself is in the part "trials"
@@ -73,12 +124,12 @@ namespace Offroad
             watch.Forget();
             yield return new WaitForSeconds(1.5f);
             double around = watch.Level;
-            wind.mute = true;
+            air.enabled = false; // muting its source would not do: the voice adds to what comes from there
             yield return new WaitForSeconds(0.5f);
             watch.Forget();
             yield return new WaitForSeconds(1f);
             float alone = watch.Loudest;
-            wind.mute = false;
+            air.enabled = true;
             truck.EngineDead = false;
             yield return new WaitForSeconds(3f);
             check.Report("an engine that stands is silent, and the air around is heard", silent && alone < 1e-5f && around > -75, $"{alone:0.0000000} of the truck, {around:0.0} dB of the air");
