@@ -48,7 +48,7 @@ the colliders and the near trees' shapes stayed as they were. "Detail 1" is Unit
 | That without shadows | 18.9 / 16.8 / 19.1 | 19.4 / 16.7 / 19.5 |
 | Bare land | 14.5 / 14.0 / 14.5 | 14.4 / 14.0 / 14.9 |
 
-So the forest itself costs 21 to 25 % less at detail 2 and 27 to 31 % less at detail 1. Triangles, without shadows: 368,000 to 482,000 became 302,000 to 346,000, and 253,000 to 339,000 became
+So the forest itself costs 20 to 23 % less at detail 2 and 27 to 31 % less at detail 1. Triangles, without shadows: 368,000 to 482,000 became 302,000 to 346,000, and 253,000 to 339,000 became
 153,000 to 170,000.
 
 - **Picture:** the first change alters no point. The second alters 0.3 to 0.5 % of the points at detail 2 and 0.9 to 1.9 % at detail 1. Against the sky the simpler tree takes 5 % more of it at 79 m and 9 % at
@@ -57,8 +57,8 @@ So the forest itself costs 21 to 25 % less at detail 2 and 27 to 31 % less at de
 - **A saved cable:** hooked again after the tree had gone and come back, at the same point, though with another collider from the store. While the tree is away the winch says so. The first run showed that a
   winch could still hook to a tree that had gone, from an older list; now it cannot. The whole saved game was not tried, only the winch's part.
 
-**What is left is mostly near:** 4 to 8 ms for what stands within 60 m, of it 2 to 3 ms shadows, and 2 to 6 ms for everything further away. Simpler far trees cannot bring that down much more; joining
-them into one shape for each square was left out for that reason. Next would be near trees with fewer layers of boughs and shadows from a simpler shape. That changes how near trees look, so it needs a look first.
+**What is left:** 5 to 8 ms for what stands within 60 m, of it 2 to 3 ms shadows, and 3 to 6 ms for everything further away. At detail 1, the one for phones, more than half is near, so joining far trees into
+one shape for each square was left out: it could save little there. Next would be near trees with fewer layers of boughs and shadows from a simpler shape. That changes how near trees look, so it needs a look first.
 
 ## Why drawn like this
 
