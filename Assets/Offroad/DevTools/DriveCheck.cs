@@ -292,6 +292,30 @@ namespace Offroad
             run.Delivery.Dismiss();
             _truck.Recover();
 
+            // Set down where its own lost crates lie: it stands on the ground, and what lies further away stays.
+            near.isKinematic = false;
+            _truck.MoveTo(new Vector3(0f, 0f, -40f), 90f);
+            run.Moved();
+            yield return Drive(parked, 0f, 3f);
+            float free = t.position.y;
+            _truck.MoveTo(new Vector3(-20f, 0f, -30f), 90f);
+            run.Moved();
+            yield return Drive(parked, 0f, 1f);
+            var crates = new System.Collections.Generic.List<Rigidbody>();
+            foreach (Rigidbody piece in FindObjectsByType<Rigidbody>(FindObjectsSortMode.None)) if (piece != body && piece.name.StartsWith("Crate")) crates.Add(piece);
+            for (int i = 0; i < crates.Count; i++) crates[i].position = crates[i].transform.position = new Vector3(i == 0 ? 6f : -3f + i * 0.7f, 0.6f, i == 0 ? -46f : -40f + i % 2 * 1.1f);
+            Physics.SyncTransforms();
+            yield return Drive(parked, 0f, 1.5f);
+            _truck.MoveTo(new Vector3(0f, 0f, -40f), 90f);
+            run.Moved();
+            yield return Drive(parked, 0f, 3f);
+            int left = 0;
+            foreach (Rigidbody piece in FindObjectsByType<Rigidbody>(FindObjectsSortMode.None)) if (piece != body && piece.name.StartsWith("Crate")) left++;
+            float leans = Vector3.Angle(t.up, Vector3.up);
+            Picture("41-room", t.position + new Vector3(-7f, 4f, 8f), t.position);
+            Report("set down where lost cargo lies, it stands on the ground, and cargo further away stays", crates.Count == 8 && leans < 2f && Mathf.Abs(t.position.y - free) < 0.03f && left >= 1 && left < 8,
+                $"leans {leans:0.0} degrees, {(t.position.y - free) * 100f:0} cm higher than without it, {left} of {crates.Count} crates left");
+
             // Over the logs with crates: carefully, then flat out.
             foreach (Rigidbody piece in FindObjectsByType<Rigidbody>(FindObjectsSortMode.None)) if (piece != body) Destroy(piece.gameObject);
             var kept = new float[2];

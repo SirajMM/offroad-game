@@ -4,6 +4,7 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **Fixed: a truck that is put back up where its lost cargo lies stands on the ground, not on the crates.** Pieces under it go away; those beside it stay.
 - **Fixed: a job given up while it is being loaded leaves nothing on the truck.** Before, what was loaded so far stayed there, with its weight.
 - **Fixed on phones: the game keeps adapting its resolution after "New game",** instead of staying at one until the app is started again. Loading is no longer counted as slow, so a new game does not begin
   less sharp than the last one ended.
