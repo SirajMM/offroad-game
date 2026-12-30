@@ -15,6 +15,25 @@ namespace Offroad
 
         private string TrailerFile => Path.Combine(Saves, "trailer.save");
 
+        /// <summary>Whether truck and trailer are inside the picture, by the corners of what they hit things with.</summary>
+        private bool Seen(out string how)
+        {
+            Camera view = Camera.main;
+            float left = 1f, right = 0f, low = 1f, high = 0f;
+            bool before = true;
+            foreach (Component thing in new Component[] { _screens.truck, _use.Trailer })
+                foreach (BoxCollider box in thing.GetComponents<BoxCollider>())
+                    for (int i = 0; i < 8; i++)
+                    {
+                        Vector3 corner = box.center + Vector3.Scale(box.size * 0.5f, new Vector3((i & 1) * 2 - 1, (i >> 1 & 1) * 2 - 1, (i >> 2) * 2 - 1));
+                        Vector3 p = view.WorldToViewportPoint(thing.transform.TransformPoint(corner));
+                        before &= p.z > 0f;
+                        (left, right, low, high) = (Mathf.Min(left, p.x), Mathf.Max(right, p.x), Mathf.Min(low, p.y), Mathf.Max(high, p.y));
+                    }
+            how = $"from {left:0.00} to {right:0.00} across and {low:0.00} to {high:0.00} up";
+            return before && left > 0.05f && right < 0.95f && low > 0.05f && high < 0.95f;
+        }
+
         private IEnumerator WithTrailer()
         {
             SavedProgress.On = true;
@@ -42,6 +61,7 @@ namespace Offroad
             yield return Tap(Texts.HookUp);
             Report("too far away it says how much further", !_use.Trailer.Coupled && _said.Contains("m to go"), $"{_use.Away:0.0} m: {_said}");
             yield return Before(0.6f);
+            Report("backing up to it, both are in the picture", Seen(out string seen), seen);
             yield return Snap("21-trailer-hook-up", true);
             yield return Tap(Texts.HookUp);
             bool begun = _use.Trailer.Coupled;
@@ -56,6 +76,7 @@ namespace Offroad
             _said = "";
             _use.Press();
             Report("it is not let go while driving", _use.Trailer.Locked && _said == Texts.StopFirst, $"{_screens.truck.State.Speed * 3.6f:0} km/h");
+            Report("driving with it, both are in the picture", Seen(out seen), seen);
             yield return Snap("22-trailer-driving", true);
             gas.Up();
             _screens.input.SwitchParkBrake();

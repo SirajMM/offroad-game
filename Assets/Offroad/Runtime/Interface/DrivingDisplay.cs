@@ -61,7 +61,7 @@ namespace Offroad
             _mode = new RoundButton(still, Shape.Gear, Texts.Auto, Look.Signal);
             _park = new RoundButton(still, Shape.Park, Texts.ParkBrake, Look.Signal);
             _recover = new RoundButton(still, Shape.Upright, Texts.Recover, Look.Signal);
-            _trailer = new RoundButton(still, Shape.Box, Texts.HookUp, Look.Good) { Shown = false };
+            _trailer = new RoundButton(still, Shape.HookUp, Texts.HookUp, Look.Good) { Shown = false };
             _held = Ui.Draw(_recover.Press.transform, Shape.Ring, Look.Signal, "Held");
             _held.fillMethod = Image.FillMethod.Radial360;
             _held.fillOrigin = (int)Image.Origin360.Top;
@@ -250,6 +250,7 @@ namespace Offroad
             {
                 _shownOffer = (int)offer;
                 _trailer.Shown = offer != TrailerUse.Offer.None;
+                _trailer.Draw(offer == TrailerUse.Offer.LetGo ? Shape.LetGo : offer == TrailerUse.Offer.StandUp ? Shape.Upright : Shape.HookUp);
                 _trailer.Say(offer == TrailerUse.Offer.LetGo ? Texts.LetGo : offer == TrailerUse.Offer.StandUp ? Texts.StandUp : Texts.HookUp, _text);
                 _trailer.Press.Lit = offer == TrailerUse.Offer.HookUp || offer == TrailerUse.Offer.LetGo;
             }

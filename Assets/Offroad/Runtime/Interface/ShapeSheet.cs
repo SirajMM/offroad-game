@@ -7,7 +7,7 @@ namespace Offroad
     {
         Fill, Panel, Edge, Disc, Ring, BigWheel,
         Play, Gear, Flag, Leave, Pause, Map, Hook, Upright, Axles, Lock, Park, Box, Left, Right, Wheel, Back, Clock, Warning, Check, Pin, Pointer,
-        Screen, Person, Wrench, Road, PullIn, LetOut, Close,
+        Screen, Person, Wrench, Road, PullIn, LetOut, Close, HookUp, LetGo,
     }
 
     /// <summary>Where each shape lies on the one picture that holds them all. Whoever draws it and whoever shows it work it out the same way.</summary>
