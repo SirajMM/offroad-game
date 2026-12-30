@@ -189,8 +189,8 @@ namespace Offroad
             if (by == SteerBy.Wheel)
             {
                 // Round, and as high as the drive pedal on the other side, in the middle of the room the buttons take. Below the job there has to be room for the winch, and for
-                // the second plate too, unless that fits beside the job; the wheel gives way for it, but never so far that a thumb cannot turn it.
-                const float least = 120f;
+                // the second plate too, unless that fits beside the job; the wheel gives way for it, but is never smaller than the field of the buttons is high.
+                const float least = 104f;
                 float most = bottom - topEdge - cardHigh - WinchPanel.High(text) - 18f, both = most - second.y - 8f;
                 steer = Mathf.Min(156f * size, most);
                 if (second.x > 0f && steer > both)

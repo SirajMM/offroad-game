@@ -12,7 +12,7 @@ simulation: it hands in the same steering of -1 to 1 as the other two. **It is n
 - The first finger holds it until it is lifted, also when it slides off. A second one on the wheel changes nothing.
 - Let go or taken away by the phone, it runs back to the middle in half a second, by time and not by pictures. Pause, a page, losing the screen, another app, another way to steer or another size let go at once.
 - It is as high as the drive pedal on the other side, about 156 points across, and larger or smaller with the size of the controls. Where the screen has no
-  other room for the plate with the six wheels, on displays of 16 to 9, it gives way down to 120 points; elsewhere that plate stands beside the job. Its picture is made by our own code (`WheelDrawing`): 0.8 MB uncompressed, loaded
+  other room for the plate with the six wheels, on displays of 16 to 9, it gives way, but never below 104 points, as high as the field of the buttons; elsewhere that plate stands beside the job. Its picture is made by our own code (`WheelDrawing`): 0.8 MB uncompressed, loaded
   only by those who steer with it.
 
 **No second limit.** After the steering value the truck already limits how fast the front wheels follow (`TruckController.steerRate`). Buttons and slider have a rate of their own before that, as ever; the wheel has none.
