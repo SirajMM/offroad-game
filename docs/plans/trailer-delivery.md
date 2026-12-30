@@ -96,8 +96,8 @@ No lay-by lets it turn, and none has to: all four roads begin and end on the fie
 The driver of the test is careful and never backs up. In the turn from the field into a road the truck cut the corner by up to 1.9 m and the trailer by 0.8 m; nothing
 stands there. It came late in every job but the seventh, because the time counts the short way with a truck. No cargo lost more than 2 %.
 
-On the way down the sand the rock samples were lost at first, although nothing had knocked them: the loaded trailer trembles there from one step of the simulation to the next. The cargo is now told the mean of two steps;
-the trembling is [still to be solved](../technical-debt.md) (D33).
+On the way down the sand the rock samples were lost at first, although nothing had knocked them: the loaded trailer trembled there from one step of the simulation to the next. That is
+[cured](../results/2026-12-30-computer-trailer-trembling.md) (D33). AVERAGING
 
 **What the game does about it.** The map page says it before a job is taken, the card of the job before anything is loaded, and then the truck is loaded: too heavy for the trailer, or the way up too steep for
 a loaded one. For what is fetched from up there it says that the empty trailer needs little air. The land is as it was.

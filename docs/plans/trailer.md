@@ -37,7 +37,8 @@ together moves their contact into this class too; then the trailer gets those ty
   the trailer beside the start; the rest of the progress counts. While the setting is off it is kept as it was.
 - Loaded and alone on a slope of 15 degrees, nose up, it tips back onto its tail: its weight is then behind its axles (worked out: from 12 degrees on with the full load, 13 with logs or rock samples). A real one
   needs a support there. LET GO is refused from 2 degrees before that on, and says why; one press brings a fallen one [back onto the hook](trailer-delivery.md#letting-it-go).
-- **Rolling down the Sand Pit with 3.2 t it trembles** from side to side with every step ([D33](../technical-debt.md)). The cause is not solved.
+- Rolling through sand it trembled from side to side with every step. [Found and cured](../results/2026-12-30-computer-trailer-trembling.md): its wheels sank by a load that answered one step late.
+- **Over humps one of its axles hangs** at the end of its springs and hops ([D34](../technical-debt.md)). Not solved.
 
 ## Where the values come from
 

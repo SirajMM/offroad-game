@@ -1,0 +1,83 @@
+# Why the loaded trailer trembled, 30 and 31 December 2026
+
+[D33](../technical-debt.md) of the debt list. On a computer, branch `trial/night-sim`. **Nothing of this was measured on a phone.** The trailer is on trial and switched off.
+
+**In short:** a wheel in soft ground sank by the load of a spring whose damper answers to that same sinking, one step late. So it pressed hard and lightly in turn with every step. Now both are worked out
+together. The sideways force of the tyres, which the debt list suspected, has nothing to do with it.
+
+## How it was measured
+
+- **In the game,** test `towing-tremble`: truck and trailer with 3.2 t down the Sand Pit, about 4,600 steps. Every step writes down speed, roll, hook, and for each wheel load, spring, damper, bar, sideways
+  force, slip angle and sinking, in `tremble.csv`.
+- **To and fro** of a value is (now - 2 x one step ago + two steps ago) / 4. A value that jumps by as much up as down with every step gives half of that jump; anything a body does by itself gives almost
+  nothing. "Usual" is the root of the mean square.
+- `towing-tremblewhy` drives the same way again with one suspect changed at a time.
+- **Without Unity,** `TrailerTrembleTests`: four wheels, rocker, bar and a body that can go up and down, sideways and roll, on level ground.
+
+## Which suspect it was
+
+The trailer as it was (`c90aff3`), to and fro with every step, usual:
+
+| Changed | Sideways, 1.3 m up | Wheel loads tilt it by | Sideways tyre force tilts it by |
+|---|---|---|---|
+| **Nothing** | **0.770 g** | **50.0 kNm** | 0.7 kNm |
+| Tread a quarter as stiff | 0.701 g | 45.7 | 0.7 |
+| No anti-roll bar | 0.743 g | 48.3 | 0.6 |
+| Load 0.6 m lower | 0.241 g, but goes up and down instead | 15.9 | 0.6 |
+| Half the dampers | 0.048 g | 3.2 | 0.1 |
+| No dampers | 0.011 g | 0.7 | 0.2 |
+| Wheels sink a tenth | 0.016 g | 1.0 | 0.1 |
+| Wheels do not sink | 0.011 g | 0.7 | 0.1 |
+
+- It needs **both** dampers and sinking. Tyres and bar hardly matter; the load only decides whether it rolls or bounces.
+- The loads of the wheels go between about 30 kN and nothing, left and right in turn. What they tilt by explains 97 % of the roll (correlation 0.996).
+- It grows with speed: nothing at 1 to 2 m/s, 0.26 g at 2 to 3, 0.82 at 3 to 4, 0.97 at 4 to 5.
+
+## The cause
+
+The wheel sinks by its load. That lets the spring out, and in one step of 10 ms the damper takes a sinking of a millimetre for 0.1 m/s. The wheel is pressed less, so in the next step it sinks less, the damper
+presses more, and so on. Worked out for one wheel, it overshoots more each time when
+
+> share x (1 + softness x (spring + 2 x damper / step)) > 2
+
+with share = (speed / radius + 1.5 while it still settles) x step, and softness = depth / load of the ground. For the trailer in sand (8.4e-6 m/N, 325 kN/m, damper 1.6 to 2.4 MN/m per step) that is
+from 1.6 to 3.5 m/s on, which is where it was measured.
+
+**A shorter step does not help:** share gets smaller as damper / step gets larger. A tenth of the step still jumped by 76 kN without Unity.
+
+## What was done
+
+- `TyreModel.StepSink` has a second form, used by the trailer only: the load that is left once the wheel has sunk is worked out in the same step, from what the spring answers (`SuspensionModel.Answer`). No force is
+  smoothed, no damper changed, no step or solver touched. The depth it settles at is the same: 160.5 mm, before 160.5 where nothing trembled, 160.3 worked out.
+- A wheel sinks no further than its own spring still reaches. The rocker pressed wheels down whose spring was at its end; they lost the ground and came back with a blow.
+
+## After it
+
+TABLE
+
+- **Without Unity:** calm on every soft ground, empty and loaded, at 1 to 8 m/s, 144 drives. The old way jumps in the same test.
+- **It sinks deeper at speed than it did.** While it trembled the wheels were without load half of the time and sank 115 to 119 mm instead of 160. So it rolls harder in deep sand now, as its weight asks for.
+
+## What is left of it: another fault
+
+LEFT
+
+## The truck
+
+Its wheels use the first form of `StepSink`, with the same late answer. **That was not changed, and the truck is the same to the bit:** the scripted drive ends with `d65aef70`. On the way, the first version of
+this fix had put both forms into one method. The tests without Unity called that the same; in Unity the drive ended with `14153229`, because its compiler rounded in other places. That is why there are two methods.
+
+Measured on the truck alone, wheel loads to and fro in kN, usual, both sums (all up and down, left against right) together:
+
+| Setup, load | 1 to 2 m/s | 2 to 3 | 3 to 4 | 4 to 5 |
+|---|---|---|---|---|
+| Sand, Standard, 2.4 bar, empty | 0.1 | 2.5 | 27.9 | **49.8** |
+| Sand, Standard, 2.4 bar, 3.2 t | 1.6 | 0.5 | 30.7 | **46.6** |
+| Sand, Road, 3.2 bar, empty | 0.4 | 30.7 | 47.7 | 45.6 |
+| Sand, Mud, 1.0 bar, empty | 0.0 | 2.0 | 1.4 | 1.2 |
+| Sand, Mud, 1.0 bar, 3.2 t | 0.1 | 1.3 | 1.1 | 1.2 |
+| Forest Track, the deepest mud, Standard, empty | 11.7 | 44.0 | 29.8 | - |
+
+So the truck has the same fault from about 3 m/s in loose sand and in deep mud, unless it runs with little air. The empty truck weighs 93 kN, so the jumps are about half of its weight. What it would mean to cure it:
+the truck would press and grip steadily there, sink deeper at speed and roll harder, so sand and mud would drive differently, and the scripted drive would end with another checksum. That is a change of
+how the truck drives and **needs the owner's yes** ([D35](../technical-debt.md)).

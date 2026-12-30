@@ -2,12 +2,12 @@
 
 **29 December 2026,** for workstream A of the [roadmap](../roadmap.md#a-simulation-engine). The figures behind it are in [reference data](../reference-data.md).
 
-**A8 is built but switched off.** The truck drives as before, to the bit. Switching it on changes how the truck brakes, climbs and slides, so it waits for the
+**A8 is built but switched off,** and since 31 December development builds have a line for it in the settings. The truck drives as before, to the bit. Switching it on changes how the truck brakes, climbs and slides, so it waits for the
 owner's yes. A6, A9 and A7 are plans; nothing of them is built.
 
 | Order | Milestone | Why here |
 |---|---|---|
-| 1 | A8, grip that depends on load | Built. Small, and every later step needs it |
+| 1 | A8, grip that depends on load | Built, on trial. Small, and every later step needs it |
 | 2 | A6, width and side contact | Gives the tyre a footprint |
 | 3 | A9, a tyre that bends | Needs the footprint; the soil model A14 needs it in turn |
 | 4 | A7, solid axles | Tilts the wheels, which only matters once they have a width |
@@ -63,14 +63,21 @@ The source does not say at which load the grip in our [list of grounds](../game.
   all wheels lock and it stops later: 19.0 m instead of 18.7. Whether 9000 N m is right for the front brake has no source.
 - **What a player notices:** a truck leaning on two or three wheels, or standing across a slope, lets go earlier. The empty truck climbs better than the loaded one, which it
   does not today.
-- **Not checked:** the driving tests in Unity were not run with it on, only calculations without Unity.
+- **Not checked:** the long driving tests in Unity were not run with it on, only calculations without Unity and the short stops below.
 
 ### Tests
 
 The curve against the source; never more grip per kilo with more load, never less force; bounded; 50,000 random wheels the same to the bit when off; the limit kept with slip along
 and sideways at once; a parked truck put back holds with the same force; soft ground untouched; impossible values refused; no garbage.
 
-### To switch it on
+### On trial in development builds
+
+Settings, LOADS, Tyre grip. It sets the loss of 0.179 and the reference load of 20.3 kN for the truck, whatever tyres it has, and for the trailer (`GripByLoad`), at once and before a saved game is given back.
+Off is the usual, and takes both away again.
+
+GRIPTABLE
+
+### To switch it on for everybody
 
 1. The owner agrees to the loss, the reference load and the table above.
 2. The two properties become fields; the asset and `heavy-6x6.values.txt` follow. The state of `tyre.grip-at-double-load` changes to inside.
