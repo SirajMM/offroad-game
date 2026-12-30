@@ -44,6 +44,7 @@ namespace Offroad
 
             yield return Tap("Pause");
             yield return Tap(Texts.Settings);
+            yield return Tap(Texts.TrialLoad);
             yield return Tap(Texts.Trailer + " " + Texts.OffOn[1]);
             yield return Tap("Back");
             yield return Tap(Texts.DriveOn);

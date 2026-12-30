@@ -88,7 +88,7 @@ namespace Offroad
             };
 
         // Settings
-        public const string Controls = "CONTROLS", Picture = "PICTURE", Reading = "READING", TrialTruck = "TRUCK", TrialPlace = "PLACE", TrialLoad = "LOAD";
+        public const string Controls = "CONTROLS", Picture = "PICTURE", Reading = "READING", TrialTruck = "TRUCK", TrialPlace = "PLACE", TrialLoad = "LOADS";
         public const string Steering = "Steering", SteeringNote = "What your steering thumb does";
         public const string Hand = "Steer with", HandNote = "The pedals go to the other side";
         public const string Gears = "Gears", GearsNote = "On trial. By hand: two more buttons, or keys 1 and 2",  GearUp = "GEAR +", GearDown = "GEAR -";

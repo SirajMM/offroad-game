@@ -28,6 +28,25 @@ In Unity, test `winch-path`, a post beside the straight way:
 
 The truck itself comes out only 2 cm elsewhere: it rolls on its wheels, and those lead it more than the cable does.
 
+## The pull of today's winch flutters
+
+**Found on 30 December 2026** while the trials were joined, in the game as it is. In every step the motor takes the speed that belongs to the pull of the step **before,** and the damping
+of the cable turns that speed into the next pull: 90,000 N s/m times 1.2 m/s over 100,000 N is 1.08. Above 1, a small difference grows from step to step, so the pull goes up and down
+100 times a second. The mean is right, so nobody sees it.
+
+Worked out together (`WinchModel.Even`, on with the bent cable only) the two agree in the same step:
+
+| 5 s of steady pulling, without Unity | Today | Together |
+|---|---|---|
+| Most the pull changes in one step, on 20 degrees | 68 kN | 1 N |
+| On 35 degrees | 110 kN | 18 N |
+| Mean pull on 35 degrees | 55.1 kN | 55.1 kN |
+| Way on 35 degrees; the motor's own curve gives 2.69 m | 3.00 m | 2.69 m |
+| Jerk when a rolled truck is caught by the cable, on the flat | 111 kN | 53 kN |
+
+It climbs a little slower with it, as its motor says. **To put it into the game needs the owner's yes,** because it changes how the winch pulls. In the
+[list of weaknesses](../technical-debt.md) it is D32.
+
 ## What was found about real winches
 
 | | Figure | Source |

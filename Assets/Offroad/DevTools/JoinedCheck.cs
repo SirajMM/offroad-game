@@ -54,7 +54,7 @@ namespace Offroad
             yield return Hitched(new Vector3(-50f, 0.3f, -20f), 0f);
             yield return Drive(roll, 6f);
             float weight = (_body.mass + _trailer.Body.mass) * G, all = On(), hitch = Mathf.Abs(_trailer.CouplingForce.y), share = OnHook(), level = _trailer.spec.HitchLoad(_trailer.Load);
-            check.Report("truck, cargo and trailer stand with their whole weight on the wheels", _trailer.Locked && Mathf.Abs(all / weight - 1f) < 0.01f && Mathf.Abs(hitch / share - 1f) < 0.05f, $"{all / weight:P1} of {weight / G / 1000f:0.0} t, hook {hitch:0} N, worked out {share:0} N as it stands, {level:0} N if it stood level");
+            check.Report("truck, cargo and trailer stand with their whole weight on the wheels", _trailer.Locked && Mathf.Abs(all / weight - 1f) < 0.01f && Mathf.Abs(hitch / share - 1f) < 0.05f, $"{all / weight:P1} of {weight / G / 1000f:0.0} t, hook {hitch:0} N, worked out {share:0} N as it stands, pulled along with {Vector3.ProjectOnPlane(_trailer.CouplingForce, Vector3.up).magnitude:0} N, {level:0} N if it stood level");
 
             // A full stop: the trailer pushes, the loose stone goes to the front board.
             _gap = _tilt = 0f;
@@ -179,13 +179,14 @@ namespace Offroad
 
         private static float Fold() => Mathf.Abs(Mathf.DeltaAngle(_truck.transform.eulerAngles.y, _trailer.transform.eulerAngles.y));
 
-        /// <summary>What the trailer has to lay on the hook, N, from where its weight is and where it stands: both axles carry the same.</summary>
+        /// <summary>What the trailer has to lay on the hook, N, from where its weight is, how it stands and how the hook pulls along: both axles carry the same.</summary>
         private static float OnHook()
         {
             Transform r = _trailer.transform;
             Vector3 ahead = Vector3.ProjectOnPlane(r.forward, Vector3.up).normalized, stands = Vector3.zero;
             for (int i = 0; i < _trailer.Wheels.Count; i++) stands += _trailer.Under(i) / _trailer.Wheels.Count;
-            return _trailer.Body.mass * G * Vector3.Dot(_trailer.Body.worldCenterOfMass - stands, ahead) / Vector3.Dot(_trailer.Eye - stands, ahead);
+            Vector3 eye = _trailer.Eye - stands;
+            return (_trailer.Body.mass * G * Vector3.Dot(_trailer.Body.worldCenterOfMass - stands, ahead) + Vector3.Dot(_trailer.CouplingForce, ahead) * eye.y) / Vector3.Dot(eye, ahead);
         }
 
         private static float On()
