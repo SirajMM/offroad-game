@@ -51,10 +51,13 @@ Eight places, chosen by the test: on each road and beside it, with the camera tu
   trees that can be seen now. That is the dearest place found.
 - The driving, winch and tilt tests pass with it on. The scripted drive is `d65aef70`, as before.
 
+On a virtual phone, in test app 18 (`f00a211`), all of it passes too: up to 91 % hidden before and at most 0.9 % with it, in the new forest 95 % and 2.6 %. No garbage, 0.008 ms on the processor. Its graphics are
+those of the computer, so its picture times say nothing about a phone.
+
 Test: `clear`, and `clear+new` with the new forest. `clear-` before other tests has it on in them.
 
 ## Open
 
-- **Phone:** speed, and how the dots look there. Not in any test app yet, so the shader has only run in the editor.
+- **Phone:** speed, and how the dots look there.
 - Plants of the new forest on trial and huts do not give way.
 - The owner's word on how it looks.

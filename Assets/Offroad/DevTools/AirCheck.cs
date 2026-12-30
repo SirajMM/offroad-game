@@ -11,6 +11,7 @@ namespace Offroad
     {
         public static IEnumerator Run(DriveCheck check)
         {
+            while (!WarmUp.Done) yield return null; // on a phone it gives the camera back to the truck at its end
             var air = Object.FindFirstObjectByType<AirSoundSource>();
             check.Report("there is air around the ear", air != null, "");
             int trucks = Object.FindObjectsByType<TruckSoundSource>(FindObjectsSortMode.None).Length, airs = Object.FindObjectsByType<AirSoundSource>(FindObjectsSortMode.None).Length;
