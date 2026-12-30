@@ -14,6 +14,7 @@ namespace Offroad
     public class TrailerController : MonoBehaviour
     {
         private const float ClosingSpeed = 0.2f, Torn = 0.3f; // m/s; m
+        private const float LeastReach = 0.001f; // m that a spring at its end keeps to follow the ground
 
         /// <summary>How far ring and hook may be apart to be brought together by hand, and how far the trailer may stand askew, m and degrees.</summary>
         public const float Reach = 1f, Askew = 70f;
@@ -326,6 +327,9 @@ namespace Offroad
                 w.Load = w.Grounded ? _spring[i] : 0f;
                 float sink = w.Sink;
                 TyreModel.StepSink(spec.Tyre, w, spec.SinkLoad, dt, _still[i], _answer[i]);
+                // The rocker presses a wheel down whose own spring hangs at its end. It cannot sink out of its own reach then, or it would lose the ground, forget
+                // how deep it was, and come back onto the top with a blow every few steps.
+                if (w.Sink > sink) w.Sink = Mathf.Max(sink, Mathf.Min(w.Sink, sink + _compression[i] - LeastReach));
                 _sank[i] = w.Sink - sink;
                 if (w.Grounded) WheelOnGround.Feel(_body, _contacts[i], w);
             }
