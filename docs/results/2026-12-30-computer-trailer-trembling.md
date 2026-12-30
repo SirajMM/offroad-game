@@ -91,13 +91,14 @@ Measured on the truck alone, wheel loads to and fro in kN, usual, both sums (all
 
 | Setup, load | 1 to 2 m/s | 2 to 3 | 3 to 4 | 4 to 5 |
 |---|---|---|---|---|
-| Sand, Standard, 2.4 bar, empty | 0.1 | 2.5 | 27.9 | **49.8** |
-| Sand, Standard, 2.4 bar, 3.2 t | 1.6 | 0.5 | 30.7 | **46.6** |
-| Sand, Road, 3.2 bar, empty | 0.4 | 30.7 | 47.7 | 45.6 |
-| Sand, Mud, 1.0 bar, empty | 0.0 | 2.0 | 1.4 | 1.2 |
-| Sand, Mud, 1.0 bar, 3.2 t | 0.1 | 1.3 | 1.1 | 1.2 |
-| Forest Track, the deepest mud, Standard, empty | 11.7 | 44.0 | 29.8 | - |
+| Sand, Standard, 2.4 bar, empty | 0.1 | 2.4 | 28.1 | **49.9** |
+| Sand, Standard, 2.4 bar, 3.2 t | 1.6 | 0.6 | 30.7 | **46.6** |
+| Sand, Road, 3.2 bar, empty | 0.9 | 32.0 | 50.2 | 54.7 |
+| Sand, Mud, 1.0 bar, empty | 0.0 | 2.1 | 1.3 | 1.2 |
+| Sand, Mud, 1.0 bar, 3.2 t | 0.0 | 1.3 | 1.1 | 1.2 |
+| Forest Track, the deepest mud, Standard, empty | 11.0 | 39.4 | 28.0 | - |
+| Forest Track, the deepest mud, Mud, 2.9 t | - | - | 10.3 | - |
 
-So the truck has the same fault from about 3 m/s in loose sand and in deep mud, unless it runs with little air. The empty truck weighs 93 kN, so the jumps are about half of its weight. What it would mean to cure it:
+So the truck has the same fault from about 3 m/s in loose sand and in deep mud, much less when it runs with little air. The empty truck weighs 93 kN, and most of it is left against right. What it would mean to cure it:
 the truck would press and grip steadily there, sink deeper at speed and roll harder, so sand and mud would drive differently, and the scripted drive would end with another checksum. That is a change of
 how the truck drives and **needs the owner's yes** ([D35](../technical-debt.md)).
