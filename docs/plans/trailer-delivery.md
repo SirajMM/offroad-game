@@ -38,7 +38,9 @@ Test `save-towed`, on a computer. The truck is driven by pedals and wheel, with 
 | Two more starts after the pay | Same money, one job done, trailer empty |
 | Truck hops at 6 m/s, then the trailer | Logs lose 0 %, then 43 % |
 
-Not tried: deep mud, other routes, other cargo than logs, the new tyres, ruts and soils together with it, a virtual or real phone.
+The same test passes on a virtual phone.
+
+Not tried: deep mud, other routes, driving with other cargo than logs, the new tyres, ruts and soils together with it, a real phone.
 
 ## What is missing before a player can have it
 
