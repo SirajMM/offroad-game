@@ -68,8 +68,6 @@ It climbs the 15 degree hill with the full load and is held there, moving 1 mm i
 - How the two icons look and where the button stands need the owner's yes.
 - A sign on the map for a trailer that was left somewhere, and a way to get it back from a place no truck reaches.
 - The old interface has only the key.
-- Finding the ground under a wheel is written a second time in `TrailerController`. It has to become one piece of code with `TruckController`
-  before this leaves the trial, together with the new tyres and axles.
 - A model that looks like a trailer, with its lights, cable and hoses.
 - The cost on a phone: four more wheels, measured there.
 - Loose cargo and a winch cable that bends, the other parts of A12.
