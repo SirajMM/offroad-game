@@ -29,7 +29,8 @@ namespace Offroad
                 RenderTexture.active = null;
                 return copy.GetPixels32();
             }
-            int most = 0, mostAt = 0, noise = 0, all = land.Routes.Length * places;
+            const int few = 60;
+            int most = 0, mostAt = 0, seen = 0, all = land.Routes.Length * places;
             double sum = 0;
             for (int n = 0; n < all; n++)
             {
@@ -39,17 +40,18 @@ namespace Offroad
                 view.targetTexture = target;
                 view.transform.SetPositionAndRotation(new Vector3(x, land.Height(x, z) + 2f + n % 3 * 3f, z), Quaternion.Euler(4f, turn, 0f));
                 for (int i = 0; i < 900; i++) { ground.Draw(); if (ground.Ready) break; }
-                Color32[][] taken = new Color32[3][];
-                for (int way = 0; way < 3; way++) // as before twice: what differs between those two is not the sheets
+                Color32[][] taken = new Color32[4][];
+                for (int way = 0; way < 4; way++) // the first only lets everything settle at the new place; the last has sheets that are too narrow
                 {
                     Grove.Whole = way < 2;
+                    Grove.Narrower = way == 3 ? 0.7f : 1f;
                     yield return null;
                     ground.Draw();
                     taken[way] = Now();
                 }
-                Grove.Whole = false;
+                Grove.Narrower = 1f;
                 int other = Other(taken[1], taken[2], out double by);
-                noise = Mathf.Max(noise, Other(taken[0], taken[1], out _));
+                seen = Mathf.Max(seen, Other(taken[1], taken[3], out _));
                 sum += by;
                 if (other <= most) continue;
                 (most, mostAt) = (other, n);
@@ -58,7 +60,8 @@ namespace Offroad
             }
             view.targetTexture = null;
             Time.timeScale = 1f;
-            check.Report("far trees on narrow sheets, near ones first: the same picture", most <= noise + 60, $"{all} places; at most {most} of {wide * high} points differ by more than 24 of 765 (at {mostAt}), {noise} between two pictures as before; {sum / all:0.0000} of 765 on average; {ground.Told}");
+            check.Report("far trees on narrow sheets, near ones first: the same picture", most <= few, $"{all} places; at most {most} of {wide * high} points differ by more than 24 of 765 (at {mostAt}); {sum / all:0.0000} of 765 on average; {ground.Told}");
+            check.Report("sheets that are too narrow would be noticed", seen > few, $"{seen} points");
         }
 
         private static int Other(Color32[] a, Color32[] b, out double by)

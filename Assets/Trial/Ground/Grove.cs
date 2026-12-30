@@ -48,10 +48,13 @@ namespace Offroad.Trial
         private readonly float[] _away;
         private readonly float[] _outline, _full;
         private bool _lastWhole;
+        private float _lastNarrower = 1f;
         private int _broken;
 
         /// <summary>For the test only: far trees on their whole sheet and in no order, as before. The picture must be the same.</summary>
         public static bool Whole;
+        /// <summary>For the test only: less than 1 makes the sheets too narrow, which it has to notice.</summary>
+        public static float Narrower = 1f;
         /// <summary>How much of its sheet a far tree needs, on average of the kinds.</summary>
         public float Needed { get; private set; }
         private long _last = -1;
@@ -312,9 +315,10 @@ namespace Offroad.Trial
             Vector3 eye = _eye = view.transform.position;
             float shadow = UniversalRenderPipeline.asset == null ? 0f : UniversalRenderPipeline.asset.shadowDistance;
             foreach (List<int> l in _lists) l.Clear();
-            if (Whole != _lastWhole)
+            if (Whole != _lastWhole || Narrower != _lastNarrower)
             {
-                _lastWhole = Whole;
+                for (int i = 0; i < _outline.Length; i++) _outline[i] *= Narrower / _lastNarrower;
+                (_lastWhole, _lastNarrower) = (Whole, Narrower);
                 _far.SetFloatArray(OutlineId, Whole ? _full : _outline);
                 _sortedFrom = Vector3.positiveInfinity;
             }
