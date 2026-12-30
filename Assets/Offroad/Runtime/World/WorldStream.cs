@@ -32,6 +32,7 @@ namespace Offroad
             public Mesh Mesh;
             public Piece Piece;
             public bool Wanted, Empty;
+            public WorldForest.Stand Trees; // null when nothing grows there
         }
 
         private class Piece
@@ -46,6 +47,8 @@ namespace Offroad
         public Rect solid;
         public Material material;
         public Transform follow;
+        /// <summary>Trees and rocks that come and go with the squares, or null.</summary>
+        public WorldForest forest;
         /// <summary>Main thread time that may be used in one picture, ms. One square is always finished once it was begun.</summary>
         public float budget = 1.5f;
         /// <summary>For a test: what was loaded stays.</summary>
@@ -82,13 +85,14 @@ namespace Offroad
 
         public void ForgetWorst() => (Worst, Late, Made) = (0f, 0, 0);
 
-        public static WorldStream Begin(Land land, Rect solid, Material material, Transform follow)
+        public static WorldStream Begin(Land land, Rect solid, Material material, Transform follow, WorldForest forest = null)
         {
             var stream = new GameObject("Large land").AddComponent<WorldStream>();
             stream.land = land;
             stream.solid = solid;
             stream.material = material;
             stream.follow = follow;
+            stream.forest = forest;
             stream.gameObject.AddComponent<SurfaceZone>().land = land;
             stream._tree = new CellTree(-1024f, -944f, Smallest, Levels);
             int count = 1 << (Levels - 1);
@@ -196,6 +200,7 @@ namespace Offroad
                     cell.Piece.Collider.sharedMesh = cell.Mesh;
                     cell.Piece.Collider.enabled = true;
                     if (cell.Piece.Collider.sharedMesh != cell.Mesh) Debug.LogError($"Large land: {cell.Id} has no collider, mesh {(cell.Mesh == null ? "gone" : "there")}.");
+                    if (cell.Trees != null) forest.Plant(cell.Trees);
                     cell.Stage = Stage.Ready;
                     Made++;
                     break;
@@ -220,11 +225,13 @@ namespace Offroad
             {
                 bool Rough(int cx, int cz) => cx < 0 || cz < 0 || cx >= _fine.GetLength(0) || cz >= _fine.GetLength(1) || !_fine[cx, cz];
                 cell.Shape = LandMesh.Make(land, solid, x, z, size, _fine[id.X, id.Z] ? 1f : 4f, Rough(id.X - 1, id.Z), Rough(id.X + 1, id.Z), Rough(id.X, id.Z - 1), Rough(id.X, id.Z + 1));
+                if (forest != null) cell.Trees = forest.Grow(cell.Shape, x, z, size, _fine[id.X, id.Z] ? 1f : 4f);
             }
             else
             {
                 float step = size / 16f;
                 cell.Shape = LandMesh.Make(land, solid, x, z, size, step, false, false, false, false);
+                if (forest != null && id.Level <= WorldForest.Coarsest) cell.Trees = forest.Grow(cell.Shape, x, z, size, step);
                 Skirt(cell.Shape, 17, step * 0.6f);
             }
             cell.Empty = cell.Shape.Triangles.Count == 0;
@@ -298,7 +305,9 @@ namespace Offroad
                 if (cell.Piece == null || cell.Stage != Stage.Ready) continue;
                 bool shown = true;
                 if (cell.Wanted) foreach (Cell other in _cells.Values) if (!other.Wanted && other.Stage == Stage.Ready && other.Id.Overlaps(cell.Id)) { shown = keep; break; }
-                if (cell.Piece.Picture.enabled != shown) cell.Piece.Picture.enabled = shown;
+                if (cell.Piece.Picture.enabled == shown) continue;
+                cell.Piece.Picture.enabled = shown;
+                if (cell.Trees != null) forest.Show(cell.Trees, shown);
             }
         }
 
@@ -306,6 +315,7 @@ namespace Offroad
         {
             _cells.Remove(cell.Id);
             if (cell.Piece == null) return;
+            if (cell.Trees != null) forest.Fell(cell.Trees);
             cell.Piece.Picture.enabled = cell.Piece.Collider.enabled = false;
             cell.Piece.Collider.sharedMesh = null;
             Destroy(cell.Piece.Mesh);

@@ -72,6 +72,7 @@ namespace Offroad
             if (parts == "scene") { yield return SceneCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "vehicle") { yield return VehicleCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "world") { yield return WorldCheck.Run(this); Finish(); yield break; }
+            if (parts == "forest-stream") { yield return ForestStreamCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "far") { yield return FarCheck.Run(this); Finish(); yield break; }
             if (parts == "borders") { yield return BorderCheck.Run(this); Finish(); yield break; }
             if (parts.StartsWith("interface")) { yield return new InterfaceCheck(this, _folder).Run(parts.Substring(9).TrimStart('-')); Finish(); yield break; }

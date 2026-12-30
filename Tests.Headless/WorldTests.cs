@@ -62,8 +62,43 @@ internal static partial class Program
         Route way = land.Routes[land.Routes.Length - 1];
         Check("the large land can be made, and is large", land.MinX == -1024f && land.MaxX == 1024f && land.MinZ <= -944f && land.MaxZ >= 1104f, $"{land.MaxX - land.MinX:0} by {land.MaxZ - land.MinZ:0} m in {seconds:0.0} s");
         Check("its long way can be driven", way.Length > 4000f && way.SteepestGrade() < 0.125f && way.SharpestBend() > 16f, $"{way.Length:0} m, at most {way.SteepestGrade() * 100f:0} % steep, sharpest bend {way.SharpestBend():0} m, up to {way.HighestPoint():0} m high");
+        PlantingTests(land, way);
         bool real = true;
         for (int i = 0; i < 4000; i++) { float h = land.Height((float)random.NextDouble() * 2048f - 1024f, (float)random.NextDouble() * 2048f - 944f); real &= h > -30f && h < 250f; }
         Check("every place on it has a height", real, "4000 places");
+    }
+
+    /// <summary>Trees and rocks on trial: the same whatever is asked for first, once each, and where they may stand.</summary>
+    private static void PlantingTests(Land land, Route way)
+    {
+        var planting = new Planting(land, way, 1800f, 2700f, 160f);
+        static string Text(IEnumerable<Plant> plants) => string.Join("|", plants.OrderBy(p => p.X).ThenBy(p => p.Z).Select(p => FormattableString.Invariant($"{p.X:R},{p.Z:R},{p.Size:R},{p.Turn:R},{p.LeanX:R},{p.LeanZ:R},{p.Kind},{p.Rock}")));
+        List<Plant> All(float square, bool backwards)
+        {
+            var found = new List<Plant>();
+            var corners = new List<(float, float)>();
+            for (float cx = -1024f; cx < 1024f; cx += square) for (float cz = -944f; cz < 1104f; cz += square) corners.Add((cx, cz));
+            if (backwards) corners.Reverse();
+            foreach ((float cx, float cz) in corners) planting.In(cx, cz, square, found);
+            return found;
+        }
+        List<Plant> all = All(32f, false);
+        string text = Text(all);
+        Check("the same forest from small and large squares, forwards and backwards", text == Text(All(32f, true)) && text == Text(All(128f, false)), $"{all.Count} plants, {all.Count(p => p.Rock)} of them rocks");
+        var bags = new System.Collections.Concurrent.ConcurrentBag<Plant>();
+        System.Threading.Tasks.Parallel.For(0, 32 * 32, i => { var some = new List<Plant>(); planting.In(-1024f + i % 32 * 64f, -944f + i / 32 * 64f, 64f, some); foreach (Plant p in some) bags.Add(p); });
+        Check("and from many threads at once", text == Text(bags), "");
+        Check("another list from the same land is the same", text == Text(new Func<List<Plant>>(() => { planting = new Planting(land, way, 1800f, 2700f, 160f); return All(64f, false); })()), "");
+
+        float nearest = float.MaxValue, road = float.MaxValue;
+        List<Plant> row = all.OrderBy(p => p.X).ToList();
+        for (int i = 0; i < row.Count; i++)
+        {
+            for (int j = i + 1; j < row.Count && row[j].X - row[i].X < 4f; j++) nearest = MathF.Min(nearest, MathF.Sqrt((row[i].X - row[j].X) * (row[i].X - row[j].X) + (row[i].Z - row[j].Z) * (row[i].Z - row[j].Z)));
+            road = MathF.Min(road, land.FromRoad(row[i].X, row[i].Z) - (row[i].Rock ? row[i].Size * 0.5f : 0f));
+        }
+        Check("none stands on the road or in another", nearest > Planting.Apart - 0.01f && road >= 2.99f, $"{nearest:0.0} m apart, {road:0.0} m from the road at least");
+        Check("all their values can be used", all.All(p => p.Size >= (p.Rock ? 0.5f : 0.75f) && p.Size <= (p.Rock ? 2.5f : 1.45f) && p.Kind >= 0 && p.Kind < (p.Rock ? Planting.RockKinds : Planting.TreeKinds) && MathF.Abs(p.LeanX) <= 3f)
+            && all.Where(p => !p.Rock).Select(p => p.Kind).Distinct().Count() == Planting.TreeKinds && all.Where(p => p.Rock).Select(p => p.Kind).Distinct().Count() == Planting.RockKinds, "");
     }
 }

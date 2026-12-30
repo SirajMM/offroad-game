@@ -13,12 +13,14 @@ namespace Offroad
     /// </summary>
     internal static class WorldCheck
     {
-        private static readonly Rect Flat = new Rect(-80f, -50f, 160f, 260f);
+        internal static readonly Rect Flat = new Rect(-80f, -50f, 160f, 260f);
         private static DriveCheck _check;
         private static TruckController _truck;
-        private static Land _land;
+        internal static Land _land;
         private static WorldStream _stream;
-        private static Material _material;
+        internal static Material _material;
+        /// <summary>Makes the trees that come and go with the squares, or null for bare land.</summary>
+        internal static System.Func<WorldForest> Grow;
 
         public static IEnumerator Run(DriveCheck check)
         {
@@ -34,11 +36,11 @@ namespace Offroad
             yield return Seams();
             yield return Across();
             yield return Thrown();
-            yield return Same();
+            yield return Same(check);
         }
 
         /// <summary>Puts the large land in the place of the small one. Seconds it took to work out its numbers; 0 when they were there.</summary>
-        private static double Exchange()
+        internal static double Exchange()
         {
             _truck = Object.FindFirstObjectByType<TruckController>();
             Object.FindFirstObjectByType<TruckInput>().enabled = false;
@@ -144,8 +146,9 @@ namespace Offroad
         /// The same drive from a fresh scene: twice with squares that come and go, once with all of them there from the start. The first two
         /// say whether a drive can be repeated at all; without that the third would prove nothing.
         /// </summary>
-        private static IEnumerator Same()
+        internal static IEnumerator Same(DriveCheck check)
         {
+            _check = check;
             Time.timeScale = 5f;
             var drives = new List<WorldDriver>();
             for (int n = 0; n < 3; n++)
@@ -155,7 +158,7 @@ namespace Offroad
                 void Loaded(Scene scene, LoadSceneMode mode)
                 {
                     Exchange();
-                    _stream = WorldStream.Begin(_land, Flat, _material, _truck.transform);
+                    _stream = WorldStream.Begin(_land, Flat, _material, _truck.transform, Grow?.Invoke());
                     Route way = _land.Routes[_land.Routes.Length - 1];
                     if (all)
                     {
@@ -225,7 +228,7 @@ namespace Offroad
             _check.Report("set down far away it does not fall through", deepest < 0.2f, $"{_stream.Late} squares made at once for it, never deeper than {deepest * 100f:0} cm");
         }
 
-        private static bool Ground(float x, float z, out float y)
+        internal static bool Ground(float x, float z, out float y)
         {
             y = 0f;
             bool any = false;
