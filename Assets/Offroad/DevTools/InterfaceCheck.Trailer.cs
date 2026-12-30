@@ -146,7 +146,7 @@ namespace Offroad
             // A file that is broken, and one from a newer game.
             foreach ((string what, string text, bool kept) in new[] { ("broken", "{ this is no trailer", false), ("newer", "", true) })
             {
-                _use.Save(true);
+                _screens.save.SaveNow();
                 _use.StartOver(); // it writes nothing any more
                 if (kept)
                 {
@@ -158,7 +158,7 @@ namespace Offroad
                 string before = File.ReadAllText(TrailerFile);
                 yield return Again(Texts.Continue);
                 yield return Drive(2f, 2f);
-                _use.Save(true);
+                _screens.save.SaveNow();
                 Report($"with a file that is {what} it stands beside the start", Vector3.Distance(_use.Trailer.transform.position, home) < 0.1f && !_use.Trailer.Coupled && (File.ReadAllText(TrailerFile) == before) == kept, $"at {_use.Trailer.transform.position:0.0}");
             }
 
@@ -182,7 +182,6 @@ namespace Offroad
         private IEnumerator Restarted()
         {
             _screens.save.SaveNow();
-            _use.Save(true);
             yield return Again(Texts.Continue);
         }
 

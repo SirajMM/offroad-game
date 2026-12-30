@@ -60,6 +60,7 @@ namespace Offroad
             Load();
             run.Changed += Ask;
             setup.Closed += Ask;
+            if (trailer != null) trailer.Settled += Ask;
         }
 
         private void OnDestroy()
@@ -67,6 +68,7 @@ namespace Offroad
             _writer?.Flush();
             if (run != null) run.Changed -= Ask;
             if (setup != null) setup.Closed -= Ask;
+            if (trailer != null) trailer.Settled -= Ask;
         }
 
         // One place decides, once a frame and after all physics steps of that frame, so the values fit together and several
@@ -113,6 +115,7 @@ namespace Offroad
             string text = JsonUtility.ToJson(_data); // from here on it is only text, so another thread may have it
             LastText = clock.Elapsed.TotalMilliseconds - LastCollect;
             _writer.Queue(text);
+            if (trailer != null) trailer.Save(); // of the same moment: a coupled one and its truck only stand together
         }
 
         /// <summary>Saves and returns when it is on the disk.</summary>
@@ -120,6 +123,7 @@ namespace Offroad
         {
             Save();
             _writer?.Flush();
+            if (trailer != null) trailer.Flush();
         }
 
         /// <summary>

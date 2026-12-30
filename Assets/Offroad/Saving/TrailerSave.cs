@@ -4,7 +4,7 @@ namespace Offroad.Saving
 {
     /// <summary>
     /// The trailer of an earlier session, in a file of its own beside the progress while it is on trial. A coupled one is kept as it
-    /// stands to its truck, not to the land: the two files are not written in the same moment, and it has to hang on the hook in any case.
+    /// stands to its truck, not to the land, so that it hangs on the hook even when only one of the two files could be written.
     /// </summary>
     [Serializable]
     public class TrailerSave
