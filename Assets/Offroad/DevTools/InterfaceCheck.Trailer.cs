@@ -209,6 +209,7 @@ namespace Offroad
             IEnumerator Stop(float ahead) // both on flat ground in one line, the truck this far past the place
             {
                 if (_use.Trailer.Coupled) _use.Trailer.Uncouple();
+                _use.Trailer.PutDown(new Vector3(0f, 0f, 44f), 0f); // out of the way
                 _screens.truck.MoveTo(new Vector3(job.From.X + ahead, 0f, job.From.Z + 4f), 90f); // clear of the hut and the logs
                 run.Moved();
                 if (!_screens.input.Switches.Handbrake) _screens.input.SwitchParkBrake();
