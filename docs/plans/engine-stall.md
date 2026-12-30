@@ -46,6 +46,7 @@ Where it takes longer than 4 s the truck rolls back and is braked in between; th
 
 **Checked in Unity** (test `trials`): with 3.2 t the second gear dies 5.8 m up the hill of 25 degrees, the player is told, the truck stands, and in first gear it starts and climbs on. Without the trial nothing
 stalls there. The tank adds up what the engine burns. With everything off the scripted drive ends with `d65aef70`, as before.
+Starting off from standing on the test field's first hill in third: the engine stalls after 7.3 s, having rolled back 3.3 m with the brake catching it in between (test `trials`, 31 December 2026).
 
 First gear, low range and the truck's own gears climb 20 % without stalling. With the truck's own gears 6,000 steps with changing pedals are the same to the bit with the trial on and off.
 
