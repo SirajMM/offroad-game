@@ -1,0 +1,29 @@
+# Trailer, cargo, cable and water in one state, 30 December 2026
+
+Local test branch `trial/progress-2026-12-30-b`, made from the state of [the round before](2026-12-30-joined-round.md). It is never merged. New in it: the trailer, cargo
+that slides, the cable that lies against trunks, water. All are switched off; water is in no map, only tests have some. **Nothing of this was measured on a phone.**
+
+## What clashed, and what was done
+
+| Found | Done |
+|---|---|
+| The trailer ran over the ruts on the land as if they were not there | Truck and trailer use one code for wheel and ground, `WheelContact`. The trailer drops into ruts and leaves its own |
+| A bent cable was straight after a restart | The trunks it lies against are saved. In a file from before the list is empty; a way that makes no sense switches the winch off |
+| Water lifted the truck and went through the trailer | `InWater` pushes both with the same code |
+| The pull of the winch fluttered, on a straight cable too | In the game as it is, not new: [figures](../plans/winch-path.md#the-pull-of-todays-winch-flutters). The cure is on with the bent cable only |
+| Truck setup, trailer and cargo each worked out the balance | One place, with cargo and without the wheels where the axles are bodies of their own |
+
+## Together, in Unity
+
+23.2 t: truck, a stone of 4.6 t that can slide, trailer.
+
+| What | Result |
+|---|---|
+| Weight on the wheels | 100.0 %; 99.5 % on solid axles and new tyres |
+| Load on the hook, against what follows from how the trailer stands | 7,171 against 7,175 N |
+| Winched 9.5 m along a cable round a post | Up to 53 kN; in the step where it touches, the pull changes by 7 N and the length by 0.0 mm |
+| Full stop from 30 km/h | 6.3 m, in line, hook within 0 mm, the stone slid 0.63 m to the front board |
+| Standing in 0.76 m of water | Truck lifted by 1,575 kg, trailer by 1,049 kg; with the wheels that makes the whole weight within 1 % |
+| Saved and loaded with trailer, slid stone and bent cable | Back to 0.000 mm |
+| A delivery through the pages with every trial switched on | Paid. The trailer stood at the depot and was not towed: no job uses one |
+

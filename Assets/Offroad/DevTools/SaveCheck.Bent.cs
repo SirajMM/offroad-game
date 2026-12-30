@@ -1,6 +1,7 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System.Collections;
 using Offroad.Core;
+using Offroad.Saving;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -79,6 +80,11 @@ namespace Offroad
             float tension = _winch.Tension;
             int corners = _winch.Corners;
             _check.Report("trailer, slid cargo and a cable round a post hold together", trailer.Locked && corners == 1 && tension > 100f && z != 0f, $"cable {tension:0} N, cargo at {x:0.00} and {z:0.00} m");
+            // Both files have to tell of the same moment. When the scene ends the trailer can be gone before anybody writes it down.
+            _save.SaveNow();
+            TrailerSave kept = JsonUtility.FromJson<TrailerSave>(new SaveFile(_folder, "trailer").Read(text => SaveState.Good).Text), live = trailer.Collect(_truck);
+            Vector3 off = new Vector3(kept.PullX - live.PullX, kept.PullY - live.PullY, kept.PullZ - live.PullZ);
+            _check.Report("saved together: the trailer on the disk is the one of this moment", kept.Coupled && off.magnitude < 1f && kept.X == live.X && kept.Z == live.Z, $"pull {off.magnitude:0} N off, place {new Vector2(kept.X - live.X, kept.Z - live.Z).magnitude * 1000f:0.00} mm");
             yield return Same("with trailer, slid cargo and a cable round a post");
             Vector3 place = _truck.transform.InverseTransformPoint(Object.FindFirstObjectByType<TrailerUse>().Trailer.transform.position);
             yield return Restart(); // once more, without anything having moved
