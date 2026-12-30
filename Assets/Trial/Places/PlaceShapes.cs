@@ -54,6 +54,13 @@ namespace Offroad.Trial
                 {
                     float end = gable ? hx : hz;
                     Vector3 along = gable ? Vector3.right : Vector3.forward, outward = gable ? Vector3.forward * s : Vector3.right * s, wall = outward * (gable ? hz : hx);
+                    if (step == 0) // dark behind the joints
+                    {
+                        m.Tint = Dark;
+                        Vector3 l = wall + outward * 0.005f - along * end, r = wall + outward * 0.005f + along * end, low = Vector3.up * foot, high = Vector3.up * top, peak = Vector3.up * (eave + rise - 0.05f) + outward * 0.024f;
+                        m.Flat(l + low, r + low, r + high, l + high, outward, 0f, 0f, 0.1f, 0.1f);
+                        if (gable) m.Flat(l + high + outward * 0.024f, r + high + outward * 0.024f, wall + outward * 0.005f + peak, wall + outward * 0.005f + peak, outward, 0f, 0f, 0.1f, 0.1f);
+                    }
                     for (int i = 0; i < rows; i++)
                     {
                         float low = foot + i * row, high = low + row;
@@ -62,7 +69,8 @@ namespace Offroad.Trial
                             float to = step > 0 ? end : Mathf.Min(end, at + m.R(1.9f, 3.9f));
                             if (end - to < 0.7f) to = end;
                             m.Tint = m.Near(Tarred, step == 0 ? 0.17f : 0.08f);
-                            float hang = step == 0 ? m.R(-0.004f, 0.004f) : 0f, u = m.R(0f, 1f), v = Mathf.Floor(m.R(0f, 3.99f)) * 0.25f, out0 = step == 2 ? 0.02f : 0.030f + m.R(0f, 0.004f), out1 = step == 2 ? 0.02f : 0.010f;
+                            float hang = step == 0 ? m.R(-0.012f, -0.004f) : -0.004f, // never above the board below it, or one looks through
+                                 u = m.R(0f, 1f), v = Mathf.Floor(m.R(0f, 3.99f)) * 0.25f, out0 = step == 2 ? 0.02f : 0.030f + m.R(0f, 0.004f), out1 = step == 2 ? 0.02f : 0.010f;
                             Vector3 a = wall + along * (at + 0.0015f) + Vector3.up * (low + hang) + outward * out0, b = wall + along * (to - 0.0015f) + Vector3.up * (low + hang) + outward * out0;
                             Vector3 c = wall + along * (to - 0.0015f) + Vector3.up * high + outward * out1, d = wall + along * (at + 0.0015f) + Vector3.up * high + outward * out1;
                             Vector3 facing = (outward + Vector3.up * 0.10f).normalized;
@@ -142,7 +150,7 @@ namespace Offroad.Trial
                         if (n.y < 0f) n = -n;
                         m.Flat(A, A + l, B + l, B, n, u, v + a * 0.5f, u + down * 0.5f, v + b * 0.5f);
                     }
-                    if (step > 0) { Strip(0f, 0f, wide, 0f); continue; }
+                    if (step > 0) { m.Tint *= 0.90f; Strip(0f, 0f, wide, 0f); continue; } // the ribs shade a little
                     for (int k = 0; k < 4; k++)
                     {
                         float a = k * wide / 4f, q = wide / 4f;
@@ -190,7 +198,7 @@ namespace Offroad.Trial
                         }
                     m.Tint = m.Near(Zinc, 0.06f);
                     float pz = hz - 0.16f, wallX = s * (hx + 0.085f);
-                    m.Tube(0.038f, step == 0 ? 9 : 5, new Vector3(gx, y1 - 0.045f, pz), new Vector3(gx, y1 - 0.14f, pz), new Vector3(wallX, y1 - 0.40f, pz), new Vector3(wallX, 0.42f, pz), new Vector3(wallX + s * 0.03f, 0.33f, pz), new Vector3(wallX + s * 0.12f, 0.27f, pz));
+                    m.Tube(0.038f, step == 0 ? 9 : 5, new Vector3(gx, y1 - 0.045f, pz), new Vector3(gx, y1 - 0.14f, pz), new Vector3(wallX, y1 - 0.40f, pz), new Vector3(wallX, 0.42f, pz), new Vector3(wallX + s * 0.02f, 0.33f, pz), new Vector3(wallX + s * 0.055f, 0.27f, pz));
                     m.Wear = 0.5f;
                     if (step == 0) foreach (float y in new[] { 0.75f, 1.75f }) m.Plank(new Vector3(s * (hx + 0.075f), y, pz), Vector3.forward, Vector3.right * s, 0.13f, 0.025f, 0.09f);
                 }
