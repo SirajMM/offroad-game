@@ -1,11 +1,11 @@
 # Large map: a first trial of D8, D6 and A17
 
-**30 December 2026,** for workstreams D and A of the [roadmap](../roadmap.md). **A trial, only on a computer. There is no large map in the game,** and none can be
-chosen: only the tests `world` and `far` make one. D8 asks for a phone, a fast and a mid-range one. That is not measured, so D8 stays open.
+**30 December 2026,** for workstreams D and A of the [roadmap](../roadmap.md). **A trial, only on a computer.** In development builds it can be chosen
+and [played on](large-map-play.md); that is off by default. The tests `world` and `far` look at the land alone. D8 asks for a phone, a fast and a mid-range one. That is not measured, so D8 stays open.
 
 ## What is built
 
-- `Land.CreateWide`: 2,048 by 2,148 m from the same code as today's land, with its routes, without their mud, and a gravel road of 4.8 km round the outside. Its squares cover
+- `Land.CreateWide`: 2,048 by 2,148 m from the same code as today's land, with its routes, without their mud, and a gravel road round the outside, 4.8 km at first and 6.2 km since it leads back to the field. Its squares cover
   2,048 by 2,048 m. The heights of the whole land, one point every 4 m, stay in memory; pictures and colliders come and go.
 - `Core/World/CellTree`: which squares are wanted. Near the truck they are 32 m wide, further away twice as wide each time. Together they cover the map exactly once. A square is cut
   when the truck is nearer than 1.5 times its width and put together again at 1.8 times, so that driving to and fro over a border loads nothing.
@@ -21,7 +21,7 @@ Test `world`, 30 December 2026, in the editor on a computer without a window:
 |---|---|
 | Working out the numbers of the whole land | 3.1 s |
 | Everything round the truck at the start | 184 squares in about 0.5 s, 72,000 points, 6 MB with colliders |
-| Whole outer road at 180 km/h | At most 220 squares and 82,000 points; no ground missing, none at the last moment |
+| Whole outer road at 180 km/h | At most 220 squares and 103,000 points since it is 6.2 km long, 82,000 before; no ground missing, none at the last moment |
 | Longest handing over in one picture | 0.8 to 3.2 ms in several runs |
 | Seams, at five places | 39,000 rays, no hole, no step |
 | Ground against the numbers of the land, on the road | At most 1.9 cm off, between points 1 m apart |
@@ -52,8 +52,8 @@ Why Unity does this was not found out. The test looks for ground under the whole
 ## Missing
 
 - **Phones:** time, memory, heat, and loading the land at the start, which will take longer there.
-- Houses, mud, ruts, jobs and the map page. Trees and rocks are [on trial](forest-stream.md) along one stretch of road.
+- Mud. Houses, a job and the map page are there [since it can be played on](large-map-play.md).
 - A change between coarse and fine can be seen as a jump; nothing blends it.
-- Garbage was not measured. New meshes and new lists for each square make some.
+- A new mesh for each square makes a little [garbage](large-map-play.md#garbage); lists and arrays are used again.
 - A comparison with Unity's own Terrain and with content loaded from files, which the [technology rules](../../.claude/rules/technology.md) ask for before this becomes the game's.
 - Landscape worth driving: hills are low far out. That is work for D7, by hand.

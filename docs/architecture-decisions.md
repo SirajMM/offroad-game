@@ -384,3 +384,15 @@ Price: a step takes 0.1 to 0.14 ms longer in the editor, 0.08 to 0.09 ms on a Ga
 | Near trees before far ones | Tried, gained nothing, taken out again |
 
 Price: the corners of the ground are worked out twice. On a Galaxy S23 Ultra the picture is the same, but no gain could be shown, so it does not become the usual way yet.
+
+## 36. Each map keeps its progress in a file of its own
+
+**On trial, switched off,** with the large map. 30 December 2026, for D6. [Plan and figures](plans/large-map-play.md).
+
+| Way | Judgement |
+|---|---|
+| **A `SaveFile` for each map, the usual one with its old name** | **Chosen.** The usual progress cannot be harmed by the trial, not even by a save that is cut off; old files load as before; no new version. When the trial is dropped, its file is simply not read any more |
+| One file, with a place of the truck, a job and a route for each map | One purse for all maps. But the file changes for everybody, an older game drops what it does not know, and a fault in the trial can cost the real progress |
+| One file, truck back at the start with each change of map | Loses the place and the job under way |
+
+Price: money and jobs done are separate. If the owner wants one purse, money moves to a small file for all maps, with a step that takes over what is there.

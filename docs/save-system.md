@@ -50,6 +50,10 @@ with them by 0.0 cm, also after ten starts in a row.
 **Ruts along the routes,** on trial and off: when they are on, they are kept in a second file, `ruts.save`, with the same protection. They are no part of the progress, and a truck stands
 safely with older ruts or none. [Why and when](plans/route-ruts.md#how-it-works).
 
+**The large map,** [on trial](plans/large-map-play.md), has files of its own beside these: `progress-large-map.save` and `ruts-large-map.save`, with the same layout and version. The usual map
+keeps its old names, so nothing about its files changes. A save that is damaged or cut off on one map cannot touch the other. Money is therefore separate too; whether there shall be one purse for all maps is
+the owner's to decide.
+
 ## How it comes back
 
 `GameSave.Start` runs after every other part has started and **before the first physics step**:
@@ -184,7 +188,7 @@ of it, and nothing is paid twice. The tests restart each of the eight jobs at 26
 |---|---|
 | Several trucks, a garage | More entries in `Vehicles` |
 | Upgrades, fuel, damage | Fields of a vehicle |
-| Several maps | `Map` of a vehicle |
+| Several maps | A file for each, [on trial](plans/large-map-play.md); its ID is also in `Map` of a vehicle |
 | Ruts and other changes to the world | A `SaveFile` of its own for each map, with the same safety |
 
 None of this is built.

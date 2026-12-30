@@ -4,6 +4,9 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **A large map to play on, on trial and switched off** (part of D6 and D8). A line in the settings of development builds, under Place, starts the game on 2 by 2 km. The truck begins at a depot, all roads are
+  connected, trees stand along them, and there is one delivery of 1.5 km. Ground and forest come and go round the truck, with little garbage. The large map has progress of its own; that of the usual map stays as it is.
+  The trailer and the new forest are not there. Not measured on a phone. [What works and what is open](docs/plans/large-map-play.md).
 - **Fixed on phones: the game keeps adapting its resolution after "New game",** instead of staying at one until the app is started again. Loading is no longer counted as slow, so a new game does not begin
   less sharp than the last one ended.
 - **Fixed on phones: no white ball under the truck in the menu.** Behind the loading page each effect sends out one grain, so that the phone has drawn it once; now it is taken away again.

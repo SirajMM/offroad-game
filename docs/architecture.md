@@ -52,6 +52,9 @@ Then it has everything built in this order:
 7. `GameParts`: input, routes, map, jobs, `GameSave`, camera and colour grading, [connected](#how-the-parts-know-each-other)
 8. `WarmUp`, on phones only
 
+With the [large map on trial](plans/large-map-play.md) `WorldStream` and `WorldForest` take the place of step 4 and of the forest. Whoever puts the truck somewhere asks `RouteGuide.Ground` first,
+so that the ground is there.
+
 After all of it has started and before the first physics step, `GameSave.Start` brings back the
 [saved game](save-system.md#how-it-comes-back).
 

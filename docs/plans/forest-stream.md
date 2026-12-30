@@ -1,7 +1,7 @@
 # Trees and rocks on the large map: a trial for D6
 
-**30 December 2026,** for workstreams D and C of the [roadmap](../roadmap.md), on top of the [large map on trial](large-map.md). **A trial, only on a computer. No game shows it:**
-only the tests `forest-stream`, `forest-drives` and `forest-far` make it. It was never on a phone.
+**30 December 2026,** for workstreams D and C of the [roadmap](../roadmap.md), on top of the [large map on trial](large-map.md). **A trial, only on a computer.** The tests `forest-stream`, `forest-drives` and
+`forest-far` look at 900 m of it; on the [large map one can play on](large-map-play.md) it stands along all roads. It was never on a phone.
 
 ## What is built
 
@@ -75,7 +75,7 @@ Looked up in Unity's documentation for 6000.0 before choosing:
 
 - **The picture still costs 1.6 to 1.9 times as much with the forest,** most of the rest for near trees.
 - **Phones:** time, memory and heat.
-- Which trees are dropped where a job or a building stands; bushes, grass, fallen trunks.
+- Bushes, grass, fallen trunks.
 - Trees that give way, and saving which have. A plant's place in the grid could name it; nothing uses that yet.
 - A whole saved game with the truck hooked to one of these trees: the squares have to be there before the winch is restored.
-- It stands along one stretch of road, chosen by hand. The whole map was not planted.
+- Further than 160 m from a road nothing stands.
