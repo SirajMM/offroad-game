@@ -27,7 +27,24 @@ namespace Offroad
 
         private string FittedNow() => string.Join(" ", Workplace.Try().Fitted);
         private string PartName(string id) => Workplace.Parts.Find(id).Name;
-        private static string AsText(object thing) => JsonUtility.ToJson(thing);
+
+        /// <summary>Every value but the tyre pressure: that is the player's setup, which the game writes into the truck's own tyre.</summary>
+        private static string AsText(VehicleSpec spec)
+        {
+            VehicleSpec copy = spec.Copy();
+            copy.Tyre.Pressure = 0f;
+            return JsonUtility.ToJson(copy);
+        }
+
+        /// <summary>The first place where two descriptions differ, or nothing.</summary>
+        private static string Differ(string a, string b)
+        {
+            if (a == b) return "";
+            int at = 0;
+            while (at < a.Length && at < b.Length && a[at] == b[at]) at++;
+            int from = Mathf.Max(0, at - 30);
+            return $"{a.Substring(from, Mathf.Min(60, a.Length - from))} and {b.Substring(from, Mathf.Min(60, b.Length - from))}";
+        }
 
         /// <summary>Across the tyre as it is drawn, m.</summary>
         private float TyreSeen() => Driven.axles[0].leftVisual.GetComponentsInChildren<MeshFilter>().First(m => m.name == "Tyre").sharedMesh.bounds.size.y;
@@ -85,7 +102,7 @@ namespace Offroad
             Options.Set(Option.LessMovement, 1);
             yield return Drive(3f, 2f);
             string factory = AsText(Workplace.Factory);
-            Report("with the trial off the truck is the factory's, and nothing of it is saved", AsText(Workplace.Truck) == factory && Driven.tyre.Radius == Workplace.Factory.Tyre.Radius && PartsOnDisk() == "", "");
+            Report("with the trial off the truck is the factory's, and nothing of it is saved", AsText(Workplace.Truck) == factory && Driven.tyre.Radius == Workplace.Factory.Tyre.Radius && PartsOnDisk() == "", $"{Differ(AsText(Workplace.Truck), factory)}, on disk '{PartsOnDisk()}'");
             float small = TyreSeen(), low = 0f, ratio = 0f, high = 0f, shorter = 0f;
             yield return Measure((h, r) => (low, ratio) = (h, r));
             yield return Tap("Pause");
@@ -108,9 +125,9 @@ namespace Offroad
             Stand(0f, 55f);
             if (!_screens.input.Switches.Handbrake) _screens.input.SwitchParkBrake();
             yield return Drive(4f, 2f);
-            float clock = Work.Delivery.Clock, whole = Work.Delivery.State.Condition;
             Vector3 stood = Driven.transform.position;
             yield return ToGarage();
+            float clock = Work.Delivery.Clock, whole = Work.Delivery.State.Condition; // time stands now
             yield return FitOnTruck((PartSlot.Tyres, Tyres), (PartSlot.Gears, ShortAxles), (PartSlot.Winch, StrongWinch));
             VehicleSpec with = Workplace.Truck;
             Report("fitted, the player is in the garage again and the truck has the parts", _screens.Now == Shown.Workshop && FittedNow() == $"{ShortAxles} {Tyres} {StrongWinch}" && PartsOnDisk() == FittedNow()
@@ -120,7 +137,7 @@ namespace Offroad
             Vector3 now = Driven.transform.position;
             SuspensionConfig s = Driven.suspension;
             Report("job, cargo, money and setup are as they were", Work.Delivery.Job == All[4] && Work.Delivery.Clock == clock && Work.Delivery.State.Condition == whole && Work.Delivery.Tows == 1 && Work.Delivery.Money == 1240
-                && s.Travel == 0.41f && s.Frequency == 1.71f && Driven.tyre.Pressure == 1.9f && _screens.input.Switches.Handbrake, $"{Work.Delivery.Job?.Name}, {Work.Delivery.State.Condition:0.000} whole, {Work.Delivery.Clock:0.0} s");
+                && s.Travel == 0.41f && s.Frequency == 1.71f && Driven.tyre.Pressure == 1.9f && _screens.input.Switches.Handbrake, $"{Work.Delivery.Job?.Name}, {Work.Delivery.State.Condition:0.0000} whole, {whole:0.0000} before, {Work.Delivery.Clock:0.000} s, {clock:0.000} before, {Work.Delivery.Tows} tows, ${Work.Delivery.Money}, travel {s.Travel}, {s.Frequency} Hz, {Driven.tyre.Pressure} bar");
             Report("it stands where it stood, higher by what the tyres are larger", new Vector2(now.x - stood.x, now.z - stood.z).magnitude < 0.05f && Mathf.Abs(now.y - stood.y - 0.038f) < 0.03f, $"{(now.y - stood.y) * 100f:0.0} cm higher");
             yield return Snap("33-garage-fitted", true);
             yield return Out();
@@ -133,7 +150,7 @@ namespace Offroad
             yield return Measure((h, r) => (high, shorter) = (h, r));
             float expected = 7.49f / 6.5f * 0.55f / 0.588f;
             Report("the simulation drives with them: more turns of the engine for the same way", ratio > 0f && Mathf.Abs(shorter / ratio / expected - 1f) < 0.02f, $"{ratio:0.0} and {shorter:0.0} rad/m, {shorter / ratio:0.000} times, by the descriptions {expected:0.000}");
-            Report("and it stands higher", high - low > 0.02f && high - low < 0.06f, $"{(high - low) * 100f:0.0} cm");
+            Report("and it stands higher", high - low > 0.028f && high - low < 0.048f, $"{(high - low) * 100f:0.0} cm");
             yield return Snap("34-driving-with-parts", false);
 
             yield return Refusing();
@@ -143,10 +160,10 @@ namespace Offroad
             yield return GarageLayout();
         }
 
-        /// <summary>Height at rest, and turns of the engine for a metre of way in first gear, from a short drive on the flat.</summary>
+        /// <summary>Height at rest, and turns of the engine for a metre of way in first gear, from a short drive on firm, flat ground.</summary>
         private IEnumerator Measure(Action<float, float> tell)
         {
-            Stand(0f, -20f);
+            Stand(-45f, -20f);
             if (!_screens.input.Switches.Handbrake) _screens.input.SwitchParkBrake();
             yield return Drive(4f, 2f);
             float height = Driven.transform.position.y - _screens.run.land.Height(Driven.transform.position.x, Driven.transform.position.z);
@@ -319,11 +336,11 @@ namespace Offroad
             yield return Switch(0);
             bool off = AsText(Workplace.Truck) == factory && Driven.powertrain.FinalDrive == Workplace.Factory.Powertrain.FinalDrive && Button(Texts.GarageTitle) == null;
             _screens.save.SaveNow();
-            Report("switched off, the truck is the factory's to the last digit and the choice is kept", off && kept == $"{ShortAxles} {StrongWinch}" && PartsOnDisk() == kept, PartsOnDisk());
+            Report("switched off, the truck is the factory's to the last digit and the choice is kept", off && kept == $"{ShortAxles} {StrongWinch}" && PartsOnDisk() == kept, $"{PartsOnDisk()}; {Differ(AsText(Workplace.Truck), factory)}");
             yield return Tap(Texts.Continue);
             yield return Drive(1f);
             yield return Restarted();
-            Report("also over a restart", AsText(Workplace.Truck) == factory && PartsOnDisk() == kept, PartsOnDisk());
+            Report("also over a restart", AsText(Workplace.Truck) == factory && PartsOnDisk() == kept, $"{PartsOnDisk()}; {Differ(AsText(Workplace.Truck), factory)}");
             yield return Tap("Pause");
             yield return Tap(Texts.Leave);
             yield return Switch(1);
@@ -340,7 +357,7 @@ namespace Offroad
             Report("a saved part that is no more is left out, the others stay", FittedNow() == StrongWinch && !Workplace.Stale, FittedNow());
             yield return ToGarage();
             yield return FitOnTruck((PartSlot.Winch, null), (PartSlot.Tyres, null));
-            Report("with everything off again it is the factory's truck", AsText(Workplace.Truck) == factory && PartsOnDisk() == "", FittedNow());
+            Report("with everything off again it is the factory's truck", AsText(Workplace.Truck) == factory && PartsOnDisk() == "", $"{FittedNow()}; {Differ(AsText(Workplace.Truck), factory)}");
         }
 
         /// <summary>The truck model on trial has wheels of its own.</summary>

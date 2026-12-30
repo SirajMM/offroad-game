@@ -216,9 +216,9 @@ namespace Offroad
             float gap = Area.IsTablet ? 8f : 6f;
             foreach (MapCard place in _places) y = place.Arrange(y, side, text, edge) + gap;
 
-            Ui.At(_fit.Press.Rect, right, bottom - 48f, parts, 48f);
-            _fit.Arrange(right, bottom - 48f, parts, 48f, text);
-            float room = parts - ScrollList.Side - 4f, line = 23f * text, value = 78f * grown;
+            float room = parts - ScrollList.Side - 4f;
+            _fit.Arrange(right, bottom - 48f, room, 48f, text);
+            float line = 23f * text, value = 78f * grown;
             y = 0f;
             foreach (Choice c in _choices) if (c.Slot == _place) y = c.Card.Arrange(y, room, text) + 5f;
             y += 2f;

@@ -98,7 +98,7 @@ namespace Offroad
         public static readonly string[] GaragePlaces = { "ENGINE", "AXLES", "TYRES", "WINCH" }, FactoryParts = { "Factory engine", "Factory axles", "Factory tyres", "Factory winch" },
             PlaceNotes = { "There is no other engine yet.", "A higher ratio pulls harder and drives slower.", "Larger tyres lift the truck and make every gear longer.", "The motor is as strong as before: more pull, less speed." };
         /// <summary>In the order of <see cref="Core.TruckFigure"/>, with the unit of each value.</summary>
-        public static readonly string[] FigureNames = { "Truck, empty", "Most torque", "Clutch carries", "Highest speed", "Axle ratio", "Low range", "Diameter", "Width", "Inertia, each", "Pulls", "Brake holds", "Speed, no load", "Cable" },
+        public static readonly string[] FigureNames = { "Truck, empty", "Most torque", "Clutch carries", "Highest speed", "Axle ratio", "Low range", "Diameter", "Width", "Wheel inertia", "Pulls", "Brake holds", "Free speed", "Cable" },
             FigureUnits = { "{0:0} kg", "{0:0} N m", "{0:0} N m", "{0:0} rpm", "{0:0.00} : 1", "{0:0.00} : 1", "{0:0.00} m", "{0:0.00} m", "{0:0} kg m²", "{0:0} kN", "{0:0} kN", "{0:0.00} m/s", "{0:0} m" };
         public const string GarageOld = "The truck does not have its saved parts yet. Open the garage again.", GarageNo = "Not possible: {0}.";
 
