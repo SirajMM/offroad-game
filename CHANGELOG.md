@@ -35,6 +35,7 @@ Newest first. Tags in brackets.
   clutch still works by itself and the engine cannot stall. As long as it is off the truck drives the same to the bit.
 - **A trailer, on trial and switched off** (first part of A12): a body of its own with four wheels, springs, brakes and a coupling that turns like a real one. It can be hooked up, let go and set upright with a button, and is still there at the next start. The truck drives as before.
   What is missing is in [the plan](docs/plans/trailer.md).
+- **The logs for the depot on the trailer, in a test only:** weight, balance, harm, new starts and pay ([plan](docs/plans/trailer-delivery.md)). No setting switches it on.
 - **Cargo that slides on the bed, on trial and switched off** (part of A12): when friction and lashings are not enough it slides to the boards and takes the balance with it. Where it lies is kept in the saved game, and a hard knock against a board harms it.
   What is missing is in [the plan](docs/plans/loose-cargo.md).
 - **Water that lifts and holds back a truck, on trial, not in the game** (first step of A16): only tests have some. In one the truck drives through a brook with waves, foam and spray. [Plan](docs/plans/water.md).

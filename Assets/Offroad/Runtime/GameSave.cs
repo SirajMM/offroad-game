@@ -241,8 +241,10 @@ namespace Offroad
                 setup.Use(s.Preset, new SuspensionConfig { Travel = s.Travel, Frequency = s.Frequency, BumpDamping = s.Bump, ReboundDamping = s.Rebound, AntiRoll = s.AntiRoll }, s.Pressure);
                 setup.SetLogs(s.Logs);
             }
-            if (job != null) run.Resume(job, saved.Loaded, saved.Condition, saved.Clock, saved.Tows);
-            if (job != null && saved.Loaded) run.bed.Lay(saved.SlidX, saved.SlidZ, saved.Lashing);
+            bool towed = saved.OnTrailer && job != null && saved.Loaded && trailer != null && Options.Is(Option.Trailer);
+            if (saved.OnTrailer && !towed) _data.Trailer.Load = 0f; // no such job, or no trailer in this game: then the cargo is on the truck
+            if (job != null) run.Resume(job, saved.Loaded, saved.Condition, saved.Clock, saved.Tows, towed);
+            if (job != null && saved.Loaded && !towed) run.bed.Lay(saved.SlidX, saved.SlidZ, saved.Lashing);
             _condition = saved.Condition;
 
             if (v != null && v.Placed && v.Map == Map) Place(v);
@@ -338,7 +340,8 @@ namespace Offroad
             job.Condition = _condition = now.State != null ? now.State.Condition : 1f;
             job.Clock = now.Clock;
             job.Tows = now.Tows;
-            LooseLoad loose = now.HasCargo ? truck.Loose : null;
+            job.OnTrailer = now.HasCargo && run.OnTrailer;
+            LooseLoad loose = now.HasCargo && !run.OnTrailer ? truck.Loose : null;
             job.SlidX = loose != null ? loose.X : 0f;
             job.SlidZ = loose != null ? loose.Z : 0f;
             job.Lashing = loose != null ? loose.Lashing : 1f;
@@ -364,6 +367,8 @@ namespace Offroad
                 && (!w.Hooked || (Mathf.Abs(w.Length - winch.Length) < 0.005f && (new Vector3(w.HookX, w.HookY, w.HookZ) - hook).sqrMagnitude < 1e-4f && w.Around.Length == winch.Corners * 4));
             for (int i = 0; same && i < wheels; i++) same = Mathf.Abs(v.Sink[i] - truck.Wheels[i].Sink) < 0.005f;
             TrailerSave towed = trailer != null ? trailer.Collect() : _data.Trailer;
+            // Loading and unloading that were not finished start again, for the trailer as for the job.
+            if (run.OnTrailer) towed.Load = run.Delivery.HasCargo ? run.Delivery.Job.Cargo.Mass : 0f;
             if (same && TrailerUse.Alike(towed, _data.Trailer)) return;
             _data.Trailer = towed; // both or neither
 

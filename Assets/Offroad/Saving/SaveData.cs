@@ -112,6 +112,8 @@ namespace Offroad.Saving
         /// this has none of it: the cargo then lies lashed where it was loaded.
         /// </summary>
         public float SlidX, SlidZ, Lashing = 1f;
+        /// <summary>The cargo lies on the trailer, not on the truck. False in every file from before that.</summary>
+        public bool OnTrailer;
     }
 
     /// <summary>The route chosen on the map.</summary>
