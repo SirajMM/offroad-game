@@ -163,12 +163,24 @@ namespace Offroad
             }
 
             yield return JobWithTrailer();
+            _use.Trailer.PutDown(home, 0f);
 
             // Off again: gone, and the truck does not notice.
             Options.Set(Option.Trailer, 0);
             yield return null;
             yield return null;
             Report("switched off again it is gone", _use.Trailer == null && Object.FindFirstObjectByType<TrailerController>() == null && Button(Texts.HookUp) == null, "");
+        }
+
+        /// <summary>Only the job, for a quick look.</summary>
+        private IEnumerator TrailerJob()
+        {
+            SavedProgress.On = true;
+            yield return Again(Texts.NewGame);
+            Options.Set(Option.Trailer, 1);
+            yield return Drive(2f);
+            yield return JobWithTrailer();
+            Options.Set(Option.Trailer, 0);
         }
 
         private bool Reads(string text) => Object.FindObjectsByType<TMPro.TMP_Text>(FindObjectsSortMode.None).Any(t => t.text == text);
@@ -199,6 +211,8 @@ namespace Offroad
                 if (_use.Trailer.Coupled) _use.Trailer.Uncouple();
                 _screens.truck.MoveTo(new Vector3(job.From.X + ahead, 0f, job.From.Z + 4f), 90f); // clear of the hut and the logs
                 run.Moved();
+                if (!_screens.input.Switches.Handbrake) _screens.input.SwitchParkBrake();
+                yield return Drive(3f, 2f); // on its springs
                 _use.Trailer.StandBehind(_screens.truck, TrailerBuilder.Hitch, 0.05f);
                 yield return Drive(3f, 2f);
                 _use.Press();
@@ -208,7 +222,7 @@ namespace Offroad
             run.GiveUp(); // of the check before
             run.Take(job);
             yield return Stop(5f);
-            Report("chosen without jobs, the truck is loaded as before", _use.Trailer.Locked && !run.ByTrailer && run.CanHandle && Reads(string.Format(Texts.At, job.From.Name)), "");
+            Report("chosen without jobs, the truck is loaded as before", _use.Trailer.Locked && !run.ByTrailer && run.CanHandle && Reads(string.Format(Texts.At, job.From.Name)), $"{_use.Away * 1000f:0} mm apart, {_said}");
             yield return Choose(2);
             yield return Leave();
             Report("chosen for jobs, the card says that the trailer is loaded", run.ByTrailer && run.CanHandle && Reads(at), $"trailer {Vector3.Distance(_use.Trailer.transform.position, new Vector3(job.From.X, 0f, job.From.Z)):0.0} m from the place");
@@ -221,6 +235,7 @@ namespace Offroad
             run.Handle();
             yield return Drive(2f);
             float half = _use.Trailer.Load;
+            Report("half loaded, it lies on the trailer", half > 0f && run.OnTrailer, $"{half:0} kg");
             run.GiveUp();
             yield return Drive(0.5f);
             Report("given up while loading, it is empty again", half > 0f && _use.Trailer.Load == 0f && !run.OnTrailer, $"{half:0} kg before, {_use.Trailer.Load:0} after");

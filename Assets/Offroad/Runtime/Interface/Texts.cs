@@ -95,7 +95,7 @@ namespace Offroad
         public const string Gears = "Gears", GearsNote = "On trial. By hand: two more buttons, or keys 1 and 2",  GearUp = "GEAR +", GearDown = "GEAR -";
         public const string Size = "Control size", SizeNote = "Buttons, steering and pedals";
         public const string View = "Camera", ViewNote = "Or tap the picture twice. Cab: new truck only";
-        public const string Trailer = "Trailer", TrailerNote = "On trial. Stands beside the start. For jobs: takes their cargo";
+        public const string Trailer = "Trailer", TrailerNote = "On trial. For jobs: it takes their cargo";
         public const string TrailerFull = "Not now: the cargo of your job lies on it";
         public const string LooseCargo = "Loose cargo", LooseCargoNote = "On trial. From the next loading on, cargo slides when it is thrown about";
         public const string BentCable = "Winch cable", BentCableNote = "On trial. From the next hooking on, it lies against trees instead of going through them";
