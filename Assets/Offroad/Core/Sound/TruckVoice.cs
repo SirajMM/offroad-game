@@ -142,6 +142,7 @@ namespace Offroad.Core
             float turns = MathF.Max(0f, s.EngineRpm) / 60f, fast = MathF.Min(1f, turns / 40f);
             float share = MathF.Max(-1f, MathF.Min(1f, _wander));
             _load += (Mathx.Clamp01(s.EngineLoad) - _load) * 12f * _dt; // fuel follows, not at once
+            _load = Small.Gone(_load);
             float load = 0.14f + 0.86f * _load;
 
             float phase = Wave.Turn((float)_crank * 3f);

@@ -77,6 +77,10 @@ namespace Offroad.Core
             _rain += (air.Rain - _rain) * _soon;
             _inside += (air.Inside - _inside) * MathF.Min(1f, _beat / 0.06f);
             if (_quiet != air.Quiet) _quiet = Mathx.MoveTowards(_quiet, air.Quiet, _beat / (air.Quiet > _quiet ? 2.5f : 0.5f)); // s; an ear opens slowly and shuts quickly
+            _trees = Small.Gone(_trees);
+            _rain = Small.Gone(_rain);
+            _inside = Small.Gone(_inside);
+            _wind = Small.Gone(_wind);
             // A gust every few seconds, no two alike.
             if (_dice.Share() < _beat / 2.6f) _gustGoal = _dice.Share();
             _gust += (_gustGoal - _gust) * MathF.Min(1f, _beat / 0.9f);

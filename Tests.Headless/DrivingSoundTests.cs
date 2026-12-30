@@ -400,28 +400,15 @@ internal static class DrivingSoundTests
         Moment gravel = Moment.Rolling(On.Gravel, 8f, 3, 0.6f), mud = Moment.Spinning(On.Mud, 5f, 0.2f), turning = Moment.Rolling(On.Gravel, 8f, 3, 0.6f), reels = new Moment { Length = 20f, Reel = 1f, Pull = 50000f };
         turning.Wheel.Grounded = false;
         Moment Struck(int i) => new Moment { Strain = i % 36 == 0 ? 2f : 0f };
-        double Time(Func<int, Moment> at)
+        Func<int, float> Driven(Func<int, Moment> at)
         {
             var ear = new TruckEar(Gears, WinchMotor.MaxPull);
-            var heard = Enumerable.Range(0, 100).Select(i => { Moment m = at(i); if (m == reels) m.Length -= 0.005f; return Listen(ear, m); }).ToArray();
+            var heard = Enumerable.Range(0, SoundCost.Steps).Select(i => { Moment m = at(i); if (m == reels) m.Length -= 0.005f; return Listen(ear, m); }).ToArray();
             var voice = new TruckVoice(new VoiceConfig(), Rate);
-            double best = double.MaxValue;
-            float keep = 0f;
-            for (int n = 0; n < 7; n++)
-            {
-                var watch = Stopwatch.StartNew();
-                foreach (TruckSound s in heard) for (int k = 0; k < PerStep; k++) keep += voice.Next(s);
-                best = Math.Min(best, watch.Elapsed.TotalMilliseconds * 1e6 / (100 * PerStep));
-            }
-            return float.IsNaN(keep) ? double.NaN : best;
+            return i => { float keep = 0f; for (int k = 0; k < PerStep; k++) keep += voice.Next(heard[i]); return keep; };
         }
-        Time(i => gravel); // the compiler does its work first
-        // By turns, and the quickest of each: a computer that is busy for a moment would else slow down only some of them.
-        var cases = new Func<int, Moment>[] { i => still, i => turning, i => gravel, i => mud, i => reels, Struck };
-        double[] least = cases.Select(c => double.MaxValue).ToArray();
-        for (int round = 0; round < 4; round++)
-            for (int c = 0; c < cases.Length; c++) least[c] = Math.Min(least[c], Time(cases[c]));
-        double engine = least[0], gears = least[1] - engine, ground = least[2] - engine - gears, soft = least[3] - engine - gears, winch = least[4] - engine, blows = least[5] - engine;
+        double[] times = SoundCost.Shares(out double nano, Driven(i => still), Driven(i => turning), Driven(i => gravel), Driven(i => mud), Driven(i => reels), Driven(Struck));
+        double engine = nano, gears = (times[1] - 1) * nano, ground = (times[2] - times[1]) * nano, soft = (times[3] - times[1]) * nano, winch = (times[4] - 1) * nano, blows = (times[5] - 1) * nano;
 
         double most = gears + Math.Max(ground, soft) + winch + blows;
         check("the other sounds together cost less than the engine", most < engine, $"ns a sample on this computer: engine {engine:0}, gears {gears:0}, gravel {ground:0}, mud {soft:0}, winch {winch:0}, blows {blows:0}; all at once {most / engine * 100:0} % of the engine");
