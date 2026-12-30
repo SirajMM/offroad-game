@@ -51,6 +51,13 @@ namespace Offroad
             bool sees = none == 0 && here > 1000000 && here < 1100000 && there > 1000000 && there < 1100000;
             Report("garbage: the counter sees at once what a call makes, on other threads too", sees, $"nothing: {none} bytes; 1000 times 1000 bytes: {here} on this thread, {there} on another");
 
+            _counts = true;
+            for (int i = 0; i < 60; i++) { _keep = new byte[10000]; yield return null; }
+            _counts = false;
+            _inLoop.Sort();
+            long middle = _inLoop[_inLoop.Count / 2];
+            Report("garbage: and round the player loop it sees what is made in each picture", middle >= 10000 && middle < 14000, $"10000 bytes made on purpose, {middle} found in the middle picture");
+
             foreach (bool large in new[] { false, true })
             {
                 if (large)
