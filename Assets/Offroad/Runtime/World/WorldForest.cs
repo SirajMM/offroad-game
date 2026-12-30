@@ -23,6 +23,7 @@ namespace Offroad
         {
             public readonly List<Item> Items = new List<Item>();
             public readonly List<Post> Posts = new List<Post>();
+            internal readonly List<Plant> Plants = new List<Plant>();
         }
 
         public struct Item
@@ -64,6 +65,7 @@ namespace Offroad
         public bool shadows = true;
 
         private readonly Stack<Post>[] _store = new Stack<Post>[1 + Planting.RockKinds];
+        private readonly Stack<Stand> _stands = new Stack<Stand>(); // of squares that have gone, for the next ones
         private readonly List<Post> _held = new List<Post>(); // the cable is round it while its square has gone
         private readonly List<Stand> _shown = new List<Stand>();
         /// <summary>Of all squares that are shown now.</summary>
@@ -103,22 +105,21 @@ namespace Offroad
             return forest;
         }
 
-        /// <summary>What stands on a piece of land, on the ground as it is drawn. Any thread.</summary>
-        internal Stand Grow(LandMesh.Shape ground, float x, float z, float size, float step)
+        /// <summary>An empty stand for a new square. <see cref="Fell"/> takes it back.</summary>
+        internal Stand Take() => _stands.Count > 0 ? _stands.Pop() : new Stand();
+
+        /// <summary>Fills a stand with what is on a piece of land, on the ground as it is drawn. Any thread.</summary>
+        internal void Grow(Stand stand, LandMesh.Shape ground, float x, float z, float size, float step)
         {
-            var plants = new List<Plant>();
-            planting.In(x, z, size, plants);
-            if (plants.Count == 0) return null;
-            var stand = new Stand();
+            planting.In(x, z, size, stand.Plants);
             int n = Mathf.RoundToInt(size / step);
-            foreach (Plant p in plants)
+            foreach (Plant p in stand.Plants)
             {
                 float y = ground.Height(p.X - x, p.Z - z, step, n);
                 var foot = new Vector3(p.X, p.Rock ? y - p.Size * 0.12f : y - 0.25f, p.Z);
                 Quaternion turn = p.Rock ? Quaternion.Euler(0f, p.Turn, 0f) : Quaternion.Euler(p.LeanX, p.Turn, p.LeanZ);
                 stand.Items.Add(new Item { Foot = foot, Turn = turn, Size = p.Size, Kind = p.Kind, Rock = p.Rock, Matrix = Matrix4x4.TRS(foot, turn, Vector3.one * p.Size) });
             }
-            return stand;
         }
 
         /// <summary>Gives everything on a square its collider.</summary>
@@ -126,7 +127,8 @@ namespace Offroad
         {
             foreach (Item item in stand.Items)
             {
-                int held = _held.FindIndex(h => h.Object.transform.position == item.Foot);
+                int held = _held.Count - 1;
+                while (held >= 0 && _held[held].Object.transform.position != item.Foot) held--;
                 if (held >= 0) { stand.Posts.Add(_held[held]); _held.RemoveAt(held); continue; }
                 int store = item.Rock ? 1 + item.Kind : 0;
                 Post post = _store[store].Count > 0 ? _store[store].Pop() : New(store);
@@ -181,7 +183,10 @@ namespace Offroad
         {
             foreach (Post post in stand.Posts) if (winch != null && winch.Anchor == post.Anchor) _held.Add(post); else Store(post);
             stand.Posts.Clear();
+            stand.Items.Clear();
+            stand.Plants.Clear();
             _shown.Remove(stand);
+            _stands.Push(stand);
         }
 
         private void Store(Post post)

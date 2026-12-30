@@ -58,9 +58,21 @@ namespace Offroad
         /// <summary>The numbers of a piece of land. Made without touching anything of Unity's, so that any thread can do it.</summary>
         internal class Shape
         {
-            public Vector3[] Vertices, Normals;
-            public Color[] Colors;
-            public List<int> Triangles;
+            /// <summary>Of a shape that is used again only the first <see cref="Count"/> count.</summary>
+            public readonly Vector3[] Vertices, Normals;
+            public readonly Color[] Colors;
+            public readonly List<int> Triangles;
+            public int Count;
+            internal readonly float[] Heights; // with a rim of one more all round
+
+            /// <param name="squares">Along one side, at most.</param>
+            public Shape(int squares)
+            {
+                int points = (squares + 1) * (squares + 1);
+                (Vertices, Normals, Colors) = (new Vector3[points], new Vector3[points], new Color[points]);
+                Triangles = new List<int>(squares * squares * 6);
+                Heights = new float[(squares + 3) * (squares + 3)];
+            }
 
             /// <summary>How high its triangles lie at a place in it, m from its corner. As they are drawn, which on a coarse piece is not where the land is.</summary>
             public float Height(float x, float z, float step, int n)
@@ -76,12 +88,15 @@ namespace Offroad
         }
 
         /// <param name="west">Of a fine piece: there is a coarser one on this side.</param>
-        internal static Shape Make(Land land, Rect solid, float x0, float z0, float tile, float step, bool west, bool east, bool south, bool north)
+        /// <param name="shape">One that nobody needs any more and that is large enough, or null for a new one of exactly this size.</param>
+        internal static Shape Make(Land land, Rect solid, float x0, float z0, float tile, float step, bool west, bool east, bool south, bool north, Shape shape = null)
         {
             bool fine = step < Coarse;
             int n = Mathf.RoundToInt(tile / step), wide = n + 3, every = Mathf.RoundToInt(Coarse / step);
-            var heights = new float[wide * wide];
-            var colors = new Color[(n + 1) * (n + 1)];
+            shape ??= new Shape(n);
+            shape.Count = (n + 1) * (n + 1);
+            float[] heights = shape.Heights;
+            Color[] colors = shape.Colors;
             for (int z = -1; z <= n + 1; z++)
             for (int x = -1; x <= n + 1; x++)
             {
@@ -91,8 +106,7 @@ namespace Offroad
                 colors[z * (n + 1) + x] = new Color(p.Road, Mathf.Clamp01(p.Offset / 8f + 0.5f), kind, 1f);
             }
 
-            var vertices = new Vector3[colors.Length];
-            var normals = new Vector3[colors.Length];
+            Vector3[] vertices = shape.Vertices, normals = shape.Normals;
             for (int z = 0; z <= n; z++)
             for (int x = 0; x <= n; x++)
             {
@@ -110,7 +124,8 @@ namespace Offroad
                     normals[z * (n + 1) + x] = Vector3.Lerp(Slope(land, solid, x0 + x - x % every, z0 + z), Slope(land, solid, x0 + x + (every - x % every) % every, z0 + z), x % every / (float)every).normalized;
             }
 
-            var triangles = new List<int>(n * n * 6);
+            List<int> triangles = shape.Triangles;
+            triangles.Clear();
             for (int z = 0; z < n; z++)
             for (int x = 0; x < n; x++)
             {
@@ -123,7 +138,7 @@ namespace Offroad
                 else
                     Two(triangles, i, i + n + 1, i + 1, i + 1, i + n + 1, i + n + 2);
             }
-            return new Shape { Vertices = vertices, Normals = normals, Colors = colors, Triangles = triangles };
+            return shape;
         }
 
         /// <summary>Two triangles, without an array for each pair: a square of the large land has a thousand of them.</summary>

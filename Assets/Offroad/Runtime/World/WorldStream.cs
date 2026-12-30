@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Threading;
 using System.Threading.Tasks;
 using Offroad.Core;
 using UnityEngine;
@@ -32,12 +33,13 @@ namespace Offroad
             public Mesh Mesh;
             public Piece Piece;
             public bool Wanted, Empty;
-            public WorldForest.Stand Trees; // null when nothing grows there
+            public WorldForest.Stand Trees; // null when nothing grows there, known once it was handed over
         }
 
         private class Piece
         {
             public GameObject Object;
+            public MeshFilter Filter;
             public MeshRenderer Picture;
             public MeshCollider Collider;
             public Mesh Mesh;
@@ -60,6 +62,11 @@ namespace Offroad
         private readonly List<CellId> _wanted = new List<CellId>();
         private readonly List<Cell> _open = new List<Cell>(), _gone = new List<Cell>();
         private readonly Stack<Piece> _free = new Stack<Piece>();
+        /// <summary>The numbers of squares, for the next ones. Taken and given back by the main thread only; a thread has its own until it is done.</summary>
+        private readonly Stack<LandMesh.Shape> _shapes = new Stack<LandMesh.Shape>();
+        private const int Spare = 8; // more are only needed at the start and after a jump
+        private Action<object> _make;
+        private static readonly Action<object> Bake = mesh => Physics.BakeMesh((int)mesh, false);
         private readonly Stopwatch _watch = new Stopwatch();
         private CellTree _tree;
         private bool[,] _fine;
@@ -208,7 +215,9 @@ namespace Offroad
             {
                 case Stage.Waiting:
                     cell.Stage = Stage.Shaping;
-                    cell.Work = Task.Run(() => Make(cell));
+                    cell.Shape = _shapes.Count > 0 ? _shapes.Pop() : new LandMesh.Shape((int)Smallest);
+                    if (forest != null && cell.Id.Level <= WorldForest.Coarsest) cell.Trees = forest.Take();
+                    cell.Work = Run(_make ??= c => Make((Cell)c), cell);
                     break;
                 case Stage.Shaping:
                 case Stage.Shaped:
@@ -216,8 +225,7 @@ namespace Offroad
                     cell.Stage = Stage.Ready;
                     if (cell.Id.Level > 0 || cell.Empty) { Made++; break; }
                     cell.Stage = Stage.Baking;
-                    int mesh = cell.Mesh.GetInstanceID();
-                    cell.Work = Task.Run(() => Physics.BakeMesh(mesh, false));
+                    cell.Work = Run(Bake, cell.Mesh.GetInstanceID());
                     break;
                 case Stage.Baking:
                     cell.Piece.Collider.sharedMesh = cell.Mesh;
@@ -229,6 +237,9 @@ namespace Offroad
                     break;
             }
         }
+
+        /// <summary>As Task.Run, without a new delegate each time.</summary>
+        private static Task Run(Action<object> what, object with) => Task.Factory.StartNew(what, with, CancellationToken.None, TaskCreationOptions.DenyChildAttach, TaskScheduler.Default);
 
         private void Complete(Cell cell)
         {
@@ -247,14 +258,14 @@ namespace Offroad
             if (id.Level == 0)
             {
                 bool Rough(int cx, int cz) => cx < 0 || cz < 0 || cx >= _fine.GetLength(0) || cz >= _fine.GetLength(1) || !_fine[cx, cz];
-                cell.Shape = LandMesh.Make(land, solid, x, z, size, _fine[id.X, id.Z] ? 1f : 4f, Rough(id.X - 1, id.Z), Rough(id.X + 1, id.Z), Rough(id.X, id.Z - 1), Rough(id.X, id.Z + 1));
-                if (forest != null) cell.Trees = forest.Grow(cell.Shape, x, z, size, _fine[id.X, id.Z] ? 1f : 4f);
+                LandMesh.Make(land, solid, x, z, size, _fine[id.X, id.Z] ? 1f : 4f, Rough(id.X - 1, id.Z), Rough(id.X + 1, id.Z), Rough(id.X, id.Z - 1), Rough(id.X, id.Z + 1), cell.Shape);
+                if (cell.Trees != null) forest.Grow(cell.Trees, cell.Shape, x, z, size, _fine[id.X, id.Z] ? 1f : 4f);
             }
             else
             {
                 float step = size / 16f;
-                cell.Shape = LandMesh.Make(land, solid, x, z, size, step, false, false, false, false);
-                if (forest != null && id.Level <= WorldForest.Coarsest) cell.Trees = forest.Grow(cell.Shape, x, z, size, step);
+                LandMesh.Make(land, solid, x, z, size, step, false, false, false, false, cell.Shape);
+                if (cell.Trees != null) forest.Grow(cell.Trees, cell.Shape, x, z, size, step);
                 Skirt(cell.Shape, 17, step * 0.6f);
             }
             cell.Empty = cell.Shape.Triangles.Count == 0;
@@ -264,10 +275,8 @@ namespace Offroad
         private static void Skirt(LandMesh.Shape shape, int n, float down)
         {
             if (shape.Triangles.Count == 0) return;
-            int first = shape.Vertices.Length, count = 4 * n;
-            Array.Resize(ref shape.Vertices, first + count);
-            Array.Resize(ref shape.Normals, first + count);
-            Array.Resize(ref shape.Colors, first + count);
+            int first = shape.Count;
+            shape.Count += 4 * n; // there is room: these squares have a quarter of the points of a fine one
             for (int side = 0; side < 4; side++)
             for (int i = 0; i < n; i++)
             {
@@ -285,28 +294,35 @@ namespace Offroad
 
         private void Hand(Cell cell)
         {
-            if (cell.Empty) { cell.Shape = null; return; }
+            if (cell.Trees != null && cell.Trees.Items.Count == 0) { forest.Fell(cell.Trees); cell.Trees = null; }
+            if (cell.Empty) { Return(cell); return; }
             Piece piece = _free.Count > 0 ? _free.Pop() : New();
             (float x, float z) = _tree.Corner(cell.Id);
-            piece.Object.name = "Land " + cell.Id;
             piece.Object.transform.localPosition = new Vector3(x, 0f, z);
             var mesh = new Mesh { name = "Land" }; // never one that was used before: see docs/plans/large-map.md
             piece.Mesh = mesh;
-            piece.Object.GetComponent<MeshFilter>().sharedMesh = mesh;
-            mesh.SetVertices(cell.Shape.Vertices);
-            mesh.SetNormals(cell.Shape.Normals);
-            mesh.SetColors(cell.Shape.Colors);
+            piece.Filter.sharedMesh = mesh;
+            mesh.SetVertices(cell.Shape.Vertices, 0, cell.Shape.Count);
+            mesh.SetNormals(cell.Shape.Normals, 0, cell.Shape.Count);
+            mesh.SetColors(cell.Shape.Colors, 0, cell.Shape.Count);
             mesh.SetTriangles(cell.Shape.Triangles, 0, true);
-            cell.Shape = null;
+            Return(cell);
             cell.Mesh = mesh;
             cell.Piece = piece;
+        }
+
+        /// <summary>The numbers of a square are in its mesh now, or nobody wants them.</summary>
+        private void Return(Cell cell)
+        {
+            if (cell.Shape != null && _shapes.Count < Spare) _shapes.Push(cell.Shape);
+            cell.Shape = null;
         }
 
         private Piece New()
         {
             var o = new GameObject("Land", typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));
             o.transform.SetParent(transform, false);
-            var piece = new Piece { Object = o, Picture = o.GetComponent<MeshRenderer>(), Collider = o.GetComponent<MeshCollider>() };
+            var piece = new Piece { Object = o, Filter = o.GetComponent<MeshFilter>(), Picture = o.GetComponent<MeshRenderer>(), Collider = o.GetComponent<MeshCollider>() };
             piece.Picture.sharedMaterial = material;
             piece.Picture.enabled = piece.Collider.enabled = false;
             return piece;
@@ -338,8 +354,10 @@ namespace Offroad
         private void Drop(Cell cell)
         {
             _cells.Remove(cell.Id);
-            if (cell.Piece == null) return;
+            Return(cell);
             if (cell.Trees != null) forest.Fell(cell.Trees);
+            cell.Trees = null;
+            if (cell.Piece == null) return;
             cell.Piece.Picture.enabled = cell.Piece.Collider.enabled = false;
             cell.Piece.Collider.sharedMesh = null;
             Destroy(cell.Piece.Mesh);
