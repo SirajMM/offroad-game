@@ -24,6 +24,8 @@ namespace Offroad
         public static bool Soil { get; private set; }
         /// <summary>With "grip-" the grip of the tyres depends on their load, <see cref="GripByLoad"/>.</summary>
         public static bool Grip { get; private set; }
+        /// <summary>With "steady-" the wheels of the truck sink together with what their springs answer, <see cref="TruckController.SteadySinking"/>.</summary>
+        public static bool Steady { get; private set; }
         /// <summary>With "clear-" before all of that, trees give way in the picture, <see cref="Trial.ClearView"/>.</summary>
         public static bool Clear { get; private set; }
 
@@ -51,6 +53,17 @@ namespace Offroad
                 Parts = Parts.Substring(grip.Length);
                 Options.Set(Option.LoadGrip, 1);
                 Grip = true;
+            }
+            // With "steady-" after that, the wheels of the truck sink together with their springs: TruckController.SteadySinking.
+            const string steady = "steady-";
+            if (Parts.StartsWith(steady))
+            {
+                Parts = Parts.Substring(steady.Length);
+                Steady = true;
+                UnityEngine.SceneManagement.SceneManager.sceneLoaded += (scene, mode) =>
+                {
+                    foreach (TruckController truck in Object.FindObjectsByType<TruckController>(FindObjectsSortMode.None)) truck.SteadySinking = true;
+                };
             }
             Clear = Parts.StartsWith("clear-");
             if (Clear) Parts = Parts.Substring(6);

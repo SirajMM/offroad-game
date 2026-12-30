@@ -160,6 +160,7 @@ namespace Offroad
             _contacts = new WheelContact[count];
             _compression = new float[count];
             _springForce = new float[count];
+            MakeSinking(count);
             _steerAngle = new float[count];
             _spin = new float[count];
 
@@ -496,6 +497,7 @@ namespace Offroad
             _body.angularVelocity = Vector3.zero;
             _wheelsShown = false;
             RestLoad();
+            ForgetSinking();
             Physics.SyncTransforms();
         }
 
@@ -531,6 +533,7 @@ namespace Offroad
             _body.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
             foreach (Wheel wheel in _wheels) wheel.Reset();
             Array.Clear(_compression, 0, _compression.Length);
+            ForgetSinking();
             if (_given != null) foreach (GivingWheel wheel in _given) wheel.Place(0f, 0f);
             if (_beams != null) foreach (SolidAxle beam in _beams) beam.Place(0f, 0f, 0f, 0f);
             _powertrain.Reset();
@@ -548,8 +551,10 @@ namespace Offroad
             UpdateSteering(dt);
             if (_given == null)
             {
+                if (SteadySinking) BeforeSinking();
                 for (int i = 0; i < _wheels.Length; i++) ProbeGround(i, sprungMass, dt);
                 WheelOnGround.AntiRoll(suspension, sprungMass, _wheels, _compression, _springForce);
+                if (SteadySinking) AskSprings(sprungMass, dt);
             }
             else if (_beams == null)
             {
@@ -567,7 +572,8 @@ namespace Offroad
             {
                 Wheel w = _wheels[i];
                 if (_given == null) w.Load = w.Grounded ? _springForce[i] : 0f;
-                TyreModel.StepSink(tyre, w, _kerbMass / _wheels.Length * Mathx.Gravity, dt);
+                if (SteadySinking && _given == null) SinkSteadily(i, dt);
+                else TyreModel.StepSink(tyre, w, _kerbMass / _wheels.Length * Mathx.Gravity, dt);
                 if (!w.Grounded) continue;
                 WheelOnGround.Feel(_body, _contacts[i], w, _given != null ? AgainstBody(i) : Vector3.zero);
             }
