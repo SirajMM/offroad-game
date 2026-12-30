@@ -113,24 +113,28 @@ namespace Offroad
             Vector3 p = _truck.transform.position;
             Place on = _land.At(p.x, p.z);
             int road = on.Road > 0f ? on.Route : -1;
-            if (road >= 0 && ahead == 0)
+            if (road >= 0 && ahead == 0 && Trailer.Locked)
             {
                 _land.Routes[road].Sample(on.Along, out _, out _, out _, out float dx, out float dz);
                 ahead = Vector3.Dot(_truck.transform.forward, new Vector3(dx, 0f, dz)) > 0f ? 1 : -1;
             }
-            return new JobPilot(_truck, _run, p.x, p.z, road, on.Along, to, road < 0 || !Trailer.Locked ? 0 : ahead) { Tows = Trailer.Locked };
+            return new JobPilot(_truck, _run, p.x, p.z, road, on.Along, to, road < 0 ? 0 : ahead) { Tows = Trailer.Locked };
         }
 
         private static IEnumerator Drive(JobPilot pilot, Func<bool> there, Trip trip)
         {
             var step = new WaitForFixedUpdate();
             Transform t = _truck.transform, r = Trailer.transform;
+            CargoState had = null;
+            Vector3 was = Vector3.zero, spun = Vector3.zero;
             while (pilot.Clock < 500f && pilot.Stuck < 25f && (!pilot.Tows || Trailer.Locked && r.up.y > 0.5f) && !(trip.Arrived = there()))
             {
                 pilot.Steer();
                 yield return step;
                 if (_truck.Speed < 0.8f) trip.Slow += Time.fixedDeltaTime;
                 CargoState cargo = _run.Delivery.State;
+                if (cargo == null && had != null) Debug.Log($"DRIVECHECK the cargo is gone: {had.Condition * 100f:0} % whole, strain {had.Strain:0.00}, {pilot.Clock:0.0} s, trailer at {r.position}, moving {was} and now {Trailer.Body.linearVelocity}, turning {spun} and now {Trailer.Body.angularVelocity}, {Trailer.NoseUp:0} degrees up, leaning {trip.Lean:0}, truck {_truck.Speed:0.0} m/s, wheels down {Enumerable.Range(0, Trailer.WheelCount).Count(i => Trailer.Wheels[i].Grounded)}, gap {Trailer.Gap:0.000}");
+                (had, was, spun) = (cargo, Trailer.Body.linearVelocity, Trailer.Body.angularVelocity);
                 if (cargo != null && (cargo.Strain > trip.Strain || cargo.Condition < trip.Whole - 0.1f))
                 {
                     Vector3 p = r.position;
