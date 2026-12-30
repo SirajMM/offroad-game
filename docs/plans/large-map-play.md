@@ -33,11 +33,11 @@ On a computer, in the editor without a window, 30 December 2026. **No figure is 
 
 | | Usual map | Large map |
 |---|---|---|
-| From the finger on the line to the menu, coming from the other map | 2.6 to 3.0 s | 6.8 to 7.0 s; of it the numbers of the land 3.0 s and the picture of the map 1.5 s |
+| From the finger on the line to the menu, coming from the other map | 2.6 to 3.0 s | 6.8 to 7.0 s in four runs; of it the numbers of the land 3.0 s and the picture of the map 1.5 s |
 | Memory in use at the menu, as Unity counts it, with the editor | 214 to 218 MB | 199 to 202 MB, 190 squares with 75 thousand points |
-| Longest handing over in one picture while driving | | 1.3 to 1.8 ms; no square came late |
-| Ground there after a jump or a start | | 28 to 82 ms, once each |
-| Steps of the whole visit with ground under the truck | | All 38,067 |
+| Longest handing over in one picture while driving | | 1.0 to 2.0 ms; no square came late |
+| Ground there after a jump or a start | | 23 to 82 ms, once each |
+| Steps of the whole visit with ground under the truck | | All 38,069 |
 
 ### Garbage
 
