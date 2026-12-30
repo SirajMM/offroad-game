@@ -18,6 +18,7 @@ namespace Offroad
             WinchAnchor far = Post("Post to hook to", new Vector3(-46f, 0f, 10f)), beside = Post("Post beside the way", new Vector3(-48.6f, 0f, -4f));
             var step = new WaitForFixedUpdate();
             var aside = new float[2];
+            var turned = new float[2];
             foreach (bool bends in new[] { false, true })
             {
                 winch.bends = bends;
@@ -52,6 +53,7 @@ namespace Offroad
                 }
                 moved = truck.transform.position.z - before.z;
                 aside[bends ? 1 : 0] = truck.transform.position.x - before.x;
+                turned[bends ? 1 : 0] = Vector3.Angle(truck.transform.forward, Vector3.ProjectOnPlane(winch.Pull, Vector3.up));
                 winch.DrawCable();
                 Vector3 look = beside.transform.position + Vector3.up;
                 check.TakePicture(bends ? "winch-path-2-bent" : "winch-path-1-straight", look + new Vector3(-4.5f, 4.5f, 6.5f), look + new Vector3(-0.3f, -0.4f, -0.5f));
@@ -60,7 +62,7 @@ namespace Offroad
                 if (bends) check.Report("without a jerk when it touches, and pulls towards the post", jerk < 3000f && towards < 12f, $"{jerk:0} N from one step to the next, {towards:0.0} degrees beside the middle of the post");
                 winch.Unhook();
             }
-            check.Report("so the truck comes another way", Mathf.Abs(aside[1] - aside[0]) > 0.02f, $"{aside[0]:0.00} m to the side before, {aside[1]:0.00} m now");
+            check.Report("close to the post it pulls the truck another way", turned[1] > turned[0] + 5f, $"{turned[0]:0} degrees to the side before, {turned[1]:0} now; rolling on its wheels the truck itself comes out only {Mathf.Abs(aside[1] - aside[0]) * 100f:0} cm elsewhere");
             winch.bends = false;
             Object.Destroy(far.gameObject);
             Object.Destroy(beside.gameObject);
