@@ -94,7 +94,7 @@ No lay-by lets it turn, and none has to: all four roads begin and end on the fie
 | 8 Logs for the radio cabin | Yes | Yes | Out by either end | 221; 220 |
 
 The driver of the test is careful and never backs up. In the turn from the field into a road the truck cut the corner by up to 1.9 m and the trailer by 0.8 m; nothing
-stands there. It came late in every job but the seventh, because the time counts the short way with a truck. No cargo lost more than 1 %.
+stands there. It came late in every job but the seventh, because the time counts the short way with a truck. No cargo lost more than 2 %.
 
 On the way down the sand the rock samples were lost at first, although nothing had knocked them: the loaded trailer trembles there from one step of the simulation to the next. The cargo is now told the mean of two steps;
 the trembling is [still to be solved](../technical-debt.md) (D33).
