@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Offroad.Core;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Offroad
 {
@@ -22,6 +23,23 @@ namespace Offroad
         public static IEnumerator Run(DriveCheck check)
         {
             _check = check;
+            Object.DontDestroyOnLoad(check.gameObject);
+            double made = Exchange();
+            yield return null;
+            long before = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong();
+            _stream = WorldStream.Begin(_land, Flat, _material, _truck.transform);
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            _stream.Finish();
+            _check.Report("the land around the truck is there", _stream.Open == 0 && _stream.Pieces > 50, $"numbers of the whole land {made:0.0} s, {_stream.Pieces} squares in {watch.Elapsed.TotalSeconds:0.00} s, {_stream.Vertices / 1000} thousand points, {(UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() - before) / 1048576f:0} MB with colliders");
+            yield return Seams();
+            yield return Across();
+            yield return Thrown();
+            yield return Same();
+        }
+
+        /// <summary>Puts the large land in the place of the small one. Seconds it took to work out its numbers; 0 when they were there.</summary>
+        private static double Exchange()
+        {
             _truck = Object.FindFirstObjectByType<TruckController>();
             Object.FindFirstObjectByType<TruckInput>().enabled = false;
             var track = Object.FindFirstObjectByType<TestTrack>();
@@ -32,22 +50,11 @@ namespace Offroad
             var old = new List<GameObject>();
             foreach (Transform child in track.transform) if (child.name == "Land" || !Flat.Contains(new Vector2(child.position.x, child.position.z))) old.Add(child.gameObject);
             foreach (MudField mud in Object.FindObjectsByType<MudField>(FindObjectsSortMode.None)) if (!Flat.Contains(new Vector2(mud.transform.position.x, mud.transform.position.z))) old.Add(mud.gameObject);
-            foreach (GameObject o in old) Object.Destroy(o);
-            yield return null;
-
+            foreach (GameObject o in old) { o.SetActive(false); Object.Destroy(o); } // gone at once, not at the end of the picture
+            if (_land != null) return 0.0;
             var watch = System.Diagnostics.Stopwatch.StartNew();
             _land = Land.CreateWide(track.grounds.Copy());
-            double made = watch.Elapsed.TotalSeconds;
-            long before = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong();
-            _stream = WorldStream.Begin(_land, Flat, _material, _truck.transform);
-            watch.Restart();
-            _stream.Finish();
-            _check.Report("the land around the truck is there", _stream.Open == 0 && _stream.Pieces > 50, $"numbers of the whole land {made:0.0} s, {_stream.Pieces} squares in {watch.Elapsed.TotalSeconds:0.00} s, {_stream.Vertices / 1000} thousand points, {(UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() - before) / 1048576f:0} MB with colliders");
-
-            yield return Seams();
-            yield return Across();
-            yield return Same();
-            yield return Thrown();
+            return watch.Elapsed.TotalSeconds;
         }
 
         /// <summary>The ground the rays find is the ground of the land, on both sides of every seam and on it.</summary>
@@ -133,47 +140,69 @@ namespace Offroad
             Object.Destroy(eye.gameObject);
         }
 
-        /// <summary>The same drive with squares that come and go, and with all of them there from the start.</summary>
+        /// <summary>
+        /// The same drive from a fresh scene: twice with squares that come and go, once with all of them there from the start. The first two
+        /// say whether a drive can be repeated at all; without that the third would prove nothing.
+        /// </summary>
         private static IEnumerator Same()
         {
-            var one = new List<Vector3>();
-            var other = new List<Vector3>();
             Time.timeScale = 5f;
-            Route way = _land.Routes[_land.Routes.Length - 1];
-            const float From = 2000f, Length = 420f;
-            foreach (List<Vector3> track in new[] { one, other })
+            var drives = new List<WorldDriver>();
+            for (int n = 0; n < 3; n++)
             {
-                if (track == other)
+                WorldDriver driver = null;
+                bool all = n == 2;
+                void Loaded(Scene scene, LoadSceneMode mode)
                 {
-                    _stream.keep = true;
-                    for (float along = From - 40f; along < From + Length + 160f; along += 40f)
+                    Exchange();
+                    _stream = WorldStream.Begin(_land, Flat, _material, _truck.transform);
+                    Route way = _land.Routes[_land.Routes.Length - 1];
+                    if (all)
                     {
-                        way.Sample(along, out float x, out float y, out float z, out _, out _);
-                        _truck.transform.position = new Vector3(x, y, z);
-                        _stream.Finish();
+                        _stream.keep = true;
+                        Transform eye = new GameObject("Traveller").transform;
+                        _stream.follow = eye;
+                        for (float along = WorldDriver.From - 40f; along < WorldDriver.From + WorldDriver.Length + 160f; along += 40f)
+                        {
+                            way.Sample(along, out float x, out _, out float z, out _, out _);
+                            eye.position = new Vector3(x, 0f, z);
+                            _stream.Finish();
+                        }
+                        _stream.follow = _truck.transform;
                     }
+                    driver = _truck.gameObject.AddComponent<WorldDriver>();
+                    driver.Way = way;
+                    driver.Stream = _stream;
                 }
-                Put(way, From);
-                _stream.Finish();
-                _stream.ForgetWorst();
-                yield return Follow(way, From, Length, track);
-                if (track == one)
+                SceneManager.sceneLoaded += Loaded;
+                yield return SceneManager.LoadSceneAsync(SceneManager.GetActiveScene().buildIndex);
+                SceneManager.sceneLoaded -= Loaded;
+                while (!driver.Done) yield return null;
+                drives.Add(driver);
+                if (n == 0)
                 {
-                    _check.Report("the truck drives over the seams by itself", track.Count > 500 && track.Count < 12000 && _stream.Late == 0 && _stream.Made > 20, $"{Length:0} m in {track.Count / 100f:0} s, {_stream.Made} squares made on the way, {_stream.Late} at the last moment");
                     Vector3 p = _truck.transform.position;
                     _check.TakePicture("world-1-truck", p + _truck.transform.rotation * new Vector3(6f, 4f, -13f), p + _truck.transform.forward * 12f);
                     _check.TakePicture("world-2-far", p + new Vector3(0f, 70f, -90f), p + new Vector3(60f, 0f, 200f));
                 }
             }
-            _stream.keep = false;
-            int same = 0, count = Mathf.Min(one.Count, other.Count);
+            WorldDriver one = drives[0];
+            _check.Report("the truck drives over the seams by itself", one.Arrived && one.Late == 0 && one.Made > 20, $"{WorldDriver.Length:0} m in {one.Track.Count / 100f:0} s, {one.Made} squares made on the way, {one.Late} at the last moment");
+            Compare("the same drive again goes the same way", one, drives[1]);
+            _check.Report("with everything there from the start nothing is made on the way", drives[2].Made == 0, $"{drives[2].Made} squares made");
+            Compare("and that drive goes the same way too", one, drives[2]);
+        }
+
+        private static void Compare(string name, WorldDriver one, WorldDriver other)
+        {
+            int same = 0, count = Mathf.Min(one.Track.Count, other.Track.Count);
             float apart = 0f;
             for (int i = 0; i < count; i++)
             {
-                if (one[i] == other[i] && same == i) same++;
-                apart = Mathf.Max(apart, Vector3.Distance(one[i], other[i]));
+                if (one.Track[i].Equals(other.Track[i]) && same == i) same++; // Equals: to the bit, == forgives a little
+                apart = Mathf.Max(apart, Vector3.Distance(one.Track[i], other.Track[i]));
             }
-            _check.Report("and drives the same when all of it was there from the start", one.Count == other.Count && same == count, $"{same} of {count} steps the same to the bit, at most {apart * 1000f:0.000} mm apart");
+            _check.Report(name, one.Track.Count == other.Track.Count && same == count, $"{same} of {one.Track.Count} and {other.Track.Count} steps the same to the bit, at most {apart * 1000f:0.000} mm apart");
         }
 
         /// <summary>Set down somewhere else from one step to the next, as after a rescue.</summary>
@@ -211,34 +240,71 @@ namespace Offroad
             _truck.MoveTo(new Vector3(x, y + 0.9f, z), Mathf.Atan2(dx, dz) * Mathf.Rad2Deg);
             _truck.transform.position = new Vector3(x, y + 0.9f, z);
         }
+    }
 
-        private static IEnumerator Follow(Route way, float from, float length, List<Vector3> track)
+    /// <summary>Follows a stretch of a route by the number of the physics step, never by time or pictures, and keeps where the truck was.</summary>
+    [DefaultExecutionOrder(-200)]
+    internal class WorldDriver : MonoBehaviour
+    {
+        public const float From = 2000f, Length = 420f;
+
+        public Route Way;
+        public WorldStream Stream;
+        public readonly List<Vector3> Track = new List<Vector3>();
+        public bool Done { get; private set; }
+        public bool Arrived { get; private set; }
+        public int Made { get; private set; }
+        public int Late { get; private set; }
+
+        private TruckController _truck;
+        private Rigidbody _body;
+        private float _along = From;
+        private int _step;
+
+        private void FixedUpdate()
         {
-            Transform t = _truck.transform;
-            var body = _truck.GetComponent<Rigidbody>();
-            var step = new WaitForFixedUpdate();
-            for (int i = 0; i < 200; i++) { _truck.SteerInput = 0f; _truck.Input = new DriverInput { Handbrake = true }; yield return step; }
-            float along = from;
-            for (int i = 0; along < from + length && i < 12000; i++)
+            if (Done) return;
+            if (_step++ == 0)
             {
-                Vector3 p = body.position; // where physics has it, not the smoothed picture
-                Quaternion turn = body.rotation;
-                float nearest = float.MaxValue, best = along;
-                for (float a = along - 3f; a < along + 6f; a += 0.5f)
-                {
-                    way.Sample(a, out float x, out _, out float z, out _, out _);
-                    float d = (x - p.x) * (x - p.x) + (z - p.z) * (z - p.z);
-                    if (d < nearest) { nearest = d; best = a; }
-                }
-                along = Mathf.Max(along, best);
-                way.Sample(along + 6f + _truck.Speed * 0.8f, out float tx, out _, out float tz, out _, out _);
-                Vector3 rear = p + turn * new Vector3(0f, 0f, -1.95f), aim = Quaternion.Inverse(turn) * new Vector3(tx - rear.x, 0f, tz - rear.z);
-                float wanted = Mathf.Atan(2f * 4.65f * Mathf.Sin(Mathf.Atan2(aim.x, aim.z)) / new Vector2(aim.x, aim.z).magnitude) * Mathf.Rad2Deg;
-                _truck.SteerInput = Mathf.Clamp(wanted / 29f, -1f, 1f);
-                _truck.Input = new DriverInput { Drive = Mathf.Clamp((11f - _truck.Speed) * 0.6f, -0.5f, 1f), AllWheelDrive = true };
-                yield return step;
-                track.Add(body.position);
+                _truck = GetComponent<TruckController>();
+                _body = GetComponent<Rigidbody>();
+                Way.Sample(From, out float x, out float y, out float z, out float dx, out float dz);
+                _truck.MoveTo(new Vector3(x, y + 0.9f, z), Mathf.Atan2(dx, dz) * Mathf.Rad2Deg);
+                transform.position = new Vector3(x, y + 0.9f, z);
+                Stream.Finish();
+                Stream.ForgetWorst();
+                Physics.SyncTransforms();
             }
+            if (_step <= 200)
+            {
+                _truck.SteerInput = 0f;
+                _truck.Input = new DriverInput { Handbrake = true };
+                return;
+            }
+            Track.Add(_body.position);
+            Arrived = _along >= From + Length;
+            if (Arrived || _step > 12000)
+            {
+                Made = Stream.Made;
+                Late = Stream.Late;
+                Done = true;
+                return;
+            }
+            Vector3 p = _body.position; // where physics has it, not the smoothed picture
+            Quaternion turn = _body.rotation;
+            float nearest = float.MaxValue, best = _along;
+            for (float a = _along - 3f; a < _along + 6f; a += 0.5f)
+            {
+                Way.Sample(a, out float x, out _, out float z, out _, out _);
+                float d = (x - p.x) * (x - p.x) + (z - p.z) * (z - p.z);
+                if (d < nearest) { nearest = d; best = a; }
+            }
+            _along = Mathf.Max(_along, best);
+            Way.Sample(_along + 6f + _truck.Speed * 0.8f, out float tx, out _, out float tz, out _, out _);
+            Vector3 rear = p + turn * new Vector3(0f, 0f, -1.95f), aim = Quaternion.Inverse(turn) * new Vector3(tx - rear.x, 0f, tz - rear.z);
+            float wanted = Mathf.Atan(2f * 4.65f * Mathf.Sin(Mathf.Atan2(aim.x, aim.z)) / new Vector2(aim.x, aim.z).magnitude) * Mathf.Rad2Deg;
+            _truck.SteerInput = Mathf.Clamp(wanted / 29f, -1f, 1f);
+            _truck.Input = new DriverInput { Drive = Mathf.Clamp((11f - _truck.Speed) * 0.6f, -0.5f, 1f), AllWheelDrive = true };
         }
     }
 }
