@@ -35,7 +35,9 @@ together moves their contact into this class too; then the trailer gets those ty
 - It is kept in the [progress](../save-system.md), in the same file as the truck: place, load, wheels, and coupled or not. So the two are always of one moment, also when saving is cut off.
   A coupled one is kept as it stands to the truck. The truck is set down with the pull of the trailer, so neither jumps. One that makes no sense, or none, as in older progress, puts
   the trailer beside the start; the rest of the progress counts. While the setting is off it is kept as it was.
-- Loaded and alone on a slope of 15 degrees, nose up, it tips back onto its tail: its weight is then behind its axles (worked out: from 12 degrees on). A real one needs a support there.
+- Loaded and alone on a slope of 15 degrees, nose up, it tips back onto its tail: its weight is then behind its axles (worked out: from 12 degrees on with the full load, 13 with logs or rock samples). A real one
+  needs a support there. LET GO is refused from 2 degrees before that on, and says why; one press brings a fallen one [back onto the hook](trailer-delivery.md#letting-it-go).
+- **Rolling down the Sand Pit with 3.2 t it trembles** from side to side with every step ([D33](../technical-debt.md)). The cause is not solved.
 
 ## Where the values come from
 
@@ -61,13 +63,13 @@ Test `trailer`, 30 December 2026, on a computer. All its checks pass; the ones w
 | Folded as far as it goes | 93 degrees | 93, where the drawbar meets the corner of the frame |
 | Stops from 40 km/h, loaded | 11.2 m, folded 0.0 degrees | 9 to 18 m by published grip |
 
-It climbs the 15 degree hill with the full load and is held there, moving 1 mm in 8 s. Mud, rough routes and a phone are not tried.
+It climbs the 15 degree hill with the full load and is held there, moving 1 mm in 8 s. All four routes were [driven since](trailer-delivery.md#where-there-is-room), with mud and rock; a phone is not tried.
 
 ## What is missing before it can be offered
 
 - Jobs with a trailer: [on trial](trailer-delivery.md), as a choice of its own in the settings.
 - How the two icons look and where the button stands need the owner's yes.
-- A sign on the map for a trailer that was left somewhere, and a way to get it back from a place no truck reaches.
+- A way to get it back from a place no truck reaches. Where it stands, both maps show ([on trial](trailer-delivery.md#finding-it-and-the-way)).
 - The old interface has only the key.
 - A model that looks like a trailer, with its lights, cable and hoses.
 - The cost on a phone: four more wheels, measured there.

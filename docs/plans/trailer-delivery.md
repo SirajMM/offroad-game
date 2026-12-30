@@ -19,6 +19,7 @@ The job is one that exists, `logs-depot`: the same logs, weight, places, time an
 ## What the player reads
 
 - At the loading place the card of the job says "loads the trailer", or, as before, only where one is: then the truck is loaded.
+- Where the trailer is not for the job: "Too heavy for the trailer: loads the truck", or "Too steep for the trailer: loads the truck". The map page says it before the job is taken.
 - With only the truck there: "Drive on: the trailer has to stand here". With the cargo on a trailer that was let go: "Your cargo is on the trailer: hook it up".
 - While cargo lies on the trailer the setting cannot be switched off, and says why. A job given up while loading leaves nothing on truck or trailer; before, what was loaded so far stayed there.
 - The old interface says none of this.
@@ -40,7 +41,7 @@ Test `save-towed`, on a computer. The truck is driven by pedals and wheel, with 
 
 The same test passes on a virtual phone.
 
-Not tried: deep mud, other routes, driving with other cargo than logs, the new tyres, ruts and soils together with it, a real phone.
+Not tried: the new tyres, ruts and soils together with it, a real phone. Other routes, mud and cargo: [below](#where-there-is-room).
 
 ## Finding it, and the way
 
@@ -70,12 +71,13 @@ No lay-by lets it turn, and none has to: all four roads begin and end on the fie
 
 | Road, load on the trailer | Gets through | Folded | Trailer leans, climbs | Its wheels beside the road |
 |---|---|---|---|---|
-| Forest Track, 2,905 kg | Both ways, through both mud holes | 20 degrees | 8 and 13 degrees | 0.3 m |
+| Forest Track, 2,905 kg | Both ways, through both mud holes | 20 degrees | 8 and 13 degrees | 0 |
 | Rock Canyon, 1,850 kg | Both ways | 19 | 6 and 14 | 0 |
-| Ridge Ledge, 3,200 kg | Both ways | 18 | 3 and 14 | 0.7 m, on the bend of the narrowest road |
-| Sand Pit Climb, empty, 1.0 bar | Both ways | @@SANDFOLD@@ |
+| Ridge Ledge, 3,200 kg | Both ways | 18 | 3 and 14 | 0.2 m, on the narrowest road |
+| Sand Pit Climb, empty, 1.0 bar | Both ways, 196 s | 11 | 4 and 26 | 0 |
 | Sand Pit Climb, empty, 2.4 bar | No: stands after 20 m, where it gets 26 to 30 % steep | | | |
 | Sand Pit Climb, 1,600 or 3,200 kg, 1.0 bar | No, the same | | | |
+| Down from the drill site, 3,200 kg, 1.0 bar | Out by either end | 11 | 5 and 25 | 0 |
 | For comparison: 3,200 kg on the truck, 1.0 bar | Both ways, also with the empty trailer behind | | | |
 
 **The eight jobs,** from the field, forwards only, as the map shows the way:
@@ -84,14 +86,18 @@ No lay-by lets it turn, and none has to: all four roads begin and end on the fie
 |---|---|---|---|---|
 | 1 Food and tools for the loggers | Yes | Yes | On through the forest | 115; 90 |
 | 2 Logs for the depot | Yes | Yes | On through the forest | 122; 90 |
-| 3 Fuel for the drill site | **No,** too steep in the sand | On the truck | @@J3@@ |
+| 3 Fuel for the drill site | **No,** too steep in the sand | On the truck, empty trailer behind, 1.0 bar | On down the other side | 241; 220 |
 | 4 Stone from the quarry | **No,** 4,600 kg is too heavy | On the truck, empty trailer behind | On through the canyon | 126; 100 |
 | 5 Radio parts for the ridge | Yes | Yes | On along the ledge | 201; 200 |
 | 6 Fuel for the quarry | Yes | Yes | On through the canyon | 114; 110 |
-| 7 Rock samples from the drill site | @@J7@@ |
+| 7 Rock samples from the drill site | Yes | Empty up to it with 1.0 bar, then yes | On down the other side; from the radio station along the ledge | 183; 290 |
 | 8 Logs for the radio cabin | Yes | Yes | Out by either end | 221; 220 |
 
-The driver of the test is careful and never backs up. It came late in every job, because the time counts the short way with a truck.
+The driver of the test is careful and never backs up. In the turn from the field into a road the truck cut the corner by up to 1.9 m and the trailer by 0.8 m; nothing
+stands there. It came late in every job but the seventh, because the time counts the short way with a truck. No cargo lost more than 1 %.
+
+On the way down the sand the rock samples were lost at first, although nothing had knocked them: the loaded trailer trembles there from one step of the simulation to the next. The cargo is now told the mean of two steps;
+the trembling is [still to be solved](../technical-debt.md) (D33).
 
 **What the game does about it.** The map page says it before a job is taken, the card of the job before anything is loaded, and then the truck is loaded: too heavy for the trailer, or the way up too steep for
 a loaded one. For what is fetched from up there it says that the empty trailer needs little air. The land is as it was.
@@ -147,7 +153,7 @@ Not decided. On trial it is the trailer when it hangs on the hook, without a que
 
 1. **Saying it: built,** see above (tests `interface-trailer`, `interface-trailer-sign`). Whether it is understood while driving, only a player can say.
 2. **Choosing,** see above. Needs the owner's yes.
-3. **Turning round: measured,** see above. @@OPEN@@
+3. **Turning round: measured,** see above. Only the climb of sand is closed to a loaded trailer, and the game says so. Whether a place should let it turn needs the owner.
 4. **Pay.** Whether both beds together may carry two loads, and what that pays. Whether the time for the bonus should count the longer way with a trailer. Needs the owner.
 5. **A trailer left with cargo: built,** see above.
 6. **Switching the trailer off in the settings** while it carries: refused now.

@@ -37,6 +37,9 @@ Newest first. Tags in brackets.
   clutch still works by itself and the engine cannot stall. As long as it is off the truck drives the same to the bit.
 - **A trailer, on trial and switched off** (first part of A12): a body of its own with four wheels, springs, brakes and a coupling that turns like a real one. It can be hooked up, let go and set upright with a button, and is still there at the next start. The truck drives as before.
   What is missing is in [the plan](docs/plans/trailer.md).
+- **A trailer left somewhere is found again, on trial with it:** a sign on the small map and the map page, yellow with cargo on it, and the way leads there first. With the trailer the way shown never turns round
+  on a road. Before a job is taken, and before loading, the game says when it is not for the trailer: too heavy, or too steep in the sand. A loaded trailer is not let go where it would tip over.
+  All eight jobs and four roads were driven with it ([figures](docs/plans/trailer-delivery.md#where-there-is-room)). Not tried on a phone.
 - **Jobs with the trailer, on trial and switched off:** the third choice of Trailer in the settings of development builds. The cargo goes onto the trailer on the hook, and the card of the job says where
   the trailer has to stand ([plan](docs/plans/trailer-delivery.md)). Not tried on a phone.
 - **Fixed:** giving up a job while it is being loaded left what was loaded so far on the truck, with its weight.
