@@ -19,6 +19,9 @@ namespace Offroad
         public Transform drum;
         public Material cableMaterial, hookMaterial, strapMaterial;
 
+        /// <summary>On trial, off in the game: the cable lies against trunks and posts and pulls towards them. docs/plans/winch-path.md.</summary>
+        [NonSerialized] public bool bends;
+
         /// <summary>1 reels in, -1 lets out, 0 holds. Set every frame.</summary>
         public float Reel { get => _reel; set => _reel = Mathx.Command(value); }
 
@@ -31,6 +34,10 @@ namespace Offroad
         private Transform _hook, _strap;
         private Vector3 _hookPoint;
         private float _nextSearch, _reel;
+        private readonly CablePath _path = new CablePath();
+        private readonly List<Post> _posts = new List<Post>();
+        private readonly List<(float X, float Z)> _corners = new List<(float X, float Z)>();
+        private bool _bent;
 
         public WinchAnchor Anchor { get; private set; }
         public bool Hooked => Anchor != null;
@@ -42,7 +49,9 @@ namespace Offroad
         /// <summary>Where the cable pulls on the truck, in the world.</summary>
         public Vector3 PullPoint => transform.TransformPoint(fairlead);
         /// <summary>Pull on the truck with its direction, N.</summary>
-        public Vector3 Pull => Hooked ? (_hookPoint - transform.TransformPoint(fairlead)).normalized * _model.Tension : Vector3.zero;
+        public Vector3 Pull => Hooked ? (_bent ? Way(transform.TransformPoint(fairlead)) : _hookPoint - transform.TransformPoint(fairlead)).normalized * _model.Tension : Vector3.zero;
+        /// <summary>Trunks and posts the cable lies against.</summary>
+        public int Corners => _bent ? _path.Count : 0;
         /// <summary>What can be hooked from here, best first.</summary>
         public IReadOnlyList<WinchAnchor> InReach => _inReach;
 
@@ -148,7 +157,18 @@ namespace Offroad
             _strap.SetPositionAndRotation(anchor.Centre, anchor.transform.rotation * Quaternion.Euler(0f, 0f, 90f));
             _strap.localScale = new Vector3(1f, anchor.radius, anchor.radius);
             _inReach.Clear();
+            _bent = bends;
+            if (!_bent) return;
+            _posts.Clear();
+            foreach (WinchAnchor other in WinchAnchor.All) // trees stand still, so once is enough
+                if (other != anchor && other.radius > 0f && other.transform.up.y > 0.9f && (other.transform.position - transform.position).sqrMagnitude < 4f * config.MaxLength * config.MaxLength)
+                    _posts.Add(new Post(other.Centre.x, other.Centre.z, other.radius));
+            Vector3 from = transform.TransformPoint(fairlead);
+            _path.Hook(_hookPoint.x, _hookPoint.z, from.x, from.z);
         }
+
+        /// <summary>From the truck along the cable, as long as the whole cable is, when it lies against something.</summary>
+        private Vector3 Way(Vector3 from) => new Vector3(_path.TowardsX * _path.Length, _hookPoint.y - from.y, _path.TowardsZ * _path.Length);
 
         public void Unhook()
         {
@@ -161,6 +181,11 @@ namespace Offroad
         {
             if (!Hooked) return;
             Vector3 from = _body.position + _body.rotation * fairlead, way = _hookPoint - from;
+            if (_bent)
+            {
+                _path.Move(from.x, from.z, _posts);
+                way = Way(from);
+            }
             float distance = way.magnitude;
             Vector3 along = way / Mathf.Max(distance, 0.01f);
             _model.Step(distance, -Vector3.Dot(_body.GetPointVelocity(from), along), Reel, Time.fixedDeltaTime);
@@ -193,6 +218,8 @@ namespace Offroad
                 _hook.SetPositionAndRotation(from, transform.rotation); // stowed at the bumper
                 return;
             }
+            if (_bent && _path.Count > 0) { DrawBent(from); return; }
+            if (_cable.positionCount != _points.Length) _cable.positionCount = _points.Length;
             Vector3 way = _hookPoint - from, flat = way.normalized;
             float distance = way.magnitude, slack = Mathf.Max(0f, _model.Length - distance);
             // A loose cable hangs in a curve; a tight one is nearly straight.
@@ -209,6 +236,26 @@ namespace Offroad
             }
             _cable.SetPositions(_points);
             _hook.SetPositionAndRotation(end, Quaternion.LookRotation(flat));
+        }
+
+        /// <summary>Tight round the trunks; its height goes evenly from the bumper to the hook.</summary>
+        private void DrawBent(Vector3 from)
+        {
+            _path.Points(_corners);
+            _cable.positionCount = _corners.Count + 1;
+            _cable.SetPosition(0, transform.TransformPoint(drumTop));
+            float gone = 0f, whole = Mathf.Max(_path.Length, 0.01f);
+            Vector3 last = from;
+            for (int i = 0; i < _corners.Count; i++)
+            {
+                var p = new Vector3(_corners[i].X, 0f, _corners[i].Z);
+                if (i == 0) (p.x, p.z) = (from.x, from.z); // between two steps the picture is a little ahead
+                gone += i == 0 ? 0f : new Vector2(p.x - last.x, p.z - last.z).magnitude;
+                p.y = Mathf.Lerp(from.y, _hookPoint.y, gone / whole);
+                _cable.SetPosition(i + 1, p);
+                if (i == _corners.Count - 1) _hook.SetPositionAndRotation(p, Quaternion.LookRotation(p - last));
+                last = p;
+            }
         }
     }
 }
