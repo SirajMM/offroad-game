@@ -11,7 +11,7 @@ driving stays as it is until the owner has tried it and said yes. Moisture, soil
 | Less air | 35 % less depth at 1.0 bar, set by hand | The tyre is flat over a longer piece, so it presses less on each bit of ground. Nothing set by hand |
 | A second wheel in the track | Never deeper by rolling | A little deeper, by less each time |
 | Push of the soil against the wheel | A share of depth and load; half of it in a track that is there | The work of pressing the ground from the depth of the track to the new one |
-| Grip | A set value per ground, 0.42 in both kinds of mud | Sand, wet earth and mud: what the soil holds by itself for each bit of ground the tyre stands on, and by the load on it. Mud 0.34 to 0.37; dug in to the end of the soft layer the lugs reach wet loam, 0.57. Grass and snow as today |
+| Grip | A set value per ground, 0.42 in both kinds of mud | Sand, wet earth and mud: what the soil holds by itself for each bit of ground the tyre stands on, and by the load on it. Mud 0.28; dug in to the end of the soft layer the lugs stand in wet loam, 0.57. Grass and snow as today |
 | Digging in with spinning wheels, the end of the soft layer | | As today |
 
 It holds for sand, wet earth, grass, mud and deep mud. Hard ground and snow stay as they are: the snow of the game is packed, the published one soft and deep.
@@ -39,7 +39,8 @@ Depth in cm under the usual 20.3 kN, worked out by the headless tests:
 | How each soil pushes back | [Published](../reference-data.md#soil), Bekker's formula |
 | Which soil is which ground | Judgement: mud has no published name |
 | Strength of sand, loam and clay: what holds by itself, and the angle of friction | [Published](../reference-data.md#soil). Neither of the two WES clays has one; both use that of the only clay with a value |
-| Firm ground below the mud is wet loam, and lugs reach it with the square of the depth | **Judgement** |
+| Firm ground below the mud is wet loam | **Judgement** |
+| It is felt only as deep as the lugs stand in it, 25 mm, at the end of the soft layer | Height of the lugs: 25.0 mm on a tyre of our size, 425/85 R21 ([ZC Rubber](https://www.zc-rubber.com/index.php/service/info/cs100/948), an **excerpt**: the page did not answer); 22.5 mm read for the similar [365/85 R20](https://business.michelinman.com/tires/michelin-xzl). That grip grows evenly over that height is judgement |
 | How far the tyre goes in at each pressure | [Tyres that give way](tyre-contact.md): shares from a source, 600 kN/m at road pressure continued from it |
 | How much a second wheel adds: depth to the power of 4, added up | **Judgement.** Today's "nothing" is too little, soil that never gets firmer (sand 16, 20, 23 cm) too much. No usable figure was found, neither on 29 nor on 30 December |
 
@@ -70,8 +71,7 @@ One table of 49 numbers for each soil, worked out when the pressure changes. In 
 | Switched off | The same drive as before, to the bit |
 
 **Why deep mud holds the truck less than today:** the depth is now that of published clay under a tyre that flattens, 19 cm instead of 34, so there is less to push. Grip from the strength of the same clay
-takes back a small part of it only. No value was turned until the tests pass: either the mud hole of the game is softer than any clay in the table, or something is still missing, most likely earth that is
-dug away and pushed ahead of the wheel. Until that is settled this is **not ready to be agreed to**.
+takes back a small part of it only. No value was turned until the tests pass. The reason was found later and is [corrected](#changed-on-31-december-the-firm-ground-holds-only-the-lugs-that-are-in-it).
 
 ### Looked into on 30 December: why
 
@@ -95,11 +95,25 @@ what holds the truck back, just before they slip and when they spin.
 - Known from tests that a [report](https://conservancy.umn.edu/server/api/core/bitstreams/4be65704-ab96-494e-9385-92fb376b3585/content) names: in sticky soil a driven wheel sinks deeper than a towed one. No formula with
   figures for clay was found.
 
-**Next, to be tried and not decided:** no grip from below until the wheel really stands on it, at the end of the soft layer. For that depth a source is still needed.
+### Changed on 31 December: the firm ground holds only the lugs that are in it
+
+Until then its grip came in with the square of the depth: a wheel 21 cm deep, with 23 cm of clay still below it, already had a quarter of it. A lug cannot hold on to what it does not reach. So now there is clay
+alone, 0.28 for 20.3 kN, until the last 25 mm, the height of the lugs, and wet loam, 0.57, once they are in it. No value was turned to make a test pass. The grip of clay is now also that of the
+[reference list](../reference-data.md#soil), 0.27.
+
+Driven in the editor on a computer (test `soil-drive,winch`), all 18 checks pass:
+
+| In the deepest mud, starting at z 57 | Before | Now | Asked for | Today's way of sinking |
+|---|---|---|---|---|
+| Rear drive alone | gets to z 85 | **z 57, dug in 44 cm** | not past 72 | z 57, 44 cm |
+| Back out, all wheels and lock | only to z 71 | **z 41.5** | before 52 | z 41.8 |
+
+**So the deep mud holds the truck,** and lets it out again with all wheels, as the published clay said by itself. In shallower mud the ruts are 28 cm deep instead of 17, and all wheels get through. The four routes and the
+jobs were not driven anew with it.
 
 ## Open
 
-- **Deep mud:** which soil it is, how deep it is, and what spinning wheels dig out of it. A source for each.
+- **Deep mud** holds the truck now. Still without a source: which soil it is, how deep it is, what lies below, and what spinning wheels dig out of it.
 - Drive by the owner. Phone.
 - `Softness` still gives 12 % more grip on soft ground at low pressure, by hand, and still makes the soft layer thinner.
 - Earth pushed aside in front of the wheel, moisture, slip that digs by the soil's strength.
