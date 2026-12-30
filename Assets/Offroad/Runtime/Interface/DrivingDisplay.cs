@@ -194,33 +194,37 @@ namespace Offroad
             if (Mathf.Abs(width * 0.5f - middle) < (room - _dash.Usual(text)) * 0.5f) middle = width * 0.5f; // in the middle of the screen where there is room
             Vector2 second = _dash.Second(room, text);
             float cardHigh = JobCard.High(text), sideTop = cableTop - 8f - second.y;
+            bool wheelTall = by == SteerBy.Wheel && second.x > 0f && sideTop < topEdge + cardHigh + 7.5f; // too high for the plate above it: that goes beside the job
+            if (wheelTall) sideTop = cableTop;
             float mapHigh = _screen.IsTablet ? 170f : mirrored ? Mathf.Clamp(sideTop - 8f - topEdge, 56f, 96f) : Mathf.Clamp(rowOne - 10f - topEdge, 56f, 96f), mapWide = _screen.IsTablet ? 250f : 138f;
-            bool aside = second.x > 0f && sideTop >= topEdge + (mirrored ? mapHigh : cardHigh) + 7.5f;
-            _dash.Arrange(mirrored ? width - middle : middle, room, bottom, text, aside ? new Vector2(X(edge, second.x), sideTop) : (Vector2?)null);
+            bool aside = !wheelTall && second.x > 0f && sideTop >= topEdge + (mirrored ? mapHigh : cardHigh) + 7.5f;
+            // The job stands at the top for either hand. Only it steps aside where the switches come up to it.
+            float beneath = topEdge + cardHigh + 8f, stepped = beneath <= rowOne ? 58f : gears && beneath <= rowOne + driveHigh - brakeHigh ? round * 2f + space + 14f : twoWide + 14f;
+            float cardX = edge + (mirrored ? Mathf.Max(58f, stepped) : 58f);
+            float beyond = mirrored && aside && sideTop < topEdge + cardHigh + 4f ? Mathf.Max(second.x, mapWide) : mapWide + 60f * text;
+            float card = Mathf.Min(230f * Mathf.Lerp(1f, text, 0.7f), width - edge - beyond - 12f - cardX);
+            bool byJob = wheelTall && cardX + card + 8f + second.x + 8f <= width - edge - mapWide;
+            _dash.Arrange(mirrored ? width - middle : middle, room, bottom, text, aside ? new Vector2(X(edge, second.x), sideTop) : byJob ? new Vector2(cardX + card + 8f, topEdge) : (Vector2?)null);
             // Where the second plate stands above the strip, the winch goes up as far as it has to.
             RectTransform plate = _dash.WheelPlate;
-            bool beside = aside || second.x <= 0f || (mirrored ? plate.anchoredPosition.x + second.x < width - edge - cable - 6f : plate.anchoredPosition.x > edge + cable + 6f);
+            bool beside = aside || byJob || second.x <= 0f || (mirrored ? plate.anchoredPosition.x + second.x < width - edge - cable - 6f : plate.anchoredPosition.x > edge + cable + 6f);
             _cable.Arrange(X(edge, cable), beside ? top : Mathf.Min(top, _dash.Top - 8f), cable, text);
             // The same for the third button there, and it leaves the place for loading free.
             float third = edge + 2f + (round + 20f) * 2f, end = third + round + 14f * text, ends = mirrored ? width - middle : middle, thirdTop = top - roundHigh;
-            if (!aside && second.x > 0f && (mirrored ? plate.anchoredPosition.x + second.x > width - end : plate.anchoredPosition.x < end))
+            if (!aside && !byJob && second.x > 0f && (mirrored ? plate.anchoredPosition.x + second.x > width - end : plate.anchoredPosition.x < end))
                 thirdTop = Mathf.Min(thirdTop, _dash.Top - 8f - roundHigh - (Mathf.Abs(ends - X(third, round) - round * 0.5f) < 90f + round * 0.5f + 14f * text ? 64f : 0f));
             _trailer.Arrange(X(third, round), thirdTop, round, text);
             Ui.At(_load.Rect, (mirrored ? width - middle : middle) - 90f, _dash.Top - 10f - 54f, 180f, 54f);
             _loadWord.fontSize = Look.Word * Mathf.Min(text, 1.15f);
             Ui.At(_loadWord, 0f, 0f, 180f, 54f);
 
-            // The top stays as it is for either hand. Only the job steps aside where the switches come up to it.
             Ui.At(_pause.Rect, edge, topEdge, 48f, 48f);
             _map.Arrange(width - edge - mapWide, topEdge, mapWide, mapHigh);
-            float beneath = topEdge + cardHigh + 8f, stepped = beneath <= rowOne ? 58f : gears && beneath <= rowOne + lower ? round * 2f + space + 14f : twoWide + 14f;
-            float cardX = edge + (mirrored ? Mathf.Max(58f, stepped) : 58f);
-            float beyond = mirrored && aside && sideTop < topEdge + cardHigh + 4f ? Mathf.Max(second.x, mapWide) : mapWide + 60f * text;
-            float card = Mathf.Min(230f * Mathf.Lerp(1f, text, 0.7f), width - edge - beyond - 12f - cardX), cardEnd = _job.Arrange(cardX, topEdge, card, text);
+            float cardEnd = _job.Arrange(cardX, topEdge, card, text);
 
             // What the player is told: beside the job if it can be read there, else below it.
             float thumb = aside ? second.x : 0f; // what the second plate takes at the side of the steering
-            float from = cardX + card + 12f, to = width - edge - Mathf.Max(mapWide, mirrored ? thumb : twoWide) - 12f;
+            float from = cardX + card + (byJob ? second.x + 20f : 12f), to = width - edge - Mathf.Max(mapWide, mirrored ? thumb : twoWide) - 12f;
             RateAt = new Vector2(width - edge - mapWide - 12f, topEdge);
             if (TopLine.RateOn) to = Mathf.Min(to, RateAt.x - TopLine.RateWide * text - 10f);
             float lines = Mathf.Min(to - from, 420f), free = topEdge;
