@@ -56,6 +56,14 @@ Shader "Offroad/Trial/Truck"
 
                 // Mud lies on the truck, not on the sheet: its picture runs on from part to part.
                 float3 p = i.positionOS;
+                // The walls of the cab have two sides of one sheet. The inner one has the light coat of the dash, and neither sun nor rain nor mud.
+                // The same places that the bake lifted out of the dark (Bake.cs).
+                half cabin = coat > 1.5 && abs(p.x) < 1.16 && p.y > 0.60 && p.y < 2.36 && p.z > 0.42 && p.z < 1.96 && dot(float3(0, 1.45, 1.15) - p, i.normalOS) > 0.08 ? 1 : 0;
+                albedo = lerp(albedo, half3(0.215, 0.220, 0.165), cabin);
+                coat -= cabin;
+                wear *= 1 - 0.75 * cabin;
+                gather *= 1 - 0.8 * cabin;
+                leak *= 1 - cabin;
                 half3 facing = abs(i.normalOS);
                 float2 plane = facing.y > 0.65 ? p.xz : facing.x > 0.6 ? p.zy : p.xy;
                 half3 clay = SAMPLE_TEXTURE2D(_DirtMap, sampler_DirtMap, plane * 0.9).rgb;
@@ -96,7 +104,7 @@ Shader "Offroad/Trial/Truck"
                 smoothness = lerp(lerp(smoothness, 0.22, rust), 0.46, bare);
 
                 // Dust as a thin film, thicker in corners and where the wheels throw it; streaks where water ran.
-                half height = _Wheel > 0.5 ? 0.12 : saturate((p.y - _DirtLow) / _DirtRange);
+                half height = _Wheel > 0.5 ? 0.12 : saturate((p.y - _DirtLow) / _DirtRange + cabin);
                 // Some of it never goes away any more: that comes with age, in clouds, most of it low and in corners.
                 half low = 1 - height;
                 half film = saturate(_Dirt * 1.5) * 0.30 * (1 - height * 0.55) + gather * 0.55 * _Dirt + max(0, speckle) * 0.10;
@@ -106,7 +114,7 @@ Shader "Offroad/Trial/Truck"
                 // Dust dries on the side walls of the tyres, which flex but are never rubbed; what sticks out of them is a little cleaner.
                 film += _Wheel * saturate(facing.x * 2 - 1) * (0.14 + 0.30 * _Dirt) * saturate(0.8 + speckle) * (1 - 0.5 * i.shade.g);
                 film = saturate(film * (1 - 0.45 * leak) + leak * 0.10);
-                half mud = smoothstep(0.0, 0.50, _Dirt * 1.5 - height * 1.12 + speckle * 0.50 + gather * (0.25 + 0.8 * _Dirt));
+                half mud = (1 - cabin) * smoothstep(0.0, 0.50, _Dirt * 1.5 - height * 1.12 + speckle * 0.50 + gather * (0.25 + 0.8 * _Dirt));
                 // The ground rubs the heads of the tread clean; mud stays in the grooves until the tyre is full of it.
                 mud *= 1 - _Wheel * smoothstep(0.532, 0.546, length(p.yz)) * saturate(1.5 - _Dirt * 2.6) * 0.92;
                 // Mud the truck stood in stays up to the height it reached; what is under its surface now is wet.
@@ -128,11 +136,11 @@ Shader "Offroad/Trial/Truck"
                 normal = Bumped(normal, i.positionWS, plane, lumps * mud * 0.9);
 
                 // Rain: dirt darkens, and what faces up has a film of water on it.
-                half wetted = _TrialRain * saturate(open * 1.8 - 0.7) * saturate(normal.y * 0.7 + 0.45);
+                half wetted = _TrialRain * (1 - cabin) * saturate(open * 1.8 - 0.7) * saturate(normal.y * 0.7 + 0.45);
                 albedo *= 1 - 0.28 * wetted * (1 - metal);
                 smoothness = lerp(smoothness, max(smoothness, 0.72), wetted);
                 open *= 1 - 0.45 * saturate(-normal.y); // the ground below gives back less than the sky
-                half4 color = Shaded(i, albedo, normal, saturate(smoothness), saturate(metal), open, i.color.rgb * i.stuff.w * _Glow * (1 - mud) + DialLight(i.positionWS, i.color.rgb, i.stuff.x), 1);
+                half4 color = Shaded(i, albedo, normal, saturate(smoothness), saturate(metal), open, i.color.rgb * i.stuff.w * _Glow * (1 - mud) + DialLight(i.positionWS, normal, albedo, i.color.rgb, i.stuff.x), 1);
                 color.rgb = MixFog(color.rgb, i.shade.w);
                 return color;
             }

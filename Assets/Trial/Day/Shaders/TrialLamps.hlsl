@@ -10,14 +10,17 @@ float4 _LampColour;
 float4 _DialAt;     // middle of the panel with the dials, w: how strongly it is lit from behind
 
 // Bulbs behind the dials: light comes through what is printed on them and through the needles, not through the black between.
-half3 DialLight(float3 p, half3 printed, half metal)
+half3 DialLight(float3 p, half3 n, half3 albedo, half3 printed, half metal)
 {
     UNITY_BRANCH
     if (_DialAt.w <= 0) return 0;
-    float3 d = p - _DialAt.xyz;
-    half through = smoothstep(0.12, 0.45, max(printed.r, printed.g)) * saturate(3 - dot(d, d) * 32) * saturate(1 - metal * 2); // not the rings of chrome
-    half round_ = 0.010 / (1 + 30 * dot(d, d)); // a little of it falls on what is near
-    return half3(1.0, 0.80, 0.50) * ((printed * through + round_ * saturate(1.5 - dot(d, d))) * _DialAt.w);
+    float3 d = _DialAt.xyz - p;
+    float far2 = dot(d, d);
+    // Switches and what is printed beside them have small lamps of their own, further from the dials.
+    half through = smoothstep(0.12, 0.45, max(printed.r, printed.g)) * max(saturate(3 - far2 * 32), 0.10 * saturate(1.2 - far2)) * saturate(1 - metal * 2); // not the rings of chrome
+    // What falls out of the panel onto the wheel, the knees and the dash: enough to see where the hand goes.
+    half falls = 0.055 / (0.05 + far2) * saturate(1.6 - far2) * (0.25 + 0.75 * saturate(dot(n, (half3)(d * rsqrt(far2 + 1e-4)))));
+    return half3(1.0, 0.80, 0.50) * ((printed * through + (albedo + 0.02) * falls * 0.5) * _DialAt.w);
 }
 
 half3 LampLight(float3 p, half3 n)

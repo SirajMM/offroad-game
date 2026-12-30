@@ -104,7 +104,7 @@ namespace Offroad
         }
 
         /// <summary>The eyes are fixed to the seat; the head follows the turning of the cab a little later, as a neck does.</summary>
-        private void InCab() => transform.SetPositionAndRotation(target.TransformPoint(Eyes.Value), _head * Quaternion.Euler(9f + _asidePitch, _asideYaw, 0f));
+        private void InCab() => transform.SetPositionAndRotation(target.TransformPoint(Eyes.Value), _head * Quaternion.Euler(12f + _asidePitch, _asideYaw, 0f));
 
         private void LateUpdate()
         {

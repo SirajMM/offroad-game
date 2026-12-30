@@ -18,9 +18,9 @@ namespace Offroad.Trial
         // The two dials: engine speed left, speed right. Their needles turn round the axis that comes out of the panel.
         public static readonly Quaternion PanelTilt = Quaternion.Euler(-24f, 180f, 0f);
         public static readonly Vector3 Panel = new Vector3(SeatX, 1.520f, 1.560f);
-        public static Vector3 Dial(int i) => Panel + PanelTilt * new Vector3(i == 0 ? 0.092f : -0.092f, 0f, 0.012f);
+        public static Vector3 Dial(int i) => Panel + PanelTilt * new Vector3(i == 0 ? 0.092f : -0.092f, 0.010f, 0.012f);
         /// <summary>Two small dials beside them: the brakes on the left, the winch on the right.</summary>
-        public static Vector3 SmallDial(int i) => Panel + PanelTilt * new Vector3(i == 0 ? 0.197f : -0.197f, 0.004f, 0.012f);
+        public static Vector3 SmallDial(int i) => Panel + PanelTilt * new Vector3(i == 0 ? 0.197f : -0.197f, 0.012f, 0.012f);
         public const float LargeRadius = 0.072f, SmallRadius = 0.0245f;
         /// <summary>End of the scale of the winch, kN; it pulls 100.</summary>
         public const int PullEnd = 120;
@@ -89,16 +89,20 @@ namespace Offroad.Trial
             foreach (float x in new[] { -0.520f, 0.520f })
             {
                 s.Skin = Skin.Hide;
-                s.Place(x, 2.140f, 1.640f, -34f, 0f, 0f).Box(0.480f, 0.150f, 0.018f, 0.008f);
+                s.Place(BlindAt(x, 0f), Blind).Box(0.480f, 0.150f, 0.018f, 0.008f);
                 if (!fine) continue;
                 s.Skin = Skin.Black;
-                s.Bar(new Vector3(x - 0.270f, 2.203f, 1.597f), new Vector3(x + 0.270f, 2.203f, 1.597f), 0.006f, 0f, 6);
-                foreach (float e in new[] { -0.262f, 0.262f }) s.Place(x + e, 2.212f, 1.594f).Box(0.024f, 0.030f, 0.026f, 0.004f);
+                s.Bar(new Vector3(x - 0.270f, 2.146f, 1.602f), new Vector3(x + 0.270f, 2.146f, 1.602f), 0.006f, 0f, 6);
+                foreach (float e in new[] { -0.262f, 0.262f }) s.Place(x + e, 2.176f, 1.602f).Box(0.020f, 0.080f, 0.022f, 0.004f);
                 s.Skin = Skin.Rubber;
-                s.Place(new Vector3(x, 2.140f, 1.640f) + Quaternion.Euler(-34f, 0f, 0f) * new Vector3(0f, -0.076f, 0f), Quaternion.Euler(-34f, 0f, 0f)).Box(0.486f, 0.008f, 0.022f, 0.003f);
+                s.Place(BlindAt(x, -0.076f), Blind).Box(0.486f, 0.008f, 0.022f, 0.003f);
             }
             s.Both(side => DoorCard(s));
         }
+
+        // Folded up, so that they do not hang before the road; they turn round their rod.
+        private static readonly Quaternion Blind = Quaternion.Euler(84f, 0f, 0f);
+        private static Vector3 BlindAt(float x, float down) => new Vector3(x, 2.146f, 1.602f) + Blind * new Vector3(0f, down - 0.078f, 0.012f);
 
         private static void Overhead(Sculpt s)
         {
@@ -217,11 +221,26 @@ namespace Offroad.Trial
                 s.Skin = Skin.Slit;
                 foreach (float x in new[] { -0.520f, 0.520f }) for (int i = 0; i < 3; i++) s.Place(x, 1.5262f + i * 0.0015f, 1.800f + i * 0.020f).Box(0.620f, 0.004f, 0.009f, 0f);
             }
+            // A strip of hide along the face, held by a row of studs, and the sheet with the job under its clip.
+            s.Skin = Skin.Hide;
+            foreach (float x in new[] { -0.930f, 0.735f }) s.Place(Face(x, 1.392f, 0.003f), FaceTurn).Box(x < 0f ? 0.170f : 0.560f, 0.022f, 0.010f, 0.004f);
+            if (fine)
+                s.Within(new Vector3(0.560f, 1.5225f, 1.715f), Quaternion.Euler(-9f, 11f, 0f), () =>
+                {
+                    s.Skin = Skin.Wood;
+                    s.Place(0f, 0.002f, 0f).Box(0.225f, 0.005f, 0.170f, 0.002f);
+                    s.Skin = Skin.White;
+                    s.Place(0f, 0.0052f, -0.004f).Box(0.200f, 0.0012f, 0.148f, 0f);
+                    s.Skin = Skin.Slit;
+                    for (int i = 0; i < 8; i++) s.Place(i % 3 == 2 ? -0.030f : -0.006f, 0.0061f, 0.040f - i * 0.0125f).Box(i % 3 == 2 ? 0.110f : 0.160f, 0.0004f, 0.0022f, 0f);
+                    s.Skin = Skin.Steel;
+                    s.Place(0f, 0.010f, 0.072f).Box(0.090f, 0.010f, 0.022f, 0.003f);
+                });
             // Hood over the dials.
             s.Skin = Skin.Rubber;
             s.Within(Panel, PanelTilt, () =>
             {
-                Line hood = Line.Of(s.Level, true, V(-0.264f, -0.095f, 0.03f), V(0.264f, -0.095f, 0.03f), V(0.250f, 0.092f, 0.05f), V(-0.250f, 0.092f, 0.05f));
+                Line hood = Line.Of(s.Level, true, V(-0.264f, -0.095f, 0.03f), V(0.264f, -0.095f, 0.03f), V(0.250f, 0.107f, 0.05f), V(-0.250f, 0.107f, 0.05f));
                 s.Place(0f, 0f, 0.030f).Plate(hood, 0.130f, 0.006f, new[] { hood.Grown(-0.020f) });
                 s.Skin = Skin.Black;
                 s.Place(0f, 0f, 0f).Plate(hood.Grown(-0.010f), 0.012f, 0f, null, null, null, false, false);
@@ -242,9 +261,9 @@ namespace Offroad.Trial
                 Says(SmallDial(1), "KN", SmallRadius, 0.0024f);
                 s.Within(Panel, PanelTilt, () =>
                 {
-                    Marks.Word(s, new Vector3(0.200f, -0.034f, 0.0078f), "BRAKE", 0.0036f, true);
-                    Marks.Word(s, new Vector3(-0.200f, -0.034f, 0.0078f), "WINCH", 0.0036f, true);
-                    Marks.Word(s, new Vector3(0f, 0.052f, 0.0078f), "GEAR", 0.0026f, true);
+                    Marks.Word(s, new Vector3(0.200f, -0.030f, 0.0078f), "BRAKE", 0.0040f, true);
+                    Marks.Word(s, new Vector3(-0.200f, -0.030f, 0.0078f), "WINCH", 0.0040f, true);
+                    Marks.Word(s, new Vector3(0f, 0.066f, 0.0078f), "GEAR", 0.0030f, true);
                 });
             }
 
