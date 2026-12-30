@@ -113,6 +113,8 @@ namespace Offroad
             Time.timeScale = 0f;
             for (float until = Time.realtimeSinceStartup + 4f; Stream != null && !Stream.Whole && Time.realtimeSinceStartup < until;) yield return null;
             Physics.SyncTransforms();
+            // It was set down from a little above the ground. The dust of that is of the test, not of the place, and time stands still, so it would stay before the wheels.
+            foreach (ParticleSystem dust in Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None)) dust.Clear();
         }
 
         private List<Left> LeftAt()
