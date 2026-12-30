@@ -23,10 +23,7 @@ namespace Offroad
             yield return Put(-50f, -20f, 0f, 3f);
             _winch.bends = true;
             _winch.Hook(GameObject.Find("Post to hook to").GetComponent<WinchAnchor>());
-            _input.enabled = false;
-            var step = new WaitForFixedUpdate();
-            for (int i = 0; i < 3000 && _winch.PullPoint.z < -7f; i++) { _winch.Reel = 1f; _truck.Input = _winch.Assist(default); yield return step; }
-            _winch.Reel = 0f;
+            yield return Tighten();
             _input.Restore(false, false, true, GearMode.Neutral);
             yield return Settle(4f);
             float length = _winch.Length, tension = _winch.Tension;
@@ -45,6 +42,16 @@ namespace Offroad
             SceneManager.sceneLoaded -= Posts;
             _winch.Unhook();
             yield return Restart();
+        }
+
+        /// <summary>Winches it past the post, and then tight against the parking brake.</summary>
+        private IEnumerator Tighten()
+        {
+            var step = new WaitForFixedUpdate();
+            _input.enabled = false;
+            for (int i = 0; i < 3000 && _winch.PullPoint.z < -7f; i++) { _winch.Reel = 1f; _truck.SteerInput = 0f; _truck.Input = _winch.Assist(default); yield return step; }
+            for (int i = 0; i < 1000 && (i < 200 || _winch.Tension < 8000f); i++) { _winch.Reel = i < 200 ? 0f : 1f; _truck.Input = new DriverInput { Handbrake = true }; yield return step; }
+            _winch.Reel = 0f;
         }
 
         /// <summary>Slid cargo on the bed, a trailer on the hook and a cable round a post, all in one saved game.</summary>
@@ -66,10 +73,7 @@ namespace Offroad
             yield return Settle(3f);
             _winch.bends = true;
             _winch.Hook(GameObject.Find("Post to hook to").GetComponent<WinchAnchor>());
-            _input.enabled = false;
-            var step = new WaitForFixedUpdate();
-            for (int i = 0; i < 3000 && _winch.PullPoint.z < -7f; i++) { _winch.Reel = 1f; _truck.Input = _winch.Assist(default); yield return step; }
-            _winch.Reel = 0f;
+            yield return Tighten();
             yield return Settle(6f);
             (float x, float z, float lashing) = (_truck.Loose.X, _truck.Loose.Z, _truck.Loose.Lashing);
             float tension = _winch.Tension;
