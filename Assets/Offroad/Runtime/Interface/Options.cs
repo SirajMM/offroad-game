@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Offroad
 {
-    public enum Option { SteerBySlider, LeftHanded, ControlSize, AutoResolution, FrameRate, TextSize, LessMovement, Miles, NewTyres, NewTruck, NewForest, Ruts, PictureLevel, View, GearsByHand, DayTime, Rain, Trailer, LooseCargo, BentCable, ClearView }
+    public enum Option { SteerBySlider, LeftHanded, ControlSize, AutoResolution, FrameRate, TextSize, LessMovement, Miles, NewTyres, NewTruck, NewForest, Ruts, PictureLevel, View, GearsByHand, DayTime, Rain, Trailer, LooseCargo, BentCable, ClearView, LargeMap }
 
     /// <summary>
     /// What the player set for controls, picture and reading. Kept in PlayerPrefs, apart from the saved game: a new game or a damaged
@@ -26,6 +26,7 @@ namespace Offroad
             new Rule { Name = "DayTime", Most = 2, Usual = 0 }, new Rule { Name = "Rain", Most = 1, Usual = 0 },
             new Rule { Name = "Trailer", Most = 2, Usual = 0 },
             new Rule { Name = "LooseCargo", Most = 1, Usual = 0 }, new Rule { Name = "BentCable", Most = 1, Usual = 0 }, new Rule { Name = "ClearView", Most = 1, Usual = 0 },
+            new Rule { Name = "LargeMap", Most = 1, Usual = 0 },
         };
 
         private static string _keys = "Interface.";
@@ -68,6 +69,9 @@ namespace Offroad
         }
 
         public static bool Is(Option option) => Get(option) != 0;
+
+        /// <summary>On trial: the game begins on the large map. Never in a release, whatever was saved.</summary>
+        public static bool WantsLargeMap => NewInterface.CanChange && Is(Option.LargeMap);
 
         /// <summary>For the tests: back to how a new player finds it.</summary>
         public static void Forget()

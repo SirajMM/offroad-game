@@ -14,7 +14,7 @@ namespace Offroad
     [DefaultExecutionOrder(100)] // starts after the parts it restores, before the first physics step
     public class GameSave : MonoBehaviour
     {
-        private const string Truck = "truck-1", Map = "proving-ground";
+        private const string Truck = "truck-1";
         private const string OldType = "heavy-6x6"; // the only truck there was up to version 0.1
 
         public TruckController truck;
@@ -32,6 +32,9 @@ namespace Offroad
         // How hard the truck may start to move after a restart, g, before it is set down anew. Set by judgement.
         private const float StartStill = 0.05f, StartOnCable = 0.25f;
         private const float Damage = 0.05f;      // of the cargo's condition; more than this is saved at once
+
+        private string Map => guide.land.Id;
+        private string _name; // of the file, one for each land
 
         private SaveFile _file;
         private SaveData _data;
@@ -56,7 +59,8 @@ namespace Offroad
         private void Start()
         {
             if (!SavedProgress.On) return;
-            _file = new SaveFile(SavedProgress.Folder ?? Application.persistentDataPath, "progress");
+            _name = SavedProgress.File("progress", guide.land);
+            _file = new SaveFile(SavedProgress.Folder ?? Application.persistentDataPath, _name);
             Load();
             run.Changed += Ask;
             setup.Closed += Ask;
@@ -124,6 +128,14 @@ namespace Offroad
             _writer?.Flush();
         }
 
+        /// <summary>Saves before the game goes on on another map.</summary>
+        /// <returns>Null, or why it is not on the disk. Null too when nothing is kept in this session; the player was told.</returns>
+        public string Leave()
+        {
+            SaveNow();
+            return _writer?.TakeProblem();
+        }
+
         /// <summary>
         /// Puts the progress aside as a copy beside its file and writes an empty one, which the next start of the scene finds. This
         /// one saves nothing any more after that.
@@ -138,7 +150,7 @@ namespace Offroad
             try
             {
                 // With its first line, so it is a whole save: under its old name the game would take it again.
-                string copy = Path.Combine(Path.GetDirectoryName(_file.Main), $"progress-before-{DateTime.Now:yyyy-MM-dd-HHmmss}.save");
+                string copy = Path.Combine(Path.GetDirectoryName(_file.Main), $"{_name}-before-{DateTime.Now:yyyy-MM-dd-HHmmss}.save");
                 File.Copy(_file.Main, copy, true);
             }
             catch (Exception error) when (error is IOException || error is UnauthorizedAccessException) { return error.Message; }
@@ -177,7 +189,8 @@ namespace Offroad
             }
             else
             {
-                OldProgress old = ReadOld(SavedProgress.OldKeys);
+                // Version 0.1 had only the usual land; on another one there is nothing to take over.
+                OldProgress old = Map == Land.Usual ? ReadOld(SavedProgress.OldKeys) : new OldProgress();
                 data = old.Empty ? new SaveData() : old.Convert(Truck, OldType, Map);
                 Restored = !old.Empty;
             }
@@ -263,6 +276,7 @@ namespace Offroad
                 Debug.LogWarning("Saved progress: the truck's place is not on this land, so it stands at the start.");
                 return;
             }
+            guide.Ground(place);
             var turn = new Quaternion(v.TurnX, v.TurnY, v.TurnZ, v.TurnW).normalized;
             Vector3 start = truck.transform.position;
             float startYaw = truck.transform.eulerAngles.y;

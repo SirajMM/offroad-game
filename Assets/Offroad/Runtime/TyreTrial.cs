@@ -22,18 +22,20 @@ namespace Offroad
         private TruckCamera _view;
         private TruckSoundSource _voice;
         private AirSoundSource _air;
-        private bool _inCab, _marked;
+        private bool _inCab, _marked, _whole = true;
         private bool _shown; // the trial of the truck model, in this test app only
 
         /// <summary>
         /// The tyres are chosen here and not in Start: behind the loading page the saved game can be given back before this part starts, and a truck that
         /// was saved on one kind of tyre does not stand on the other.
         /// </summary>
-        public static TyreTrial Add(GameObject game, TruckController truck, TrackLook look)
+        /// <param name="whole">All of the land is there. Else the new forest, which grows on all of it at once, stays off.</param>
+        public static TyreTrial Add(GameObject game, TruckController truck, TrackLook look, bool whole = true)
         {
             var trial = game.AddComponent<TyreTrial>();
             trial.truck = truck;
             trial.look = look;
+            trial._whole = whole;
             truck.SolidAxles = Options.Get(Option.NewTyres) == 2;
             truck.GivingTyres = Options.Is(Option.NewTyres);
             return trial;
@@ -100,7 +102,7 @@ namespace Offroad
             var view = Camera.main != null ? Camera.main.GetComponent<TruckCamera>() : null;
             if (view != null && shown == (view.Eyes == null)) view.Eyes = shown ? new Vector3(-0.52f, 1.80f, 0.84f) : (Vector3?)null; // the seat of the new truck; today's has none
             if (_clear != null) _clear.Show(false); // before the forest changes what the firs wear
-            bool forest = Options.Is(Option.NewForest);
+            bool forest = Options.Is(Option.NewForest) && _whole;
             var effects = FindFirstObjectByType<WheelEffects>();
             if (effects != null) effects.ByGround = forest ? effects.ByGround ?? new GroundSpray(FindFirstObjectByType<RouteMap>().land.Grounds) : null;
             if (forest && _ground == null)

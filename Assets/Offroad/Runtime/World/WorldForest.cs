@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 namespace Offroad
 {
     /// <summary>
-    /// On trial, only in a test: trees and rocks that come and go with the squares of <see cref="WorldStream"/>, with the shapes and materials of
+    /// On trial, for the large map: trees and rocks that come and go with the squares of <see cref="WorldStream"/>, with the shapes and materials of
     /// the test track. On the finest squares each has a collider and an anchor for the winch, taken from a store and given back. Pictures are drawn in
     /// groups, without an object for each; how detailed one is follows from its distance alone. docs/plans/forest-stream.md.
     /// </summary>

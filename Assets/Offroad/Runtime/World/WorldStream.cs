@@ -9,7 +9,7 @@ using Debug = UnityEngine.Debug;
 namespace Offroad
 {
     /// <summary>
-    /// On trial, only in a test: shows a large land in squares that come and go round the truck. Their numbers and their colliders are made
+    /// On trial, for the large map: shows a large land in squares that come and go round the truck. Their numbers and their colliders are made
     /// by other threads; here only a little is handed over in each picture. How a square looks follows from its place alone, never from
     /// what else is there or from where the truck came, so the wheels find the same ground every time. docs/plans/large-map.md.
     /// </summary>
@@ -51,6 +51,8 @@ namespace Offroad
         public WorldForest forest;
         /// <summary>Main thread time that may be used in one picture, ms. One square is always finished once it was begun.</summary>
         public float budget = 1.5f;
+        /// <summary>The same behind the loading page and after the truck was put somewhere else, until all of the land is there once, ms.</summary>
+        public float hurried = 12f;
         /// <summary>For a test: what was loaded stays.</summary>
         public bool keep;
 
@@ -62,7 +64,8 @@ namespace Offroad
         private CellTree _tree;
         private bool[,] _fine;
         private Vector3 _at;
-        private bool _chosen;
+        private bool _chosen, _hurries = true;
+        private Comparison<Cell> _nearest;
 
         // For the test.
         public int Pieces => _cells.Count;
@@ -70,8 +73,12 @@ namespace Offroad
         /// <summary>Squares that had to be finished at once because the truck was there already.</summary>
         public int Late { get; private set; }
         public int Made { get; private set; }
-        /// <summary>The most time one picture took here, ms.</summary>
+        /// <summary>The most time one picture took here, ms, without those in a hurry.</summary>
         public float Worst { get; private set; }
+        /// <summary>All of the land was there since the truck was last put somewhere.</summary>
+        public bool Whole => !_hurries;
+        /// <summary>How long the last <see cref="Ready"/> held up the game, ms.</summary>
+        public float LastReady { get; private set; }
         public long Vertices { get { long sum = 0; foreach (Cell c in _cells.Values) if (c.Mesh != null) sum += c.Mesh.vertexCount; return sum; } }
         public CellTree Tree => _tree;
         /// <summary>What is known about the finest square at a place.</summary>
@@ -103,20 +110,35 @@ namespace Offroad
         /// <summary>Loads everything that is wanted now and comes back when it is there.</summary>
         public void Finish()
         {
-            Choose(true);
+            Choose(true, follow.position);
             for (int i = _open.Count - 1; i >= 0; i--) Complete(_open[i]);
             _open.RemoveAll(c => c.Stage == Stage.Ready);
+            _hurries = false;
             Tidy();
+        }
+
+        /// <summary>Loads the squares with colliders round a place where the truck will be put at once, and comes back when they are there. The rest of the picture follows.</summary>
+        public void Ready(Vector3 at)
+        {
+            var clock = Stopwatch.StartNew();
+            Choose(true, at);
+            foreach (Cell cell in _open) if (cell.Id.Level == 0 && cell.Stage == Stage.Waiting) Step(cell); // all threads at once
+            foreach (Cell cell in _open) if (cell.Id.Level == 0) Complete(cell);
+            _open.RemoveAll(c => c.Stage == Stage.Ready);
+            _hurries = true;
+            Tidy();
+            Physics.SyncTransforms(); // rays are sent out before the next step
+            LastReady = (float)clock.Elapsed.TotalMilliseconds;
         }
 
         private void FixedUpdate()
         {
             Vector3 p = follow.position;
-            Choose(false);
+            Choose(false, p);
             bool late = false;
-            foreach (float dx in new[] { -Must, Must })
-            foreach (float dz in new[] { -Must, Must })
+            for (int corner = 0; corner < 4; corner++)
             {
+                float dx = (corner & 1) == 0 ? -Must : Must, dz = corner < 2 ? -Must : Must;
                 if (!_cells.TryGetValue(_tree.At(p.x + dx, p.z + dz), out Cell cell) || cell.Stage == Stage.Ready) continue;
                 Complete(cell);
                 _open.Remove(cell);
@@ -129,8 +151,9 @@ namespace Offroad
         private void Update()
         {
             _watch.Restart();
-            Choose(false);
+            Choose(false, follow.position);
             bool changed = false;
+            float most = _hurries ? Mathf.Max(budget, hurried) : budget;
             int working = 0;
             foreach (Cell c in _open) if (c.Work != null && !c.Work.IsCompleted) working++;
             for (int i = 0; i < _open.Count; i++)
@@ -138,7 +161,7 @@ namespace Offroad
                 Cell cell = _open[i];
                 if (cell.Work != null && !cell.Work.IsCompleted) continue;
                 bool hands = cell.Stage == Stage.Shaping || cell.Stage == Stage.Baking || cell.Stage == Stage.Shaped; // something for this thread
-                if (hands && _watch.Elapsed.TotalMilliseconds > budget) continue;
+                if (hands && _watch.Elapsed.TotalMilliseconds > most) continue;
                 if (cell.Stage != Stage.Baking && working >= AtOnce) continue;
                 Step(cell);
                 if (cell.Work != null) working++;
@@ -147,12 +170,12 @@ namespace Offroad
                 changed = true;
             }
             if (changed) Tidy();
-            Worst = Mathf.Max(Worst, (float)_watch.Elapsed.TotalMilliseconds);
+            if (!_hurries) Worst = Mathf.Max(Worst, (float)_watch.Elapsed.TotalMilliseconds);
+            else if (_open.Count == 0) _hurries = false;
         }
 
-        private void Choose(bool anyway)
+        private void Choose(bool anyway, Vector3 p)
         {
-            Vector3 p = follow.position;
             if (_chosen && !anyway && (p - _at).sqrMagnitude < Moved * Moved) return;
             _chosen = true;
             _at = p;
@@ -172,7 +195,7 @@ namespace Offroad
                 _open.RemoveAt(i);
                 Drop(cell);
             }
-            _open.Sort((a, b) => _tree.Distance(a.Id, p.x, p.z).CompareTo(_tree.Distance(b.Id, p.x, p.z)));
+            _open.Sort(_nearest ??= (a, b) => _tree.Distance(a.Id, _at.x, _at.z).CompareTo(_tree.Distance(b.Id, _at.x, _at.z)));
             Tidy();
         }
 

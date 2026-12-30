@@ -30,6 +30,12 @@ namespace Offroad.Core
         public readonly float FlatMinX, FlatMinZ, FlatMaxX, FlatMaxZ;
         public readonly Route[] Routes;
         public readonly Grounds Grounds;
+        /// <summary>The usual land, and the large one on trial.</summary>
+        public const string Usual = "proving-ground", Large = "large-map";
+        /// <summary>Written in saved games and never shown. Do not change it.</summary>
+        public string Id { get; private set; } = Usual;
+        /// <summary>On trial: too large to be there as a whole. docs/plans/large-map.md.</summary>
+        public bool IsLarge => Id == Large;
 
         private readonly int _nx, _nz, _bx, _bz;
         private readonly float[] _height;
@@ -60,8 +66,8 @@ namespace Offroad.Core
         public static Land Create(GroundList grounds) => new Land(-78f, -48f, 78f, 208f, 230f, TestRoutes(), new Grounds(grounds));
 
         /// <summary>
-        /// On trial, not in the game: 2 by 2 km round the same field, with the routes of the test track, without their mud, and one long way
-        /// round the outside. docs/plans/large-map.md.
+        /// On trial: 2 by 2 km round the same field, with the routes of the test track, without their mud, and one long way round the outside
+        /// that leaves the field in the south and comes back to it in the west. docs/plans/large-map.md.
         /// </summary>
         public static Land CreateWide(GroundList grounds)
         {
@@ -71,9 +77,10 @@ namespace Offroad.Core
             {
                 -20f, -40f, -40f, -90f, -130f, -210f, -290f, -310f, -480f, -360f, -640f, -470f, -760f, -640f, -720f, -800f, -520f, -850f, -280f, -790f, -40f, -720f,
                 220f, -760f, 480f, -800f, 740f, -740f, 890f, -560f, 860f, -320f, 780f, -80f, 860f, 180f, 900f, 430f, 800f, 680f, 600f, 880f, 340f, 960f,
-            }) { Id = "long-way", Width = 5f, MaxGrade = 0.12f, Ground = Ground.Gravel, Roughness = 0.04f });
+                60f, 920f, -160f, 800f, -330f, 620f, -400f, 420f, -350f, 250f, -240f, 215f, -150f, 215f, -70f, 188f,
+            }) { Id = "long-way", Width = 5f, MaxGrade = 0.12f, Ground = Ground.Gravel, Roughness = 0.04f, Stops = new[] { new LayBy(1500f, 18f, 1) } });
             const float reach = 946f, small = 616f * 716f, wide = (156f + 2f * reach) * (256f + 2f * reach);
-            return new Land(-78f, -48f, 78f, 208f, reach, routes.ToArray(), new Grounds(grounds), drops: (int)(26000f * wide / small));
+            return new Land(-78f, -48f, 78f, 208f, reach, routes.ToArray(), new Grounds(grounds), drops: (int)(26000f * wide / small)) { Id = Large };
         }
 
         private static Route[] TestRoutes()
@@ -118,6 +125,9 @@ namespace Offroad.Core
             float dx = MathF.Max(MathF.Max(FlatMinX - x, x - FlatMaxX), 0f), dz = MathF.Max(MathF.Max(FlatMinZ - z, z - FlatMaxZ), 0f);
             return MathF.Sqrt(dx * dx + dz * dz);
         }
+
+        /// <summary>On the flat field or close beside it.</summary>
+        public bool OnField(float x, float z) => FromFlat(x, z) < 8f;
 
         private float Shape(float x, float z)
         {
@@ -379,6 +389,20 @@ namespace Offroad.Core
         {
             Place p = At(x, z);
             return p.Route < 0 ? float.MaxValue : MathF.Max(0f, MathF.Abs(p.Offset) - Routes[p.Route].Half(p.Along, p.Offset));
+        }
+
+        /// <summary>The nearest point of all roads, however far away. Looks at every point of every road, so not for every step.</summary>
+        public (int Route, float Along) NearestRoad(float x, float z)
+        {
+            (int route, int point) = (-1, 0);
+            float nearest = float.MaxValue;
+            for (int r = 0; r < Routes.Length; r++)
+            for (int p = 0; p < Routes[r].Count; p++)
+            {
+                float dx = Routes[r].X[p] - x, dz = Routes[r].Z[p] - z, away = dx * dx + dz * dz;
+                if (away < nearest) (nearest, route, point) = (away, r, p);
+            }
+            return (route, point * Route.Step);
         }
 
         /// <summary>0 to 1: how much snow lies here.</summary>

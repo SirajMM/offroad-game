@@ -8,7 +8,8 @@ namespace Offroad
     public static class Scenery
     {
         /// <param name="lone">Extra trees at these places (x, z), whatever the rules for the forest say.</param>
-        public static void Forest(Transform parent, Land land, TrackLook look, Vector2[] lone)
+        /// <param name="count">How many trees the forest gets besides.</param>
+        public static void Forest(Transform parent, Land land, TrackLook look, Vector2[] lone, int count = 850)
         {
             var random = new System.Random(11);
             float R(float a, float b) => a + (float)random.NextDouble() * (b - a);
@@ -38,7 +39,7 @@ namespace Offroad
             }
 
             foreach (Vector2 at in lone) Plant(at.x, 0f, at.y);
-            for (int placed = 0, tries = 0; placed < 850 && tries < 12000; tries++)
+            for (int placed = 0, tries = 0; placed < count && tries < 12000; tries++)
             {
                 float x = R(land.MinX + 20f, land.MaxX - 20f), z = R(land.MinZ + 20f, land.MaxZ - 20f);
                 if (x > land.FlatMinX - 8f && x < land.FlatMaxX + 8f && z > land.FlatMinZ - 8f && z < land.FlatMaxZ + 8f) continue;

@@ -16,11 +16,11 @@ namespace Offroad
         /// <summary>Which form of the land they belong to. Raise it when the routes move.</summary>
         private const int LandForm = 1;
         private const float Every = 30f; // s between saves
-        private const string FileName = "ruts";
         /// <summary>False when a test chooses, whatever the player set.</summary>
         public static bool Wanted = true;
 
         public TruckController truck;
+        private string _name = "ruts";
         public RutStore Store { get; private set; }
         /// <summary>For the tests: how long collecting the last save held up the game, ms, and its letters.</summary>
         public (double Took, int Letters) LastSave { get; private set; }
@@ -29,9 +29,11 @@ namespace Offroad
         private float _next;
 
         /// <summary>Chosen here and not in Start: behind the loading page the saved game can be given back before this part starts.</summary>
-        public static RouteRuts Add(GameObject game, TruckController truck)
+        /// <param name="land">Each has a file of its own. Null: the usual one.</param>
+        public static RouteRuts Add(GameObject game, TruckController truck, Land land = null)
         {
             var ruts = game.AddComponent<RouteRuts>();
+            if (land != null) ruts._name = SavedProgress.File("ruts", land);
             ruts.truck = truck;
             ruts.Follow();
             return ruts;
@@ -70,7 +72,7 @@ namespace Offroad
             Store = new RutStore(LandForm);
             _next = Time.unscaledTime + Every;
             if (!SavedProgress.On) return;
-            var file = new SaveFile(Folder, FileName);
+            var file = new SaveFile(Folder, _name);
             SaveReading found = file.Read(text => Read(text, out _));
             foreach (string problem in found.Problems) Debug.LogWarning("Saved ruts: " + problem);
             if (found.State == SaveState.Good && Read(found.Text, out RutStore kept) == SaveState.Good && kept != null) Store = kept;
@@ -119,11 +121,11 @@ namespace Offroad
             Save(true);
             _writer = null;
             if (!SavedProgress.On) return;
-            var file = new SaveFile(Folder, FileName);
+            var file = new SaveFile(Folder, _name);
             try
             {
                 string last = File.Exists(file.Main) ? file.Main : file.Backup; // only the backup, when the newest was damaged and nothing has changed since
-                if (File.Exists(last)) File.Copy(last, Path.Combine(Folder, $"ruts-before-{DateTime.Now:yyyy-MM-dd-HHmmss}.save"), true);
+                if (File.Exists(last)) File.Copy(last, Path.Combine(Folder, $"{_name}-before-{DateTime.Now:yyyy-MM-dd-HHmmss}.save"), true);
                 foreach (string path in new[] { file.Unfinished, file.Backup, file.Main }) File.Delete(path);
             }
             catch (Exception error) when (error is IOException || error is UnauthorizedAccessException) { Debug.LogWarning("The old ruts stay: " + error.Message); }

@@ -6,13 +6,14 @@ namespace Offroad
     /// <summary>The pictures of the map: the land from above with its roads, mud, trees and rocks, and the arrow for the truck.</summary>
     public class MapPicture
     {
-        private const float Pixel = 1.5f; // m
+        private readonly float Pixel; // m
 
         public readonly Texture2D Map, Arrow;
 
         /// <summary>Drawn once, from what stands on the land now.</summary>
         public MapPicture(Land land)
         {
+            Pixel = land.IsLarge ? 2f : 1.5f;
             Map = Draw(land);
             Arrow = Pointer();
         }
@@ -24,7 +25,7 @@ namespace Offroad
             Object.Destroy(Arrow);
         }
 
-        private static Texture2D Draw(Land land)
+        private Texture2D Draw(Land land)
         {
             int w = Mathf.RoundToInt((land.MaxX - land.MinX) / Pixel), h = Mathf.RoundToInt((land.MaxZ - land.MinZ) / Pixel);
             var heights = new float[(w + 1) * (h + 1)];
@@ -74,7 +75,7 @@ namespace Offroad
 
             var texture = new Texture2D(w, h, TextureFormat.RGBA32, true) { name = "Map", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear };
             texture.SetPixels32(pixels);
-            texture.Apply();
+            texture.Apply(true, land.IsLarge); // of the large one no second copy is kept: 6 MB
             return texture;
         }
 

@@ -63,6 +63,7 @@ internal static partial class Program
         Check("the large land can be made, and is large", land.MinX == -1024f && land.MaxX == 1024f && land.MinZ <= -944f && land.MaxZ >= 1104f, $"{land.MaxX - land.MinX:0} by {land.MaxZ - land.MinZ:0} m in {seconds:0.0} s");
         Check("its long way can be driven", way.Length > 4000f && way.SteepestGrade() < 0.125f && way.SharpestBend() > 16f, $"{way.Length:0} m, at most {way.SteepestGrade() * 100f:0} % steep, sharpest bend {way.SharpestBend():0} m, up to {way.HighestPoint():0} m high");
         PlantingTests(land, way);
+        LargeMapTests(land, way);
         bool real = true;
         for (int i = 0; i < 4000; i++) { float h = land.Height((float)random.NextDouble() * 2048f - 1024f, (float)random.NextDouble() * 2048f - 944f); real &= h > -30f && h < 250f; }
         Check("every place on it has a height", real, "4000 places");

@@ -15,6 +15,7 @@ namespace Offroad
     {
         private const float Around = 30f;            // m shown beyond the roads at first
         private const float Closer = 5f, Step = 1.6f; // times larger than at first at most, and for one press
+        private const float Close = 2f;              // points for one metre that can always be reached, on a large map too
         private const float Reach = 28f;             // points from what a finger means, at most
         private const float RoadWide = 6.6f, RimWide = 10.4f; // m, a little more than the roads in the picture, which these lines cover
         private const float Spot = 10f, Sign = 28f, Post = 24f, Tag = 20f, Bar = 16f, BarWide = 2.5f; // points
@@ -256,7 +257,7 @@ namespace Offroad
 
         private void Size(float scale, bool move = true)
         {
-            _scale = Mathf.Clamp(scale, Least, Usual * Closer);
+            _scale = Mathf.Clamp(scale, Least, Mathf.Max(Usual * Closer, Close));
             Draw();
             if (move) MoveTo(_middle);
         }

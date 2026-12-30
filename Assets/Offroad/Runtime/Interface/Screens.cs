@@ -135,7 +135,7 @@ namespace Offroad
             _new.Start += StartOver;
             _settings.Back += () => Go(_back);
             _settings.OldInterface += UseOld;
-            _settings.Refuse = (option, choice) => option == Option.Trailer && choice == 0 && run.OnTrailer ? Texts.TrailerFull : null;
+            _settings.Refuse = Refuse;
             _pause.DriveOn += DriveOn;
             _pause.Map += map.OpenJobs;
             _pause.Setup += setup.Toggle;
@@ -265,6 +265,17 @@ namespace Offroad
             SceneManager.LoadScene(gameObject.scene.buildIndex);
         }
 
+        private string Refuse(Option option, int choice)
+        {
+            if (option == Option.Trailer && choice == 0 && run.OnTrailer) return Texts.TrailerFull;
+            if (choice != 0 && guide.land.IsLarge && (option == Option.Trailer || option == Option.NewForest)) return Texts.OnUsualMap;
+            if (option != Option.LargeMap || choice == Options.Get(option)) return null;
+            string problem = save.Leave(); // before the other map begins
+            if (problem == null) return null;
+            Debug.LogWarning("The map stays: " + problem);
+            return Texts.MapStays;
+        }
+
         /// <summary>The back button, when no old page was open that it closed.</summary>
         private void Back()
         {
@@ -322,7 +333,7 @@ namespace Offroad
 
         private void Settle()
         {
-            if (!WarmUp.Done)
+            if (!WarmUp.Done || (guide.stream != null && !guide.stream.Whole))
             {
                 loading.Say(Texts.LoadPictures);
                 return;
@@ -383,6 +394,13 @@ namespace Offroad
 
         private void OptionsChanged()
         {
+            if (Options.WantsLargeMap != guide.land.IsLarge && _now == Shown.Settings)
+            {
+                // The other map starts at its menu, with its own progress.
+                Time.timeScale = 1f;
+                SceneManager.LoadScene(gameObject.scene.buildIndex);
+                return;
+            }
             _arrange = true;
             PhoneQuality.On = _now != Shown.Loading && Options.Is(Option.AutoResolution);
         }

@@ -218,8 +218,11 @@ namespace Offroad
             _nextLook = Time.unscaledTime + 0.5f;
             Vector3 p = truck.transform.position;
             Place place = land.At(p.x, p.z);
+            (int route, float along) = place.Road > 0f ? (place.Route, place.Along) : (-1, place.Along);
+            // Far from the field, the way begins at the nearest road.
+            if (route < 0 && land.IsLarge && !land.OnField(p.x, p.z)) (route, along) = land.NearestRoad(p.x, p.z);
             (_way, _spare) = (_spare, _way);
-            jobs.Path(p.x, p.z, place.Road > 0f ? place.Route : -1, place.Along, Delivery.Goal, _way);
+            jobs.Path(p.x, p.z, route, along, Delivery.Goal, _way);
             Way = _way;
             WayLength = Jobs.Length(_way);
         }

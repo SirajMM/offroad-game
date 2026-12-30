@@ -85,7 +85,7 @@ namespace Offroad
             {
                 new Vector2(9.5f, 12f), new Vector2(-10f, 22f), new Vector2(9.8f, 36f), new Vector2(-9.6f, 49f), new Vector2(9.6f, 60f),
                 new Vector2(-10f, 70f), new Vector2(9.7f, 80f), new Vector2(-9.5f, 92f), new Vector2(5.5f, 101f), new Vector2(-4.5f, 108f),
-            });
+            }, _land.IsLarge ? 0 : 850); // there the forest comes and goes with the land
         }
 
         private void Ground(float x0, float x1, float z0, float z1)

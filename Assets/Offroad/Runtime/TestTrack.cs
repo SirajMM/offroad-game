@@ -9,6 +9,7 @@ namespace Offroad
     public class TestTrack : MonoBehaviour
     {
         private static readonly Rect Flat = new Rect(-80f, -50f, 160f, 260f); // x and z
+        private const float ForestReach = 160f; // m from the roads of the large map, as in the tests of its trees
 
         public TrackLook look;
         [Tooltip("The truck to drive.")]
@@ -17,6 +18,8 @@ namespace Offroad
         public CargoTypes cargo;
         [Tooltip("Where cargo is loaded and unloaded, and the jobs.")]
         public Work work;
+        [Tooltip("The same for the large map, on trial. It begins at its first place, on the field.")]
+        public Work largeWork;
         [Tooltip("What the ground does under a tyre.")]
         public GroundTypes grounds;
         private Land _land;
@@ -59,8 +62,10 @@ namespace Offroad
             land = null;
             string problem = GroundTypes.Problem(grounds);
             if (problem != null) return problem;
-            land = Land.Create(grounds.Copy());
-            return TrackLook.Problem(look, land.Routes.Length) ?? Vehicle.Problem(vehicle) ?? CargoTypes.Problem(cargo) ?? Work.Problem(work, land, cargo);
+            bool large = Options.WantsLargeMap;
+            land = large ? Land.CreateWide(grounds.Copy()) : Land.Create(grounds.Copy());
+            int signs = large ? land.Routes.Length - 1 : land.Routes.Length; // the long way's are painted by RouteBuilder
+            return TrackLook.Problem(look, signs) ?? Vehicle.Problem(vehicle) ?? CargoTypes.Problem(cargo) ?? Work.Problem(large ? largeWork : work, land, cargo);
         }
 
         /// <summary>Virtual so that a test can let it fail.</summary>
@@ -94,19 +99,29 @@ namespace Offroad
             yield return Texts.LoadField;
             field.Build();
             yield return Texts.LoadHills;
-            LandMesh.Build(transform, _land, Flat, look.land);
+            if (!_land.IsLarge) LandMesh.Build(transform, _land, Flat, look.land); // the large one comes and goes round the truck
             yield return Texts.LoadRoutes;
             for (int i = 0; i < _land.Routes.Length; i++) routes.Dress(i);
             yield return Texts.LoadPlaces;
-            var jobs = new Jobs(_land, cargo.Copy(), work.Copy());
+            var jobs = new Jobs(_land, cargo.Copy(), (_land.IsLarge ? largeWork : work).Copy());
             foreach (Stop stop in jobs.Stops) routes.Place(stop);
             yield return Texts.LoadTrees;
             field.Trees();
             LightFromSky();
             yield return Texts.LoadTruck;
             TruckController truck = VehicleBuilder.Build(vehicle.Copy(), look, _land.Grounds.Gravel, new Vector3(0f, 1.8f, -20f));
+            WorldStream stream = null;
+            if (_land.IsLarge)
+            {
+                // Beside the hut, facing the road out of the depot.
+                truck.transform.SetPositionAndRotation(new Vector3(jobs.Stops[0].X, 1.8f, jobs.Stops[0].Z), Quaternion.Euler(0f, 90f, 0f));
+                stream = WorldStream.Begin(_land, Flat, look.land, truck.transform, WorldForest.Begin(new Planting(_land, ForestReach), look, _land.Grounds.Rock, truck.GetComponent<Winch>(), null));
+                stream.transform.SetParent(transform, false);
+                stream.forest.transform.SetParent(transform, false);
+                stream.forest.follow = truck.transform;
+            }
             // Together with the truck, so that all of them start in the same picture, in their order.
-            GameParts.Build(gameObject, truck, _land, jobs, look, _loading);
+            GameParts.Build(gameObject, truck, _land, jobs, look, _loading, stream);
         }
 
         /// <summary>Reflections from the sky picture.</summary>

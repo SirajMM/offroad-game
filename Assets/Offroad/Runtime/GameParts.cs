@@ -11,7 +11,8 @@ namespace Offroad
     {
         /// <param name="game">Gets the parts that belong to the whole game.</param>
         /// <param name="loading">The page the player sees meanwhile, or null.</param>
-        public static void Build(GameObject game, TruckController truck, Land land, Jobs jobs, TrackLook look, LoadingPage loading)
+        /// <param name="stream">The ground of the large map, on trial, or null.</param>
+        public static void Build(GameObject game, TruckController truck, Land land, Jobs jobs, TrackLook look, LoadingPage loading, WorldStream stream = null)
         {
             var winch = truck.GetComponent<Winch>();
             var setup = truck.GetComponent<TruckSetup>();
@@ -32,6 +33,7 @@ namespace Offroad
             guide.winch = winch;
             guide.run = run;
             guide.land = land;
+            guide.stream = stream;
 
             map.truck = truck;
             map.guide = guide;
@@ -58,11 +60,13 @@ namespace Offroad
             save.guide = guide;
             save.run = run;
 
-            if (NewInterface.CanChange) save.trailer = input.trailer = run.trailer = TrailerUse.Add(game, truck, look);
+            // Not on the large map: a trailer that is left behind there would lose the ground under it.
+            if (NewInterface.CanChange && stream == null) save.trailer = input.trailer = run.trailer = TrailerUse.Add(game, truck, look);
 
             View(truck, input, land, look);
-            if (NewInterface.CanChange && TyreTrial.Wanted) TyreTrial.Add(game, truck, look);
-            if (NewInterface.CanChange && RouteRuts.Wanted) save.StartedOver += RouteRuts.Add(game, truck).StartOver;
+            if (stream != null) stream.forest.view = Camera.main;
+            if (NewInterface.CanChange && TyreTrial.Wanted) TyreTrial.Add(game, truck, look, stream == null);
+            if (NewInterface.CanChange && RouteRuts.Wanted) save.StartedOver += RouteRuts.Add(game, truck, land).StartOver;
             if (Debug.isDebugBuild) // sound: until its cost is measured on a phone and the player can set how loud it is
             {
                 TruckSoundSource.Add(truck, winch, run);

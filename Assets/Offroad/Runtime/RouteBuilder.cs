@@ -9,6 +9,7 @@ namespace Offroad
         private readonly Transform _place;
         private readonly Land _land;
         private readonly TrackLook _look;
+        private Material _further;
 
         /// <param name="place">What belongs to it goes below this.</param>
         public RouteBuilder(Transform place, Land land, TrackLook look)
@@ -31,7 +32,7 @@ namespace Offroad
                 sign.SetParent(_place, false);
                 sign.SetPositionAndRotation(place + Vector3.up * _land.Height(place.x, place.z), Quaternion.LookRotation(new Vector3(dx, 0f, dz) * side));
                 new MeshBuilder().Place(0f, 0.9f, 0f).Box(0.10f, 2.2f, 0.10f, 0.01f).Show("Post", sign, _look.planks);
-                new MeshBuilder().Place(0f, 1.75f, -0.07f).Box(1.1f, 0.5f, 0.04f, 0.01f).Show("Board", sign, _look.signs[number % _look.signs.Length]);
+                new MeshBuilder().Place(0f, 1.75f, -0.07f).Box(1.1f, 0.5f, 0.04f, 0.01f).Show("Board", sign, Paint(number));
             }
             foreach (MudHole hole in route.Mud)
             {
@@ -57,6 +58,14 @@ namespace Offroad
             }
         }
 
+        /// <summary>The colour of a route on its signs. The materials are made for the four of the usual land; a further one is painted here.</summary>
+        private Material Paint(int route)
+        {
+            if (route < _look.signs.Length) return _look.signs[route];
+            if (_further == null) _further = new Material(_look.signs[0]) { name = "Sign, further route", color = RouteColors.Of(route) };
+            return _further;
+        }
+
         /// <summary>A place where cargo is loaded and unloaded.</summary>
         public void Place(Stop stop)
         {
@@ -69,7 +78,7 @@ namespace Offroad
             LayBy bay = route.Stops[0];
             route.Sample(stop.Along, out float x, out float y, out float z, out float dx, out float dz);
             var outward = new Vector3(dz, 0f, -dx) * bay.Side;
-            Props.Place(_place, stop, new Vector3(x, y, z), Quaternion.LookRotation(Vector3.Cross(outward, Vector3.up)), route.Width * 0.5f + 2.6f, _look.signs[stop.Route], _look, _land.Grounds.Rock);
+            Props.Place(_place, stop, new Vector3(x, y, z), Quaternion.LookRotation(Vector3.Cross(outward, Vector3.up)), route.Width * 0.5f + 2.6f, Paint(stop.Route), _look, _land.Grounds.Rock);
         }
     }
 }
