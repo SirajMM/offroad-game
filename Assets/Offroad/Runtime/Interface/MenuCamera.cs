@@ -31,7 +31,7 @@ namespace Offroad
         private TruckCamera _follow;
         private float _angle, _since, _lens, _seen = Lenses[0], _rise, _near, _aspect, _left = -1f;
         private readonly List<Crown> _trees = new List<Crown>();
-        private readonly float[] _lensAt = new float[Turns], _riseAt = new float[Turns], _nearAt = new float[Turns]; // in the garage, for each direction
+        private readonly float[] _lensAt = new float[Turns], _riseAt = new float[Turns], _nearAt = new float[Turns], _floorAt = new float[Turns]; // in the garage, for each direction
         private readonly RaycastHit[] _hits = new RaycastHit[8];
         private readonly Collider[] _touched = new Collider[4];
         private float _middle = Middle, _share = Share, _turned;
@@ -130,7 +130,7 @@ namespace Offroad
         private void Stand()
         {
             if (Mathf.Abs(_view.aspect - _aspect) > 0.05f) Choose(); // a screen that was unfolded or turned is seen from another distance
-            float swing = _byHand ? _turned : Options.Is(Option.LessMovement) ? 0f : Swing * Mathf.Sin((Time.unscaledTime - _since) / Round * 2f * Mathf.PI);
+            float floor = float.NaN, swing = _byHand ? _turned : Options.Is(Option.LessMovement) ? 0f : Swing * Mathf.Sin((Time.unscaledTime - _since) / Round * 2f * Mathf.PI);
             if (_byHand)
             {
                 // Between two of the directions looked at.
@@ -139,20 +139,22 @@ namespace Offroad
                 _seen = Mathf.Lerp(_lensAt[a], _lensAt[b], part);
                 _rise = Mathf.Lerp(_riseAt[a], _riseAt[b], part);
                 _near = Mathf.Lerp(_nearAt[a], _nearAt[b], part);
+                floor = Mathf.Lerp(_floorAt[a], _floorAt[b], part);
                 _view.fieldOfView = _seen;
             }
-            Place(_angle + swing, out Vector3 at, out Quaternion turn);
+            Place(_angle + swing, out Vector3 at, out Quaternion turn, floor);
             if (_byHand) at = Vector3.LerpUnclamped(From, at, _near);
             transform.SetPositionAndRotation(at, turn);
         }
 
         private float Away => TruckSeen / (_share * 2f * Mathf.Tan(_seen * 0.5f * Mathf.Deg2Rad) * Mathf.Max(1f, _view.aspect));
 
-        private void Place(float angle, out Vector3 at, out Quaternion turn)
+        /// <param name="floor">How high the camera stands there at least, when that is known already; otherwise the ground is asked.</param>
+        private void Place(float angle, out Vector3 at, out Quaternion turn, float floor = float.NaN)
         {
             Vector3 middle = _truck.position + Vector3.up * 0.55f, front = Vector3.ProjectOnPlane(_truck.forward, Vector3.up).normalized;
             at = middle + Quaternion.AngleAxis(angle, Vector3.up) * front * Away;
-            at.y = Mathf.Max(Ground(at) + 0.95f, middle.y + 0.1f) + _rise;
+            at.y = (float.IsNaN(floor) ? Mathf.Max(Ground(at) + 0.95f, middle.y + 0.1f) : floor) + _rise;
             Vector3 way = middle - at;
             // Turned a little to the left, so that the truck stands at the right.
             float half = Mathf.Tan(_seen * 0.5f * Mathf.Deg2Rad) * _view.aspect, aside = Mathf.Atan((_middle - 0.5f) * 2f * half) * Mathf.Rad2Deg;
@@ -280,7 +282,7 @@ namespace Offroad
         /// <summary>For the garage: from how near and how high the truck is seen best in each direction, so that turning it asks nothing any more. Neighbours differ little, or the picture would jump.</summary>
         private void AllRound()
         {
-            const float step = 360f / Turns, lensStep = 3.5f, riseStep = 0.4f, nearStep = 0.05f; // degrees, m and share of the way from one to the next
+            const float step = 360f / Turns, lensStep = 3f, riseStep = 0.3f, nearStep = 0.04f, floorStep = 0.8f; // degrees, m, share of the way and m from one to the next
             for (int i = 0; i < Turns; i++)
             {
                 float best = float.MaxValue;
@@ -295,17 +297,30 @@ namespace Offroad
                     (best, _lensAt[i], _riseAt[i], _nearAt[i]) = (cost, _seen, _rise, Free(at));
                 }
             }
-            // The nearest one counts: what is free from afar is so from nearer by too.
-            for (int round = 0; round < 2; round++)
+            // The nearest one counts: what is free from afar is so from nearer by too. Before a wall or a bank the camera begins to climb early.
+            Even();
+            // How high the ground is where the camera stands now.
+            for (int i = 0; i < Turns; i++)
             {
-                for (int i = 0; i < Turns; i++) After(i, (i + Turns - 1) % Turns);
-                for (int i = Turns - 1; i >= 0; i--) After(i, (i + 1) % Turns);
+                (_seen, _rise) = (_lensAt[i], 0f);
+                Place(_angle + i * step, out Vector3 at, out _);
+                _floorAt[i] = at.y;
+            }
+            Even();
+            void Even()
+            {
+                for (int round = 0; round < 2; round++)
+                {
+                    for (int i = 0; i < Turns; i++) After(i, (i + Turns - 1) % Turns);
+                    for (int i = Turns - 1; i >= 0; i--) After(i, (i + 1) % Turns);
+                }
             }
             void After(int i, int other)
             {
                 _lensAt[i] = Mathf.Max(_lensAt[i], _lensAt[other] - lensStep);
                 _riseAt[i] = Mathf.Max(_riseAt[i], _riseAt[other] - riseStep);
                 _nearAt[i] = Mathf.Min(_nearAt[i], _nearAt[other] + nearStep);
+                _floorAt[i] = Mathf.Max(_floorAt[i], _floorAt[other] - floorStep);
             }
             (_seen, _rise, _near) = (_lensAt[0], _riseAt[0], _nearAt[0]);
         }
