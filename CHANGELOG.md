@@ -9,6 +9,12 @@ Newest first. Tags in brackets.
 - **The slider for the steering is held until the thumb is lifted.** Before, the wheels went straight when the thumb slid a little off it in a bend.
 - **The menu shows the truck and not the branches before it.** The camera of the main menu now knows how far the boughs of each tree reach, on the large map and in the new forest too, looks at wheels and frame as well,
   and finds a side, a distance and a height from which the truck is free. In the garage, on trial, trees between the camera and the truck give way while it is turned. [How it chooses](docs/plans/menu-camera.md).
+- **A cab worth looking out of, in the truck on trial:** light walls, a dash with dials and warning lamps, and a screen that shows how steep the truck stands, diesel an hour, load, air in the tyres, and the
+  cable while the winch is hooked. Everything on it is a value of the simulation; what the simulation does not have, such as a tank, is not shown. The dials light the cab at night.
+- **The truck on trial is dirtier in a better way:** mud has a relief and is thrown up behind the wheels, and no two panels have quite the same paint.
+- **New ground, on trial: the yard of the depot** is pressed and dark where trucks turn, with bark, damp patches and no ferns, and roads begin on the field instead of at its edge. The ground is as firm and flat as before.
+- **New forest, on trial: less work for the same picture.** Far trees are painted only where they are and not on a whole empty sheet, and near trees before far ones. Not measured on a phone.
+- **Trees give way on the large map too,** with the line "Trees in the way" of development builds.
 - **Fixed: a truck that is put back up where its lost cargo lies stands on the ground, not on the crates.** Pieces under it go away; those beside it stay.
 - **Fixed: a job given up while it is being loaded leaves nothing on the truck.** Before, what was loaded so far stayed there, with its weight.
 - **A large map to play on, on trial and switched off** (part of D6 and D8). A line in the settings of development builds, under Place, starts the game on 2 by 2 km. The truck begins at a depot, all roads are

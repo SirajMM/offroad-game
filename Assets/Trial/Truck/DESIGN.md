@@ -56,7 +56,11 @@ Only what the simulation has, read by `TruckRig` and `CabDisplay`, which never s
 | Small dials | `Powertrain.Brake` as a share of the full brake, `Winch.Tension` |
 | Gear | `Powertrain.Gear`, `Mode` and `Reversing` |
 | 6X4 or 6X6, lock, parking brake | what the driver asked for in `TruckController.Input` |
-| Low range, winch hooked, length of the cable | `Powertrain.Mode`, `Winch.Hooked`, `Winch.Length` |
+| Low range, winch hooked, pull and length of the cable | `Powertrain.Mode`, `Winch.Hooked`, `Winch.Tension`, `Winch.Length` |
+| How steep the truck stands, along and across | The position of the truck itself, four times a second |
+| Diesel an hour, load, air in the tyres | `State.FuelRate`, smoothed, `State.Load`, `Tyre.Pressure` |
+
+The screen stands on the dash, in the driver's line of sight and turned to them. Diesel is what the engine burns now, not what is left.
 
 There is no fuel gauge, thermometer or clock, because the simulation has none of these.
 
@@ -66,6 +70,7 @@ There is no fuel gauge, thermometer or clock, because the simulation has none of
   keep their arcs clean.
 - **Lamps** are off: a bowl that mirrors what is round it, a small bulb behind a dark cap, a glass with upright ribs, a steel ring with
   three screws. The ribs are in the shader and cost no triangles.
+- **Panels** differ a little from each other in paint, as they do after years and repairs.
 - **Wear** starts at the edges the bake finds: rubbed paint, then the grey coat, then chips to bright steel. Under three of four bolts a thread
   of rust runs down. Dust thickens towards the sills and is drawn into threads by the rain.
 
@@ -73,8 +78,8 @@ There is no fuel gauge, thermometer or clock, because the simulation has none of
 
 | Step | From | Outside, plan | Outside, measured in Unity | Cab inside, measured in Unity |
 |---|---|---|---|---|
-| 0 | 0 m | 120,000 | 125,150 | 34,834 (plan 40,000), only within 3 m |
-| 1 | 17 m | 40,000 | 38,672 | 4,314, from 3 to 56 m |
+| 0 | 0 m | 120,000 | 125,150 | 35,044 (plan 40,000), only within 3 m |
+| 1 | 17 m | 40,000 | 38,672 | 4,332, from 3 to 56 m |
 | 2 | 56 m | 10,000 | 9,174 | none: the panes are dark and closed |
 | 3 | 145 m, to 900 m | none was set | 2,336 | none |
 
@@ -103,12 +108,12 @@ Everything here is made by our own code: no model, picture, font or drawing from
 
 - Not measured on a phone, neither time nor memory. Two things cost the graphics chip more than before: the panes are drawn from both
   sides, so from the seat the screen lies over most of the picture, and the painted surfaces read the mud picture up to twice more.
-- Lamps are always off: the game has no switch for them.
+- The truck's own lamps light only with the trial of evening and night.
 - The switches and knobs of the cab do not move. What is switched on shows on the screen and in the lamps between the dials.
 - The front shackles do not swing, and the anti-roll bars of the simulation are not drawn.
 - Dust has one colour everywhere. The game has no public value for the colour of the ground under a wheel.
-- Mud is a colour with a slope, not a thickness: it does not build up, crack or drip.
-- Lamps do not light the ground. No driver, no moving wipers, no damage.
+- Mud has a relief that catches the light, throws splashes behind the wheels and fades with distance, but the outline of the truck stays as it is: it does not build up, crack or drip.
+- No driver, no moving wipers, no damage.
 
 Build it again: menu **Offroad > Trial > Build the truck prototype**. Show it: **Offroad > Trial > Show the truck prototype when
 playing**. Any test runs with it when `+prototype` stands behind its name, such as `vehicle+prototype`.
