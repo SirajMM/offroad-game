@@ -278,7 +278,8 @@ namespace Offroad
                 if (i == 0) continue;
                 int before = side == 0 || side == 1 ? top - 1 : top - n;
                 bool turned = side == 0 || side == 3; // seen from outside
-                shape.Triangles.AddRange(turned ? new[] { before, top, low, before, low, low - 1 } : new[] { before, low, top, before, low - 1, low });
+                if (turned) LandMesh.Two(shape.Triangles, before, top, low, before, low, low - 1);
+                else LandMesh.Two(shape.Triangles, before, low, top, before, low - 1, low);
             }
         }
 

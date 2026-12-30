@@ -119,11 +119,18 @@ namespace Offroad
                 int i = z * (n + 1) + x;
                 // Split along the flatter diagonal, which keeps ridges smooth.
                 if (Shape.Flatter(vertices[i].y, vertices[i + 1].y, vertices[i + n + 1].y, vertices[i + n + 2].y))
-                    triangles.AddRange(new[] { i, i + n + 1, i + n + 2, i, i + n + 2, i + 1 });
+                    Two(triangles, i, i + n + 1, i + n + 2, i, i + n + 2, i + 1);
                 else
-                    triangles.AddRange(new[] { i, i + n + 1, i + 1, i + 1, i + n + 1, i + n + 2 });
+                    Two(triangles, i, i + n + 1, i + 1, i + 1, i + n + 1, i + n + 2);
             }
             return new Shape { Vertices = vertices, Normals = normals, Colors = colors, Triangles = triangles };
+        }
+
+        /// <summary>Two triangles, without an array for each pair: a square of the large land has a thousand of them.</summary>
+        internal static void Two(List<int> triangles, int a, int b, int c, int d, int e, int f)
+        {
+            triangles.Add(a); triangles.Add(b); triangles.Add(c);
+            triangles.Add(d); triangles.Add(e); triangles.Add(f);
         }
 
         private static void Piece(Transform root, Land land, Rect solid, Material material, int tx, int tz, bool fine, bool west, bool east, bool south, bool north)
