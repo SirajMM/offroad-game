@@ -61,7 +61,8 @@ The source does not say at which load the grip in our [list of grounds](../game.
 - **Stops in this table are with rear drive.** With all-wheel drive the loaded truck stops a little later instead, see [the next section](#shorter-or-longer-the-stop-of-the-loaded-truck).
 - **What a player notices:** a truck leaning on two or three wheels, or standing across a slope, lets go earlier. The empty truck climbs better than the loaded one, which it
   does not today.
-- **Driven with it on:** GRIPDRIVEN
+- **Driven with it on:** all four routes are driven and all eight jobs delivered, in the same whole seconds and for the same pay as without it. Only the strain on the cargo differs a little: fuel for the quarry 0.95 instead of
+  0.91 (damage begins at 1), radio parts 0.91 instead of 0.89, the others within 0.01. The autopilot drives far from the limit of grip, so this shows that nothing is broken, not what a fast player would feel.
 
 ### Shorter or longer: the stop of the loaded truck
 
