@@ -15,6 +15,7 @@ namespace Offroad
     {
         private const string Tyres = "tyres-395-85-r20", ShortAxles = "axles-7-49", StrongWinch = "winch-133";
 
+        private string _drove = ""; // how the short drives went
         private Garage Workplace => _screens.garage;
         private TruckController Driven => _screens.truck;
 
@@ -149,7 +150,7 @@ namespace Offroad
             _screens.setup.Use(SuspensionPreset.All[0]);
             yield return Measure((h, r) => (high, shorter) = (h, r));
             float expected = 7.49f / 6.5f * 0.55f / 0.588f;
-            Report("the simulation drives with them: more turns of the engine for the same way", ratio > 0f && Mathf.Abs(shorter / ratio / expected - 1f) < 0.02f, $"{ratio:0.0} and {shorter:0.0} rad/m, {shorter / ratio:0.000} times, by the descriptions {expected:0.000}");
+            Report("the simulation drives with them: more turns of the engine for the same way", ratio > 0f && Mathf.Abs(shorter / ratio / expected - 1f) < 0.02f, $"{ratio:0.0} and {shorter:0.0} rad/m, {shorter / ratio:0.000} times, by the descriptions {expected:0.000}; {_drove}");
             Report("and it stands higher", high - low > 0.028f && high - low < 0.048f, $"{(high - low) * 100f:0.0} cm");
             yield return Snap("34-driving-with-parts", false);
 
@@ -158,11 +159,27 @@ namespace Offroad
             yield return SwitchedOff(factory);
             yield return OnNewTruck();
             yield return GarageLayout();
+            yield return StartedAnew(factory);
         }
 
-        /// <summary>Height at rest, and turns of the engine for a metre of way in first gear, from a short drive on firm, flat ground.</summary>
+        /// <summary>A new game begins with the factory's truck, also with the trial on.</summary>
+        private IEnumerator StartedAnew(string factory)
+        {
+            string before = PartsOnDisk();
+            yield return Tap("Back");
+            yield return Tap(Texts.NewGame);
+            Screens old = _screens;
+            var finger = new MadeUpFinger(1).Down(At(_screens.NewGame.Hold.Area.Rect));
+            for (float until = Time.realtimeSinceStartup + 6f; old != null && Time.realtimeSinceStartup < until;) yield return null;
+            finger.Up();
+            if (old == null) yield return Rebuilt();
+            Report("a new game begins with the factory's truck", old == null && before == Tyres && Options.Is(Option.FitParts) && AsText(Workplace.Truck) == factory && PartsOnDisk() == "", $"before '{before}', then '{PartsOnDisk()}'; {Differ(AsText(Workplace.Truck), factory)}");
+        }
+
+        /// <summary>Height at rest, and turns of the engine for a metre of way in first gear, from a short drive on firm, flat ground with nothing on the bed.</summary>
         private IEnumerator Measure(Action<float, float> tell)
         {
+            _screens.setup.SetLogs(0);
             Stand(-45f, -20f);
             if (!_screens.input.Switches.Handbrake) _screens.input.SwitchParkBrake();
             yield return Drive(4f, 2f);
@@ -170,11 +187,15 @@ namespace Offroad
             _screens.input.SwitchParkBrake();
             var gas = new MadeUpFinger(1).Down(At(_screens.Display.Controls.Drive.Area.Rect, 0.5f, 0.5f));
             var seen = new List<float>();
+            var step = new WaitForFixedUpdate();
+            float fastest = 0f, least = 1e6f;
             for (float until = Time.time + 9f; Time.time < until;)
             {
-                yield return null;
+                yield return step;
                 Powertrain p = Driven.Powertrain;
                 float speed = Driven.Speed;
+                fastest = Mathf.Max(fastest, speed);
+                if (speed > 2f) least = Mathf.Min(least, Mathf.Abs(p.ClutchSlip));
                 if (speed > 2f && !p.Shifting && Mathf.Abs(p.ClutchSlip) < 15f) seen.Add(p.Rpm * Mathx.RpmToRadPerSec / speed / Driven.powertrain.Gears[p.Gear]);
             }
             gas.Up();
@@ -182,6 +203,7 @@ namespace Offroad
             _screens.input.SwitchParkBrake();
             yield return Drive(5f, 2f);
             seen.Sort();
+            _drove += $"{seen.Count} steps, up to {fastest:0.0} m/s, clutch slips at least {least:0} rpm; ";
             tell(height, seen.Count > 20 ? seen[seen.Count / 2] : 0f);
         }
 
