@@ -52,16 +52,28 @@ drawn room. Lattice towers, stone blocks and the coloured signs at the roads are
   the floor and land from the roof. The patch of sun lights what is round it, and the rest goes from wall to wall. **A stand-in, not a calculation of light:** how much comes back and how bright it is shown are judged by eye.
 - The colours are worked out when the light outside changes, the place of the patch of sun for each picture. Each point inside costs four panes worked out at once and, while the sun comes in, two more looks at the shadow.
 
-Corner beside the driver, brightness of 255 (measured in the editor by `truckmodel-cab`; "spread" is how far light and dark parts lie apart):
+Brightness of 255, before and now (measured in the editor by `truckmodel-cab`; "spread" is how far light and dark parts lie apart):
 
-| | Darkest twentieth, before | Now | Middle, before | Now | Spread, before | Now |
-|---|---|---|---|---|---|---|
-| Day | 10.2 | 9.6 | 42.1 | 53.7 | 1.46 | 1.87 |
-| Evening | 5.5 | 2.9 | 24.0 | 23.9 | 1.57 | 2.01 |
-| Rain | 14.0 | 6.0 | 44.9 | 35.5 | 1.68 | 2.47 |
-| Night | 0.0 | 0.0 | 2.7 | 4.5 | 2.96 | 3.63 |
+| | Seen from | Darkest twentieth | Middle | Spread |
+|---|---|---|---|---|
+| Day | the seat | 11.2 to 11.1 | 43.1 to 46.0 | 1.94 to 1.78 |
+| Day | the seat, to the corner | 11.2 to 10.0 | 44.0 to 53.9 | 1.40 to 1.87 |
+| Day | the dash, to the rear | 16.8 to 11.4 | 36.5 to 45.5 | 1.42 to 2.45 |
+| Evening | the seat | 6.9 to 8.2 | 24.6 to 26.1 | 1.97 to 1.88 |
+| Evening | the seat, to the corner | 5.5 to 3.6 | 24.0 to 26.5 | 1.57 to 1.90 |
+| Evening | the dash, to the rear | 4.4 to 3.3 | 20.8 to 22.9 | 1.88 to 1.91 |
+| Rain | the seat | 12.0 to 8.9 | 39.1 to 38.7 | 1.41 to 1.46 |
+| Rain | the seat, to the corner | 14.0 to 9.9 | 44.9 to 46.4 | 1.68 to 2.10 |
+| Rain | the dash, to the rear | 18.0 to 15.1 | 41.5 to 45.1 | 1.73 to 2.23 |
+| Night | the seat | 0.0 to 0.7 | 5.8 to 6.7 | 4.35 to 4.06 |
+| Night | the seat, to the corner | 0.0 to 0.0 | 2.7 to 4.5 | 2.96 to 3.63 |
+| Night | the dash, to the rear | 0.0 to 0.0 | 1.3 to 3.0 | 3.78 to 6.35 |
 
-**So it is less flat everywhere, and not brighter everywhere:** by day clearly better, in rain darker than before, in the evening the floor below the seats is close to black. From the seat itself the spread by day fell, from 1.92 to 1.74.
+- **Rain and evening:** a first version made the cab darker in rain (middle from the seat 39.1 to 32.0), because it had only the panes and lost what a closed sky gives from everywhere. Now `CabLight` works out how much of the light
+  outside is the sky's and how much the sun's. The more the sky gives, the more reaches every place evenly and the less comes straight from the panes. By day and at night this share is nought. The test fails when the middle in rain or
+  evening falls more than a tenth below the old value.
+- **Not solved:** the darkest places are still darker than before in rain and in the evening corner, most of all black floor, chrome rings and levers, which mirrored an open sky inside the cab before. From the seat the spread by day fell.
+
 **Still open:** the wall behind the seats is one even area; seats have no wrinkles or wear; nothing but the dials lights the cab at night.
 
 ## The far steps of the truck
