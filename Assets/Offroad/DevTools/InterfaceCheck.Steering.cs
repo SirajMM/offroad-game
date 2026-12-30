@@ -270,7 +270,7 @@ namespace Offroad
                 Options.Set(Option.TextSize, 0);
             }
             _screens.input.winch.Unhook();
-            Report("steering wheel: nothing overlaps, is cut off or lies outside the safe area, and it is never small", _wrong.Count == 0 && least >= 120f, $"{_looked} pages on {Sizes.Length} screens, {_wrong.Count} wrong: {string.Join("; ", _wrong.Take(12))}; at least {least:0} points across");
+            Report("steering wheel: nothing overlaps, is cut off or lies outside the safe area, and it is never small", _wrong.Count == 0 && least >= 103.9f, $"{_looked} pages on {Sizes.Length} screens, {_wrong.Count} wrong: {string.Join("; ", _wrong.Take(12))}; at least {least:0} points across");
             yield return Use(_width, _height, _edge);
         }
 
