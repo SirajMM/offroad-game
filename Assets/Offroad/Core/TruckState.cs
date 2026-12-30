@@ -66,6 +66,8 @@ namespace Offroad.Core
         public float ClutchTorque;
         /// <summary>The engine was dragged down until it stopped. Only on trial, <see cref="Powertrain.CanStall"/>.</summary>
         public bool Stalled;
+        /// <summary>The starter turns the stalled engine. Its speed is that of the starter then.</summary>
+        public bool Starting;
         public GearMode Mode;
         /// <summary>1 is the lowest forward gear.</summary>
         public int Gear;
