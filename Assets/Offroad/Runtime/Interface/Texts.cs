@@ -110,10 +110,10 @@ namespace Offroad
         public const string Tyres = "Tyres", TyresNote = "On trial. New: they give way over stones and logs";
         public const string TruckLook = "Truck", TruckNote = "On trial. New: more detail. It drives the same";
         public const string Rain = "Rain", RainNote = "On trial. To see and hear; it drives the same";
-        public const string DayTime = "Time of day", DayTimeNote = "On trial. The headlights come on by themselves";
+        public const string DayTime = "Time of day", DayTimeNote = "On trial. With headlights";
         public const string ForestLook = "Forest and ground", ForestNote = "On trial. New: plants, trees, wet roads. May run slowly";
         public const string Ruts = "Ruts", RutsNote = "On trial. On soft ground everywhere";
-        public const string LargeMap = "Map", LargeMapNote = "On trial. Large: 2 by 2 km, one job. Each keeps its own progress";
+        public const string LargeMap = "Map", LargeMapNote = "On trial. 2 by 2 km, own progress";
         public const string MapStays = "Not now: your progress could not be saved", OnUsualMap = "On the usual map only";
         public const string Letters = "Text size", LettersNote = "On every page and while driving";
         public const string Movement = "Movement", MovementNote = "The slow camera in the menu, and pages that fade";
