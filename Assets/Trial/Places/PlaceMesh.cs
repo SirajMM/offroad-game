@@ -63,10 +63,10 @@ namespace Offroad.Trial
         private void Quad(int a, int b, int c, int d) { Triangle(a, b, c); Triangle(a, c, d); }
 
         /// <summary>Four corners in a row round, with the picture laid on from u0, v0 (first corner) to u1, v1 (third).</summary>
-        public void Flat(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 facing, float u0, float v0, float u1, float v1, float wornAB = 0f, float wornCD = 0f)
+        public void Flat(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 facing, float u0, float v0, float u1, float v1, float wornAB = 0f, float wornCD = 0f, float shadeAB = 1f, float shadeCD = 1f)
         {
             float own = R(0f, 1f);
-            Quad(Corner(a, facing, u0, v0, own, wornAB), Corner(b, facing, u1, v0, own, wornAB), Corner(c, facing, u1, v1, own, wornCD), Corner(d, facing, u0, v1, own, wornCD));
+            Quad(Corner(a, facing, u0, v0, own, wornAB, shadeAB), Corner(b, facing, u1, v0, own, wornAB, shadeAB), Corner(c, facing, u1, v1, own, wornCD, shadeCD), Corner(d, facing, u0, v1, own, wornCD, shadeCD));
         }
 
         /// <summary>A standing board: a and b are its foot, and the picture runs from there up.</summary>

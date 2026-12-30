@@ -33,7 +33,7 @@ namespace Offroad
                 BoxCollider[] solid = Object.FindObjectsByType<BoxCollider>(FindObjectsSortMode.InstanceID).Where(b => b.name is "Hut" or "Drum" or "Crate" or "Log pile" && b.transform.parent != null && "Trial: " + b.transform.parent.name == g.name && Vector3.Distance(b.transform.parent.position, g.transform.position) < 0.01f).ToArray();
                 foreach (Vector3 p in Points(g, 0))
                 {
-                    if (p.y - g.transform.position.y > 1.9f) continue; // above it roof, gutter and lamp stand out, higher than the cab is wide; seen, not touched, as the roof of before
+                    if (p.y - g.transform.position.y > 1.9f || p.y < g.transform.position.y - 0.02f) continue; // above it roof, gutter and lamp stand out, higher than the cab is wide; seen, not touched, as the roof of before; nor what is in the ground
                     float off = solid.Length == 0 ? 0f : solid.Min(b => Vector3.Distance(p, b.ClosestPoint(p)));
                     if (off > most && !Board(g, p)) (most, where) = (off, $"{g.name} at {g.transform.InverseTransformPoint(p):0.00}");
                 }
@@ -70,7 +70,7 @@ namespace Offroad
             foreach ((int step, float away) in new[] { (1, 45f), (2, 110f) })
             {
                 Vector3 middle = depot.TransformPoint(5f, 1.4f, -1f), eye = middle + depot.TransformDirection(new Vector3(-1f, 0f, 0.25f)).normalized * away;
-                eye.y = Mathf.Max(eye.y, land.Height(eye.x, eye.z) + 2.4f);
+                eye.y = Mathf.Max(eye.y, land.Height(eye.x, eye.z) + (step == 2 ? 14f : 2.4f)); // over the firs
                 view.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(middle - eye));
                 float lens = view.fieldOfView;
                 view.fieldOfView = 1300f / away; // as if looked at through a glass: the place fills the picture

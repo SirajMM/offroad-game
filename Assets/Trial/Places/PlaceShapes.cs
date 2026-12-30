@@ -9,8 +9,8 @@ namespace Offroad.Trial
     /// </summary>
     internal static class PlaceShapes
     {
-        private static readonly Color Tarred = new Color(0.40f, 0.315f, 0.245f), Trim = new Color(0.60f, 0.565f, 0.49f), Raw = new Color(0.67f, 0.555f, 0.405f), Grey = new Color(0.53f, 0.485f, 0.42f),
-            Zinc = new Color(0.52f, 0.53f, 0.53f), Dark = new Color(0.12f, 0.11f, 0.10f), Iron = new Color(0.27f, 0.265f, 0.26f), Fieldstone = new Color(0.56f, 0.54f, 0.50f), Bark = new Color(0.80f, 0.75f, 0.70f), Cut = new Color(0.80f, 0.655f, 0.46f), Leaf = new Color(0.27f, 0.36f, 0.30f), Strap = new Color(0.70f, 0.40f, 0.12f);
+        private static readonly Color Tarred = new Color(0.335f, 0.262f, 0.205f), Trim = new Color(0.50f, 0.475f, 0.42f), Raw = new Color(0.545f, 0.450f, 0.335f), Grey = new Color(0.455f, 0.415f, 0.36f),
+            Zinc = new Color(0.52f, 0.53f, 0.53f), Dark = new Color(0.12f, 0.11f, 0.10f), Iron = new Color(0.27f, 0.265f, 0.26f), Fieldstone = new Color(0.47f, 0.455f, 0.43f), Bark = new Color(0.80f, 0.75f, 0.70f), Cut = new Color(0.68f, 0.555f, 0.40f), Leaf = new Color(0.27f, 0.36f, 0.30f), Strap = new Color(0.62f, 0.30f, 0.09f);
 
         private static float Smooth(float from, float to, float v) { v = Mathf.Clamp01((v - from) / (to - from)); return v * v * (3f - 2f * v); }
 
@@ -67,7 +67,16 @@ namespace Offroad.Trial
                             Vector3 c = wall + along * (to - 0.0015f) + Vector3.up * high + outward * out1, d = wall + along * (at + 0.0015f) + Vector3.up * high + outward * out1;
                             Vector3 facing = (outward + Vector3.up * 0.10f).normalized;
                             float times = step == 2 ? 4f : 1f;
-                            m.Flat(a, b, c, d, facing, u, v + 0.008f, u + (to - at) * 0.5f, v + 0.242f * times, 0.35f);
+                            if (step == 2) m.Flat(a, b, c, d, facing, u, v + 0.008f, u + (to - at) * 0.5f, v + 0.242f * times, 0.35f);
+                            else
+                            {
+                                // The upper third lies in the shade of the board above it.
+                                const float third = 0.80f;
+                                Vector3 e = Vector3.Lerp(b, c, third), f = Vector3.Lerp(a, d, third);
+                                float vm = Mathf.Lerp(v + 0.008f, v + 0.242f, third);
+                                m.Flat(a, b, e, f, facing, u, v + 0.008f, u + (to - at) * 0.5f, vm, 0.35f, 0f, 1f, 0.92f);
+                                m.Flat(f, e, c, d, facing, u, vm, u + (to - at) * 0.5f, v + 0.242f, 0f, 0f, 0.92f, 0.22f);
+                            }
                             if (step == 0) m.Flat(a, b, b - outward * out0, a - outward * out0, Vector3.down, u, v + 0.01f, u + (to - at) * 0.5f, v + 0.04f);
                             at = to;
                         }
@@ -125,7 +134,7 @@ namespace Offroad.Trial
                 for (int i = 0; i < sheets; i++)
                 {
                     float z0 = -verge + i * wide, lift = 0.012f + (i % 2) * 0.004f, longer = m.R(-0.012f, 0.018f), u = m.R(0f, 1f), v = m.R(0f, 1f);
-                    (m.Picture, m.Tint, m.Wear) = (PlacePictures.Sheet, m.Near(Zinc, 0.07f), m.R(0f, 0.28f));
+                    (m.Picture, m.Tint, m.Wear) = (PlacePictures.Sheet, m.Near(Zinc, 0.07f), m.R(0f, 0.16f));
                     void Strip(float a, float ha, float b, float hb)
                     {
                         Vector3 A = ridge + up * (lift + ha) + Vector3.forward * (z0 + a), B = ridge + up * (lift + hb) + Vector3.forward * (z0 + b), l = slope * (down + longer);
@@ -370,7 +379,7 @@ namespace Offroad.Trial
             // Sun and rain have taken the colour down.
             float grey = paint.r * 0.3f + paint.g * 0.59f + paint.b * 0.11f, old = m.R(0.20f, 0.45f), o = m.R(0f, 60f);
             m.Tint = m.Near(new Color(Mathf.Lerp(paint.r, grey, old) * 0.80f, Mathf.Lerp(paint.g, grey, old) * 0.80f, Mathf.Lerp(paint.b, grey, old) * 0.80f), 0.10f);
-            (m.Picture, m.Wear) = (PlacePictures.Sheet, m.R(0.16f, 0.42f));
+            (m.Picture, m.Wear) = (PlacePictures.Sheet, m.R(0.04f, 0.26f));
             if (step == 2) { m.Lathe(Vector3.zero, Vector3.up, new[] { new Vector2(r - 0.008f, -h), new Vector2(r - 0.008f, h), new Vector2(0f, h - 0.01f) }, 7); return; }
             float dentAt = m.R(0f, 6.28f), dentHigh = m.R(-0.25f, 0.25f), deep = m.R(0f, 1f) < 0.6f ? 0.022f : 0.004f;
             float Dent(float a, float y)

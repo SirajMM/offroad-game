@@ -96,11 +96,11 @@ Shader "Trial/Place"
                     if (picture == 0)
                     {
                         // Sawn wood: grain, cracks, the grey that sun and rain bring, most of it where it is worn.
-                        half age = saturate(0.25 + worn * 0.6 + (cloud.b - 0.42) * 1.3 + (own - 0.5) * 0.5);
+                        half age = saturate(0.35 + worn * 0.6 + (cloud.b - 0.42) * 0.5 + (own - 0.5) * 0.7);
                         half grey = dot(albedo, half3(0.3, 0.6, 0.1));
-                        albedo = lerp(albedo, grey * half3(1.25, 1.22, 1.16), age * 0.55) * (0.42 + 1.16 * fine.b);
+                        albedo = lerp(albedo, grey * half3(1.25, 1.22, 1.16), age * 0.55) * (0.30 + 1.30 * fine.b) * lerp(0.42, 1, smoothstep(0.15, 0.85, open));
                         albedo *= lerp(1, 0.30, fine.a);
-                        slope *= 0.75;
+                        slope *= 0.42;
                     }
                     else if (picture == 1)
                     {
@@ -113,7 +113,7 @@ Shader "Trial/Place"
                     else if (picture == 2)
                     {
                         // Sheet and painted steel: rust begins where it is worn and runs down from there.
-                        half eaten = fine.a * 0.95 + worn * 0.62 + (cloud.b - 0.42) * 0.50 - 0.02, rust = smoothstep(0.62, 0.80, eaten), stain = smoothstep(0.45, 0.72, eaten);
+                        half eaten = fine.a * 0.90 + worn * 0.55 + (cloud.b - 0.42) * 0.12 - 0.10, rust = smoothstep(0.62, 0.80, eaten), stain = smoothstep(0.45, 0.72, eaten);
                         albedo *= 0.62 + 0.76 * fine.b;
                         half dull = dot(albedo, half3(0.3, 0.6, 0.1));
                         albedo = lerp(albedo, half3(0.150, 0.085, 0.050) * (0.45 + 1.1 * fine.b), stain * 0.45);
@@ -127,7 +127,7 @@ Shader "Trial/Place"
                         // Painted by hand on boards. The grain shows through, and the paint goes first where the board is worn.
                         float2 grain = float2(i.uv.x * 0.45, i.uv.y * 0.9 + own);
                         half4 wood = SAMPLE_TEXTURE2D_ARRAY_GRAD(_Fine, sampler_Fine, grain, 0, uvX * float2(0.45, 0.9), uvY * float2(0.45, 0.9));
-                        half gone = smoothstep(0.52, 0.62, fine.b * 0.35 + wood.a * 0.7 + cloud.b * 0.6);
+                        half gone = smoothstep(0.50, 0.66, fine.b * 0.35 + wood.a * 0.7 + cloud.b * 0.35);
                         albedo = lerp(albedo, half3(0.62, 0.60, 0.53), fine.a) * (0.72 + 0.52 * wood.b);
                         albedo = lerp(albedo, half3(0.165, 0.140, 0.110) * (0.45 + 1.1 * wood.b), gone * 0.8);
                         slope = (wood.rg * 2 - 1) * 0.5;
@@ -139,7 +139,7 @@ Shader "Trial/Place"
                     half3 bark = SAMPLE_TEXTURE2D_GRAD(_Bark, sampler_Bark, i.uv, uvX, uvY).rgb;
                     slope = UnpackNormal(SAMPLE_TEXTURE2D_GRAD(_BarkBump, sampler_Bark, i.uv, uvX, uvY)).xy * 1.3;
                     // Where the tongs held it or another trunk scraped along, the bark is gone.
-                    half bare = smoothstep(0.66, 0.74, cloud.b * 0.75 + bark.g * 0.55 + worn * 0.35 + (own - 0.5) * 0.35);
+                    half bare = smoothstep(0.72, 0.84, cloud.b * 0.55 + bark.g * 0.85 + worn * 0.40 + (own - 0.5) * 0.35);
                     albedo *= bark * 0.95;
                     albedo = lerp(albedo, half3(0.27, 0.165, 0.085) * (0.55 + 2 * bark.g), bare);
                     slope *= 1 - 0.75 * bare;
@@ -157,7 +157,7 @@ Shader "Trial/Place"
                     half2 q = abs(i.uv * 2 - 1);
                     half curtain = smoothstep(0.55, 0.62, q.x + 0.04 * sin(i.uv.y * 9)), folds = 0.6 + 0.4 * sin(i.uv.x * 95);
                     albedo = lerp(half3(0.010, 0.011, 0.012), half3(0.085, 0.075, 0.060) * folds, curtain) + 0.018 * smoothstep(0.5, 1, max(q.x, q.y));
-                    glow = lerp(half3(1.0, 0.60, 0.26), half3(0.62, 0.33, 0.13) * folds, curtain) * (0.55 + 0.45 * i.uv.y) * 0.42 * _PlaceLamp.w;
+                    glow = lerp(half3(1.0, 0.60, 0.26), half3(0.62, 0.33, 0.13) * folds, curtain) * (0.55 + 0.45 * i.uv.y) * (0.40 + 0.60 * smoothstep(1.1, 0.1, length(i.uv - half2(0.38, 0.85)))) * 0.36 * _PlaceLamp.w;
                     smoothness = 0.94;
                     mirror = 0.05;
                 }
@@ -170,8 +170,10 @@ Shader "Trial/Place"
                 {
                     half splash = smoothstep(0.62, 0.0, high + (cloud.b - 0.42) * 0.55 + (cloud.a - 0.45) * 0.25) * 0.72;
                     albedo = lerp(albedo, half3(0.088, 0.064, 0.043) * (0.55 + 0.9 * cloud.b), splash);
-                    half moss = smoothstep(0.60, 0.82, cloud.b * 0.75 + cloud.a * 0.25 + 0.22 * saturate(n.y) + 0.16 * smoothstep(0.7, 0.1, high) - dot(n.xz, _MainLightPosition.xz) * 0.12 - metal * 0.12);
-                    albedo = lerp(albedo, half3(0.050, 0.064, 0.020) * (0.5 + 1.1 * cloud.b), moss * 0.62);
+                    half grain = dot(albedo, half3(0.3, 0.6, 0.1));
+                    // Only a green breath on wood and stone near the ground and on what faces up in the shade; none on steel.
+                    half moss = picture == 2 ? 0 : smoothstep(0.55, 1.05, cloud.b * 0.45 + cloud.a * 0.20 + 0.20 * saturate(n.y) + 0.42 * smoothstep(0.75, 0.05, high) - dot(n.xz, _MainLightPosition.xz) * 0.14) * saturate(1.3 - grain * 1.6);
+                    albedo = lerp(albedo, half3(0.050, 0.064, 0.020) * (0.5 + 1.1 * cloud.b), moss * 0.60);
                     smoothness *= 1 - 0.8 * max(splash, moss);
                     metal *= 1 - max(splash, moss);
                     open *= lerp(0.55, 1, smoothstep(-0.05, 0.45, high));
