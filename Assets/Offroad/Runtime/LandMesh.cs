@@ -18,17 +18,24 @@ namespace Offroad
             zone.land = land;
 
             int nx = Mathf.CeilToInt((land.MaxX - land.MinX) / Tile), nz = Mathf.CeilToInt((land.MaxZ - land.MinZ) / Tile);
-            var fine = new bool[nx, nz];
-            foreach (Route route in land.Routes)
-                for (int i = 0; i < route.Count; i++)
-                    foreach (float dx in new[] { -14f, 0f, 14f })
-                    foreach (float dz in new[] { -14f, 0f, 14f })
-                        fine[Mathf.Clamp((int)((route.X[i] + dx - land.MinX) / Tile), 0, nx - 1), Mathf.Clamp((int)((route.Z[i] + dz - land.MinZ) / Tile), 0, nz - 1)] = true;
+            bool[,] fine = NearRoutes(land, land.MinX, land.MinZ, Tile, nx, nz);
 
             bool Rough(int x, int z) => x < 0 || z < 0 || x >= nx || z >= nz || !fine[x, z];
             for (int z = 0; z < nz; z++)
             for (int x = 0; x < nx; x++)
                 Piece(root, land, solid, material, x, z, fine[x, z], Rough(x - 1, z), Rough(x + 1, z), Rough(x, z - 1), Rough(x, z + 1));
+        }
+
+        /// <summary>Which tiles have a route in them or beside them and so need the fine grid.</summary>
+        internal static bool[,] NearRoutes(Land land, float minX, float minZ, float tile, int nx, int nz)
+        {
+            var fine = new bool[nx, nz];
+            foreach (Route route in land.Routes)
+                for (int i = 0; i < route.Count; i++)
+                    foreach (float dx in new[] { -14f, 0f, 14f })
+                    foreach (float dz in new[] { -14f, 0f, 14f })
+                        fine[Mathf.Clamp((int)((route.X[i] + dx - minX) / tile), 0, nx - 1), Mathf.Clamp((int)((route.Z[i] + dz - minZ) / tile), 0, nz - 1)] = true;
+            return fine;
         }
 
         private static float Height(Land land, Rect solid, float x, float z, out Place place)
@@ -48,10 +55,19 @@ namespace Offroad
             Height(land, solid, x - Coarse, z, out _) - Height(land, solid, x + Coarse, z, out _), 2f * Coarse,
             Height(land, solid, x, z - Coarse, out _) - Height(land, solid, x, z + Coarse, out _)).normalized;
 
-        private static void Piece(Transform root, Land land, Rect solid, Material material, int tx, int tz, bool fine, bool west, bool east, bool south, bool north)
+        /// <summary>The numbers of a piece of land. Made without touching anything of Unity's, so that any thread can do it.</summary>
+        internal class Shape
         {
-            float step = fine ? Fine : Coarse, x0 = land.MinX + tx * Tile, z0 = land.MinZ + tz * Tile;
-            int n = Mathf.RoundToInt(Tile / step), wide = n + 3, every = Mathf.RoundToInt(Coarse / step);
+            public Vector3[] Vertices, Normals;
+            public Color[] Colors;
+            public List<int> Triangles;
+        }
+
+        /// <param name="west">Of a fine piece: there is a coarser one on this side.</param>
+        internal static Shape Make(Land land, Rect solid, float x0, float z0, float tile, float step, bool west, bool east, bool south, bool north)
+        {
+            bool fine = step < Coarse;
+            int n = Mathf.RoundToInt(tile / step), wide = n + 3, every = Mathf.RoundToInt(Coarse / step);
             var heights = new float[wide * wide];
             var colors = new Color[(n + 1) * (n + 1)];
             for (int z = -1; z <= n + 1; z++)
@@ -95,9 +111,16 @@ namespace Offroad
                 else
                     triangles.AddRange(new[] { i, i + n + 1, i + 1, i + 1, i + n + 1, i + n + 2 });
             }
-            if (triangles.Count == 0) return;
+            return new Shape { Vertices = vertices, Normals = normals, Colors = colors, Triangles = triangles };
+        }
 
-            var mesh = new Mesh { name = "Land", vertices = vertices, normals = normals, colors = colors, triangles = triangles.ToArray() };
+        private static void Piece(Transform root, Land land, Rect solid, Material material, int tx, int tz, bool fine, bool west, bool east, bool south, bool north)
+        {
+            float x0 = land.MinX + tx * Tile, z0 = land.MinZ + tz * Tile;
+            Shape shape = Make(land, solid, x0, z0, Tile, fine ? Fine : Coarse, west, east, south, north);
+            if (shape.Triangles.Count == 0) return;
+
+            var mesh = new Mesh { name = "Land", vertices = shape.Vertices, normals = shape.Normals, colors = shape.Colors, triangles = shape.Triangles.ToArray() };
             mesh.RecalculateBounds();
             var piece = new GameObject(fine ? "Land, fine" : "Land", typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));
             piece.transform.SetParent(root, false);

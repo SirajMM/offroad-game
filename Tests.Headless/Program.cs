@@ -520,6 +520,7 @@ internal static partial class Program
         ContentTests();
         CargoTests();
         WorkTests();
+        WorldTests();
         GroundTests();
 
         var spring = new SuspensionConfig();

@@ -1,0 +1,69 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using Offroad.Core;
+
+/// <summary>The large map on trial: which squares are wanted, and whether its land can be driven.</summary>
+internal static partial class Program
+{
+    private static void WorldTests()
+    {
+        var tree = new CellTree(-1024f, -944f, 32f, 7);
+        Check("the coarsest square is the whole map", tree.Width == 2048f && tree.FineWithin == 96f, $"{tree.Width:0} m, fine within {tree.FineWithin:0} m");
+
+        // Driven all over the map, also beside it: every place covered once, fine where the truck is, never too many.
+        var wanted = new List<CellId>();
+        var random = new Random(3);
+        bool once = true, fine = true;
+        int most = 0, changes = 0;
+        HashSet<CellId> before = null;
+        float x = -900f, z = -900f, heading = 0.6f;
+        for (int step = 0; step < 6000; step++)
+        {
+            heading += (float)(random.NextDouble() - 0.5) * 0.3f;
+            x += MathF.Sin(heading) * 4f; z += MathF.Cos(heading) * 4f;
+            if (MathF.Abs(x) > 1100f || MathF.Abs(z - 80f) > 1100f) heading += 1.5f;
+            tree.Choose(x, z, wanted);
+            float area = wanted.Sum(id => tree.Size(id.Level) * tree.Size(id.Level));
+            once &= area == 2048f * 2048f;
+            foreach (CellId id in wanted) fine &= id.Level == 0 || tree.Distance(id, x, z) >= tree.FineWithin;
+            most = Math.Max(most, wanted.Count);
+            var now = new HashSet<CellId>(wanted);
+            if (before != null) changes += now.Count(id => !before.Contains(id));
+            before = now;
+        }
+        bool apart = true;
+        for (int i = 0; i < wanted.Count; i++) for (int j = 0; j < i; j++) apart &= !wanted[i].Overlaps(wanted[j]);
+        Check("the squares cover the map exactly once, wherever the truck is", once && apart, "6000 places");
+        Check("near the truck all of them are fine", fine, "within 96 m");
+        Check("their number stays small", most < 250, $"at most {most}, {changes / 24f:0} new ones for each km");
+
+        // To and fro over a border.
+        var still = new CellTree(-1024f, -944f, 32f, 7);
+        still.Choose(0f, 0f, wanted);
+        int flips = 0;
+        HashSet<CellId> last = null;
+        for (int i = 0; i < 100; i++)
+        {
+            still.Choose(i % 2 == 0 ? -6f : 6f, 3f, wanted);
+            var now = new HashSet<CellId>(wanted);
+            if (i > 2 && !now.SetEquals(last)) flips++;
+            last = now;
+        }
+        Check("to and fro over a border loads nothing", flips == 0, "");
+        still.Choose(float.NaN, float.PositiveInfinity, wanted);
+        Check("nonsense does no harm", wanted.Count > 0 && still.At(float.NaN, 1e9f).Equals(new CellId(0, 0, 63)), $"{wanted.Count} squares");
+        Check("squares know who lies in whom", new CellId(0, 5, 6).Overlaps(new CellId(2, 1, 1)) && new CellId(2, 1, 1).Overlaps(new CellId(0, 5, 6)) && !new CellId(0, 8, 6).Overlaps(new CellId(2, 1, 1)) && !new CellId(0, 1, 0).Overlaps(new CellId(0, 0, 0)), "");
+
+        var watch = Stopwatch.StartNew();
+        Land land = Land.CreateWide(On.List);
+        double seconds = watch.Elapsed.TotalSeconds;
+        Route way = land.Routes[land.Routes.Length - 1];
+        Check("the large land can be made, and is large", land.MinX == -1024f && land.MaxX == 1024f && land.MinZ <= -944f && land.MaxZ >= 1104f, $"{land.MaxX - land.MinX:0} by {land.MaxZ - land.MinZ:0} m in {seconds:0.0} s");
+        Check("its long way can be driven", way.Length > 4000f && way.SteepestGrade() < 0.125f && way.SharpestBend() > 16f, $"{way.Length:0} m, at most {way.SteepestGrade() * 100f:0} % steep, sharpest bend {way.SharpestBend():0} m, up to {way.HighestPoint():0} m high");
+        bool real = true;
+        for (int i = 0; i < 4000; i++) { float h = land.Height((float)random.NextDouble() * 2048f - 1024f, (float)random.NextDouble() * 2048f - 944f); real &= h > -30f && h < 250f; }
+        Check("every place on it has a height", real, "4000 places");
+    }
+}

@@ -1,0 +1,312 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Threading.Tasks;
+using Offroad.Core;
+using UnityEngine;
+using Debug = UnityEngine.Debug;
+
+namespace Offroad
+{
+    /// <summary>
+    /// On trial, only in a test: shows a large land in squares that come and go round the truck. Their numbers and their colliders are made
+    /// by other threads; here only a little is handed over in each picture. How a square looks follows from its place alone, never from
+    /// what else is there or from where the truck came, so the wheels find the same ground every time. docs/plans/large-map.md.
+    /// </summary>
+    [DefaultExecutionOrder(-50)] // the ground is there before the truck looks for it
+    public class WorldStream : MonoBehaviour
+    {
+        private const float Smallest = 32f, Moved = 4f; // m
+        private const int Levels = 7, AtOnce = 3;       // threads
+        /// <summary>Ground this near to the truck has to be there, whatever it costs, m.</summary>
+        private const float Must = 14f;
+
+        private enum Stage { Waiting, Shaping, Shaped, Baking, Ready }
+
+        private class Cell
+        {
+            public CellId Id;
+            public Stage Stage;
+            public Task Work;
+            public LandMesh.Shape Shape;
+            public Mesh Mesh;
+            public Piece Piece;
+            public bool Wanted, Empty;
+        }
+
+        private class Piece
+        {
+            public GameObject Object;
+            public MeshRenderer Picture;
+            public MeshCollider Collider;
+            public Mesh Mesh;
+        }
+
+        public Land land;
+        public Rect solid;
+        public Material material;
+        public Transform follow;
+        /// <summary>Main thread time that may be used in one picture, ms. One square is always finished once it was begun.</summary>
+        public float budget = 1.5f;
+        /// <summary>For a test: what was loaded stays.</summary>
+        public bool keep;
+
+        private readonly Dictionary<CellId, Cell> _cells = new Dictionary<CellId, Cell>();
+        private readonly List<CellId> _wanted = new List<CellId>();
+        private readonly List<Cell> _open = new List<Cell>(), _gone = new List<Cell>();
+        private readonly Stack<Piece> _free = new Stack<Piece>();
+        private readonly Stopwatch _watch = new Stopwatch();
+        private CellTree _tree;
+        private bool[,] _fine;
+        private Vector3 _at;
+        private bool _chosen;
+
+        // For the test.
+        public int Pieces => _cells.Count;
+        public int Open => _open.Count;
+        /// <summary>Squares that had to be finished at once because the truck was there already.</summary>
+        public int Late { get; private set; }
+        public int Made { get; private set; }
+        /// <summary>The most time one picture took here, ms.</summary>
+        public float Worst { get; private set; }
+        public long Vertices { get { long sum = 0; foreach (Cell c in _cells.Values) if (c.Mesh != null) sum += c.Mesh.vertexCount; return sum; } }
+        public CellTree Tree => _tree;
+        public void ForgetWorst() => (Worst, Late, Made) = (0f, 0, 0);
+
+        public static WorldStream Begin(Land land, Rect solid, Material material, Transform follow)
+        {
+            var stream = new GameObject("Large land").AddComponent<WorldStream>();
+            stream.land = land;
+            stream.solid = solid;
+            stream.material = material;
+            stream.follow = follow;
+            stream.gameObject.AddComponent<SurfaceZone>().land = land;
+            stream._tree = new CellTree(-1024f, -944f, Smallest, Levels);
+            int count = 1 << (Levels - 1);
+            stream._fine = LandMesh.NearRoutes(land, -1024f, -944f, Smallest, count, count);
+            return stream;
+        }
+
+        /// <summary>Loads everything that is wanted now and comes back when it is there.</summary>
+        public void Finish()
+        {
+            Choose(true);
+            for (int i = _open.Count - 1; i >= 0; i--) Complete(_open[i]);
+            _open.RemoveAll(c => c.Stage == Stage.Ready);
+            Tidy();
+        }
+
+        private void FixedUpdate()
+        {
+            Vector3 p = follow.position;
+            Choose(false);
+            bool late = false;
+            foreach (float dx in new[] { -Must, Must })
+            foreach (float dz in new[] { -Must, Must })
+            {
+                if (!_cells.TryGetValue(_tree.At(p.x + dx, p.z + dz), out Cell cell) || cell.Stage == Stage.Ready) continue;
+                Complete(cell);
+                _open.Remove(cell);
+                Late++;
+                late = true;
+            }
+            if (late) Tidy();
+        }
+
+        private void Update()
+        {
+            _watch.Restart();
+            Choose(false);
+            bool changed = false;
+            int working = 0;
+            foreach (Cell c in _open) if (c.Work != null && !c.Work.IsCompleted) working++;
+            for (int i = 0; i < _open.Count; i++)
+            {
+                Cell cell = _open[i];
+                if (cell.Work != null && !cell.Work.IsCompleted) continue;
+                bool hands = cell.Stage == Stage.Shaping || cell.Stage == Stage.Baking || cell.Stage == Stage.Shaped; // something for this thread
+                if (hands && _watch.Elapsed.TotalMilliseconds > budget) continue;
+                if (cell.Stage != Stage.Baking && working >= AtOnce) continue;
+                Step(cell);
+                if (cell.Work != null) working++;
+                if (cell.Stage != Stage.Ready) continue;
+                _open.RemoveAt(i--);
+                changed = true;
+            }
+            if (changed) Tidy();
+            Worst = Mathf.Max(Worst, (float)_watch.Elapsed.TotalMilliseconds);
+        }
+
+        private void Choose(bool anyway)
+        {
+            Vector3 p = follow.position;
+            if (_chosen && !anyway && (p - _at).sqrMagnitude < Moved * Moved) return;
+            _chosen = true;
+            _at = p;
+            _tree.Choose(p.x, p.z, _wanted);
+            foreach (Cell cell in _cells.Values) cell.Wanted = false;
+            foreach (CellId id in _wanted)
+            {
+                if (_cells.TryGetValue(id, out Cell cell)) { cell.Wanted = true; continue; }
+                _cells[id] = cell = new Cell { Id = id, Wanted = true };
+                _open.Add(cell);
+            }
+            // Nobody waits for these any more. What a thread is busy with is thrown away when it is done.
+            for (int i = _open.Count - 1; i >= 0; i--)
+            {
+                Cell cell = _open[i];
+                if (cell.Wanted || (cell.Work != null && !cell.Work.IsCompleted)) continue;
+                _open.RemoveAt(i);
+                Drop(cell);
+            }
+            _open.Sort((a, b) => _tree.Distance(a.Id, p.x, p.z).CompareTo(_tree.Distance(b.Id, p.x, p.z)));
+            Tidy();
+        }
+
+        /// <summary>One step on the way of a square. Those for other threads are only begun.</summary>
+        private void Step(Cell cell)
+        {
+            if (cell.Work != null && cell.Work.IsFaulted) throw cell.Work.Exception;
+            cell.Work = null;
+            switch (cell.Stage)
+            {
+                case Stage.Waiting:
+                    cell.Stage = Stage.Shaping;
+                    cell.Work = Task.Run(() => Make(cell));
+                    break;
+                case Stage.Shaping:
+                case Stage.Shaped:
+                    Hand(cell);
+                    cell.Stage = Stage.Ready;
+                    if (cell.Id.Level > 0 || cell.Empty) { Made++; break; }
+                    cell.Stage = Stage.Baking;
+                    int mesh = cell.Mesh.GetInstanceID();
+                    cell.Work = Task.Run(() => Physics.BakeMesh(mesh, false));
+                    break;
+                case Stage.Baking:
+                    cell.Piece.Collider.sharedMesh = cell.Mesh;
+                    cell.Piece.Collider.enabled = true;
+                    cell.Stage = Stage.Ready;
+                    Made++;
+                    break;
+            }
+        }
+
+        private void Complete(Cell cell)
+        {
+            while (cell.Stage != Stage.Ready)
+            {
+                cell.Work?.Wait();
+                Step(cell);
+            }
+        }
+
+        private void Make(Cell cell)
+        {
+            CellId id = cell.Id;
+            (float x, float z) = _tree.Corner(id);
+            float size = _tree.Size(id.Level);
+            if (id.Level == 0)
+            {
+                bool Rough(int cx, int cz) => cx < 0 || cz < 0 || cx >= _fine.GetLength(0) || cz >= _fine.GetLength(1) || !_fine[cx, cz];
+                cell.Shape = LandMesh.Make(land, solid, x, z, size, _fine[id.X, id.Z] ? 1f : 4f, Rough(id.X - 1, id.Z), Rough(id.X + 1, id.Z), Rough(id.X, id.Z - 1), Rough(id.X, id.Z + 1));
+            }
+            else
+            {
+                float step = size / 16f;
+                cell.Shape = LandMesh.Make(land, solid, x, z, size, step, false, false, false, false);
+                Skirt(cell.Shape, 17, step * 0.6f);
+            }
+            cell.Empty = cell.Shape.Triangles.Count == 0;
+        }
+
+        /// <summary>A strip that hangs down from the edges, so that no gap shows beside a square of another coarseness.</summary>
+        private static void Skirt(LandMesh.Shape shape, int n, float down)
+        {
+            if (shape.Triangles.Count == 0) return;
+            int first = shape.Vertices.Length, count = 4 * n;
+            Array.Resize(ref shape.Vertices, first + count);
+            Array.Resize(ref shape.Normals, first + count);
+            Array.Resize(ref shape.Colors, first + count);
+            for (int side = 0; side < 4; side++)
+            for (int i = 0; i < n; i++)
+            {
+                int top = side == 0 ? i : side == 1 ? (n - 1) * n + i : side == 2 ? i * n : i * n + n - 1, low = first + side * n + i;
+                shape.Vertices[low] = shape.Vertices[top] + Vector3.down * down;
+                shape.Normals[low] = shape.Normals[top];
+                shape.Colors[low] = shape.Colors[top];
+                if (i == 0) continue;
+                int before = side == 0 || side == 1 ? top - 1 : top - n;
+                bool turned = side == 0 || side == 3; // seen from outside
+                shape.Triangles.AddRange(turned ? new[] { before, top, low, before, low, low - 1 } : new[] { before, low, top, before, low - 1, low });
+            }
+        }
+
+        private void Hand(Cell cell)
+        {
+            if (cell.Empty) { cell.Shape = null; return; }
+            Piece piece = _free.Count > 0 ? _free.Pop() : New();
+            (float x, float z) = _tree.Corner(cell.Id);
+            piece.Object.name = "Land " + cell.Id;
+            piece.Object.transform.localPosition = new Vector3(x, 0f, z);
+            Mesh mesh = piece.Mesh;
+            mesh.Clear();
+            mesh.SetVertices(cell.Shape.Vertices);
+            mesh.SetNormals(cell.Shape.Normals);
+            mesh.SetColors(cell.Shape.Colors);
+            mesh.SetTriangles(cell.Shape.Triangles, 0, true);
+            cell.Shape = null;
+            cell.Mesh = mesh;
+            cell.Piece = piece;
+        }
+
+        private Piece New()
+        {
+            var o = new GameObject("Land", typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));
+            o.transform.SetParent(transform, false);
+            var piece = new Piece { Object = o, Picture = o.GetComponent<MeshRenderer>(), Collider = o.GetComponent<MeshCollider>(), Mesh = new Mesh { name = "Land" } };
+            piece.Mesh.MarkDynamic();
+            piece.Picture.sharedMaterial = material;
+            piece.Picture.enabled = piece.Collider.enabled = false;
+            o.GetComponent<MeshFilter>().sharedMesh = piece.Mesh;
+            return piece;
+        }
+
+        /// <summary>A square that is not wanted any more stays until all that take its place are there; only then they are shown.</summary>
+        private void Tidy()
+        {
+            _gone.Clear();
+            foreach (Cell old in _cells.Values)
+            {
+                if (old.Wanted || old.Stage != Stage.Ready || keep) continue;
+                bool replaced = true;
+                foreach (CellId id in _wanted) if (id.Overlaps(old.Id) && _cells[id].Stage != Stage.Ready) { replaced = false; break; }
+                if (replaced) _gone.Add(old);
+            }
+            foreach (Cell old in _gone) Drop(old);
+            foreach (Cell cell in _cells.Values)
+            {
+                if (cell.Piece == null || cell.Stage != Stage.Ready) continue;
+                bool shown = true;
+                if (cell.Wanted) foreach (Cell other in _cells.Values) if (!other.Wanted && other.Stage == Stage.Ready && other.Id.Overlaps(cell.Id)) { shown = keep; break; }
+                if (cell.Piece.Picture.enabled != shown) cell.Piece.Picture.enabled = shown;
+            }
+        }
+
+        private void Drop(Cell cell)
+        {
+            _cells.Remove(cell.Id);
+            if (cell.Piece == null) return;
+            cell.Piece.Picture.enabled = cell.Piece.Collider.enabled = false;
+            cell.Piece.Collider.sharedMesh = null;
+            _free.Push(cell.Piece);
+        }
+
+        private void OnDestroy()
+        {
+            foreach (Cell cell in _cells.Values) try { cell.Work?.Wait(); } catch (AggregateException e) { Debug.LogException(e); }
+            foreach (Cell cell in _cells.Values) if (cell.Piece != null) Destroy(cell.Piece.Mesh);
+            foreach (Piece piece in _free) Destroy(piece.Mesh);
+        }
+    }
+}
