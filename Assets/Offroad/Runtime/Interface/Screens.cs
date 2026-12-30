@@ -86,8 +86,8 @@ namespace Offroad
         {
             // The scene ends, and its parts with it. What outlives it is put back.
             if (input != null) input.Back -= Back;
+            Options.Changed -= OptionsChanged; // also when the pages went first
             if (!On) return;
-            Options.Changed -= OptionsChanged;
             Notice.ShownElsewhere = false;
             PhoneQuality.On = true;
             Time.timeScale = 1f;
