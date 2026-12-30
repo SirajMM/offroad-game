@@ -30,7 +30,7 @@ namespace Offroad
                 RenderTexture.active = null;
                 return copy.GetPixels32();
             }
-            const int few = 60;
+            const int few = 30;
             int most = 0, mostAt = 0, seen = 0, all = land.Routes.Length * places;
             double sum = 0;
             var middle = new double[3];
@@ -48,7 +48,7 @@ namespace Offroad
                 for (int way = 0; way < 4; way++) // the first only lets everything settle at the new place; the last has sheets that are too narrow
                 {
                     Grove.Whole = Grove.AnyOrder = way < 2;
-                    Grove.Narrower = way == 3 ? 0.7f : 1f;
+                    Grove.Narrower = way == 3 ? 0.5f : 1f;
                     yield return null;
                     ground.Draw();
                     taken[way] = Now();

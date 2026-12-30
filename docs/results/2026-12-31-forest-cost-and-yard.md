@@ -1,4 +1,4 @@
-# Trial: the yard of the depot, and a forest that costs less for the same picture
+# Trial: the yard of the depot, and less work for the same forest
 
 31 December 2026, branch `trial/night-picture`. Trials, off by default. **Nothing here was measured on a phone.** It goes on from
 [banks, shade, grass and mud holes](2026-12-30-forest-banks-and-light.md).
@@ -12,14 +12,15 @@
 
 Colour and plants only. Ground, colliders and grip are the ones of before.
 
-## What costs less
+## Less work for the forest
 
-| Change | What it saves, counted | The same picture? |
+| Change | What it leaves out, counted | The same picture? |
 |---|---|---|
 | **Far trees on narrow sheets.** From about 41 m a tree is one picture of itself on an upright sheet. Most of the sheet was empty and was read only to be thrown away. Now it follows the outline of its kind, with a little room for the small copies of the picture | 35 % of the points of all far trees; 8 triangles a tree instead of 2 | At most 17 of 625,320 points differ, at 48 places along all roads (`ground-sheets`) |
 | **Near trees first,** new forest: sorted again when the camera has gone 4 m, without garbage | Points of trees behind trees; how many was not counted | In the same comparison |
 
-No plant was left out and nothing is seen less far. FARTIME
+No plant was left out and nothing is seen less far. **But the computer is not faster for it:** at 12 places a picture of 1158 x 540 takes 11.08 ms as before, 10.89 with near trees first and 11.02 with narrow sheets as well (middle of seven
+rounds by turns). That is within what two runs differ by. A phone has far less room for painting points, so it may show there; if it does not, both should go out again.
 
 **Tried and taken out again:** drawing the near squares of the forest first on the large map. The picture is the same to the point, but at three places and two levels of detail it took between 1.2 % less and 1.1 % more time
 on the computer (nine rounds by turns, 22.1 to 27.5 ms a picture). That is no gain, so the code is as it was.
