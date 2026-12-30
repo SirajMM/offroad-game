@@ -49,7 +49,7 @@ namespace Offroad
             public string Text => $"{Clock:0} s, folded up to {Fold:0} degrees, trailer leaning up to {Lean:0} and climbing up to {Nose:0}, its wheels up to {Beside:0.0} m beside the road, those of the truck {Truck:0.0} m, {Slow:0} s slower than walking";
         }
 
-        /// <param name="what">Nothing for all of it; else "room", "roads", "jobs", "road1" to "road4" or "job1" to "job8", several with a plus.</param>
+        /// <param name="what">Nothing for all of it; else "room", "roads", "jobs", "sand", "road1" to "road4" or "job1" to "job8", several with a plus.</param>
         public static IEnumerator Run(DriveCheck check, string what)
         {
             _check = check;
@@ -62,7 +62,6 @@ namespace Offroad
             Options.Keys = "TowTest.";
             Options.Set(Option.Trailer, 2);
             yield return null;
-            _truck.GetComponent<TruckSetup>().Use(SuspensionPreset.All[0]);
             _truck.GetComponent<TruckSetup>().SetLogs(0);
             _bumps = Trailer.gameObject.AddComponent<KnockWatch>();
             string[] parts = what == "" ? new[] { "room", "roads", "jobs" } : what.Split('+');
@@ -72,6 +71,7 @@ namespace Offroad
             for (int i = 0; i < _land.Routes.Length; i++)
                 if (parts.Contains("roads") || parts.Contains("road" + (i + 1)))
                     foreach (int way in new[] { 1, -1 }) yield return Road(i, way);
+            if (parts.Contains("sand")) yield return Sand();
             for (int i = 0; i < _run.jobs.All.Length; i++)
                 if (parts.Contains("jobs") || parts.Contains("job" + (i + 1))) yield return Whole(i);
             Time.timeScale = 1f;
@@ -152,6 +152,9 @@ namespace Offroad
             _check.TakePicture(name, middle + new Vector3(0f, 26f, -10f), middle);
         }
 
+        /// <summary>What a player would set for this ground, as in <see cref="DriveCheck"/>.</summary>
+        private static void Prepare(Ground ground) => _truck.GetComponent<TruckSetup>().Use(SuspensionPreset.All[ground == Ground.Rock ? 2 : ground == Ground.Sand ? 3 : 0]);
+
         // The roads
 
         /// <summary>From end to end with what the heaviest job brings there. Who comes out at the other end never has to turn round.</summary>
@@ -160,6 +163,7 @@ namespace Offroad
             Route road = _land.Routes[number];
             float load = _run.jobs.All.Where(j => (j.From.Route == number || j.To.Route == number) && j.Cargo.Mass <= Trailer.spec.MostLoad).Max(j => j.Cargo.Mass), begin = way > 0 ? 2f : road.Length - 2f; // the trailer still on the flat field
             road.Sample(begin, out float x, out _, out float z, out float dx, out float dz);
+            Prepare(road.Ground);
             yield return Stand(x, z, Mathf.Atan2(dx * way, dz * way) * Mathf.Rad2Deg);
             Trailer.SetLoad(load);
             yield return Hold(2f);
@@ -178,11 +182,48 @@ namespace Offroad
             Trailer.SetLoad(0f);
         }
 
+        /// <summary>How far truck and trailer get up the sand by their load and their air, both ways. The same load on the truck beside it, with the trailer empty behind and without one.</summary>
+        private static IEnumerator Sand()
+        {
+            int number = Array.FindIndex(_land.Routes, r => r.Ground == Ground.Sand);
+            Route road = _land.Routes[number];
+            foreach (int way in new[] { 1, -1 })
+                foreach ((int preset, float behind, float on, bool tows) in new[] { (0, 0f, 0f, true), (3, 0f, 0f, true), (3, 1600f, 0f, true), (3, 3200f, 0f, true), (3, 0f, 3200f, true), (3, 0f, 3200f, false) })
+                {
+                    float begin = way > 0 ? 2f : road.Length - 2f;
+                    road.Sample(begin, out float x, out _, out float z, out float dx, out float dz);
+                    _truck.GetComponent<TruckSetup>().Use(SuspensionPreset.All[preset]);
+                    yield return Stand(x, z, Mathf.Atan2(dx * way, dz * way) * Mathf.Rad2Deg);
+                    if (!tows) { Trailer.Uncouple(); Trailer.PutDown(new Vector3(-50f, 0f, 150f), 0f); }
+                    Trailer.SetLoad(behind);
+                    _truck.load = on;
+                    yield return Hold(2f);
+                    JobPilot pilot = Pilot(_run.jobs.Stops.First(s => s.Route < 0), way);
+                    float most = 0f;
+                    var step = new WaitForFixedUpdate();
+                    while (pilot.Clock < 400f && pilot.Stuck < 25f && most < road.Length - 8f)
+                    {
+                        pilot.Steer();
+                        yield return step;
+                        Vector3 p = _truck.transform.position;
+                        Place at = _land.At(p.x, p.z);
+                        if (at.Route == number && at.Road > 0f) most = Mathf.Max(most, way > 0 ? at.Along : road.Length - at.Along);
+                    }
+                    road.Sample(way > 0 ? most : road.Length - most, out _, out float y0, out _, out _, out _);
+                    road.Sample(way > 0 ? most + 6f : road.Length - most - 6f, out _, out float y1, out _, out _, out _);
+                    Debug.Log($"DRIVECHECK sand from its {(way > 0 ? "beginning" : "end")}, {SuspensionPreset.All[preset].Name} at {SuspensionPreset.All[preset].Pressure:0.0} bar, {(tows ? $"trailer with {behind:0} kg" : "no trailer")}, truck with {on:0} kg: came {most:0} of {road.Length:0} m in {pilot.Clock:0} s, {(y1 - y0) / 6f * 100f:0} % steep there");
+                    _truck.load = 0f;
+                }
+            Trailer.SetLoad(0f);
+        }
+
         // The jobs
 
         private static IEnumerator Whole(int number)
         {
             Job job = _run.jobs.All[number];
+            Ground[] on = new[] { job.From, job.To }.Where(p => p.Route >= 0).Select(p => _land.Routes[p.Route].Ground).ToArray();
+            Prepare(on.Contains(Ground.Sand) ? Ground.Sand : on.Contains(Ground.Rock) ? Ground.Rock : on[0]);
             yield return Stand(14f, -38f, 270f); // on the way round the field, looking at the depot
             _run.Take(job);
             var trips = new[] { new Trip(), new Trip(), new Trip() };
