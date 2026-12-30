@@ -21,7 +21,9 @@ namespace Offroad
         public bool OnTrailer { get; private set; }
 
         public readonly Delivery Delivery = new Delivery();
-        /// <summary>The way to the goal, from the truck. Two lists take turns: another one than before means that it was worked out anew. Do not keep it.</summary>
+        /// <summary>Where the way leads: to the goal, or first to the trailer that was left behind with the cargo. Null without a job.</summary>
+        public Stop Next => LeftBehind && _left != null ? _left : Delivery.Goal;
+        /// <summary>The way there, from the truck. Two lists take turns: another one than before means that it was worked out anew. Do not keep it.</summary>
         public List<Jobs.Way> Way { get; private set; }
         public float WayLength { get; private set; }
         /// <summary>A job was taken, went a stage further or ended, or the truck was put back up.</summary>
@@ -31,6 +33,7 @@ namespace Offroad
         private TrailerController _towed; // the one that was there in the last step
         private Vector3 _velocity;
         private float _quiet, _nextLook;
+        private Stop _left; // the trailer that was left behind with the cargo
         private int[] _best;
         private List<Jobs.Way> _way = new List<Jobs.Way>(), _spare = new List<Jobs.Way>();
 
@@ -219,9 +222,28 @@ namespace Offroad
             Vector3 p = truck.transform.position;
             Place place = land.At(p.x, p.z);
             (_way, _spare) = (_spare, _way);
-            jobs.Path(p.x, p.z, place.Road > 0f ? place.Route : -1, place.Along, Delivery.Goal, _way);
+            LookForTrailer();
+            int route = place.Road > 0f ? place.Route : -1;
+            jobs.Path(p.x, p.z, route, place.Along, Next, _way, route < 0 ? 0 : Ahead(land.Routes[route], place.Along));
             Way = _way;
             WayLength = Jobs.Length(_way);
+        }
+
+        /// <summary>A trailer that stands still is looked up once, so that this makes no garbage while it stands.</summary>
+        private void LookForTrailer()
+        {
+            if (!LeftBehind || Trailer == null) { _left = null; return; }
+            Vector3 at = Trailer.transform.position;
+            if (_left == null || Mathf.Abs(_left.X - at.x) + Mathf.Abs(_left.Z - at.z) > 1f) _left = new Stop(Texts.Trailer, at.x, at.z, land);
+        }
+
+        /// <summary>With a trailer on the hook nobody turns round on a road: 1 when it looks along the road, -1 when against it, 0 without one.</summary>
+        private int Ahead(Route road, float along)
+        {
+            if (Trailer == null || !Trailer.Locked) return 0;
+            road.Sample(along, out _, out _, out _, out float dx, out float dz);
+            Vector3 forward = truck.transform.forward;
+            return forward.x * dx + forward.z * dz > 0f ? 1 : -1;
         }
     }
 }
