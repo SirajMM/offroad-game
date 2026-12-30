@@ -78,9 +78,9 @@ namespace Offroad
 
         private string Main => Path.Combine(_folder, "progress.save");
 
-        private static readonly string[] Names = { "", "job", "stand", "again", "load", "winch", "changed", "two", "work", "old", "session", "restarts", "files", "cost", "slid", "bent", "joined", "towed" };
+        private static readonly string[] Names = { "", "job", "stand", "again", "load", "winch", "changed", "two", "work", "old", "session", "restarts", "files", "cost", "slid", "bent", "joined", "towed", "parked" };
 
-        /// <param name="part">One of job, stand, again, load, winch, changed, two, work, old, session, restarts, files, cost, slid, bent, joined, towed; everything when empty.</param>
+        /// <param name="part">One of job, stand, again, load, winch, changed, two, work, old, session, restarts, files, cost, slid, bent, joined, towed, parked; everything when empty.</param>
         public IEnumerator Run(string part)
         {
             if (!Names.Contains(part)) { _check.Report($"'save-{part}' is a part", false, "misspelled, or joined with another"); yield break; }
@@ -103,6 +103,7 @@ namespace Offroad
             if (part == "" || part == "bent") yield return Bent();
             if (part == "" || part == "joined") yield return Joined();
             if (part == "" || part == "towed") yield return Towed();
+            if (part == "" || part == "parked") yield return Parked();
             Time.timeScale = 1f;
             if (part == "" || part == "session") yield return Session();
             if (part == "" || part == "restarts") yield return Restarts();

@@ -215,6 +215,27 @@ namespace Offroad
         /// <summary>Straight below a hub, on the tread, in the world.</summary>
         public Vector3 Under(int wheel) => transform.TransformPoint(Mount(wheel)) - transform.up * (spec.Suspension.Travel - _compression[wheel] + spec.Tyre.Radius);
 
+        /// <summary>How far its nose points up, degrees.</summary>
+        public float NoseUp => Mathf.Asin(Mathf.Clamp(transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg;
+
+        /// <summary>
+        /// With its nose up further than this it falls onto its tail when nothing holds the ring: its weight is behind the middle of its
+        /// axles then, which carry the same through the rocker. Degrees.
+        /// </summary>
+        public float TipsAt
+        {
+            get
+            {
+                float ground = 0f;
+                for (int i = 0; i < _wheels.Length; i++) ground += transform.InverseTransformPoint(Under(i)).y / _wheels.Length;
+                Vector3 weight = _body.centerOfMass;
+                return Mathf.Atan2(weight.z, weight.y - ground) * Mathf.Rad2Deg;
+            }
+        }
+
+        /// <summary>It stands alone on its rear axle and its tail.</summary>
+        public bool OnItsTail => !Coupled && _wheels.Length == 4 && !_wheels[0].Grounded && !_wheels[1].Grounded && NoseUp > 5f;
+
         /// <summary>What it does to the truck at the hook in the last step, N, in the axes of the world.</summary>
         public Vector3 PullOnTruck => -CouplingForce;
 

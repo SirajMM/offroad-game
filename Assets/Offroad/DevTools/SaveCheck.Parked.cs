@@ -1,0 +1,117 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+using System.Collections;
+using System.Linq;
+using Offroad.Core;
+using UnityEngine;
+
+namespace Offroad
+{
+    /// <summary>On trial: the trailer let go with the cargo of a job on it. It stays, on the flat and on every road, also after a new start, and can be fetched again.</summary>
+    internal partial class SaveCheck
+    {
+        private IEnumerator Parked()
+        {
+            Options.Set(Option.Trailer, 2);
+            Fresh();
+            yield return Restart();
+            yield return Settle(1f);
+            FindBehind();
+            string told = "";
+            void Listen() => Object.FindFirstObjectByType<TrailerUse>().Tell += text => told = text;
+            Listen();
+
+            foreach ((string where, int road, float nose) in new[] { ("on the flat", -1, 0f), ("on the forest road, nose up", 0, 1f), ("on the ridge, nose up", 2, 1f), ("on the ridge, nose down", 2, -1f), ("on the climb of sand, nose down", 3, -1f), ("on the climb of sand, nose up", 3, 1f) })
+            {
+                Job job = _run.jobs.All.First(j => j.Cargo.Id == (road == 3 ? "rock-samples" : "logs"));
+                Find(road, nose, road == 3 && nose > 0f ? 99f : 8f, out float x, out float z, out float yaw, out float steep);
+                _run.GiveUp();
+                yield return Behind(x, z, yaw);
+                _run.Resume(job, true, 1f, 20f, 0, true);
+                yield return Settle(3f);
+                var use = Object.FindFirstObjectByType<TrailerUse>();
+                float up = _behind.NoseUp, tips = _behind.TipsAt;
+                told = "";
+                use.Press();
+                yield return Settle(6f);
+                if (road == 3 && nose > 0f)
+                {
+                    _check.Report($"{where} it would tip over, so it is not let go, and the player is told", _behind.Locked && told == Texts.TooSteep && up > tips - 2f, $"nose {up:0} degrees up, tips at {tips:0}: {told}");
+                    yield return Fallen(job, use);
+                    continue;
+                }
+                Vector3 place = _behind.Body.position;
+                Quaternion turn = _behind.Body.rotation;
+                yield return Settle(10f);
+                float crept = Vector3.Distance(place, _behind.Body.position);
+                _check.Report($"let go {where} it stays, with its cargo", !_behind.Coupled && told == Texts.TrailerOff && crept < 0.01f && !_behind.OnItsTail && _run.LeftBehind && OnlyOn(job), $"road {steep * 100f:0} % steep, nose {up:0} degrees up, tips at {tips:0}, moved {crept * 1000f:0.0} mm in 10 s");
+
+                // The truck drives off, the game ends, and it is all still there.
+                place = _behind.Body.position;
+                turn = _behind.Body.rotation;
+                yield return Put(-50f, 100f, 0f, 3f);
+                float whole = _run.Delivery.State.Condition;
+                _save.SaveNow();
+                yield return Restart();
+                Listen();
+                yield return Settle(4f);
+                FindBehind();
+                float away = Vector3.Distance(place, _behind.Body.position), turned = Quaternion.Angle(turn, _behind.Body.rotation);
+                Jobs.Way last = _run.Way[_run.Way.Count - 1];
+                float ends = Vector2.Distance(new Vector2(last.X, last.Z), new Vector2(place.x, place.z));
+                _check.Report($"after a new start it stands there {where}, with its cargo, and the way leads to it", !_behind.Coupled && away < MostMove && turned < MostTurn && _run.LeftBehind && OnlyOn(_run.Delivery.Job) && _run.Delivery.Job.Id == job.Id && Mathf.Abs(_run.Delivery.State.Condition - whole) < 1e-3f && ends < 3f,
+                    $"{away * 1000f:0.0} mm and {turned:0.00} degrees away, {_run.Delivery.State.Condition * 100f:0.0} % whole, the way ends {ends:0.0} m from it");
+            }
+            _run.GiveUp();
+            Options.Set(Option.Trailer, 0);
+            Fresh();
+            yield return Restart();
+        }
+
+        private bool OnlyOn(Job job) => _run.OnTrailer && _truck.load == 0f && Mathf.Abs(_behind.Load - job.Cargo.Mass) < 1f;
+
+        /// <summary>The steepest piece of a road where truck and trailer stand on one slope, no steeper than this, degrees.</summary>
+        private void Find(int road, float nose, float most, out float x, out float z, out float yaw, out float steep)
+        {
+            (x, z, yaw, steep) = (-50f, 60f, 0f, 0f);
+            if (road < 0) return;
+            Route r = _guide.land.Routes[road];
+            float best = -1f, at = 0f;
+            for (float along = 24f; along < r.Length - 24f; along += 1f)
+            {
+                float Grade(float a, float b) { r.Sample(a, out _, out float y0, out _, out _, out _); r.Sample(b, out _, out float y1, out _, out _, out _); return (y1 - y0) / (b - a); }
+                float a0 = Grade(along - 7f, along), a1 = Grade(along, along + 7f), least = Mathf.Min(Mathf.Abs(a0), Mathf.Abs(a1));
+                if (a0 * a1 <= 0f || least <= best || Mathf.Atan(Mathf.Max(Mathf.Abs(a0), Mathf.Abs(a1))) * Mathf.Rad2Deg > most) continue;
+                (best, at) = (least, a1 > 0f ? along : -along);
+            }
+            r.Sample(Mathf.Abs(at), out x, out _, out z, out float dx, out float dz);
+            float way = Mathf.Sign(at) * nose; // along the road, or against it
+            (yaw, steep) = (Mathf.Atan2(dx * way, dz * way) * Mathf.Rad2Deg, best);
+        }
+
+        /// <summary>Truck with the trailer on its hook, the middle of both here.</summary>
+        private IEnumerator Behind(float x, float z, float yaw)
+        {
+            _behind.Uncouple();
+            _behind.PutDown(new Vector3(-40f, 0f, 150f), 0f);
+            Vector3 ahead = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * 4.2f;
+            yield return Put(x + ahead.x, z + ahead.z, yaw, 4f, true);
+            _behind.StandBehind(_truck, TrailerBuilder.Hitch, 0.05f);
+            _behind.Couple(_truck, TrailerBuilder.Hitch);
+            yield return Settle(4f);
+            if (!_behind.Locked) _check.Report("the trailer hangs on the hook", false, $"at {x:0} {z:0}, {_behind.Gap:0.00} m");
+        }
+
+        /// <summary>RECOVER on a slope: the truck comes off the loaded trailer, which falls onto its tail. One press puts it upright and onto the hook.</summary>
+        private IEnumerator Fallen(Job job, TrailerUse use)
+        {
+            _input.Recover();
+            yield return Settle(5f);
+            bool tail = _behind.OnItsTail;
+            float before = _run.Delivery.State == null ? 0f : _run.Delivery.State.Condition;
+            TrailerUse.Offer offer = use.Now;
+            for (int i = 0; i < 2 && !_behind.Coupled; i++) { use.Press(); yield return Settle(4f); }
+            _check.Report("recovered on the steepest climb the truck comes off, and the trailer is brought back onto the hook with its cargo", tail && offer == TrailerUse.Offer.StandUp && _behind.Locked && OnlyOn(job) && before > 0.5f, $"on its tail {tail}, offered {offer}, {before * 100f:0} % whole, hook {_behind.Gap:0.00} m");
+        }
+    }
+}
+#endif
