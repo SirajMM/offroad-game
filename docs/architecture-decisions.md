@@ -366,3 +366,8 @@ Price: a step takes 0.1 to 0.14 ms longer in the editor, 0.08 to 0.09 ms on a Ga
 | The set depths of today, with more shares set by hand | Cheapest, but nothing says what a new truck, load or pressure should do |
 | The same formula at each point of the tread in every step | Needed once earth is pushed aside. The trial found the contact in mud too coarse for it, and it costs a power for each point |
 | Soil as particles, or worked out on the graphics chip | Far beyond a phone for six wheels, and phones differ in rounding |
+
+## 34. Trees between camera and truck are left out point by point
+
+**On trial, switched off.** 30 December 2026, for C10. The needle shader leaves out the points of a tree that would hide the truck; the few trees that can be in the way get a material for it. Unity's
+[cross-fade](https://docs.unity3d.com/6000.0/Documentation/Manual/class-LODGroup.html) fades whole trees only, and see-through needles would need sorting. [All ways, figures and what is open](plans/clear-view.md).

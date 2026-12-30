@@ -18,6 +18,7 @@ namespace Offroad
         public const string Starting = "Trial.ForestStarting";
         private Trial.GroundLook _ground;
         private Trial.Daylight _day;
+        private Trial.ClearView _clear;
         private TruckCamera _view;
         private TruckSoundSource _voice;
         private AirSoundSource _air;
@@ -98,6 +99,7 @@ namespace Offroad
             _shown = shown;
             var view = Camera.main != null ? Camera.main.GetComponent<TruckCamera>() : null;
             if (view != null && shown == (view.Eyes == null)) view.Eyes = shown ? new Vector3(-0.52f, 1.80f, 0.84f) : (Vector3?)null; // the seat of the new truck; today's has none
+            if (_clear != null) _clear.Show(false); // before the forest changes what the firs wear
             bool forest = Options.Is(Option.NewForest);
             var effects = FindFirstObjectByType<WheelEffects>();
             if (effects != null) effects.ByGround = forest ? effects.ByGround ?? new GroundSpray(FindFirstObjectByType<RouteMap>().land.Grounds) : null;
@@ -108,6 +110,11 @@ namespace Offroad
                 _ground = Trial.GroundLook.Begin(truck, FindFirstObjectByType<RouteMap>().land, FindFirstObjectByType<DeliveryRun>().jobs, look);
             }
             if (_ground != null && forest != (_ground.Shown != Trial.GroundPart.None)) _ground.Show(forest ? Trial.GroundPart.All : Trial.GroundPart.None);
+            if (view != null && Options.Is(Option.ClearView))
+            {
+                if (_clear == null) _clear = Trial.ClearView.Begin(view, look);
+                _clear.Show(true);
+            }
             // After the ground, which sets the haze anew.
             var time = (Trial.DayTime)Options.Get(Option.DayTime);
             bool rain = Options.Is(Option.Rain);

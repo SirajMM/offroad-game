@@ -54,6 +54,7 @@ Shader "Trial/Tree"
             #pragma multi_compile_local _ _WOOD _FAR
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fog
+            #include "../../View/Shaders/TrialClear.hlsl"
             struct Seen
             {
                 float4 positionCS : SV_POSITION;
@@ -142,6 +143,9 @@ Shader "Trial/Tree"
 
             half4 Frag(Seen i) : SV_Target
             {
+                #if !defined(_FAR)
+                ClearView(i.positionWS, i.positionCS.xy);
+                #endif
                 #if defined(_WOOD)
                 half noise = Turnover(i.soft.r, i.positionCS.xy);
                 clip(min(noise - i.soft.a, i.sun.a - noise));

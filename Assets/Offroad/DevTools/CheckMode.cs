@@ -22,6 +22,8 @@ namespace Offroad
         /// <summary>With "axles-" they stand on solid axles too, <see cref="TruckController.SolidAxles"/>.</summary>
         public static bool Solid { get; private set; }
         public static bool Soil { get; private set; }
+        /// <summary>With "clear-" before all of that, trees give way in the picture, <see cref="Trial.ClearView"/>.</summary>
+        public static bool Clear { get; private set; }
 
         // With "ruts-" before all of that, the wheels leave ruts on the routes: RouteRuts.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -40,6 +42,8 @@ namespace Offroad
             TyreTrial.Wanted = false; // a test chooses the tyres itself
             RouteRuts.Wanted = false;
             const string giving = "giving-", solid = "axles-", ruts = "ruts-", soil = "soil-";
+            Clear = Parts.StartsWith("clear-");
+            if (Clear) Parts = Parts.Substring(6);
             // "soil-" is ruts in measured soils, TruckController.SoilGrounds.
             Soil = Parts.StartsWith(soil);
             if (Soil || Parts.StartsWith(ruts))

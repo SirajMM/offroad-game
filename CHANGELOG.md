@@ -4,6 +4,9 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **Trees give way where they hide the truck, on trial and switched off** (part of C10). A line in the settings of development builds. Only the picture changes: the tree keeps its body, its shadow and its use for
+  the winch. Trunks no longer pull the camera close. Not measured on a phone.
+- **Fixed, in test builds only:** truck and air were heard twice since two branches were joined on 30 December. Not in `main`.
 - **Evening, night, headlights and rain, on trial and switched off** (first step of C2, C11, D5 and E4). Two lines in the settings of development builds. At night the beams light the road and the
   dials are lit from behind; rain falls round the truck, wets ground and paint, and is heard on the roof of the cab. For eye and ear only, the truck drives the same. Not measured on a phone.
 - **Sinking by load and air pressure, on trial and switched off** (first step of A14, rest of A9). In sand, wet earth, grass and mud the wheels sink as published measurements of soils say; less air

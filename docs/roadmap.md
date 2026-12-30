@@ -124,7 +124,7 @@ fixes: simpler far trees and mud, resolution that adapts, buttons for several fi
 | C7 | **(N)** Materials for paint, glass, rubber, rust and wood, physically based | Partly | C3 |
 | C8 | **(N)** Dirt and water on the truck, where the simulation puts them | Partly: dirt | 0.12 |
 | C9 | **(N)** Light, reflections and shadows | Partly: sun, shadows to 45 m | T4, T11 |
-| C10 | **(N)** Cameras: behind, cab, wheel, winch, garage | Partly: behind; wheel in development builds; the cab waits for C6 | - |
+| C10 | **(N)** Cameras: behind, cab, wheel, winch, garage | Partly: behind; wheel in development builds; the cab waits for C6. On trial, off: [trees that hide the truck give way](plans/clear-view.md) | - |
 | C11 | **(N)** Haze, fog, rain, falling snow, drops on the lens | On trial, off: haze and [rain](plans/daylight-and-rain.md) | D5, T11 |
 
 ### D. Terrain and environment

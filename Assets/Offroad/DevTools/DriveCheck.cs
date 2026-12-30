@@ -89,6 +89,7 @@ namespace Offroad
                 RutCheck.BeforePicture = ground.Draw;
                 parts = "tracks";
             }
+            if (CheckMode.Clear) { Trial.ClearView.Begin(Camera.main.GetComponent<TruckCamera>(), FindFirstObjectByType<TestTrack>().look).Show(true); Report("trees give way in this run", true, ""); }
             if (CheckMode.Soil) Report("the wheels stand in measured soils in this run", _truck != null && _truck.SoilGrounds != null, "");
             if (parts == "soil") { yield return SoilCheck.Run(this); Finish(); yield break; }
             if (parts == "tracks") { yield return RutCheck.Run(this, _folder); Finish(); yield break; }
@@ -105,6 +106,7 @@ namespace Offroad
                 ViewCheck.BeforePicture = ground.Draw;
                 parts = "views";
             }
+            if (parts == "clear" || parts == "clear+new") { yield return ClearCheck.Run(this, _folder, parts == "clear+new"); Finish(); yield break; }
             if (parts == "views") { yield return ViewCheck.Run(this, _folder); Finish(); yield break; }
             if (parts.StartsWith("interface")) { yield return new InterfaceCheck(this, _folder).Run(parts.Substring(9).TrimStart('-')); Finish(); yield break; }
             if (parts == "air") { yield return AirCheck.Run(this); Finish(); yield break; }

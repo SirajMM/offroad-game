@@ -39,6 +39,7 @@ Shader "Trial/Fir"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fog
             #pragma multi_compile_instancing
+            #include "../../View/Shaders/TrialClear.hlsl"
             struct Seen
             {
                 float4 positionCS : SV_POSITION;
@@ -69,6 +70,7 @@ Shader "Trial/Fir"
 
             half4 Frag(Seen i) : SV_Target
             {
+                ClearView(i.positionWS, i.positionCS.xy);
                 half4 picture = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
                 #if !defined(_WOOD)
                 clip(picture.a - _Cutoff);

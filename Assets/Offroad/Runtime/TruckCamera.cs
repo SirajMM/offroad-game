@@ -37,6 +37,18 @@ namespace Offroad
         private bool _started;
         private readonly RaycastHit[] _hits = new RaycastHit[32];
 
+        /// <summary>Trunks give way in the picture, so the camera need not come closer for them; rocks and ground still stop it.</summary>
+        public bool ThroughTrees { get; set; }
+
+        /// <summary>Front and rear of what the picture is about: the truck, with the trailer when it counts. Half way up.</summary>
+        public (Vector3 Front, Vector3 Rear) Ends()
+        {
+            Vector3 up = Vector3.up * 1.2f, front = target.position + target.forward * 3f + up, rear = target.position - target.forward * 3f + up;
+            TrailerUse use = input != null ? input.trailer : null;
+            if (use != null && use.Now != TrailerUse.Offer.None) rear = use.Trailer.transform.position - use.Trailer.transform.forward * 2.5f + up;
+            return (front, rear);
+        }
+
         /// <summary>What is shown now.</summary>
         public View Now => _now;
         /// <summary>Its angle from top to bottom, degrees, for whoever hands the picture over to it.</summary>
@@ -120,7 +132,7 @@ namespace Offroad
             float reach = Length;
             // Layer 2 (Ignore Raycast) holds the truck itself.
             if (Physics.SphereCast(look, 0.3f, back, out RaycastHit hit, Length, ~(1 << 2), QueryTriggerInteraction.Ignore))
-                reach = Mathf.Max(2f, hit.rigidbody == null ? hit.distance : PastLoose(look, back));
+                reach = Mathf.Max(2f, Fast(hit) ? hit.distance : PastLoose(look, back));
             transform.SetPositionAndRotation(look + back * reach, rotation);
         }
 
@@ -142,13 +154,15 @@ namespace Offroad
             _more = Mathf.Lerp(_more, more, glide);
         }
 
+        private bool Fast(RaycastHit hit) => hit.rigidbody == null && !(ThroughTrees && hit.collider.TryGetComponent(out WinchAnchor tree) && tree.radius > 0f);
+
         /// <summary>How far it is to the first thing that stands fast. Lost cargo lies in the way for a moment; the camera does not flinch from it.</summary>
         private float PastLoose(Vector3 look, Vector3 back)
         {
             float free = Length;
             int count = Physics.SphereCastNonAlloc(look, 0.3f, back, _hits, Length, ~(1 << 2), QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
-                if (_hits[i].rigidbody == null && _hits[i].distance > 0f) free = Mathf.Min(free, _hits[i].distance); // 0: it was inside from the start, which counts for a single ray neither
+                if (Fast(_hits[i]) && _hits[i].distance > 0f) free = Mathf.Min(free, _hits[i].distance); // 0: it was inside from the start, which counts for a single ray neither
             return free;
         }
 
