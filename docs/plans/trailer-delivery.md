@@ -37,7 +37,7 @@ Test `save-towed`, on a computer. The truck is driven by pedals and wheel, with 
 | New start half way | Truck and trailer within 0.1 mm, same job, time and condition |
 | New start while unloading | Loaded again, nothing paid; then paid once |
 | Two more starts after the pay | Same money, one job done, trailer empty |
-| Truck hops at 6 m/s, then the trailer | Logs lose 0 %, then 43 % |
+| Truck hops at 6 m/s, then the trailer | Logs lose 0 %, then 42 % |
 
 The same test passes on a virtual phone.
 
@@ -128,8 +128,8 @@ from the land of today, without the banks round it:
 - **Quarry and radio station:** leave them as ways through.
 - **Drill site:** a round helps nothing as long as no loaded trailer gets up there. For that the climb would have to be longer: 14 to 17 % instead of 30, as on the other roads, so about twice as long. That is
   another road, not a small change.
-- Such a round changes the land for everybody, because it is built once and the drive of comparison is on it. It could only be on trial with a second land, built when the setting is on at the start. That is not worth it before the
-  owner has said whether the way back is wanted.
+- Such a round changes the land for everybody, and with it the checksum of the scene and the picture of the map. On trial it would need a second land, built when the setting is on at the start. That is not
+  worth it before the owner has said whether the way back is wanted.
 
 ## Letting it go
 
@@ -157,5 +157,5 @@ Not decided. On trial it is the trailer when it hangs on the hook, without a que
 4. **Pay.** Whether both beds together may carry two loads, and what that pays. Whether the time for the bonus should count the longer way with a trailer. Needs the owner.
 5. **A trailer left with cargo: built,** see above.
 6. **Switching the trailer off in the settings** while it carries: refused now.
-7. **A trailer where no truck gets** can only be fetched with the truck. One lost for good, down the slope of the ridge, comes back by a new game or by switching the setting off and on only when its place
-   makes no sense. A way to have it brought back, and what that costs, needs the owner.
+7. **A trailer where no truck gets,** down the slope of the ridge for instance, comes back only with a new game; a job whose cargo lies on it can be given up. A way to have it brought back, and what that
+   costs, needs the owner.
