@@ -145,6 +145,19 @@ internal static class DamageTests
         Pass(held, Standing(), 1200f);
         check("damage: it cools down, what is burnt stays", held.ClutchTemperature < 10f && held.Gearbox >= 0.5f, $"{held.ClutchTemperature:0} K after 20 min");
 
+        DamageModel other = New();
+        other.Harm = new TruckHarm { Springs = new[] { 0f, 1f, 0f, 0f, 0f, 0f }, Tyres = new[] { 0f, 1f, 0f, 0f, 0f, 0f } };
+        other.WheelsBreak = false;
+        SuspensionConfig springs = Springs;
+        bool quiet = other.Flat(1) == null && other.Low(1) == null && other.Bent(1) == 0f && other.Suspension(1, springs) == springs;
+        Wheel[] pressed = Standing();
+        foreach (Wheel w in pressed) w.Load = 30f * Usual;
+        for (int i = 0; i < 10; i++) other.Step(pressed, 1000f, 0f, 0f, Dt);
+        other.Knock(20f, KnockPlace.Front, 2);
+        check("damage: with other wheels than today's, springs and tyres neither break nor do anything, the engine still breaks", quiet && other.Spring(0) == 0f && other.Spring(2) == 0f && other.Tyre(0) == 0f && other.Engine == 1f, "");
+        other.WheelsBreak = true;
+        check("damage: and back on today's wheels, what they had is there again", other.Flat(1) != null && other.Bent(1) == 4f, "");
+
         DamageModel wet = New(), still = New();
         wet.Drown(Truck.Powertrain.MaxRpm);
         still.Drown(0f);

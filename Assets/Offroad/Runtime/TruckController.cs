@@ -63,7 +63,7 @@ namespace Offroad
         /// <summary>What the driver wants, set every frame. Anything may be handed in: what cannot be is made harmless here.</summary>
         public DriverInput Input { get => _input; set => _input = value.Checked(); }
         /// <summary>-1 left .. 1 right.</summary>
-        public float SteerInput { get => _steerInput; set => _steerInput = Mathx.Command(value); }
+        public float SteerInput { get => _steerInput; set => _steerInput = Driverless ? 0f : Mathx.Command(value); }
 
         /// <summary>Where the wheels leave ruts on the land, or null: then only the patches of mud keep them. Set by <see cref="RouteRuts"/>.</summary>
         public RutStore Ruts { get; set; }
@@ -216,6 +216,7 @@ namespace Offroad
             };
             for (int i = 0; i < _wheels.Length; i++)
                 _wheelStates[i] = Core.WheelState.Of(_wheels[i], tyre, Compression(i), _steerAngle[i], _contacts[i].Mud != null);
+            if (Driverless) SwitchOff();
         }
 
         /// <summary>Weight and balance with this much on the bed.</summary>
@@ -589,7 +590,8 @@ namespace Offroad
                 WheelOnGround.Feel(_body, _contacts[i], w, _given != null ? AgainstBody(i) : Vector3.zero);
             }
 
-            _powertrain.Step(_wheels, EngineDead || EngineBroken ? Rolling(Input) : Input, Speed, dt);
+            if (Driverless) RollAlone(dt);
+            else _powertrain.Step(_wheels, EngineDead || EngineBroken ? Rolling(Input) : Input, Speed, dt);
             Damage?.Step(_wheels, _powertrain.Rpm, _powertrain.ClutchSlip, _powertrain.ClutchLoad, dt);
 
             if (_beams != null) for (int a = 0; a < _beams.Length; a++) PushBeam(a, sprungMass, dt);

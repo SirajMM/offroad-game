@@ -32,6 +32,8 @@ namespace Offroad
                 if (_giving == value) return;
                 _giving = value;
                 if (_wheels == null) return;
+                if (Damage != null) Damage.WheelsBreak = !_giving;
+                foreach (Wheel w in _wheels) w.Own = null; // found anew in the next step
                 MakeGiving();
                 SetLoad(load);
                 Rest();

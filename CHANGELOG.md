@@ -10,6 +10,9 @@ Newest first. Tags in brackets.
 - **Each kind of content has a proposed limit for memory,** and a test that names what is above it. [Limits and figures](docs/performance.md#limits-for-each-kind).
 - **New places, on trial: logs on the truck and the trailer have sawn ends with year rings,** as in the pile they come from. They weigh and fall as before.
 - **Fixed, on trial: steady sinking stood on two pages of the settings.**
+- **The winch pulls the trailer, on trial** with the trailer of development builds: hook to its ring or its tail and winch it out of the mud or up a slope. The truck holds itself with its brakes, and slides when the ground does
+  not hold. Hooked to trees and posts the winch pulls as before. [How](docs/plans/winch-moving.md).
+- **A truck without a driver exists in a test:** it rolls, sinks, sleeps far from the player and wakes when somebody comes near, touches or pulls it. [What it is for](docs/plans/driverless-truck.md).
 - **Damage of the truck, on trial and switched off** (A10): blows, falls, an engine turned too fast, a clutch that slips for long and water in the engine break engine, clutch, springs and tyres, and the truck drives accordingly.
   No prices. A line in the settings of development builds; switching it off repairs all. [What breaks when](docs/plans/damage.md).
 - **Water on trial is truer** (A16): rear wheels run in the wake of the front ones, water goes along with the truck, the cab fills, and the place of the air intake is data. There is still no water in the game.

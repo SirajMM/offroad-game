@@ -105,10 +105,11 @@ namespace Offroad.Core
             for (int s = 0; s < steps; s++)
                 foreach (Wheel w in wheels)
                 {
-                    TyreModel.Step(tyre, w, h);
+                    TyreConfig its = w.Own ?? tyre; // a flat one has its own
+                    TyreModel.Step(its, w, h);
                     w.AngularSpeed -= w.StepLong * tyre.Radius / tyre.Inertia * h;
                     // Brakes and rolling resistance can stop a wheel but never turn it backwards.
-                    w.AngularSpeed = Mathx.MoveTowards(w.AngularSpeed, 0f, (brakeTorque + TyreModel.RollingTorque(tyre, w)) / tyre.Inertia * h);
+                    w.AngularSpeed = Mathx.MoveTowards(w.AngularSpeed, 0f, (brakeTorque + TyreModel.RollingTorque(its, w)) / tyre.Inertia * h);
                     w.ForceLong += (w.StepLong + w.StepGround) / steps;
                     w.ForceLat += w.StepLat / steps;
                 }

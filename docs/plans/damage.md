@@ -71,7 +71,8 @@ Part `damage`, 31 December 2026, on a computer, truck with all its logs for prac
 
 ## Limits
 
-- Springs and tyres count for today's wheels, not for the tyres that give way or solid axles on trial, and not for the trailer.
+- Springs and tyres count for today's wheels, not for the tyres that give way or solid axles on trial, and not for the trailer. With those on, springs, rods and tyres take no harm and what they had does nothing
+  (`DamageModel.WheelsBreak`, held by the test `damage`); engine and gearbox break as ever. Until 31 December a high load went on breaking tyres there, and the drivetrain felt a flat one that the ground did not.
 - The nearest wheel suffers from a blow only within 1.2 m of its middle.
 - An engine turned too fast by a slope needs a gearbox that holds the gear; the automatic one changes up before.
 - Nothing is seen of it: no dents, no smoke. A flat tyre keeps its round shape in the picture and stands up to 18 cm in the ground.
