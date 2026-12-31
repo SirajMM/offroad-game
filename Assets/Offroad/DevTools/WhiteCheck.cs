@@ -35,9 +35,13 @@ namespace Offroad
             float all = white[0];
             GroundLook ground = Object.FindFirstObjectByType<GroundLook>();
             check.Report("the new truck, the new ground and the night are there", Object.FindFirstObjectByType<TruckRig>() != null && ground != null && ground.Shown != GroundPart.None && Shader.GetGlobalVector("_LampWay").w > 0f, "");
+            Time.timeScale = 0f; // the same picture each time
+            Camera.main.GetComponent<TruckCamera>().enabled = false;
+            yield return null;
             yield return Points("as it is", null);
             check.Report("no point before the glow is too bright or not a number", _bad == 0, _worst);
             if (_bad > 0) yield return Whose();
+            Time.timeScale = 1f;
             check.Report("nothing glares at night with everything on trial at once", all <= Most, $"{all * 100f:0.00} % of the picture is white");
         }
 
