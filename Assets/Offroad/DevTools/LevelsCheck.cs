@@ -22,16 +22,16 @@ namespace Offroad
         private const float Settle = 1f, Measure = 5f;
 
         /// <summary>The usual level at 85 % is there twice, once by its name: the difference between the two is what chance does.</summary>
-        public static readonly FixedPicture.Way[] Ways =
+        public static readonly FixedPicture.PictureWay[] Ways =
         {
-            new FixedPicture.Way("SAVING", 0, PictureLevel.All[0].Highest),
-            new FixedPicture.Way("USUAL", 1, PictureLevel.All[1].Highest),
-            new FixedPicture.Way("FINE", 2, PictureLevel.All[2].Highest),
-            new FixedPicture.Way("65 %", 1, 0.65f),
-            new FixedPicture.Way("75 %", 1, 0.75f),
-            new FixedPicture.Way("85 %", 1, 0.85f),
-            new FixedPicture.Way("75 % with FSR", 1, 0.75f, filter: UpscalingFilterSelection.FSR),
-            new FixedPicture.Way("85 % with 4 samples", 1, 0.85f, smoothing: 4),
+            new FixedPicture.PictureWay("SAVING", 0, PictureLevel.All[0].Highest),
+            new FixedPicture.PictureWay("USUAL", 1, PictureLevel.All[1].Highest),
+            new FixedPicture.PictureWay("FINE", 2, PictureLevel.All[2].Highest),
+            new FixedPicture.PictureWay("65 %", 1, 0.65f),
+            new FixedPicture.PictureWay("75 %", 1, 0.75f),
+            new FixedPicture.PictureWay("85 %", 1, 0.85f),
+            new FixedPicture.PictureWay("75 % with FSR", 1, 0.75f, filter: UpscalingFilterSelection.FSR),
+            new FixedPicture.PictureWay("85 % with 4 samples", 1, 0.85f, smoothing: 4),
         };
 
         /// <summary>Which way comes at this turn. Each round begins with another one, or the first would always be drawn by a chip that has just rested.</summary>
@@ -62,7 +62,7 @@ namespace Offroad
                 for (int round = 0; round < Rounds; round++)
                     for (int turn = 0; turn < Ways.Length; turn++)
                     {
-                        FixedPicture.Way way = Ways[Turn(round, turn)];
+                        FixedPicture.PictureWay way = Ways[Turn(round, turn)];
                         picture.Use(way);
                         yield return new WaitForSecondsRealtime(settle);
                         meter.Restart();

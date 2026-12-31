@@ -9,14 +9,14 @@ namespace Offroad
     internal class FixedPicture
     {
         /// <summary>One way to draw. Nothing said about smoothing means what the level has.</summary>
-        public readonly struct Way
+        public readonly struct PictureWay
         {
             public readonly string Name;
             public readonly int Level, Smoothing;
             public readonly float Scale;
             public readonly UpscalingFilterSelection Filter;
 
-            public Way(string name, int level, float scale, int smoothing = 0, UpscalingFilterSelection filter = UpscalingFilterSelection.Auto)
+            public PictureWay(string name, int level, float scale, int smoothing = 0, UpscalingFilterSelection filter = UpscalingFilterSelection.Auto)
             {
                 Name = name;
                 Level = level;
@@ -37,7 +37,7 @@ namespace Offroad
             _detail = QualitySettings.lodBias / (Application.isMobilePlatform ? PictureLevel.All[Options.Get(Option.PictureLevel)].Detail : 1f);
         }
 
-        public void Use(Way way)
+        public void Use(PictureWay way)
         {
             PhoneQuality.On = false;
             PictureLevel.All[way.Level].Use(_pipeline, _detail);
@@ -53,7 +53,7 @@ namespace Offroad
             _pipeline.renderScale = scale;
         }
 
-        public bool Is(Way way) => Mathf.Approximately(_pipeline.renderScale, way.Scale) && _pipeline.msaaSampleCount == way.Smoothing && _pipeline.upscalingFilter == way.Filter
+        public bool Is(PictureWay way) => Mathf.Approximately(_pipeline.renderScale, way.Scale) && _pipeline.msaaSampleCount == way.Smoothing && _pipeline.upscalingFilter == way.Filter
             && Mathf.Approximately(_pipeline.shadowDistance, PictureLevel.All[way.Level].Shadows);
 
         /// <summary>The resolution that is really drawn, whoever chose it.</summary>

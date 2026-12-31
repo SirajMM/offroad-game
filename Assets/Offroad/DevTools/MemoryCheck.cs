@@ -27,12 +27,12 @@ namespace Offroad
         private const int Rounds = 2, Stops = 10;
         private const float Growth = 0.02f;
 
-        /// <summary>MB for each kind: PROPOSED. For the phone the flagship column of docs/plans/map-cells.md. For the computer, where textures are not packed as on a phone, what was
-        /// measured there on 31 December 2026 and room for as much again: it notices what is new, and says nothing about a phone.</summary>
+        /// <summary>MB for each kind: PROPOSED. For the phone the flagship column of docs/plans/map-cells.md. For the computer, where the editor
+        /// counts a texture about twice, what was measured there on 31 December 2026 and half as much again: it notices what is new, and says nothing about a phone.</summary>
         private static readonly (string Kind, float Computer, float Phone)[] Shares =
         {
-            (MemoryKinds.Squares, 40f, 25f), (MemoryKinds.Heights, 10f, 10f), (MemoryKinds.Ground, 90f, 90f), (MemoryKinds.Plants, 120f, 120f),
-            (MemoryKinds.Places, 60f, 60f), (MemoryKinds.Ruts, 40f, 25f), (MemoryKinds.Far, 10f, 10f), (MemoryKinds.Unknown, 5f, 5f),
+            (MemoryKinds.Squares, 25f, 25f), (MemoryKinds.Heights, 25f, 10f), (MemoryKinds.Ground, 50f, 90f), (MemoryKinds.Plants, 65f, 120f),
+            (MemoryKinds.Places, 35f, 60f), (MemoryKinds.Ruts, 32f, 25f), (MemoryKinds.Far, 5f, 10f), (MemoryKinds.Unknown, 3f, 5f),
         };
 
         public static IEnumerator Run(DriveCheck check, string folder)

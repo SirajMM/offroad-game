@@ -41,7 +41,7 @@ namespace Offroad
             foreach (Texture t in Resources.FindObjectsOfTypeAll<Texture>()) all.Add(Of(t, carried), $"{(t.name == "" ? $"picture without a name {t.width}x{t.height} {t.graphicsFormat}" : t.name)}, {t.width}x{t.height} {t.GetType().Name}", Profiler.GetRuntimeMemorySizeLong(t));
             foreach (Mesh m in Resources.FindObjectsOfTypeAll<Mesh>()) all.Add(far.Contains(m) ? Far : Of(m, carried), $"{(m.name == "" ? "shape without a name" : m.name)}, {m.vertexCount} points", Profiler.GetRuntimeMemorySizeLong(m));
             // One list of what was counted for all of them: the land is known to many and counts once.
-            var seen = new HashSet<object>(Same.One);
+            var seen = new HashSet<object>(ByReference.One);
             all.Add(Heights, "heights and index of roads", Held(land, seen));
             foreach (MonoBehaviour part in Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 switch (part)
@@ -143,7 +143,7 @@ namespace Offroad
         public static long Held(object root, HashSet<object> seen = null)
         {
             if (root == null) return 0;
-            seen ??= new HashSet<object>(Same.One);
+            seen ??= new HashSet<object>(ByReference.One);
             var open = new Stack<object>();
             open.Push(root);
             long sum = 0;
@@ -172,9 +172,9 @@ namespace Offroad
             return sum;
         }
 
-        private class Same : IEqualityComparer<object>
+        private class ByReference : IEqualityComparer<object>
         {
-            public static readonly Same One = new Same();
+            public static readonly ByReference One = new ByReference();
             bool IEqualityComparer<object>.Equals(object a, object b) => ReferenceEquals(a, b);
             int IEqualityComparer<object>.GetHashCode(object o) => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(o);
         }

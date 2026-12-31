@@ -29,7 +29,7 @@ namespace Offroad
             var picture = new FixedPicture();
             string before = Now();
             var seen = new List<string>();
-            foreach (FixedPicture.Way way in LevelsCheck.Ways)
+            foreach (FixedPicture.PictureWay way in LevelsCheck.Ways)
             {
                 picture.Use(way);
                 yield return null;
