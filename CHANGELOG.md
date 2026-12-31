@@ -4,6 +4,9 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **Fuel that weighs and can run out, on trial and switched off:** Settings, LOADS, "Fuel tank", WEIGHS. What is burned no longer presses on the wheels, up to 250 kg, most of it on the right. An empty tank stops the engine as a stall does, and the starter turns it in vain. Nobody can fill it
+  yet. COUNTS stays as it was. [Figures](docs/plans/engine-stall.md#fuel-that-weighs), [question](docs/plans/open-decisions.md#80-out-of-fuel).
+- **Consumption is compared with published figures:** 26 l for 100 km at 60 km/h and 38 l with a stop each kilometre, against 24 to 34 and 35.8. Nothing was changed for it. [What it proves](docs/plans/engine-stall.md#consumption).
 - **A drive recorded on a phone is held against the limits by a script:** frame rate, graphics chip, main thread, physics step, worst frame, memory and its growth, heat, and the last five minutes against the first. Each is kept, broken or not
   measured ([how](docs/testing.md#the-session-for-picture-and-heat)). Tried on two drives of 30 December; the drive of 20 minutes without a cable has not been done yet.
 - **Fixed, on trial: tyres that give way are no longer thrown out of deep mud,** and no longer pushed aside by the drop beside a rock. A rear wheel was pressed with up to 209 kN for a few steps, where its share is 20. Today's wheels are the same to the bit; for them [it is a question](docs/plans/open-decisions.md#59-out-of-deep-mud-with-todays-wheels).

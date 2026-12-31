@@ -210,6 +210,7 @@ Do not add `-quit` or `-nographics`: the test ends Unity itself and takes pictur
 | `vibration` | On trial. When the hand would feel something: not standing, not driving, dropped, stuck with spinning wheels. The phone itself is left out |
 | `hearing` | The ear in the game: from the seat when the view is from there, without a crack at the sound card; a dead engine is silent and the wind is heard. On trial: the knock in the hook, a wall that answers, wheels in water; three sources, never more. The lines of the page for sound, silence behind a page, and another number of samples a second as with headphones |
 | `trials` | On trial. Tyre grip by load, an engine that stalls, and the fuel tank: off until asked for, each alone, and off again |
+| `fuel` | On trial. [Fuel that weighs](plans/engine-stall.md#fuel-that-weighs): a tank that counts changes nothing, the load on each wheel is what is worked out by hand with 300, 150 and no litres, empty and with a cargo; it runs dry on the road and on a hill, starts in vain, and runs again with the setting |
 | `part-roads-forest`, `-canyon`, `-ridge`, `-sand`, `-field`, `-soils`, `-pair`, `-peaks` | [Which part gets over which road](plans/parts-and-roads.md): up to 18 trucks, one after the other, with the same driver. A table, no judgement; fails when the first truck does not drive the same again at the end. 2 to 4 minutes each. `-peaks` also writes every step round the hardest hit on a rear wheel, `part-roads-peaks-steps.csv` |
 | `step-cost` | [What a step of the physics costs](plans/step-cost.md), part by part, on this computer: field, routes and mud. A table; fails when a step makes garbage. Numbers for heights, grounds, ruts and picture of the mud show whether two states give the same ground. About 2 minutes, alone |
 | `garage` | [The garage on trial](plans/truck-parts.md#the-garage-on-trial): what each place shows, no price anywhere; a finger turns the truck; other parts fitted half way through a job, with cargo, setup and a trailer on the hook; restarts; driven with them; refused with the winch hooked, rolling, on its side; switched off and on; a part that is no more; the new truck model; all sizes of screen and text. Alone |
@@ -236,6 +237,7 @@ the scene again, so everything is built anew and reads the file.
 | `save-restarts` | Ten restarts, also with the map open, while loading and with the setup open: nothing left behind, nothing told or saved twice, time runs. Left with the map open; parts that end in any order; no saving |
 | `save-files` | Damaged, out of reach, from a newer game; pause; what saving costs |
 | `save-ruts` | On trial. Ruts in the mud after a restart, each map its own, files damaged, missing or refused by the disk, a new game; without the trial no file and the same progress to the byte; what a save costs |
+| `save-fuel` | On trial. A truck that has burned 183 l stands after a restart as it stood, on the flat and on a hill, and weighs the same to the bit; an empty tank stays empty; a file without the figure means a full one; without the trial the figure is kept |
 | `save-cost` | Each part of saving 90 times, parked and while driving: mean, median, 95 %, worst. Two minutes |
 | `keep`, then `kept` | `keep` saves without a break until you kill the app; `kept` looks at the file in a new start |
 | `save` | All `save-` parts after each other |
@@ -252,6 +254,7 @@ gives the real differences, what the truck does without a restart, and how exact
 | `tyres` | The tyres that give way: weight, standing still, garbage, changing them while driving, and what a step costs beside the wheels of today |
 | `giving-` before any name | The same part with these tyres, such as `giving-drive` |
 | `breaking-` before any name | The same part with [damage](plans/damage.md) switched on. `breaking-vehicle` mends the truck before each step and has to end with the bits of `vehicle` |
+| `fuelled-` before any name | The same part with [fuel that weighs](plans/engine-stall.md#fuel-that-weighs). `fuelled-vehicle` fills the tank before each step and has to end with the bits of `vehicle` |
 | `beams` | The same on solid axles, and one wheel on a block beside wheels that move alone |
 | `moving-save` | What becomes of a save that was made while the truck drove: how many are set down anew, and how far that moves the truck ([results](results/2026-12-31-computer-moving-save.md)). All routes, three kinds of wheels |
 | `rear-pair` | On trial. The [rear axles as a pair](plans/rear-axles.md) beside today's truck, giving tyres and solid axles alone: bumps, the hardest setup, a ditch, a slope, a bend, setting down, a second truck, the cost of a step. One alone: `rear-pair-bumps`, `-trembles`, `-ditch`, `-slope`, `-bend`, `-down`, `-second`, `-cost` |

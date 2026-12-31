@@ -105,7 +105,7 @@ Speed is not saved. Who ends the game while the truck runs away finds it standin
 ### 13. Stalling and fuel (A10)
 
 The engine can die in too high a gear, and a tank counts what is burned. Open: for whom it stalls, whether pedal or button starts it, what an empty tank does, where fuel is bought, what it costs and whether it weighs something.
-*Always with gears by hand,* or *a choice of its own*. **Recommended:** a choice of its own, started by the pedal; the tank goes on counting only, until there are prices. [Plan](engine-stall.md#for-the-owner-to-decide).
+*Always with gears by hand,* or *a choice of its own*. **Recommended:** a choice of its own, started by the pedal; for the tank see [80](#80-out-of-fuel). [Plan](engine-stall.md#for-the-owner-to-decide).
 
 ## The game
 
@@ -323,3 +323,9 @@ standing, (d) no strip in the cab, (e) the sign over the road without name and d
 ### 71. Tyre pressure while driving
 
 It decides in sand and is seen only in the truck setup, two taps away, and in the new cab. *Leave it there,* or *show it beside the wheels while they sink, and a tap there opens the setup*. The second is a new way through the pages, so nothing of it is built. **Recommended:** the second, once 70 is decided.
+
+### 80. Out of fuel
+
+On trial there is a tank that only counts and one that weighs and can run empty; then the engine dies, and nothing but the setting brings it back. A tank lasts about 1,000 km, so a player would meet that after many hours. Open: *whether it runs out at all,* and *how one gets on then*: a filling
+station, a can on the truck, being fetched, or RECOVER filling it. None of it is built, and no price is named. **Recommended:** let the weight count for everybody, because it is right and hardly felt; let it run out only once there is a way to fill it, or a player is stuck for good.
+[What it does](engine-stall.md#fuel-that-weighs).

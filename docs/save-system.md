@@ -196,7 +196,7 @@ of it, and nothing is paid twice. The tests restart each of the eight jobs at 26
 |---|---|
 | Several trucks | More entries in `Vehicles` |
 | Which parts the player owns | With money for them, once that is decided. What is fitted is there already, on trial |
-| Fuel | `FuelUsed` of a vehicle, on trial: litres burned, 0 is a full tank ([plan](plans/engine-stall.md#fuel-tank)) |
+| Fuel | `FuelUsed` of a vehicle, on trial: litres burned, 0 is a full tank; with a tank that weighs it is read before the truck is put down ([plan](plans/engine-stall.md#fuel-tank)) |
 | Damage | Fields of a vehicle |
 | Several maps | A file for each, [on trial](plans/large-map-play.md); its ID is also in `Map` of a vehicle |
 | Ruts and other changes to the world | A `SaveFile` of its own for each map, with the same safety |

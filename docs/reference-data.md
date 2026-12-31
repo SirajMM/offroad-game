@@ -142,6 +142,8 @@ These papers quote older measurements; those were not read. The two sandy loams 
 | `truck.tipping` | 0.40 to 0.70 g | the same | 0.727 | **outside, +3.8 %** | read: [0.5 g half loaded, 0.7 g light](https://www.mdpi.com/2076-3417/15/22/12269), road trucks; 40 % side slope for the loaded [MTVR](https://handwiki.org/wiki/Engineering:Medium_Tactical_Vehicle_Replacement) |
 | `truck.tipping-empty` | 0.70 g | 0.60 to 0.80 | 0.850 | **outside, +6.2 %** | read: [road trucks, light](https://www.mdpi.com/2076-3417/15/22/12269); how far off it may be is judgement |
 
+- **Fuel** (`truck.fuel-at-60` steady, `truck.fuel-in-service` up to 60 km/h with a stop each kilometre, both 12.4 t on asphalt) shows the size only: one stop every 500 m gives 49 l, one every 5 km 28. How often it stops is judgement, the norm covers a truck in service
+  without saying how it is driven, and no measurement of such a truck was found that could be read. [More](plans/engine-stall.md#consumption).
 - **Stopping:** a rule says what a truck must reach, not what it does. The low limit is what grip of 1.02, that of the test road, allows at best.
 - **Climbing and stopping** are worked out with the load moving between the axles, but without the swing of the springs. On asphalt.
 - **Turning** is worked out from the steering angle alone; the driven circle in Unity is 10.8 m.
