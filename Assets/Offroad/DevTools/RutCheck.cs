@@ -111,6 +111,10 @@ namespace Offroad
             var trip = new Trip();
             RouteRuts ruts = Open();
             yield return Follow(truck, clock, forest, ruts.Store, trip);
+            ruts.Save(false);
+            double held = ruts.LastSave.Took;
+            for (float until = Time.realtimeSinceStartup + 5f; ruts.LastSave.Letters == 0 && Time.realtimeSinceStartup < until;) yield return null;
+            check.Report("saving ruts does not hold up the game", held < 1.0 && ruts.LastSave.Letters > 0, $"copied in {held:0.000} ms, packed on another thread in {ruts.LastSave.Packed:0.00} ms, {ruts.LastSave.Letters} letters, {ruts.Store.Count} pieces");
             ruts.Save(true);
             byte[] first = ruts.Store.Write();
             ruts.Store.Roll(500f, 0f, 500f, 3f, 0f, 1f, 0.1f, truck.tyre.Radius, truck.tyre.Width);
@@ -119,7 +123,6 @@ namespace Offroad
             ruts = Open();
             check.Report("after a restart the ruts are there again, to the bit", Same(ruts.Store.Write(), second) && !Same(first, second), $"{ruts.Store.Count} pieces, {second.Length} bytes");
             ruts.Save(true);
-            Debug.Log($"DRIVECHECK ruts: saving holds up the game for {ruts.LastSave.Took:0.00} ms, {ruts.LastSave.Letters} letters");
             Shut(ruts);
             string main = Path.Combine(own, "ruts.save");
             byte[] bad = File.ReadAllBytes(main);

@@ -332,6 +332,9 @@ The game's own `FixedUpdate` code took 0.17 to 0.18 ms a frame. This says little
   anything is switched off.
 - **The content is small.** Textures and models take 70 MB; the vertical slice will multiply that. That is why the limits above come first.
 
+**Heights of the land, 31 December 2026 (measured on a computer, `interface-trials`).** Each of the 270 pieces kept a second copy of its corners and squares for the tyres on trial, in every build: 5.2 MB and a list of
+squares for each. Now a piece copies only its heights, 2.9 KB, and only when such a tyre comes there: 0 bytes in a release and with today's tyres, 0.8 MB if all were asked.
+
 ### Where the growth comes from
 
 29 December 2026, Galaxy S23 Ultra, development build, 13 minutes of jobs without a break

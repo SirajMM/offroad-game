@@ -239,7 +239,7 @@ namespace Offroad
             Screens before = _screens;
             Press press = Button(Texts.LargeMap + " " + Texts.MapChoices[map]);
             if (press == null) { Report("there is a line for the map", false, ""); yield break; }
-            yield return Tap(press.Rect);
+            yield return Tap(press.name);
             for (float until = Time.realtimeSinceStartup + 5f; before != null && Time.realtimeSinceStartup < until;) yield return null; // the old scene goes
             Report($"the line for the map starts the game anew, {Texts.MapChoices[map]}", before == null, "");
             if (before != null) yield break;
