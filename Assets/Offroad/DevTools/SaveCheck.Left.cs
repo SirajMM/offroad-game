@@ -1,5 +1,6 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System.Collections;
+using System.IO;
 using Offroad.Core;
 using UnityEngine;
 
@@ -46,6 +47,8 @@ namespace Offroad
             float towed = Vector3.Distance(before, _behind.Body.position);
             _check.Report("it is towed there", hooked && _behind.Locked && towed > 8f && Stands(_behind.Body), $"{towed:0.0} m");
 
+            Seen("left-1-towed", _behind.Body.position);
+
             _behind.Uncouple();
             yield return Settle(4f);
             Vector3 left = _behind.Body.position;
@@ -58,6 +61,7 @@ namespace Offroad
             _check.Report("left behind it stays where it is while the truck is far away", away > 700f && Vector3.Distance(left, _behind.Body.position) < MostMove && Quaternion.Angle(turned, _behind.Body.rotation) < MostTurn && Stands(_behind.Body),
                 $"{Vector3.Distance(left, _behind.Body.position) * 1000f:0.0} mm in 20 s, the truck {away:0} m away, {stream.Pieces} squares, {with} beside it");
 
+            Seen("left-2-alone", _behind.Body.position);
             left = _behind.Body.position;
             Vector3 truck = _body.position;
             _save.SaveNow();
@@ -87,6 +91,15 @@ namespace Offroad
             Options.Set(Option.LargeMap, 0);
             Fresh();
             yield return Restart();
+        }
+
+        /// <summary>A picture to look at, from the side and a little above. For this one picture only; the camera of the truck takes itself back.</summary>
+        private void Seen(string name, Vector3 what)
+        {
+            Transform eye = Camera.main.transform;
+            eye.position = what + Quaternion.Euler(0f, _behind.transform.eulerAngles.y + 50f, 0f) * Vector3.forward * 14f + Vector3.up * 4f;
+            eye.LookAt(what + Vector3.up * 0.5f);
+            QualityCheck.Look(Path.GetDirectoryName(_folder), name);
         }
 
         /// <summary>Anything that rolls away far from the truck, here a ball of one tonne on the steepest of some places: with ground kept, and without.</summary>
