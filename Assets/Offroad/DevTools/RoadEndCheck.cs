@@ -179,7 +179,7 @@ namespace Offroad
             return (here, others[others.Count / 2], others[others.Count - 1]);
         }
 
-        private static Color32[] Shot(GroundLook ground, Camera view, int wide, int high, string file)
+        internal static Color32[] Shot(GroundLook ground, Camera view, int wide, int high, string file)
         {
             var target = new RenderTexture(wide, high, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             view.targetTexture = target;

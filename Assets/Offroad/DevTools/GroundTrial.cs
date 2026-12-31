@@ -53,6 +53,7 @@ namespace Offroad
             else if (asked.Contains("missing")) yield return Missing(check);
             else if (asked.Contains("sheets")) yield return SheetCheck.Run(check, _ground, _land, _view, _folder);
             else if (asked.Contains("ends")) yield return RoadEndCheck.Run(check, _ground, _land, _view, _folder, asked);
+            else if (asked.Contains("snow")) yield return SnowCheck.Run(check, _ground, _land, _view, _folder);
             else if (asked.Contains("places")) yield return PlaceCheck.Run(check, _ground, _land, _view, _folder, asked);
             else if (asked.Contains("pictures")) yield return Pictures(asked);
             else yield return Cost();
