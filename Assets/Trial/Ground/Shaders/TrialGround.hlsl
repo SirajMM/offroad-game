@@ -66,13 +66,33 @@ half3 Deepen(half3 c, half middle) { return c * lerp(0.5, 1.18, saturate(c.g / m
 float2 OnSide(float3 v, int side) { return side == 0 ? v.xz : side == 1 ? v.zy : v.xy; }
 half3 FromSide(half2 slope, int side) { return side == 0 ? half3(slope.x, 0, slope.y) : side == 1 ? half3(0, slope.y, slope.x) : half3(slope, 0); }
 
+// How fast place and lane change from one point of the picture to the next. A chip works that out from the point beside it, and one that did not take the same branch holds there whatever was left
+// from before: no number, or one far too large, which the glow then makes into a white ball. So it is asked for before any branch that each point takes for itself, AND used there: what is needed in
+// the branch only, the compiler moves into it, wherever it is written.
+struct Steps { float3 x, y; float2 lane; };
+Steps StepsAt(float3 p)
+{
+    Steps s;
+    s.x = ddx(p);
+    s.y = ddy(p);
+    s.lane = 0;
+    return s;
+}
+
+// A shader that calls GroundAt in such a branch defines GROUND_IN_BRANCH: nothing in it then asks for the point beside.
+#if defined(GROUND_IN_BRANCH)
+#define READ_MAP(picture) SAMPLE_TEXTURE2D_GRAD(picture, sampler_TrialMap, (p.xz - _TrialMapPlace.xy) * _TrialMapPlace.zw, px.xz * _TrialMapPlace.zw, py.xz * _TrialMapPlace.zw)
+#else
+#define READ_MAP(picture) SAMPLE_TEXTURE2D(picture, sampler_TrialMap, (p.xz - _TrialMapPlace.xy) * _TrialMapPlace.zw)
+#endif
+
 // lane: metres to the middle of a road that the map of the field does not know, 9 where there is none.
-Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
+Ground GroundAt(Seen i, Steps steps, float sizeA, float sizeB, half3 tint, float lane)
 {
     float3 p = i.positionWS, n = normalize(i.normalWS);
     float away = distance(p, _WorldSpaceCameraPos);
-    half4 map = SAMPLE_TEXTURE2D(_TrialMap, sampler_TrialMap, (p.xz - _TrialMapPlace.xy) * _TrialMapPlace.zw);
-    float3 px = ddx(p), py = ddy(p);
+    float3 px = steps.x, py = steps.y;
+    half4 map = READ_MAP(_TrialMap);
     // Along a wall x and z change against each other or together: the one is taken that changes, or the picture would be drawn out into stripes.
     half other = n.x * n.z > 0 ? -1 : 1;
     bool wall_ = abs(n.y) <= 0.5;
@@ -90,7 +110,7 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
     UNITY_BRANCH
     if (dot(_TrialForest.xyz, 1) > 0.5)
     {
-        more = SAMPLE_TEXTURE2D(_TrialMore, sampler_TrialMap, (p.xz - _TrialMapPlace.xy) * _TrialMapPlace.zw).rg;
+        more = READ_MAP(_TrialMore).rg;
         fine = SAMPLE_TEXTURE2D_GRAD(_TrialBroad, sampler_TrialBroad, OnSide(p, side_) / 4.3 + 0.37, OnSide(px, side_) / 4.3, OnSide(py, side_) / 4.3);
     }
 
@@ -134,7 +154,8 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
     if (_TrialForest.x > 0.5) wheels = lerp(wheels, smoothstep(0.74, 0.14, abs(side - 1.05 + (broad.b - 0.42) * 0.40) + (fine.b - 0.42) * 0.30) * road, onLand);
     // Wet earth: soaked in the tracks and hollows, dry on the crown, and uneven at 20 m, 2 m and 40 cm. One more picture is read, on such roads only.
     half soak = 0, film = 0;
-    float2 turned = float2(p.x * 0.8 - p.z * 0.6, p.x * 0.6 + p.z * 0.8) / 2.3, tx = ddx(turned), ty = ddy(turned);
+    float2 turned = float2(p.x * 0.8 - p.z * 0.6, p.x * 0.6 + p.z * 0.8) / 2.3;
+    float2 tx = float2(px.x * 0.8 - px.z * 0.6, px.x * 0.6 + px.z * 0.8) / 2.3, ty = float2(py.x * 0.8 - py.z * 0.6, py.x * 0.6 + py.z * 0.8) / 2.3;
     half4 mud = half4(0.5, 0.5, 0.42, 0.6);
     UNITY_BRANCH
     if (_TrialForest.x > 0.5 && soaked > 0.02)
@@ -161,6 +182,8 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
     #endif
     #if defined(_LAND)
     float2 planeX = OnSide(px, side_), planeY = OnSide(py, side_);
+    #elif defined(GROUND_IN_BRANCH)
+    float2 planeX = abs(n.y) > 0.7 ? px.xz : abs(n.x) > abs(n.z) ? px.zy : px.xy, planeY = abs(n.y) > 0.7 ? py.xz : abs(n.x) > abs(n.z) ? py.zy : py.xy;
     #else
     float2 planeX = ddx(plane), planeY = ddy(plane);
     #endif
@@ -217,7 +240,12 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
     albedo *= lerp(1, half3(0.50, 0.45, 0.40), soak) * lerp(1, 0.55 + 0.75 * mud.b, soaked * 0.8);
     bump = bump * lerp(1, 0.40, soak) + (mud.rg * 2 - 1) * (soaked * lerp(0.75, 0.25, wheels) * (1 - far));
     // Tracks are pressed in a little. Light only: the shape is that of the simulation.
-    float2 gx = ddx(p.xz), gy = ddy(p.xz), gs = float2(ddx(side), ddy(side));
+    #if defined(GROUND_IN_BRANCH)
+    float2 gs = lane <= (1 - map.b) * 4 ? steps.lane * (1 - onLand) : 0; // only in a lane of its own
+    #else
+    float2 gs = float2(ddx(side), ddy(side));
+    #endif
+    float2 gx = px.xz, gy = py.xz;
     float area = gx.x * gy.y - gx.y * gy.x;
     float2 across = float2(gs.x * gy.y - gs.y * gx.y, gs.y * gx.x - gs.x * gy.x) / (abs(area) < 1e-9 ? 1e-9 : area);
     across /= max(1, length(across));
@@ -283,7 +311,7 @@ Ground GroundAt(Seen i, float sizeA, float sizeB, half3 tint, float lane)
         w = w * w * w;
         w *= w;
         w /= w.x + w.y + w.z;
-        float3 q = p / 3.4, qx = ddx(q), qy = ddy(q);
+        float3 q = p / 3.4, qx = px / 3.4, qy = py / 3.4;
         half3 stone = 0, knock = 0;
         UNITY_BRANCH if (w.x > 0.04)
         {
