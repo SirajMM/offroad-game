@@ -61,7 +61,7 @@ namespace Offroad
             string parts = CheckMode.Parts.Replace(Trial.TruckModelCheck.Word, "");
             if (CheckMode.Settings != null || CheckMode.Scale != 0f)
             {
-                bool kept = Wish.Kept(CheckMode.Settings ?? Wish.Usual, out string now);
+                bool kept = WishedSettings.Kept(CheckMode.Settings ?? WishedSettings.Usual, out string now);
                 Report("this run has the settings it was started with", kept && CheckMode.Scale >= 0f, now + (CheckMode.Scale > 0f ? $", resolution {CheckMode.Scale:0.00}" : CheckMode.Scale < 0f ? ", and the resolution cannot be read" : ""));
                 if (_failed) { Finish(); yield break; }
             }
@@ -445,7 +445,7 @@ namespace Offroad
             else yield return FollowRoute(0);
             meter.Tell("Forest Track");
             // Some settings go off by themselves, and the resolution must not have adapted: then the run measured something else than its name says.
-            bool kept = Wish.Kept(CheckMode.Settings ?? Wish.Usual, out string now);
+            bool kept = WishedSettings.Kept(CheckMode.Settings ?? WishedSettings.Usual, out string now);
             Report("it kept what it was started with to the end", kept && (CheckMode.Scale <= 0f || Mathf.Approximately(FixedPicture.Scale, CheckMode.Scale)), $"{now}, resolution {FixedPicture.Scale:0.00}");
             Finish();
         }

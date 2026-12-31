@@ -32,7 +32,7 @@ namespace Offroad
         /// <summary>With "clear-" before all of that, trees give way in the picture, <see cref="Trial.ClearView"/>.</summary>
         public static bool Clear { get; private set; }
 
-        /// <summary>The settings this run was started with, "usual" for those of a new player; null when nobody said: <see cref="Wish"/>.</summary>
+        /// <summary>The settings this run was started with, "usual" for those of a new player; null when nobody said: <see cref="WishedSettings"/>.</summary>
         public static string Settings { get; private set; }
         /// <summary>The share of the screen's resolution this run shall keep, 0 when it may adapt.</summary>
         public static float Scale { get; private set; }
@@ -57,7 +57,7 @@ namespace Offroad
             if (Settings != null)
             {
                 TyreTrial.Wanted = RouteRuts.Wanted = true;
-                Wish.Read(Settings, out _)?.ForEach(w => Options.Set(w.Option, w.Value)); // what cannot be read is reported when the test begins
+                WishedSettings.Read(Settings, out _)?.ForEach(w => Options.Set(w.Option, w.Value)); // what cannot be read is reported when the test begins
             }
             const string giving = "giving-", solid = "axles-", ruts = "ruts-", soil = "soil-";
             // With "grip-" before everything else, tyres grip a little less for each kilo under a heavy load: GripByLoad.
@@ -148,7 +148,7 @@ namespace Offroad
         private static void Say(string settings, string scale)
         {
             Settings = string.IsNullOrEmpty(settings) ? null : settings;
-            Scale = Wish.Resolution(scale);
+            Scale = WishedSettings.Resolution(scale);
         }
     }
 }

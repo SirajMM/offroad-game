@@ -10,7 +10,7 @@ namespace Offroad
     /// The settings a test run is started with, as text: "usual", or "NewTyres=2,Rain=1" by the names of <see cref="Option"/>. Anything else is a mistake
     /// and never half of a wish: a run measured with other settings than one thinks is worse than none.
     /// </summary>
-    internal static class Wish
+    internal static class WishedSettings
     {
         public const string Usual = "usual";
 

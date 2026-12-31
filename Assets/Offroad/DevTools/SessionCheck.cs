@@ -49,16 +49,16 @@ namespace Offroad
         private static void Wishes(DriveCheck check)
         {
             string wrong = "";
-            void Bad(string text) { if (Wish.Read(text, out string why) != null || string.IsNullOrEmpty(why)) wrong += $" '{text}'"; }
+            void Bad(string text) { if (WishedSettings.Read(text, out string why) != null || string.IsNullOrEmpty(why)) wrong += $" '{text}'"; }
             foreach (string text in new[] { "", "Rain", "Rain=", "Rain=2", "Rain=-1", "Rain=1,", "rain=1", "3=1", "Rain=1,Rain=0", "Rain=1;Ruts=2", "NewTyres=2, Rain=1", "Usual" }) Bad(text);
             check.Report("a wish that cannot be read is refused whole", wrong == "", wrong);
-            var list = Wish.Read("NewTyres=2,Rain=1", out _);
-            check.Report("a wish is read", list != null && list.Count == 2 && list[0] == (Option.NewTyres, 2) && list[1] == (Option.Rain, 1) && Wish.Read(Wish.Usual, out _)?.Count == 0, "");
+            var list = WishedSettings.Read("NewTyres=2,Rain=1", out _);
+            check.Report("a wish is read", list != null && list.Count == 2 && list[0] == (Option.NewTyres, 2) && list[1] == (Option.Rain, 1) && WishedSettings.Read(WishedSettings.Usual, out _)?.Count == 0, "");
             Options.Set(Option.Rain, 1);
-            bool kept = Wish.Kept("Rain=1", out _);
+            bool kept = WishedSettings.Kept("Rain=1", out _);
             Options.Set(Option.Rain, 0);
-            check.Report("a setting that went off by itself is noticed", kept && !Wish.Kept("Rain=1", out _), "");
-            check.Report("a resolution is a share of the screen or refused", Wish.Resolution(null) == 0f && Wish.Resolution("0.75") == 0.75f && Wish.Resolution("75") < 0f && Wish.Resolution("0") < 0f && Wish.Resolution("0,75") < 0f, "");
+            check.Report("a setting that went off by itself is noticed", kept && !WishedSettings.Kept("Rain=1", out _), "");
+            check.Report("a resolution is a share of the screen or refused", WishedSettings.Resolution(null) == 0f && WishedSettings.Resolution("0.75") == 0.75f && WishedSettings.Resolution("75") < 0f && WishedSettings.Resolution("0") < 0f && WishedSettings.Resolution("0,75") < 0f, "");
         }
 
         // A phone that answers as Android says: not a number to whoever asks a second time within 10 s, whatever they ask.
