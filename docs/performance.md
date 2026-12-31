@@ -180,6 +180,8 @@ where the graphics chip took 14.9 ms on average. The 20 minutes that were planne
 13.1 ms.
 
 **The physics on a phone, measured for the first time while driving:** a step takes 0.94 ms on average, 1.34 ms at the 95th of 100, 10.9 ms at worst.
+**Where a step spends it,** measured on a computer on 31 December 2026: a tenth is our own calculation, half is Unity's physics, the rest mostly rays and asking for the ground. On the routes a step takes 10 % less now and in mud half, to the bit the same
+drive. Not measured on a phone. [Part by part](plans/step-cost.md).
 
 ### The seven branches of sprint 01 together
 

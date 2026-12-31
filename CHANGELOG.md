@@ -12,6 +12,7 @@ Newest first. Tags in brackets.
 - **Fixed, on trial: steady sinking stood on two pages of the settings.**
 - **On trial: when the winch lets the trailer down, the drum waits for it.** Before, a trailer that came to rest stood on its brakes above a metre of loose cable. On a slope of 5 degrees the empty one still stays, because its leg drags.
   Nothing changes at trees and posts.
+- **A step of the physics is cheaper on the routes and in mud,** and drives the same to the bit: 10 % less time on two routes, about half in mud, on a computer. Not measured on a phone yet. [What a step costs](docs/plans/step-cost.md).
 - **Fixed, on trial: larger tyres sank deeper in measured soils than small ones.** The spring answered to the sinking one step late, and its blows drove the wheel in. Both are worked out together now. Today's sinking is as it was.
   [Cause and figures](docs/plans/soil-pressure.md#changed-on-31-december-a-wheel-sinks-together-with-its-spring).
 - **Measured: cross ruts,** blocks half a metre high, left and right in turn. The one place where parts tell trucks apart, though not clearly. [Table](docs/plans/parts-and-roads.md).
