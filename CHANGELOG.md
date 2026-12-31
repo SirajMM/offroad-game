@@ -4,6 +4,11 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **Damage of the truck, on trial and switched off** (A10): blows, falls, an engine turned too fast, a clutch that slips for long and water in the engine break engine, clutch, springs and tyres, and the truck drives accordingly.
+  No prices. A line in the settings of development builds; switching it off repairs all. [What breaks when](docs/plans/damage.md).
+- **Water on trial is truer** (A16): rear wheels run in the wake of the front ones, water goes along with the truck, the cab fills, and the place of the air intake is data. There is still no water in the game.
+  [What is missing](docs/plans/water.md).
+- **Differentials can be tried** in the settings of development builds: today's, plates, or torque sensing with a middle differential.
 - **Fixed, on trial: the trailer's tyres follow the pressure set for the truck** at once. They kept the pressure from when the trailer was built, until the next start.
 - **Fixed, on trial: a trailer that is switched on in the settings while the truck rolls** rolls along on its hook. It was locked to the truck standing still, which was a blow for both.
 - **Several kinds of differential, on trial and switched off** (A11): open, locked, with friction plates, torque sensing, and a transfer case with a middle differential, as data of the truck. No truck has them; the usual one
