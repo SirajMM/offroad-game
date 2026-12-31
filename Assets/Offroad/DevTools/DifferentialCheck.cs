@@ -79,16 +79,18 @@ namespace Offroad
             Block(new Vector3(-52f, 3f, 80f), new Vector3(4f, 1f, 60f), tilt, grounds.Get("ice"));
             Block(new Vector3(-48f, 3f, 80f), new Vector3(4f, 1f, 60f), tilt, grounds.Get("gravel"));
             told = "";
+            bool left = true;
             for (int k = 0; k < Names.Length; k++)
             {
                 _truck.Differentials = Kind(Names[k]);
                 yield return OnSlope(tilt);
+                for (int w = 0; w < 6; w++) left &= _truck.Wheels[w].Surface.Grip < 0.2f == (w % 2 == 0);
                 float from = _truck.transform.position.z;
                 for (int i = 0; i < 1000; i++) yield return Step(new DriverInput { Drive = 0.6f, AllWheelDrive = true, Mode = GearMode.Low }, Straight());
                 far[k] = _truck.transform.position.z - from;
                 told += $"{Names[k]} {far[k]:0.0} m; ";
             }
-            check.Report("up 20 % with ice under the left wheels plates and torque sensing help, open does not get away", far[0] < 1f && far[1] < 1f && far[2] > far[1] + 0.5f && far[4] > 5f, told + "all-wheel drive, 10 s");
+            check.Report("up 20 % with ice under the left wheels plates and torque sensing help, open does not get away", left && far[0] < 1f && far[1] < 1f && far[2] > far[1] + 0.5f && far[4] > 5f, told + "all-wheel drive, 10 s");
             Clear();
 
             // A bend on asphalt, wheels turned fully. The transfer case is what differs most here.
@@ -155,8 +157,8 @@ namespace Offroad
         /// <summary>In the middle of the tilted blocks, between ice and ground, held by the hand brake until it stands.</summary>
         private static IEnumerator OnSlope(Quaternion tilt)
         {
-            _truck.MoveTo(new Vector3(-50f, 0f, 62f), 0f);
-            Vector3 top = new Vector3(-50f, 3f, 80f) + tilt * new Vector3(0f, 0.5f, -18f);
+            _truck.MoveTo(new Vector3(-50f, 0f, 72f), 0f);
+            Vector3 top = new Vector3(-50f, 3f, 80f) + tilt * new Vector3(0f, 0.5f, -8f); // further down the field is higher than the blocks
             _body.position = _truck.transform.position = top + Vector3.up * 1.1f;
             _body.rotation = _truck.transform.rotation = tilt;
             Physics.SyncTransforms();
