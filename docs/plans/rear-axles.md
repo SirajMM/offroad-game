@@ -70,3 +70,100 @@ With a pair the three axles are two supports, so levers alone give the load, wha
 That was not so at first, and the fault was in the solid axles, not in the pair. With the hardest setup and **no load** both trembled by one to two millimetres from 9.5 ms on. The older test had looked only at an axle
 under a body that is held still. Now all dampers of an axle work with the speed after the step, as its bar did already, and what they took is what the body gets. A second fault: an axle that hung with a
 load on it hung askew by 2 mm, because the stops were asked one after the other; both at once now. The first changes the solid axles on trial a little, the second only while they hang.
+
+## In the game
+
+In the editor on a computer, 31 December 2026, commit 5811f66 where nothing else is said; standing over the ditch and the second truck on later ones. "Today" are the wheels of the game, "alone" solid axles without the pair. Nothing was turned to make the pair look better.
+
+**Standing** (`rear-pair`, 12.4 t, kN on front, middle and last axle):
+
+| | Today | Tyres that give way | Alone | As a pair |
+|---|---|---|---|---|
+| 10 cm under the middle axle | 36.9 65.5 19.4 | 38.0 59.6 24.5 | 38.0 60.1 23.7 | **43.5 39.0 39.2** |
+| 10 cm under one middle wheel | 40.0 52.6 29.1 | 40.4 50.1 31.8 | 40.4 49.8 31.6 | **43.2 39.2 39.2** |
+| On a slope of 25 % | 33.0 41.2 43.9 | 33.2 41.2 43.8 | 33.2 41.1 43.8 | 32.8 42.6 42.6 |
+
+**On the roads** (`part-roads-pair`, the same driver, 12.4 t / empty). In the air: share of the time, mean of the four rear wheels. Apart: how much more one rear axle carries than the other, mean over the drive.
+
+| | In the air, %: today | alone | pair | Apart, kN: today | alone | pair | Time, s: today | alone | pair |
+|---|---|---|---|---|---|---|---|---|---|
+| Logs | 7.8 / 19.8 | 4.2 / 18.2 | **2.0 / 12.3** | 33 / 25 | 24 / 22 | 16 / 19 | 19 / 19 | 19 / 19 | 19 / 18 |
+| Rocks | 0.4 / 3.7 | 0.1 / 2.0 | 0.2 / 0.8 | 12 / 13 | 11 / 11 | 7 / 7 | 18 / 18 | 18 / 18 | 18 / 18 |
+| Cross humps | 23 / 30 | 18 / 21 | **9 / 14** | 16 / 11 | 15 / 9 | 12 / 9 | 17 / 15 | 15 / 14 | 14 / 14 |
+| Cross ruts | falls over | 4.3 / 8.1 | 1.3 / 8.0 | | 7 / 8 | 5 / 4 | | 16 / 19 | 16 / 18 |
+| Forest Track | 0.1 / 3.1 | 0.0 / 1.1 | 0.0 / 0.2 | 10 / 11 | 8 / 8 | **3 / 4** | 105 / 109 | 104 / 103 | 104 / 104 |
+| Rock Canyon | 0.1 / 0.8 | 0.1 / 0.5 | 0.1 / 0.3 | 11 / 12 | 8 / 9 | **3 / 3** | 139 / 138 | 138 / 138 | 138 / 138 |
+
+- **It does what it is for:** the rear axles carry nearly alike, and over logs and humps wheels are in the air about half as long as on solid axles alone. The axles twist more against each other: at most 21 instead of 13 degrees on the cross humps.
+- **It makes the truck no faster on any road.** Neither do the empty and the heaviest truck (4.6 t of stone) tell the two apart. All three get through everywhere, but for the cross ruts, where today's truck lies on its side with two loads of three; that place [tells
+  little](parts-and-roads.md), and solid axles alone get over it as well.
+- **Hanging wheels on a slope,** 25 % with blocks of 25 cm left and right in turn: with 12.4 t only the pair got to the top (18 % of the work slipped away), the others stood with spinning wheels after 6 to 10 m. Empty none did. One drive each: a hint, no proof.
+- **A gap of 1 m:** all get across in 15 to 16 s. The pair slips a little more, 25 % of the work instead of 21, and holds its axles closer, 4 instead of 7 kN apart.
+- **Tipping** (`pair-weights`): 41.9 degrees empty and 37.3 with logs, as solid axles alone within 0.1. The check of 1.5 degrees fails for the empty truck with both ([there](solid-axles.md#results-on-a-computer)).
+- **Round a bend** of 25 m on asphalt at 18, 27 and 32 km/h: steering, lean and load on the inner wheels as on solid axles alone, within 0.1 degrees and 1 % of the load.
+- **The hardest setup:** both stand still, empty and loaded. The tyres that give way without solid axles did not; [D53](../technical-debt.md).
+- **Cost of a step:** 140 µs on gravel and 177 over bumps, solid axles alone 135 and 179, tyres that give way 131 and 174, today 35 and 47. No garbage. Not measured on a phone.
+
+### Over a ditch, and what the tyre is sourced for
+
+When the last axle hangs, the middle one carries for both: 92 to 94 kN, 46 to 47 on a wheel. That is so on **every** kind of wheels, today's too (93 kN); the pair only goes there later, and with the nose higher (5 degrees up instead of 2 to 3), because its
+springs give way under both axles' share.
+
+| What the tyre model rests on | Reaches to | 46 kN a wheel |
+|---|---|---|
+| Printed footprints ([source](bending-tyres.md#how-the-footprint-grows-with-load-and-with-less-air)) | 13 to 106 kN, at 2.2 to 10 bar | Inside by load. Below 2.2 bar outside; whether one was printed with so much load and so little air at once was not looked up |
+| What a 14.00 R20 may carry, driving on roads | 31 kN at 4.5 bar, the least in the [maker's table](https://business.michelin.com.au/tyres/michelin-xzl-plus) (read; given for an axle, halved here), to 50 kN at 7.7 bar | Under its most, but only with far more air than we have. For slow driving off the road no table was found |
+| Stiffness: one straight line for every load | Judgement in its size | Nothing to compare with |
+| Grip by load, on trial | Limits at 10 and 81 kN are judgement | Inside |
+
+So the load itself is one a tyre of this size can carry, and no figure that was found covers it at 1 to 3.2 bar, with which we drive. A real tyre at 2.4 bar would be pressed in further than a straight line says, or stand on its rim; ours cannot. **Outside of what is sourced.**
+
+### Peaks
+
+For single steps a rear wheel is pressed far harder than any footprint was printed. The most seen on a drive, kN, 12.4 t / empty:
+
+| | Today | Alone | As a pair |
+|---|---|---|---|
+| Forest Track, there | 91 / 74 | 181 / 132 | **209 / 122** |
+| Forest Track, back | 96 / 75 | 181 / 137 | **204 / 127** |
+| Rock Canyon, there | 83 / 74 | 44 / 57 | 38 / 39 |
+| Rock Canyon, back | 80 / 70 | 53 / 46 | 83 / **202** |
+
+With 4.6 t of stone on the Forest Track up to 285 as a pair and 247 alone, today 104. So most of it came with the solid axles or the tyres that give way, and the pair adds up to a sixth with a load. **Where it happens and why is not known**; it did not stop or tip a truck. `part-roads-peaks`
+is written to find the place and to tell the tyres from the axles, and has not run yet. [D55](../technical-debt.md).
+
+### Setting it down
+
+RECOVER, the start, and a change of the tyres look for the place where everything is in balance. Each try asks both axles of the pair in turns until neither moves the other by a hundredth of a millimetre: at 60 places on logs, rocks and bumps at most 10 of the 20 turns that are
+allowed. If 20 were not enough, the rest would swing out in the first steps; more than 1 mm is written to the log since, and has not happened.
+
+| In the editor | Today | Tyres that give way | Alone | As a pair |
+|---|---|---|---|---|
+| Time on average / at most | 1.5 / 8 ms | 63 / 410 ms | 217 / 1,347 ms | **437 / 2,694 ms** |
+| Places refused, of 60 | 3 | 1 | 0 | 0 |
+| Moved in the second after, at most | 12 cm | 7 cm | 8 cm | 5 cm |
+
+That is a stop one sees: [D54](../technical-debt.md). Making it cheaper is the next step, before anybody drives with it on a phone.
+
+### A second truck
+
+The option reaches **only the player's truck**. The stuck truck and any other that is built stay on today's wheels, also when the player drives as a pair. The pair works on another truck too, switched on by a test: set down on logs, rocks, bumps and level ground it stood, fell asleep, woke
+and moved less than today's truck does (at most 9 mm, today's 42). Whether all trucks should follow the option is a question for when it is agreed.
+
+## What the picture would need
+
+Nothing draws the pair: the axles are not drawn as beams at all, and the wheels stand where the simulation has them. For workstream C, once the look is wanted:
+
+- **Three beams.** Middle and lean of each follow from the two hubs, which the truck already shows. Nothing new is needed from the simulation.
+- **A pack of springs on each side,** clamped in its middle at the pivot, 1.95 m behind the middle of the truck, 0.5 m to each side, with its ends on the two axles. It turns by the difference in height of the axles over their distance of 1.30 m and bends by their mean.
+- **Rods** from the frame to the axles, two on each side below and one above; level at rest.
+- A seat for the pivot under the frame, and stops above the axles.
+
+## For the owner
+
+**How far may the axles stand apart?** In ours an axle hangs once they are 18 cm apart in height with a load; makers give 38 to 43 cm for real pairs (how they measure it is not said). *Leave it:* today's springs and travel, nothing else changes. *Longer droop for the pair:* closer to real
+trucks and to deep cross ruts, but another travel than the one the player sets, and new values that need a source. **Recommended:** leave it for the trial, and decide with the choice of the axles.
+
+## Way back
+
+Switch off, or take the branch out again. No saved game and no asset knows about it.

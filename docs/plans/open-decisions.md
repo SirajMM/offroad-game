@@ -17,7 +17,7 @@ stand. They are in the order of what they hold up: the first ones first. A decis
 | 29 to 38 | [Picture and interface](#picture-and-interface) | What players see | By eye, on the phone |
 | 39 to 41 | [Sound](#sound) | Sound in releases | By ear, on the phone |
 | 42 to 47 | [Release and phones](#release-and-phones) | The first real release | App ID early: it can never be changed |
-| 48 to 57 | [New on 31 December](#new-on-31-december) | Soils, recovery, two faults of today's game | 48, 51 and 56 are quick |
+| 48 to 58 | [New on 31 December](#new-on-31-december) | Soils, recovery, two faults of today's game | 48, 51 and 56 are quick |
 
 ## First
 
@@ -302,3 +302,8 @@ They count the wrong way round: the wheels lose 10 % less than the engine takes 
 ### 57. Real strengths of vibration
 
 As built it uses what the phone has for buttons and needs no permission. Own strengths and lengths would need `VIBRATE`: players are not asked, but it is listed in the store. *Ask for it,* or *stay with the buttons' own*. **Recommended:** feel it in the hand first, and stay without if that is good enough. [How it is built](vibration.md).
+
+### 58. How far the rear axles may stand apart
+
+With the [rear axles as a pair](rear-axles.md), on trial, one of them hangs once they stand 18 cm apart in height with a load. Makers give 38 to 43 cm for real pairs; how they measure it is not said. *Leave it:* today's springs and travel. *Longer droop for the pair:* nearer to real trucks in deep
+cross ruts, but new values that need a source, and another travel than the one the player sets. **Recommended:** leave it for the trial, and decide together with the choice of the axles (5 to 13). [What the pair brings](rear-axles.md#in-the-game).

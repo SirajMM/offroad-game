@@ -337,7 +337,7 @@ A real tyre bends round a stone, and a beam with a mass needs something soft bel
 
 | Way | Judgement |
 |---|---|
-| **Our own masses, 100 plain steps a second** | **Chosen.** Core without Unity, no garbage. The fastest swing, 9.6 Hz, holds with steps of up to 27 ms, with the hardest setup 12.5 ms |
+| **Our own masses, 100 plain steps a second** | **Chosen.** Core without Unity, no garbage. The fastest swing, 9.6 Hz, holds with steps of up to 27 ms; with the hardest setup 22 ms, since all dampers work with the speed after the step |
 | Smaller steps for the axles | Not needed for that, and dearer |
 | Unity's `ConfigurableJoint` or `ArticulationBody` for the axles | Tied to Unity's solver: another result with another version or order, and Core could not be tested without it |
 | `WheelCollider` | See [decision 2](#2-rays-and-one-rigid-body-instead-of-wheelcolliders) |
@@ -581,3 +581,17 @@ Compared on paper, for Unity 6000.0, URP 17.0.4 and Burst 1.8.30, which are in t
    [the better fit](plans/step-cost.md#for-the-owner-what-more-would-bring-and-what-it-would-cost).
 
 **Left aside too.** Fewer cells or fewer steps: coarser waves, a poorer picture. A thread of our own for the plain version: it would hide the cost from the picture and not from the battery; possible any time, without a package.
+
+## 58. The rear axles share one pack of springs, as a rule for the spring and not as a new body
+
+**On trial, switched off.** 31 December 2026, second step of A7. [Plan, sources and figures](plans/rear-axles.md).
+
+| Way | Judgement |
+|---|---|
+| **The spring over an axle is pressed by the mean of both** | **Chosen.** One pack of leaf springs on a pivot, as on trucks of this kind. No new mass, no new swing, no new value; when both axles move alike every force is the same to the bit |
+| A walking beam as a body of its own | Shares alike too. Needs a mass, a second kind of spring and stops, all without a source for our truck |
+| Moving load from one axle to the other after the springs | Right while standing; while driving it would push without anything that moves |
+
+A choice of its own, `RearPair`, and not a fourth one of the tyres: four plates in one line leave about 60 points for its words with the largest text, and what is stored for the tyres keeps its meaning. It waits while the solid axles are off. It reaches the player's truck only.
+
+**Price.** 5 µs a step in the editor at most, no garbage. Setting the truck down takes twice as long as on solid axles alone, which is long already (D54). No road is driven faster with it; what it brings is even load and fewer wheels in the air.
