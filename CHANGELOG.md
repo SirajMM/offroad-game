@@ -6,6 +6,7 @@ Newest first. Tags in brackets.
 
 - **On trial: tyres in measured soils lie as flat as printed footprints say.** They sink deeper than before, most of all in mud, and letting air out helps in sand and wet earth but hardly in mud. The truck still gets over all roads that were tried. Whether mud
   shall be like that is open. Today's driving is the same to the bit. [Figures](docs/plans/soil-pressure.md#changed-on-31-december-the-printed-footprint).
+- **On trial: the new ground shows snow where the truck really slides as on snow.** Before, it showed snow on 319 m² of road that grips as gravel. Today's ground is as it was; how it could follow is [described](docs/plans/snow.md).
 - **On trial: working out how deep a wheel stands in measured soil costs a fifth of what it did,** with the same result within a hundredth of a millimetre while a load is on the wheel.
 - **A cooler phone, on trial and switched off:** the picture gets a little softer before the phone gets hot, and sharp again once it is cool. Driving is the same. Not tried on a phone yet.
   [When and how far](docs/plans/picture-and-heat.md#what-to-do-with-it).

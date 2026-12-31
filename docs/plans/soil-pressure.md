@@ -193,6 +193,9 @@ Driven in the game, on a computer, 2.9 t of logs, the same driver with low range
 - **Driving off out of deep mud from a standstill without the lock** does not work any more at 1 bar, with today's tyre, with 395/85 and with one a quarter wider (worked out without the game). With the first two it did. The test names these three and fails when the list changes.
 - **Wet earth is worse against published figures than before the footprint, sand is better.** [Next section](#what-holds-the-truck-back-against-published-figures).
 - The test `soil-drive,winch` fails in the same one check as before, by the same figure (z 56.9).
+- **Garbage:** the test `soil` failed at first, 12 objects in the second drive along the forest track. They are new pieces of ruts: that drive now ends 4 m past the first one, on fresh ground. Counted in every step by itself: **none in steps without a new piece,** 12 in
+  those that laid 4. So sinking in measured soil makes none. The test now fails when anything is made in a step without a new piece, or more than three objects for a piece; it no longer sees how many pieces are laid. On fresh ground a piece is made every half
+  metre, 132 objects in 21 m, which stay; what comes after 0.7 km is [D44](../technical-debt.md).
 
 #### What holds the truck back, against published figures
 
