@@ -180,7 +180,8 @@ namespace Offroad
             for (float z = -5f; z < 5f; z += 0.1f) mud.Press(mud.transform.position + new Vector3(-3f, 0f, z), Vector3.forward, 0.2f, _truck.tyre.Radius, _truck.tyre.Width);
             float[] before = Depths(mud);
             Directory.CreateDirectory(blocked);
-            KeptMud.Save(true);
+            KeptMud.Save(false); // refused on the other thread, after all of it was handed over
+            for (float until = Time.realtimeSinceStartup + 1.5f; Time.realtimeSinceStartup < until;) yield return null;
             bool refused = !File.Exists(InFolder(UsualMud)) || new FileInfo(InFolder(UsualMud)).Length < 1000;
             Directory.Delete(blocked);
             KeptMud.Save(true);

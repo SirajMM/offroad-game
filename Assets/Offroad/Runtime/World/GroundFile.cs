@@ -69,6 +69,7 @@ namespace Offroad
                 if (!wait && !_work.IsCompleted) return;
                 Finish();
             }
+            Look(); // the disk may have refused the last one after it was handed over
             var clock = System.Diagnostics.Stopwatch.StartNew();
             bool changed = _take();
             _last.Took = clock.Elapsed.TotalMilliseconds;
