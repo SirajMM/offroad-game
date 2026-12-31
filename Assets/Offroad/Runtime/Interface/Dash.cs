@@ -25,7 +25,7 @@ namespace Offroad
         private readonly Wheels _wheels;
         private readonly Image _harm;
         private readonly TMP_Text _harmed;
-        private readonly RectTransform[] _strip, _round; // the strip and the wheels, each on both canvases
+        private readonly RectTransform[] _strip, _round; // all of the strip and of the wheels, on both canvases
         private Fader _stripSoft, _roundSoft;
         private bool _calm;
         private int _shownHarm = -1;
@@ -167,8 +167,10 @@ namespace Offroad
         public Dash(TruckController truck, Transform still, Transform moving)
         {
             _truck = truck;
+            // Both plates below all that lies on them: in today's display the lamps can stand on the plate of the wheels, and the wheels on the one of the strip.
+            RectTransform under = Ui.Child("Wheel plate", still);
             _strip = new[] { Ui.Child("Strip", still), Ui.Child("Strip values", moving) };
-            _round = new[] { Ui.Child("Wheel plate", still), Ui.Child("Wheel values", moving) };
+            _round = new[] { under, Ui.Child("Wheels", still), Ui.Child("Wheel values", moving) };
             _wheelPlate = Ui.Plate(_round[0], Look.Panel, "Wheels");
             (still, moving) = (_strip[0], _strip[1]);
             _plate = Ui.Plate(still, Look.Panel, "Dash");
@@ -185,7 +187,7 @@ namespace Offroad
             _gear = Ui.Head(moving, "", Look.Gear, Look.Signal, TextAlignmentOptions.Capline);
             _gear.characterSpacing = 0f;
             _mode = Ui.Head(moving, "", 11f, Look.Quiet, TextAlignmentOptions.Capline);
-            _wheels = new Wheels(truck, _round[0], _round[1]);
+            _wheels = new Wheels(truck, _round[1], _round[2]);
             _harm = Ui.Draw(moving, Shape.Warning, Look.Danger, "Harm");
             _harmed = Ui.Head(moving, "", 12f, Look.Danger, TextAlignmentOptions.Capline);
             _harmed.characterSpacing = 0f;

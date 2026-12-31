@@ -269,13 +269,30 @@ namespace Offroad
             Report("calm display: no garbage", made == 0 && faded == 0 && counted >= 400 && kept != null, $"{made} objects in 400 pictures, {faded} by coming and going, the counter sees {counted} of 400 made on purpose");
         }
 
+        /// <summary>What lies under a plate of the dash, though it stands on it: drawn before it, on the same canvas.</summary>
+        private string Covered(string when)
+        {
+            string under = "";
+            foreach (RectTransform plate in new[] { Display.Dash.Plate, Display.Dash.WheelPlate })
+            {
+                Graphic drawn = plate.GetComponent<Graphic>();
+                if (!drawn.isActiveAndEnabled) continue;
+                foreach (Graphic g in drawn.canvas.GetComponentsInChildren<Graphic>()) // in the order in which they are drawn
+                {
+                    if (g == drawn) break;
+                    if (g.canvas == drawn.canvas && g.enabled && OnScreen(plate).Contains(OnScreen(g.rectTransform).center)) under += $"{when}: {g.name} under {plate.name}; ";
+                }
+            }
+            return under;
+        }
+
         /// <summary>Every shape there is, with everything on the screen at once; and next to today's nothing that takes a finger may be smaller.</summary>
         private IEnumerator CalmInEveryShape()
         {
             _wrong.Clear();
             _looked = 0;
             int compared = 0;
-            string smaller = "";
+            string smaller = "", covered = "";
             Work.Resume(All[4], true, 0.94f, 61f, 0);
             Stand(0f, 55f);
             yield return Drive(3f, 4f);
@@ -299,9 +316,11 @@ namespace Offroad
                         Options.Set(Option.CalmDisplay, 0);
                         yield return null;
                         Dictionary<string, Vector2> today = Touches();
+                        covered += Covered($"today {w}x{h}, text {text}");
                         Options.Set(Option.CalmDisplay, 1);
                         yield return null;
                         Dictionary<string, Vector2> now = Touches();
+                        covered += Covered($"calm {w}x{h}, text {text}");
                         compared += today.Count;
                         foreach (var one in today)
                             if (!now.TryGetValue(one.Key, out Vector2 its) || its.x < one.Value.x - 0.6f || its.y < one.Value.y - 0.6f) smaller += $"{w}x{h}, text {text}, controls {size}: {one.Key} {one.Value} was, {(now.ContainsKey(one.Key) ? now[one.Key].ToString() : "nothing")} is; ";
@@ -315,6 +334,7 @@ namespace Offroad
             }
             Options.Set(Option.SteerBySlider, 0);
             Report("calm display: nothing overlaps, is cut off or lies outside the safe area", _wrong.Count == 0, $"{_looked} pages on {Sizes.Length} screens, {_wrong.Count} wrong: {string.Join("; ", _wrong.Take(12))}");
+            Report("calm display: with either display nothing of the dash lies under its plates", covered == "", covered.Substring(0, Mathf.Min(600, covered.Length)));
             Report("calm display: nothing that takes a finger is smaller than today", smaller == "" && compared > 500, $"{compared} compared; {smaller.Substring(0, Mathf.Min(600, smaller.Length))}");
             yield return Use(_width, _height, _edge);
         }
