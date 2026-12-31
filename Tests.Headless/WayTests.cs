@@ -54,6 +54,8 @@ internal static class WayTests
         jobs.Path(x, z, 0, camp.Along + 40f, camp, way);
         check("driven past by 12 m it leads back, by 40 m round and in again", near < 14f && round > 200f && Jobs.Length(way) < 42f, $"{near:0} and {round:0} m, without a trailer {Jobs.Length(way):0} m");
 
+        Alone(check, jobs, camp);
+
         // To a trailer that was left on every road, beside it, on the field and up in the hills.
         wrong = "";
         long garbage = 0;
@@ -81,5 +83,70 @@ internal static class WayTests
         Stop home = new Stop("Trailer", -12f, -18f, land);
         jobs.Path(0f, -20f, -1, 0f, home, way);
         check("close by on the field it leads straight to it", way.Count == 2 && Jobs.Length(way) < 13f, $"{Jobs.Length(way):0.0} m");
+    }
+
+    /// <summary>A truck without a trailer: it goes on the way it looks, and backs up only where that is really shorter.</summary>
+    private static void Alone(Action<string, bool, string> check, Jobs jobs, Stop camp)
+    {
+        Land land = jobs.Land;
+        Route road = land.Routes[camp.Route];
+        Stop depot = Array.Find(jobs.Stops, s => s.Route < 0);
+        MudHole deep = Array.Find(road.Mud, m => m.Deep);
+        var way = new List<Jobs.Way>();
+        void From(float along, int looks, Stop to, float backing = Jobs.Backwards)
+        {
+            road.Sample(along, out float x, out _, out float z, out _, out _);
+            jobs.Path(x, z, camp.Route, along, to, way, looks, backing);
+        }
+        bool Through(float along)
+        {
+            road.Sample(along, out float x, out _, out float z, out _, out _);
+            return way.Exists(w => w.Route == camp.Route && (w.X - x) * (w.X - x) + (w.Z - z) * (w.Z - z) < 4f);
+        }
+
+        // Pulled out of the deep mud and looking on: before, the way led back through it, because that is shorter.
+        float beyond = deep.At + deep.Length * 0.5f + 5f;
+        From(beyond, 1, depot, 0f);
+        float on = Jobs.Length(way);
+        From(beyond, 0, depot);
+        float shortest = Jobs.Length(way);
+        bool before = Through(deep.At);
+        From(beyond, 1, depot);
+        check("out of the deep mud the way goes on, not back through it", before && !Through(deep.At) && Jobs.Length(way) == on, $"{Jobs.Length(way):0} m; the shortest, {shortest:0} m, led back through the mud: {before}");
+        From(beyond, -1, depot);
+        check("whoever looks back there goes back: it is the only road", Through(deep.At) && Jobs.Length(way) == shortest, $"{Jobs.Length(way):0} m");
+
+        // Mud lies on both ways from the camp, and there is no third.
+        From(camp.Along, 1, depot);
+        (float ahead, bool wet) = (Jobs.Length(way), Through(deep.At));
+        From(camp.Along, -1, depot);
+        check("from the camp every way out goes through mud", wet && Array.Exists(road.Mud, m => !m.Deep && Through(m.At)), $"on {ahead:0} m through the deep hole, back {Jobs.Length(way):0} m through the other");
+
+        From(camp.Along + 40f, 1, camp);
+        float past = Jobs.Length(way);
+        From(30f, 1, depot);
+        check("driven past by 40 m, or 30 m into the wrong road, it leads back", past < 42f && !Through(60f) && Jobs.Length(way) < 100f, $"{past:0} and {Jobs.Length(way):0} m");
+
+        // Everywhere on every road, looking either way, to every place: it arrives, and is never longer than going on would be.
+        string wrong = "";
+        int ways = 0;
+        long garbage = 0;
+        for (int round = 0; round < 2; round++)
+            for (int i = 0; i < land.Routes.Length; i++)
+                for (float along = 1f; along < land.Routes[i].Length; along += 23f)
+                    foreach (Stop to in jobs.Stops)
+                        foreach (int looks in new[] { 1, -1 })
+                        {
+                            land.Routes[i].Sample(along, out float x, out _, out float z, out _, out _);
+                            long store = GC.GetAllocatedBytesForCurrentThread();
+                            jobs.Path(x, z, i, along, to, way, looks, Jobs.Backwards);
+                            if (round > 0) garbage += GC.GetAllocatedBytesForCurrentThread() - store;
+                            float length = Jobs.Length(way);
+                            bool arrives = to.Near(way[^1].X, way[^1].Z);
+                            jobs.Path(x, z, i, along, to, way, looks);
+                            ways++;
+                            if (!arrives || length > Jobs.Length(way) + 0.01f) wrong += $" {i}/{along:0}-{to.Id} {looks}";
+                        }
+        check("from everywhere on every road the way arrives, without garbage", wrong == "" && garbage == 0, $"{ways} ways, {garbage} bytes{wrong}");
     }
 }

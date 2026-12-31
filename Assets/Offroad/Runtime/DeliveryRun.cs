@@ -238,7 +238,8 @@ namespace Offroad
             if (route < 0 && land.IsLarge && !land.OnField(p.x, p.z)) (route, along) = land.NearestRoad(p.x, p.z);
             (_way, _spare) = (_spare, _way);
             LookForTrailer();
-            jobs.Path(p.x, p.z, route, along, Next, _way, place.Road > 0f ? Ahead(land.Routes[route], along) : 0);
+            bool on = place.Road > 0f, towing = Trailer != null && Trailer.Locked;
+            jobs.Path(p.x, p.z, route, along, Next, _way, on ? Ahead(land.Routes[route], along) : 0, on && !towing ? Jobs.Backwards : 0f);
             Way = _way;
             WayLength = Jobs.Length(_way);
         }
@@ -251,10 +252,12 @@ namespace Offroad
             if (_left == null || Mathf.Abs(_left.X - at.x) + Mathf.Abs(_left.Z - at.z) > 1f) _left = new Stop(Texts.Trailer, at.x, at.z, land);
         }
 
-        /// <summary>With a trailer on the hook nobody turns round on a road: 1 when it looks along the road, -1 when against it, 0 without one.</summary>
+        /// <summary>
+        /// Nobody turns round on a road, 3.2 to 5 m wide: 1 when the truck looks along it, -1 when against it. With a trailer on the hook it goes on that way; without one it can also back up,
+        /// which counts as a longer way.
+        /// </summary>
         private int Ahead(Route road, float along)
         {
-            if (Trailer == null || !Trailer.Locked) return 0;
             road.Sample(along, out _, out _, out _, out float dx, out float dz);
             Vector3 forward = truck.transform.forward;
             return forward.x * dx + forward.z * dz > 0f ? 1 : -1;

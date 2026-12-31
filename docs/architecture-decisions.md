@@ -626,3 +626,19 @@ A choice of its own, `RearPair`, and not a fourth one of the tyres: four plates 
 the place at once. What is gone is switched off and is not drawn. The groups are made only once the calm display is chosen.
 
 **By the time of the game,** not of the clock: while a page is open nothing comes or goes behind it.
+
+## 61. The way shown asks where the truck looks
+
+1 January 2027. The shortest way led back through the deep mud of the Forest Track, 299 m, to a truck that had just been pulled out of it and looked on, where 338 m lead out without any mud (**measured**, headless tests). Roads are 3.2 to 5 m wide and the truck is 7.9 m long: it cannot turn there. At the
+logging camp there are 6.5 m across beside the buildings and a free circle of 11.7 m ([measured](plans/trailer-delivery.md#where-there-is-room)); at full lock the truck needs more than 20 m.
+
+| | Shortest way, as before | Never back, as with a trailer | Backing up counts as a longer way | Mud counts as a longer way |
+|---|---|---|---|---|
+| Out of the mud, looking on | Back through it | On | On | On |
+| 40 m past the camp | Back, 40 m | Round and in again, 346 m | Back, 40 m | Back |
+| Needs | - | Nothing new | One number by judgement | A number for each kind of mud, wheel and load, which nobody has |
+
+**Chosen: backing up counts three times as long** (`Jobs.Backwards`): at a walk, against the 3.2 m/s a steady driver makes on such roads. By judgement. With a trailer on the hook it stays as it was: on, and round. **Time and pay** of the jobs still come from the shortest way; whether they should is
+[for the owner](plans/open-decisions.md#72-time-and-pay-of-the-logs).
+
+Mud is not avoided and no way round is made up: from the camp the way back goes through one hole and the way on through the deep one, and there is no third.
