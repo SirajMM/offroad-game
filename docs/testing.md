@@ -164,7 +164,8 @@ Do not add `-quit` or `-nographics`: the test ends Unity itself and takes pictur
 | `scene` | Writes down every object of the built scene in its order, with place, shape, collider, ground and connections, and a checksum of the map picture; twice (3). [How to compare](#the-same-scene-and-session-as-before) |
 | `newgame` | Loads the place twice, as at the start and for a new game: nothing hangs in the air, one part looks after the resolution, loading does not change it and slow pictures lower it and detailed trees are seen as far as before (10). About half a minute. On a computer it makes the parts that only phones have |
 | `order` | Draws five places with the ground first, last, and its depth first: the pictures must be the same but for what differs with the same order twice (20). Writes down what each way costs, and each part of the new look. Alone on the computer, or the times say nothing. About two minutes |
-| `glints` | Looks at the new ground and the new truck from 96 places, before the glow is added: no point is brighter than 12, where the sun on white paint gives about 3 (4). Saves a close picture of the worst point |
+| `glints` | Looks at the new ground and the new truck from 144 places, 48 of them the first picture a player sees, before the glow is added: no point is brighter than 12, where the sun on white paint gives about 3 (4). Saves a close picture of the worst point. In the editor it also reads the [translated code of the shaders](#points-that-are-not-a-number) |
+| `white` | For a real build: `tools/run-build.sh <build> white <folder>`. The start place at night with everything on trial at once, before the glow and after it: at most 1 % of the picture is white. If not, it names what is drawn there and the setting without which it is gone |
 | `ground-ends`, `ground-ends-why` | On trial. Where the roads begin on the field: no step in brightness at the edge that is larger than elsewhere on the same road, with a control that finds the old line. `why` switches one suspect off at a time |
 | `ground-places` | On trial. The loading places: the bodies are the ones of before, nothing is seen where nothing is touched, one draw call each. Writes down triangles and time |
 | `truckmodel-cab` | On trial. The fuel gauge with and without a tank; corners of the cab by day, evening, night and rain, neither black nor flat; nothing changes outside |
@@ -347,6 +348,17 @@ update, stop there: uninstalling would delete the player's progress.
 `-executeMethod Offroad.EditorTools.DesktopBuild.All -buildTarget Linux64` builds a development build, a release, a release with the tests in it and a development build again, writes down what each holds, and looks for trial content in the
 finished files. `tools/run-build.sh Build/desktop/release-tests/offroad built <folder>` then runs one part in it, on a screen nobody sees and with a home of its own, so no settings or saves of yours are touched. It needs sway with Xwayland.
 After a change of the rain or of the amount of rain on the large map: **Offroad > Write the heights of the large map**. The headless tests say when that was forgotten.
+
+### Points that are not a number
+
+One such point on the picture becomes a white ball, because the glow spreads it. Two causes were found so far, both at edges:
+
+- **Read beside a triangle** (30 December): with MSAA a value is worked out in the middle of a point that the triangle covers only in part. Cure: `centroid` on what may not run away.
+- **Asked for in a branch** (31 December): `ddx` and `ddy` compare with the point beside. In a branch that each point takes for itself, the point beside may hold what was left from before. The mud did so with the ground around it.
+  **The compiler moves such a line into the branch when its result is needed only there,** wherever it is written. So the result has to be used before the branch as well: see `Steps` in `TrialGround.hlsl`.
+
+What is left from before changes with every edit, so such a fault comes and goes, and a picture without it proves little: two tries to look at it made it vanish. `glints` therefore reads the code Unity makes of our shaders
+for OpenGL. Three shaders are left out, each with its reason in `BranchCheck`.
 
 ### The session for picture and heat
 

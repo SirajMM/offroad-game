@@ -10,6 +10,8 @@ Newest first. Tags in brackets.
 - **The next session on a phone is prepared:** its script gives each run its settings, reads the clock of the graphics chip and the heat beside the times, and goes on without the cable. Not tried on a phone yet. [Steps](docs/testing.md#the-session-for-picture-and-heat).
 - **Each kind of content has a proposed limit for memory,** and a test that names what is above it. [Limits and figures](docs/performance.md#limits-for-each-kind).
 - **New places, on trial: logs on the truck and the trailer have sawn ends with year rings,** as in the pile they come from. They weigh and fall as before.
+- **Fixed, in test builds only: white glare at the edge of mud** on the new ground, from the start place too. Since the road ends of 31 December single points there were not a number, and the glow made them into
+  large white balls. The app on the phone, 23, is older than that. [Where it came from](docs/testing.md#points-that-are-not-a-number).
 - **Fixed, on trial: steady sinking stood on two pages of the settings.**
 - **The winch pulls the trailer, on trial** with the trailer of development builds: hook to its ring or its tail and winch it out of the mud or up a slope. The truck holds itself with its brakes, and slides when the ground does
   not hold. Hooked to trees and posts the winch pulls as before. [How](docs/plans/winch-moving.md).

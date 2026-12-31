@@ -55,6 +55,7 @@ solved, and name it in the changelog. Numbers are not used again.
 | D48 | Unity's Terrain was compared for time, memory and heights only. How it looks and what it costs to draw is not known | measured in the editor | `TerrainTrial` |
 | D49 | The session for picture and heat was only tried with a stand-in for adb and the phone. Names of the files for the clock of the graphics chip and for heat can differ on a real one | tested with a stand-in | `tools/phone-check.sh`, `tools/phone-check-test.sh` |
 | D50 | What a release no longer carries was measured with builds for Linux. The way is the same for Android, but no Android build was made with it | measured on a computer | `TrialInBuilds`, `AndroidBuild` |
+| D51 | The rock of today's ground chooses the size of its pictures inside a branch, where the point beside may hold anything. It can only read a picture too coarse or too fine at the edge of rock, never a wrong colour; left as it is, because a change would touch the picture of the game | from the code Unity makes | `OffroadGround.shader`, `BranchCheck` |
 
 ## Not known
 
