@@ -41,7 +41,7 @@ One rule: **on the way there is what one drives with; standing, there is all one
 
 | Always | |
 |---|---|
-| Strip | Speed, engine, gear. No lamps: the switch itself is lit. In the cab it goes; it comes back when the head is turned to the side, in miles, with larger letters, or with something broken |
+| Strip | Speed, engine, gear. No lamps: the buttons say what they said. A button is lit, with its word, when it is switched on or the truck has it on by itself, such as the parking brake while the winch holds it. In today's display only the lamp says that. In the cab it goes; it comes back when the head is turned to the side, in miles, with larger letters, or with something broken |
 | Wheels | Only while one sinks deeper than 6 cm or spins, and 4 s longer. Where there is room they stand right beside the strip |
 | Damage | A sign with how much of the worst part is broken, from 10 % on, as long as it is so. Only while damage is on trial |
 | Job card | Without the job's name, which map and pause have. It is a third lower, and takes the finger as far down as ever |
@@ -92,5 +92,5 @@ A test drove, not a person; how it feels in the hand is open.
 
 `interface-today`: pictures of today's display alone, to be compared point by point with those of `main`. It was worth it: with strip and wheels on layers of their own the plate of the wheels lay over the lamps on 1920 x 1080, and
 nothing else had noticed. `interface-calm` holds that now. **Measured** after the cure, 22 pictures each: 13 are the same point for point as those of `main`; the other 9 differ in the small map and in rows one point high at the loads of the wheels, and two runs of `main` differ
-from each other in the same places by as much or more. `interface-calm`: off by default; switched on and off again today's display is the same piece by piece; nothing is said twice; WINCH and RECOVER are there again after a stop, on its side and stuck with spinning wheels, each time after they were gone; on the way, standing, on its side, in mud, in the cab, damaged; no garbage; every shape of the display with
+from each other in the same places by as much or more. `interface-calm`: off by default; switched on and off again today's display is the same piece by piece; nothing is said twice; AWD, LOCK and PARK are lit when the truck has them on, whoever switched them, and PARK while the winch holds the brake; WINCH and RECOVER are there again after a stop, on its side and stuck with spinning wheels, each time after they were gone; on the way, standing, on its side, in mud, in the cab, damaged; no garbage; every shape of the display with
 everything on it, and beside today's nothing that takes a finger is smaller. `interface-moments` takes the pictures of both. `interface-release`: it cannot come into a release.

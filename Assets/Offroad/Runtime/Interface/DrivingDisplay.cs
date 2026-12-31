@@ -381,9 +381,11 @@ namespace Offroad
             float drive = _input.Wanted;
             _controls.Drive.Show(Mathf.Max(0f, drive));
             _controls.Brake.Show(Mathf.Max(0f, -drive));
-            _allWheel.Press.Lit = switches.AllWheelDrive;
-            _lock.Press.Lit = switches.DiffLock;
-            _park.Press.Lit = switches.Handbrake;
+            // The calm display has no lamps, so its buttons say what they said: what the truck has on, also when nobody touched the switch. The winch holds the brake by itself.
+            ref readonly TruckState on = ref _truck.State;
+            _allWheel.Press.Lit = switches.AllWheelDrive || calm && on.AllWheelDrive;
+            _lock.Press.Lit = switches.DiffLock || calm && on.DiffLock;
+            _park.Press.Lit = switches.Handbrake || calm && on.Handbrake;
             _mode.Press.Lit = switches.Mode != GearMode.Auto;
             _mode.Say(Dash.ModeName(switches.Mode), _text);
             _dash.Show();

@@ -58,6 +58,7 @@ namespace Offroad
 
             yield return OnTheWay();
             yield return AlwaysBack();
+            yield return LitByTheTruck();
             yield return InMud();
             yield return AtTheDials();
             yield return Broken();
@@ -202,6 +203,68 @@ namespace Offroad
             pedal.Up();
             Report("calm display: whoever needs the winch or the way back onto the wheels has both, stuck with spinning wheels, on its side and after a stop", all, all ? went : went + "started: " + started);
             Application.focusChanged -= Focus;
+        }
+
+        private bool Lit(string name) { Press press = Button(name); return press != null && press.Lit; }
+
+        /// <summary>The lamps of today's strip say what the truck has on. The calm display has none, so its buttons have to, whoever switched it on.</summary>
+        private IEnumerator LitByTheTruck()
+        {
+            TruckController truck = _screens.truck;
+            string[] names = { Texts.AllWheel, Texts.DiffLock, Texts.ParkBrake };
+            if (_screens.input.Switches.Handbrake) _screens.input.SwitchParkBrake();
+            if (_screens.input.Switches.AllWheelDrive) _screens.input.SwitchAllWheel();
+            bool off = !_screens.input.Switches.AllWheelDrive && !_screens.input.Switches.DiffLock && !_screens.input.Switches.Handbrake;
+            string wrong = "", today = "", words = "";
+            Stand(0f, 150f);
+            yield return Drive(2f);
+            // Past the switches, one after the other and all together.
+            _screens.input.enabled = false;
+            for (int by = 0; by < 8; by++)
+            {
+                truck.Input = new DriverInput { AllWheelDrive = (by & 1) != 0, DiffLock = (by & 2) != 0, Handbrake = (by & 4) != 0 };
+                yield return Drive(0.2f);
+                for (int i = 0; i < 3; i++) if (Lit(names[i]) != ((by & 1 << i) != 0)) wrong += $"{names[i]} at {by}; ";
+                Options.Set(Option.CalmDisplay, 0);
+                yield return Drive(0.1f);
+                for (int i = 0; i < 3; i++) if (Lit(names[i])) today += $"{names[i]} at {by}; ";
+                Options.Set(Option.CalmDisplay, 1);
+                yield return Drive(0.1f);
+            }
+            // On the way what is on has its word, the brake not among it.
+            truck.Input = new DriverInput { Drive = 0.8f, AllWheelDrive = true, DiffLock = true };
+            yield return Drive(6f);
+            bool rolled = Calm.Rolling && Reads(Texts.AllWheel) && Reads(Texts.DiffLock) && !Reads(Texts.ParkBrake);
+            words = $"{truck.Speed * 3.6f:0} km/h, {Reads(Texts.AllWheel)} {Reads(Texts.DiffLock)} {Reads(Texts.ParkBrake)}";
+            _screens.input.enabled = true;
+            Report("calm display: what the truck has on is lit, also when it did not come from the switch", off && wrong == "" && rolled, $"switches off {off}; wrong: {wrong} on the way: {words}");
+            Report("calm display: today's buttons still say only what is switched", today == "", today);
+
+            // The winch holds the brake by itself, nobody touched PARK.
+            Stand(0f, 57f);
+            yield return Drive(2f);
+            Winch winch = _screens.input.winch;
+            winch.HookBest();
+            yield return Drive(0.5f);
+            bool hooked = winch.Hooked, before = Lit(Texts.ParkBrake);
+            var pull = new MadeUpFinger(3).Down(At(Display.Cable.PullIn.Rect));
+            float held = 0f, most = 0f, took = 0f;
+            bool lit = true;
+            for (; took < 150f && held < 0.5f; took += Time.deltaTime)
+            {
+                Time.timeScale = 3f;
+                yield return null;
+                held = truck.State.Handbrake && winch.Reel > 0f && !_screens.input.Switches.Handbrake ? held + Time.deltaTime : 0f;
+                most = Mathf.Max(most, held);
+                if (held > 0.2f) lit &= Lit(Texts.ParkBrake) && Reads(Texts.ParkBrake);
+            }
+            Time.timeScale = 1f;
+            float length = winch.Length;
+            pull.Up();
+            yield return Drive(0.5f);
+            bool after = Lit(Texts.ParkBrake);
+            Report("calm display: PARK is lit while the winch pulls and holds the brake", hooked && !before && most >= 0.5f && lit && !after, $"hooked {hooked}, lit before {before}, the brake held for {most:0.0} s after {took:0} s at {length:0.0} m of cable, lit {lit}, afterwards {after}");
+            winch.Unhook();
         }
 
         private IEnumerator InMud()
