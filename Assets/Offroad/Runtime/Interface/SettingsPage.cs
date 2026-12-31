@@ -13,7 +13,8 @@ namespace Offroad
         {
             public int Group;
             public Option Option;
-            public bool Interface; // the switch between the old and the new one, which is no setting of the player
+            public Func<int> Now; // for a line that is no setting of its own: what is chosen, and what a choice does
+            public Action<int> Do;
             public TMP_Text Name, Note;
             public Press[] Choices;
             public TMP_Text[] Words;
@@ -74,6 +75,7 @@ namespace Offroad
             if (NewInterface.CanChange) Add(5, Option.BentCable, Texts.BentCable, Texts.BentCableNote, Texts.OffOn);
             if (NewInterface.CanChange) Add(5, Option.LoadGrip, Texts.LoadGrip, Texts.LoadGripNote, Texts.OffOn);
             if (NewInterface.CanChange) Add(5, Option.FuelTank, Texts.Tank, Texts.TankNote, Texts.OffOn);
+            if (NewInterface.CanChange) Add(1, Option.NewForest, Texts.NewLooks, Texts.NewLooksNote, Texts.OffOn, () => NewLooks.On ? 1 : 0, choice => NewLooks.Set(choice == 1)); // refused where the forest is
             if (Application.isMobilePlatform) Add(1, Option.AutoResolution, Texts.Resolution, Texts.ResolutionNote, Texts.OffOn); // it does nothing on a computer
             if (Application.isMobilePlatform && NewInterface.CanChange) Add(1, Option.PictureLevel, Texts.Level, Texts.LevelNote, Texts.LevelChoices); // in releases once it was measured on phones
             if (NewInterface.CanChange) Add(1, Option.FrameRate, Texts.FrameRate, Texts.FrameRateNote, Texts.OffOn);
@@ -99,12 +101,12 @@ namespace Offroad
             Add(2, Option.LessMovement, Texts.Movement, Texts.MovementNote, Texts.MovementChoices);
             Add(2, Option.Miles, Texts.Units, Texts.UnitsNote, Texts.UnitChoices);
             if (NewInterface.CanChange) Add(2, Option.ClearView, Texts.Clear, Texts.ClearNote, Texts.ClearChoices);
-            if (NewInterface.CanChange) Add(1, 0, Texts.Interface, Texts.InterfaceNote, Texts.InterfaceChoices, true);
+            if (NewInterface.CanChange) Add(1, 0, Texts.Interface, Texts.InterfaceNote, Texts.InterfaceChoices, () => 1, choice => { if (choice == 0) OldInterface?.Invoke(); });
         }
 
-        private void Add(int group, Option option, string name, string note, string[] choices, bool ofInterface = false)
+        private void Add(int group, Option option, string name, string note, string[] choices, Func<int> now = null, Action<int> act = null)
         {
-            var row = new Row { Group = group, Option = option, Interface = ofInterface, Usual = note, Choices = new Press[choices.Length], Words = new TMP_Text[choices.Length] };
+            var row = new Row { Group = group, Option = option, Now = now, Do = act, Usual = note, Choices = new Press[choices.Length], Words = new TMP_Text[choices.Length] };
             row.Name = Ui.Write(_list.Inside, name, 16f, Look.Text);
             row.Note = Ui.Write(_list.Inside, note, Look.Small, Look.Quiet, TextAlignmentOptions.TopLeft);
             row.Note.textWrappingMode = TextWrappingModes.Normal;
@@ -131,11 +133,11 @@ namespace Offroad
 
         private void Choose(Row row, int choice)
         {
-            string why = row.Interface ? null : Refuse?.Invoke(row.Option, choice);
+            string why = Refuse?.Invoke(row.Option, choice);
             row.Note.text = why ?? row.Usual;
             if (why != null) return;
-            if (!row.Interface) Options.Set(row.Option, choice); // tells everybody, this page too
-            else if (choice == 0) OldInterface?.Invoke();
+            if (row.Do != null) row.Do(choice);
+            else Options.Set(row.Option, choice); // tells everybody, this page too
         }
 
         public override void Arrange()
@@ -173,7 +175,7 @@ namespace Offroad
                 row.Line.gameObject.SetActive(on);
                 foreach (Press press in row.Choices) press.gameObject.SetActive(on);
                 if (!on) continue;
-                int chosen = row.Interface ? 1 : Options.Get(row.Option), n = row.Choices.Length;
+                int chosen = row.Now != null ? row.Now() : Options.Get(row.Option), n = row.Choices.Length;
                 float from = right - n * one - (n - 1) * 6f, words = from - x - 16f, name = 22f * text;
                 for (int i = 0; i < n; i++)
                 {
