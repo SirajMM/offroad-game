@@ -7,6 +7,8 @@ moves](winch-moving.md): the body that is to be found and pulled out later.
 
 - **`TruckController.Driverless`:** engine off, gears open, brakes off, wheels straight. It is the same truck with the same weight, springs, tyres, ground, mud and damage; only the drivetrain is left out, and its wheels turn as those
   under the trailer do (`FreeWheels`). It takes no commands. From outside it shows an engine at 0 and neutral.
+- **`TruckController.Parked`:** its parking brake, on the axles that have one and as strong as with a driver. **Off unless a test asks for it.** `LoneTruck` then opens it while a cable holds the truck and closes it when the cable is
+  loose, as the trailer's; that somebody beside it does so is judgement.
 - **`LoneTruck`:** lets it sleep and wakes it, and gives it three hooks: the two at the front, where the model draws them, and the coupling at the back.
 - **Asleep** its own steps stop and its body sleeps in Unity's physics. It falls asleep when the player is more than 80 m away and it has stood still for 2 s, slower than 2 cm/s;
   the 2 s count at any distance.
@@ -46,7 +48,7 @@ In the editor, 3,760 steps each, in turns. A second run gave 0.076, 0.081 and 0.
 
 ## Limits
 
-- **It has no brakes at all,** as asked. Winched out onto firm ground it coasts on towards the winch when the pull ends; in the test it came to rest 1.7 m before it. On a slope it rolls off when nothing holds it.
+- **Without the parking brake it has none at all.** Winched out onto firm ground it coasts on towards the winch when the pull ends; in the test it came to rest 1.7 m before it. On a slope it rolls off when nothing holds it.
 - **A push or a pull from outside wakes it one step late,** so it falls for that step without its springs: at most 0.1 m/s.
 - **The hooks at the front** are where the model draws them, by hand. With another truck they would have to come from its description.
 - **It is not in the saved game,** not on the map, makes no sound, and nothing puts one into the world. Two trucks in mud press into the same mud, each for itself.

@@ -19,6 +19,10 @@ namespace Offroad
         }
         private bool _driverless;
 
+        /// <summary>The parking brake of a truck without a driver, on the axles that have one and as strong as with one. Off unless somebody asks for it.</summary>
+        public bool Parked { get; set; }
+        private Wheel[] _braked, _rolling;
+
         /// <summary>
         /// At rest and with nobody near: its own steps stop, and its body sleeps in Unity's physics, so that it costs nothing. Whatever touches or pulls the body wakes it there; <see cref="LoneTruck"/>
         /// sees that and calls <see cref="WakeUp"/>. Springs, tyres and wheels then go on from where they stopped.
@@ -35,8 +39,18 @@ namespace Offroad
         /// </summary>
         public void WakeUp() => enabled = true;
 
-        /// <summary>The wheels alone, with nothing on them but the ground and their own rolling: the same as under the trailer.</summary>
-        private void RollAlone(float dt) => FreeWheels.Step(tyre, _wheels, 0f, dt, powertrain.Substeps);
+        /// <summary>The wheels alone, with nothing on them but the ground, their own rolling and that brake: the same as under the trailer.</summary>
+        private void RollAlone(float dt)
+        {
+            if (!Parked) { FreeWheels.Step(tyre, _wheels, 0f, dt, powertrain.Substeps); return; }
+            if (_braked == null)
+            {
+                _braked = System.Array.FindAll(_wheels, w => axles[System.Array.IndexOf(_wheels, w) / 2].drive.Handbrake);
+                _rolling = System.Array.FindAll(_wheels, w => !axles[System.Array.IndexOf(_wheels, w) / 2].drive.Handbrake);
+            }
+            FreeWheels.Step(tyre, _braked, powertrain.HandbrakeTorque, dt, powertrain.Substeps);
+            FreeWheels.Step(tyre, _rolling, 0f, dt, powertrain.Substeps);
+        }
 
         /// <summary>What a truck looks like from outside when nothing in it runs.</summary>
         private void SwitchOff()
@@ -44,7 +58,8 @@ namespace Offroad
             _state.EngineRpm = _state.EngineLoad = _state.FuelRate = _state.Throttle = _state.Brake = _state.ClutchSlip = _state.ClutchTorque = 0f;
             _state.Mode = GearMode.Neutral;
             _state.Gear = 0;
-            _state.Stalled = _state.Starting = _state.Reversing = _state.Shifting = _state.AllWheelDrive = _state.DiffLock = _state.Handbrake = false;
+            _state.Stalled = _state.Starting = _state.Reversing = _state.Shifting = _state.AllWheelDrive = _state.DiffLock = false;
+            _state.Handbrake = Parked;
         }
     }
 }
