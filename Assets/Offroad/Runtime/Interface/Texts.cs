@@ -123,6 +123,8 @@ namespace Offroad
         public const string Tank = "Fuel tank", TankNote = "On trial. It counts, nothing stops", TankLeft = "On trial. {0:0.0} of {1:0} l left";
         public const string SteadySinking = "Soft ground", SteadySinkingNote = "On trial. Wheels press evenly in mud";
         public const string Differentials = "Differentials", DifferentialsNote = "On trial. How wheels share the engine";
+        public const string Damage = "Damage", DamageNote = "On trial. Blows break it. Off repairs it";
+        public const string Harmed = "Damage. Worst: {0}, {1} % broken.", HarmedEngine = "engine", HarmedGears = "gearbox and clutch", HarmedSprings = "springs", HarmedTyre = "a tyre";
         public const string EngineStalled = "The engine stalled: too slow for this gear. Let go of the pedal, change down, and press it again.";
         public const string Resolution = "Automatic resolution", ResolutionNote = "Draws less sharply when the phone gets slow. Off: stays as it is now";
         public const string Level = "Picture quality", LevelNote = "Sharpness and shadows. Driving is the same on each";
