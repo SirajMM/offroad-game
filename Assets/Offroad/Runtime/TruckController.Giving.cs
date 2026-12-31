@@ -52,6 +52,7 @@ namespace Offroad
             _under = new WheelGround();
             _stop = new float[_given.Length];
             _wall = new Vector3[_given.Length];
+            _felt = new (float, float)[_given.Length];
             _ratedFor = -1f;
             MakeBeams();
         }
@@ -62,6 +63,11 @@ namespace Offroad
 
         private void GatherUnder(Vector3 hub, float more, float sink)
             => _under.Gather(hub, Mathf.Sqrt(tyre.Radius * tyre.Radius + 0.25f * tyre.Width * tyre.Width) + more, hub.y + more + sink, groundMask, _body);
+
+        /// <summary>For tests: how much of the tyre each wheel had pressed in when it last felt the ground, m³, and how fast that closed, m/s. Only with these tyres.</summary>
+        public (float Volume, float Closing) Felt(int i) => _given == null ? default : _felt[i];
+        public Vector3 Hub(int i) => HubAt(i, _compression[i]);
+        private (float Volume, float Closing)[] _felt;
 
         /// <summary>First half of a step: the wheel moves on, feels the ground and presses its spring.</summary>
         private void ProbeGiving(int i, float sprungMass, float dt)
@@ -94,7 +100,9 @@ namespace Offroad
             TyreTouch touch = _contact.Find(new WheelGround.Heights(_under), pose);
             float across = Vector3.Dot(velocity, side);
             _wall[i] = side * carries * (TyreGive.Side(touch.WallLeft, -across) - TyreGive.Side(touch.WallRight, across));
-            float push = carries * TyreGive.Push(_treadRate, touch.Volume, touch.SlopeLong * Vector3.Dot(velocity, along) + touch.SlopeLat * across - velocity.y);
+            float closing = touch.SlopeLong * Vector3.Dot(velocity, along) + touch.SlopeLat * across - velocity.y;
+            _felt[i] = (touch.Volume, closing);
+            float push = carries * TyreGive.Push(_treadRate, touch.Volume, closing);
             if (push <= 0f) return;
 
             Vector3 normal = Vector3.up - along * touch.SlopeLong - side * touch.SlopeLat;
