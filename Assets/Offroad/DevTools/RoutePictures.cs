@@ -78,6 +78,7 @@ namespace Offroad
                     _view.fieldOfView = 34f;
                     _view.transform.rotation = _truck.transform.rotation * Quaternion.Euler(8f, -47f, 0f);
                     yield return Shot("mirror-" + name);
+                    if (name == "bank") Mirrors();
                     (_view.fieldOfView, _view.nearClipPlane) = (lens, near);
                 }
             }
@@ -123,6 +124,27 @@ namespace Offroad
             }
             Time.timeScale = 1f;
             _check.Report("pictures of the logging route, with the new truck, ground and forest", _taken == 25 && _ground.Shown == GroundPart.All && Object.FindFirstObjectByType<TruckRig>() != null, $"{_taken} pictures");
+        }
+
+        /// <summary>The mirrors know the land behind the truck while somebody sits in the cab, and cost nothing worth naming.</summary>
+        private void Mirrors()
+        {
+            var seen = Shader.GetGlobalVectorArray("_MirrorLand");
+            Vector4 on = Shader.GetGlobalVector("_MirrorBack");
+            // The bank beside the road stands higher than the mirror sees level: at the edge of what the mirror on that side shows, the land goes up.
+            float left = seen == null ? -9f : seen.Take(MirrorView.Ways).Max(w => w.x), right = seen == null ? -9f : seen.Skip(MirrorView.Ways).Max(w => w.x), trees = seen == null ? -9f : seen.Max(w => w.y);
+            Transform truck = _truck.transform;
+            MirrorView.Follow(truck, true);
+            long before = System.GC.GetAllocatedBytesForCurrentThread();
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            for (int i = 0; i < 1000; i++) MirrorView.Follow(truck, true);
+            double each = clock.Elapsed.TotalMilliseconds / 1000;
+            long made = System.GC.GetAllocatedBytesForCurrentThread() - before;
+            MirrorView.Follow(truck, false);
+            Vector4 off = Shader.GetGlobalVector("_MirrorBack");
+            MirrorView.Follow(truck, true);
+            _check.Report("the mirrors show land and trees while somebody sits in the cab, and nothing is asked otherwise", on.z == 1f && off == Vector4.zero && Mathf.Max(left, right) > 0f && trees > 0.1f && made < 2000,
+                $"land up to {left:0.00} left and {right:0.00} right, trees {trees:0.00} (slopes); {each:0.0000} ms a picture on this computer, {made} bytes in 1000");
         }
 
         private Vector3 On(float along, float side, float up)
