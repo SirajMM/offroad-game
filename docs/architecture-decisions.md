@@ -446,3 +446,8 @@ The truck has to know its parts before `GameSave` starts, so the save is looked 
 
 **On trial, switched off.** 31 December 2026, for E2. A store of a third of a second that is read where the walls of the land are, instead of Unity's reverb or Steam Audio.
 [The ways compared](plans/sound-and-environment.md#echo-water-and-clods).
+
+## 42. Friction in a differential is worked out as the clutch is
+
+**On trial, switched off.** 31 December 2026, for A11. The torque that would bring both sides to one speed within the part of a step, but no more than the friction holds: from the transfer case down to the wheels, in one pass. A
+smooth curve of the difference in speed would let a standing truck creep; Unity's joints cannot be tested in Core. [All ways, sources and figures](plans/differentials.md).

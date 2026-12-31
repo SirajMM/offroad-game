@@ -117,6 +117,13 @@ namespace Offroad
             set => _powertrain.CanStall = value;
         }
 
+        /// <summary>On trial, docs/plans/differentials.md: other differentials from now on. Null, as in every game today: the ones the truck always had.</summary>
+        public DrivelineSpec Differentials
+        {
+            get => _powertrain.Driveline?.Spec;
+            set => _powertrain.Use(value);
+        }
+
         /// <summary>What is left of a command without an engine: the brake.</summary>
         private DriverInput Rolling(DriverInput input)
         {

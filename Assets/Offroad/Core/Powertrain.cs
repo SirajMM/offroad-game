@@ -41,11 +41,16 @@ namespace Offroad.Core
         /// <summary>Parts a physics step is cut into for tyres and drivetrain.</summary>
         public int Substeps;
 
+        // A property, not a field, on purpose: Unity does not keep it, so no truck has one until the owner agrees: docs/plans/differentials.md.
+        /// <summary>Other differentials than the truck always had. Null, as in every truck today: all open, all locked by the driver.</summary>
+        public DrivelineSpec Driveline { get; set; }
+
         public PowertrainConfig Copy()
         {
             var copy = (PowertrainConfig)MemberwiseClone();
             copy.TorqueCurve = (float[])TorqueCurve.Clone();
             copy.Gears = (float[])Gears.Clone();
+            copy.Driveline = Driveline?.Copy();
             return copy;
         }
     }
@@ -124,6 +129,10 @@ namespace Offroad.Core
                 if (!value && Stalled) Reset(Gear); // nobody would know how to start it then
             }
         }
+        /// <summary>On trial, docs/plans/differentials.md: the differentials this truck drives with, from <see cref="PowertrainConfig.Driveline"/>. Null: the ones it always had. Can be changed while driving.</summary>
+        public Driveline Driveline { get; private set; }
+        public void Use(DrivelineSpec line) => Driveline = line != null ? new Driveline(line, _axles) : null;
+
         /// <summary>The engine has stopped. The pedal let go and pressed again starts it.</summary>
         public bool Stalled { get; private set; }
         /// <summary>The starter turns it.</summary>
@@ -151,6 +160,7 @@ namespace Offroad.Core
             _tyre = tyre;
             _axles = axles;
             _driven = new bool[axles.Length];
+            Use(config.Driveline);
             Reset();
         }
 
@@ -265,9 +275,10 @@ namespace Offroad.Core
         private void SelectAxles(DriverInput input)
         {
             _drivenAxles = 0;
+            Driveline?.Select(input);
             for (int a = 0; a < _axles.Length; a++)
             {
-                _driven[a] = _axles[a].AlwaysDriven || input.AllWheelDrive;
+                _driven[a] = Driveline != null ? Driveline.Driven(a) : _axles[a].AlwaysDriven || input.AllWheelDrive;
                 if (_driven[a]) _drivenAxles++;
             }
         }
@@ -311,6 +322,7 @@ namespace Offroad.Core
             return _c.Gears[gear] * _c.FinalDrive * range;
         }
 
+        // Another way through the differentials is told apart in few places, so that the usual one keeps every bit.
         private void SubStep(Wheel[] wheels, DriverInput input, float ratio, float throttle, float h)
         {
             float clutch = 0f;
@@ -324,10 +336,12 @@ namespace Offroad.Core
                 for (int a = 0; a < _axles.Length; a++)
                     if (_driven[a]) mean += wheels[a * 2].AngularSpeed + wheels[a * 2 + 1].AngularSpeed;
                 float shaft = mean / drivenWheels * ratio;
+                if (Driveline != null) shaft = Driveline.Speed(wheels) * ratio;
                 ClutchSlip = (_engineSpeed - shaft) * Mathx.RadPerSecToRpm;
 
                 // Torque that would match both sides within this substep, limited by what the clutch holds.
                 float drivelineInertia = drivenWheels * _tyre.Inertia / (ratio * ratio);
+                if (Driveline != null) drivelineInertia = Driveline.Inertia(_tyre.Inertia) / (ratio * ratio);
                 float sync = (_engineSpeed - shaft) / (h * (1f / _c.EngineInertia + 1f / drivelineInertia));
                 // Either side turning fast enough engages it, so the engine also brakes the truck downhill.
                 float clutchRpm = MathF.Max(rpm, shaft * Mathx.RadPerSecToRpm);
@@ -352,12 +366,13 @@ namespace Offroad.Core
             _engineSpeed = MathF.Max(0f, _engineSpeed + (engine - clutch) / _c.EngineInertia * h);
             if (_closed && Rpm < StallShare * _c.IdleRpm) (Stalled, _closed, _footOff) = (true, false, false);
 
-            float wheelTorque = drivenWheels > 0 ? clutch * ratio * _c.Efficiency / drivenWheels : 0f;
+            float wheelTorque = drivenWheels > 0 ? clutch * ratio * _c.Efficiency / drivenWheels : 0f, whole = clutch * ratio * _c.Efficiency;
             for (int i = 0; i < wheels.Length; i++)
             {
                 Wheel w = wheels[i];
                 AxleDrive axle = _axles[i / 2];
                 TyreModel.Step(_tyre, w, h);
+                if (Driveline != null) wheelTorque = whole * 0.5f * Driveline.Share(i / 2);
 
                 float torque = (_driven[i / 2] ? wheelTorque : 0f) - w.StepLong * _tyre.Radius;
                 w.AngularSpeed += torque / _tyre.Inertia * h;
@@ -368,7 +383,8 @@ namespace Offroad.Core
                 w.AngularSpeed = Mathx.MoveTowards(w.AngularSpeed, 0f, resist / _tyre.Inertia * h);
             }
 
-            Couple(wheels, input);
+            if (Driveline != null) Driveline.Couple(wheels, whole, _tyre.Inertia, h);
+            else Couple(wheels, input);
         }
 
         /// <summary>Open differentials need nothing here; locked ones force equal speeds.</summary>

@@ -131,6 +131,7 @@ namespace Offroad.Core
             Need(t.LoadLoss == 0f ? t.ReferenceLoad >= 0f && Real(t.ReferenceLoad) : t.ReferenceLoad >= 1000f && t.ReferenceLoad <= 200000f, "Tyre.ReferenceLoad: needed with LoadLoss");
 
             Problems(Powertrain, Need, Real);
+            Powertrain.Driveline?.Problems(Array.ConvertAll(Axles, a => a.Drive), Need);
 
             WinchConfig w = Winch.Motor;
             Need(w.MaxPull > 0f && Real(w.MaxPull), "Winch.Motor.MaxPull");
