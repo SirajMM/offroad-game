@@ -90,7 +90,7 @@ Each is on trial: development builds only, off by default. Each can be played or
 | R5 | It becomes a job: a kind of job, card, receipt. **Without a sum until the owner names a rule** | Take the job, bring the truck out | `Core/Delivery`, `WorkList`, `JobCard` | R4, [decision 2](#2-what-a-recovery-pays) |
 | R6 | A tow bar, and the way home | Tow it to the depot | `Towing/`, A | R5, the trailer agreed |
 | R7 | What opens the next area or truck | Progress | F, B | Decisions [3](#3-how-areas-open) to [5](#5-a-second-truck-of-ones-own) |
-| R8 | The same on the large map: a second place where the ground is kept | Search far out | `WorldStream` (D) | The map cells of D6 |
+| R8 | The same on the large map: a second place where the ground is kept | Search far out | `WorldStream` (D) | [Map cells](map-cells.md#steps), step M3 |
 
 **The smallest first step that can be played is R1.** It needs no price, no new kind of job, no new model and no change in the saved game: the trailer's place is saved already. What is new in the file is only that the winch
 hangs on a trailer, and a hook that finds nothing is let go today with a word, which is safe as a beginning.
