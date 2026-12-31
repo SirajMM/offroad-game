@@ -174,7 +174,7 @@ Runs all the time, across all others.
 | G4 | **(V)** Speed compared automatically between versions, on the same phones | Partly: a script | Phone |
 | G5 | Tests on a mid-range phone, a Mali phone and one with 4 GB | Open | Phones |
 | G6 | iOS, once a Mac is available | Open | Mac |
-| G7 | **(V)** A memory limit for each kind of content, checked by a test | Open; a check on a branch ([plan](plans/map-cells.md#the-test-that-watches-them-g7)) | G3 |
+| G7 | **(V)** A memory limit for each kind of content, checked by a test | Test built, with [limits that are proposed](performance.md#limits-for-each-kind); the phone and the yes are open | G3 |
 
 ## 3. What works today
 

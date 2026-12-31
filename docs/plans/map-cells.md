@@ -1,6 +1,6 @@
 # Map cells: a plan for D6 and G7
 
-**31 December 2026,** for workstreams D and G of the [roadmap](../roadmap.md#d-terrain-and-environment). **A plan; nothing new is built.** It goes on from the trial with [2 by 2 km](large-map.md) and
+**31 December 2026,** for workstreams D and G of the [roadmap](../roadmap.md#d-terrain-and-environment). **A plan. M1 and M2 are built since then.** It goes on from the trial with [2 by 2 km](large-map.md) and
 [playing on it](large-map-play.md). Unity's documentation was read on that day for 6000.0, unless another version is named.
 
 ## The answer in short
@@ -119,6 +119,8 @@ Ruts and mud hardly get less on weaker phones: the ground a wheel feels is the s
 
 ### The test that watches them (G7)
 
+**Built:** the part `memory`, [figures and limits](../performance.md#limits-for-each-kind). Not run on a phone. What it was asked to be:
+
 - **Name:** `memory`. Drives the whole outer road twice in the editor, stops at ten places, and adds up the bytes for each kind. Our own cells count what they hold themselves; textures and meshes are asked from Unity.
 - **It fails** when a kind is above its share, **and names the kind and its three largest things**; when the second round holds more than 2 % more than the first; when cells that were left are still there.
 - **There is a start:** a check by kind lies on the branch `perf/memory-by-category`. It is not part of the tests. Bring it in first.
@@ -132,8 +134,8 @@ All on trial, development builds only, off by default. Each leaves a large map t
 
 | | Step | What the player notices | Files | Waits for |
 |---|---|---|---|---|
-| **M1** | **The memory test,** on both maps | Nothing. From here on nobody can fill the memory unseen | `DevTools`, G | Nothing. Limits count as "proposed" until the owner's yes |
-| M2 | Heights and map picture from a file | The large map starts about 4 s sooner on a computer (3.0 and 1.5 s today) | `Core/Land`, `Editor/`, `MapPicture` with B | Nothing. With it the small trial of Unity Terrain |
+| **M1** | **The memory test,** on both maps. **Built** | Nothing. From here on nobody can fill the memory unseen | `DevTools`, G | Nothing. Limits count as "proposed" until the owner's yes |
+| **M2** | Heights from a file, picture of the map by all cores. **Built, on trial** ([figures](#m2-measured)) | The large map starts about 4 s sooner on a computer | `Core/Land`, `Editor/`, `MapPicture` with B | Nothing. With it the small trial of Unity Terrain |
 | M3 | More than one place keeps its ground | The trailer can be used on the large map | `WorldStream`, `TrailerUse` with F | Nothing |
 | M4 | Roads that meet, and more than one place at a road | Two or three more places, ways that branch | `Core/Land`, `Core/Delivery` (D and F, one after the other) | Pay for long ways and names of places: the owner |
 | M5 | Places come and go | Starts sooner; more places cost no more memory | `Roadside`, `RouteBuilder` | M4, or it cannot be seen |
@@ -144,6 +146,30 @@ All on trial, development builds only, off by default. Each leaves a large map t
 | M10 | Addressables for models and textures | Nothing, if it is right | Package: shared by all | The first real models, a yes to the package |
 
 **The smallest first step is M1, the first that can be played M2 or M3.** They touch different files.
+
+### M2, measured
+
+In the editor on a computer with 12 cores, 31 December 2026, part `land-file`, one run. **Not measured on a phone.**
+
+| | Before | Now |
+|---|---|---|
+| Land of the large map | 3.00 s, worked out | 0.08 s, from a file of 1,078 KB. The same land to the bit |
+| Picture of the large map | 1.49 s, one core | 0.19 s, all cores. The same picture to the byte |
+| Picture of the usual map | 0.27 s | 0.04 s, the same to the byte |
+
+A phone has fewer and slower cores, and its picture will gain less. The usual map is still worked out at each start: its drive has to stay as it is. Differences from this plan, and why, are in [decision 54](../architecture-decisions.md#54-the-large-map-reads-its-heights-from-a-file-its-picture-is-still-drawn-at-the-start-by-all-cores).
+
+### Unity's Terrain, measured
+
+The large map as four Terrains of 1,024 m with a height every metre, the part `terrain`, in the same editor. A trial for comparison, not in the game.
+
+| | Unity's Terrain |
+|---|---|
+| Handing over heights and making colliders | 252 ms on the main thread, 68 ms for the longest tile, so a stop unless it is cut into smaller ones |
+| Memory | 8.3 MB as Unity counts the data, 25 MB more altogether and 25 MB more for graphics (whether the second is part of the first was not looked into). Our squares, far picture, heights and index of roads: about 10 to 12 MB in two runs (part `memory`) |
+| Off our land | At most 5.6 cm on the roads, at most 50.6 cm at 4,000 places elsewhere |
+
+**Not chosen for now:** one height every metre moves the ground under the wheels, seems to need more memory than our squares, and brings nothing the map lacks today. **Not compared: the picture and what drawing it costs,** where Terrain could be better; that would be a trial of its own ([D48](../technical-debt.md)).
 
 ## Tests for every step
 

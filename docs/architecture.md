@@ -168,6 +168,9 @@ Why it is done like this: [decision 23](architecture-decisions.md#23-jobs-cargo-
 | `DriveCheck`, `CheckMode` (DevTools) | Self-driving tests; finding out whether to run them |
 | `WishedSettings`, `FixedPicture`, `HeatWatch`, `LevelsCheck`, `SessionCheck` (DevTools) | For measuring on a phone: settings given with the start, a picture that keeps its resolution, what Android says about heat; the eight ways to draw; whether all of that works |
 | `MemoryKinds`, `MemoryCheck` (DevTools) | What the world holds in memory, shared out by kind, and its limits |
+| `LandFile` (Core), `LandWriter` (Editor) | Heights of the large map before its roads, from a file or worked out; writing that file |
+| `TrialParts`, `TrialInBuilds` (Editor) | Finds what is on trial, in the editor by path, in a development build through an object in its scene; a release has none ([why](architecture-decisions.md#53-what-is-on-trial-is-packed-through-the-scene-of-a-development-build-not-through-resources)) |
+| `DesktopBuild` (Editor), `BuiltCheck`, `LandFileCheck`, `TerrainTrial`, `LogEndsCheck` (DevTools) | Builds for the computer and what they hold; what a real build does; the parts `land-file`, `terrain`, `log-ends` |
 | `StartCheck`, `SaveCheck`, `SceneCheck`, `TimingCheck`, `FrameMeter` (DevTools) | Broken starts; restarts; the built scene as a list; time of physics steps; frames, garbage and saves while something else drives |
 
 ## The new interface

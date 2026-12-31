@@ -245,7 +245,10 @@ gives the real differences, what the truck does without a restart, and how exact
 | `levels` | Eight ways to draw (three levels; 65, 75 and 85 %; 75 % with FSR; 85 % with 4 samples) at three places, by turns, three rounds, and a picture of each. Without the clock of the graphics chip its milliseconds say little |
 | `track` | The Forest Track once by itself. With settings given at the start it says what one trial costs |
 | `blind` | The Forest Track driven by hand for three minutes; the script of the phone chooses the resolution and tells nobody |
-| `memory` | [What fills the memory](performance.md#what-fills-the-memory), by kind, on both maps |
+| `memory` | [What the world holds](performance.md#limits-for-each-kind), by kind, on both maps, two rounds each: limits, growth, squares that stay. About 10 minutes |
+| `land-file` | The heights of the large map from their file are the land worked out, to the bit; the picture of both maps is the same with one core and with all; how long each takes. Writes `land-usual.bytes`, to compare a phone with a computer |
+| `terrain` | A trial, not a check: the large map as Unity's Terrain, [figures](plans/map-cells.md#unitys-terrain-measured) |
+| `built` | Only in a real build: a release holds nothing on trial, starts and drives with everything chosen; a development build has all of it. With `tools/run-build.sh`, see below |
 | `session` | Whether everything a session on a phone needs works: settings given at the start, a kept resolution, heat asked as seldom as Android wants it. Checked |
 
 `resume`, `phone`, `play` and `save-cost` print `meter` lines: frame times with their spread, processor and graphics, cost of a
@@ -333,6 +336,12 @@ update, stop there: uninstalling would delete the player's progress.
 | 6 | `tools/phone-check.sh bench 3` | 50 min, with breaks to cool down |
 | 7 | `tools/phone-check.sh play 20` | 25 min |
 | 8 | `tools/phone-check.sh same`, then `migrate` | 2 min. Progress untouched, then the first real start |
+
+### A build for the computer
+
+`-executeMethod Offroad.EditorTools.DesktopBuild.All -buildTarget Linux64` builds a development build, a release, a release with the tests in it and a development build again, writes down what each holds, and looks for trial content in the
+finished files. `tools/run-build.sh Build/desktop/release-tests/offroad built <folder>` then runs one part in it, on a screen nobody sees and with a home of its own, so no settings or saves of yours are touched. It needs sway with Xwayland.
+After a change of the rain or of the amount of rain on the large map: **Offroad > Write the heights of the large map**. The headless tests say when that was forgotten.
 
 ### The session for picture and heat
 
