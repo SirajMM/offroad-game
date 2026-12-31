@@ -214,7 +214,7 @@ namespace Offroad
             }
             Anchor = null;
             Reel = 0f;
-            _strap.gameObject.SetActive(false);
+            if (_strap != null) _strap.gameObject.SetActive(false); // when the scene ends, a trailer that goes last says so to a winch that has lost its parts
         }
 
         private void FixedUpdate()
