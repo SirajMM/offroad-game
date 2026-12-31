@@ -2,6 +2,7 @@
 using System;
 using System.Collections;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using Offroad.Core;
 using UnityEngine;
@@ -15,7 +16,7 @@ namespace Offroad
     /// </summary>
     internal static class LandFileCheck
     {
-        public static IEnumerator Run(DriveCheck check)
+        public static IEnumerator Run(DriveCheck check, string folder)
         {
             while (!WarmUp.Done) yield return null;
             GroundList grounds = Object.FindFirstObjectByType<TestTrack>().grounds.Copy();
@@ -33,6 +34,11 @@ namespace Offroad
             bool same = LandFile.Write(worked).SequenceEqual(file);
             if (Application.isEditor) check.Report("and is the one worked out, to the bit", same && LandFile.Write(read).SequenceEqual(file), $"{file.Length / 1024} KB");
             else UnityEngine.Debug.Log($"DRIVECHECK land-file worked out here it would be {(same ? "the same to the bit" : "different in the last digits")}");
+
+            // The usual land is worked out at every start, everywhere. Whether a phone gets the land of the computer is only seen by comparing these files.
+            byte[] usual = LandFile.Write(Land.Create(grounds));
+            File.WriteAllBytes(Path.Combine(folder, "land-usual.bytes"), usual);
+            UnityEngine.Debug.Log($"DRIVECHECK land-file the usual land, worked out here, is land-usual.bytes, {BitConverter.ToUInt32(usual, usual.Length - 4):x8}");
 
             foreach ((string name, Land land) in new[] { ("usual", Land.Create(grounds)), ("large", read) })
             {
