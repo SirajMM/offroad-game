@@ -53,6 +53,7 @@ Part `damage`, 31 December 2026, on a computer, truck with all its logs for prac
 |---|---|---|
 | Flat out and braking | 1.8 times the usual load on a wheel | nothing |
 | Humps of 15 cm at 11 and 22 km/h | 4.2 and 4.7 times | nothing |
+| The scripted drive of 40 s (`breaking-vehicle`) | 4.5 times, 76 % of what the rim needs, clutch 9 K warmer; it runs into something with a blow of 7.8 m/s | engine 75 % |
 | Wall at 4, 11, 22 and 36 km/h | blows of 0.8, 3.0, 6.0 and 9.8 m/s | engine 0, 10, 44 and 100 % |
 | Fall of 0.3, 1, 2 and 4 m | 2.5, 4.6, 9.9 and 14.2 times | springs 0, 0, 17 and 45 %; tyres 0, 0, 59 and 100 % |
 

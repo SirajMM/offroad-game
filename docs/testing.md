@@ -223,7 +223,7 @@ gives the real differences, what the truck does without a restart, and how exact
 | `timing` | Cost of a physics step, and what slow frames and slow steps do, with four limits. It checks that 100 steps are made a second, that no picture has more steps than fit into the limit, and that shorter pictures lose no game time (10). About a minute |
 | `tyres` | The tyres that give way: weight, standing still, garbage, changing them while driving, and what a step costs beside the wheels of today |
 | `giving-` before any name | The same part with these tyres, such as `giving-drive` |
-| `breaking-` before any name | The same part with [damage](plans/damage.md) switched on. `breaking-vehicle` has to end with the bits of `vehicle` |
+| `breaking-` before any name | The same part with [damage](plans/damage.md) switched on. `breaking-vehicle` mends the truck before each step and has to end with the bits of `vehicle` |
 | `beams` | The same on solid axles, and one wheel on a block beside wheels that move alone |
 | `axles-` before any name | The same part on solid axles, such as `axles-drive` |
 | `tracks` | Ruts along the routes: depth, rolling in them, none on gravel, none of another place in the picture, saved and damaged files, a new game; with pictures |
