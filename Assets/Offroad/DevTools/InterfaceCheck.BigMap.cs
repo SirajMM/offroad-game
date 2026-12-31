@@ -70,9 +70,14 @@ namespace Offroad
             yield return Tap(Texts.TrialPlace);
             yield return Tap(Texts.ForestLook + " NEW");
             bool forest = Options.Is(Option.NewForest);
+            yield return Tap(Texts.TrialTruck);
+            yield return Tap(Texts.Tyres + " " + Texts.TyreChoices[1]);
+            Report("big map: what needs all of the land at once is refused with a word", !forest && !Options.Is(Option.NewTyres), $"forest {forest}, tyres {Options.Get(Option.NewTyres)}");
             yield return Tap(Texts.TrialLoad);
             yield return Tap(Texts.Trailer + " " + Texts.TrailerChoices[1]);
-            Report("big map: what needs all of the land at once is refused with a word", !forest && !Options.Is(Option.Trailer), "");
+            bool trailer = Options.Get(Option.Trailer) == 1 && Stream.Holds == 1;
+            yield return Tap(Texts.Trailer + " " + Texts.TrailerChoices[0]);
+            Report("big map: the trailer is taken, with ground of its own, and put away again", trailer && !Options.Is(Option.Trailer) && Stream.Holds == 0, $"{Stream.Holds}");
             yield return Tap("Back");
             yield return Tap(Texts.NewGame);
             yield return Drive(1f, 2f);
