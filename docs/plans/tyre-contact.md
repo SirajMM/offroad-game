@@ -108,4 +108,32 @@ Faults found by these tests and repaired, each with a test that stays:
 
 The check of the winch in deep mud now pulls the truck closer first if the tree is out of reach. It stood 10 cm further back than the cable is long. With the wheels of today it runs as before.
 
+## Hits that no ground gave
+
+31 December 2026, `part-roads-peaks`, which now writes every step round the hardest hit into `part-roads-peaks-steps.csv`. Tyres that give way, with 2.9 t, at the end of the second mud hole of the Forest Track:
+
+| Step | Ground lets in | Sunk in | Hub | Tyre pressed in | Load |
+|---|---|---|---|---|---|
+| before | 30 cm | 22.5 cm | 13.715 m | 5.5 l | 16.7 kN |
+| the wheel leaves the mud | 3 cm | 4.9 cm | 13.714 m | 5.5 l | 16.8 kN |
+| after | 3 cm | 4.8 cm | 13.715 m | **55.3 l** | **172.7 kN** |
+
+Neither the ground (13.428 m in all three) nor the hub moved, and the damper did nothing (0.03 m/s). Only the sinking changed: more than the new ground allows was cut off at once. Onto hard ground a wheel always climbed out while it rolled; now it does so onto softer ground too, within about its radius.
+
+In the Rock Canyon it was something else: 201 kN for one step while the tyre was pressed in as before, by 5.1 l. The slope to the side was taken from one line of tread to the next, also where the next one hung in the air beside a rock. On a flat top beside a steep side that gave a slope of 10, where a sum over very many
+points gives 0.02, and all the force went sideways. Now a line counts no further down than twice as far as the other is pressed in. **Judgement:** nearer would be closer to the dense sum on stones (off by 0.026 to 0.040 instead of 0.045), but would press less on real slopes.
+
+The most on a rear wheel, kN, with 2.9 t / empty, **before and now** (`part-roads-peaks`, commits cb5a5ff and 06b8109):
+
+| | Tyres that give way | Solid axles | As a pair | Today's wheels |
+|---|---|---|---|---|
+| Forest Track, there | 173 / 127, now 41 / 35 | 181 / 132, now 42 / 36 | 209 / 122, now 37 / 27 | 91 / 74 |
+| Forest Track, back | 181 / 138, now 42 / 36 | 181 / 137, now 43 / 36 | 203 / 127, now 39 / 27 | 96 / 75 |
+| Rock Canyon, there | 126 / 53, now 43 / 35 | 44 / 53, now 44 / 36 | 38 / 39, now 38 / 32 | 83 / 74 |
+| Rock Canyon, back | 54 / 44, now 54 / 44 | 53 / 46, now 53 / 46 | 83 / 201, now 47 / 41 | 77 / 70, then 80 / 70 |
+
+Not looked at again: 4.6 t of stone, which gave up to 285 kN on the Forest Track. The scripted drive with today's wheels is the same to the bit. A truck with these tyres that is saved while it stands with a wheel just past the edge of the mud is set down anew at the start, some centimetres higher (from the code, not tried).
+
+Seen on the way: of 600 places on stones, two let a wheel creep on for more than 15 s, before this as well as after. The test asks 200 of them, and finds none.
+
 **Way back:** switch off, or take the branch out again; no saved game and no asset knows about it.

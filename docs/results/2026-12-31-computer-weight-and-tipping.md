@@ -39,6 +39,33 @@ The weights are at most 0.1 % off for the truck and 0.3 % for the trailer, the a
 
 Stone blocks, 4.6 t, are too heavy for the trailer, and the game does not offer them for it.
 
+## On solid axles
+
+The calculation above is for wheels that hang one by one and tyres that do not give. For [solid axles](../plans/solid-axles.md), on trial, it left two things out, and the game was held against the wrong figure:
+
+- **The axles do not lean with the body.** 2.4 of the 9.5 t, three axles of 800 kg, stay beside the ground. Only what stands on the springs moves its weight to the lower side.
+- **The tyres give,** so an axle leans too, by 1.2 degrees when the empty truck tips, and stands on the outer part of its lower tread.
+
+`AxlesByHand` has a balance of its own for the body and for each axle, and takes nothing from the code of the axles. On level ground it gives the same weight on every wheel, without springs the same angle as width and height alone (0.795 against 0.808 g; `AxleTippingTests`).
+
+**Measured** in Unity, in the editor, commit 06b8109, `pair-weights` (the axles alone, before the repair below, were within 0.1 of the pair):
+
+| Truck with | In the game before | In the game now | Worked out for axles | For six wheels |
+|---|---|---|---|---|
+| Nothing | 41.9 degrees | 41.7 | 41.3 | 40.4 |
+| Radio parts | 40.4 | 40.1 | 39.9 | 39.0 |
+| Supplies | 38.5 | 38.2 | 37.9 | 37.1 |
+| Fuel drums | 38.4 | 38.2 | 37.8 | 37.0 |
+| Logs | 37.3 | 37.1 | 36.7 | 36.0 |
+| Rock samples | 36.6 | 36.4 | 36.2 | 35.5 |
+| Stone blocks | 36.7 | 36.5 | 36.1 | 35.4 |
+
+The weights are at most 0.2 % off. The limit is 1.5 degrees as before; what is left, 0.2 to 0.4, is as much as with the trailer, and is not explained further.
+
+**One thing was wrong in the game, not in the calculation.** How far a tyre is pressed in was measured straight up, but taken off along the wheel, which leans with the slope. At 42 degrees the ground then began about 1 cm too near to the hub, and what holds the truck sideways took hold that much too high.
+
+**Still not right, and small:** the depth straight up also makes the tyre itself harder on a slope to the side, by 1 / cos² of its angle: 1.8 times at 42 degrees, 1.13 times at 20. The calculation with such tyres tips 0.15 degrees later. The weight on the wheels is right all the same.
+
 ## What it says
 
 - A load behind lifts nothing in front: the front axle carries 21.3 to 21.6 kN a wheel with every cargo. All of it goes onto the two axles behind.
