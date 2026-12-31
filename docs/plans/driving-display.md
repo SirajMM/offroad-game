@@ -9,21 +9,23 @@ Settings, READING, "Driving display": TODAY or CALM. Development builds only.
 
 From pictures of the game, not from the code: `interface-moments` stops ten moments of a delivery and takes each on a phone (2316 x 1080) and a tablet (2048 x 1536).
 
-**Not looked at yet: the cab, the winch and the trailer.** The first run was cut off after the mud, and its pictures called `-cab` show the truck from outside: the new truck, which has the cab, was off. The part now fails when a picture for the cab is not
-taken from there. Nothing below says how the cab looks.
+The names below are those of today's display, such as `moment-road-today-2316x1080`; the same moment with the calm one is called `-calm-`. The part fails when a picture for the cab is not taken from there.
 
 | | What | Where it is seen | Kind |
 |---|---|---|---|
 | 1 | AWD, LOCK and PARK stand in the strip and again as lit buttons, AUTO under the gear and again on its button | `moment-road`, `moment-mud`, all of them | Twice |
 | 2 | How far it is stands on the job card and again on the sign over the road, with the name of the place both times | `moment-road`, `moment-standing-buttons` | Twice, and it lies before the road |
-| 3 | *The cab: open* | | |
+| 3 | In the cab speed, turns and gear are on the dials, and which drive, lock and brake are on is on the dash and on the small screen beside it. The strip says all of it again and lies over the steering wheel | `moment-road-cab`, `moment-mud-cab`, `moment-winch-cab` | Twice, hides the cab |
 | 4 | Six wheels with six numbers, also on firm ground, where they say 2 to 4 cm and nobody needs them | `moment-road`, `moment-standing-wheel` | Always there |
 | 5 | WINCH and RECOVER at any speed, though both are used standing | `moment-road` | Always there |
 | 6 | The job's name in capitals, the largest words of the card, the whole way long | all of them | Always there |
 | 7 | On a phone the left side is a pile: card, wheels, two buttons, steering, from the upper edge to the lower one | `moment-mud`, 2316 x 1080 | Crowded |
 | 8 | The strip reaches up to the rear wheels of the truck, and it is wide because of 1 | `moment-mud`, `moment-road` | Hides the truck |
 | 9 | The sign over the road can stand right beside the switches and looks like one more button | `moment-mud` | Crowded |
-| 10 | Damage, on trial, is told once for five seconds and then nowhere any more | from the code | Missing |
+| 10 | In the cab the sign over the road lies over the small screen on the dash | `moment-road-cab`, 2316 x 1080 | Hides the cab |
+| 11 | With the winch hooked the pile on the left has no gap left: card, wheels, winch, steering | `moment-winch`, 2316 x 1080 | Crowded |
+| 12 | With a trailer a third button, LET GO, stands there at 25 km/h | `moment-trailer` | Always there |
+| 13 | Damage, on trial, is told once for five seconds and then nowhere any more | from the code | Missing |
 
 **Too small to touch: nothing.** Every button has 48 points or more, pedals 88; the test measures it on seven screens.
 
@@ -39,7 +41,7 @@ One rule: **on the way there is what one drives with; standing, there is all one
 
 | Always | |
 |---|---|
-| Strip | Speed, engine, gear. No lamps: the switch itself is lit. In the cab it goes; it comes back when the head is turned to the side, in miles, with larger letters, or with something broken. **How that looks is open** |
+| Strip | Speed, engine, gear. No lamps: the switch itself is lit. In the cab it goes; it comes back when the head is turned to the side, in miles, with larger letters, or with something broken |
 | Wheels | Only while one sinks deeper than 6 cm or spins, and 4 s longer. Where there is room they stand right beside the strip |
 | Damage | A sign with how much of the worst part is broken, from 10 % on, as long as it is so. Only while damage is on trial |
 | Job card | Without the job's name, which map and pause have. It is a third lower, and takes the finger as far down as ever |
@@ -50,6 +52,9 @@ One rule: **on the way there is what one drives with; standing, there is all one
 - With larger letters the words stay: who needs them larger needs them. What is held is never taken away. Things come and go in 0.22 s, or at once with less movement.
 - Places, sizes, left hand, moved buttons and the three ways to steer are those of today. Where the places of the buttons are chosen everything is shown.
 - All limits are **by judgement**.
+
+**Not cured by it.** The pin can still stand right beside the switches (9, `moment-mud-calm`); it is smaller there and has no words. On a phone with the winch hooked the left side is as full as today (11, `moment-winch-calm`): all of it is needed then. For some
+seconds after soft ground the wheels are still shown (`moment-trailer-before-calm`), so that they do not flicker.
 
 **Tyre pressure is not on it,** as it is not on today's: it is changed in the truck setup, standing. **Which differentials are fitted** neither; whether they are locked shows on the button.
 
@@ -69,5 +74,6 @@ One rule: **on the way there is what one drives with; standing, there is all one
 
 ## Tests
 
-`interface-today`: pictures of today's display alone, to be compared point by point with those of `main`. `interface-calm`: off by default; switched on and off again today's display is the same piece by piece; nothing is said twice; WINCH and RECOVER are there again after a stop, on its side and stuck with spinning wheels, each time after they were gone; on the way, standing, on its side, in mud, in the cab, damaged; no garbage; every shape of the display with
+`interface-today`: pictures of today's display alone, to be compared point by point with those of `main`. It was worth it: with strip and wheels on layers of their own the plate of the wheels lay over the lamps on 1920 x 1080, and
+nothing else had noticed. `interface-calm` holds that now. `interface-calm`: off by default; switched on and off again today's display is the same piece by piece; nothing is said twice; WINCH and RECOVER are there again after a stop, on its side and stuck with spinning wheels, each time after they were gone; on the way, standing, on its side, in mud, in the cab, damaged; no garbage; every shape of the display with
 everything on it, and beside today's nothing that takes a finger is smaller. `interface-moments` takes the pictures of both. `interface-release`: it cannot come into a release.
