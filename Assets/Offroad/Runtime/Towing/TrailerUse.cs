@@ -73,6 +73,7 @@ namespace Offroad
             else
             {
                 _saved = Trailer.Collect(truck);
+                if (stream != null) stream.LetGo(Trailer.Body); // at once: in the menu there are no steps in which it would notice
                 Destroy(Trailer.gameObject);
                 Trailer = null;
                 Settled?.Invoke();
