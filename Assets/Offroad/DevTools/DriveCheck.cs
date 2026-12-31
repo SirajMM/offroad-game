@@ -53,7 +53,7 @@ namespace Offroad
 
         private IEnumerator Start()
         {
-            _truck = FindFirstObjectByType<TruckController>();
+            _truck = PlayersTruck.Find();
             if (CheckMode.Giving) Report("the tyres give way in this run", _truck != null && _truck.GivingTyres, "");
             if (CheckMode.Grip) Report("grip depends on load in this run", _truck != null && _truck.tyre.LoadLoss == TyreModel.PublishedLoss, "");
             if (CheckMode.Breaking) Report("the truck can break in this run, and is whole", _truck != null && _truck.Damage != null && _truck.Damage.Harm.Whole, "");
@@ -100,6 +100,7 @@ namespace Offroad
             if (parts == "recover-trailer") { yield return RecoverTrailerCheck.Run(this); Finish(); yield break; }
             if (parts == "stuck-truck") { yield return StuckTruckCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "lone-truck") { yield return LoneTruckCheck.Run(this); Finish(); yield break; }
+            if (parts == "own-truck") { yield return OwnTruckCheck.Run(this, _folder); Finish(); yield break; }
             if (parts.StartsWith("part-roads-")) { yield return PartRoadCheck.Run(this, _folder, parts.Substring(11)); Finish(); yield break; }
             if (parts == "step-cost") { yield return StepCostCheck.Run(this); Finish(); yield break; }
             if (parts == "winch-trees") { yield return WinchTreesCheck.Run(this); Finish(); yield break; }
@@ -402,7 +403,7 @@ namespace Offroad
             yield return Drive(parked, 0f, 2f);
             Stage stage = run.Delivery.Stage;
             float half = _truck.load;
-            var setup = FindFirstObjectByType<TruckSetup>();
+            var setup = _truck.GetComponent<TruckSetup>();
             run.GiveUp();
             bool shown = FindObjectsByType<Transform>(FindObjectsSortMode.None).Any(p => p.IsChildOf(t) && (p.name.StartsWith("Crate") || p.name == "Straps"));
             Report("given up while loading, the truck is empty again", stage == Stage.Loading && half > 100f && half < job.Cargo.Mass - 100f && _truck.load < 1f && Mathf.Abs(body.mass - bare) < 1f && !shown && setup.Carrying == null,
@@ -466,7 +467,7 @@ namespace Offroad
             while (!WarmUp.Done) yield return null;
             var saves = new SaveCheck(this, _folder);
             yield return saves.Begin();
-            _truck = FindFirstObjectByType<TruckController>();
+            _truck = PlayersTruck.Find();
             FindFirstObjectByType<TruckInput>().enabled = false;
             if (CheckMode.Scale > 0f) new FixedPicture().Keep(CheckMode.Scale);
             yield return new WaitForSecondsRealtime(3f);

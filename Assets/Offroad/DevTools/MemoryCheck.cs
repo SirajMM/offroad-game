@@ -52,7 +52,7 @@ namespace Offroad
             yield return SceneManager.LoadSceneAsync(SceneManager.GetActiveScene().buildIndex);
             yield return null;
             while (!WarmUp.Done) yield return null;
-            var truck = Object.FindFirstObjectByType<TruckController>();
+            var truck = PlayersTruck.Find();
             var body = truck.GetComponent<Rigidbody>();
             Object.FindFirstObjectByType<TruckInput>().enabled = false;
             Land land = Object.FindFirstObjectByType<RouteMap>().land;

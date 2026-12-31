@@ -29,7 +29,7 @@ namespace Offroad
                 string values = null, described = null;
                 void Loaded(Scene scene, LoadSceneMode mode)
                 {
-                    var truck = UnityEngine.Object.FindFirstObjectByType<TruckController>();
+                    var truck = PlayersTruck.Find();
                     values = Values(truck);
                     described = Values(UnityEngine.Object.FindFirstObjectByType<TestTrack>().vehicle.Copy());
                     UnityEngine.Object.FindFirstObjectByType<TruckInput>().enabled = false;

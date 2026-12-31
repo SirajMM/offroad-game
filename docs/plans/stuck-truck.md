@@ -13,6 +13,10 @@
 - **The winch pulls it out** as the player has it, by one of its three hooks. It counts as free on the level part of a road or on the field, upright, standing, on no cable, with no wheel in mud.
 - **On the large map it keeps ground of its own** for as long as it is there, with `WorldStream.Hold`, as the trailer does ([decision 55](../architecture-decisions.md#55-on-the-large-map-every-body-that-may-leave-the-player-keeps-ground-of-its-own)).
   Way 1 below, sleeping beyond 88 m in any case, was not needed, and `LoneTruck` was not changed.
+- **It keeps today's look,** also when "New truck" is on: that is the player's. A second new model in the picture has a cost that nobody has measured on a phone, and what this truck shall look like is the owner's to
+  [decide](#for-the-owner-to-decide). It throws up mud and dust as today's truck does, makes no sound and does not shake the phone.
+- **All that the player sees, hears and feels is their own truck's.** Whoever looks for it asks `PlayersTruck`: Unity gives any of the trucks to whoever takes the first one it finds, and with this one there that is the wrong one
+  (**measured**). The look of the new truck and the self-driving tests did so. The test `own-truck` goes through every part of the game and names whoever holds a part of the stuck truck.
 - **If somebody stands in its place** when it is switched on, it waits until they are 20 m away.
 - **Switched off it is hidden and not thrown away,** because its meshes and materials are its own. With the trial never on, nothing of it is built.
 

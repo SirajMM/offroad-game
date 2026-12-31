@@ -35,7 +35,7 @@ namespace Offroad
             while (!WarmUp.Done) yield return null;
             Object.FindFirstObjectByType<TruckInput>().enabled = false;
             yield return new WaitForSeconds(3f);
-            var driven = Object.FindFirstObjectByType<TruckController>();
+            var driven = PlayersTruck.Find();
             GroundLook ground = Object.FindFirstObjectByType<GroundLook>();
             bool model = driven.GetComponentInChildren<TruckRig>() != null, forest = ground != null && ground.Shown != GroundPart.None;
             if (release) check.Report("with everything chosen it is today's game", !model && ground == null && driven.Damage == null && driven.Ruts == null && driven.Loose == null, "");

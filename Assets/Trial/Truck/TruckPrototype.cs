@@ -27,7 +27,7 @@ namespace Offroad.Trial
         private static void Loaded(Scene scene, LoadSceneMode mode)
         {
             if (!On) return;
-            var truck = Object.FindFirstObjectByType<TruckController>();
+            var truck = PlayersTruck.Find();
             if (truck != null) Show(truck, true);
         }
 

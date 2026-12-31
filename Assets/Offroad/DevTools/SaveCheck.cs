@@ -44,7 +44,7 @@ namespace Offroad
 
         private void Find()
         {
-            _truck = Object.FindFirstObjectByType<TruckController>();
+            _truck = PlayersTruck.Find();
             _body = _truck.GetComponent<Rigidbody>();
             _save = Object.FindFirstObjectByType<GameSave>();
             _run = Object.FindFirstObjectByType<DeliveryRun>();
