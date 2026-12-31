@@ -165,7 +165,7 @@ internal static class TwoOnACableTests
     /// <summary>The real tyres of both: the truck level with its brakes on, the trailer on a slope, with its brakes on until the cable is tight, as in the game.</summary>
     private static void Holds(Action<string, bool, string> check)
     {
-        foreach ((string name, Surface under, float slope, float load) in new[] { ("gravel", On.Gravel, 20f, 0f), ("gravel", On.Gravel, 30f, 4536f), ("ice", On.Ice, 20f, 0f), ("ice", On.Ice, 2f, 0f), ("mud", On.Mud, 15f, 0f), ("mud", On.Mud, 35f, 4536f) })
+        foreach ((string name, Surface under, float slope, float load) in new[] { ("gravel", On.Gravel, 20f, 0f), ("gravel", On.Gravel, 30f, 4536f), ("ice", On.Ice, 20f, 0f), ("ice", On.Ice, 2f, 0f), ("mud", On.Mud, 15f, 0f), ("gravel", On.Gravel, 5f, 0f), ("gravel", On.Gravel, 10f, 4536f), ("mud", On.Mud, 35f, 4536f) })
         {
             VehicleSpec v = VehicleTests.Heavy;
             TrailerSpec t = TrailerSpec.Cargo(v.Tyre);
@@ -177,15 +177,22 @@ internal static class TwoOnACableTests
             for (int i = 0; i < 4; i++) its[i] = new Wheel { Surface = On.Gravel, Grounded = true, Load = mass * Mathx.Gravity * MathF.Cos(steep) / 4f };
             var cable = new CableBetween(Motor);
             float far = 25f, x = 0f, z = far, vx = 0f, vz = 0f, moved = 0f, holds = 0f, longest = 0f, brake = 1f;
-            cable.Model.Hook(far);
-            for (int i = 0; i < 800; i++)
+            cable.Hook(far);
+            // Reeled in for 8 s, held for 1, let down for 4 and held for 2.
+            float after = 0f, top = 0f, catches = 0f, speed = 0f;
+            int slack = 0, caught = 0;
+            bool loose = false;
+            for (int i = 0; i < 1500; i++)
             {
+                float reel = i < 800 ? 1f : i >= 900 && i < 1300 ? -1f : 0f;
+                if (i == 800) (after, speed, top) = (x, vx, z);
+                if (i == 900) (after, top) = (x, z);
                 foreach (Wheel w in own) w.VelLong = vx;
                 foreach (Wheel w in its) w.VelLong = vz;
-                drivetrain.Step(own, cable.Assist(default, 1f), vx, Dt);
-                brake = Mathx.MoveTowards(brake, cable.Tight ? 0f : 1f, Dt / t.BrakeDelay);
+                drivetrain.Step(own, cable.Assist(default, reel), vx, Dt);
+                brake = Mathx.MoveTowards(brake, cable.Holds ? 0f : 1f, Dt / t.BrakeDelay);
                 FreeWheels.Step(t.Tyre, its, brake * t.BrakeTorque, Dt, 4);
-                cable.Step(z - x, vz - vx, 1f, 1f / v.KerbMass + 1f / mass, Dt);
+                cable.Step(z - x, vz - vx, reel, 1f / v.KerbMass + 1f / mass, Dt);
                 float pull = cable.Model.Tension, back = weight, front = 0f;
                 foreach (Wheel w in own) front += w.ForceLong;
                 foreach (Wheel w in its) back += w.ForceLong;
@@ -194,14 +201,23 @@ internal static class TwoOnACableTests
                 x += vx * Dt;
                 z += vz * Dt;
                 holds = MathF.Max(holds, -front);
-                longest = MathF.Max(longest, pull);
+                if (i < 800) longest = MathF.Max(longest, pull);
+                else if (i >= 900) catches = MathF.Max(catches, pull);
+                if (i >= 900 && i < 1300 && pull <= 0f) slack++;
+                if (i >= 900 && loose && pull > 0f) caught++;
+                loose = pull <= 0f;
             }
             moved = x;
             // Wheels that slide keep back less than wheels that hold. Between the two the first jerk decides, so no case lies there.
             float grip = under.Grip * v.KerbMass * Mathx.Gravity, asks = weight + On.Gravel.RollingResistance * mass * Mathx.Gravity * MathF.Cos(steep);
             bool slides = asks > grip, clear = slides || asks < grip * under.SlideRatio;
-            check($"two on a cable: on {name}, the trailer {mass / 1000f:0.0} t on {slope:0} degrees, the pulling truck {(slides ? "slides" : "holds")} as the calculation says", clear && (slides ? moved > 2f && vx > 0.5f : moved < 1f && vx < 0.02f && z < far - 2f),
-                $"slope and rolling ask for {asks / 1000f:0.0} kN, grip {grip / 1000f:0.0} kN; truck moved {moved:0.00} m and goes {vx:0.00} m/s, trailer came {far - z:0.00} m, pull at most {longest / 1000f:0} kN");
+            check($"two on a cable: on {name}, the trailer {mass / 1000f:0.0} t on {slope:0} degrees, the pulling truck {(slides ? "slides" : "holds")} as the calculation says", clear && (slides ? moved > 2f && speed > 0.5f : moved < 1f && speed < 0.02f && top < far - 2f),
+                $"slope and rolling ask for {asks / 1000f:0.0} kN, grip {grip / 1000f:0.0} kN; truck moved {moved:0.00} m and goes {speed:0.00} m/s, trailer came {far - top:0.00} m, pull at most {longest / 1000f:0} kN");
+            if (slides || slope < 4f) continue;
+            string down = $"{z - top:0.00} m in 4 s, then {vz:0.000} m/s; truck moved {x - after:0.00} m; caught {caught} times with up to {catches / 1000f:0} kN, loose for {slack / 100f:0.00} s";
+            // On a gentle slope it rolls to rest above a loose cable and stands on its brakes. They do not open again before the cable is tight: a limit, written down in the plan.
+            if (slope < 6f) check($"two on a cable: on {slope:0} degrees it stands on its brakes above a loose cable and is not let down", MathF.Abs(z - top) < 0.05f && catches == 0f, down);
+            else check($"two on a cable: and is let down {slope:0} degrees again as fast as the drum turns, {mass / 1000f:0.0} t, on {name}", z - top > 3f && z - top < 4.5f && MathF.Abs(vz) < 0.02f && MathF.Abs(x - after) < 0.2f && caught <= 1, down);
         }
     }
 }

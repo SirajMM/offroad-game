@@ -12,7 +12,7 @@ namespace Offroad
     internal static class WinchTreesCheck
     {
         /// <summary>Worked out by this test on the state before anything that moves could be hooked, 406f2a4.</summary>
-        private const uint Known = 0;
+        private const uint Known = 0x9ad6ba58;
 
         private static uint _sum;
 

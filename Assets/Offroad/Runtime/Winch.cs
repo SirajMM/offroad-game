@@ -131,7 +131,8 @@ namespace Offroad
             if (Moves) Unhook();
             _hookPoint = point;
             _model = anchor.carrier != null ? _toMoving.Model : _toStill;
-            _model.Hook(distance);
+            if (anchor.carrier != null) _toMoving.Hook(distance);
+            else _model.Hook(distance);
             Attach(anchor);
             return true;
         }
@@ -242,7 +243,7 @@ namespace Offroad
             float apart = Vector3.Dot(other.GetPointVelocity(hook) - _body.GetPointVelocity(from), along);
             _toMoving.Step(distance, apart, Reel, Gives(_body, from, along) + Gives(other, hook, along), Time.fixedDeltaTime);
             _hookPoint = hook;
-            Anchor.Pulled = _toMoving.Tight;
+            Anchor.Pulled = _toMoving.Holds;
             if (_model.RanOut) { Unhook(); return; }
             Vector3 pull = along * _model.Tension;
             _body.AddForceAtPosition(pull, from);

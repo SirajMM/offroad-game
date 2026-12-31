@@ -19,8 +19,20 @@ namespace Offroad.Core
             Model = new WinchModel(_felt) { Even = true };
         }
 
-        /// <summary>It holds the trailer now. Its brakes are let go only then: on a slope it would roll off into a loose cable first, and tear at both.</summary>
-        public bool Tight => Model.Tension > 0f;
+        /// <summary>m of loose cable up to which a trailer that is being let down keeps its brakes open. Judgement: it needs 1 / (2 a) m to get as fast as the drum, 0.2 m on 20 degrees, 0.8 m on 5.</summary>
+        private const float Trails = 1f;
+
+        /// <summary>
+        /// The cable has the trailer, so its brakes are let go. They open only on a tight cable: on a slope it would roll off into a loose one first, and tear at both. While the drum lets out they
+        /// stay open, though the cable hangs a little: the trailer has to get as fast as the drum, and with its brakes on it would never follow.
+        /// </summary>
+        public bool Holds { get; private set; }
+
+        public void Hook(float distance)
+        {
+            Holds = false;
+            Model.Hook(distance);
+        }
 
         /// <summary>
         /// The pull asks: force = stiffness * stretch + damping * speed, with the speed that is left after this force has worked for one step. That makes both smaller by the same share, and
@@ -38,6 +50,7 @@ namespace Offroad.Core
             (_felt.LetOutSpeed, _felt.MaxLength, _felt.MinLength) = (_motor.LetOutSpeed, _motor.MaxLength, _motor.MinLength);
             (_felt.Stiffness, _felt.Damping) = (_motor.Stiffness * share, _motor.Damping * share);
             Model.Step(distance, separation, reel, dt);
+            Holds = Model.Tension > 0f || Holds && reel < 0f && Model.Length - distance < Trails;
         }
 
         /// <summary>

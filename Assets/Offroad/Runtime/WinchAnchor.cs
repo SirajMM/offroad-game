@@ -16,7 +16,7 @@ namespace Offroad
         /// <summary>What it is fixed to and moves with, directly below it in the scene, or null for everything that stands still. The cable leaves to the front of the anchor.</summary>
         [NonSerialized] public Rigidbody carrier;
 
-        /// <summary>The cable of a winch on it is tight. The winch says so, for one that moves.</summary>
+        /// <summary>The cable of a winch has it, see CableBetween.Holds. The winch says so, for one that moves.</summary>
         public bool Pulled { get; set; }
         /// <summary>What it is fixed to was set down somewhere else or is gone. The cable does not come along.</summary>
         public event Action Left;
