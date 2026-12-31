@@ -616,7 +616,7 @@ A choice of its own, `RearPair`, and not a fourth one of the tyres: four plates 
 
 | | A rule that hides pieces of today's display | A second display beside it | A layout file for each kind |
 |---|---|---|---|
-| Places, sizes, left hand, moved buttons, three ways to steer | Shared, so both stay right together | All of it twice, 460 shapes to keep right in both | Needs a reader and an editor; the sums for narrow screens stay |
+| Places, sizes, left hand, moved buttons, three ways to steer | Shared, so both stay right together | All of it twice, 448 shapes to keep right in both | Needs a reader and an editor; the sums for narrow screens stay |
 | Today's display untouched | Has to be tested: off, on, off is the same piece by piece | By itself | By itself |
 | If the owner says no | Two classes and some lines go | One class goes | - |
 
