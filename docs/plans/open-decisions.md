@@ -1,0 +1,256 @@
+# Open decisions of the owner
+
+**31 December 2026.** Everything in the plans, debts, decisions and results that waits for a word of the owner, on one page. **Nothing here is decided.** Each has ways to choose from, a recommendation, and the place where the reasons
+stand. They are in the order of what they hold up: the first ones first. A decision that was taken goes out of this page and into [architecture decisions](../architecture-decisions.md) or the document it belongs to.
+
+**If there are only ten minutes:** 1, 2, 3 and 4. **If something shall be tried by hand:** 5 to 9.
+
+| | Decision | Holds up | Recommended, in short |
+|---|---|---|---|
+| 1 | [What of the trials goes into `main`](#1-what-of-the-collected-trials-goes-into-main) | Everything: all new work stands on them | All of it, switched off, after the full tests |
+| 2 | [The next session on a phone](#2-the-next-session-on-a-phone) | Every word about speed, heat, memory | Three and a half hours, prepared before |
+| 3 | [Unity version](#3-unity-version) | Every change of the driving, packages, a release | 6000.3, after 1 and before 5 |
+| 4 | [Source of the truck model](#4-the-truck-model) | The slice, a second truck | One wheel first, by a person |
+| 5 to 13 | [The driving](#the-driving) | The slice; ruts and recovery build on it | One at a time, faults first |
+| 14 to 24 | [The game](#the-game) | Garage, recovery, progress, trailer | Cost of being stuck first |
+| 25 to 28 | [Large map](#the-large-map) | Everything in the wide world | After the phone session |
+| 29 to 38 | [Picture and interface](#picture-and-interface) | What players see | By eye, on the phone |
+| 39 to 41 | [Sound](#sound) | Sound in releases | By ear, on the phone |
+| 42 to 47 | [Release and phones](#release-and-phones) | The first real release | App ID early: it can never be changed |
+
+## First
+
+### 1. What of the collected trials goes into `main`?
+
+`trial/joined-24` is 438 commits ahead of `main` (counted). All of it is switched off by default, so the scripted drive is the same. The longer it stands beside `main`, the more dangerous the day on which it goes in.
+
+- *All at once, everything off:* one full round of tests, one decision. A large change that nobody can read as a whole.
+- *Piece by piece from `main`:* each can be read. But the pieces stand on each other, so each has to be taken apart and tested anew.
+- *Leave it:* costs nothing today and more every week.
+
+**Recommended:** all at once and off, after the full tests that are due on your return, and only with the check that nothing on trial can act in a release (`interface-release`, being built on `trial/day-game`). Then each trial gets a yes of its own.
+
+### 2. The next session on a phone
+
+No drive without a cable and no 20 minutes in a row were ever measured. Nearly every plan ends with "phone open".
+
+- *S23 Ultra only,* three and a half hours, your hands for about 35 minutes: [the plan](picture-and-heat.md#the-next-session-on-the-phone).
+- *A mid-range phone with a Mali chip as well,* borrowed for a day: two and a half hours more, hardly any hands. Nothing is known about any other phone.
+
+**Recommended:** both, the S23 Ultra first, and not before the five preparations are done.
+
+### 3. Unity version
+
+Support for 6000.0 ended in October 2026. 6000.3 is supported until December 2027, and all 218 tests of that day passed on it. It needs a new reference for the scripted drive (differences of millimetres).
+That Unity drops Android 6 and 7.0 costs nothing: our builds ask for Android 8 already (`AndroidBuild`).
+
+- *6000.3:* tried. Left are long, hot runs, battery and memory of a release.
+- *6000.7:* newest long-term version, since December. Not tried at all.
+- *Stay:* no more corrections.
+
+**Recommended:** 6000.3, after decision 1 and **before** any change of the driving is switched on, so that the reference changes once for Unity alone. One line in a new settings file has to be understood before it is published. [Result of the trial](unity-6.3.md).
+
+### 4. The truck model
+
+The truck made by our own code is good for a prototype, not for the slice. Store models may not lie in a public repository, and no free one was found.
+
+- *A person makes it for the project,* under a free licence: best quality. One studio's advertising names 4,000 to 8,000 dollars and more.
+- *Go on with code:* costs nothing, stays plain.
+- *A closed file outside the repository:* would allow store models, but nobody else could build the game as it is.
+
+**Recommended:** the first, beginning with [one wheel](vehicle-asset.md#steps), which shows quality and price for little. Until then the prototype goes on. A person has to look whether it resembles a real make. Where files above 10 MB are kept is decided with it.
+
+## The driving
+
+Each changes how the truck drives and gives the scripted drive a new checksum. **One at a time,** with all driving tests and a drive by you after each. All can be tried in development builds now. The order below is the recommended one.
+
+### 5. The winch without flutter (D32)
+
+Its pull jumps by up to 110 kN from step to step, and it hauls 12 % faster than its motor allows on 35 degrees. A cure is on trial. *Yes,* *no,* or *only together with the bent cable,* as now. **Recommended:** yes, it is a fault. [Figures](winch-path.md#the-pull-of-todays-winch-flutters).
+
+### 6. Steady sinking (D35)
+
+In sand and deep mud the loads of the wheels jump by up to 110 kN with every step. The cure makes the truck go differently there. *Yes,* or *leave it*. **Recommended:** yes, before all other changes to tyres and ground. [Before and after](steady-sinking.md).
+
+### 7. Grip that falls with load (A8)
+
+A heavily loaded tyre holds less for each kilo. Loss 0.179 at a reference load of 20.3 kN, from a source. *Yes with these values,* *weaker,* or *no*. **Recommended:** yes. [What changes](tyres.md#a8-grip-that-depends-on-load).
+
+### 8. Wheels with width that give way, and solid axles (A6, A7, A9)
+
+The truck feels stones it ignores today, sits lower, and its axles move as one beam. The largest change of the feel. *Both together,* *tyres first,* or *no*. If yes, softer anti-roll bars are a second question, because today's keep the axles from twisting.
+**Recommended:** tyres first, then axles, then bars. [Tyres](tyre-contact.md), [axles](solid-axles.md).
+
+### 9. Measured soils, and ruts along the roads (A14, D1, D2)
+
+Sinking and grip come from published soils, and wheels leave ruts everywhere on soft ground. Deep mud then really holds the truck. *Soils and ruts together,* *ruts alone,* or *not yet*. With ruts comes a question for old saved games: begin whole, or with ruts lying there.
+**Recommended:** after 6 to 8, both together; old games begin whole. [Soils](soil-pressure.md), [ruts](route-ruts.md#for-the-owner-to-decide).
+
+### 10. What the winch can do
+
+Four things are built or thought of: pull that falls with each layer on the drum, a cable that bends round trunks, buttons to choose the tree, and a block that doubles the pull. *Each alone.* **Recommended:** choosing the tree and the bent cable first; the layers together with a block, or the winch only gets weaker.
+[Plan](winch-path.md).
+
+### 11. After a very slow picture (D7)
+
+If a picture takes long, up to 0.33 s are caught up at once: 33 steps, about 31 ms on the S23 Ultra (worked out). *Leave it,* or *limit it to 0.1 s:* then the game runs in slow motion below 10 pictures a second, and nothing else changes. **Recommended:** 0.1 s, once a slower phone was measured.
+[Figures](../performance.md#physics-after-slow-frames).
+
+### 12. Ending the game to escape (D25)
+
+Speed is not saved. Who ends the game while the truck runs away finds it standing. *Save the movement too,* or *leave it:* RECOVER is free anyway. **Recommended:** leave it as long as RECOVER is free; decide it with 14. [Details](../save-system.md#when-truck-or-ground-have-changed).
+
+### 13. Stalling and fuel (A10)
+
+The engine can die in too high a gear, and a tank counts what is burned. Open: for whom it stalls, whether pedal or button starts it, what an empty tank does, where fuel is bought, what it costs and whether it weighs something.
+*Always with gears by hand,* or *a choice of its own*. **Recommended:** a choice of its own, started by the pedal; the tank goes on counting only, until there are prices. [Plan](engine-stall.md#for-the-owner-to-decide).
+
+## The game
+
+### 14. What it costs to be stuck
+
+RECOVER and GO TO START are free without cargo. So nobody needs a winch or help. *As today,* *a price or a limit,* or *chosen at the start of a game: easy or hard*. **Recommended:** the choice at the start. [Reasons](recovery-and-progress.md#1-what-it-costs-to-be-stuck).
+
+### 15. What a recovery pays
+
+*By the rule of the deliveries,* *a sum written for each job,* or *no money, something opens instead*. **Recommended:** the last for the first ones; it needs no balance. [Reasons](recovery-and-progress.md#2-what-a-recovery-pays).
+
+### 16. How areas open
+
+*All open and the ground is the lock,* *by reaching a place,* *by a job that clears the road,* or *by money*. **Recommended:** the ground is the lock. [Reasons](recovery-and-progress.md#3-how-areas-open).
+
+### 17. Parts: which, for how much, for which truck, where
+
+Three parts are on trial and free. Open: which come first, prices, selling again, whether a part belongs to one truck or all, and whether it is fitted anywhere or only at the depot. **Recommended:** axles, tyres, winch first; fitted at the depot; prices only after it was measured what each part makes possible.
+[Questions](truck-parts.md#decisions-of-the-owner-before-it-goes-on).
+
+### 18. A second truck
+
+*Found and brought home,* *bought,* or *not yet*. It needs a second model and a second set of values with sources. **Recommended:** not yet; found later. [Reasons](recovery-and-progress.md#5-a-second-truck-of-ones-own).
+
+### 19. The trailer for players
+
+It works on trial. *Offer it now,* *after decisions 20 to 22,* or *not at all*. Its button and icon were not agreed either. **Recommended:** after them. [What is missing](trailer-delivery.md#what-is-missing-before-a-player-can-have-it).
+
+### 20. Truck or trailer when loading
+
+*Whatever hangs on the hook,* as on trial; *a question at the loading place;* or *when the job is taken*. **Recommended:** the question at the loading place, only where both can carry it. [Three ways](trailer-delivery.md#choosing-truck-or-trailer-for-the-owner).
+
+### 21. Two loads, and time with a trailer
+
+May truck and trailer carry a load each, and what does that pay? Does the time for the bonus count the longer way with a trailer? *One load as now,* or *two with a rule for pay*. **Recommended:** one load for now, and a longer time where the way is longer.
+
+### 22. Room for the trailer, and getting it back
+
+Nowhere can a loaded trailer turn, and one that lies where no truck gets comes back only with a new game. *A round of 26 m at the logging camp* changes the land and the reference; *leave the places as ways through*. Bringing it back: *the winch can pull it out,* *a button with a price,* or both.
+**Recommended:** no change of the land; the winch, which is the [first step of recovery](recovery-and-progress.md#steps). [Places measured](trailer-delivery.md#if-a-place-should-let-it-turn-a-proposal-not-built).
+
+### 23. Cargo that slides
+
+Logs and crates shift, and lashings get loose. Built, off. Open: whether to offer it, and whether tightening them costs a stop. *For everybody,* *a choice,* or *not*. **Recommended:** a choice, after the player can hear or see that a lashing gives. [Missing](loose-cargo.md#what-is-missing-before-it-can-be-offered).
+
+### 24. Water in the game (A16)
+
+Water that resists, lifts and drowns the engine runs in a test. Open: where it lies on a real map, how it looks, how an engine that took in water runs again, and how one gets out. **Recommended:** one ford on the large map first; none on the usual map, whose drive is the reference. [Next steps](water.md#what-comes-next).
+
+## The large map
+
+### 25. Is it part of the game?
+
+One job can be played on 2 by 2 km. On a warm phone at the charger it held 59.5 pictures a second. *Yes,* *no,* or *after the session*. **Recommended:** after the session; the first three steps are worth doing in any case. [Plan](map-cells.md#for-the-owner-to-decide).
+
+### 26. How large, and who shapes it
+
+*Several maps of 2 by 2 km,* or *one of 4 by 4*. Landscape *by code,* *by hand,* or *from real heights* where a licence allows it. **Recommended:** several small ones; one valley by hand as a trial.
+
+### 27. One purse for all maps?
+
+Today each has its own money and progress. *One purse,* or *one for each*. **Recommended:** one, and decided before players get the large map, because joining two later takes somebody's money away or doubles it. [Reasons](recovery-and-progress.md#6-one-purse-for-both-maps).
+
+### 28. Pay for long ways, names
+
+The rule was made for 240 to 700 m and gives 960 and 240 more for 1.65 km. *Keep it* or *a rule for long ways*. Names of the far camp and the fifth road, and its colour, are stand-ins. **Recommended:** keep the rule until there are five long jobs to compare. [Figures](large-map-play.md#how-it-works).
+
+## Picture and interface
+
+### 29. The new interface in releases
+
+Releases still have the old buttons. The new ones run in development builds. *Yes after the session,* or *later*. Open with it: which of the three ways to steer is the usual one, and whether the wheel for the thumb turns and runs back rightly. **Recommended:** yes, once you have driven with it; the usual way to steer is the one your hand
+prefers. [Steering](steering.md#open).
+
+### 30. Where sharpness starts: 75 or 85 %
+
+75 % saves about a tenth of the work. *Decided by a drive in which you do not know which one runs.* **Recommended:** 75 if you do not see it. [Plan](picture-and-heat.md#proposed).
+
+### 31. 30 pictures a second when the phone is hot
+
+*Never,* *by itself with a word,* or *as a choice*. The driving is the same. **Recommended:** a choice now, by itself as the last step later. [Reasons](picture-and-heat.md#for-the-owner-to-decide).
+
+### 32. Quality levels for players
+
+*Automatic only,* or *automatic and three levels*. **Recommended:** both, automatic as the usual one, after the levels were measured.
+
+### 33. The new look: ground, forest, truck, cab, loading places
+
+All built by code and off. Together they were too much for the S23 Ultra on 30 December: 51 to 56 pictures a second instead of 60. *All,* *one after the other by cost,* or *wait for real models*. **Recommended:** by cost, after part A of the session. The order in which the ground is drawn (ADR 35) goes with it.
+
+### 34. Trees and boulders beside the road that stop a truck
+
+The new forest has plants one can drive through, more than 6 m beside the road. *Give them bodies,* which changes the simulation; or *leave them as picture*. **Recommended:** bodies for all that is thicker than an arm, before the new forest is switched on. [Open points](../results/2026-12-30-forest-corridor.md#what-is-open).
+
+### 35. Trees that give way to the camera
+
+They get dots when they hide the truck. *Yes,* *no,* or *other pattern*. **Recommended:** look at it on the phone, where the dots are smaller. [Pictures](clear-view.md).
+
+### 36. Daylight, rain, headlights
+
+Three times of day and rain can be chosen. *Fixed for each job,* *chosen by the player,* or *time that passes,* which the saved game has to know. A switch for the lights belongs to it. **Recommended:** chosen by the player first. Rain does not change the grip yet, for want of sources, and should say so. [Open](daylight-and-rain.md#open).
+
+### 37. The garage page
+
+It works on trial; its look was never agreed. *Agree,* or *say what to change*. **Recommended:** look at it on the phone together with 29.
+
+### 38. Models for places
+
+Huts, tanks and stacks are drawn by code. *Stay with code,* *free models* (CC0), or *bought ones,* which mostly may not be published. **Recommended:** code until the truck model is settled, then the same maker or CC0.
+
+## Sound
+
+### 39. Does it sound right?
+
+The direction of the engine is agreed. Driving on each ground, wind and forest, trailer, cab, echo and the dying engine were never heard by you. *Agree, or name what is wrong.* **Recommended:** ten minutes with earphones, beside the session.
+
+### 40. Recordings from outside
+
+If something does not convince: *CC0 recordings,* some are [listed](sound-and-environment.md#proposed), *own recordings,* or *worked-out sound only*. Steam Audio would be one more package. **Recommended:** worked-out sound first, CC0 where you say it fails, no Steam Audio.
+
+### 41. Sound in releases, and how loud
+
+Only development builds have it. *With the new interface,* or *later*. **Recommended:** together with 29, after its cost was measured.
+
+## Release and phones
+
+### 42. App ID, company name, key
+
+`com.offroad.prototype` is a stand-in. The ID can never be changed after the first release in a store, and a lost key ends the updates. *Your own name,* *a company's,* or *the project's*. **Recommended:** decide the ID now, the key when the release is near, with a second copy in a safe place. [What a release needs](../android-build.md#needed-for-a-release).
+
+### 43. Is the name WILDGRADE free?
+
+Agreed as a name, never compared with other games and companies. *A search by yourself,* or *by a lawyer*. **Recommended:** a search in both stores and the trademark registers before 42.
+
+### 44. Budgets for memory and picture
+
+1,400, 1,000 and 800 MB for three classes of phone, and how the parts share them, are proposed. The test that watches them needs a number. *Agree for now,* or *change*. **Recommended:** agree for now; the first mid-range phone corrects them. [Memory](../performance.md#targets), [shares](../roadmap.md#12-budgets-on-phones), [on the ground](map-cells.md#limits-for-memory).
+
+### 45. Slow phones
+
+Whether 4 GB phones are supported, and with which targets. *Yes,* *no,* or *after one was measured*. **Recommended:** after measuring; until then nothing is built that rules them out.
+
+### 46. Packages
+
+Each needs a yes of its own. *Input System:* wanted for controllers. *Addressables:* when the first real models come. *Adaptive Performance:* not needed; it can also change the time step of the physics, which must stay off. *Localization:* when a second language comes.
+**Recommended:** Input System after the Unity upgrade, the others later. [Trials](technology.md).
+
+### 47. iPhone
+
+Needs a Mac, a developer account and a device. *Now,* or *after Android*. **Recommended:** after the slice; until then nothing is chosen that only runs on Android.

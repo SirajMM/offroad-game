@@ -136,7 +136,7 @@ fixes: simpler far trees and mud, resolution that adapts, buttons for several fi
 | D3 | Water: depth, current, flooding | Open; a brook to look at in a test ([plan](plans/water.md)) | T11 |
 | D4 | Grass, bushes and dead wood | Open | C3, C4 |
 | D5 | Weather, day and night | On trial, off: [three times of day, rain](plans/daylight-and-rain.md); time does not pass | C9 |
-| D6 | **(V)** Maps cut into cells that load and unload around the truck, without stops | Open | D8 |
+| D6 | **(V)** Maps cut into cells that load and unload around the truck, without stops | Ground and forest in the trial of D8; the rest open ([plan](plans/map-cells.md)) | D8 |
 | D7 | **(V)** Tools to make landscapes by hand, on top of what the code generates | Open | D8 |
 | D8 | **(V)** First: a trial with one map of 2 by 2 km, measured on a fast and a mid-range phone | Trial runs on a computer, phones not measured ([plan](plans/large-map.md)); trees and rocks along 900 m of it too ([plan](plans/forest-stream.md)); one job on it can be played in development builds, off by default ([plan](plans/large-map-play.md)) | T9 |
 
@@ -158,9 +158,9 @@ fixes: simpler far trees and mud, resolution that adapts, buttons for several fi
 | F2 | More trucks, trailers, more jobs | Partly: a second truck exists in tests | C1, A12 |
 | F3 | **(V)** Truck parts that change the physics: engine, gearbox, tyres, differentials, snorkel | Open; rules and tests exist, no parts ([plan](plans/truck-parts.md)) | A11 |
 | F4 | **(V)** Names, brands and trucks of our own; the game's final name | Open, owner | - |
-| F5 | **(N)** Recovery: find, winch out and bring home a stuck truck | Open | A12 |
+| F5 | **(N)** Recovery: find, winch out and bring home a stuck truck | Open ([plan](plans/recovery-and-progress.md)) | A12 |
 | F6 | **(N)** Exploration: areas and places that have to be found | Open | D6 |
-| F7 | **(N)** Progress: owning trucks, opening areas, pay and prices in balance | Open | F1 |
+| F7 | **(N)** Progress: owning trucks, opening areas, pay and prices in balance | Open ([plan](plans/recovery-and-progress.md#for-the-owner-to-decide)) | F1 |
 
 ### G. Speed
 
@@ -168,13 +168,13 @@ Runs all the time, across all others.
 
 | | Milestone | State | Needs |
 |---|---|---|---|
-| G1 | Real quality levels (Unity's six use the same settings) | First step in development builds; the phone is open | T4 |
-| G2 | **(V)** Easing off before the phone gets hot: today the game reacts only when frames are already late | Open | T5 |
+| G1 | Real quality levels (Unity's six use the same settings) | First step in development builds; the phone is open ([plan](plans/picture-and-heat.md)) | T4 |
+| G2 | **(V)** Easing off before the phone gets hot: today the game reacts only when frames are already late | Open ([plan](plans/picture-and-heat.md#g2-easing-off-before-the-phone-gets-hot)) | T5 |
 | G3 | **(V)** The missing figures on phones: battery, memory over an hour, garbage, physics time, draw calls | Open | Phone |
 | G4 | **(V)** Speed compared automatically between versions, on the same phones | Partly: a script | Phone |
 | G5 | Tests on a mid-range phone, a Mali phone and one with 4 GB | Open | Phones |
 | G6 | iOS, once a Mac is available | Open | Mac |
-| G7 | **(V)** A memory limit for each kind of content, checked by a test | Open | G3 |
+| G7 | **(V)** A memory limit for each kind of content, checked by a test | Open; a check on a branch ([plan](plans/map-cells.md#the-test-that-watches-them-g7)) | G3 |
 
 ## 3. What works today
 
@@ -403,9 +403,13 @@ gitGraph
 **First wave:** 4 and 5 beside 6, then 7. **Second wave:** steps S1 to S3 of the slice. **Third wave:** S4 and S5. **Fourth wave:** the game grows: more
 trucks, trailers, garage, large maps, weather, water, recovery, exploration.
 
+The order for the first two weeks of January 2027: [next two weeks](plans/next-two-weeks.md).
+
 Want to take one of these? See [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Open decisions
+
+**All of them, with ways to choose and a recommendation: [one page](plans/open-decisions.md).** The oldest:
 
 - Final app ID, company name, and who keeps the signing key
 - Slow phones: decided once real ones are measured. Targets for the others are in [performance.md](performance.md#targets)

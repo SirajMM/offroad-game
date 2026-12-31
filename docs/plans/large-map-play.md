@@ -109,7 +109,7 @@ Profiler last, because it slows the game down.
 
 - **The trailer.** One that is left behind would lose the ground under it. The setting is refused with a word there.
 - **The new forest and ground** on trial: it grows on all of the land at once. Refused as well. Time of day and rain work as they do on the usual map (from the code, not tried).
-- **Trees that give way** to the camera: the streamed trees cannot do it yet. The line can be switched on and does nothing for them.
+- What it costs that every tree near by [can give way to the camera](clear-view.md): not measured.
 - **New tyres** feel this ground with rays instead of its triangles (from the code). Not compared.
 - The map does not show the forest. Its picture has a point every 2 m, on the usual map every 1.5 m.
 - Mud on the roads; more places and jobs; landscape shaped by hand (D7).
