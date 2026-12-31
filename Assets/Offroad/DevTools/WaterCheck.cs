@@ -22,7 +22,6 @@ namespace Offroad
             Time.timeScale = 5f;
             _wet = _truck.gameObject.AddComponent<TruckInWater>();
             _wet.parts = Wading.Parts(Object.FindFirstObjectByType<TestTrack>().vehicle.Copy());
-            _wet.intake = new Vector3(0.6f, 0.7f, 2.6f); // under the bonnet, about 1.6 m above the ground
             _pool = new GameObject("Water of the test").AddComponent<Waters>();
             _pool.area = new Rect(-80f, -50f, 160f, 260f);
             var idle = new DriverInput { FreeRoll = true };
@@ -81,6 +80,50 @@ namespace Offroad
             yield return Set(0f, Vector3.zero);
             yield return Drive(new DriverInput { Drive = 1f }, 4f);
             check.Report("dried it runs again", !_truck.EngineDead && _truck.Speed > 2f, $"{_truck.Speed * 3.6f:0} km/h");
+
+            // The rear wheels run behind the front ones: the same water, the same speed, with all wheels as if each were alone.
+            yield return Set(0.76f, Vector3.zero);
+            _body.linearVelocity = _truck.transform.forward * 4f;
+            yield return Drive(idle, 0.05f);
+            float real = _wet.Drag.magnitude, v = _truck.Speed, alone = 0f;
+            foreach (WetPart part in _wet.parts)
+            {
+                bool wheel = part.Name == "Wheel";
+                float y = _truck.transform.TransformPoint(new Vector3(part.Centre.X, part.Centre.Y, part.Centre.Z)).y - (wheel ? _truck.suspension.Travel * (1f - _truck.WheelState(0).Compression) : 0f);
+                alone -= Wading.Drag(part, Wading.Under(_pool.level - y, part.Size.Y * 0.5f), new Point3(0f, 0f, v), 1e9f, 0.01f).Z;
+            }
+            check.Report("in the wake of the front wheels the water holds the truck back less than each part alone", real < 0.85f * alone && real > 0.2f * alone, $"{real / 1000f:0.0} kN at {v:0.0} m/s, each alone {alone / 1000f:0.0}");
+
+            // Set down in water it is not kicked, though its speed changes at once.
+            yield return Set(1.2f, Vector3.zero);
+            _body.linearVelocity = _truck.transform.forward * 8f;
+            yield return Drive(idle, 0.5f);
+            _truck.MoveTo(new Vector3(-50f, 0.3f, -20f), 0f);
+            float fastest = 0f;
+            for (int i = 0; i < 100; i++) { yield return Drive(new DriverInput { Handbrake = true }, 0.01f); fastest = Mathf.Max(fastest, _body.linearVelocity.magnitude); }
+            check.Report("set down in the water from full speed it gets no kick", fastest < 1f, $"at most {fastest:0.00} m/s");
+
+            // The cab fills.
+            yield return Set(1.9f, Vector3.zero);
+            float early = _wet.Lift;
+            yield return Drive(new DriverInput { Handbrake = true }, 100f);
+            check.Report("standing in deep water the cab fills and the truck gets heavier on its wheels", _wet.Lift < early - 500f && _wet.parts[3].Filled > 0.1f, $"lifted {early / 9.81f:0} kg, after 100 s {_wet.Lift / 9.81f:0} kg; the cab is {_wet.parts[3].Filled * 100f:0} % full");
+            _wet.parts[3].Filled = 0f;
+
+            // The same water with the air taken from beside the roof, and what the usual intake does to an engine that can break.
+            foreach (bool raised in new[] { true, false })
+            {
+                _wet.Engine.Dry();
+                Point3 at = raised ? Wading.RaisedIntake : Wading.UsualIntake;
+                _wet.intake = new Vector3(at.X, at.Y, at.Z);
+                yield return Set(0f, Vector3.zero);
+                _truck.LetBreak(true);
+                _pool.level = 1.9f;
+                yield return Drive(new DriverInput { Drive = 1f, AllWheelDrive = true, DiffLock = true }, 3f);
+                float harm = _truck.Damage.Engine;
+                check.Report(raised ? "with a raised intake the engine runs on in 1.9 m" : "with the usual one it stops, and with damage on trial its engine is harmed", raised ? !_truck.EngineDead && harm == 0f : _truck.EngineDead && harm > 0f, $"intake {_truck.transform.TransformPoint(_wet.intake).y:0.0} m up, {_truck.Speed * 3.6f:0} km/h, engine broken {harm * 100f:0} %");
+                _truck.LetBreak(false);
+            }
             Object.Destroy(_pool.gameObject);
         }
 

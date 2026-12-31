@@ -8,7 +8,7 @@ namespace Offroad
     public class TruckInWater : InWater
     {
         [Tooltip("Where the engine takes in its air, local metres.")]
-        public Vector3 intake;
+        public Vector3 intake = new Vector3(Wading.UsualIntake.X, Wading.UsualIntake.Y, Wading.UsualIntake.Z);
 
         public readonly DrownedEngine Engine = new DrownedEngine();
         private TruckController _truck;
@@ -29,7 +29,9 @@ namespace Offroad
             if (Waters.All.Count == 0) return;
             Vector3 mouth = transform.TransformPoint(intake);
             Waters there = Waters.At(mouth);
+            bool dead = Engine.Dead;
             Engine.Step(there != null && mouth.y < there.level, dt);
+            if (Engine.Dead && !dead) _truck.Swallow();
             _truck.EngineDead = Engine.Dead;
         }
     }

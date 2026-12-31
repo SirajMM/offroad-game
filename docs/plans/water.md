@@ -8,6 +8,11 @@
 - `Core/Wading.cs`: water lifts each part of the truck by the weight of the water it pushes away, and holds it back with the square of its speed against
   the water. So a stream pushes a standing truck, and both pull at the place where the part is.
 - The parts come from the description of the truck: its five boxes and its wheels. Lifted, the wheels carry less, and grip goes down by itself.
+- **The rear wheels run in the wake** of the front ones, and in a stream from the side those behind in the wake of the others. Which wheel shelters which follows from the direction of the water against the truck.
+- **Water that goes along:** when the truck gains or loses speed, half of the water it pushes away has to do so too. Set down somewhere else it does not count.
+- **The cab fills** in 90 s to the level outside. The truck stands heavier then, and carries the water out with it until it has run off.
+- **The air intake is data:** `Wading.UsualIntake` under the bonnet, `Wading.RaisedIntake` beside the roof, or any other place for `TruckInWater.intake`. While [damage](damage.md) is on trial too, an engine that breathes water is harmed, the more the
+  faster it turns.
 - An engine that breathes water for half a second stops. Then nothing drives the truck; brake and steering stay. It runs again when it is dried.
 - `Runtime/Water`: `Waters`, a level surface over a rectangle, with a current; `InWater`, which pushes a body on wheels, the truck (`TruckInWater`) and a trailer (`TrailerInWater`) in the same way.
 
@@ -17,6 +22,9 @@
 |---|---|---|
 | Depth to compare with | 0.76 m | 30 inches without a kit, published for [a 6x6 of this class](https://trucks5ton.tpub.com/TM-9-2320-392-10-1/TM-9-2320-392-10-10051.htm); an [older one](https://trucks5tonops.tpub.com/TM-9-2320-272-10/css/TM-9-2320-272-10_309.htm) gets 78 inches with a kit (both read in a summary of a search, not in the original) |
 | Drag coefficient | 1.05 | Usual for a blunt box, from general knowledge, no source looked up |
+| Wake: nearly closed up to 3.25 times the width of the wheel | 3.25 | Excerpt of a study of [cylinders one behind the other](https://flair.monash.edu/publications/pdfs/PaTuSmBuTh_pof_2024.pdf): there the drag of the second one jumps. Beyond it the wake slows down with the root of the distance: general knowledge. How slow it is (60 %) is judged |
+| Water that goes along | half of the water pushed away | Exact for a [ball](https://en.wikipedia.org/wiki/Added_mass) (read). For a box somewhat more: no table was found |
+| Cab full after 90 s, one tenth of it never; places of the intakes | | Judged |
 | How tight each part is, the place of the air intake, half a second | 8 to 78 %, about 1.6 m above the ground | Judged |
 
 ## Measured in Unity
@@ -48,9 +56,9 @@ One step of the waves takes 1.2 ms in the editor, 25 times a second. **That is a
 
 ## What is known to be wrong
 
-- Each part is held back as if it stood alone. The rear wheels really run in the wake of the front ones, so the truck is held back **too much.**
-- Nothing for the water that has to be set moving with the truck, for waves and for the water the truck pushes ahead of itself.
-- How tight cab, bed and frame are never changes; in truth they fill up in time.
+- Frame, cab and bed are held back as if each stood alone; only wheels shelter each other. So the truck is still held back somewhat **too much.**
+- Nothing for waves and for the water the truck pushes ahead of itself, and no blow when it drives into deep water.
+- Only the cab fills. What has run in counts at the middle of the cab and does not slosh.
 - The ground under water keeps its grip.
 
 ## What comes next

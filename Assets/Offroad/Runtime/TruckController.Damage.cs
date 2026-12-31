@@ -22,6 +22,9 @@ namespace Offroad
             foreach (Wheel w in _wheels) w.Own = null;
         }
 
+        /// <summary>The engine takes in water as it turns now. Harm only while the trial is on.</summary>
+        public void Swallow() => Damage?.Drown(_powertrain.Rpm);
+
         private TyreConfig TyreOf(int wheel) => _wheels[wheel].Own ?? tyre;
 
         private void FeelDamage()
