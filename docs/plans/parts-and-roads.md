@@ -16,8 +16,9 @@
 7. **Sinking hardly knows the size of a tyre.** Today's way of sinking knows load and air, not width: large tyres sink as deep as the usual ones, 25 cm on average in deep mud. The soils [on trial](soil-pressure.md) know it: 17.7 cm
    instead of 18.1. That is little because 395/85 R20 are 7 % taller but **3 % narrower** than today's tyres; tyres a quarter wider come to 7 cm instead of 18, worked out headless. A first version of this list said the large tyres sank deeper in
    those soils. That was [a fault](soil-pressure.md#changed-on-31-december-a-wheel-sinks-together-with-its-spring), now corrected.
-8. **Cross ruts are the one place that tells trucks apart:** blocks half a metre high, left and right in turn. Today's truck with 2.9 t of logs falls on its side there, with the lock and without; with plates, sensing differentials, large tyres, lower
-   axles or the axles on trial it does not. **But neither does it empty or with 4.6 t.** So it is a close thing and not a wall that a part opens: each truck drove there once, at the speed of the script. It is on the test track, not on a road.
+8. **Cross ruts are the one place that tells trucks apart, and not reliably:** blocks half a metre high, left and right in turn, driven three times by every truck. Today's truck with 2.9 t of logs falls on its side each time, with the lock and
+   without, at 2.4 bar and with rear drive. With plates, sensing differentials, large tyres, both parts, or the axles and tyres on trial it never does. **But neither does it empty or with 4.6 t,** and with axles 7.49 it fell once in three. So it is a
+   close thing at the speed of the script, and not a wall that a part opens. It is on the test track, not on a road.
 
 ## The drives
 
@@ -51,7 +52,7 @@ logs and humps 1.4 bar, sand, mud and the Forest Track 1.0, else 2.4). The cross
 | Rear axles alone | 12 | 14 | 11 | 35 | **14 m** | 21 | 18 | 20 | **on its side, 29 m** |
 | Plates, without the lock | 12 | 14 | 10 | 25 | **16 m** | 19 | 18 | 14 | 15 |
 | Tyres 395/85 R20 | 12 | 14 | 10 | 23 | **15 m** | 18 | 18 | 17 | 16 |
-| Axles 7.49 | 12 | 14 | 10 | 26 | **16 m** | 20 | 18 | 15 | 17 |
+| Axles 7.49 | 12 | 14 | 10 | 26 | **16 m** | 20 | 18 | 15 | 17, 17, **on its side, 34 m** |
 | On solid axles | 12 | 14 | 10 | 24 | **16 m** | 19 | 18 | 14 | 16 |
 
 The trucks that are missing in the second table differ from today's by 1 s at most, only both parts with 4.6 t by 3 s at 25 degrees; and in the cross ruts, where 2.4 bar and no lock end **on the side at 26 m** and the others get through in 16 s. Every drive starts at 6 m. Fuel, slip, deepest and average sinking, lean and the slowest 5 m of all drives:
@@ -68,6 +69,8 @@ The trucks that are missing in the second table differ from today's by 1 s at mo
 - **The driver goes 9 to 16 km/h and never takes a run-up.** So a road that asks for speed looks harder here, and one where speed is dangerous looks easier.
 - **Part of what the large tyres save in the Sand Pit is a matter of gears:** 35 % one way and 8 % the other, on the same sand, is not the ground alone. The script goes back to high range when it is fast enough; probably with them it is, and without them not.
 - **Sinking at its deepest says little.** Today's way counts at most 1.6 times the usual load, so every loaded truck reaches the same 31 cm in deep mud at some moment. The average tells them apart.
+- **It does not give the same bits twice:** a new truck comes with whole pictures, so its start is not always the same step. Run twice on one and the same state, half of the rows differ in the last digit, by up to 0.3 s and 3 % of fuel. Whether a change keeps
+  the drive to the bit is for `vehicle` to say. In the cross ruts it can be the whole result.
 - **The first versions of this test were wrong:** a truck that waited in the mud pressed ruts for the next one, and some did not stand at the start. Now a truck that is not at the start is a failure, and the drive that is repeated shows the rest.
 
 ## Left out
@@ -88,4 +91,4 @@ The trucks that are missing in the second table differ from today's by 1 s at mo
 
 ## Running it
 
-`part-roads-forest`, `-canyon`, `-ridge`, `-sand` and `-field`, 2 to 4 minutes each. It fails when the repeated drive differs by more than 2 %, or a truck is not at the start; never because of who gets through.
+`part-roads-forest`, `-canyon`, `-ridge`, `-sand` and `-field`, 2 to 4 minutes each. It fails when the repeated drive differs by more than 2 % (without the fuel of a truck that lies on its side), or a truck is not at the start; never because of who gets through.

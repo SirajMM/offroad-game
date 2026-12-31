@@ -1,5 +1,5 @@
 Which part gets over which road: every row of the test part-roads-..., on a computer, 31 December 2026. Rock Canyon and Ridge Ledge of commit d041741, all others of 982dfbe,
-in which the wheels in measured soils (rows "soils") sink together with their springs, and the cross ruts are new. Of the other rows 59 are not the same to the last digit as in d041741: every truck gets as far as before, times are up to 0.3 s apart and fuel up to 3 %. Why was not looked into; the scripted drive has the same checksum in both.
+in which the wheels in measured soils (rows "soils") sink together with their springs, and the cross ruts are new. Of the other rows 59 are not the same to the last digit as in d041741: every truck gets as far as before, times are up to 0.3 s apart and fuel up to 3 %. Two runs of one and the same state differ as much; in the cross ruts, on the edge of falling, once even in who gets through: axles 7.49.
 What it means: docs/plans/parts-and-roads.md. The driver is a script; differences under 2 % say nothing.
 
 way,truck,through,along m,of m,time s,fuel l,slip %,sink cm,mean sink cm,tilt deg,slowest m/s,slowest at m,end
