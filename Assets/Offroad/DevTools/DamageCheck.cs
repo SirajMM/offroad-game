@@ -136,6 +136,7 @@ namespace Offroad
                 _truck.SolidAxles = beams;
                 var places = new Vector3[4];
                 var hubs = new float[4];
+                bool calm = true;
                 string stands = "each wheel, height of its middle, cm, load, kN, pressed in, cm³: ";
                 var hurt = new[] { default(TruckHarm), new TruckHarm { Springs = One(0) }, new TruckHarm { Tyres = One(0) }, new TruckHarm { Tyres = One(1) } };
                 for (int k = 0; k < 4; k++)
@@ -143,8 +144,24 @@ namespace Offroad
                     _truck.Damage.Repair();
                     _truck.Damage.Harm = hurt[k];
                     yield return Place(new Vector3(-50f, 0.3f, -20f));
+                    // It fell 1.8 m onto uneven tyres and swings longer than on whole ones: how much the loads of all wheels still go up and down, for one second at a time.
+                    stands += $"{new[] { "whole", "spring", "flat left", "flat right" }[k]} swings, kN:";
+                    float swing = 0f;
+                    for (int second = 0; second < 12; second++)
+                    {
+                        float low = float.MaxValue, high = 0f;
+                        for (int n = 0; n < 100; n++)
+                        {
+                            yield return Go(new DriverInput { Handbrake = true }, 0f, 0.01f);
+                            low = Mathf.Min(low, _truck.WheelState(0).Load);
+                            high = Mathf.Max(high, _truck.WheelState(0).Load);
+                        }
+                        swing = (high - low) / 1000f;
+                        stands += $" {swing:0.00}";
+                    }
+                    calm &= swing < 0.1f;
                     hubs[k] = _truck.Hub(k == 3 ? 1 : 0).y;
-                    stands += $"{new[] { "whole", "spring", "flat left", "flat right" }[k]}:";
+                    stands += ", then";
                     for (int i = 0; i < 6; i++) stands += $" {_truck.Hub(i).y * 100f:0.0}/{_truck.WheelState(i).Load / 1000f:0.0}/{_truck.Felt(i).Volume * 1e6f:0}";
                     stands += "; ";
                     yield return Go(new DriverInput { Drive = 1f }, 0f, 9f);
@@ -153,6 +170,7 @@ namespace Offroad
                 float apart = Vector3.Distance(places[0], places[1]) * 1000f, left = places[2].x - places[0].x, right = places[3].x - places[0].x;
                 float lower = hubs[0] - hubs[2], lowerRight = hubs[0] - hubs[3];
                 check.Report($"{wheels}: a broken spring does nothing", apart < 5f, $"{apart:0.000} mm apart after 9 s");
+                check.Report($"{wheels}: with a flat tyre too the truck comes to rest", calm, "swings of the load of one wheel in the twelfth second after it was set down, at most 0.1 kN");
                 check.Report($"{wheels}: a flat tyre stands lower and pulls to its side", left < -0.1f && right > 0.1f && lower > 0.01f && lowerRight > 0.01f && lower < DamageModel.RimDepth && lowerRight < DamageModel.RimDepth,
                     $"left {left:0.00} m aside and {lower * 100f:0.0} cm lower, right {right:0.00} m and {lowerRight * 100f:0.0} cm, {(places[0].z - places[2].z):0.0} m less far in 9 s; {stands}");
 
