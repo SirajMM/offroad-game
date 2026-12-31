@@ -195,7 +195,8 @@ Driven in the game, on a computer, 2.9 t of logs, the same driver with low range
 - The test `soil-drive,winch` fails in the same one check as before, by the same figure (z 56.9).
 
 **For the owner:** is mud in which air hardly matters what the game wants? Two honest ways are open, both without turning the tyre: a firmer published clay for our mud, since which soil our mud is was judgement all along, or keeping it as it is and
-leaving deep mud to lock and winch.
+leaving deep mud to lock and winch. The [list](../reference-data.md#soil) has one firmer clay: with it our tyre stands 6.5, 6.0 and 4.8 cm deep at 3.2, 2.4 and 1 bar (worked out, not driven). There air counts, a quarter less depth, but it is hardly mud. A clay
+between the two, with figures, was not found.
 
 ## Open
 

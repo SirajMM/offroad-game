@@ -13,12 +13,12 @@ namespace Offroad
 {
     /// <summary>
     /// "ground-snow": does the ground look like snow where wheels grip as on snow? The land is drawn from straight above by its own shader, in even white light and without anything on it, and every point is
-    /// held against <see cref="Land.SurfaceAt"/>. Snow is the only ground that is bluer than red. Once for today's ground, once for the one on trial. docs/plans/snow.md.
+    /// held against <see cref="Land.SurfaceAt"/>. Snow is the only ground that is bluer than red; where it covers half, both are about alike, because it is so much brighter than earth. Once for today's ground, once for the one on trial. docs/plans/snow.md.
     /// </summary>
     public static class SnowCheck
     {
         private const int Points = 256;
-        private const float Wide = 32f, Lowest = 30f, Blue = 0.97f; // m; m, far below any snow; blue against red, between the greyest rock and snow pressed by wheels
+        private const float Wide = 32f, Lowest = 30f, Blue = 1f; // m; m, far below any snow; blue against red
 
         private class SnowTally { public int Both, GripOnly, SeenOnly, Neither; public float Share => (GripOnly + SeenOnly) / Mathf.Max(1f, Both + GripOnly + SeenOnly); }
 
