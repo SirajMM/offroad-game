@@ -127,9 +127,25 @@ namespace Offroad.Core
             set
             {
                 _canStall = value;
-                if (!value && Stalled) Reset(Gear); // nobody would know how to start it then
+                if (!value && Stalled && !_dry) Reset(Gear); // nobody would know how to start it then
             }
         }
+
+        /// <summary>
+        /// On trial, docs/plans/engine-stall.md: no fuel comes any more. The engine burns nothing and gives nothing; its own drag, or the truck through the clutch, turns it down until it stops as a stalled one
+        /// does, whatever gear it is in. The starter then turns it, but it does not catch.
+        /// </summary>
+        public bool Dry
+        {
+            get => _dry;
+            set
+            {
+                _dry = value;
+                if (!value && Stalled && !CanStall) Reset(Gear); // it stopped for want of fuel, and stalls by nothing else
+            }
+        }
+        private bool _dry;
+
         /// <summary>On trial, docs/plans/differentials.md: the differentials this truck drives with, from <see cref="PowertrainConfig.Driveline"/>. Null: the ones it always had. Can be changed while driving.</summary>
         public Driveline Driveline { get; private set; }
         public void Use(DrivelineSpec line) => Driveline = line != null ? new Driveline(line, _axles) : null;
@@ -266,7 +282,8 @@ namespace Offroad.Core
             _starter -= dt;
             _engineSpeed = MathF.Max(_engineSpeed, Cranking * _c.IdleRpm * Mathx.RpmToRadPerSec);
             if (_starter > 0f) return;
-            Reset(Gear);
+            if (_dry) (_starter, _footOff) = (0f, false); // the next try needs the pedal anew
+            else Reset(Gear);
         }
 
         /// <summary>It runs again, in the gear it stopped in.</summary>
@@ -365,12 +382,12 @@ namespace Offroad.Core
 
             // Engine, with a governor that keeps it at idle.
             float governed = MathF.Max(throttle, Mathx.Clamp01((_c.IdleRpm + 50f - rpm) / 100f));
-            if (Stalled) governed = 0f;
+            if (Stalled || _dry) governed = 0f;
             EngineLoad = governed;
             float drag = Mathx.Lerp(_c.DragAtZero, _c.DragAtMax, rpm / _c.MaxRpm);
             float engine = EngineTorque(rpm) * governed - drag * (1f - governed);
             _engineSpeed = MathF.Max(0f, _engineSpeed + (engine - clutch) / _c.EngineInertia * h);
-            if (_closed && Rpm < StallShare * _c.IdleRpm) (Stalled, _closed, _footOff) = (true, false, false);
+            if ((_closed || _dry && !Stalled) && Rpm < StallShare * _c.IdleRpm) (Stalled, _closed, _footOff) = (true, false, false);
 
             float wheelTorque = drivenWheels > 0 ? clutch * ratio * _c.Efficiency / drivenWheels : 0f, whole = clutch * ratio * _c.Efficiency;
             for (int i = 0; i < wheels.Length; i++)

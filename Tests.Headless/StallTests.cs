@@ -159,7 +159,7 @@ internal static partial class Program
             used.Step(FuelUse.Rate(VehicleTests.Heavy.Powertrain, p.EngineTorque(p.Rpm), p.Rpm, p.EngineLoad), Balance.Dt);
         }
         float each = used.Used / truck.X * 100000f, sum = 0f;
-        check("a steady drive adds up", each > 10f && each < 60f, $"{each:0.0} l for 100 km at 60 km/h with 12.4 t, so {FuelTank.Usual / each * 100f:0} km with a tank; no published figure to compare");
+        check("a steady drive adds up", each > 10f && each < 60f, $"{each:0.0} l for 100 km at 60 km/h with 12.4 t, so {FuelTank.Usual / each * 100f:0} km with a tank, starting off included");
 
         var odd = new FuelTank(10f);
         foreach (float bad in new[] { float.NaN, float.PositiveInfinity, -5f }) { odd.Step(bad, 0.01f); odd.Used = bad; sum += odd.Used; }

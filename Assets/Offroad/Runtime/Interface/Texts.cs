@@ -120,7 +120,8 @@ namespace Offroad
         public const string BentCable = "Winch cable", BentCableNote = "On trial. Bends, from the next hooking";
         public const string PlaceSound = "Echo", PlaceSoundNote = "On trial. Rock, water, mud, loading";
         public const string LoadGrip = "Tyre grip", LoadGripNote = "On trial. Less for each kilo when heavy";
-        public const string Tank = "Fuel tank", TankNote = "On trial. It counts, nothing stops", TankLeft = "On trial. {0:0.0} of {1:0} l left";
+        public const string Tank = "Fuel tank", TankNote = "On trial. One that weighs can run empty", TankLeft = "On trial. {0:0.0} of {1:0} l left";
+        public const string TankEmpty = "The tank is empty, the engine has stopped. For now only the setting Fuel tank brings it back.";
         public const string SteadySinking = "Soft ground", SteadySinkingNote = "On trial. Wheels press evenly in mud";
         public const string Differentials = "Differentials", DifferentialsNote = "On trial. In every axle";
         public const string Damage = "Damage", DamageNote = "On trial. Blows break it. Off repairs it";
@@ -165,6 +166,6 @@ namespace Offroad
             TrailerChoices = { "OFF", "EMPTY", "FOR JOBS" },
             DifferentialChoices = { "TODAY", "PLATES", "SENSING" },
             GearChoices = { "TRUCK", "BY HAND", "CAN STALL" }, TimeChoices = { "DAY", "EVENING", "NIGHT" },
-            RutChoices = { "OFF", "ON", "NEW SOIL" };
+            TankChoices = { "OFF", "COUNTS", "WEIGHS" }, RutChoices = { "OFF", "ON", "NEW SOIL" };
     }
 }

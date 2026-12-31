@@ -1,13 +1,17 @@
+using System;
+
 namespace Offroad.Core
 {
     /// <summary>
-    /// On trial: how much diesel the truck has burned since its tank was full. Only counted and shown: an empty one stops nothing, the truck gets no lighter,
-    /// and nobody can fill it up. What that should be like and cost is for the owner to decide, docs/plans/engine-stall.md.
+    /// On trial: how much diesel the truck has burned since its tank was full. It counts; whether the truck feels it is up to the truck, which can be given one: then what is burned no longer weighs
+    /// on it, and without any left its engine dies. Nobody can fill it up. Where that is done and what it costs is for the owner to decide, docs/plans/engine-stall.md.
     /// </summary>
     public class FuelTank
     {
         /// <summary>The larger of the two tanks of a truck like ours, l: docs/reference-data.md.</summary>
         public const float Usual = 300f;
+        /// <summary>Middle of the tank in the axes of the truck, m: where the new model has it, on the right between the first two axles; only there have 300 l room, the old one draws 220. What is left is counted as if it lay there too.</summary>
+        public static readonly Point3 Place = new Point3(0.85f, 0.215f, -0.04f);
 
         public readonly float Capacity;
         // Twice as fine as needed: one step at idle burns 0.000004 l, which a float of 300 l does not notice.
@@ -21,6 +25,12 @@ namespace Offroad.Core
         }
 
         public float Left => Capacity - Used;
+        public bool Empty => Left <= 0f;
+
+        /// <summary>
+        /// What was burned, kg. In steps of 0.1 l, 84 g, as a saved game keeps it: so a truck weighs the same to the bit after a restart, and its balance is worked out anew only every few seconds.
+        /// </summary>
+        public float Gone => MathF.Round(Used * 10f) / 10f * FuelUse.Density;
 
         public FuelTank(float capacity = Usual) => Capacity = capacity;
 
