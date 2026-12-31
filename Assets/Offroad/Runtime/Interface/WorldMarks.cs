@@ -150,7 +150,7 @@ namespace Offroad
         /// <summary>From behind, the truck hides most of its own cable: where it is hooked, in the colour of what it does.</summary>
         private void ShowTie(bool open)
         {
-            bool on = open && WhatMatters.On && _winch.Hooked && InPicture(_winch.HookPoint, _tie.gameObject.activeSelf ? Aside : 0f);
+            bool on = open && !_tight && WhatMatters.On && _winch.Hooked && InPicture(_winch.HookPoint, _tie.gameObject.activeSelf ? Aside : 0f);
             if (_tie.gameObject.activeSelf != on) _tie.gameObject.SetActive(on);
             if (!on) return;
             Color now = _winch.Cable == CableState.Stalled ? Look.Danger : _winch.Cable == CableState.Pulls ? Look.Signal : Look.Text;
