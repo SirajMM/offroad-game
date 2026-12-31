@@ -133,10 +133,11 @@ namespace Offroad
             if (Mathf.Abs(truck.State.Speed) > Slow) { Tell?.Invoke(Texts.StopFirst); return; }
             if (now == Offer.LetGo && Trailer.Locked && Trailer.NoseUp > Trailer.TipsAt - Safe) { Tell?.Invoke(Texts.TooSteep); return; }
             if (now == Offer.LetGo) Trailer.Uncouple();
-            else if (now == Offer.StandUp)
+            else if (now == Offer.StandUp || Trailer.OnItsTail) // also with its ring in reach: coming down from its tail while it is pulled in, its drawbar would hit the truck
             {
-                if (Trailer.StandUp(truck, TrailerBuilder.Hitch)) now = Offer.HookUp; // on a slope it would tip again before the driver could
-                else if (Away > TrailerController.Reach) { Tell?.Invoke(string.Format(Texts.TrailerUpAway, Away.ToString("0.0"))); _settles = Time.unscaledTime + 3f; return; }
+                if (Trailer.StandUp(truck, TrailerBuilder.Hitch)) now = Offer.HookUp; // now, for on a slope it would tip again before the driver could
+                else if (Away <= TrailerController.Reach) now = Offer.StandUp;
+                else { Tell?.Invoke(string.Format(Texts.TrailerUpAway, Away.ToString("0.0"))); _settles = Time.unscaledTime + 3f; return; }
             }
             else if (!Trailer.Couple(truck, TrailerBuilder.Hitch)) { Tell?.Invoke(Vector3.Angle(Trailer.transform.forward, truck.transform.forward) > TrailerController.Askew ? Texts.NotStraight : Texts.StopFirst); return; }
             Tell?.Invoke(now == Offer.LetGo ? Texts.TrailerOff : now == Offer.StandUp ? Texts.TrailerUp : Texts.TrailerOn);

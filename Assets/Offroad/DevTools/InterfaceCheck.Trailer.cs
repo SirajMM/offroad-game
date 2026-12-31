@@ -127,14 +127,14 @@ namespace Offroad
             yield return Drive(3f);
             Report("left somewhere, it is still there at the next start", !_use.Trailer.Coupled && Vector3.Distance(place, r.position) < 0.02f && Quaternion.Angle(turn, r.rotation) < 0.5f, $"{Vector3.Distance(place, r.position) * 1000f:0} mm away");
 
-            // On its side.
+            // On its side, its ring 3.65 m behind the hook: too far to be brought there (TrailerController.Brings).
             _use.Trailer.Stand(new Vector3(-50f, 1.6f, 100f), Quaternion.Euler(0f, 0f, 90f));
-            Stand(-50f, 107f);
+            Stand(-50f, 112f);
             yield return Drive(4f, 2f);
             bool lay = r.up.y < 0.7f;
             yield return Tap(Texts.HookUp); // its name stays, what it says changes
             yield return Drive(4f, 2f);
-            Report("lying on its side it can be put upright", lay && r.up.y > 0.99f && !_use.Trailer.Coupled, $"lay {lay}, upright {r.up.y:0.000}: {_said}");
+            Report("lying on its side it can be put upright", lay && r.up.y > 0.99f && !_use.Trailer.Coupled && _said.Contains("Back up"), $"lay {lay}, upright {r.up.y:0.000}: {_said}");
 
             // Nothing overlaps with a third button in the row.
             _use.Trailer.PutDown(new Vector3(0f, 0f, 44f), 0f);

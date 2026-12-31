@@ -78,11 +78,14 @@ namespace Offroad
             var use = Object.FindFirstObjectByType<TrailerUse>();
             string told = "";
             use.Tell += text => told = text;
+            Job job = _run.jobs.All.First(j => j.Cargo.Id == "rock-samples");
             foreach ((string where, int road) in new[] { ("on the flat", -1), ("on the climb of sand", 3) })
-            foreach ((float far, bool blocked) in new[] { (0.5f, false), (1.0f, false), (1.8f, false), (2.4f, false), (3f, false), (1.8f, true) })
+            foreach ((float far, bool blocked) in new[] { (-0.6f, false) /* its drawbar under the truck */, (0.5f, false), (1.0f, false), (1.8f, false), (2.4f, false), (3f, false), (1.8f, true) })
             {
                 Find(road, 1f, 99f, out float x, out float z, out float yaw, out _);
                 yield return Behind(x, z, yaw);
+                _run.Resume(job, true, 1f, 20f, 0, true);
+                yield return Settle(1f);
                 _behind.Uncouple();
                 Transform t = _behind.transform;
                 float heading = t.eulerAngles.y;
@@ -90,10 +93,10 @@ namespace Offroad
                 Vector3 lay = t.position, truck = _body.position; // set upright from there it stands a little further down a slope, as it always did
                 for (int i = 0; i < 20; i++)
                 {
-                    lay += back * (far - use.Away);
+                    lay += back * (far - (far > 0f ? use.Away : Vector3.Dot(_behind.Eye - _truck.transform.TransformPoint(TrailerBuilder.Hitch), back)));
                     _behind.PutDown(lay, heading);
                 }
-                float ring = use.Away;
+                float ring = far > 0f ? use.Away : far;
                 Vector3 stood = t.position;
                 GameObject rock = null;
                 if (blocked)
@@ -111,12 +114,38 @@ namespace Offroad
                 bool brings = far < 2.5f && !blocked, on = _behind.Coupled, stands = t.up.y > 0.8f;
                 float gap = use.Away, turned = Mathf.Abs(Mathf.DeltaAngle(heading, t.eulerAngles.y)), shifted = Vector3.Distance(stood, t.position), pushed = Vector3.Distance(truck, _body.position);
                 if (rock != null) Object.DestroyImmediate(rock);
-                yield return Settle(brings ? 6f : 0.5f);
+                yield return Settle(brings ? 8f : 0.5f);
+                float whole = Whole;
                 _check.Report($"on its side {where}, ring {far:0.0} m from the hook{(blocked ? ", a rock in the way" : "")}: {(brings ? "upright and hooked up" : "upright there, and told to back up")}",
                     Mathf.Abs(ring - far) < 0.02f && offer == TrailerUse.Offer.StandUp && stands && on == brings && _behind.Locked == brings && turned < 1f && pushed < 0.001f
-                    && (brings ? gap <= TrailerController.Reach && told == Texts.TrailerOn : shifted < 0.01f && told == string.Format(Texts.TrailerUpAway, gap.ToString("0.0"))),
-                    $"ring {ring:0.00} m, then {gap:0.00}; moved {shifted:0.00} m, turned {turned:0.0} degrees, the truck moved {pushed * 1000f:0.0} mm; hooked {on}, held {_behind.Locked}: {told}");
+                    && (brings ? gap < 0.6f && whole > 0.95f && told == Texts.TrailerOn : shifted < 0.01f && told == string.Format(Texts.TrailerUpAway, gap.ToString("0.0"))),
+                    $"ring {ring:0.00} m, then {gap:0.00}; moved {shifted:0.00} m, turned {turned:0.0} degrees, the truck moved {pushed * 1000f:0.0} mm; hooked {on}, held {_behind.Locked}, cargo {whole * 100f:0} % whole: {told}");
+                if (road < 0 || blocked || brings) continue;
+
+                // Up there it falls onto its tail again. However often one presses, that does not bring it down the slope.
+                float most = 0f, slid = 0f;
+                for (int i = 0; i < 4; i++)
+                {
+                    Vector3 wheels = Wheels();
+                    yield return Settle(4f);
+                    slid += Vector3.Distance(wheels, Wheels());
+                    wheels = Wheels();
+                    use.Press();
+                    yield return Settle(0.02f);
+                    most = Mathf.Max(most, Vector3.Distance(wheels, Wheels()));
+                }
+                _check.Report("too far to be hooked up, it falls again; setting it upright does not move its wheels", most < 0.05f && !_behind.Coupled, $"up to {most * 100f:0.0} cm each of four times; between them it slid {slid:0.00} m by itself");
             }
+            _run.GiveUp();
+        }
+
+        /// <summary>The middle of where its wheels stand, seen from above: upright they stand on the sand, before they were in it.</summary>
+        private Vector3 Wheels()
+        {
+            Vector3 middle = Vector3.zero;
+            for (int i = 0; i < 4; i++) middle += _behind.Under(i) * 0.25f;
+            middle.y = 0f;
+            return middle;
         }
 
         private float Whole => _run.Delivery.State == null ? 0f : _run.Delivery.State.Condition;
@@ -171,10 +200,11 @@ namespace Offroad
                 if (recovers) Picture("parked-on-its-tail");
                 TrailerUse.Offer offer = use.Now;
                 float away = use.Away;
+                Vector3 truck = _body.position;
                 use.Press();
                 yield return Settle(6f);
-                _check.Report(recovers ? "recovered on the steepest climb the truck comes off, the trailer falls onto its tail, and one press brings it back onto the hook with its cargo" : "come off there with the truck still in front of it, one press sets it upright and hooks it up", tail && _behind.Locked && OnlyOn(job) && before > 0.5f,
-                    $"on its tail {tail}, nose {up:0} degrees up, ring {away:0.00} m from the hook, offered {offer}, {before * 100f:0} % whole, then {Whole * 100f:0}, hooked up {_behind.Locked}");
+                _check.Report(recovers ? "recovered on the steepest climb the truck comes off, the trailer falls onto its tail, and one press brings it back onto the hook with its cargo" : "come off there with the truck still in front of it, one press sets it upright and hooks it up", tail && _behind.Locked && OnlyOn(job) && before > 0.5f && Whole > before - 0.05f,
+                    $"on its tail {tail}, nose {up:0} degrees up, ring {away:0.00} m from the hook, offered {offer}, {before * 100f:0} % whole, then {Whole * 100f:0}, hooked up {_behind.Locked}; parking brake {(_input.Switches.Handbrake ? "on" : "off")}, the truck went {Vector3.Distance(truck, _body.position):0.00} m in 6 s, at last {_body.linearVelocity.magnitude:0.00} m/s");
             }
         }
     }

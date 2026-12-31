@@ -42,7 +42,10 @@ the wheel in the physics, `JockeyLook` what is seen of it, a stand-in of plain s
 
 - `Runtime/Towing/TrailerUse.cs` holds the one trailer there is. Within 8 m a third button stands beside WINCH and RECOVER, or key H: HOOK UP, LET GO,
   or UPRIGHT when it lies on its side or its tail. When it cannot be done the game says why: how far to back up, stop first, too far askew.
-- **UPRIGHT also hooks it up** when the ring is then at most 2.5 m from the hook and the truck stands straight in front: the trailer is moved by what is missing, along its own heading, never turned, and the truck stays.
+- **UPRIGHT, and HOOK UP on its tail, set it upright and hook it up** when the ring is then at most 2.5 m from the hook and the truck stands straight in front: the trailer is moved by what is missing, along its own heading, never turned, and the truck stays.
+  It then starts 10 cm behind the hook, also when it lay within reach, and is never hooked up while one of its boxes is inside the truck. Before, it was: on its tail the ring is up and back, and upright it comes forward,
+  into the truck. The physics threw both apart in one step, the trailer with 0.8 m/s and the truck with 2.4, with 9.6 g on the cargo (**measured**, one run step by step). In another run of the same scene the cargo was
+  lost. That loss was not seen again with the steps written down, so it is **assumed** to come from that blow.
   Further away, askew, or with something in its way, it stands where it lay, and the player is told how far to back up. Before 31 December 2026 the ring had to be within 1 m by itself, so it depended on how far the trailer
   had slid. The 2.5 m is **judgement**: after a fall on the steepest climb it lay up to 1.8 m away.
 - Two icons of its own: a trailer whose ring holds the truck's, and one the truck drives away from. UPRIGHT uses the one of RECOVER.

@@ -62,6 +62,7 @@ solved, and name it in the changelog. Numbers are not used again.
 | D50 | What a release no longer carries was measured with builds for Linux. The way is the same for Android, but no Android build was made with it | measured on a computer | `TrialInBuilds`, `AndroidBuild` |
 | D51 | The rock of today's ground chooses the size of its pictures inside a branch, where the point beside may hold anything. It can only read a picture too coarse or too fine at the edge of rock, never a wrong colour; left as it is, because a change would touch the picture of the game | from the code Unity makes | `OffroadGround.shader`, `BranchCheck` |
 | D52 | Easing off before a phone gets hot was tried with made-up answers only. When it goes up again (60 s below 0.75), how much shorter shadows get (0.7) and how much earlier things get simpler (0.8) is judgement. On iOS nobody asks the phone | assumed | `Easing`, `PictureLevel`, `HeatWatch` |
+| D53 | While the ring is drawn to the hook the trailer has no brakes. On a slope it rolls as far as the gap, up to 1 m, and tugs at the truck. Without its parking brake the truck only holds itself below 0.4 m/s, so a hard tug sets both rolling: seen on 30 % sand, 2.6 m/s after 5.5 s, nobody touching anything. From its tail or side it now starts 10 cm away, and the truck moves 0.1 m. HOOK UP on a trailer that stands on a slope can still start up to 1 m away; not tried | measured, the last part from the code | `TrailerController.Couple`, `Powertrain` |
 
 ## Not known
 
