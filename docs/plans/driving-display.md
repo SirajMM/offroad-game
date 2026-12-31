@@ -58,6 +58,22 @@ seconds after soft ground the wheels are still shown (`moment-trailer-before-cal
 
 **Tyre pressure is not on it,** as it is not on today's: it is changed in the truck setup, standing. **Which differentials are fitted** neither; whether they are locked shows on the button.
 
+## One delivery with it, from the menu to the receipt
+
+`interface-slice-calm` played it through: chosen in the settings, job taken, loaded, on the road, a look from the cab, stuck in the deep hole on the forest track (44 cm, rear axles alone), hooked by two taps, out after 13 s, unhooked, unloaded, receipt.
+A test drove, not a person; how it feels in the hand is open.
+
+| What disturbs | Whose it is |
+|---|---|
+| The strip in the cab, the words on the way, WINCH and RECOVER at speed | Interface: cured in the calm display |
+| UNLOAD and LOAD lie over the rear of the truck (`calm-04`, `calm-12`), just when one wants to see how it stands. As today | Interface: open, it is a question of the look |
+| Out of the hole the way on the map leads back through it, because that is shorter, and the track has no room to turn round (`calm-11`) | Gameplay: the guide knows no direction |
+| The cable cannot be made out from behind, neither loose nor pulling (`calm-09`, `calm-10`). While the truck helps with its own wheels the panel says "Cable loose" | Winch and picture: to be looked at |
+| Late after one recovery, so no bonus. The time for the bonus does not know that somebody got stuck; the test drives slowly, so this is no measure for players | Gameplay, the owner's |
+| At the depot the shed fills the lower left quarter (`calm-12`) | Camera and world |
+| In free driving the truck carries logs already, at the camp the bed is empty and they are loaded again (`calm-03`, `calm-04`) | Gameplay |
+| Once the driver of the test put the truck on its side in the first bend after the camp, and the cargo was lost | Not looked into; the display had no part in it |
+
 ## Ways compared
 
 | Way | Judgement |
