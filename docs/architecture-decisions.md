@@ -461,3 +461,13 @@ The rules know no Unity; `TruckDamage` only hands them the blows. Left aside: on
 
 **31 December 2026, on trial.** The force is worked out from the speed gained since the last step. That stays calm because this water weighs less than the truck, 15 % of it in a depth of 1.2 m; for something lighter than the water it
 carries it would swing. Changing the mass of the body instead would also change its weight and every other force. [Plan](plans/water.md).
+
+## 45. The pull between two things that move fits the speed at the end of the step
+
+**31 December 2026, on trial.** The cable of the winch is the same stiff spring and damper, but its force is the one that is right after it has worked for a step (implicit Euler): a trailer pulled at its drawbar from the side gives
+way so easily that the cable of the trees would swing up. Trees keep their own way through the code, to the bit. Left aside: a joint of Unity, and a softer cable. [Plan, figures and source](plans/winch-moving.md).
+
+## 46. A truck without a driver is the same truck without its drivetrain
+
+**31 December 2026, in a test only.** Its wheels turn as those under the trailer do. Asleep its steps stop and its body sleeps in Unity's physics, so that whoever runs into it meets its real weight. Left aside: an engine that
+idles, and a body that is held fast. [Plan](plans/driverless-truck.md).

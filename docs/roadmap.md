@@ -62,7 +62,7 @@ Nothing here may be cut or made simpler: [vision](vision.md#the-simulation-is-ne
 | A9 | **(N)** Tyres that bend: a footprint that grows with load and with less pressure, and a side that gives way | Open; a plan and a first calculation ([plan](plans/bending-tyres.md)) | A6, A8 |
 | A10 | Manual gears, engine stall, fuel, damage | On trial, switched off: gears by hand, an engine that stalls, a tank that only counts ([plan](plans/engine-stall.md)), and [damage](plans/damage.md) | A2 |
 | A11 | **(N)** Several kinds of differential and transfer case, as data of the truck | On trial, switched off; no truck has them ([plan](plans/differentials.md)) | A10 |
-| A12 | **(V)** Loose cargo that shifts, trailers with a real coupling, a winch cable that bends around things | Open; a first trailer ([plan](plans/trailer.md)), jobs with it as a choice in development builds, on trial ([plan](plans/trailer-delivery.md)), cargo that slides ([plan](plans/loose-cargo.md)) and a cable that lies against trunks ([plan](plans/winch-path.md)) on trial, switched off | A7 |
+| A12 | **(V)** Loose cargo that shifts, trailers with a real coupling, a winch cable that bends around things | Open; a first trailer ([plan](plans/trailer.md)), jobs with it as a choice in development builds, on trial ([plan](plans/trailer-delivery.md)), cargo that slides ([plan](plans/loose-cargo.md)) and a cable that lies against trunks ([plan](plans/winch-path.md)) on trial, switched off; the winch pulls the trailer too ([plan](plans/winch-moving.md)) | A7 |
 | A13 | **(N)** Weight on each wheel and tipping, checked against calculation for every load | Weight on each wheel and tipping: [checked for every cargo](results/2026-12-31-computer-weight-and-tipping.md), truck and trailer | A2 |
 | A14 | **(V)** A soil model with sources: moisture, repeated passes, ground pressure | First step on trial, switched off: pressure, passes, grip from strength; deep mud holds the truck since 31 December ([figures](plans/soil-pressure.md)) | A1, T8 |
 | A15 | One snow formula for grip and picture | Open | D |
@@ -158,7 +158,7 @@ fixes: simpler far trees and mud, resolution that adapts, buttons for several fi
 | F2 | More trucks, trailers, more jobs | Partly: a second truck exists in tests | C1, A12 |
 | F3 | **(V)** Truck parts that change the physics: engine, gearbox, tyres, differentials, snorkel | Open; rules and tests exist, no parts ([plan](plans/truck-parts.md)) | A11 |
 | F4 | **(V)** Names, brands and trucks of our own; the game's final name | Open, owner | - |
-| F5 | **(N)** Recovery: find, winch out and bring home a stuck truck | Open | A12 |
+| F5 | **(N)** Recovery: find, winch out and bring home a stuck truck | Open; first steps on trial: the winch pulls [the trailer](plans/winch-moving.md), and [a truck without a driver](plans/driverless-truck.md) in a test | A12 |
 | F6 | **(N)** Exploration: areas and places that have to be found | Open | D6 |
 | F7 | **(N)** Progress: owning trucks, opening areas, pay and prices in balance | Open | F1 |
 
