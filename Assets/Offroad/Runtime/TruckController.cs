@@ -611,7 +611,7 @@ namespace Offroad
             {
                 if (_given != null)
                 {
-                    PushGiving(i, dt);
+                    PushGiving(i, sprungMass, dt);
                     continue;
                 }
                 Wheel w = _wheels[i];

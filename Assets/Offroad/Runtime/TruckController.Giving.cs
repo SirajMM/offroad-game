@@ -139,7 +139,7 @@ namespace Offroad
         }
 
         /// <summary>Second half: what goes along the axis of the spring goes to the wheel and comes to the body through the spring, everything else at once.</summary>
-        private void PushGiving(int i, float dt)
+        private void PushGiving(int i, float sprungMass, float dt)
         {
             Wheel w = _wheels[i];
             WheelContact c = _contacts[i];
@@ -152,9 +152,9 @@ namespace Offroad
                 second = c.Right * w.ForceLat;
             }
             float along = Vector3.Dot(first + second, up);
+            g.Drive(along, ref _springForce[i], SuspensionModel.DamperRate(suspension, sprungMass, g.Pressing), up.y, dt);
             _body.AddForce(Shared(i, first, second, at, hub, _springForce[i] - _stop[i], out Vector3 torque));
             _body.AddTorque(torque);
-            g.Drive(along, _springForce[i], up.y, dt);
         }
 
         /// <summary>
