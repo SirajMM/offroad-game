@@ -370,11 +370,13 @@ MB, **measured in the editor on a computer, 31 December 2026**, the fullest of t
 | Textures of the ground | 32.2 | 20.0 | 50 | 90 |
 | Trees, rocks, plants | 44.2 | 15.8 | 65 | 120 |
 | Places | 22.9 | 2.0 | 35 | 60 |
-| Ruts and mud | 28.7 | 13.5 | 32 | 25 |
+| Ruts and mud | 29.9 | 18.1 | 32 | 25 |
 | Far picture | with the squares | 2.7 | 5 | 10 |
 | Nobody knows | 1.2 | 1.0 | 3 | 5 |
-| **The world, mean of ten stops, first and second round** | 145.8, 147.5 | 72.4, 73.1 | | 350 with 10 of room |
+| **The world, mean of ten stops, first and second round** | 148.0, 148.1 | 72.9, 73.6 | | 350 with 10 of room |
 
+- **Heights and roads take less since the afternoon of that day** (before: 3.0 and 16.8), **ruts more from the start** (before: 28.7 and 13.5): the room for all pieces that may lie open, 4.2 MB, is there [as soon as ruts are switched on](plans/route-ruts.md#no-garbage-while-driving)
+  and no longer grows while driving. On the usual map that kind is now close to its limit for the computer.
 - **"Nobody knows" is there on purpose:** something new with a name the test has not heard of lands there and is soon too much.
 - The new truck takes 46 MB in the editor, and the picture on the screen, the pages and the sky are counted but have no limit here: they are not part of the world.
 - **The large map keeps to its share on a phone** for heights, roads and picture: about 7.4 of 10 MB (worked out: 5.8 for the picture; measured on a computer: 1.6 for heights and the index of roads, 5.8 before 31 December). The picture is still [not packed](technical-debt.md), D46.
