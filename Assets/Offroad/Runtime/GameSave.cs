@@ -173,23 +173,22 @@ namespace Offroad
         /// <param name="land">Each has progress of its own, so also a truck of its own.</param>
         public static string[] ReadParts(string type, Land land)
         {
-            VehicleSave v = Peek(land)?.Vehicle(Truck);
+            VehicleSave v = Peek(land.Id)?.Vehicle(Truck);
             return v != null && v.Type == type ? v.Parts : Array.Empty<string>();
         }
 
-        /// <summary>In the progress of the usual map, the cargo of a job lies on the trailer. For the other map, where that progress is not open. Reads only.</summary>
-        public static bool CargoOnUsualTrailer()
+        /// <summary>In the progress of the map that is not open now, the cargo of a job lies on the trailer. Reads only.</summary>
+        public bool CargoOnTrailerElsewhere()
         {
-            JobSave job = Peek(null)?.Job;
+            JobSave job = Peek(Map == Land.Usual ? Land.Large : Land.Usual)?.Job;
             return job != null && job.Id != "" && job.Loaded && job.OnTrailer;
         }
 
         /// <summary>The newest progress of a map as it would be opened, or null. Changes nothing on the disk.</summary>
-        /// <param name="land">Null for the usual one.</param>
-        private static SaveData Peek(Land land)
+        private static SaveData Peek(string map)
         {
             if (!SavedProgress.On) return null;
-            string name = land == null ? "progress" : SavedProgress.File("progress", land);
+            string name = SavedProgress.File("progress", map);
             string text = new SaveFile(SavedProgress.Folder ?? Application.persistentDataPath, name).Newest(t => SaveUpgrade.Judge(Parse(t)));
             if (text == null) return null;
             SaveData data = Parse(text);

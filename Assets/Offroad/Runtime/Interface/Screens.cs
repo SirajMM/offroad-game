@@ -350,10 +350,10 @@ namespace Offroad
         {
             if (option == Option.Trailer && choice == 0 && run.OnTrailer) return Texts.TrailerFull;
             bool large = guide.land.IsLarge;
-            // Its cargo would lie on the truck the next time the usual map is opened.
-            if (option == Option.Trailer && choice == 0 && large && Options.Is(Option.Trailer) && GameSave.CargoOnUsualTrailer()) return Texts.TrailerFullThere;
-            // There is no trailer there, no forest all at once, and the squares of the land have no heights for tyres that give way: each would be a ray.
-            if (choice != 0 && large && (option == Option.Trailer || option == Option.NewForest || option == Option.NewTyres)) return Texts.OnUsualMap;
+            // Its cargo would lie on the truck the next time the other map is opened.
+            if (option == Option.Trailer && choice == 0 && Options.Is(Option.Trailer) && save.CargoOnTrailerElsewhere()) return Texts.TrailerFullThere;
+            // There is no forest all at once there, and the squares of the land have no heights for tyres that give way: each would be a ray.
+            if (choice != 0 && large && (option == Option.NewForest || option == Option.NewTyres)) return Texts.OnUsualMap;
             if (option == Option.LargeMap && choice != 0 && !large && Options.Is(Option.NewTyres)) return Texts.NotWithTyres;
             if (option != Option.LargeMap || choice == Options.Get(option)) return null;
             string problem = save.Leave(); // before the other map begins
