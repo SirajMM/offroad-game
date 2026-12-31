@@ -17,7 +17,7 @@ How deep a wheel sinks has **not** changed: 3 cm in wet earth and grass, 4 in sn
 A rolling wheel presses only the cells below its middle, a standing one its whole hollow. The rut is the same, for a fifth of the work.
 
 **Saved** in `ruts.save`, a file of its own beside the progress with the same protection: written beside the old one, read back, the one before kept. The format of the saved game has not changed.
-Every 30 s, on another thread since 31 December 2026, when the app is left and when it ends. A wheel keeps for itself how deep it stands, so ruts that are lost or half a minute older than the truck only change what the ground looks like and
+Every 30 s, on another thread since 31 December 2026, copied 32 pieces a picture because all at once took 1.04 ms for 56 (measured in the editor) and up to 1365 may lie open; when the app is left and when it ends. A wheel keeps for itself how deep it stands, so ruts that are lost or half a minute older than the truck only change what the ground looks like and
 how easily it rolls on. Damaged, the ones before are used; from a newer game, they are left alone and the ground is whole. A new game puts them aside as a copy. When ruts get walls that hold a wheel,
 truck and ruts have to be saved together; tried on the branch `trial/rut-storage`.
 

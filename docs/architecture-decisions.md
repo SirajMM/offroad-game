@@ -453,7 +453,7 @@ The truck has to know its parts before `GameSave` starts, so the save is looked 
 
 | Way | Judgement |
 |---|---|
-| **A file of its own for each map and kind of ground: only heights that changed, in whole mm, packed on another thread** | **Chosen.** A damaged one costs ruts and never progress. Without the trial there is no file and the progress is the same to the byte. The game only waits for the copy |
+| **A file of its own for each map and kind of ground: only heights that changed, in whole mm, packed on another thread** | **Chosen.** A damaged one costs ruts and never progress. Without the trial there is no file and the progress is the same to the byte. The game only waits for the copy; ruts along the routes can be many, so they are copied over several pictures |
 | Fields in the progress | One moment for truck and ruts. But the progress, a few KB today, would carry the ruts with every save, a fault in them could cost it, and it would change for everybody |
 | All heights as they are, 4 bytes each | Simplest and exact. 114,000 cells make about 450 KB before it is text, most of it smooth mud |
 | Pressing the ruts again from the way the truck took | Smallest. It has to run the pressing again at each start, and any change to a tyre would change ruts of long ago |

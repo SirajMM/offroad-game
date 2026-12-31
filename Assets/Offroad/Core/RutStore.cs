@@ -251,23 +251,40 @@ namespace Offroad.Core
         }
 
         /// <summary>Copies the pieces that changed since they were last packed, and takes the others as they are.</summary>
-        public void Take(Copy into)
+        public void Take(Copy into) => Take(into, 0, int.MaxValue);
+
+        /// <summary>
+        /// The same in several goes, so that no picture waits for thousands of pieces. Wheels may press between two goes: each piece is whole and of the moment it was copied,
+        /// and one that changes after that is known by <see cref="Changes"/> and saved the next time.
+        /// </summary>
+        /// <param name="from">0 to begin, then what the last go gave back.</param>
+        /// <param name="most">Pieces that are copied in this go.</param>
+        /// <returns>Where to go on, or -1: all is there.</returns>
+        public int Take(Copy into, int from, int most)
         {
-            into.Entries.Clear();
-            (into.Land, into.Cell, into.Used) = (Land, Cell, 0);
-            foreach (KeyValuePair<long, Piece> pair in _pieces)
+            if (from <= 0)
             {
-                Piece p = pair.Value;
-                var e = new Copy.Entry { Key = pair.Key, Used = p.Used, Changes = p.Changes, Packed = p.Packed };
+                from = 0;
+                into.Entries.Clear();
+                (into.Land, into.Cell, into.Used) = (Land, Cell, 0);
+                foreach (long key in _pieces.Keys) into.Entries.Add(new Copy.Entry { Key = key });
+            }
+            for (; from < into.Entries.Count; from++)
+            {
+                Copy.Entry e = into.Entries[from];
+                Piece p = _pieces[e.Key]; // none is ever taken out
+                (e.Used, e.Changes, e.Packed) = (p.Used, p.Changes, p.Packed);
                 if (p.Packed == null)
                 {
+                    if (most-- <= 0) return from;
                     if (into.Used == into.Rooms.Count) into.Rooms.Add((new short[Side * Side], new byte[Side * Side]));
                     e.Room = into.Used++;
                     Array.Copy(p.Depth, into.Rooms[e.Room].Depth, p.Depth.Length);
                     Array.Copy(p.Passes, into.Rooms[e.Room].Passes, p.Passes.Length);
                 }
-                into.Entries.Add(e);
+                into.Entries[from] = e;
             }
+            return -1;
         }
 
         /// <summary>Packs what was taken. It knows no store, so any thread may do it.</summary>

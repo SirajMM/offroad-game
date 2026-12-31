@@ -30,6 +30,8 @@ namespace Offroad
         private Figures _last;
 
         public Figures Last => _last;
+        /// <summary>Another thread is still packing what was copied: the copy may not be touched.</summary>
+        public bool Busy => _work != null;
 
         private static string Folder => SavedProgress.Folder ?? Application.persistentDataPath;
 

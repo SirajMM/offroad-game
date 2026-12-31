@@ -112,9 +112,10 @@ namespace Offroad
             RouteRuts ruts = Open();
             yield return Follow(truck, clock, forest, ruts.Store, trip);
             ruts.Save(false);
+            int pictures = 0;
+            for (float until = Time.realtimeSinceStartup + 5f; ruts.LastSave.Letters == 0 && Time.realtimeSinceStartup < until; pictures++) yield return null;
             double held = ruts.LastSave.Took;
-            for (float until = Time.realtimeSinceStartup + 5f; ruts.LastSave.Letters == 0 && Time.realtimeSinceStartup < until;) yield return null;
-            check.Report("saving ruts does not hold up the game", held < 1.0 && ruts.LastSave.Letters > 0, $"copied in {held:0.000} ms, packed on another thread in {ruts.LastSave.Packed:0.00} ms, {ruts.LastSave.Letters} letters, {ruts.Store.Count} pieces");
+            check.Report("saving ruts does not hold up the game", held < 1.0 && ruts.LastSave.Letters > 0, $"copied over {pictures} pictures at most, never more than {held:0.000} ms in one, packed on another thread in {ruts.LastSave.Packed:0.00} ms, {ruts.LastSave.Letters} letters, {ruts.Store.Count} pieces");
             ruts.Save(true);
             byte[] first = ruts.Store.Write();
             ruts.Store.Roll(500f, 0f, 500f, 3f, 0f, 1f, 0.1f, truck.tyre.Radius, truck.tyre.Width);

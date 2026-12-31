@@ -19,14 +19,27 @@ namespace Offroad
         public TruckController truck;
         private string _name = "ruts";
         public RutStore Store { get; private set; }
-        /// <summary>For the tests.</summary>
-        public GroundFile.Figures LastSave => _file != null ? _file.Last : default;
+        /// <summary>Pieces that are copied for a save in one picture. Of the 1365 that may lie open the last one is copied after 43 pictures.</summary>
+        public const int AtOnce = 32;
+        /// <summary>For the tests. Took is the picture that was held up longest.</summary>
+        public GroundFile.Figures LastSave
+        {
+            get
+            {
+                GroundFile.Figures last = _file != null ? _file.Last : default;
+                last.Took = System.Math.Max(last.Took, _held);
+                return last;
+            }
+        }
 
         private readonly RutStore.Copy _copy = new RutStore.Copy();
         private GroundFile _file;
         private float _next;
         private int _taken; // Changes of the store when it was last copied
         private Vector3 _at;
+        private int _from = -1; // where copying goes on in the next picture; -1: nothing is being copied
+        private bool _copied;
+        private double _held;
 
         /// <summary>Chosen here and not in Start: behind the loading page the saved game can be given back before this part starts.</summary>
         /// <param name="land">Each has a file of its own. Null: the usual one.</param>
@@ -82,18 +95,36 @@ namespace Offroad
 
         private bool Take()
         {
+            if (_copied) { _copied = false; return true; }
             if (Store.Changes == _taken) return false;
-            _taken = Store.Changes;
+            Begin();
             Store.Take(_copy);
-            if (truck != null) _at = truck.transform.position;
             return true;
+        }
+
+        private void Begin()
+        {
+            _taken = Store.Changes;
+            _held = 0;
+            if (truck != null) _at = truck.transform.position;
+        }
+
+        private void GoOn()
+        {
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            _from = Store.Take(_copy, _from, AtOnce);
+            _held = System.Math.Max(_held, clock.Elapsed.TotalMilliseconds);
+            if (_from >= 0) return;
+            _copied = true;
+            _file.Save(false);
         }
 
         private void LateUpdate()
         {
             if (_file == null) return;
             _file.Step();
-            if (Time.unscaledTime >= _next) Save(false);
+            if (_from >= 0) GoOn();
+            else if (Time.unscaledTime >= _next) Save(false);
         }
 
         private void OnApplicationPause(bool paused) { if (paused) Save(true); }
@@ -101,12 +132,24 @@ namespace Offroad
         private void OnApplicationQuit() => Save(true);
         private void OnDestroy() => Save(true);
 
-        /// <param name="wait">Until it is on the disk. Otherwise other threads pack and write it.</param>
+        /// <param name="wait">Until it is on the disk. Otherwise the ruts are copied over the next pictures, and other threads pack and write them.</param>
         public void Save(bool wait)
         {
             if (_file == null) return;
             _next = Time.unscaledTime + GroundFile.Every;
-            _file.Save(wait);
+            if (wait)
+            {
+                if (_from >= 0) _taken = -1; // half a copy counts for nothing
+                _from = -1;
+                _file.Save(true);
+            }
+            else if (_from >= 0 || _file.Busy) return; // it is on its way
+            else if (Store.Changes == _taken) _file.Save(false); // nothing new; but the disk may have refused the last one
+            else
+            {
+                Begin();
+                _from = 0;
+            }
         }
 
         /// <summary>For a new game: the ground is whole again. The ruts of the old one stay as a copy, like its progress. After this nothing is saved until the scene starts anew.</summary>

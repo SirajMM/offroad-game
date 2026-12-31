@@ -11,7 +11,7 @@ Newest first. Tags in brackets.
   The sound goes on when headphones come or go. [What Unity does at a call or with music](docs/plans/sound-and-environment.md#the-page-for-sound).
 - **Ruts in the mud stay, on trial and switched off:** closed and opened again, the truck stands in the ruts it made. They lie in a file of their own, so nothing about them can harm the progress.
   [The ways compared](docs/architecture-decisions.md#50-ruts-are-kept-in-a-file-beside-the-progress-copied-in-the-frame-and-packed-outside-it).
-- **Ruts along the routes, on trial, are packed and written on another thread,** instead of holding up the picture every 30 s.
+- **Ruts along the routes, on trial, are copied a few at a time and packed and written on another thread,** instead of holding up the picture every 30 s.
 - **Settings with more lines than fit can be moved with a finger.**
 - **Fixed, trials that do not go together are refused with a word:** the tyres that give way on the large map, from either side, and switching the trailer off there while the cargo of a job lies on it on the usual map.
 - **Less memory for the land:** a second copy of its heights, for the tyres on trial only, is made where such a tyre comes, not for all of the land in every build.

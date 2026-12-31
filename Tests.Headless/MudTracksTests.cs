@@ -139,6 +139,22 @@ internal static partial class Program
         Track(twin, 0f, 0f, 100f);
         Check("ruts: what was pressed meanwhile is in the next ones", Same(s.Write(), twin.Write()) && s.Changed == 0, "");
 
+        // Copied in several goes while a wheel goes on pressing, also in pieces that were not there at the beginning.
+        RutStore goes = new RutStore(land), same = new RutStore(land);
+        foreach (RutStore one in new[] { goes, same }) Track(one, 0f, 0f, 200f);
+        var parts = new RutStore.Copy();
+        int from = 0, times = 0, mostRooms = 0;
+        while ((from = goes.Take(parts, from, 8)) >= 0)
+        {
+            foreach (RutStore one in new[] { goes, same }) Track(one, times % 2 == 0 ? 0f : 20f, times * 5f, times * 5f + 5f);
+            mostRooms = Math.Max(mostRooms, parts.Rooms.Count - 8 * times++);
+        }
+        byte[] first = RutStore.Write(parts, int.MaxValue);
+        goes.Give(parts);
+        bool whole = RutStore.Read(first, land, 5000, out RutStore early) == RutStore.Found.Good;
+        for (float z = 1f; z < 199f; z += 1f) whole &= early.Depth(0f, z) > 0.05f && early.Depth(0f, z) <= same.Depth(0f, z);
+        Check("ruts: copied a few pieces at a time nothing is lost, whatever is pressed meanwhile", whole && times > 5 && mostRooms <= 8 && goes.Changed > 0 && Same(goes.Write(), same.Write()), $"{times + 1} goes, {goes.Count} pieces");
+
         // The first track is older than the second; then both are from an earlier session.
         int room = all.Length * 2 / 3;
         s.Take(copy);
