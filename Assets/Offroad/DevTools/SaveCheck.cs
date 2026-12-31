@@ -44,7 +44,7 @@ namespace Offroad
 
         private void Find()
         {
-            _truck = Object.FindFirstObjectByType<TruckController>();
+            _truck = PlayersTruck.Find();
             _body = _truck.GetComponent<Rigidbody>();
             _save = Object.FindFirstObjectByType<GameSave>();
             _run = Object.FindFirstObjectByType<DeliveryRun>();
@@ -78,9 +78,9 @@ namespace Offroad
 
         private string Main => Path.Combine(_folder, "progress.save");
 
-        private static readonly string[] Names = { "", "job", "stand", "again", "load", "winch", "changed", "two", "work", "old", "session", "restarts", "files", "cost", "slid", "bent", "joined", "towed", "winched", "parked", "left", "ruts" };
+        private static readonly string[] Names = { "", "job", "stand", "again", "load", "winch", "changed", "two", "work", "old", "session", "restarts", "files", "cost", "slid", "bent", "joined", "towed", "winched", "parked", "left", "ruts", "recover" };
 
-        /// <param name="part">One of job, stand, again, load, winch, changed, two, work, old, session, restarts, files, cost, slid, bent, joined, towed, winched, parked, left, ruts; everything when empty.</param>
+        /// <param name="part">One of job, stand, again, load, winch, changed, two, work, old, session, restarts, files, cost, slid, bent, joined, towed, winched, parked, left, ruts, recover; everything when empty.</param>
         public IEnumerator Run(string part)
         {
             if (!Names.Contains(part)) { _check.Report($"'save-{part}' is a part", false, "misspelled, or joined with another"); yield break; }
@@ -107,6 +107,7 @@ namespace Offroad
             if (part == "" || part == "parked") yield return Parked();
             if (part == "" || part == "left") yield return Left();
             if (part == "" || part == "ruts") yield return MudKept();
+            if (part == "" || part == "recover") yield return Recover();
             Time.timeScale = 1f;
             if (part == "" || part == "session") yield return Session();
             if (part == "" || part == "restarts") yield return Restarts();

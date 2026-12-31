@@ -153,6 +153,48 @@ namespace Offroad
         }
 
         /// <summary>
+        /// m from the hook to the ring once it stands upright, up to which it is also brought to the hook. Judgement: after a fall on the steepest climb it lay up to 1.8 m away, and how far it slides
+        /// hangs on small things.
+        /// </summary>
+        public const float Brings = 2.5f;
+        private const float Room = 0.1f; // m that it leaves between hook and ring; the rest is closed slowly
+
+        /// <summary>
+        /// Sets it upright where it lies and hooks it up. With the truck straight in front and near, it is moved by what is missing, along its own heading, so that its ring lies just behind the hook.
+        /// </summary>
+        /// <returns>False when it is not on the hook: too far, askew or something in the way. Then it stands where it lay.</returns>
+        public bool StandUp(TruckController truck, Vector3 hitch)
+        {
+            Vector3 lay = transform.position;
+            if (transform.up.y > 0.7f) // on its tail: where its wheels are, or it would come down the slope a little each time
+            {
+                lay = Vector3.zero;
+                for (int i = 0; i < _wheels.Length; i++) lay += Under(i) / _wheels.Length;
+            }
+            float yaw = transform.eulerAngles.y;
+            PutDown(lay, yaw);
+            Vector3 hook = truck.transform.TransformPoint(hitch), ahead = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward, to = lay;
+            if (Vector3.Distance(Eye, hook) <= Brings && Vector3.Angle(transform.forward, truck.transform.forward) <= Askew)
+            {
+                for (int i = 0; i < 2; i++) PutDown(to += ahead * (Vector3.Dot(hook - Eye, ahead) - Room), yaw); // twice: the ground there may lean another way
+                if (!Blocked(null) && !Meets(truck) && Couple(truck, hitch)) return true;
+                PutDown(lay, yaw);
+            }
+            return !Meets(truck) && Couple(truck, hitch);
+        }
+
+        /// <summary>One of its boxes is inside one of the truck's. Hooked up like that, the physics would throw them apart.</summary>
+        private bool Meets(TruckController truck)
+        {
+            Transform t = truck.transform;
+            BoxCollider[] others = truck.GetComponents<BoxCollider>();
+            foreach (BoxCollider part in GetComponents<BoxCollider>())
+                foreach (BoxCollider other in others)
+                    if (Physics.ComputePenetration(part, transform.position, transform.rotation, other, t.position, t.rotation, out _, out float deep) && deep > 0.02f) return true;
+            return false;
+        }
+
+        /// <summary>
         /// Hooks it to the truck if ring and hook are close and both stand still. The last bit is closed slowly, as the driver does it
         /// with the jack and by pulling the drawbar round, so that nothing jumps.
         /// </summary>

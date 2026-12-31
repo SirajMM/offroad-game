@@ -20,10 +20,12 @@ Unity objects. Layout version 1:
 | Job | ID, vehicle, cargo on the bed or not, its condition, time, tows; how far it has slid and what is left of the lashings ([on trial](plans/loose-cargo.md)) |
 | Route | ID, how far driven, finished or not |
 | Trailer | Place, load, wheels, on the hook or not and how it pulls at it ([on trial](plans/trailer.md)). In this file, not one of its own: it and the truck have to be of one moment |
+| The stuck truck | A second vehicle, `stuck-1`, once the player was told of it ([on trial](plans/recovery-and-progress.md#r4-the-stuck-truck-is-saved)). Switched off, it is taken out |
 | Cargo on the trailer | Whether the cargo of the job lies on it and not on the truck ([on trial](plans/trailer-delivery.md)). Left somewhere, both stay there; the way to it is worked out anew |
 
 **IDs never change.** Jobs, routes and vehicles are named by an ID in the code (`logs-depot`), never by their name on screen
-or their place in a list. Trees, rocks and posts have no names; they never move, so the place of their foot tells them apart.
+or their place in a list. Trees, rocks and posts have no names; they never move, so the place of their foot tells them apart. The hook of the stuck
+truck does move: its foot is written as the hook itself, which no tree or rock has.
 
 ### State, and what follows from it
 
@@ -67,7 +69,8 @@ the owner's to decide.
 3. Put impossible values inside their limits and say so in the log. Progress is never invented.
 4. Money, jobs, best results.
 5. An empty bed; then springs, tyre pressure and practice logs; then the job with its cargo, which sets mass and balance.
-6. The truck where it stood. Wheels are at most as deep as the ground there allows today. Then the springs are measured from
+6. The stuck truck, on trial, where it stood: the winch may be hooked to it. Its balance is checked last.
+   The truck where it stood. Wheels are at most as deep as the ground there allows today. Then the springs are measured from
    the ground.
 7. The winch, if its anchor is still there and this cable can hold over this distance.
 8. The tyres hold as they did. For a truck saved while moving there are no values; then they are worked out from weight,

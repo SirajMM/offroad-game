@@ -595,3 +595,17 @@ Compared on paper, for Unity 6000.0, URP 17.0.4 and Burst 1.8.30, which are in t
 A choice of its own, `RearPair`, and not a fourth one of the tyres: four plates in one line leave about 60 points for its words with the largest text, and what is stored for the tyres keeps its meaning. It waits while the solid axles are off. It reaches the player's truck only.
 
 **Price.** 5 µs a step in the editor at most, no garbage. Setting the truck down takes twice as long as on solid axles alone, which is long already (D54). No road is driven faster with it; what it brings is even load, and with all but the heaviest load less time with wheels in the air.
+
+## 59. The stuck truck is saved as a second vehicle, without a new field
+
+31 December 2026, on trial with [the stuck truck](plans/stuck-truck.md). How it works: [step R4](plans/recovery-and-progress.md#r4-the-stuck-truck-is-saved).
+
+| | A second entry in `Vehicles` | Fields of its own in the file | A file of its own, like the ruts |
+|---|---|---|---|
+| Older games | Read the player's truck by its name, leave the second entry alone and write it back (**measured** with the public game and app 23) | They drop what they do not know at the next save | They do not see it |
+| One moment | Both trucks and the cable are written together | The same | Two files may be from two moments; a cable between them would tear |
+| What is missing | Whether the player was told, and whether it is free | Nothing | Nothing |
+
+**Chosen: the second entry.** What it cannot say is not needed: it is written only once the player was told, and whether it is free shows from how it stands. The version of the file stays 1.
+
+**Its cable** has no field either. The foot of an anchor that moves is written as the hook itself. A tree, post or rock has its foot on the ground and the hook on its bark, so the two are never the same.

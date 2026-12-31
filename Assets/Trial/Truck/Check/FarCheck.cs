@@ -23,7 +23,7 @@ namespace Offroad.Trial
 
         public static IEnumerator Run(DriveCheck check, string folder)
         {
-            var truck = Object.FindFirstObjectByType<TruckController>();
+            var truck = PlayersTruck.Find();
             Object.FindFirstObjectByType<TruckInput>().enabled = false;
             Object.FindFirstObjectByType<TruckCamera>().enabled = false;
             PhoneQuality.On = false;

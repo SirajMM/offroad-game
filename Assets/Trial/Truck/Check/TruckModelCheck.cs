@@ -33,7 +33,7 @@ namespace Offroad.Trial
             if (CheckMode.Parts.Contains("cab")) { yield return CabCheck.Run(check, folder); yield break; }
             if (CheckMode.Parts.Contains("far")) { yield return FarCheck.Run(check, folder); yield break; }
             _folder = folder;
-            _truck = Object.FindFirstObjectByType<TruckController>();
+            _truck = PlayersTruck.Find();
             Object.FindFirstObjectByType<TruckInput>().enabled = false;
             Time.timeScale = 5f;
             Camera view = Camera.main;

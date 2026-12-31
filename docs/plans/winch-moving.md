@@ -26,7 +26,10 @@ have rolled to it.
 - **Letting down, the drum waits** while more than 0.3 m hangs loose, as somebody who watches the cable would. Before, it came to rest on its brakes above a metre of loose cable. Down 12 degrees the empty trailer now
   comes 3.8 m in 4 s, measured in the game. Where nothing follows, as on level ground, no more cable comes out until the truck drives away from it.
 - **The pull is worked out for the end of the step** (`Core/CableBetween`), see below.
-- **Let go** when the trailer is set down elsewhere, stood up, coupled or switched off. After a start of the game too, with the word that is there already: the file knows no hook that moves, and nothing in it changes.
+- **Let go** when the trailer is set down elsewhere, stood up, coupled or switched off. After a start of the game too, with the word that is there already: the trailer is set down after the truck, so there is nothing yet to hook to.
+- **A saved cable to a hook that moves can be taken up again** (`Winch.Restore`, `CableBetween.Restore`), for what already stands where it stood. So far that is the [stuck truck](stuck-truck.md) only. A steady pull stretches this
+  cable by up to a fifth more than the one to a tree, and that is reckoned with: else it would start with too much pull. Its brakes are open or on before the first step, as the cable is tight or loose. In the file its foot is
+  the hook itself; a tree, post or rock has its foot on the ground, so neither is taken for the other, also with a hand's breadth between them.
 
 There is no setting of its own: there is no room on the page, and without the trailer it does nothing.
 

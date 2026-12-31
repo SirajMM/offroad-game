@@ -1,7 +1,7 @@
 # One stuck truck to find and pull out: a plan for R3
 
 **31 December 2026,** for workstreams A and F of the [roadmap](../roadmap.md#f-gameplay-and-content). **The first step is built, on trial and switched off** ([below](#what-is-built)); the rest is a plan. It goes on where [a truck without a driver](driverless-truck.md) and
-[the winch that pulls something that moves](winch-moving.md) end, and follows step R3 of [recovery and progress](recovery-and-progress.md#steps). No job, no money, nothing in the saved game: that is R4 and R5.
+[the winch that pulls something that moves](winch-moving.md) end, and follows step R3 of [recovery and progress](recovery-and-progress.md#steps). No job, no money: that is R5. Since the same day it is [saved](recovery-and-progress.md#r4-the-stuck-truck-is-saved), step R4.
 
 ## What is built
 
@@ -9,12 +9,16 @@
 
 - **It stands beside the Forest Track,** 208 m along it, 5.5 m to the right of its middle and 40 cm below it, between the lay-by and the deep mud, looking back the way the player comes from and 20 degrees towards the road. Pulled from four places on the road it stays 2.5 m clear of the hut of the logging camp; with 12 degrees it brushed it. The same place on both maps: the
   first part of the large one is the same road.
-- **Both maps show it** with a sign of its own, until it is free. `TrailerSign` now serves for both. Who comes within 45 m is told, once, also that it is back there after the next start.
+- **Both maps show it** with a sign of its own, until it is free. `TrailerSign` now serves for both. Who comes within 45 m is told, once. It is saved from then on.
 - **The winch pulls it out** as the player has it, by one of its three hooks. It counts as free on the level part of a road or on the field, upright, standing, on no cable, with no wheel in mud.
 - **On the large map it keeps ground of its own** for as long as it is there, with `WorldStream.Hold`, as the trailer does ([decision 55](../architecture-decisions.md#55-on-the-large-map-every-body-that-may-leave-the-player-keeps-ground-of-its-own)).
   Way 1 below, sleeping beyond 88 m in any case, was not needed, and `LoneTruck` was not changed.
+- **It keeps today's look,** also when "New truck" is on: that is the player's. A second new model in the picture has a cost that nobody has measured on a phone, and what this truck shall look like is the owner's to
+  [decide](#for-the-owner-to-decide). It throws up mud and dust as today's truck does, makes no sound and does not shake the phone.
+- **All that the player sees, hears and feels is their own truck's.** Whoever looks for it asks `PlayersTruck`: Unity gives any of the trucks to whoever takes the first one it finds, and with this one there that is the wrong one
+  (**measured**). The look of the new truck and the self-driving tests did so. The test `own-truck` goes through every part of the game and names whoever holds a part of the stuck truck.
 - **If somebody stands in its place** when it is switched on, it waits until they are 20 m away.
-- **Switched off it is hidden and not thrown away,** because its meshes and materials are its own. With the trial never on, nothing of it is built.
+- **Switched off it is forgotten,** in the saved game too: switched on again it is back in its place. It is hidden and not thrown away, because its meshes and materials are its own. With the trial never on, nothing of it is built.
 
 **Measured** by the test `stuck-truck`, on a computer, in the editor:
 
@@ -28,7 +32,7 @@
 **Stand-ins, each to be decided by the owner** ([below](#for-the-owner-to-decide)): the reason is only told, "a dead engine"; the place; the same truck in olive green, empty; its parking brake is on when no cable has it. Each is
 one value or one line in `StuckTruck`.
 
-**Not built:** the way to it on the road and on the map, a job, money, saving it (R4, R5). Not measured: two awake trucks on a phone, what drawing the second one costs, and driving past at speed.
+**Not built:** the way to it on the road and on the map, a job, money (R5). Not measured: two awake trucks on a phone, what drawing the second one costs, and driving past at speed.
 
 ## What a player can do then
 
@@ -46,7 +50,7 @@ On the usual map a truck stands beside a road, sunk in and unable to drive on. T
 - **The place is data:** a road, metres along it, metres beside it, a heading. One place to begin with.
 - **Why it stands there has to be told.** No mud on the map holds a truck with all axles driven: the [road test](parts-and-roads.md) got through everywhere. So "stuck in the mud" would be untrue for a sound truck. Its engine is broken, or it lies
   off the road where wheels do not help. That it has no driver and no engine running is what the game simulates.
-- **It gives up its place at the next start,** until R4 saves it. The page has to say so, or somebody pulls for ten minutes and finds it back in the mud.
+- **It is where it was left at the next start.** Until R4 it gave up its place, and the page said so.
 
 **The switch.** It is a line on the page `LOADS`, the sixth there; the list can be moved, and the test `interface-settings` finds every line at the largest text.
 

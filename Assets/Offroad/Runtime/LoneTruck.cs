@@ -41,7 +41,14 @@ namespace Offroad
             alone._others = truck.TryGetComponent(out WheelEffects effects) ? new Behaviour[] { effects } : Array.Empty<Behaviour>();
             alone._hooks = new[] { WinchAnchor.On(alone._body, Left, Vector3.forward), WinchAnchor.On(alone._body, Right, Vector3.forward), WinchAnchor.On(alone._body, TrailerBuilder.Hitch, Vector3.back) };
             alone._parks = truck.Parked = parks;
+            if (!truck.enabled) alone.Rouse(); // another one let it sleep; without its springs it would drop as soon as it is moved
             return alone;
+        }
+
+        /// <summary>Taken away while it slept, and put back: Unity's body is awake then, so its springs have to be too, from the first step on.</summary>
+        private void OnEnable()
+        {
+            if (Asleep) Rouse();
         }
 
         private void FixedUpdate()

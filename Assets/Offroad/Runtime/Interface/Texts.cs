@@ -54,7 +54,7 @@ namespace Offroad
         public const string FramesPerSecond = "{0} FPS";
         public const string HookUp = "HOOK UP", LetGo = "LET GO", StandUp = "UPRIGHT", BackUp = "Back up until the hook is at the ring of the trailer. {0} m to go.", StopFirst = "Stop first.";
         public const string NotStraight = "The trailer stands too far askew. Drive forward and back up to it straight.", TrailerOn = "The trailer is hooked up. Its brakes follow yours.";
-        public const string TrailerOff = "The trailer stands on its leg, brakes on.", TrailerUp = "The trailer stands on its wheels again.", TrailerLost = "The trailer has come off the hook. The map shows where it stands.";
+        public const string TrailerOff = "The trailer stands on its leg, brakes on.", TrailerUp = "The trailer stands on its wheels again.", TrailerUpAway = "The trailer is upright. Back up to its ring, {0} m to go.", TrailerLost = "The trailer has come off the hook. The map shows where it stands.";
         public const string TooSteep = "Too steep here: let go, the trailer would tip over backwards.";
 
         // Map, jobs and routes
@@ -139,9 +139,9 @@ namespace Offroad
         public const string NewLooks = "All new looks", NewLooksNote = "On trial. Truck, forest, echo. Drives the same";
         public const string Places = "Places of the buttons", PlacesNote = "On trial. Drag them to your thumbs", MoveHow = "DRAG A GROUP TO WHERE YOUR THUMB IS", NoRoom = "NO ROOM THERE, IT GOES BACK", UsualPlaces = "USUAL", Done = "DONE";
         public const string EaseOff = "Cooler phone", EaseOffNote = "On trial. Softer picture before heat";
-        public const string Stuck = "Stuck truck", StuckNote = "On trial. Back there at each start";
+        public const string Stuck = "Stuck truck", StuckNote = "On trial. Off puts it back there";
+        public const string StuckFound = "A truck with a dead engine stands off the road. Pull it out with the winch.", StuckFree = "It is free: the truck stands on the road.";
         public const string RearPair = "Rear axles as a pair", RearPairNote = "On trial. Only with NEW + AXLES";
-        public const string StuckFound = "A truck with a dead engine stands off the road. Pull it out with the winch. After a new start it is back here.", StuckFree = "It is free: the truck stands on the road.";
         public const string Vibration = "Vibration", VibrationNote = "On trial, phones. Blows, winch, spinning";
         public const string SoundWhole = "All sound", SoundWholeNote = "On trial. Everything in the game";
         public const string SoundTruck = "Truck", SoundTruckNote = "Engine, gears, tyres, winch, trailer";

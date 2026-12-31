@@ -7,10 +7,12 @@ Newest first. Tags in brackets.
 - **The two rear axles share their load, on trial and switched off:** Settings, "Rear axles as a pair", only together with the solid axles. Over a bump both carry alike, and over logs and humps wheels are in the air for less time, except with the heaviest load. No road is driven faster. Setting the truck down
   takes longer than it should. [Sources, figures and what is open](docs/plans/rear-axles.md).
 - **Fixed, on trial: with the hardest setup an empty truck trembled while it stood,** on solid axles by 1 to 2 mm and on tyres that give way by 3. Both stand still now. Today's wheels were not concerned.
-- **A stuck truck to find and pull out, on trial and switched off:** one truck without a driver beside the Forest Track, on the usual and on the large map. Both maps show it, the winch brings it onto the road. No job, no money, and it is
-  back there after each start. [What is a stand-in, and what is to be decided](docs/plans/stuck-truck.md).
+- **A stuck truck to find and pull out, on trial and switched off:** one truck without a driver beside the Forest Track, on the usual and on the large map. Both maps show it, the winch brings it onto the road. No job, no money.
+  It is saved: the game can end in the middle of pulling it out and goes on there, [with the cable](docs/plans/recovery-and-progress.md#r4-the-stuck-truck-is-saved). [What is a stand-in, and what is to be decided](docs/plans/stuck-truck.md).
 - **The trailer on trial has a small wheel under its drawbar:** down when it is let go, up on the hook. It rolls along when the winch pulls the trailer, so an empty one is now let down on gentle slopes too
   ([how](docs/plans/trailer.md#the-small-wheel)); that was D38. Its brakes hold it as before.
+- **On trial: UPRIGHT brings a fallen trailer back onto the hook** also when it slid up to 2.5 m away from the truck in front of it. Before, only up to 1 m, and it could
+  be set into the truck: both were thrown apart, which could cost the cargo.
 - **Waves on water, in tests only, cost a tenth of what they did,** and nothing once the water is smooth. They look the same. Fixed on the way: waves that reached the edge of their square never ended. [Figures](docs/plans/water.md#what-the-waves-cost).
 - **On trial: ruts on the routes make no garbage any more,** on fresh ground neither, and a step that puts old ruts away takes a third of the time. Saved ruts are the same to the byte and load as before.
   [Figures](docs/plans/route-ruts.md#no-garbage-while-driving).

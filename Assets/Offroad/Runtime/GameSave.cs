@@ -15,6 +15,7 @@ namespace Offroad
     public class GameSave : MonoBehaviour
     {
         private const string Truck = "truck-1";
+        private const string Stuck = "stuck-1";  // the truck to pull out, on trial
         private const string OldType = "heavy-6x6"; // the only truck there was up to version 0.1
 
         public TruckController truck;
@@ -27,6 +28,8 @@ namespace Offroad
         public TrailerUse trailer;
         /// <summary>Null in releases, while the fuel tank is on trial.</summary>
         public DriveTrials trials;
+        /// <summary>Null in releases, while the truck to pull out is on trial.</summary>
+        public StuckTruck stuck;
         [Tooltip("Longest time without a save while something changes, s.")]
         public float every = 30f;
 
@@ -67,6 +70,7 @@ namespace Offroad
             run.Changed += Ask;
             setup.Closed += Ask;
             if (trailer != null) trailer.Settled += Ask;
+            if (stuck != null) stuck.Tell += Ask;
         }
 
         private void OnDestroy()
@@ -75,6 +79,7 @@ namespace Offroad
             if (run != null) run.Changed -= Ask;
             if (setup != null) setup.Closed -= Ask;
             if (trailer != null) trailer.Settled -= Ask;
+            if (stuck != null) stuck.Tell -= Ask;
         }
 
         // One place decides, once a frame and after all physics steps of that frame, so the values fit together and several
@@ -108,6 +113,7 @@ namespace Offroad
         private void OnApplicationQuit() => SaveNow();
 
         private void Ask() => _asked = true;
+        private void Ask(string told) => _asked = true;
 
         /// <summary>Saves without holding up the picture. Writes nothing when nothing has changed.</summary>
         public void Save()
@@ -311,7 +317,17 @@ namespace Offroad
             if (job != null && saved.Loaded && !towed) run.bed.Lay(saved.SlidX, saved.SlidZ, saved.Lashing);
             _condition = saved.Condition;
 
+            // The stuck truck first: the player's may hang on it. How it stands is judged after that, with the pull of the cable.
+            VehicleSave other = stuck != null ? _data.Vehicle(Stuck) : null;
+            if (other != null && other.Placed && (other.Map != Map || !OnLand(other)))
+            {
+                Debug.LogWarning("Saved progress: the stuck truck's place is not on this land, so it stands where it was found.");
+                other.Placed = false;
+            }
+            if (stuck != null) stuck.Give(other);
             if (v != null && v.Placed && v.Map == Map) Place(v);
+            string off = stuck != null ? stuck.PutBack(winch) : null;
+            if (off != null) CableOff(off, v);
             if (v != null && trials != null) trials.Burned = v.FuelUsed;
             if (v != null) input.Restore(v.AllWheelDrive, v.DiffLock, v.Handbrake, (GearMode)v.Gears);
             int route = Array.FindIndex(guide.land.Routes, r => r.Id == _data.Route.Id);
@@ -320,10 +336,8 @@ namespace Offroad
 
         private void Place(VehicleSave v)
         {
-            Land land = guide.land;
             var place = new Vector3(v.X, v.Y, v.Z);
-            // The land may have changed since. The test hills stand on it, up to 14 m high.
-            if (v.X < land.MinX || v.X > land.MaxX || v.Z < land.MinZ || v.Z > land.MaxZ || v.Y > land.Height(v.X, v.Z) + 30f)
+            if (!OnLand(v))
             {
                 Debug.LogWarning("Saved progress: the truck's place is not on this land, so it stands at the start.");
                 return;
@@ -334,7 +348,7 @@ namespace Offroad
             float startYaw = truck.transform.eulerAngles.y;
             truck.Restore(place, turn, v.Sink);
             WinchSave w = v.Winch;
-            string loose = !w.Hooked ? null : winch.Restore(new Vector3(w.AnchorX, w.AnchorY, w.AnchorZ), new Vector3(w.HookX, w.HookY, w.HookZ), w.Length, w.Around);
+            string loose = !w.Hooked ? null : winch.Restore(new Vector3(w.AnchorX, w.AnchorY, w.AnchorZ), new Vector3(w.HookX, w.HookY, w.HookZ), w.Length, w.Around, stuck != null ? stuck.Hooks : null);
             // While the cable holds, a little unrest is better than letting it go.
             if (trailer != null) truck.Towed = (turn * trailer.Pull, place + turn * TrailerBuilder.Hitch);
             string problem = truck.Hold(winch.Pull, winch.PullPoint, v.Stretch, loose == null ? v.Load : Array.Empty<float>(), v.Mass, winch.Hooked ? StartOnCable : StartStill);
@@ -348,8 +362,19 @@ namespace Offroad
                 SetDown(place, turn, start, startYaw);
                 run.Moved();
             }
-            if (loose == null) return;
-            Debug.LogWarning($"Saved progress: the winch is not hooked, {loose}.");
+            if (loose != null) CableOff(loose, v);
+        }
+
+        /// <summary>The land may have changed since. The test hills stand on it, up to 14 m high.</summary>
+        private bool OnLand(VehicleSave v)
+        {
+            Land land = guide.land;
+            return !(v.X < land.MinX || v.X > land.MaxX || v.Z < land.MinZ || v.Z > land.MaxZ || v.Y > land.Height(v.X, v.Z) + 30f);
+        }
+
+        private static void CableOff(string why, VehicleSave v)
+        {
+            Debug.LogWarning($"Saved progress: the winch is not hooked, {why}.");
             Notice.Show("The winch cable could not be hooked again. The parking brake is on.");
             v.Handbrake = true;
         }
@@ -424,21 +449,60 @@ namespace Offroad
         /// </summary>
         private void CollectPlace(VehicleSave v)
         {
-            var body = truck.GetComponent<Rigidbody>(); // where physics has the truck; the picture is smoothed and a little behind
-            Vector3 p = body.position, hook = winch.HookPoint;
-            Quaternion q = body.rotation;
+            Vector3 hook = winch.HookPoint;
+            Vector3 foot = winch.Hooked ? winch.Anchor.transform.position : Vector3.zero;
+            // On the stuck truck the foot is the hook itself, which tells it from trees and rocks, and it is where physics has it now, like that truck.
+            if (winch.Moves && stuck != null && winch.Anchor.carrier == stuck.Body) foot = hook = stuck.Body.position + stuck.Body.rotation * winch.Anchor.transform.localPosition;
             WinchSave w = v.Winch;
-            int wheels = truck.Wheels.Count;
-            bool same = v.Placed && v.Sink.Length == wheels && v.Stretch.Length > 0 && w.Hooked == winch.Hooked
-                && (new Vector3(v.X, v.Y, v.Z) - p).sqrMagnitude < 0.01f * 0.01f && Quaternion.Angle(new Quaternion(v.TurnX, v.TurnY, v.TurnZ, v.TurnW), q) < 0.2f
+            bool same = Stands(v, truck) && w.Hooked == winch.Hooked
                 && (!w.Hooked || (Mathf.Abs(w.Length - winch.Length) < 0.005f && (new Vector3(w.HookX, w.HookY, w.HookZ) - hook).sqrMagnitude < 1e-4f && w.Around.Length == winch.Corners * 4));
-            for (int i = 0; same && i < wheels; i++) same = Mathf.Abs(v.Sink[i] - truck.Wheels[i].Sink) < 0.005f;
+            VehicleSave other = _data.Vehicle(Stuck);
+            bool known = stuck != null && stuck.There && stuck.Known;
+            if (!known && stuck != null && other != null) // switched off, it is forgotten
+            {
+                _data.Vehicles.Remove(other);
+                other = null;
+            }
+            if (known && other == null) _data.Vehicles.Add(other = new VehicleSave { Id = Stuck });
+            same &= !known || Stands(other, stuck.Truck);
             TrailerSave towed = trailer != null ? trailer.Collect() : _data.Trailer;
             // Loading and unloading that were not finished start again, for the trailer as for the job.
             if (run.OnTrailer) towed.Load = run.Delivery.HasCargo ? run.Delivery.Job.Cargo.Mass : 0f;
             if (same && TrailerUse.Alike(towed, _data.Trailer)) return;
-            _data.Trailer = towed; // both or neither
+            _data.Trailer = towed; // all of them or none
+            if (known)
+            {
+                other.Type = stuck.Truck.type;
+                other.Map = Map;
+                other.Setup = SaveRepair.Setup(0, stuck.Truck.suspension, stuck.Truck.tyre.Pressure, 0); // for the reader of the file: it is always built as new
+                Keep(other, stuck.Truck);
+            }
+            Keep(v, truck);
+            w.Hooked = winch.Hooked;
+            if (!winch.Hooked) hook = Vector3.zero;
+            w.AnchorX = foot.x; w.AnchorY = foot.y; w.AnchorZ = foot.z;
+            w.HookX = hook.x; w.HookY = hook.y; w.HookZ = hook.z;
+            w.Length = winch.Hooked ? winch.Length : 0f;
+            w.Around = winch.Around;
+        }
 
+        /// <summary>It stands where it is written down, but for the trembling of a parked truck.</summary>
+        private static bool Stands(VehicleSave v, TruckController truck)
+        {
+            var body = truck.GetComponent<Rigidbody>();
+            int wheels = truck.Wheels.Count;
+            bool same = v.Placed && v.Sink.Length == wheels && v.Stretch.Length > 0
+                && (new Vector3(v.X, v.Y, v.Z) - body.position).sqrMagnitude < 0.01f * 0.01f && Quaternion.Angle(new Quaternion(v.TurnX, v.TurnY, v.TurnZ, v.TurnW), body.rotation) < 0.2f;
+            for (int i = 0; same && i < wheels; i++) same = Mathf.Abs(v.Sink[i] - truck.Wheels[i].Sink) < 0.005f;
+            return same;
+        }
+
+        private static void Keep(VehicleSave v, TruckController truck)
+        {
+            var body = truck.GetComponent<Rigidbody>(); // where physics has the truck; the picture is smoothed and a little behind
+            Vector3 p = body.position;
+            Quaternion q = body.rotation;
+            int wheels = truck.Wheels.Count;
             v.Placed = true;
             v.X = p.x; v.Y = p.y; v.Z = p.z;
             v.TurnX = q.x; v.TurnY = q.y; v.TurnZ = q.z; v.TurnW = q.w;
@@ -450,13 +514,6 @@ namespace Offroad
             if (v.Load.Length != v.Stretch.Length / 3) v.Load = new float[v.Stretch.Length / 3];
             for (int i = 0; i < v.Load.Length; i++) v.Load[i] = truck.Wheels[i].Load;
             for (int i = 0; i < v.Stretch.Length / 3; i++) (v.Stretch[i * 3], v.Stretch[i * 3 + 1], v.Stretch[i * 3 + 2]) = truck.Wheels[i].Stretch;
-            w.Hooked = winch.Hooked;
-            Vector3 foot = winch.Hooked ? winch.Anchor.transform.position : Vector3.zero;
-            if (!winch.Hooked) hook = Vector3.zero;
-            w.AnchorX = foot.x; w.AnchorY = foot.y; w.AnchorZ = foot.z;
-            w.HookX = hook.x; w.HookY = hook.y; w.HookZ = hook.z;
-            w.Length = winch.Hooked ? winch.Length : 0f;
-            w.Around = winch.Around;
         }
     }
 }

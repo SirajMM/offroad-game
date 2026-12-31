@@ -21,7 +21,7 @@ namespace Offroad.Trial
 
         public static IEnumerator Run(DriveCheck check, string folder)
         {
-            var truck = Object.FindFirstObjectByType<TruckController>();
+            var truck = PlayersTruck.Find();
             Land land = Object.FindFirstObjectByType<RouteMap>().land;
             Object.FindFirstObjectByType<TruckInput>().enabled = false;
             Object.FindFirstObjectByType<TruckCamera>().enabled = false;
@@ -35,7 +35,7 @@ namespace Offroad.Trial
             truck.MoveTo(new Vector3(x, y + 0.2f, z), Mathf.Atan2(dx, dz) * Mathf.Rad2Deg);
             truck.Input = new DriverInput { Handbrake = true };
             yield return new WaitForSeconds(2f);
-            Object.FindFirstObjectByType<WheelEffects>().enabled = false;
+            truck.GetComponent<WheelEffects>().enabled = false;
             Time.timeScale = 0f;
             Transform t = truck.transform;
             view.aspect = (float)Wide / High;
