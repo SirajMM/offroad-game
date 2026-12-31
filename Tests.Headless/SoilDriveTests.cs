@@ -8,8 +8,8 @@ using Offroad.Core;
 /// </summary>
 internal static class SoilDriveTests
 {
-    /// <summary>Mean depth of all wheels, m; how far the push of all wheels jumps to and fro with every step, N; m driven.</summary>
-    private struct Trip { public float Sink, Jumps, Far; }
+    /// <summary>Mean depth of all wheels, m; how far the push of all wheels jumps to and fro with every step, N; m driven; what holds the whole truck back on average, as a share of its weight.</summary>
+    private struct Trip { public float Sink, Jumps, Far, Drag; }
 
     private const float Dt = 0.01f, Cell = 0.05f;
 
@@ -35,7 +35,7 @@ internal static class SoilDriveTests
         float[][] track = { new float[2000], new float[2000] };
         float X(int i) => v.Axles[i / 2].TrackWidth * (i % 2 == 0 ? -0.5f : 0.5f);
         float Z(int i) => v.Axles[i / 2].Z - along;
-        double depth = 0, jumps = 0;
+        double depth = 0, jumps = 0, drag = 0;
         int counted = 0;
         for (int step = 0; step < 6400 && x < 56f; step++)
         {
@@ -98,9 +98,10 @@ internal static class SoilDriveTests
             if (stands) continue;
             counted++;
             jumps += jump * jump;
+            drag -= push;
             depth += wheels.Average(w => w.Sink);
         }
-        return new Trip { Sink = (float)(depth / counted), Jumps = (float)Math.Sqrt(jumps / counted), Far = x - 10f };
+        return new Trip { Sink = (float)(depth / counted), Jumps = (float)Math.Sqrt(jumps / counted), Far = x - 10f, Drag = (float)(drag / counted) / (mass * Mathx.Gravity) };
     }
 
     public static void Run(Action<string, bool, string> check)

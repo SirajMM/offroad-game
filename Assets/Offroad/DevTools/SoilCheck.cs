@@ -25,6 +25,7 @@ namespace Offroad
             RouteRuts ruts = RouteRuts.Add(new GameObject("Ruts"), truck);
             var drive = new RutCheck.Trip();
             float usual = truck.tyre.Pressure;
+            clock.Pieces = () => ruts == null || ruts.Store == null ? 0 : ruts.Store.Count;
             Route sand = Of("sand-pit"), forest = Of("forest-track");
 
             yield return RutCheck.Follow(truck, clock, sand, null, drive); // pays for the compiler
@@ -35,7 +36,7 @@ namespace Offroad
                 string told = "";
                 var far = new float[2];
                 var deep = new float[2];
-                int laid = 0;
+                string fresh = "";
                 for (int i = 0; i < 2; i++)
                 {
                     truck.tyre.Pressure = i == 0 ? TyreConfig.RoadPressure : TyreConfig.LowestPressure;
@@ -46,15 +47,16 @@ namespace Offroad
                     ruts.UseSoil(true);
                     yield return RutCheck.Follow(truck, clock, route, ruts.Store, drive);
                     (far[i], deep[i]) = (drive.Far, drive.Deepest);
-                    laid = ruts.Store.Count;
+                    fresh = $"{clock.Made - clock.MadeLaying}, and {clock.MadeLaying} for {clock.Laid} pieces in {drive.Far:0} m";
                     yield return RutCheck.Follow(truck, clock, route, ruts.Store, drive);
                     told += $"{truck.tyre.Pressure:0.0} bar: {far[i]:0.00} m and then {drive.Far:0.00} in its own track, {deep[i] * 100f:0.0} and {drive.Deepest * 100f:0.0} cm at most; ";
                 }
                 Debug.Log($"DRIVECHECK soil, {route.Id}, 9 s at the same throttle: {told}step {drive.Mean * 1000f:0} µs");
                 check.Report($"{route.Id}: with less air it sinks less", deep[1] < deep[0], $"{deep[0] * 100f:0.0} and {deep[1] * 100f:0.0} cm at most");
-                // In its own track it gets further than the first time, onto ground that nobody has pressed: each new piece of ruts is three objects that stay (RutStore.Make).
-                laid = ruts.Store.Count - laid;
-                check.Report($"{route.Id}: no garbage, also in measured soil", drive.Made - 3 * laid < 8, $"{drive.Made} objects, {laid} new pieces of ruts");
+                // In its own track it gets further than the first time, onto ground that nobody has pressed, and there the store lays new pieces of ruts (RutStore.Make): the piece, its depths and its passes.
+                // Asked of every step by itself: nothing may be made in one that lays no piece, and no more than these three for a piece.
+                check.Report($"{route.Id}: no garbage, also in measured soil", clock.Made == clock.MadeLaying && clock.MadeLaying <= 3 * clock.Laid,
+                    $"{clock.Made - clock.MadeLaying} objects in steps without a new piece of ruts, {clock.MadeLaying} in those that laid {clock.Laid}; on fresh ground before {fresh}");
                 if (route == sand) check.Report("sand-pit: with less air it gets further", far[1] > far[0], $"{far[0]:0.00} and {far[1]:0.00} m");
             }
             truck.tyre.Pressure = usual;

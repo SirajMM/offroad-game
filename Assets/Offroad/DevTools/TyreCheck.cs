@@ -200,6 +200,10 @@ namespace Offroad
         public float Mean, Most;
         public int Steps;
         public int Made;
+        /// <summary>How many pieces of ruts there are. With it, what is made is told apart: in steps that lay a new piece, and in all others.</summary>
+        public System.Func<int> Pieces;
+        public int Laid, MadeLaying;
+        private int _pieces;
         private double _sum;
         private Recorder _garbage; // Unity's own; the counter of .NET stays at 0 in Unity whatever is made
         private bool _on;
@@ -207,6 +211,7 @@ namespace Offroad
         private void FixedUpdate()
         {
             if (!_on) return;
+            _pieces = Pieces == null ? 0 : Pieces();
             _garbage.enabled = true;
             Clock.Restart();
         }
@@ -218,6 +223,8 @@ namespace Offroad
             _garbage.enabled = false;
             _garbage.CollectFromAllThreads();
             Made += _garbage.sampleBlockCount;
+            int laid = Pieces == null ? 0 : Pieces() - _pieces;
+            if (laid > 0) (Laid, MadeLaying) = (Laid + laid, MadeLaying + _garbage.sampleBlockCount);
             _sum += ms;
             Steps++;
             Most = Mathf.Max(Most, ms);
@@ -228,7 +235,7 @@ namespace Offroad
             _sum = 0;
             Steps = 0;
             Most = 0f;
-            Made = 0;
+            (Made, Laid, MadeLaying) = (0, 0, 0);
             _garbage = Recorder.Get("GC.Alloc");
             _garbage.enabled = false;
             _garbage.FilterToCurrentThread();
