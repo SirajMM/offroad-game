@@ -153,6 +153,31 @@ namespace Offroad
         }
 
         /// <summary>
+        /// m from the hook to the ring once it stands upright, up to which it is also brought to the hook. Judgement: after a fall on the steepest climb it lay up to 1.8 m away, and how far it slides
+        /// hangs on small things.
+        /// </summary>
+        public const float Brings = 2.5f;
+        private const float Room = 0.1f; // m that it leaves between hook and ring; the rest is closed slowly
+
+        /// <summary>
+        /// Sets it upright where it lies and hooks it up. With its ring out of reach, but near and the truck straight in front, it is moved by what is missing, along its own heading.
+        /// </summary>
+        /// <returns>False when it is not on the hook: too far, askew or something in the way. Then it stands where it lay.</returns>
+        public bool StandUp(TruckController truck, Vector3 hitch)
+        {
+            Vector3 lay = transform.position;
+            float yaw = transform.eulerAngles.y;
+            PutDown(lay, yaw);
+            if (Couple(truck, hitch)) return true;
+            Vector3 hook = truck.transform.TransformPoint(hitch), ahead = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+            if (Vector3.Distance(Eye, hook) > Brings || Vector3.Angle(transform.forward, truck.transform.forward) > Askew) return false;
+            for (int i = 0; i < 2; i++) PutDown(transform.position + ahead * (Vector3.Dot(hook - Eye, ahead) - Room), yaw); // twice: the ground there may lean another way
+            if (!Blocked(null) && Couple(truck, hitch)) return true;
+            PutDown(lay, yaw);
+            return false;
+        }
+
+        /// <summary>
         /// Hooks it to the truck if ring and hook are close and both stand still. The last bit is closed slowly, as the driver does it
         /// with the jack and by pulling the drawbar round, so that nothing jumps.
         /// </summary>

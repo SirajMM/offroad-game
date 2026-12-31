@@ -54,7 +54,7 @@ namespace Offroad
         public const string FramesPerSecond = "{0} FPS";
         public const string HookUp = "HOOK UP", LetGo = "LET GO", StandUp = "UPRIGHT", BackUp = "Back up until the hook is at the ring of the trailer. {0} m to go.", StopFirst = "Stop first.";
         public const string NotStraight = "The trailer stands too far askew. Drive forward and back up to it straight.", TrailerOn = "The trailer is hooked up. Its brakes follow yours.";
-        public const string TrailerOff = "The trailer stands on its leg, brakes on.", TrailerUp = "The trailer stands on its wheels again.", TrailerLost = "The trailer has come off the hook. The map shows where it stands.";
+        public const string TrailerOff = "The trailer stands on its leg, brakes on.", TrailerUp = "The trailer stands on its wheels again.", TrailerUpAway = "The trailer is upright. Back up to its ring, {0} m to go.", TrailerLost = "The trailer has come off the hook. The map shows where it stands.";
         public const string TooSteep = "Too steep here: let go, the trailer would tip over backwards.";
 
         // Map, jobs and routes

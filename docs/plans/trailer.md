@@ -41,7 +41,10 @@ the wheel in the physics, `JockeyLook` what is seen of it, a stand-in of plain s
 ## In the game
 
 - `Runtime/Towing/TrailerUse.cs` holds the one trailer there is. Within 8 m a third button stands beside WINCH and RECOVER, or key H: HOOK UP, LET GO,
-  or UPRIGHT when it lies on its side. When it cannot be done the game says why: how far to back up, stop first, too far askew.
+  or UPRIGHT when it lies on its side or its tail. When it cannot be done the game says why: how far to back up, stop first, too far askew.
+- **UPRIGHT also hooks it up** when the ring is then at most 2.5 m from the hook and the truck stands straight in front: the trailer is moved by what is missing, along its own heading, never turned, and the truck stays.
+  Further away, askew, or with something in its way, it stands where it lay, and the player is told how far to back up. Before 31 December 2026 the ring had to be within 1 m by itself, so it depended on how far the trailer
+  had slid. The 2.5 m is **judgement**: after a fall on the steepest climb it lay up to 1.8 m away.
 - Two icons of its own: a trailer whose ring holds the truck's, and one the truck drives away from. UPRIGHT uses the one of RECOVER.
 - On the hook, and within 8 m of it, the camera looks between truck and trailer from further away, so that both are in the picture (test `interface-trailer`). The player's
   own turning and zoom stay on top of that.

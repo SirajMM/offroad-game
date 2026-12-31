@@ -135,8 +135,8 @@ namespace Offroad
             if (now == Offer.LetGo) Trailer.Uncouple();
             else if (now == Offer.StandUp)
             {
-                Trailer.PutDown(Trailer.transform.position, Trailer.transform.eulerAngles.y);
-                if (Trailer.Couple(truck, TrailerBuilder.Hitch)) now = Offer.HookUp; // on a slope it would tip again before the driver could
+                if (Trailer.StandUp(truck, TrailerBuilder.Hitch)) now = Offer.HookUp; // on a slope it would tip again before the driver could
+                else if (Away > TrailerController.Reach) { Tell?.Invoke(string.Format(Texts.TrailerUpAway, Away.ToString("0.0"))); _settles = Time.unscaledTime + 3f; return; }
             }
             else if (!Trailer.Couple(truck, TrailerBuilder.Hitch)) { Tell?.Invoke(Vector3.Angle(Trailer.transform.forward, truck.transform.forward) > TrailerController.Askew ? Texts.NotStraight : Texts.StopFirst); return; }
             Tell?.Invoke(now == Offer.LetGo ? Texts.TrailerOff : now == Offer.StandUp ? Texts.TrailerUp : Texts.TrailerOn);

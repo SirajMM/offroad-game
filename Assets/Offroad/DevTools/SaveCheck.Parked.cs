@@ -63,9 +63,60 @@ namespace Offroad
                     $"{away * 1000f:0.0} mm and {turned:0.00} degrees away, {Whole * 100f:0.0} % whole, {Where()}, the way ends {ends:0.0} m from it");
             }
             _run.GiveUp();
+            yield return Brought();
             Options.Set(Option.Trailer, 0);
             Fresh();
             yield return Restart();
+        }
+
+        /// <summary>
+        /// Lying on its side behind the truck, its ring this far from the hook once it is upright. One press sets it upright and onto the hook, up to TrailerController.Brings; further away, or with
+        /// something in its way, it stands where it lay. So it does not hang on where it happened to slide to.
+        /// </summary>
+        private IEnumerator Brought()
+        {
+            var use = Object.FindFirstObjectByType<TrailerUse>();
+            string told = "";
+            use.Tell += text => told = text;
+            foreach ((string where, int road) in new[] { ("on the flat", -1), ("on the climb of sand", 3) })
+            foreach ((float far, bool blocked) in new[] { (0.5f, false), (1.0f, false), (1.8f, false), (2.4f, false), (3f, false), (1.8f, true) })
+            {
+                Find(road, 1f, 99f, out float x, out float z, out float yaw, out _);
+                yield return Behind(x, z, yaw);
+                _behind.Uncouple();
+                Transform t = _behind.transform;
+                float heading = t.eulerAngles.y;
+                Vector3 back = Quaternion.Euler(0f, heading, 0f) * Vector3.back;
+                Vector3 lay = t.position, truck = _body.position; // set upright from there it stands a little further down a slope, as it always did
+                for (int i = 0; i < 20; i++)
+                {
+                    lay += back * (far - use.Away);
+                    _behind.PutDown(lay, heading);
+                }
+                float ring = use.Away;
+                Vector3 stood = t.position;
+                GameObject rock = null;
+                if (blocked)
+                {
+                    // Beside the drawbar, in front of the deck: free where it lies, in the way 1.7 m further on.
+                    rock = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    rock.transform.SetPositionAndRotation(t.TransformPoint(new Vector3(0.9f, 0.9f, 3.5f)), t.rotation);
+                    rock.transform.localScale = Vector3.one * 0.3f;
+                    Physics.SyncTransforms();
+                }
+                _behind.Stand(lay, t.rotation * Quaternion.Euler(0f, 0f, 100f));
+                TrailerUse.Offer offer = use.Now;
+                told = "";
+                use.Press();
+                bool brings = far < 2.5f && !blocked, on = _behind.Coupled, stands = t.up.y > 0.8f;
+                float gap = use.Away, turned = Mathf.Abs(Mathf.DeltaAngle(heading, t.eulerAngles.y)), shifted = Vector3.Distance(stood, t.position), pushed = Vector3.Distance(truck, _body.position);
+                if (rock != null) Object.DestroyImmediate(rock);
+                yield return Settle(brings ? 6f : 0.5f);
+                _check.Report($"on its side {where}, ring {far:0.0} m from the hook{(blocked ? ", a rock in the way" : "")}: {(brings ? "upright and hooked up" : "upright there, and told to back up")}",
+                    Mathf.Abs(ring - far) < 0.02f && offer == TrailerUse.Offer.StandUp && stands && on == brings && _behind.Locked == brings && turned < 1f && pushed < 0.001f
+                    && (brings ? gap <= TrailerController.Reach && told == Texts.TrailerOn : shifted < 0.01f && told == string.Format(Texts.TrailerUpAway, gap.ToString("0.0"))),
+                    $"ring {ring:0.00} m, then {gap:0.00}; moved {shifted:0.00} m, turned {turned:0.0} degrees, the truck moved {pushed * 1000f:0.0} mm; hooked {on}, held {_behind.Locked}: {told}");
+            }
         }
 
         private float Whole => _run.Delivery.State == null ? 0f : _run.Delivery.State.Condition;
