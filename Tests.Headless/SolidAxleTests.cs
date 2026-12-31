@@ -274,7 +274,8 @@ internal static partial class Program
 
         // Found at once where it would come to rest by itself, or hangs.
         {
-            float wrong = 0f;
+            float wrong = 0f, differs = 0f;
+            int far = 0, close = 0;
             string where = "";
             foreach ((float height, float left, float right) in new[] { (-0.14f, 0f, 0f), (-0.14f, 0.12f, 0f), (-0.14f, 0f, 0.25f), (-0.25f, 0.05f, -0.4f), (0.3f, 0f, 0f), (0.02f, 0.1f, -0.1f), (-0.5f, 0.05f, 0f) })
             {
@@ -283,9 +284,18 @@ internal static partial class Program
                 truck.Run(20f);
                 (float compression, float lean) = AxleRest.Find(springs, OnAxles.Share, half, truck.Most, AxleBeam.Mass * Mathx.Gravity, (at, leans) => truck.OnAxle(0, at, leans, 0f, 0f));
                 float d = MathF.Abs(compression - truck.Axles[0].Compression) + half * MathF.Abs(lean - truck.Axles[0].Lean);
+                // From any other place to begin it is the same one, and from close by it asks less often.
+                foreach ((float, float) guess in new[] { (0.1f, 0.2f), (truck.Most, -0.2f), (compression + 0.003f, lean - 0.002f) })
+                {
+                    int asked = 0;
+                    var from = AxleRest.Find(springs, OnAxles.Share, half, truck.Most, AxleBeam.Mass * Mathx.Gravity, (at, leans) => { asked++; return truck.OnAxle(0, at, leans, 0f, 0f); }, null, guess);
+                    differs = MathF.Max(differs, MathF.Abs(from.Compression - compression) + half * MathF.Abs(from.Lean - lean));
+                    if (guess.Item1 == 0.1f) far += asked; else if (guess.Item2 != -0.2f) close += asked;
+                }
                 if (d > wrong) (wrong, where) = (d, $"body at {height:0.00} m, ground {left:0.00} and {right:0.00} m");
             }
             check("the place to stand is found at once", wrong < 0.001f, $"at most {wrong * 1000f:0.00} mm from where it settles by itself, {where}");
+            check("wherever the search for it begins, and from close by sooner", differs < 1e-4f && close < far, $"at most {differs * 1000f:0.000} mm apart; the ground was asked {close} times instead of {far}");
         }
 
         {

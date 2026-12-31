@@ -274,7 +274,7 @@ namespace Offroad
                 }
                 return OnBeam(axle, MiddleOf(axle));
             }
-            (float at, float leans) = AxleRest.Find(suspension, sprungMass, half, most, weight, Feel, other == null ? ((float, float)?)null : (other.Compression, other.Lean));
+            (float at, float leans) = AxleRest.Find(suspension, sprungMass, half, most, weight, Feel, other == null ? ((float, float)?)null : (other.Compression, other.Lean), (beam.Compression, beam.Lean));
             (float along, float turns) = BodyOver(axle);
             beam.Place(at, leans, along, turns);
         }

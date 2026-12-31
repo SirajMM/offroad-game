@@ -269,20 +269,7 @@ namespace Offroad
                 }
                 return ground - Mathf.Max(0f, SuspensionModel.Force(suspension, sprungMass, compression, 0f) + bar) - weight;
             }
-            float low = 0f, high = most, atLow = Left(low);
-            if (atLow <= 0f) return low;
-            float atHigh = Left(high);
-            if (atHigh >= 0f) return high;
-            // Regula falsi, with the side that stays halved, so that it does not creep.
-            int kept = 0;
-            for (int n = 0; n < 40; n++)
-            {
-                float next = (low * atHigh - high * atLow) / (atHigh - atLow), at = Left(next);
-                if (Mathf.Abs(at) < 0.5f || high - low < 1e-6f) return next;
-                if (at > 0f) { (low, atLow) = (next, at); if (kept == 1) atHigh *= 0.5f; kept = 1; }
-                else { (high, atHigh) = (next, at); if (kept == -1) atLow *= 0.5f; kept = -1; }
-            }
-            return 0.5f * (low + high);
+            return Falling.Root(Left, 0f, most, 0.5f, _compression[i], 0.002f); // from where it was: setting down asks again after every little move
         }
     }
 }

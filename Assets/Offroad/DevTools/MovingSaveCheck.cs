@@ -17,7 +17,7 @@ namespace Offroad
         private const float StartStill = 0.05f; // g, as in GameSave
         private static readonly WaitForFixedUpdate Next = new WaitForFixedUpdate();
 
-        private struct Kept
+        private struct MadeSave
         {
             public Vector3 At;
             public Quaternion Turn;
@@ -41,12 +41,12 @@ namespace Offroad
                 string name = way == 0 ? "today's wheels" : way == 1 ? "giving tyres" : "rear pair";
                 foreach (Route route in land.Routes)
                 {
-                    var saves = new List<Kept>();
+                    var saves = new List<MadeSave>();
                     yield return Drive(truck, body, land, route, saves);
                     // Then it stops where it is, and is saved once more.
                     for (int i = 0; i < 600; i++) { truck.Input = new DriverInput { Drive = -1f * Mathf.Clamp01(truck.Speed), Handbrake = true }; yield return Next; }
                     bool stopped = body.linearVelocity.magnitude < 0.05f;
-                    Kept last = Keep(truck, body, stopped);
+                    MadeSave last = Keep(truck, body, stopped);
                     truck.Restore(last.At, last.Turn, last.Sink);
                     string stands = truck.Hold(Vector3.zero, Vector3.zero, last.Stretch, last.Load, body.mass, StartStill);
                     check.Report($"{route.Name}, {name}: saved while it stands, it stands as it did", stopped && stands == null, stands ?? "");
@@ -54,7 +54,7 @@ namespace Offroad
                     int anew = 0, away = 0;
                     float most = 0f, turned = 0f, hardest = 0f;
                     string why = "";
-                    foreach (Kept s in saves)
+                    foreach (MadeSave s in saves)
                     {
                         truck.Restore(s.At, s.Turn, s.Sink);
                         string problem = truck.Hold(Vector3.zero, Vector3.zero, s.Stretch, s.Load, body.mass, StartStill);
@@ -76,10 +76,10 @@ namespace Offroad
             Time.timeScale = 1f;
         }
 
-        private static Kept Keep(TruckController truck, Rigidbody body, bool stands)
+        private static MadeSave Keep(TruckController truck, Rigidbody body, bool stands)
         {
             int n = truck.Wheels.Count;
-            var s = new Kept { At = body.position, Turn = body.rotation, Sink = new float[n], Stretch = new float[stands ? n * 3 : 0], Load = new float[stands ? n : 0], Speed = truck.Speed };
+            var s = new MadeSave { At = body.position, Turn = body.rotation, Sink = new float[n], Stretch = new float[stands ? n * 3 : 0], Load = new float[stands ? n : 0], Speed = truck.Speed };
             for (int i = 0; i < n; i++)
             {
                 s.Sink[i] = truck.Wheels[i].Sink;
@@ -90,7 +90,7 @@ namespace Offroad
             return s;
         }
 
-        private static IEnumerator Drive(TruckController truck, Rigidbody body, Land land, Route route, List<Kept> saves)
+        private static IEnumerator Drive(TruckController truck, Rigidbody body, Land land, Route route, List<MadeSave> saves)
         {
             Vector3 At(float a) { route.Sample(a, out float x, out _, out float z, out _, out _); return new Vector3(x, land.Height(x, z), z); }
             Vector3 start = At(8f), on = At(10f);
