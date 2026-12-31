@@ -74,9 +74,16 @@ Shader "Offroad/Ground"
                 float3 p = i.positionWS;
                 float3 a = abs(n);
                 #if defined(_LAND)
-                half2 rutSlope;
-                half2 crumble = SAMPLE_TEXTURE2D(_AlbedoA, sampler_AlbedoA, p.xz * 0.9).rg + SAMPLE_TEXTURE2D(_AlbedoB, sampler_AlbedoA, p.xz * 0.23).rg - 0.45;
-                half rut = Rut(p, crumble, rutSlope);
+                half2 rutSlope = 0;
+                half rut = 0;
+                float2 acrossP = ddx(p.xz), downP = ddy(p.xz); // before the branch: inside it they are not defined
+                UNITY_BRANCH
+                if (RutShown(p.xz) > 0) // two pictures are read here
+                {
+                    half2 crumble = SAMPLE_TEXTURE2D_GRAD(_AlbedoA, sampler_AlbedoA, p.xz * 0.9, acrossP * 0.9, downP * 0.9).rg
+                                  + SAMPLE_TEXTURE2D_GRAD(_AlbedoB, sampler_AlbedoA, p.xz * 0.23, acrossP * 0.23, downP * 0.23).rg - 0.45;
+                    rut = Rut(p, crumble, rutSlope);
+                }
                 #endif
 
             #if defined(_TRIPLANAR)
