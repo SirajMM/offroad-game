@@ -188,11 +188,39 @@ Driven in the game, on a computer, 2.9 t of logs, the same driver with low range
 - **The truck still gets through everywhere,** in deep mud nearly three times as slowly.
 - **Letting air out, 1 bar instead of 3.2:** the climb out of the sand pit takes 11 % less time (before 2 %). In wet earth the truck gets 17 % further in 9 s at the same throttle (before 4 %; test `soil`). Over the whole Forest Track, with its mud holes, it saves
   4 % with today's tyres and costs 5 % with 395/85. Mud 5 % less time. **In deep mud it brings nothing:** the wheels stand on the firm ground at every pressure. That is what comes out of the measured footprint and the published clays. It was not made to look better.
-- **The order holds** wherever the soil decides: on paper in 784 pairs, pulled through its own tracks in the 38 of 72 cases in which today's tyre does not dig down to the firm ground, and driving off in sand, wet earth and mud. Down there it cannot hold: that ground
-  lies at 0.8 of the radius, 47 cm for the higher tyre and 44 for today's.
-- **Driving off out of deep mud from a standstill without the lock** does not work any more, not even at 1 bar (worked out without the game). It did at 1 bar.
-- **The push against a wheel in earth is now above the published range,** 0.11 against 0.04 to 0.08; it was at its lower end. In sand it is inside now and was not. In deep mud 0.71 of the load is more than any figure we have.
+- **The order holds** wherever the soil decides: on paper in 784 pairs; pulled through its own tracks in 72 drives for each of the 210 wheels that do not stand on the firm ground; and driving off in sand, wet earth and mud. The other 222 wheels stand on the
+  firm ground, to a tenth of a millimetre. Down there the order cannot hold: that ground lies at 0.8 of the radius, 47 cm for the higher tyre and 44 for today's.
+- **Driving off out of deep mud from a standstill without the lock** does not work any more at 1 bar, with today's tyre, with 395/85 and with one a quarter wider (worked out without the game). With the first two it did. The test names these three and fails when the list changes.
+- **Wet earth is worse against published figures than before the footprint, sand is better.** [Next section](#what-holds-the-truck-back-against-published-figures).
 - The test `soil-drive,winch` fails in the same one check as before, by the same figure (z 56.9).
+
+#### What holds the truck back, against published figures
+
+The empty truck towed at 1.5 m/s with 2.4 bar, all six wheels, the rear ones in the track of the front ones, worked out without the game. Published figures are for whole vehicles, so this is what they are held against:
+
+| Share of the weight | [Published](../reference-data.md#rolling) | Before | Now | |
+|---|---|---|---|---|
+| Sand | 0.2 to 0.4 | 0.143, too little | 0.203 | inside now |
+| **Wet earth** | 0.04 to 0.08 | 0.069, inside | **0.106** | **outside now, by a third** |
+| Mud | 0.1 to 0.35, judgement | 0.203 | 0.314 | inside |
+| **Deep mud** | the same | 0.259, inside | **0.445** | **outside now** |
+
+A single wheel in fresh ground: wet earth 0.036, now 0.106; mud 0.26, now 0.54; deep mud 0.31, now 0.71. The old limit of the test, 0.45 for one wheel, was judgement.
+
+**Why wet earth is outside:**
+
+- **Not the clay:** wet earth is a loam. The strength of the clays, 95 to 100 kPa, only decides mud and deep mud.
+- **Not a change of the push formula:** at the same depth it gives the same as before, 0.04 at 2.8 cm and 0.12 at 5.3. It is the work of pressing the track.
+- **The depth:** 4.9 instead of 2.6 cm under the first wheel, because less of the tyre lies flat. The work grows with depth to the power of 1.7, so nearly twice as deep is three times the push.
+- **And most likely something counted twice, which was there before:** on top comes the set rolling value of the ground, 0.050 for wet earth. That alone already fills the published range, and a published figure for a vehicle on earth contains what pressing the ground
+  costs. A truck tyre on asphalt loses 0.006 to 0.010 (published). With 0.010 in place of the set value the truck would be at 0.066, inside. But sand would then be at 0.12, below its range, so this alone is not the answer. **Nothing was changed.**
+- The published car stood on "medium hard soil"; how firm our loam is against that is not known. The other published loam is softer and would make it worse.
+
+Both deviations stand in the tests by name, with the published range beside them and held to 0.005: they can neither grow nor go away unseen ([D42 and D43](../technical-debt.md)).
+
+**For the owner, together with the question about air:** shall the rolling value of soft ground count only what the tyre itself loses once measured soils are used? It is one value for each ground, with a source for the tyre on asphalt only.
+
+#### Is this mud what the game wants?
 
 **For the owner:** is mud in which air hardly matters what the game wants? Two honest ways are open, both without turning the tyre: a firmer published clay for our mud, since which soil our mud is was judgement all along, or keeping it as it is and
 leaving deep mud to lock and winch. The [list](../reference-data.md#soil) has one firmer clay: with it our tyre stands 6.5, 6.0 and 4.8 cm deep at 3.2, 2.4 and 1 bar (worked out, not driven). There air counts, a quarter less depth, but it is hardly mud. A clay

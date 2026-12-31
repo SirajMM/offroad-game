@@ -8,10 +8,11 @@ using Offroad.Core;
 /// </summary>
 internal static class SoilDriveTests
 {
-    /// <summary>Mean depth of all wheels, m; how far the push of all wheels jumps to and fro with every step, N; m driven; what holds the whole truck back on average, as a share of its weight.</summary>
-    private struct Trip { public float Sink, Jumps, Far, Drag; }
+    /// <summary>Mean depth of all wheels, m; how far the push of all wheels jumps to and fro with every step, N; m driven; what holds the whole truck back on average, as a share of its weight; each wheel on average and at the end, m.</summary>
+    private struct Trip { public float Sink, Jumps, Far, Drag; public float[] Each, End; }
 
     private const float Dt = 0.01f, Cell = 0.05f;
+    private const string Stays = "deep mud with today's; deep mud with 395/85; deep mud with a quarter wider; ";
 
     /// <param name="high">Radius and width of the tyre, as a share of the usual ones.</param>
     /// <param name="tow">Pulled at this speed, m/s, with wheels that roll free; 0: it drives itself as the script on the roads does.</param>
@@ -36,6 +37,7 @@ internal static class SoilDriveTests
         float X(int i) => v.Axles[i / 2].TrackWidth * (i % 2 == 0 ? -0.5f : 0.5f);
         float Z(int i) => v.Axles[i / 2].Z - along;
         double depth = 0, jumps = 0, drag = 0;
+        var each = new double[6];
         int counted = 0;
         for (int step = 0; step < 6400 && x < 56f; step++)
         {
@@ -99,9 +101,10 @@ internal static class SoilDriveTests
             counted++;
             jumps += jump * jump;
             drag -= push;
+            for (int i = 0; i < 6; i++) each[i] += wheels[i].Sink;
             depth += wheels.Average(w => w.Sink);
         }
-        return new Trip { Sink = (float)(depth / counted), Jumps = (float)Math.Sqrt(jumps / counted), Far = x - 10f, Drag = (float)(drag / counted) / (mass * Mathx.Gravity) };
+        return new Trip { Sink = (float)(depth / counted), Jumps = (float)Math.Sqrt(jumps / counted), Far = x - 10f, Drag = (float)(drag / counted) / (mass * Mathx.Gravity), Each = each.Select(d => (float)(d / counted)).ToArray(), End = wheels.Select(w => w.Sink).ToArray() };
     }
 
     public static void Run(Action<string, bool, string> check)
@@ -156,10 +159,10 @@ internal static class SoilDriveTests
         check("sinking together with the spring is the same rule, and ends where its own load puts it", apart == 0f && misses < 1e-5f && loose < 200, $"without a spring {apart * 1e6f:0} µm apart, with one {misses * 1e6f:0.0} µm; {loose} of 720 end without a load");
 
         // Pulled through its own tracks. Before, the damper answered a step late.
-        // Where today's tyre digs down to the end of the soft layer it stands on what is below, and that lies deeper for a higher tyre (TyreModel.MostSink): no order of the soil is left to ask for but that of
-        // the width. These are counted by themselves.
+        // A wheel that has dug down to the end of the soft layer stands on what is below, and that lies deeper for a higher tyre (TyreModel.MostSink). Of such a wheel it is asked that it does stand there, to a
+        // tenth of a millimetre; of every other one, that it sinks less where it presses less.
         wrong = asked = 0;
-        int dug = 0;
+        int stood = 0, sank = 0;
         float worst = 0f, late = 0f;
         string told = "";
         foreach (var (name, soil, on) in all)
@@ -172,29 +175,55 @@ internal static class SoilDriveTests
                         Trip[] less = { Tyre(1.0691f, 0.9716f, bar, load), Tyre(1f, 1.25f, bar, load) };
                         TyreConfig its = VehicleTests.Heavy.Tyre.Copy();
                         its.Pressure = bar;
-                        bool down = today.Sink > 0.95f * TyreModel.MostSink(its, on);
+                        float end = TyreModel.MostSink(its, on);
                         foreach (Trip t in less.Append(today)) worst = MathF.Max(worst, t.Jumps);
-                        bool right = less.All(t => t.Sink <= today.Sink + 1e-4f) && Tyre(1f, 1f, bar, load + 1000f).Sink >= today.Sink - 1e-4f && (bar > 1f || Tyre(1f, 1f, 2.4f, load).Sink >= today.Sink - 1e-4f);
+                        Trip heavier = Tyre(1f, 1f, bar, load + 1000f), harder = Tyre(1f, 1f, 2.4f, load);
+                        bool right = true;
+                        for (int i = 0; i < 6; i++)
+                        {
+                            if (MathF.Abs(today.End[i] - end) < 1e-4f) { stood++; continue; }
+                            sank++;
+                            right &= less.All(t => t.Each[i] <= today.Each[i] + 1e-4f) && heavier.Each[i] >= today.Each[i] - 1e-4f && (bar > 1f || harder.Each[i] >= today.Each[i] - 1e-4f);
+                        }
                         asked++;
-                        if (down) { dug++; right = less[1].Sink <= today.Sink + 1e-4f; }
                         if (!right) { wrong++; told += $"; {name} {speed} m/s {load} kg {bar} bar"; }
                         late = MathF.Max(late, Go(on, soil, 1f, 1f, bar, load, speed, false).Jumps);
                     }
-        check("pulled through its own tracks it sinks less with a wider or higher tyre, less load or less air", wrong == 0, $"{wrong} of {asked} the wrong way round{told}; {dug} dug down to the firm ground");
+        check("pulled through its own tracks every wheel that has not reached the firm ground sinks less with a wider or higher tyre, less load or less air", wrong == 0, $"{wrong} of {asked} drives the wrong way round{told}; {sank} wheels asked, {stood} stand on the firm ground to a tenth of a millimetre");
         check("no wheel jumps with every step, as they did", worst < 500f && late > 10000f, $"the push of all wheels up to {worst / 1000f:0.00} kN to and fro, before {late / 1000f:0}");
 
         // Driving off from where it stands, 1 bar and 2.9 t of logs, without the lock. The drive that showed the wrong order was the one in deep mud; with the printed footprint the truck does not get away there any
         // more. In the game, where it arrives rolling and has low range and the lock, it does: docs/plans/soil-pressure.md.
+        // Which these are is held by name: a case more or a case less has to be seen.
         bool order = true;
+        told = "";
+        string stays = "";
+        foreach (var (name, soil, on) in all)
+        {
+            var tyres = new[] { ("today's", 1f, 1f), ("395/85", 1.0691f, 0.9716f), ("a quarter wider", 1f, 1.25f) };
+            Trip[] trips = tyres.Select(t => Go(on, soil, t.Item2, t.Item3, 1f, 2905f, 0f, true)).ToArray();
+            for (int i = 0; i < 3; i++)
+            {
+                if (trips[i].Far < 45f) stays += $"{name} with {tyres[i].Item1}; ";
+                if (i > 0 && trips[0].Far > 45f && trips[i].Far > 45f) order &= trips[i].Sink <= trips[0].Sink + 1e-4f;
+                told += $"{name} {tyres[i].Item1} {trips[i].Sink * 100f:0.0} cm, {trips[i].Far:0.0} m; ";
+            }
+        }
+        check("driving off at 1 bar without the lock the truck stays in deep mud, with these tyres, and nowhere else", stays == Stays, stays);
+        check("driving off at 1 bar the order is right wherever it gets away", order, told);
+
+        // What holds the whole truck back, empty and towed at 1.5 m/s with 2.4 bar, against what is published for a vehicle: docs/reference-data.md, "Rolling". What lies outside is known, stands in
+        // docs/technical-debt.md and is held where it is: it may neither move nor come inside unseen.
+        bool held = true;
         told = "";
         foreach (var (name, soil, on) in all)
         {
-            Trip a = Go(on, soil, 1f, 1f, 1f, 2905f, 0f, true), b = Go(on, soil, 1.0691f, 0.9716f, 1f, 2905f, 0f, true), c = Go(on, soil, 1f, 1.25f, 1f, 2905f, 0f, true);
-            bool through = MathF.Min(a.Far, b.Far) > 45f;
-            if (through) order &= b.Sink <= a.Sink + 1e-4f && c.Sink <= a.Sink + 1e-4f;
-            else order &= soil == Soil.HeavyClay;
-            told += $"{name} {a.Sink * 100f:0.0}, {b.Sink * 100f:0.0} and {c.Sink * 100f:0.0} cm{(through ? "" : $", stuck after {a.Far:0.0} and {b.Far:0.0} m")}; ";
+            (float low, float high, float known) = soil == Soil.Sand ? (0.2f, 0.4f, 0f) : soil == Soil.SandyLoam ? (0.04f, 0.08f, 0.106f) : (0.1f, 0.35f, soil == Soil.HeavyClay ? 0.445f : 0f);
+            float drag = Go(on, soil, 1f, 1f, 2.4f, 0f, 1.5f, true).Drag;
+            bool inside = drag >= low && drag <= high;
+            held &= known > 0f ? !inside && MathF.Abs(drag - known) < 0.005f : inside;
+            told += $"{name} {drag:0.000}, published {low:0.00} to {high:0.00}{(soil.Below > 0f ? " (judgement)" : "")}{(known > 0f ? $", KNOWN DEVIATION, held at {known:0.000}" : "")}; ";
         }
-        check("driving off at 1 bar the order is right wherever the truck gets away; in deep mud, without the lock, it does not", order, "today's, 395/85 and a quarter wider: " + told);
+        check("towed through soft ground the truck is held back as published, but for the known deviations", held, told);
     }
 }
