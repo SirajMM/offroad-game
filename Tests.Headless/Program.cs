@@ -561,6 +561,7 @@ internal static partial class Program
         GearsByHand(Check);
         Differentials(Check);
         DamageTests.Run(Check);
+        BendingTyreTests.Run(Check);
         Stalling(Check);
         StallSounds(Check);
         FuelInTank(Check);
