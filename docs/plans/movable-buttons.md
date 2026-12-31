@@ -25,6 +25,7 @@ trailer). Pause, job, map, the strip and the place for messages stay: they are r
 | Stored | In PlayerPrefs beside the other settings, not in the saved game: a version and for each group its shift in points, counted towards the middle and upwards, so that it stays right for the left hand. Phones and tablets apart |
 | Classes | `MovedButtons` (what is stored, what is allowed), `PlacesPage` (dragging), `DrivingDisplay.Moves` |
 | Read | Every number is checked. After another size of buttons or text, another way to steer or another screen the shift is made smaller until nothing overlaps; if that is not possible, the usual place |
+| Little room | On a phone the usual places are tight: steering has the winch right above it and goes higher only after the winch was moved aside. The page says "no room there" while a finger holds a group where it cannot stay |
 | Not looked at | The place for messages and the marks in the world stay where they are; a group that is moved up there can lie over them. Both are only read, but for the buttons on trees while a hook is chosen |
 
 ## Ways compared

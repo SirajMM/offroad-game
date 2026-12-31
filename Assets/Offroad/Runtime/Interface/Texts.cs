@@ -134,7 +134,7 @@ namespace Offroad
         public const string ForestLook = "Forest and ground", ForestNote = "On trial. New: plants, trees, wet roads. May run slowly";
         public const string Ruts = "Ruts", RutsNote = "On trial. On soft ground everywhere";
         public const string NewLooks = "All new looks", NewLooksNote = "On trial. Truck, forest, echo. Drives the same";
-        public const string Places = "Places of the buttons", PlacesNote = "On trial. Drag them to your thumbs", MoveHow = "DRAG A GROUP TO WHERE YOUR THUMB IS", UsualPlaces = "USUAL", Done = "DONE";
+        public const string Places = "Places of the buttons", PlacesNote = "On trial. Drag them to your thumbs", MoveHow = "DRAG A GROUP TO WHERE YOUR THUMB IS", NoRoom = "NO ROOM THERE, IT GOES BACK", UsualPlaces = "USUAL", Done = "DONE";
         public const string Vibration = "Vibration", VibrationNote = "On trial, phones. Blows, winch, spinning";
         public const string SoundWhole = "All sound", SoundWholeNote = "On trial. The phone's own is above it";
         public const string SoundTruck = "Truck", SoundTruckNote = "Engine, gears, tyres, winch, trailer";

@@ -120,6 +120,9 @@ namespace Offroad
             float time = Time.timeScale;
             Time.timeScale = 0f;
             yield return Wait(0.5f);
+            // Trees, plants and stones on trial are there only for the picture they are ordered for.
+            Trial.GroundLook ground = Find<Trial.GroundLook>();
+            if (ground != null) ground.Draw();
             _screen.Snap(name);
             Time.timeScale = time;
         }

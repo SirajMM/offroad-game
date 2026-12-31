@@ -37,7 +37,7 @@ namespace Offroad
         }
 
         private readonly DrivingDisplay _drive;
-        private readonly Image[] _faces = new Image[MovedButtons.Groups], _edges = new Image[MovedButtons.Groups];
+        private readonly Image[] _faces = new Image[MovedButtons.Groups], _edges = new Image[MovedButtons.Groups], _plates = new Image[MovedButtons.Groups];
         private readonly TMP_Text[] _names = new TMP_Text[MovedButtons.Groups];
         private readonly TMP_Text _say;
         private readonly Press _usual, _done;
@@ -58,7 +58,8 @@ namespace Offroad
                 _faces[i] = Ui.Draw(Inside, Shape.Panel, Look.Held, "Move " + (ButtonGroup)i);
                 _faces[i].raycastTarget = true;
                 _edges[i] = Ui.Draw(_faces[i].transform, Shape.Edge, Look.Text);
-                _names[i] = Ui.Head(_faces[i].transform, Texts.GroupNames[i], Look.Small, Look.Text, TextAlignmentOptions.Capline);
+                _plates[i] = Ui.Draw(_faces[i].transform, Shape.Panel, Look.Ground, "Name plate"); // else it cannot be read over the signs of the buttons
+                _names[i] = Ui.Head(_plates[i].transform, Texts.GroupNames[i], Look.Small, Look.Text, TextAlignmentOptions.Capline);
                 var handle = _faces[i].gameObject.AddComponent<Handle>();
                 handle.Down = () => Take(group);
                 handle.Moved = by => Move(group, by / Area.Scale);
@@ -107,6 +108,7 @@ namespace Offroad
                 Rect at = _drive.Bounds(i);
                 Ui.At(_faces[i], at.x - 3f, at.y - 3f, at.width + 6f, at.height + 6f);
                 _names[i].fontSize = Look.Small * text;
+                Ui.At(_plates[i], (at.width + 6f - 96f * text) * 0.5f, (at.height + 6f - 26f * text) * 0.5f, 96f * text, 26f * text);
             }
             _say.fontSize = Look.Small * text;
             Ui.At(_say, middle - 170f, high * 0.36f - 34f, 340f, 24f);
@@ -118,6 +120,9 @@ namespace Offroad
         private void Paint()
         {
             bool free = _drive.Free;
+            string say = free ? Texts.MoveHow : Texts.NoRoom;
+            if (_say.text != say) _say.text = say;
+            _say.color = free ? Look.Text : Look.Danger;
             for (int i = 0; i < _faces.Length; i++)
             {
                 Color edge = i != _held ? Look.Text : free ? Look.Signal : Look.Danger;
