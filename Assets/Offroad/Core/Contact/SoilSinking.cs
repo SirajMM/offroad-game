@@ -8,8 +8,8 @@ namespace Offroad.Core
     /// </summary>
     public static class SoilSinking
     {
-        private const float Near = 1e-6f; // m; the spring makes a few newtons of it
-        private const int Most = 40;
+        private const float Near = 1e-5f; // m: a hundredth of a millimetre, for which the stiffest spring and damper give 30 N on a wheel that carries 20,000
+        private const int Most = 20;
 
         /// <summary>The same rule as <see cref="TyreModel.StepSink(TyreConfig, Wheel, float, float)"/>, which it equals when the spring does not answer.</summary>
         /// <param name="still">What would press on the wheel if it sank no further in this step, N.</param>
@@ -26,19 +26,19 @@ namespace Offroad.Core
                 return Mathx.Clamp(was + (target - was) * share + digs, 0f, most);
             }
 
-            if (!(answer > 0f)) { w.Sink = Goes(was); return; }
-            // The deeper it is said to end, the less presses it there: one place fits. It lies between the ends, and closer in with every try.
-            float low = 0f, high = most, over = Goes(low) - low, under = Goes(high) - high, at = MathF.Min(was, most);
-            for (int i = 0; i < Most && over > 0f && under < 0f; i++)
+            // The deeper it is said to end, the less presses it there. So where it ends if the load of the old depth stayed is too far, and the old depth not far enough: the place that fits lies between
+            // them. Rolling on level ground they are one and the same, and nothing is left to look for.
+            float at = MathF.Min(was, most), off = Goes(at) - at, other = at + off;
+            if (!(answer > 0f) || MathF.Abs(off) < Near) { w.Sink = other; return; }
+            float across = Goes(other) - other;
+            for (int i = 0; i < Most && MathF.Abs(across) >= Near; i++)
             {
-                float off = Goes(at) - at;
-                if (MathF.Abs(off) < Near) break;
-                if (off > 0f) { low = at; over = off; under *= 0.5f; }
-                else { high = at; under = off; over *= 0.5f; }
-                if (high - low < Near) break;
-                at = low + (high - low) * over / (over - under);
+                float next = at + (other - at) * off / (off - across), left = Goes(next) - next;
+                if (left > 0f == across > 0f) off *= 0.5f; // the far end stayed: it counts for less, or it would creep
+                else (at, off) = (other, across);
+                (other, across) = (next, left);
             }
-            w.Sink = over > 0f ? under < 0f ? at : high : low;
+            w.Sink = other;
         }
     }
 }

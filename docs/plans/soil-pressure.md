@@ -134,7 +134,11 @@ The [drives over the roads](parts-and-roads.md) showed tyres 395/85 R20 sinking 
 
 **One case is left the other way round, and is right:** a wheel that has dug in ends at 0.8 of its radius, as today. There the higher tyre is deeper, 47 against 44 cm.
 
-**Cost:** 5.6 instead of 1.0 µs a step for six wheels, worked out without the game on a computer, because the place where both agree is searched for. That is dear for what it does and wants another look before it leaves the trial.
+**Cost:** 5.6 instead of 1.0 µs a step for six wheels at first, because the place where depth and spring agree was searched for between nothing and the end of the soft layer. **Now 0.7,** and 0.2 when a wheel rolls on as before: how deep
+it would go under the load of the old depth is the other end, so one try gives both ends and two or three more the place. Worked out without the game, on a computer.
+
+**Is it the same?** Not to the bit. In 1.8 million cases drawn by lot, with a load left on the wheel, at most 0.011 mm apart. For that the spring gives about 40 N on a wheel that carries 20,000. **Judged as not to be felt:** the load of a wheel changes by more than that
+with every step on level ground. Where nothing presses the wheel any more the rule itself jumps, and both ways stop at up to 0.18 mm from each other.
 
 **Backing out of deep mud depends on the truck's own track.** The test `soil-drive,winch` fails in one of its 18 checks since then: dug in at z 57, the truck does not back out any more (z 56.9; asked for 52). The correction is not
 what holds it:

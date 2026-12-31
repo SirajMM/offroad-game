@@ -26,11 +26,6 @@ namespace Offroad.Core
     /// </summary>
     public class SoilBed
     {
-        /// <summary>
-        /// What a second wheel in the same track adds: the depths go together as depth^this. Judgement: no usable figure was found, docs/plans/soil-pressure.md. 4 makes the second equal wheel 19 % deeper
-        /// and the third 32 %, between today's nothing and soil that gets no firmer at all.
-        /// </summary>
-        public const float Again = 4f;
         /// <summary>How high the lugs of the tyre are, m: a tyre of our size, docs/plans/soil-pressure.md. They hold on to the firm ground below only as far as they are in it.</summary>
         public const float Lugs = 0.025f;
         private const float Usual = 600f; // kN/m, up and down, at road pressure: docs/plans/tyre-contact.md
@@ -73,12 +68,21 @@ namespace Offroad.Core
         public float Sink(float load, float rut)
         {
             if (!(load > 0f)) return 0f;
-            int i = 1;
-            while (i < Steps && _carries[i] < load) i++;
+            int i = 1, last = Steps;
+            while (i < last)
+            {
+                int middle = (i + last) / 2;
+                if (_carries[middle] < load) i = middle + 1;
+                else last = middle;
+            }
             float part = Mathx.Clamp01((load - _carries[i - 1]) / (_carries[i] - _carries[i - 1]));
             float own = Mathx.Lerp(Depth(i - 1), Depth(i), part);
             if (!(rut > 0f)) return own;
-            return MathF.Pow(MathF.Pow(own, Again) + MathF.Pow(rut, Again), 1f / Again);
+            // The depths go together as depth^4. Judgement: no usable figure was found, docs/plans/soil-pressure.md. The second equal wheel goes 19 % deeper and the third 32 %, between today's nothing and
+            // soil that gets no firmer at all.
+            own *= own;
+            rut *= rut;
+            return MathF.Sqrt(MathF.Sqrt(own * own + rut * rut));
         }
 
         /// <summary>What the ground could carry with the wheel this deep in it, N.</summary>
