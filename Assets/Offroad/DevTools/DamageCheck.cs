@@ -127,6 +127,37 @@ namespace Offroad
             }
             check.Report("without its dampers the truck goes on swinging", swings[1] > 3f * swings[0], told + "between 0.8 and 1.8 s after 10 cm were let go");
 
+            // Tyres that give way, and solid axles: neither knows of broken springs and tyres, so these must do nothing there and not break either.
+            told = "";
+            bool deaf = true;
+            var hurt = new TruckHarm { Springs = One(0), Tyres = One(2) };
+            foreach (bool beams in new[] { false, true })
+            {
+                var places = new Vector3[2];
+                for (int k = 0; k < 2; k++)
+                {
+                    _truck.Damage.Repair();
+                    _truck.Damage.Harm = k == 0 ? default : hurt;
+                    _truck.GivingTyres = true;
+                    _truck.SolidAxles = beams;
+                    yield return Place(new Vector3(-50f, 0.3f, -20f));
+                    yield return Go(new DriverInput { Drive = 1f }, 0f, 5f);
+                    places[k] = _body.position;
+                }
+                // From 4 m, as above, where today's wheels break.
+                _truck.Damage.Repair();
+                yield return Place(new Vector3(-50f, 0.3f, 25f));
+                _body.position += Vector3.up * 4f;
+                Physics.SyncTransforms();
+                yield return Go(new DriverInput { Handbrake = true }, 0f, 4f);
+                float sum = 0f;
+                for (int i = 0; i < 6; i++) sum += _truck.Damage.Spring(i) + _truck.Damage.Tyre(i);
+                deaf &= Vector3.Distance(places[0], places[1]) < 0.005f && sum == 0f;
+                told += $"{(beams ? "solid axles" : "tyres that give way")}: {Vector3.Distance(places[0], places[1]) * 1000f:0.000} mm apart after 5 s, broken by a fall of 4 m {sum:0.00}; ";
+                _truck.SolidAxles = _truck.GivingTyres = false;
+            }
+            check.Report("with the other wheels on trial, springs and tyres neither break nor do anything", deaf, told);
+
             // Kept and given back, as a saved game would, and repaired.
             var was = new TruckHarm { Engine = 0.25f, Tyres = One(3) };
             _truck.Damage.Harm = JsonUtility.FromJson<TruckHarm>(JsonUtility.ToJson(was));

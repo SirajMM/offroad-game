@@ -69,6 +69,11 @@ namespace Offroad.Core
         private readonly SuspensionConfig[] _weak;
         private float _rest, _blow, _blowLeft;
 
+        /// <summary>
+        /// False while the wheels are not today's: springs and tyres then take no harm, and what they had before does nothing, for only a part of the simulation would feel it. It is kept.
+        /// </summary>
+        public bool WheelsBreak { get; set; } = true;
+
         /// <summary>K above the air.</summary>
         public float ClutchTemperature { get; private set; }
         /// <summary>The largest load on a wheel, N, blow, m/s, and engine speed, turns a minute, that it has seen. For tests and for setting the limits.</summary>
@@ -133,7 +138,7 @@ namespace Offroad.Core
             float harm = Between(_blow, SafeBlow, WorstBlow) - Between(before, SafeBlow, WorstBlow);
             if (place == KnockPlace.Front) Add(ref _harm.Engine, harm);
             if (place == KnockPlace.Below) Add(ref _harm.Gearbox, harm);
-            if (wheel >= 0 && wheel < _worst.Length) Add(ref _harm.Springs[wheel], harm);
+            if (WheelsBreak && wheel >= 0 && wheel < _worst.Length) Add(ref _harm.Springs[wheel], harm);
         }
 
         /// <summary>The engine breathed water while it ran: water cannot be pressed together, so its rods bend.</summary>
@@ -156,7 +161,7 @@ namespace Offroad.Core
             MostHeat = MathF.Max(MostHeat, ClutchTemperature);
             if (ClutchTemperature > SafeHeat) Add(ref _harm.Gearbox, (ClutchTemperature - SafeHeat) / WorstHeat * dt);
 
-            for (int i = 0; i < wheels.Length; i++)
+            for (int i = 0; WheelsBreak && i < wheels.Length; i++)
             {
                 // One blow is one peak, however many steps it lasts: only what is worse than before within it adds something.
                 float load = wheels[i].Grounded ? wheels[i].Load : 0f, before = _worst[i];
@@ -185,7 +190,7 @@ namespace Offroad.Core
         public SuspensionConfig Suspension(int wheel, SuspensionConfig whole)
         {
             float harm = _harm.Springs[wheel];
-            if (harm <= 0f) return whole;
+            if (harm <= 0f || !WheelsBreak) return whole;
             SuspensionConfig weak = _weak[wheel] ??= new SuspensionConfig();
             weak.Travel = whole.Travel;
             weak.AntiRoll = whole.AntiRoll;
@@ -199,13 +204,13 @@ namespace Offroad.Core
         }
 
         /// <summary>How far a bent rod turns a steered wheel to its own side, degrees.</summary>
-        public float Bent(int wheel) => (wheel % 2 == 0 ? -4f : 4f) * _harm.Springs[wheel];
+        public float Bent(int wheel) => !WheelsBreak ? 0f : (wheel % 2 == 0 ? -4f : 4f) * _harm.Springs[wheel];
 
         /// <summary>The tyre of one wheel with the air it has left, or null while it is whole. It turns as far for each metre as before, because its tread is as long.</summary>
         public TyreConfig Flat(int wheel)
         {
             float harm = _harm.Tyres[wheel];
-            if (harm <= 0f) return null;
+            if (harm <= 0f || !WheelsBreak) return null;
             TyreConfig flat = _flat[wheel] ??= _tyre.Copy();
             flat.Pressure = Mathx.Lerp(_tyre.Pressure, 0f, harm);
             flat.Stiffness = _tyre.Stiffness * (1f - 0.6f * harm);
@@ -220,7 +225,7 @@ namespace Offroad.Core
         public TyreConfig Low(int wheel)
         {
             float harm = _harm.Tyres[wheel];
-            if (harm <= 0f) return null;
+            if (harm <= 0f || !WheelsBreak) return null;
             TyreConfig low = _low[wheel] ??= _tyre.Copy();
             low.Radius = _tyre.Radius - 0.8f * RimDepth * harm * harm;
             return low;
