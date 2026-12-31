@@ -118,6 +118,8 @@ namespace Offroad
                     Alone(place.Name, parts);
                 }
             foreach (var (_, watch) in marks) watch.Dispose();
+            yield return Without();
+            yield return Same();
 
             foreach (CostPlace place in places)
             {
@@ -129,14 +131,86 @@ namespace Offroad
                     Debug.Log($"DRIVECHECK COST {one.Key}: {Text(one.Value)} µs for all six wheels");
             }
             check.Report("every place was measured", places.All(p => p.Whole.Count == Rounds && p.Whole.All(w => w > 0.0)), $"{places.Length} places, {Rounds} rounds");
-            check.Report("the parts of a step leave no garbage", _garbage == "", _garbage);
+            check.Report("the parts of a step leave no garbage", _garbage == "", _garbage == "" ? "none in the quietest of nine times" : _garbage);
             Object.Destroy(begins.gameObject);
             Time.timeScale = 1f;
         }
 
+        /// <summary>What the other scripts of a step cost: the same stretch without each of them.</summary>
+        private static IEnumerator Without()
+        {
+            var ends = Object.FindFirstObjectByType<StepBegins>();
+            var with = new List<double>();
+            var others = new List<(string Name, Behaviour Part, List<double> Cost)>();
+            foreach (MonoBehaviour part in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
+                if (part.enabled && part.GetType().Namespace == "Offroad" && !(part is TruckController) && !(part is StepBegins) && !(part is StepEnds)
+                    && part.GetType().GetMethod("FixedUpdate", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public) != null)
+                    others.Add((part.GetType().Name, part, new List<double>()));
+            _truck.MoveTo(new Vector3(-50f, 0.3f, -30f), 0f);
+            for (int round = 0; round < Rounds; round++)
+                for (int k = -1; k < others.Count; k++)
+                {
+                    if (k >= 0) others[k].Part.enabled = false;
+                    ends.Scripts.Clear();
+                    for (int i = 0; i < 400; i++) { _truck.Input = new DriverInput { Handbrake = true }; yield return new WaitForFixedUpdate(); }
+                    (k < 0 ? with : others[k].Cost).Add(Middle(ends.Scripts));
+                    if (k >= 0) others[k].Part.enabled = true;
+                }
+            Debug.Log($"DRIVECHECK COST all scripts, standing on the field: {Text(with)} µs a step");
+            foreach (var (name, _, cost) in others) Debug.Log($"DRIVECHECK COST without {name}: {Middle(cost) - Middle(with):+0.0;-0.0} µs");
+        }
+
+        /// <summary>Fingerprints of what the parts of a step work out, to compare two states of the code: they may cost less and must give the same.</summary>
+        private static IEnumerator Same()
+        {
+            uint heights = 2166136261, grounds = 2166136261, ruts = 2166136261, picture = 2166136261;
+            void Mix(ref uint sum, float value) => sum = unchecked((sum ^ (uint)BitConverter.SingleToInt32Bits(value)) * 16777619);
+            void Look(float x, float z)
+            {
+                Mix(ref heights, _land.Height(x, z));
+                Surface s = _land.SurfaceAt(x, z);
+                Mix(ref grounds, s.Grip);
+                Mix(ref grounds, s.SinkDepth);
+            }
+            for (float z = _land.MinZ - 3f; z < _land.MaxZ + 3f; z += 2.37f)
+                for (float x = _land.MinX - 3f; x < _land.MaxX + 3f; x += 2.11f) Look(x, z);
+            foreach (Route road in _land.Routes)
+                for (float a = 0f; a < road.Length; a += 0.7f)
+                {
+                    road.Sample(a, out float x, out _, out float z, out _, out _);
+                    for (float off = -6f; off <= 6f; off += 0.6f) Look(x + off, z + off * 0.3f);
+                }
+
+            // Wheels through a mud of its own, crosswise and along its edge too.
+            MudField old = Object.FindFirstObjectByType<MudField>();
+            MudField mud = MudField.Create("Mud to compare", new Vector3(400f, 0f, 400f), 12f, 20f, old.GetComponentInChildren<MeshRenderer>().sharedMaterial, old.GetComponent<SurfaceZone>().surface);
+            var field = new RutField(12f, 20f, 0.1f);
+            float heading = 0f, px = 0f, pz = -8f;
+            for (int i = 0; i < 1500; i++)
+            {
+                heading += 0.004f * Mathf.Sin(i * 0.013f);
+                px += Mathf.Sin(heading) * 0.04f;
+                pz += Mathf.Cos(heading) * 0.04f;
+                if (Mathf.Abs(px) > 6.2f || Mathf.Abs(pz) > 10.2f) { px *= -0.5f; pz *= -0.9f; heading += 1.1f; }
+                float sink = 0.2f + 0.2f * Mathf.Sin(i * 0.01f);
+                mud.Press(new Vector3(400f + px, 0f, 400f + pz), new Vector3(Mathf.Sin(heading), 0f, Mathf.Cos(heading)), sink, 0.55f, 0.4f);
+                field.Press(px + 6f, pz + 10f, Mathf.Sin(heading), Mathf.Cos(heading), sink, 0.55f, 0.4f);
+                if (i % 300 == 299) yield return new WaitForSecondsRealtime(0.15f); // the picture is made between two steps
+            }
+            yield return new WaitForSecondsRealtime(0.3f);
+            foreach (float height in field.Heights) Mix(ref ruts, height);
+            foreach (MeshFilter piece in mud.GetComponentsInChildren<MeshFilter>())
+            {
+                foreach (Vector3 v in piece.sharedMesh.vertices) Mix(ref picture, v.y);
+                foreach (Vector3 n in piece.sharedMesh.normals) { Mix(ref picture, n.x); Mix(ref picture, n.z); }
+            }
+            foreach (Color32 c in ((Texture2D)mud.GetComponentInChildren<MeshRenderer>().sharedMaterial.GetTexture("_MudMask")).GetPixels32()) picture = unchecked((picture ^ (uint)(c.r | c.g << 8 | c.b << 16 | c.a << 24)) * 16777619);
+            Object.Destroy(mud.gameObject);
+            Debug.Log($"DRIVECHECK COST the same: heights of the land {heights:x8}, grounds {grounds:x8}, ruts {ruts:x8}, picture of the mud {picture:x8}");
+        }
+
         private const string Nothing = "nothing, the measurement itself";
         private static string _garbage;
-        private static long _own;
 
         private static void Add(Dictionary<string, List<double>> to, string key, double value)
         {
@@ -210,17 +284,17 @@ namespace Offroad
                 var each = new List<double>();
                 using (var garbage = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC.Alloc", 1, ProfilerRecorderOptions.Default | ProfilerRecorderOptions.CollectOnlyOnCurrentThread))
                 {
-                    long before = garbage.CurrentValue;
+                    long least = long.MaxValue; // other threads ask for memory now and then, these parts would in every block
                     for (int block = 0; block < 9; block++)
                     {
+                        long before = garbage.CurrentValue;
                         long start = Stopwatch.GetTimestamp();
                         for (int k = 0; k < times; k++) work();
                         long ticks = Stopwatch.GetTimestamp() - start;
+                        least = Math.Min(least, garbage.CurrentValue - before);
                         each.Add(ticks * 1e6 / Stopwatch.Frequency / times);
                     }
-                    long asked = garbage.CurrentValue - before;
-                    if (name == Nothing) _own = asked; // what the measurement itself asks for
-                    else if (asked > _own) _garbage += $"{place}, {name}: {asked - _own}; ";
+                    if (least > 0) _garbage += $"{place}, {name}: {least}; ";
                 }
                 Add(parts, $"{place} / {name}", Middle(each));
             }
@@ -263,7 +337,14 @@ namespace Offroad
                     _body.AddForceAtPosition(ahead * (sign * 0.001f), contacts[i].Point + t.up * 0.3f);
                 }
             });
-            Time1("pressing the mud", 20, () => { for (int i = 0; i < count; i++) if (contacts[i].Mud != null) contacts[i].Mud.Press(contacts[i].Point, contacts[i].Forward, wheels[i].Sink, tyre.Radius, tyre.Width); });
+            if (contacts[0].Mud == null) return;
+            // The wheels go on by 4 cm each time, as in a step at 4 m/s, over the same 8 m to and fro.
+            var field = new RutField(12f, 40f, 0.1f);
+            int way = 0;
+            float Next() => 0.04f * Mathf.PingPong(way++, 200f);
+            Time1("pressing the mud", 20, () => { float on = Next(); for (int i = 0; i < count; i++) if (contacts[i].Mud != null) contacts[i].Mud.Press(contacts[i].Point - ahead * on, contacts[i].Forward, 0.15f, tyre.Radius, tyre.Width); });
+            way = 0;
+            Time1("of it the heights, without the picture", 20, () => { float on = Next(); for (int i = 0; i < count; i++) field.Press(5f + i % 2 * 2f, 15f + mounts[i].z - on, 0f, 1f, 0.15f, tyre.Radius, tyre.Width); });
         }
     }
 }
