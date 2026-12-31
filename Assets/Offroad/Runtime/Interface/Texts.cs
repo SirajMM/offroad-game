@@ -133,6 +133,7 @@ namespace Offroad
         public const string DayTime = "Time of day", DayTimeNote = "On trial. With headlights";
         public const string ForestLook = "Forest and ground", ForestNote = "On trial. New: plants, trees, wet roads. May run slowly";
         public const string Ruts = "Ruts", RutsNote = "On trial. On soft ground everywhere";
+        public const string Vibration = "Vibration", VibrationNote = "On trial, phones. Blows, winch, spinning";
         public const string SoundWhole = "All sound", SoundWholeNote = "On trial. The phone's own is above it";
         public const string SoundTruck = "Truck", SoundTruckNote = "Engine, gears, tyres, winch, trailer";
         public const string SoundAround = "Surroundings", SoundAroundNote = "Wind, forest, rain";

@@ -460,3 +460,7 @@ The truck has to know its parts before `GameSave` starts, so the save is looked 
 | Packing in slices over several frames | No other thread, but the ground changes between two slices, so it needs the copy as well |
 
 Price: ruts can be up to 30 s older than the truck after a crash. A wheel remembers itself how deep it stands, so the truck does not jump.
+
+## 51. The phone vibrates by what its system has for buttons, not by a motor of our own timing
+
+**On trial, switched off.** 31 December 2026, for B9. No permission, the player's setting for the whole phone counts, and three strengths are enough to tell a stone from a rock. [The ways compared](plans/vibration.md#ways-compared).
