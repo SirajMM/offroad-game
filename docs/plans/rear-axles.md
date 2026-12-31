@@ -141,12 +141,13 @@ allowed. If 20 were not enough, the rest would swing out in the first steps; mor
 | In the editor | Today | Tyres that give way | Alone | As a pair |
 |---|---|---|---|---|
 | Time on average / at most, until 31 December | 1.5 / 8 ms | 63 / 410 ms | 217 / 1,347 ms | **437 / 2,694 ms** |
-| Since then | 1.5 / 7 ms | 23 / 99 ms | 67 / 249 ms | **115 / 674 ms** |
-| Places refused, of 60 | 3 | 1 | 0 | 0 |
+| Since then, commit 632ee74 | 1.3 / 6 ms | 22 / 99 ms | 72 / 408 ms | **110 / 585 ms** |
+| Places refused, of 60 | 3 | 1, since then 0 | 0 | 0 |
 | Moved in the second after, at most | 12 cm | 7 cm | 8 cm | 5 cm |
 
 It was made cheaper by beginning each search for rest where the last one ended, instead of over the whole travel of the spring: the body moves by millimetres between two tries. Any place to begin leads to the same rest, within a tenth of a millimetre (tested without Unity: the
-ground is asked 70 times instead of 406). The longest is still a stop one sees: [D54](../technical-debt.md).
+ground is asked 70 times instead of 406). The figures are from the whole part `rear-pair`. `rear-pair-down` alone begins
+in another state of the truck and fails its limit of 5 cm in the second after: 5.15 cm, and 5.18 on `main` before this change. The limit stays; what differs is not known. The longest is still a stop one sees: [D54](../technical-debt.md).
 
 ### A second truck
 
