@@ -142,6 +142,7 @@ allowed. If 20 were not enough, the rest would swing out in the first steps; mor
 |---|---|---|---|---|
 | Time on average / at most, until 31 December | 1.5 / 8 ms | 63 / 410 ms | 217 / 1,347 ms | **437 / 2,694 ms** |
 | Since then, commit 632ee74 | 1.3 / 6 ms | 22 / 99 ms | 72 / 408 ms | **110 / 585 ms** |
+| Since 1 January 2027, the same places by themselves (`rear-pair-again`) | not changed | 17.6 / 75 ms | 45 / 177 ms | **72 / 450 ms** |
 | Places refused, of 60 | 3 | 1, since then 0 | 0 | 0 |
 | Moved in the second after, at most | 12 cm | 7 cm | 8 cm | 5 cm |
 

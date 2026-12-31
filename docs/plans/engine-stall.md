@@ -84,6 +84,9 @@ Since 1 January 2027, `TruckController.Fuel`.
 
 So the weight of the fuel is **a small thing**: 2.6 % of the empty truck, up to 6 % on one wheel, 0.6 degrees until it tips, and all of that only after some 1,000 km. Running dry is what a player would notice.
 
+**In the game** (part `fuel`, 1 January 2027): each wheel carries what was worked out by hand, at most 0.3 % off, empty and loaded, with 0, 125 and 250 kg of fuel gone. From 30 km/h an empty tank stops the truck after 16 s and 79 m; on the hill it stands
+and stays. After a restart it weighs the same to the bit (`save-fuel`). The scripted drive with a tank that is filled before each step is today's to the bit (`fuelled-vehicle`).
+
 **Out of fuel, worked out without Unity** (`FuelTests`): standing or in neutral the engine stands after 1.3 s. From 54 km/h with the pedal down on gravel the truck rolls 186 m, held back by the engine through the gears as with the pedal up (189 m); in neutral 473 m, by hand 454. Up 20 %
 the engine stands after 3 s and the brake holds the truck.
 

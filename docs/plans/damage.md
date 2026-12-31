@@ -69,6 +69,20 @@ One wheel with a sixth of 12.4 t rolls over it at 3, 10, 20 and 30 km/h, without
 
 Of stones this wide, those from 19 cm cut a tyre with little air, and from 21 cm one with road pressure. The figures jump by some per cent from one speed to the next, because the tyre feels the ground at 45 points and a stone falls between them now more, now less.
 
+In the game, part `damage`, 1 January 2027, empty truck, 9.5 t:
+
+| | Tyres that give way | Solid axles |
+|---|---|---|
+| Humps of 15 cm at 11 km/h | 56 % of the way to the rim, nothing cut | the same |
+| Stone 25 cm high under the left wheels at 11 km/h | 117 %, worst tyre 21 % cut, right side whole | 118 %, 22 % |
+| Fall of 4 m on level ground | 113 %, worst tyre 15 % cut | the same |
+| Front tyre flat: its middle, once the truck stands | 2.5 cm lower | 2.5 cm lower |
+| 9 s flat out, front tyre flat | 3.4 m to that side, 3.8 m less far | 3.5 m, 3.9 m |
+
+- **It pulls to its side far more than on today's wheels,** 3.4 m against 0.4 m. Here it keeps nearly its whole load, 19.5 of 21.5 kN, and rolls hard under it. Today's flat wheel gets 18 cm smaller, so its spring should press it less; that load was not measured. How hard a flat tyre rolls is judgement on both.
+- **It swings longer.** Dropped from 1.8 m, the load of the front wheel is calm to 0.1 kN about 8 s later on whole tyres, and 12 to 14 s later with a flat one. It does come to rest. Whether a real truck swings that long is not known.
+- **A fall of 4 m cuts tyres less than today's wheels say,** 15 % against 100 %: the force there is worked out from the load alone.
+
 ## Ways compared
 
 | Way | Judgement |

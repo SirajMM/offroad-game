@@ -59,6 +59,7 @@ Newest first. Tags in brackets.
   No prices. A line in the settings of development builds; switching it off repairs all. [What breaks when](docs/plans/damage.md).
 - **Tyres that give way can be cut,** on trial with damage: when a stone or the ground presses one in as far as its rim, sooner with little air. It then stands lower and drives as a flat one.
   Springs do not break there yet. [How](docs/plans/damage.md#tyres-that-give-way).
+- **Setting the truck down takes a quarter to a third less time** with the tyres and axles on trial, and it stands the same to the bit. In the editor, not on a phone.
 - **Water on trial is truer** (A16): rear wheels run in the wake of the front ones, water goes along with the truck, the cab fills, and the place of the air intake is data. There is still no water in the game.
   [What is missing](docs/plans/water.md).
 - **Differentials can be tried** in the settings of development builds: today's, plates, or torque sensing with a middle differential.
