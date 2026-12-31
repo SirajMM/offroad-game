@@ -47,9 +47,9 @@ namespace Offroad
             yield return Go(job.To, 0.5f);
             yield return Shot("whole-2-half-way");
             Vector3 place = _screens.truck.transform.position;
-            byte[] tracks = Find<RouteRuts>().Store.Write();
             float cargo = Work.Delivery.State.Condition;
             yield return Tap("Pause");
+            byte[] tracks = Find<RouteRuts>().Store.Write(); // not before: the truck may still roll a little and press them
             yield return Tap(Texts.Leave);
             yield return Load();
             yield return Use(_width, _height, _edge);
