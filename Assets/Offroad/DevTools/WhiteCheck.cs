@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using Offroad.Trial;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
@@ -34,30 +35,66 @@ namespace Offroad
             float all = white[0];
             GroundLook ground = Object.FindFirstObjectByType<GroundLook>();
             check.Report("the new truck, the new ground and the night are there", Object.FindFirstObjectByType<TruckRig>() != null && ground != null && ground.Shown != GroundPart.None && Shader.GetGlobalVector("_LampWay").w > 0f, "");
-            if (all > Most) yield return Whose(all);
-            if (all > Most) // what is it? Only asked when there is something to ask
-                foreach (Option one in Looks)
-                {
-                    yield return Look(one, usual, folder, white);
-                    Debug.Log($"DRIVECHECK white without {one}: {white[0] * 100f:0.00} %");
-                }
+            yield return Points("as it is", null);
+            check.Report("no point before the glow is too bright or not a number", _bad == 0, _worst);
+            if (_bad > 0) yield return Whose();
             check.Report("nothing glares at night with everything on trial at once", all <= Most, $"{all * 100f:0.00} % of the picture is white");
         }
 
-        /// <summary>Hides what is drawn with one material after the other, and names those without which the picture is whole.</summary>
-        private static IEnumerator Whose(float all)
+        private const float TooBright = 12f; // the sun on white paint gives about 3
+        private static int _bad;
+        private static Vector2Int _at;
+        private static string _worst;
+
+        /// <summary>The picture of the game's own camera before the glow, as numbers: how many points are too bright or no number, and where the worst is.</summary>
+        private static IEnumerator Points(string name, Texture2D keep)
         {
-            var share = new float[1];
-            foreach (var group in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.InstanceID).Where(r => r.enabled && r.sharedMaterial != null).GroupBy(r => (r.sharedMaterial, r.name)).ToArray())
+            yield return new WaitForEndOfFrame();
+            Camera view = Camera.main;
+            var pipeline = (UniversalRenderPipelineAsset)UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline;
+            UniversalAdditionalCameraData data = view.GetUniversalAdditionalCameraData();
+            bool glow = data.renderPostProcessing;
+            var target = new RenderTexture(Screen.width, Screen.height, 24, RenderTextureFormat.ARGBHalf) { antiAliasing = pipeline.msaaSampleCount };
+            Texture2D copy = keep != null ? keep : new Texture2D(target.width, target.height, TextureFormat.RGBAHalf, false);
+            data.renderPostProcessing = false;
+            view.targetTexture = target;
+            view.Render();
+            RenderTexture.active = target;
+            copy.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);
+            RenderTexture.active = null;
+            view.targetTexture = null;
+            data.renderPostProcessing = glow;
+            (_bad, _at) = (0, new Vector2Int(-1, -1));
+            int none = 0, endless = 0;
+            float most = 0f;
+            var all = copy.GetPixelData<ushort>(0);
+            for (int i = 0; i < all.Length; i += 4)
+            {
+                float v = 0f;
+                for (int c = 0; c < 3; c++) { float one = Mathf.HalfToFloat(all[i + c]); if (float.IsNaN(one) || one > v) v = one; if (float.IsNaN(one)) break; }
+                if (v <= TooBright) continue;
+                _bad++;
+                if (float.IsNaN(v)) none++; else if (float.IsInfinity(v)) endless++; else most = Mathf.Max(most, v);
+                if (_at.x < 0) _at = new Vector2Int(i / 4 % target.width, i / 4 / target.width);
+            }
+            string what = "";
+            if (_at.x >= 0 && Physics.Raycast(view.ViewportPointToRay(new Vector3((_at.x + 0.5f) / target.width, (_at.y + 0.5f) / target.height)), out RaycastHit hit, 2000f)) what = $", near {hit.collider.name} {hit.distance:0} m away";
+            _worst = $"{_bad} points, {none} not a number, {endless} endless, the brightest of the others {most:0}; the first at {_at.x},{_at.y}{what}; {pipeline.msaaSampleCount} samples";
+            Debug.Log($"DRIVECHECK white, before the glow, {name}: {_worst}");
+            if (keep == null) Object.Destroy(copy);
+            target.Release();
+        }
+
+        /// <summary>Hides one thing after the other, and names those without which there are fewer such points.</summary>
+        private static IEnumerator Whose()
+        {
+            int all = _bad;
+            foreach (var group in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.InstanceID).Where(r => r.enabled && !r.forceRenderingOff && r.isVisible && r.sharedMaterial != null).GroupBy(r => (r.sharedMaterial, r.name)).ToArray())
             {
                 foreach (Renderer r in group) r.forceRenderingOff = true;
-                yield return null;
-                yield return new WaitForEndOfFrame();
-                Texture2D seen = ScreenCapture.CaptureScreenshotAsTexture();
-                share[0] = White(seen);
-                Object.Destroy(seen);
+                yield return Points($"without {group.Count()} {group.Key.name} with {group.Key.sharedMaterial.name} ({group.Key.sharedMaterial.shader.name})", null);
                 foreach (Renderer r in group) r.forceRenderingOff = false;
-                if (share[0] < all * 0.8f) Debug.Log($"DRIVECHECK white without what is drawn as {group.Key.name} with {group.Key.sharedMaterial.name} ({group.Key.sharedMaterial.shader.name}), {group.Count()}: {share[0] * 100f:0.00} %");
+                if (_bad < all) Debug.Log($"DRIVECHECK white: FEWER without {group.Key.name}, {group.Key.sharedMaterial.shader.name}: {_bad} of {all}");
             }
         }
 
