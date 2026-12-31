@@ -160,19 +160,24 @@ namespace Offroad
         private static IEnumerator Ditch()
         {
             string line = "";
-            float carried = 0f;
+            float carried = 0f, shifted = 0f;
             _truck.SetLoad(Logs);
             for (int way = 0; way < 4; way++)
             {
                 Choose(_truck, way);
                 // Its edge just behind the middle axle, so that the last wheels do not touch it however low they hang.
                 Block(High + new Vector3(0f, 0f, 10f - 1.65f), new Vector3(20f, 1f, 20f), Quaternion.identity, "asphalt");
-                yield return Stand(High + Vector3.up * 0.5f, 0f, 8f);
+                Physics.SyncTransforms();
+                _truck.MoveTo(High + Vector3.up * 0.5f, 0f);
+                _body.position = _truck.transform.position = High + Vector3.up * 0.55f; // no fall, or it hops forward until the last wheels lean on the edge
+                Physics.SyncTransforms();
+                yield return Wait(8f);
+                shifted = Mathf.Max(shifted, Mathf.Abs(_body.position.z - High.z));
                 if (way == 3) carried = Axle(1) / Mathf.Max(1f, Axle(0) + Axle(1) + Axle(2));
                 line += $"{Names[way]} {Axle(0) / 1000f:0.0} {Axle(1) / 1000f:0.0} {Axle(2) / 1000f:0.0}, a wheel {_truck.WheelState(2).Load / 1000f:0.0}, nose {Mathf.Asin(_truck.transform.forward.y) * Mathf.Rad2Deg:0.0} degrees up; ";
                 Clear();
             }
-            _check.Report("the last axle hangs over a ditch: the middle one carries for both", carried > 0.6f && carried < 0.85f, $"kN, front middle last: {line}");
+            _check.Report("the last axle hangs over a ditch: the middle one carries for both", carried > 0.6f && carried < 0.85f && shifted < 0.15f, $"kN, front middle last: {line}moved at most {shifted * 100f:0} cm along");
 
             line = "";
             bool over = true;
