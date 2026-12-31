@@ -136,7 +136,7 @@ namespace Offroad
         public const string NewLooks = "All new looks", NewLooksNote = "On trial. Truck, forest, echo. Drives the same";
         public const string Places = "Places of the buttons", PlacesNote = "On trial. Drag them to your thumbs", MoveHow = "DRAG A GROUP TO WHERE YOUR THUMB IS", NoRoom = "NO ROOM THERE, IT GOES BACK", UsualPlaces = "USUAL", Done = "DONE";
         public const string Vibration = "Vibration", VibrationNote = "On trial, phones. Blows, winch, spinning";
-        public const string SoundWhole = "All sound", SoundWholeNote = "On trial. The phone's own is above it";
+        public const string SoundWhole = "All sound", SoundWholeNote = "On trial. Everything in the game";
         public const string SoundTruck = "Truck", SoundTruckNote = "Engine, gears, tyres, winch, trailer";
         public const string SoundAround = "Surroundings", SoundAroundNote = "Wind, forest, rain";
         public const string SoundButtons = "Buttons", SoundButtonsNote = "A tick in menus when you press";
