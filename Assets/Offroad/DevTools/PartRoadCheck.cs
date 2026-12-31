@@ -25,6 +25,7 @@ namespace Offroad
             public string[] Parts = Array.Empty<string>();
             public float Load = 2905f; // the logs of the first jobs
             public bool Rear, NoLock, HardTyres, Soils; // on trial: soils that were measured, which know how large a tyre is
+            public float Air; // bar; 0: what the driver would set for that ground
             public int Differentials, Tyres; // as the settings count them: plates, sensing; giving way, and on solid axles
         }
 
@@ -51,6 +52,13 @@ namespace Offroad
             new PartRig { Name = "soils 2.4 bar", Soils = true, HardTyres = true },
             new PartRig { Name = "soils large tyres", Soils = true, Parts = new[] { Large } },
         };
+
+        // "soils": what letting air out is worth in measured soils, for today's tyre and the large one.
+        private static readonly PartRig[] Airs = new[] { 3.2f, 2.4f, 1f }.SelectMany(bar => new[]
+        {
+            new PartRig { Name = $"soils {bar.ToString("0.0", CultureInfo.InvariantCulture)} bar", Soils = true, Air = bar },
+            new PartRig { Name = $"soils {bar.ToString("0.0", CultureInfo.InvariantCulture)} bar large tyres", Soils = true, Air = bar, Parts = new[] { Large } },
+        }).ToArray();
 
         /// <summary>A way to drive: a line, how fast at most, and what a driver would set springs and air to there.</summary>
         private class RoadLine
@@ -99,7 +107,9 @@ namespace Offroad
             Time.timeScale = 50f;
 
             var ways = new List<RoadLine>();
+            PartRig[] tries = which == "soils" ? Airs : Tries;
             if (which == "field") ways.AddRange(Field());
+            else if (which == "soils") { ways.AddRange(Field().Take(2)); ways.Add(Road(_land.Routes[0], false)); ways.Add(Road(_land.Routes[3], false)); }
             else
             {
                 int road = Array.IndexOf(new[] { "forest", "canyon", "ridge", "sand" }, which);
@@ -110,11 +120,11 @@ namespace Offroad
             foreach (RoadLine way in ways)
             {
                 RoadRide first = default, again = default;
-                foreach (PartRig with in Tries.Where(t => way.Soft || !t.Soils).Append(null))
+                foreach (PartRig with in tries.Where(t => way.Soft || !t.Soils).Append(null))
                 {
                     RoadRide drive = default;
-                    yield return Over(way, with ?? Tries[0], d => drive = d);
-                    if (with == Tries[0]) first = drive;
+                    yield return Over(way, with ?? tries[0], d => drive = d);
+                    if (with == tries[0]) first = drive;
                     if (with == null) { again = drive; break; }
                     Write(way, with.Name, drive);
                 }
@@ -215,6 +225,7 @@ namespace Offroad
             truck.Differentials = DrivelineSpec.OnTrial(with.Differentials, truck.axles.Length);
             truck.GetComponent<TruckSetup>().Use(way.Setup);
             if (with.HardTyres) truck.tyre.Pressure = SuspensionPreset.All[0].Pressure;
+            if (with.Air > 0f) truck.tyre.Pressure = with.Air;
             truck.SetLoad(with.Load);
             built(truck);
         }
