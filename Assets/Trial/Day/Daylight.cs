@@ -17,6 +17,7 @@ namespace Offroad.Trial
         private static readonly Vector3 Lamp = new Vector3(0.95f, 0.80f, 3.62f);
         private static readonly Color Bulb = new Color(1f, 0.90f, 0.74f); // halogen, about 3200 K against daylight, as the eye sees it at night
         private const float Dip = 0.6f; // degrees
+        private static readonly Vector4 Usual = new Vector4(0.18f, 0.145f, 0.095f); // haze towards the sun by day, as GroundLook sets it
         private const float Strength = 2000f;
 
         public TruckController truck;
@@ -75,6 +76,10 @@ namespace Offroad.Trial
         private void OnDestroy()
         {
             if (_sun != null) Show(DayTime.Day, false);
+            // When the whole scene goes, its sun may be gone before this. What every shader reads stays, so it is put back either way.
+            foreach (int id in new[] { DialAt, LampWay, DayHaze }) Shader.SetGlobalVector(id, Vector4.zero);
+            foreach (int id in new[] { RainNow, RainMist }) Shader.SetGlobalFloat(id, 0f);
+            Shader.SetGlobalVector(SunHaze, Usual);
             Destroy(_other);
             if (_fall != null) Destroy(_fall.gameObject);
         }
@@ -91,7 +96,7 @@ namespace Offroad.Trial
                 Light(_sunTurn, _sunColour, _sunStrength, _skyColour, _sides, _ground, _fog, _mirror);
                 RenderSettings.skybox = _today;
                 Shader.SetGlobalVector(DayHaze, Vector4.zero);
-                Shader.SetGlobalVector(SunHaze, new Vector4(0.18f, 0.145f, 0.095f));
+                Shader.SetGlobalVector(SunHaze, Usual);
             }
             else if (time == DayTime.Evening)
             {

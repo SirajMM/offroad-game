@@ -486,6 +486,8 @@ namespace Offroad.Trial
 
         private void OnDestroy()
         {
+            // What every shader reads outlives the scene, and the next one may be another map or without the new forest.
+            foreach (int id in new[] { AirId, ForestId, MistId }) Shader.SetGlobalVector(id, Vector4.zero);
             _clods?.Dispose();
             _rocks?.Debris.Dispose();
             _floor?.Floor.Dispose();

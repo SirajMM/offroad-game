@@ -4,6 +4,7 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **Fixed, on trial: the haze of the new forest, of the evening and of rain does not stay behind** when the game goes on in another place, such as the large map.
 - **Fixed: what is on trial cannot act in a release,** also when an earlier development build stored the choice. Loose cargo and the bent winch cable would have. An option counts as on trial until it is written down as released.
 - **Fixed, garage on trial: switching it on or off with a full storage loses nothing.** The place was built anew from the last save that had worked. Now it stays as it is, and the player reads why.
 - **New ground, on trial: roads begin on the field without a line.** The last metres of the field are painted as the land behind it. [What made the line](docs/results/2026-12-31-road-ends-places-and-cab.md).
