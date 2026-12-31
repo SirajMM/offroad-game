@@ -4,6 +4,7 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **Fixed, garage on trial: switching it on or off with a full storage loses nothing.** The place was built anew from the last save that had worked. Now it stays as it is, and the player reads why.
 - **New ground, on trial: roads begin on the field without a line.** The last metres of the field are painted as the land behind it. [What made the line](docs/results/2026-12-31-road-ends-places-and-cab.md).
 - **New ground, on trial: huts, logs, drums, crates and boards of the loading places** in a design of our own, with a lamp and a lit window in the evening. They stand where they stood, and what one bumps into is the same.
 - **The truck on trial:** a fuel gauge while the tank on trial is switched on, light in the cab that comes in through the panes, and far steps that begin where they are not seen to change.

@@ -104,7 +104,7 @@ namespace Offroad
         /// <summary>In the order of <see cref="Core.TruckFigure"/>, with the unit of each value.</summary>
         public static readonly string[] FigureNames = { "Truck, empty", "Most torque", "Clutch carries", "Highest speed", "Axle ratio", "Low range", "Diameter", "Width", "Wheel inertia", "Pulls", "Brake holds", "Free speed", "Cable" },
             FigureUnits = { "{0:0} kg", "{0:0} N m", "{0:0} N m", "{0:0} rpm", "{0:0.00} : 1", "{0:0.00} : 1", "{0:0.00} m", "{0:0.00} m", "{0:0} kg m²", "{0:0} kN", "{0:0} kN", "{0:0.00} m/s", "{0:0} m" };
-        public const string GarageOld = "The truck does not have its saved parts yet. Open the garage again.", GarageNo = "Not possible: {0}.";
+        public const string GarageOld = "The truck does not have its saved parts yet. Open the garage again.", GarageNo = "Not possible: {0}.", GarageStays = "Your progress could not be saved, so the truck stays as it is. Is the storage full?";
 
         // Settings
         public const string Controls = "CONTROLS", Picture = "PICTURE", Reading = "READING", TrialTruck = "TRUCK", TrialPlace = "PLACE", TrialLoad = "LOADS";

@@ -91,11 +91,15 @@ namespace Offroad
         }
 
         /// <summary>For a truck that is <see cref="Stale"/>: saves everything else, so that the scene can be built again.</summary>
+        /// <returns>Null when it is on the disk. Else why not, for the player; building again would then lose what was not saved.</returns>
         public string Renew()
         {
             string why = Blocked();
-            if (why == null) save.SaveNow();
-            return why;
+            if (why != null) return why;
+            why = save.Leave();
+            if (why == null) return null;
+            Debug.LogWarning("Garage: the truck stays as it is: " + why);
+            return Texts.GarageStays;
         }
     }
 }

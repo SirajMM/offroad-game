@@ -2,6 +2,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Offroad.Core;
 using TMPro;
@@ -354,11 +355,41 @@ namespace Offroad
             yield return Drive(1f);
         }
 
+        /// <summary>The garage is switched on or off while the disk takes nothing: the place must not be built anew from the save before.</summary>
+        private IEnumerator NotSaved(int on)
+        {
+            int before = Options.Get(Option.FitParts), money = Work.Delivery.Money + 70;
+            string file = Path.Combine(Saves, "progress.save"), saved = File.ReadAllText(file), blocked = file + ".new";
+            Work.SetProgress(money, 5, id => 0);
+            Directory.CreateDirectory(blocked); // where the file should go: the disk refuses like one that is full
+            Screens same = _screens;
+            yield return Tap(Texts.Settings);
+            yield return Tap(Texts.TrialTruck);
+            yield return Tap(Texts.FitParts + " " + Texts.OffOn[on]);
+            yield return Tap("Back");
+            for (int i = 0; i < 3; i++) yield return null;
+            string told = same != null ? Shows(_screens.Top.Plate) : "", inside = "";
+            bool stays = same != null && _screens.Now == Shown.Menu;
+            if (stays && on == 1)
+            {
+                yield return Tap(Texts.GarageTitle);
+                for (int i = 0; i < 3; i++) yield return null;
+                stays = same != null && _screens.Now == Shown.Workshop;
+                if (stays) { inside = _screens.GaragePage.Note; yield return Tap("Back"); }
+            }
+            Directory.Delete(blocked);
+            if (same == null) yield return Rebuilt();
+            Report($"garage switched {Texts.OffOn[on]} with a full disk: nothing is built anew, nothing lost, and the player is told", stays && told == Texts.GarageStays && (on == 0 || inside == Texts.GarageStays) && Work.Delivery.Money == money && File.ReadAllText(file) == saved,
+                $"{(same == null ? "built anew" : _screens.Now.ToString())}, ${Work.Delivery.Money} of ${money}, told: {told}; in the garage: {inside}");
+            Options.Set(Option.FitParts, before);
+        }
+
         private IEnumerator SwitchedOff(string factory)
         {
             yield return Tap("Pause");
             yield return Tap(Texts.Leave);
             string kept = PartsOnDisk();
+            yield return NotSaved(0);
             yield return Switch(0);
             bool off = AsText(Workplace.Truck) == factory && Driven.powertrain.FinalDrive == Workplace.Factory.Powertrain.FinalDrive && Button(Texts.GarageTitle) == null;
             _screens.save.SaveNow();
@@ -369,6 +400,7 @@ namespace Offroad
             Report("also over a restart", AsText(Workplace.Truck) == factory && PartsOnDisk() == kept, $"{PartsOnDisk()}; {Differ(AsText(Workplace.Truck), factory)}");
             yield return Tap("Pause");
             yield return Tap(Texts.Leave);
+            yield return NotSaved(1);
             yield return Switch(1);
             Report("switched on again, the parts are back on it", FittedNow() == kept && Mathf.Abs(Driven.powertrain.FinalDrive - 7.49f) < 0.001f, FittedNow());
 

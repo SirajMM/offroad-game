@@ -266,14 +266,26 @@ namespace Offroad
         private void LeaveSettings()
         {
             // The garage was switched on or off, and the truck is not the one it should be. While driving that waits for the next start.
-            if (_back == Shown.Menu && garage != null && garage.Stale && garage.Renew() == null) { BuildAgain(); return; }
+            string why = null;
+            if (_back == Shown.Menu && garage != null && garage.Stale)
+            {
+                why = garage.Renew();
+                if (why == null) { BuildAgain(); return; }
+            }
             Go(_back);
+            if (why != null) Tell(why);
         }
 
         private void OpenGarage()
         {
-            if (garage.Stale && garage.Renew() == null) { _garageAgain = true; BuildAgain(); return; }
+            string why = null;
+            if (garage.Stale)
+            {
+                why = garage.Renew();
+                if (why == null) { _garageAgain = true; BuildAgain(); return; }
+            }
             Go(Shown.Workshop);
+            if (why != null) _garagePage.Say(why);
         }
 
         private void FitParts()
