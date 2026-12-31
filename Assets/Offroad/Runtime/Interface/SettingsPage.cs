@@ -61,6 +61,7 @@ namespace Offroad
             Add(0, Option.LeftHanded, Texts.Hand, Texts.HandNote, Texts.HandChoices);
             Add(0, Option.ControlSize, Texts.Size, Texts.SizeNote, Texts.SizeChoices);
             if (NewInterface.CanChange) Add(0, Option.SteadySinking, Texts.SteadySinking, Texts.SteadySinkingNote, Texts.OffOn); // a sixth line has no room on the pages of the truck, the place and the loads
+            if (NewInterface.CanChange) Add(0, Option.Differentials, Texts.Differentials, Texts.DifferentialsNote, Texts.DifferentialChoices); // here for the same reason
             if (NewInterface.CanChange) Add(3, Option.View, Texts.View, Texts.ViewNote, Texts.ViewChoices);
             if (NewInterface.CanChange) Add(3, Option.GearsByHand, Texts.Gears, Texts.GearsNote, Texts.GearChoices);
             if (NewInterface.CanChange) Add(5, Option.Trailer, Texts.Trailer, Texts.TrailerNote, Texts.TrailerChoices);
