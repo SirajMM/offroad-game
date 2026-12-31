@@ -41,9 +41,10 @@ namespace Offroad.Core
         /// <summary>Parts a physics step is cut into for tyres and drivetrain.</summary>
         public int Substeps;
 
-        // A property, not a field, on purpose: Unity does not keep it, so no truck has one until the owner agrees: docs/plans/differentials.md.
+        // Not kept by Unity, on purpose, so no truck has one until the owner agrees: docs/plans/differentials.md. It has to be said: when the editor loads the code anew it keeps
+        // private fields too, and makes something empty out of nothing.
         /// <summary>Other differentials than the truck always had. Null, as in every truck today: all open, all locked by the driver.</summary>
-        public DrivelineSpec Driveline { get; set; }
+        [field: NonSerialized] public DrivelineSpec Driveline { get; set; }
 
         public PowertrainConfig Copy()
         {
