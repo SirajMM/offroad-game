@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Offroad
 {
     /// <summary>
-    /// Lets the owner drive with the tyres that give way, <see cref="TruckController.GivingTyres"/>, and with <see cref="TruckController.SolidAxles"/>, by a line in the settings of development
+    /// Lets the owner drive with the tyres that give way, <see cref="TruckController.GivingTyres"/>, with <see cref="TruckController.SolidAxles"/> and <see cref="TruckController.PairedAxles"/>, by lines in the settings of development
     /// builds.
     /// Goes when they are agreed or dropped.
     /// </summary>
@@ -37,6 +37,7 @@ namespace Offroad
             trial.truck = truck;
             trial.look = look;
             trial._whole = whole;
+            truck.PairedAxles = Options.Is(Option.RearPair); // does nothing without the solid axles
             truck.SolidAxles = Options.Get(Option.NewTyres) == 2;
             truck.GivingTyres = Options.Is(Option.NewTyres);
             return trial;
@@ -105,6 +106,7 @@ namespace Offroad
         private void Follow()
         {
             if (truck == null) return;
+            truck.PairedAxles = Options.Is(Option.RearPair); // does nothing without the solid axles
             truck.SolidAxles = Options.Get(Option.NewTyres) == 2;
             truck.GivingTyres = Options.Is(Option.NewTyres);
             bool shown = Options.Is(Option.NewTruck);

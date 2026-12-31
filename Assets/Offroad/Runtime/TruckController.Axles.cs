@@ -6,7 +6,8 @@ namespace Offroad
     /// <summary>Two wheels on one beam, instead of wheels that each move alone. Switched off; docs/plans/solid-axles.md.</summary>
     public partial class TruckController
     {
-        private bool _solid;
+        private bool _solid, _paired;
+        private int _pair = -1; // the first of two axles that share their springs, below zero when none do
         private SolidAxle[] _beams;
         private WheelGround[] _underAxle; // left and right, so that both can be asked in turn
         private Vector3[] _first, _second;
@@ -30,16 +31,40 @@ namespace Offroad
             }
         }
 
+        /// <summary>
+        /// The second step of A7, on trial like the first: the last two axles share one pack of springs on each side, <see cref="AxlePair"/>. Does something only
+        /// together with <see cref="SolidAxles"/>. docs/plans/rear-axles.md.
+        /// </summary>
+        public bool PairedAxles
+        {
+            get => _paired;
+            set
+            {
+                if (_paired == value) return;
+                _paired = value;
+                if (_given == null || !_solid) return;
+                MakeGiving();
+                SetLoad(load);
+                Rest();
+                Record();
+            }
+        }
+
         private void MakeBeams()
         {
             _beams = null;
+            _pair = -1;
             if (!_solid) return;
             _beams = new SolidAxle[axles.Length];
             for (int a = 0; a < _beams.Length; a++) _beams[a] = new SolidAxle();
             _underAxle = new[] { _under, new WheelGround() };
             _first = new Vector3[_wheels.Length];
             _second = new Vector3[_wheels.Length];
+            if (_paired) _pair = AxlePair.First(System.Array.ConvertAll(axles, a => new AxleSpec { Steer = a.steer }));
         }
+
+        /// <summary>The axle that shares its springs with this one; null when none does.</summary>
+        private SolidAxle Partner(int axle) => _pair < 0 || axle < _pair ? null : _beams[2 * _pair + 1 - axle];
 
         private float HalfTrack(int axle) => 0.5f * axles[axle].trackWidth;
 
@@ -73,7 +98,7 @@ namespace Offroad
         }
 
         /// <summary>First half of a step: the axle moves on, both wheels feel the ground, and it presses its springs.</summary>
-        private void ProbeBeam(int axle, float sprungMass, float dt)
+        private void ProbeBeam(int axle, float dt)
         {
             SolidAxle beam = _beams[axle];
             (float along, float lean) = BodyOver(axle);
@@ -85,10 +110,23 @@ namespace Offroad
                 Vector3 hub = HubAt(i, _compression[i]);
                 GatherUnder(hub, 0f, _wheels[i].Sink);
                 FeelGround(i, hub, _body.GetPointVelocity(hub) + transform.up * beam.PressingAt(side == 0 ? -HalfTrack(axle) : HalfTrack(axle)));
-                float spring = side == 0 ? -AxleBeam.HalfSprings : AxleBeam.HalfSprings;
-                _springForce[i] = SuspensionModel.Force(suspension, sprungMass, beam.At(spring), beam.PressingAt(spring));
             }
         }
+
+        /// <summary>What springs, dampers and buffers take, once all axles have moved: two may press the same pack.</summary>
+        private void PressSprings(float sprungMass)
+        {
+            for (int i = 0; i < _wheels.Length; i++)
+            {
+                float side = i % 2 == 0 ? -AxleBeam.HalfSprings : AxleBeam.HalfSprings;
+                SolidAxle beam = _beams[i / 2];
+                _springForce[i] = PressedBy(beam, Partner(i / 2), sprungMass, side, beam.PressingAt(side));
+            }
+        }
+
+        private float PressedBy(SolidAxle beam, SolidAxle other, float sprungMass, float side, float speed) => other == null
+            ? SuspensionModel.Force(suspension, sprungMass, beam.At(side), speed)
+            : AxlePair.Spring(suspension, sprungMass, beam.At(side), other.At(side), speed);
 
         /// <summary>
         /// What the ground does to an axle: up along the springs, N, and turning its right side up, N m. A push to the side turns it too, because it acts below the
@@ -115,7 +153,10 @@ namespace Offroad
             SolidAxle beam = _beams[axle];
             for (int i = l; i <= r; i++) OnWheel(i, _wheels[i].ForceLong, _wheels[i].ForceLat);
             (float push, float turn) = OnBeam(axle, MiddleOf(axle));
-            float bar = beam.Drive(push, turn, _springForce[l], _springForce[r], AxleBeam.Bar(suspension, sprungMass, HalfTrack(axle)), AxleBeam.BarDamper(suspension, sprungMass, HalfTrack(axle)), transform.up.y, dt);
+            SolidAxle other = Partner(axle);
+            float half = HalfTrack(axle), stiff = other == null ? AxleBeam.Bar(suspension, sprungMass, half) : AxlePair.OwnBar(suspension, sprungMass, half), shared = other == null ? 0f : AxlePair.SharedBar(suspension, sprungMass, half, beam.Lean, other.Lean);
+            float bar = beam.Drive(push, turn, ref _springForce[l], ref _springForce[r], SuspensionModel.DamperRate(suspension, sprungMass, beam.PressingAt(-AxleBeam.HalfSprings)),
+                SuspensionModel.DamperRate(suspension, sprungMass, beam.PressingAt(AxleBeam.HalfSprings)), stiff, AxleBeam.BarDamper(suspension, sprungMass, half), shared, transform.up.y, dt);
             float left = _springForce[l] - beam.StopLeft, right = _springForce[r] - beam.StopRight;
             _body.AddForce(OnBody(axle, left + right, AxleBeam.HalfSprings * (right - left) + bar - beam.StopLean, out Vector3 torque));
             _body.AddTorque(torque);
@@ -167,29 +208,54 @@ namespace Offroad
             return force;
         }
 
+        /// <summary>For tests: how often the two axles of a pair were asked in turns at most, and how far the last turn still moved them at most, m. A test puts it back.</summary>
+        public (int Turns, float Moved) Settled { get; set; }
+
+        private const int MostTurns = 20;
+
         /// <summary>Where every axle stands still between ground and springs, for the place where the body is now.</summary>
         private void RestBeams(float sprungMass)
         {
-            for (int a = 0; a < _beams.Length; a++)
+            float moved = 0f;
+            int turns = 0;
+            while (turns < MostTurns)
             {
-                BalanceBeam(a, sprungMass);
-                bool deep = false;
-                for (int i = a * 2; i < a * 2 + 2; i++)
+                moved = 0f;
+                for (int a = 0; a < _beams.Length; a++)
                 {
-                    Wheel w = _wheels[i];
-                    if (!w.Grounded || w.Sink <= TyreModel.MostSink(tyre, w.Surface)) continue;
-                    w.Sink = TyreModel.MostSink(tyre, w.Surface);
-                    deep = true;
+                    if (turns > 0 && Partner(a) == null) continue;
+                    (float at, float lean) = (_beams[a].Compression, _beams[a].Lean);
+                    RestBeam(a, sprungMass);
+                    if (Partner(a) != null) moved = Mathf.Max(moved, Mathf.Abs(_beams[a].Compression - at) + HalfTrack(a) * Mathf.Abs(_beams[a].Lean - lean));
                 }
-                if (deep) BalanceBeam(a, sprungMass);
+                turns++;
+                if (moved < 1e-5f) break; // two that share their springs move each other: in turns, until neither does
             }
+            // What is left would swing out in the first steps. Not known to happen; if it does, it shall be read somewhere.
+            Settled = (Mathf.Max(Settled.Turns, turns), Mathf.Max(Settled.Moved, moved));
+            if (moved > 0.001f) Debug.LogWarning($"Rear axles: still {moved * 1000f:0.0} mm from standing still after {MostTurns} turns.");
+            PressSprings(sprungMass);
+        }
+
+        private void RestBeam(int axle, float sprungMass)
+        {
+            BalanceBeam(axle, sprungMass);
+            bool deep = false;
+            for (int i = axle * 2; i < axle * 2 + 2; i++)
+            {
+                Wheel w = _wheels[i];
+                if (!w.Grounded || w.Sink <= TyreModel.MostSink(tyre, w.Surface)) continue;
+                w.Sink = TyreModel.MostSink(tyre, w.Surface);
+                deep = true;
+            }
+            if (deep) BalanceBeam(axle, sprungMass);
         }
 
         private void BalanceBeam(int axle, float sprungMass)
         {
             float most = MostCompression, weight = AxleBeam.Mass * Mathx.Gravity * transform.up.y, half = HalfTrack(axle);
             int l = axle * 2;
-            SolidAxle beam = _beams[axle];
+            SolidAxle beam = _beams[axle], other = Partner(axle);
             for (int side = 0; side < 2; side++)
             {
                 _under = _underAxle[side];
@@ -208,11 +274,9 @@ namespace Offroad
                 }
                 return OnBeam(axle, MiddleOf(axle));
             }
-            (float at, float leans) = AxleRest.Find(suspension, sprungMass, half, most, weight, Feel);
+            (float at, float leans) = AxleRest.Find(suspension, sprungMass, half, most, weight, Feel, other == null ? ((float, float)?)null : (other.Compression, other.Lean));
             (float along, float turns) = BodyOver(axle);
             beam.Place(at, leans, along, turns);
-            _springForce[l] = SuspensionModel.Force(suspension, sprungMass, beam.At(-AxleBeam.HalfSprings), 0f);
-            _springForce[l + 1] = SuspensionModel.Force(suspension, sprungMass, beam.At(AxleBeam.HalfSprings), 0f);
         }
     }
 }

@@ -105,10 +105,22 @@ namespace Offroad.Core
             return stop;
         }
 
+        /// <summary>
+        /// The forces of a step move the wheel. The damper works with the speed after the step, as in <see cref="SolidAxle.Drive"/>: with the one before it, the hardest setup a player
+        /// can choose makes a wheel under an empty truck swing up at 100 steps a second.
+        /// </summary>
         /// <param name="ground">What the ground gives along the axis, N.</param>
-        /// <param name="spring">What spring, damper and bar take, N.</param>
+        /// <param name="spring">What spring, damper and bar take with the speed before the step, N. Comes back as what they took; the body gets that.</param>
+        /// <param name="damper"><see cref="SuspensionModel.DamperRate"/>, N s/m.</param>
         /// <param name="upright">Height of the axis' unit vector: 1 for a level truck.</param>
-        public void Drive(float ground, float spring, float upright, float dt)
-            => Speed += ((ground - spring) / TyreGive.WheelMass - Mathx.Gravity * upright) * dt;
+        public void Drive(float ground, ref float spring, float damper, float upright, float dt)
+        {
+            float alone = ground - TyreGive.WheelMass * Mathx.Gravity * upright; // without a spring
+            float faster = spring > 0f ? (alone - spring) / (TyreGive.WheelMass / dt + damper) : 0f, took = spring > 0f ? spring + damper * faster : 0f;
+            // A spring does not pull.
+            if (took <= 0f) (took, faster) = (0f, alone * dt / TyreGive.WheelMass);
+            Speed += faster;
+            spring = took;
+        }
     }
 }

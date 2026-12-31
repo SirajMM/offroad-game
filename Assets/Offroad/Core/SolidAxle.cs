@@ -72,7 +72,7 @@ namespace Offroad.Core
             Lean += Leaning * dt;
             StopLeft = StopRight = StopLean = 0f;
             // One stop moves the beam at the others too, so they are asked again.
-            for (int n = 0; n < 4; n++)
+            for (int n = 0; n < 4 && !LiesOnBoth(most, dt); n++)
             {
                 float left = Stop(-AxleBeam.HalfSprings, most, dt), right = Stop(AxleBeam.HalfSprings, most, dt), lean = 0f;
                 if (MathF.Abs(Lean) > AxleBeam.MostLean)
@@ -94,6 +94,23 @@ namespace Offroad.Core
             LeanSpeed = bodyLeanSpeed + Leaning;
         }
 
+        /// <summary>
+        /// Over the same end on both sides, as an axle that hangs: both stops at once. One after the other each would lift the other side off again, and the
+        /// axle would hang askew by some millimetres.
+        /// </summary>
+        private bool LiesOnBoth(float most, float dt)
+        {
+            float left = At(-AxleBeam.HalfSprings), right = At(AxleBeam.HalfSprings), end = left < 0f && right < 0f ? 0f : left > most && right > most ? most : -1f;
+            if (end < 0f) return false;
+            float push = -0.5f * AxleBeam.Mass * Pressing / dt, turn = -0.5f * AxleBeam.Inertia * Leaning / (AxleBeam.HalfSprings * dt);
+            float outward = end == 0f ? 1f : -1f;
+            if ((push - turn) * outward < 0f || (push + turn) * outward < 0f) return false; // one side comes off again
+            StopLeft += push - turn;
+            StopRight += push + turn;
+            (Compression, Lean, Pressing, Leaning) = (end, 0f, 0f, 0f);
+            return true;
+        }
+
         private float Stop(float side, float most, float dt)
         {
             float at = At(side), over = at - Mathx.Clamp(at, 0f, most);
@@ -110,17 +127,44 @@ namespace Offroad.Core
             return push / dt;
         }
 
+        /// <summary>
+        /// The forces of a step move the axle. All dampers work with the speed after the step: with the one before it, the hardest setup a player can choose
+        /// would swing up at 100 steps a second.
+        /// </summary>
         /// <param name="ground">What the ground gives along the axis, N, and how it turns the beam, right side up, N m.</param>
-        /// <param name="left">What spring and damper take on each side, N.</param>
+        /// <param name="left">What spring and damper take on each side with the speed before the step, N. Comes back as what they took; the body gets that.</param>
+        /// <param name="dampLeft"><see cref="SuspensionModel.DamperRate"/> on each side, N s/m.</param>
         /// <param name="bar"><see cref="AxleBeam.Bar"/>, N m/rad, and <paramref name="barDamper"/> its damper, N m s/rad.</param>
+        /// <param name="shared">What the bar it shares with another axle takes, N m, <see cref="AxlePair"/>.</param>
         /// <param name="upright">Height of the axis' unit vector: 1 for a level truck.</param>
         /// <returns>What bar and damper took, N m; the body gets it.</returns>
-        public float Drive(float ground, float turn, float left, float right, float bar, float barDamper, float upright, float dt)
+        public float Drive(float ground, float turn, ref float left, ref float right, float dampLeft, float dampRight, float bar, float barDamper, float shared, float upright, float dt)
         {
-            Speed += ((ground - left - right) / AxleBeam.Mass - Mathx.Gravity * upright) * dt;
-            // The damper works with the speed after the step: with the one before it, the hardest setup a player can choose would swing up at 100 steps a second.
-            float body = LeanSpeed - Leaning, twist = bar * Lean, share = barDamper / AxleBeam.Inertia * dt;
-            LeanSpeed = (LeanSpeed + (turn - AxleBeam.HalfSprings * (right - left) - twist) / AxleBeam.Inertia * dt + share * body) / (1f + share);
+            const float at = AxleBeam.HalfSprings;
+            float body = LeanSpeed - Leaning, twist = bar * Lean + shared, faster = 0f, turning = 0f;
+            // A spring does not pull. Where the damper would make it, it takes nothing, and the rest is worked out again.
+            bool pullsLeft = left <= 0f, pullsRight = right <= 0f;
+            for (int n = 0; n < 3; n++)
+            {
+                float l = pullsLeft ? 0f : left, r = pullsRight ? 0f : right, dl = pullsLeft ? 0f : dampLeft, dr = pullsRight ? 0f : dampRight;
+                // Two equations for how much faster the axle goes and leans after the step.
+                float a = AxleBeam.Mass / dt + dl + dr, b = at * (dr - dl), d = AxleBeam.Inertia / dt + barDamper + at * at * (dl + dr);
+                float up = ground - l - r - AxleBeam.Mass * Mathx.Gravity * upright, round = turn - at * (r - l) - twist - barDamper * Leaning;
+                float whole = a * d - b * b;
+                faster = (up * d - round * b) / whole;
+                turning = (round * a - up * b) / whole;
+                l += dl * (faster - at * turning);
+                r += dr * (faster + at * turning);
+                if (l >= 0f && r >= 0f)
+                {
+                    (left, right) = (l, r);
+                    break;
+                }
+                pullsLeft |= l < 0f;
+                pullsRight |= r < 0f;
+            }
+            Speed += faster;
+            LeanSpeed += turning;
             return twist + barDamper * (LeanSpeed - body);
         }
     }
@@ -136,17 +180,20 @@ namespace Offroad.Core
 
         /// <param name="most">As far as a spring can be pressed, m.</param>
         /// <param name="weight">Of the axle, along the springs, N.</param>
-        public static (float Compression, float Lean) Find(SuspensionConfig c, float sprungMass, float halfTrack, float most, float weight, Ground ground)
+        /// <param name="other">Where the axle stands that shares its springs, <see cref="AxlePair"/>; null when none does.</param>
+        public static (float Compression, float Lean) Find(SuspensionConfig c, float sprungMass, float halfTrack, float most, float weight, Ground ground, (float Compression, float Lean)? other = null)
         {
-            float bar = AxleBeam.Bar(c, sprungMass, halfTrack), at = 0f;
+            float bar = other == null ? AxleBeam.Bar(c, sprungMass, halfTrack) : AxlePair.OwnBar(c, sprungMass, halfTrack), at = 0f;
+            float Spring(float side, float compression) => other == null ? SuspensionModel.Force(c, sprungMass, compression, 0f)
+                : AxlePair.Spring(c, sprungMass, compression, other.Value.Compression + side * other.Value.Lean, 0f);
             float Turn(float lean)
             {
                 float inside = AxleBeam.HalfSprings * MathF.Abs(lean), held = 0f, turn = 0f;
                 float Up(float compression)
                 {
-                    float left = SuspensionModel.Force(c, sprungMass, compression - AxleBeam.HalfSprings * lean, 0f), right = SuspensionModel.Force(c, sprungMass, compression + AxleBeam.HalfSprings * lean, 0f);
+                    float left = Spring(-AxleBeam.HalfSprings, compression - AxleBeam.HalfSprings * lean), right = Spring(AxleBeam.HalfSprings, compression + AxleBeam.HalfSprings * lean);
                     (float up, float turns) = ground(compression, lean);
-                    turn = turns - AxleBeam.HalfSprings * (right - left) - bar * lean;
+                    turn = turns - AxleBeam.HalfSprings * (right - left) - bar * lean - (other == null ? 0f : AxlePair.SharedBar(c, sprungMass, halfTrack, lean, other.Value.Lean));
                     return held = up - left - right - weight;
                 }
                 at = Root(Up, inside, most - inside, 0.5f);

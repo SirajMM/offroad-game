@@ -76,7 +76,7 @@ internal static partial class Program
                 up += forward * along * SlopeLong + side * across * SlopeLat;
                 pushX += TyreGive.Side(t.WallLeft, -VX) - TyreGive.Side(t.WallRight, VX);
             }
-            Given.Drive(up, spring, 1f, dt);
+            Given.Drive(up, ref spring, Free ? 0f : SuspensionModel.DamperRate(Spring, Share, Given.Pressing), 1f, dt);
             VX += pushX / Share * dt;
             VZ += pushZ / Share * dt;
             VY += ((spring - Stop) * TyreGive.WithoutWheels(Share, 1) / Share - Mathx.Gravity) * dt; // as the game does it

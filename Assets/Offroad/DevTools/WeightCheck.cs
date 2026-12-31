@@ -38,7 +38,7 @@ namespace Offroad
                 Cargo c = i < 0 ? null : all[i];
                 if (c != null) bed.Show(c, 1f); else bed.Clear();
                 yield return Tilt(_truck.Wheels, null, _truck.GetComponent<Rigidbody>());
-                var hand = new WeightByHand(v, _truck.suspension, c?.Mass ?? 0f, c?.Height ?? 0f);
+                var hand = new WeightByHand(v, _truck.suspension, c?.Mass ?? 0f, c?.Height ?? 0f, _truck.PairedAxles && _truck.SolidAxles);
                 Compare("truck", c, hand, ref weights, ref angles, ref told);
             }
             check.Report("every cargo presses on each wheel of the truck as worked out", weights, told);

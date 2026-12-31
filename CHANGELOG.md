@@ -4,6 +4,9 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **The two rear axles share their load, on trial and switched off:** Settings, "Rear axles as a pair", only together with the solid axles. Over a bump both carry alike, and over logs and humps wheels are in the air for less time, except with the heaviest load. No road is driven faster. Setting the truck down
+  takes longer than it should. [Sources, figures and what is open](docs/plans/rear-axles.md).
+- **Fixed, on trial: with the hardest setup an empty truck trembled while it stood,** on solid axles by 1 to 2 mm and on tyres that give way by 3. Both stand still now. Today's wheels were not concerned.
 - **A stuck truck to find and pull out, on trial and switched off:** one truck without a driver beside the Forest Track, on the usual and on the large map. Both maps show it, the winch brings it onto the road. No job, no money, and it is
   back there after each start. [What is a stand-in, and what is to be decided](docs/plans/stuck-truck.md).
 - **The trailer on trial has a small wheel under its drawbar:** down when it is let go, up on the hook. It rolls along when the winch pulls the trailer, so an empty one is now let down on gentle slopes too

@@ -30,7 +30,8 @@ both wheels, hands the forces to the axle and what springs and bar take to the b
 3. Springs and dampers press at their places, drivetrain and tread as before.
 4. What the ground does along the springs, and what turns the axle, moves the axle. The rest goes to the body at once.
 
-The damper of the bar works with the speed after the step. With the speed before it, the hardest setup a player can choose would have swung up (it held only to 7.5 ms; now to 12.5).
+All dampers of an axle work with the speed after the step. With the speed before it, the hardest setup a player can choose swings up. Since 31 December that is so for the dampers of the springs too, not only for the one of the bar: with it alone an
+empty truck trembled by 1 to 2 mm from steps of 9.5 ms on. Now steps of up to 22 ms are calm with every setup, empty and loaded ([how it was found](rear-axles.md#against-calculation-without-unity)).
 
 ## Values
 
@@ -45,7 +46,7 @@ The damper of the bar works with the speed after the step. With the speed before
 ## Known to be simplified
 
 - The axle cannot shift sideways or turn round its own length: rods hold it on the frame. Engine and brakes turn the frame, not the axle.
-- Springs of both rear axles do not share their load, as they do on many trucks of this kind. A step of its own.
+- Springs of both rear axles do not share their load, as they do on many trucks of this kind. That is the [second step](rear-axles.md), on trial as well and a choice of its own.
 - The differential cannot touch the ground yet, and the axles are not drawn as beams. The look belongs to workstream C.
 - Angles count as small: at 15 degrees a hub is 3 cm further in than drawn.
 
@@ -59,12 +60,18 @@ Off, the scripted drive keeps its checksum. On, with the tests of the game, 30 D
 | Stops from 50 km/h on gravel | 17.7 m | 17.8 m |
 | Turning circle at the outer front wheel | 10.8 m | 10.8 m |
 | Weight on the wheels, empty / 9,500 kg | 93.3 of 93.2 kN / 187.1 of 186.4 kN | 93.3 / 187.0 kN |
-| One wheel on a block of 4 cm: load on that wheel, body leans | 21.6 kN, 0.0 degrees | 21.6 kN, 0.0 degrees |
-| The same with 25 cm | 32.1 kN, 1.2 degrees | 30.4 kN, 1.2 degrees |
+| One wheel on a block of 4 cm: load on that wheel, body leans (31 December) | 21.6 kN, 0.0 degrees | 21.8 kN, 0.0 degrees |
+| The same with 25 cm (31 December) | 37.4 kN, 2.2 degrees | 36.5 kN, 2.1 degrees |
 | That wheel stands square to the line between both hubs | 2.1 degrees off | Yes |
 | At rest on logs, rocks and bumps | 24 of 24 places | 23; at one, on the edge of a ramp at 48 degrees, it tips over |
 | Ten restarts on rocks | 0.0 cm | 0.0 cm |
 | A physics step, on gravel / over bumps, in the editor | 135 to 194 / 174 to 233 µs | 137 to 140 / 178 to 183 µs |
+
+**What the repaired dampers changed** (part `beams`, 31 December, commits ba1c8ab and ee59794): with one wheel on 4 cm the six wheels are now within 0.2 kN of the wheels that move alone, before within 0.6; with 25 cm within 1.0, before 1.0. Weight on the
+wheels, the 24 places on logs, rocks and bumps and the tilt table are the same (42 degrees empty). The older figures for 25 cm, 32.1 and 30.4 kN, were no longer true before that either.
+
+**One check fails:** `axles-weights` wants the truck to tip within 1.5 degrees of the [calculation](../results/2026-12-31-computer-weight-and-tipping.md). Empty it tips at 42.0 instead of 40.4, with cargo 1.1 to 1.4 later. It is as late as in the table above, and commit 1332480, before
+any of the changes of 31 December, gives the same 42.0, so it is not new. Today's wheels tip at 40.4. Why is not known: the calculation knows no beams that lean under the frame. The limit stays as it is.
 
 Against calculation, without Unity: the truck at rest as nine equations say (off by less than 1 N of 20,300), swings of 7.16 and 9.63 Hz (1.6 % off at 10 ms), no energy won in a minute,
 2,000 throws against the ends of the travel without a millimetre too far.

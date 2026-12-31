@@ -211,7 +211,8 @@ one switch for releases and stays off until the owner has accepted it.
 
 With `GivingTyres`, off unless a test or a development build sets it, steps 2, 3 and 6 are others: a tyre with width that gives way, and a wheel with a weight of its own
 ([plan and figures](plans/tyre-contact.md)). With `SolidAxles` besides, off as well, two wheels move as one beam
-([plan and figures](plans/solid-axles.md)). The old way stays beside both.
+([plan and figures](plans/solid-axles.md)), and with `PairedAxles` on top the last two share their springs
+([plan and figures](plans/rear-axles.md)). The old way stays beside all of them.
 
 The tyre is a tread that stretches and slides at a friction limit. It works at standstill, so the truck stays put on a
 hill. Soft ground adds a bank the wheel has to push through; an existing rut makes that easier.

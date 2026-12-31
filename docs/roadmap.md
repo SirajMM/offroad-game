@@ -57,7 +57,7 @@ Nothing here may be cut or made simpler: [vision](vision.md#the-simulation-is-ne
 | A4 | Shorter longest physics catch-up after a slow frame (now up to 33 steps) | Open | Phone |
 | A5 | **(V)** Decide how several threads fit with Core: Jobs and Burst cannot use its classes, and Core may not use Unity. Only once a measurement shows the need | Open; a step taken apart on a computer, and what each way would bring ([figures](plans/step-cost.md)) | Phone, T6 |
 | A6 | Wheels with width and side contact | On trial, switched off ([figures](plans/tyre-contact.md)) | A2 |
-| A7 | Real solid axles | First step on trial, switched off ([figures](plans/solid-axles.md)) | A2 |
+| A7 | Real solid axles | First step on trial, switched off ([figures](plans/solid-axles.md)); second, the rear axles share their load, on trial too ([figures](plans/rear-axles.md)) | A2 |
 | A8 | Tyres that lose some grip per kilo under heavy load | On trial, switched off ([figures](plans/tyres.md#a8-grip-that-depends-on-load)) | A1, A2 |
 | A9 | **(N)** Tyres that bend: a footprint that grows with load and with less pressure, and a side that gives way | Open; a plan, and a rule for the footprint held against five measured tyres and a measured rut, used by the soils on trial ([plan](plans/bending-tyres.md)) | A6, A8 |
 | A10 | Manual gears, engine stall, fuel, damage | On trial, switched off: gears by hand, an engine that stalls, a tank that only counts ([plan](plans/engine-stall.md)), and [damage](plans/damage.md) | A2 |
