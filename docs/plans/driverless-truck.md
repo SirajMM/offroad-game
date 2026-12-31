@@ -42,7 +42,7 @@ Measured by the test `lone-truck` on 31 December 2026, on a computer.
 | And a second one, asleep | 0.077 ms | 0.137 |
 | And a second one, awake | 0.116 ms | 0.196 |
 
-In the editor, 3,760 steps each, in turns. The whole step is counted, with Unity's physics. Drawing a second truck costs more on top and was not measured.
+In the editor, 3,760 steps each, in turns. A second run gave 0.076, 0.081 and 0.114 ms: awake it costs 0.04 ms, asleep nothing that stands out from the noise. The whole step is counted, with Unity's physics. Drawing a second truck costs more on top and was not measured.
 
 ## Limits
 
