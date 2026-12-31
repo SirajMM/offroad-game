@@ -26,6 +26,8 @@ namespace Offroad
         public float Reel { get => _reel; set => _reel = Mathx.Command(value); }
 
         private const int CablePoints = 18;
+        private const float Thick = 0.028f;     // m
+        private const float Thinnest = 1f / 540f;   // of the height of the picture: two of 1080 lines. By judgement
         private readonly List<WinchAnchor> _inReach = new List<WinchAnchor>();
         private readonly Vector3[] _points = new Vector3[CablePoints + 1];
         private WinchModel _model, _toStill;
@@ -39,6 +41,8 @@ namespace Offroad
         private readonly List<Post> _posts = new List<Post>();
         private readonly List<(float X, float Z)> _corners = new List<(float X, float Z)>();
         private bool _bent;
+        private readonly CableReading _reading = new CableReading();
+        private Camera _view;
 
         public WinchAnchor Anchor { get; private set; }
         public bool Hooked => Anchor != null;
@@ -47,7 +51,11 @@ namespace Offroad
         public float Length => _model.Length;
         /// <summary>Pull on the truck, N.</summary>
         public float Tension => Hooked ? _model.Tension : 0f;
-        public bool Stalled => Hooked && Reel > 0f && _model.Tension > config.MaxPull * 0.97f;
+        public bool Stalled => Hooked && _reading.State == CableState.Stalled;
+        /// <summary>Pull on the truck, evened out for whoever shows it, N. <see cref="Tension"/> is that of one step.</summary>
+        public float ShownPull => Hooked ? _reading.Pull : 0f;
+        /// <summary>What to say about the cable.</summary>
+        public CableState Cable => _reading.State;
         public Vector3 HookPoint => _hookPoint;
         /// <summary>Where the cable pulls on the truck, in the world.</summary>
         public Vector3 PullPoint => transform.TransformPoint(fairlead);
@@ -71,7 +79,7 @@ namespace Offroad
         {
             _cable = new GameObject("Winch cable").AddComponent<LineRenderer>();
             _cable.sharedMaterial = cableMaterial;
-            _cable.widthMultiplier = 0.028f;
+            _cable.startWidth = _cable.endWidth = Thick;
             _cable.numCornerVertices = 2;
             _cable.generateLightingData = true;
             _cable.positionCount = _points.Length;
@@ -198,6 +206,7 @@ namespace Offroad
             _strap.SetPositionAndRotation(anchor.Centre, anchor.transform.rotation * Quaternion.Euler(0f, 0f, 90f));
             _strap.localScale = new Vector3(1f, anchor.radius, anchor.radius);
             _inReach.Clear();
+            _reading.Begin(_model.Tension);
             _bent = bends ?? Options.Is(Option.BentCable);
             _model.Even = _bent;
             if (_bent) LieOnPosts(anchor);
@@ -248,6 +257,7 @@ namespace Offroad
             _model.Step(distance, -Vector3.Dot(_body.GetPointVelocity(from), along), Reel, Time.fixedDeltaTime);
             if (_model.RanOut) { Unhook(); return; }
             _body.AddForceAtPosition(along * _model.Tension, from);
+            _reading.Step(_model.Tension, _model.Length - distance, Reel, config.MaxPull, Time.fixedDeltaTime);
         }
 
         /// <summary>The same pull on both ends, each at its hook. Neither gets anything else.</summary>
@@ -264,6 +274,7 @@ namespace Offroad
             Vector3 pull = along * _model.Tension;
             _body.AddForceAtPosition(pull, from);
             other.AddForceAtPosition(-pull, hook);
+            _reading.Step(_model.Tension, _model.Length - distance, Reel, config.MaxPull, Time.fixedDeltaTime);
         }
 
         /// <summary>Speed that a body gets there in this direction for each N s in it, 1/kg: by its mass, and by turning.</summary>
@@ -299,12 +310,13 @@ namespace Offroad
                 return;
             }
             if (Moves) _hookPoint = Anchor.transform.position; // where the picture has it
+            Thicken(from);
             if (_bent && _path.Count > 0) { DrawBent(from); return; }
             if (_cable.positionCount != _points.Length) _cable.positionCount = _points.Length;
             Vector3 way = _hookPoint - from, flat = way.normalized;
             float distance = way.magnitude, slack = Mathf.Max(0f, _model.Length - distance);
             // A loose cable hangs in a curve; a tight one is nearly straight.
-            float sag = Mathf.Sqrt(3f * distance * slack / 8f) + 0.012f * distance * Mathf.Clamp01(1f - _model.Tension / 15000f);
+            float sag = Mathf.Sqrt(3f * distance * slack / 8f) + 0.012f * distance * Mathf.Clamp01(1f - _reading.Pull / 15000f); // evened out, or it would tremble from picture to picture
             _points[0] = transform.TransformPoint(drumTop);
             Vector3 end = _hookPoint - flat * 0.18f;
             for (int i = 0; i < CablePoints; i++)
@@ -317,6 +329,24 @@ namespace Offroad
             }
             _cable.SetPositions(_points);
             _hook.SetPositionAndRotation(end, Quaternion.LookRotation(flat));
+        }
+
+        /// <summary>With the calm display, on trial, the far end is drawn no thinner than can be seen; 25 m away the real cable is less than one line of the picture. Else as thick as it is.</summary>
+        private void Thicken(Vector3 from)
+        {
+            float near = Thick, far = Thick;
+            if (Options.Is(Option.CalmDisplay))
+            {
+                if (_view == null) _view = Camera.main;
+                if (_view != null)
+                {
+                    float share = 2f * Mathf.Tan(_view.fieldOfView * 0.5f * Mathf.Deg2Rad) * Thinnest;
+                    Vector3 eye = _view.transform.position;
+                    (near, far) = (Mathf.Max(Thick, Vector3.Distance(eye, from) * share), Mathf.Max(Thick, Vector3.Distance(eye, _hookPoint) * share));
+                }
+            }
+            if (_cable.startWidth != near) _cable.startWidth = near;
+            if (_cable.endWidth != far) _cable.endWidth = far;
         }
 
         /// <summary>Tight round the trunks; its height goes evenly from the bumper to the hook.</summary>

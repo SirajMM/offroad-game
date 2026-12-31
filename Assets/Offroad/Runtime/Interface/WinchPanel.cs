@@ -7,7 +7,7 @@ namespace Offroad
     /// <summary>The winch by the steering thumb: a round button while it is stowed, and cable, pull and the two directions while it is hooked.</summary>
     public class WinchPanel
     {
-        private const float LoosePull = 500f, Tonne = 9810f; // N
+        private const float Tonne = 9810f; // N
 
         private readonly Winch _winch;
         private readonly Image _plate, _track, _pull;
@@ -99,21 +99,23 @@ namespace Offroad
                 _shownLength = metres;
                 _cable.SetText(Texts.Cable, metres);
             }
-            int state = _winch.Stalled ? 2 : _winch.Tension < LoosePull ? 0 : 1, pull = state == 1 ? Mathf.RoundToInt(_winch.Tension / Tonne * 10f) : -1;
-            if (state != _shownState)
+            CableState state = _winch.Cable;
+            bool pulls = state == CableState.Pulls, stalled = state == CableState.Stalled;
+            int pull = pulls ? Mathf.RoundToInt(_winch.ShownPull / Tonne * 10f) : -1;
+            if ((int)state != _shownState)
             {
-                _shownState = state;
+                _shownState = (int)state;
                 _shownPull = -2;
-                if (state != 1) _state.text = state == 2 ? Texts.Stalled : Texts.Loose;
-                _state.color = state == 2 ? Look.Danger : state == 1 ? Look.Text : Look.Quiet;
-                _pull.color = state == 2 ? Look.Danger : Look.Signal;
+                if (!pulls) _state.text = stalled ? Texts.Stalled : state == CableState.Loose ? Texts.Loose : Texts.NoPull;
+                _state.color = stalled ? Look.Danger : pulls ? Look.Text : Look.Quiet;
+                _pull.color = stalled ? Look.Danger : Look.Signal;
             }
-            if (state == 1 && pull != _shownPull)
+            if (pulls && pull != _shownPull)
             {
                 _shownPull = pull;
                 _state.SetText(Texts.Pull, pull * 0.1f);
             }
-            float bar = Mathf.Clamp01(_winch.Tension / _winch.config.MaxPull);
+            float bar = Mathf.Clamp01(_winch.ShownPull / _winch.config.MaxPull);
             if (Mathf.Abs(bar - _shownBar) > 0.005f)
             {
                 _shownBar = bar;

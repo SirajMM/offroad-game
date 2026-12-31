@@ -587,6 +587,7 @@ internal static partial class Program
         HardHitTests.Run(Check);
         AxleTippingTests.Run(Check);
         WayTests.Run(Check, new Jobs(Land.Create(On.List), Cargos, Works));
+        CableWords();
         AssemblyRules.Run(Check);
         SoilByPressure(Check);
         Console.WriteLine(_failed == 0 ? "All passed" : $"{_failed} failed");
