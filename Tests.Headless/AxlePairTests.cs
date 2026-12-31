@@ -139,7 +139,10 @@ internal static partial class Program
                 truck.Ground[4] = truck.Ground[5] = -deep;
                 truck.Run(40f);
                 bool hangs = truck.Axles[2].Compression < 0.001f;
-                line += $"\n          {deep * 100f:0} cm: {Loads(truck)} kN, the last axle {truck.Axles[2].Compression * 100f:0.0} cm from hanging, nose {truck.Pitch * 57.3f:0.0} degrees up";
+                var alone = new OnAxles();
+                alone.Ground[4] = alone.Ground[5] = -deep;
+                alone.Run(40f);
+                line += $"\n          {deep * 100f:0} cm: axles alone {Loads(alone)}, nose {alone.Pitch * 57.3f:0.0} degrees up; as a pair {Loads(truck)} kN, the last axle {truck.Axles[2].Compression * 100f:0.0} cm from hanging, nose {truck.Pitch * 57.3f:0.0} degrees up";
                 if (!hangs) uneven = MathF.Max(uneven, MathF.Abs(Axle(truck, 1) - Axle(truck, 2)));
                 if (deep < 0.5f) continue;
                 // It hangs with its own weight on the body.

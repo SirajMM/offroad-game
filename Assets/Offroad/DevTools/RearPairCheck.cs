@@ -27,7 +27,8 @@ namespace Offroad
         private static GroundList _grounds;
         private static readonly List<GameObject> Things = new List<GameObject>();
 
-        public static IEnumerator Run(DriveCheck check)
+        /// <param name="only">One of the things alone, by its name below; empty for all.</param>
+        public static IEnumerator Run(DriveCheck check, string only)
         {
             _check = check;
             _truck = Object.FindFirstObjectByType<TruckController>();
@@ -37,14 +38,12 @@ namespace Offroad
             _truck.GetComponent<TruckSetup>().SetLogs(0);
             check.Report("the rear axles of the game are as they were: each on its own springs", !_truck.PairedAxles && !_truck.SolidAxles && !_truck.GivingTyres, "");
             Time.timeScale = 5f;
-            yield return Bumps();
-            yield return Trembles();
-            yield return Ditch();
-            yield return Slope();
-            yield return Bend();
-            yield return SetsDown();
-            yield return Second();
-            yield return Cost();
+            var all = new Dictionary<string, Func<IEnumerator>>
+            {
+                ["bumps"] = Bumps, ["trembles"] = Trembles, ["ditch"] = Ditch, ["slope"] = Slope, ["bend"] = Bend, ["down"] = SetsDown, ["second"] = Second, ["cost"] = Cost,
+            };
+            if (only != "" && !all.ContainsKey(only)) check.Report("there is such a part", false, only);
+            foreach (KeyValuePair<string, Func<IEnumerator>> one in all) if (only == "" || only == one.Key) yield return one.Value();
             Choose(_truck, 0);
             _truck.SetLoad(0f);
             Time.timeScale = 1f;
@@ -115,7 +114,7 @@ namespace Offroad
             }
         }
 
-        /// <summary>D53: the hardest setup a player can choose. Nothing moves the truck, so whatever moves comes from the steps.</summary>
+        /// <summary>The hardest setup a player can choose. Nothing moves the truck, so whatever moves comes from the steps.</summary>
         private static IEnumerator Trembles()
         {
             SuspensionConfig usual = _truck.suspension;
@@ -166,8 +165,8 @@ namespace Offroad
             for (int way = 0; way < 4; way++)
             {
                 Choose(_truck, way);
-                // Its edge half way between the last two axles.
-                Block(High + new Vector3(0f, 0f, 10f - 1.95f), new Vector3(20f, 1f, 20f), Quaternion.identity, "asphalt");
+                // Its edge just behind the middle axle, so that the last wheels do not touch it however low they hang.
+                Block(High + new Vector3(0f, 0f, 10f - 1.65f), new Vector3(20f, 1f, 20f), Quaternion.identity, "asphalt");
                 yield return Stand(High + Vector3.up * 0.5f, 0f, 8f);
                 if (way == 3) carried = Axle(1) / Mathf.Max(1f, Axle(0) + Axle(1) + Axle(2));
                 line += $"{Names[way]} {Axle(0) / 1000f:0.0} {Axle(1) / 1000f:0.0} {Axle(2) / 1000f:0.0}, a wheel {_truck.WheelState(2).Load / 1000f:0.0}, nose {Mathf.Asin(_truck.transform.forward.y) * Mathf.Rad2Deg:0.0} degrees up; ";
