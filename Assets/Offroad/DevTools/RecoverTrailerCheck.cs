@@ -201,13 +201,15 @@ namespace Offroad
             yield return Drive(0f, 1f);
             float dragged = Vector3.Distance(stood, _body.position);
             string caught = Told();
+            at = Trailer.Body.position;
             _winch.Unhook();
-            yield return Drive(0f, 0.5f);
+            yield return Drive(0f, 2f); // its brakes need 0.3 s to close, and then have to stop it
+            float rolled = Vector3.Distance(at, Trailer.Body.position);
             at = Trailer.Body.position;
             yield return Drive(0f, 4f);
             float brakes = Vector3.Distance(at, Trailer.Body.position);
-            _check.Report($"{name}: the truck holds and the trailer comes, is held, let down and left standing", hooked && farthest < 0.1f && came > 1f && before < 0.1f && loose < 0.1f && held < 0.15f && lowered > 1f && lowered < 2.6f && dragged < 0.3f && brakes < 0.1f,
-                $"{what}; held {held * 100f:0.0} cm, let down {lowered:0.0} m, the truck {dragged * 100f:0.0} cm, {caught}; on its brakes {brakes * 100f:0.0} cm");
+            _check.Report($"{name}: the truck holds and the trailer comes, is held, let down and left standing", hooked && farthest < 0.1f && came > 1f && before < 0.1f && loose < 0.1f && held < 0.15f && lowered > 1f && lowered < 2.6f && dragged < 0.3f && rolled < 0.6f && brakes < 0.02f,
+                $"{what}; held {held * 100f:0.0} cm, let down {lowered:0.0} m, the truck {dragged * 100f:0.0} cm, {caught}; let go it rolled {rolled * 100f:0.0} cm, then in 4 s {brakes * 100f:0.0} cm");
             Clear();
         }
 
