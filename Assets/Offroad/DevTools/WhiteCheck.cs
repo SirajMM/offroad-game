@@ -34,6 +34,7 @@ namespace Offroad
             float all = white[0];
             GroundLook ground = Object.FindFirstObjectByType<GroundLook>();
             check.Report("the new truck, the new ground and the night are there", Object.FindFirstObjectByType<TruckRig>() != null && ground != null && ground.Shown != GroundPart.None && Shader.GetGlobalVector("_LampWay").w > 0f, "");
+            if (all > Most) yield return Whose(all);
             if (all > Most) // what is it? Only asked when there is something to ask
                 foreach (Option one in Looks)
                 {
@@ -41,6 +42,29 @@ namespace Offroad
                     Debug.Log($"DRIVECHECK white without {one}: {white[0] * 100f:0.00} %");
                 }
             check.Report("nothing glares at night with everything on trial at once", all <= Most, $"{all * 100f:0.00} % of the picture is white");
+        }
+
+        /// <summary>Hides what is drawn with one material after the other, and names those without which the picture is whole.</summary>
+        private static IEnumerator Whose(float all)
+        {
+            var share = new float[1];
+            foreach (var group in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.InstanceID).Where(r => r.enabled && r.sharedMaterial != null).GroupBy(r => (r.sharedMaterial, r.name)).ToArray())
+            {
+                foreach (Renderer r in group) r.forceRenderingOff = true;
+                yield return null;
+                yield return new WaitForEndOfFrame();
+                Texture2D seen = ScreenCapture.CaptureScreenshotAsTexture();
+                share[0] = White(seen);
+                Object.Destroy(seen);
+                foreach (Renderer r in group) r.forceRenderingOff = false;
+                if (share[0] < all * 0.8f) Debug.Log($"DRIVECHECK white without what is drawn as {group.Key.name} with {group.Key.sharedMaterial.name} ({group.Key.sharedMaterial.shader.name}), {group.Count()}: {share[0] * 100f:0.00} %");
+            }
+        }
+
+        private static float White(Texture2D seen)
+        {
+            Color32[] points = seen.GetPixels32();
+            return points.Count(p => p.r > 250 && p.g > 250 && p.b > 250) / (float)points.Length;
         }
 
         private static IEnumerator Look(Option? without, int[] usual, string folder, float[] white)
@@ -53,8 +77,7 @@ namespace Offroad
             yield return new WaitForSeconds(3f);
             yield return new WaitForEndOfFrame();
             Texture2D seen = ScreenCapture.CaptureScreenshotAsTexture();
-            Color32[] points = seen.GetPixels32();
-            white[0] = points.Count(p => p.r > 250 && p.g > 250 && p.b > 250) / (float)points.Length;
+            white[0] = White(seen);
             File.WriteAllBytes(Path.Combine(folder, $"white-{(without == null ? "all" : "without-" + without)}.png"), seen.EncodeToPNG());
             Object.Destroy(seen);
         }
