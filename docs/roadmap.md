@@ -68,7 +68,7 @@ Nothing here may be cut or made simpler: [vision](vision.md#the-simulation-is-ne
 | A15 | One snow formula for grip and picture | Open | D |
 | A16 | **(N)** Water that resists and lifts, and an engine that takes it in | Open; a first trial in a test, no water in the game ([plan](plans/water.md)) | D3 |
 | A17 | **(V)** Physics that stays exact far from the middle of the map | Open; a trial on a computer says 2 by 2 km need nothing for it ([plan](plans/large-map.md)) | D6 |
-| A18 | **(N)** The world stays as it was left: ruts, moved things, water | Open | D2 |
+| A18 | **(N)** The world stays as it was left: ruts, moved things, water | [Ruts on trial](plans/route-ruts.md#ruts-in-the-mud-kept); moved things and water open | D2 |
 
 ## 2. The workstreams
 
@@ -132,7 +132,7 @@ fixes: simpler far trees and mud, resolution that adapts, buttons for several fi
 | | Milestone | State | Needs |
 |---|---|---|---|
 | D1 | Ruts in snow, sand and wet earth | [First step on trial](plans/route-ruts.md) | T8 |
-| D2 | **(V)** Soft ground everywhere on the map, not in four patches: cells that are loaded and saved near the truck | [Storage in the game, on trial](plans/route-ruts.md); saving open | T8, A14 |
+| D2 | **(V)** Soft ground everywhere on the map, not in four patches: cells that are loaded and saved near the truck | [Storage and saving in the game, on trial](plans/route-ruts.md); cells for the whole map open | T8, A14 |
 | D3 | Water: depth, current, flooding | Open; a brook to look at in a test ([plan](plans/water.md)) | T11 |
 | D4 | Grass, bushes and dead wood | Open | C3, C4 |
 | D5 | Weather, day and night | On trial, off: [three times of day, rain](plans/daylight-and-rain.md); time does not pass | C9 |

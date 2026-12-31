@@ -40,7 +40,7 @@ with them by 0.0 cm, also after ten starts in a row.
 ### Not saved, on purpose
 
 - **Speed.** A truck saved while driving stands there after the start.
-- **Ruts.** The wheels press their own hollow again, the track behind is smooth. They come with the [terrain
+- **Ruts,** unless one of the two trials below is on. The wheels press their own hollow again, the track behind is smooth. They come with the [terrain
   phase](roadmap.md#d-terrain-and-environment), in files of their own for each map.
 - **Spilled cargo.** The pieces on the ground are for show: they cannot be picked up, and disappear after 90 s anyway. What
   counts is saved: the job is over, the cargo is gone and nothing is paid.
@@ -50,6 +50,9 @@ with them by 0.0 cm, also after ten starts in a row.
 
 **Ruts along the routes,** on trial and off: when they are on, they are kept in a second file, `ruts.save`, with the same protection. They are no part of the progress, and a truck stands
 safely with older ruts or none. [Why and when](plans/route-ruts.md#how-it-works).
+
+**Ruts in the mud,** on trial and off (Settings, Place, "Ruts in mud"): `mud.save`, and `mud-large-map.save` for the large map, in the same way. Switched off, nothing of it is read or written and
+the progress is the same to the byte. [The ways compared](architecture-decisions.md#50-ruts-are-kept-in-a-file-beside-the-progress-copied-in-the-frame-and-packed-outside-it).
 
 **The large map,** [on trial](plans/large-map-play.md), has files of its own beside these: `progress-large-map.save` and `ruts-large-map.save`, with the same layout and version. The usual map
 keeps its old names, so nothing about its files changes. A save that is damaged or cut off on one map cannot touch the other. Money is therefore separate too; whether there shall be one purse for all maps is

@@ -133,6 +133,8 @@ Why it is done like this: [decision 23](architecture-decisions.md#23-jobs-cargo-
 | `TruckController` | Reads the ground under each wheel, runs the physics, applies the forces |
 | `Powertrain`, `TyreModel`, `SuspensionModel`, `Steering` (Core) | The physics itself |
 | `RutField` (Core), `MudField` | Shape of the mud; its picture and wheel marks |
+| `MudTracks` (Core), `MudRuts` | Ruts of the mud, kept between two sessions; on trial and off |
+| `GroundFile` | A file for what wheels did to the ground: copied in the frame, packed and written outside it |
 | `RutStore` (Core), `RouteRuts`, `RutPicture` | [Ruts along the routes](plans/route-ruts.md), on trial and off: storage, switch, picture |
 | `Soil`, `SoilBed`, `SoilBeds` (Core) | [Sinking in measured soils](plans/soil-pressure.md), on trial and off |
 | `WinchModel` (Core), `Winch`, `WinchAnchor` | Winch rules; cable and hook; things to hook to |
@@ -251,7 +253,7 @@ the visible surface.
 ## What is saved
 
 Money, results, the running job with its cargo, the truck with setup, switches and winch, and the chosen route. All of it is
-in [save-system.md](save-system.md). Ruts are not saved. Self-driving tests never touch a player's progress: they switch
+in [save-system.md](save-system.md). Ruts are only saved by [trials that are switched off](save-system.md#not-saved-on-purpose). Self-driving tests never touch a player's progress: they switch
 saving off or use a folder of their own.
 
 ## How to add things
