@@ -65,9 +65,16 @@ namespace Offroad
             string problem = GroundTypes.Problem(grounds);
             if (problem != null) return problem;
             bool large = Options.WantsLargeMap;
-            land = large ? Land.CreateWide(grounds.Copy()) : Land.Create(grounds.Copy());
+            land = large ? Land.CreateWide(grounds.Copy(), LargeMap()) : Land.Create(grounds.Copy());
             int signs = large ? land.Routes.Length - 1 : land.Routes.Length; // the long way's are painted by RouteBuilder
             return TrackLook.Problem(look, signs) ?? Vehicle.Problem(vehicle) ?? CargoTypes.Problem(cargo) ?? Work.Problem(large ? largeWork : work, land, cargo);
+        }
+
+        /// <summary>Its heights, worked out before by Offroad > Write the heights of the large map. Without them it only takes longer to load.</summary>
+        public static byte[] LargeMap()
+        {
+            var made = Trial.TrialParts.Find<TextAsset>("Large map");
+            return made != null ? made.bytes : null;
         }
 
         /// <summary>Virtual so that a test can let it fail.</summary>

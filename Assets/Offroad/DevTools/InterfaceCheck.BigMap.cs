@@ -78,11 +78,11 @@ namespace Offroad
             yield return Drive(1f, 2f);
 
             clock.Restart();
-            Land.CreateWide(Object.FindFirstObjectByType<TestTrack>().grounds.Copy());
+            bool file = Land.CreateWide(Object.FindFirstObjectByType<TestTrack>().grounds.Copy(), TestTrack.LargeMap()).FromFile;
             seconds = clock.Elapsed.TotalSeconds;
             clock.Restart();
             new MapPicture(Ground).Free();
-            Report("big map: what loading takes is known", true, $"numbers of the land {seconds:0.0} s, picture of the map {clock.Elapsed.TotalSeconds:0.0} s");
+            Report("big map: what loading takes is known, and its heights come from the file", file && Ground.FromFile, $"numbers of the land {seconds:0.0} s, picture of the map {clock.Elapsed.TotalSeconds:0.0} s");
 
             // The depot.
             Job job = Work.jobs.All[0];

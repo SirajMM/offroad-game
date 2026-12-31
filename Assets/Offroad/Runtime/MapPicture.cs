@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using Offroad.Core;
 using UnityEngine;
 
@@ -25,29 +26,38 @@ namespace Offroad
             Object.Destroy(Arrow);
         }
 
+        /// <summary>For the test: 1 works it out row after row; and a copy that can be read stays.</summary>
+        public static int Threads = -1;
+        public static bool KeepCopy;
+
+        private static void Rows(int count, System.Action<int> row) => Parallel.For(0, count, new ParallelOptions { MaxDegreeOfParallelism = Threads }, row);
+
         private Texture2D Draw(Land land)
         {
             int w = Mathf.RoundToInt((land.MaxX - land.MinX) / Pixel), h = Mathf.RoundToInt((land.MaxZ - land.MinZ) / Pixel);
             var heights = new float[(w + 1) * (h + 1)];
-            for (int i = 0; i < heights.Length; i++) heights[i] = land.Natural(land.MinX + i % (w + 1) * Pixel, land.MinZ + i / (w + 1) * Pixel);
+            // Each row follows from the land alone, so all cores work on it, and the picture is the same.
+            Rows(h + 1, z => { for (int x = 0; x <= w; x++) heights[z * (w + 1) + x] = land.Natural(land.MinX + x * Pixel, land.MinZ + z * Pixel); });
             var pixels = new Color32[w * h];
-            for (int z = 0; z < h; z++)
-            for (int x = 0; x < w; x++)
+            Rows(h, z =>
             {
-                int i = z * (w + 1) + x;
-                float here = heights[i], east = heights[i + 1], north = heights[i + w + 1];
-                float light = Mathf.Clamp(0.86f + ((east - here) - (north - here)) * 0.42f / Pixel, 0.35f, 1.25f); // lit from the north-west
-                Color low = new Color(0.45f, 0.55f, 0.34f), high = new Color(0.62f, 0.56f, 0.42f);
-                Color c = Color.Lerp(low, high, here / 45f);
-                float px = land.MinX + x * Pixel, pz = land.MinZ + z * Pixel;
-                if (px > land.FlatMinX && px < land.FlatMaxX && pz > land.FlatMinZ && pz < land.FlatMaxZ) c = new Color(0.66f, 0.58f, 0.45f);
-                c = Color.Lerp(c, new Color(0.95f, 0.96f, 1f), Land.Snow(px, here, pz));
-                bool major = Mathf.Floor(here / 25f) != Mathf.Floor(east / 25f) || Mathf.Floor(here / 25f) != Mathf.Floor(north / 25f);
-                bool line = Mathf.Floor(here / 5f) != Mathf.Floor(east / 5f) || Mathf.Floor(here / 5f) != Mathf.Floor(north / 5f);
-                c *= light * (major ? 0.62f : line ? 0.82f : 1f);
-                c.a = 1f;
-                pixels[z * w + x] = c;
-            }
+                for (int x = 0; x < w; x++)
+                {
+                    int i = z * (w + 1) + x;
+                    float here = heights[i], east = heights[i + 1], north = heights[i + w + 1];
+                    float light = Mathf.Clamp(0.86f + ((east - here) - (north - here)) * 0.42f / Pixel, 0.35f, 1.25f); // lit from the north-west
+                    Color low = new Color(0.45f, 0.55f, 0.34f), high = new Color(0.62f, 0.56f, 0.42f);
+                    Color c = Color.Lerp(low, high, here / 45f);
+                    float px = land.MinX + x * Pixel, pz = land.MinZ + z * Pixel;
+                    if (px > land.FlatMinX && px < land.FlatMaxX && pz > land.FlatMinZ && pz < land.FlatMaxZ) c = new Color(0.66f, 0.58f, 0.45f);
+                    c = Color.Lerp(c, new Color(0.95f, 0.96f, 1f), Land.Snow(px, here, pz));
+                    bool major = Mathf.Floor(here / 25f) != Mathf.Floor(east / 25f) || Mathf.Floor(here / 25f) != Mathf.Floor(north / 25f);
+                    bool line = Mathf.Floor(here / 5f) != Mathf.Floor(east / 5f) || Mathf.Floor(here / 5f) != Mathf.Floor(north / 5f);
+                    c *= light * (major ? 0.62f : line ? 0.82f : 1f);
+                    c.a = 1f;
+                    pixels[z * w + x] = c;
+                }
+            });
 
             void Dot(float x, float z, float radius, Color color)
             {
@@ -76,7 +86,7 @@ namespace Offroad
 
             var texture = new Texture2D(w, h, TextureFormat.RGBA32, true) { name = "Map", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear };
             texture.SetPixels32(pixels);
-            texture.Apply(true, land.IsLarge); // of the large one no second copy is kept: 6 MB
+            texture.Apply(true, land.IsLarge && !KeepCopy); // of the large one no second copy is kept: 6 MB
             return texture;
         }
 

@@ -549,6 +549,7 @@ internal static partial class Program
         LooseLoadTests.Run(Check);
         WaterTests.Run(Check);
         RouteTests.Run(Check);
+        LandFileTests.Run(Check);
         CircleTests.Run(Check);
         BorderTests.Run(Check);
         SoundTests.Run(Check);
