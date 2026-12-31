@@ -1,6 +1,7 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System;
 using System.Collections;
+using System.IO;
 using System.Linq;
 using Offroad.Core;
 using Offroad.Trial;
@@ -16,7 +17,7 @@ namespace Offroad
     /// </summary>
     internal static class BuiltCheck
     {
-        public static IEnumerator Run(DriveCheck check)
+        public static IEnumerator Run(DriveCheck check, string folder)
         {
             Object.DontDestroyOnLoad(check.gameObject);
             bool release = !Debug.isDebugBuild && !Application.isEditor;
@@ -39,6 +40,11 @@ namespace Offroad
             bool model = driven.GetComponentInChildren<TruckRig>() != null, forest = ground != null && ground.Shown != GroundPart.None;
             if (release) check.Report("with everything chosen it is today's game", !model && ground == null && driven.Damage == null && driven.Ruts == null && driven.Loose == null, "");
             else check.Report("with everything chosen the new truck and the new ground are there", model && forest, $"truck {model}, ground {forest}");
+
+            string picture = Path.Combine(folder, release ? "built-release.png" : "built-development.png");
+            ScreenCapture.CaptureScreenshot(picture);
+            yield return new WaitForSeconds(1.5f);
+            Debug.Log("DRIVECHECK picture " + Path.GetFileName(picture) + (File.Exists(picture) ? "" : " could not be written"));
 
             Vector3 from = driven.transform.position;
             driven.Input = new DriverInput { Drive = 0.6f, AllWheelDrive = true, Mode = GearMode.Low };
