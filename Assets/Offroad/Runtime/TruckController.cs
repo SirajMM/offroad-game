@@ -552,6 +552,8 @@ namespace Offroad
             _body.angularVelocity = Vector3.zero;
             _body.position += Vector3.up * 1.5f;
             _body.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
+            // The wheels are looked for from the transform. Without this it follows only with the next picture, and a step before that finds them deep in the ground.
+            transform.SetPositionAndRotation(_body.position, _body.rotation);
             foreach (Wheel wheel in _wheels) wheel.Reset();
             Damage?.SetDown();
             Array.Clear(_compression, 0, _compression.Length);
