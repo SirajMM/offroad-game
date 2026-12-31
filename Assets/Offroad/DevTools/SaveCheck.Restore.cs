@@ -26,14 +26,16 @@ namespace Offroad
             public float Mass, Pull;
         }
 
-        private Pose Now()
+        private Pose Now() => Of(_truck, _body, _winch.Tension);
+
+        private static Pose Of(TruckController truck, Rigidbody body, float pull)
         {
-            int count = _truck.Wheels.Count;
-            var pose = new Pose { Place = _body.position, Turn = _body.rotation, Mass = _body.mass, Centre = _body.centerOfMass, Pull = _winch.Tension, Spring = new float[count], Load = new float[count], Sink = new float[count], Stretch = new float[count * 3] };
+            int count = truck.Wheels.Count;
+            var pose = new Pose { Place = body.position, Turn = body.rotation, Mass = body.mass, Centre = body.centerOfMass, Pull = pull, Spring = new float[count], Load = new float[count], Sink = new float[count], Stretch = new float[count * 3] };
             for (int i = 0; i < count; i++)
             {
-                Wheel w = _truck.Wheels[i];
-                pose.Spring[i] = _truck.Compression(i) * _truck.suspension.Travel;
+                Wheel w = truck.Wheels[i];
+                pose.Spring[i] = truck.Compression(i) * truck.suspension.Travel;
                 pose.Load[i] = w.Load;
                 pose.Sink[i] = w.Sink;
                 (pose.Stretch[i * 3], pose.Stretch[i * 3 + 1], pose.Stretch[i * 3 + 2]) = w.Stretch;

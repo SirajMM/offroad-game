@@ -86,7 +86,7 @@ Each is on trial: development builds only, off by default. Each can be played or
 | **R1** | **The winch pulls something that moves: the trailer.** Hook goes along, equal force on both, own brakes hold, the trailer's brakes open while it hangs on the cable | Winch a trailer out of the mud or up from below the ridge | `Winch`, `WinchAnchor`, `Core/Winch` (A), `Towing/` | Nothing |
 | R2 | A truck without a driver: engine off, rolls, sinks, sleeps. In a test at first | Nothing yet | `TruckController`, `VehicleBuilder` (A) | R1 |
 | R3 | [First step built, on trial](stuck-truck.md#what-is-built). One stuck truck on the usual map, always at the same place, put there by the settings. Sign, way, winch | Find it and pull it onto the road. No job, no money | `Runtime/Game` (F), `GameParts` | R2, a phone for the cost |
-| R4 | It is saved: a second entry in `Vehicles`, with its place and what it hangs on | Stop in the middle of it and go on tomorrow | `GameSave` (shared) | R3 |
+| R4 | [Built, on trial](#r4-the-stuck-truck-is-saved). It is saved: a second entry in `Vehicles`, with its place and what it hangs on | Stop in the middle of it and go on tomorrow | `GameSave` (shared) | R3 |
 | R5 | It becomes a job: a kind of job, card, receipt. **Without a sum until the owner names a rule** | Take the job, bring the truck out | `Core/Delivery`, `WorkList`, `JobCard` | R4, [decision 2](#2-what-a-recovery-pays) |
 | R6 | A tow bar, and the way home | Tow it to the depot | `Towing/`, A | R5, the trailer agreed |
 | R7 | What opens the next area or truck | Progress | F, B | Decisions [3](#3-how-areas-open) to [5](#5-a-second-truck-of-ones-own) |
@@ -94,6 +94,39 @@ Each is on trial: development builds only, off by default. Each can be played or
 
 **The smallest first step that can be played is R1.** It needs no price, no new kind of job, no new model and no change in the saved game: the trailer's place is saved already. What is new in the file is only that the winch
 hangs on a trailer, and a hook that finds nothing is let go today with a word, which is safe as a beginning.
+
+### R4: the stuck truck is saved
+
+31 December 2026, on trial and off like the truck itself. No new version of the file and no new field.
+
+- **A second entry in `Vehicles`,** `stuck-1`: place, direction, depth, tyres and load of its wheels, like the player's truck. It is written from the moment the player was told of it. So its being there says "told"; before that the
+  truck stands where it always stands, and there is nothing to keep.
+- **Whether it was free is worked out,** not written: standing still, upright, on no cable and on firm ground. If the game ends in the half second between that and the word, the word is not said any more. If it was pushed back into
+  the mud after it was free, it is stuck again after the next start.
+- **The cable** is in the entry of the player's truck, as for a tree. Its foot is the hook itself, which tells it from trees, posts and rocks.
+- **The order at the start.** `GameSave` gives the entry to `StuckTruck` before it sets down the player's truck. The stuck one is then put in its place and can be hooked to; the player's truck is set down at the same moment and in the
+  same way as before, with its cable; after that the stuck one is judged with the pull of that cable. Its brakes are open or on before the first step, as the cable is tight or loose.
+- **All of it or none:** both trucks, the cable and the trailer are of one moment.
+- **Something is wrong with the entry:** the stuck truck is set down there on the ground of today, or goes back to where it was found. The cable is let go with the word that is there already, and the parking brake is on. The player's
+  truck, money and job do not depend on it.
+- **Switched off,** the entry is taken out and nothing of it is written.
+- **A build without the trial** lets the cable go with the same word, keeps the entry as it is and writes it back with every save. A build with the trial finds the stuck truck there again, off the cable.
+
+**Measured** by the test `recover-save`, on a computer, in the editor. The game was ended at twelve moments, one of them on the large map; for 3 s after the start both trucks were watched:
+
+| Largest difference in any physics step | Own truck | Stuck truck |
+|---|---|---|
+| Standing: found, hooked, half out, let go, free, 116 m away, on a hill of 15 degrees with the cable tight (24 kN) and loose | 0.02 mm | 0.11 mm |
+| Ended while the winch pulls, 1.1 m/s | 0.12 mm | 4 mm: it stands, as a truck saved while driving does |
+| Not found yet | 0.01 mm | 28 mm: it is put there anew |
+
+**Files of other builds,** kept in `Tests.Headless/saves`. Each was written by the code of that build, made to run once with a small test beside it:
+
+| File | Written by | Opened by | Result |
+|---|---|---|---|
+| `public-game.save`, `app-23.save` | The public game of 30 December (`303adc3`); app 23 (`cd063ea`), with a parked trailer. Job on the bed, own setup, cable round a tree | Today's code, trial on and off | All is there, and saved again the file is the same to the byte. What the file has learned since is empty |
+| `stuck-truck.save` | Today's code, 0.7 m into pulling it out | App 23 and the public game | Money, best pay, job, its condition and the player's truck whole, the truck 0.0 mm from its place; cable off with the word, parking brake on. **Saved again,** the entry `stuck-1` has the same values; only empty fields that they do not know are gone |
+| `stuck-truck-after-app-23.save` | App 23, from the file above | Today's code | The stuck truck stands where it was, off the cable; the player is not told of it again |
 
 ## What one needs trucks and parts for
 
@@ -119,7 +152,7 @@ once for each part; that is work for F without a decision.
 | Trees as before | Hooked to a tree every pull is the same to the bit; `vehicle` ends with `d65aef70` |
 | `recover-trailer` | Loaded and empty, out of mud and up a slope; the own truck slides when the calculation says so |
 | `recover-sleep` | A sleeping truck does not move in 60 s, wakes when touched, hooked or approached, and stands as it stood |
-| `recover-save` | Stopped at ten moments: before, hooked, half out, free. Both trucks come back within the limits of `save-stand`. Old files open unchanged |
+| `recover-save` | Built. Stopped at twelve moments: before, hooked, half out, free, on a hill. Both trucks come back within the limits of `save-stand`. Old files open unchanged |
 | By hand, by the owner | Whether it is clear what to do, and whether it is fun |
 
 ## What could go wrong

@@ -581,3 +581,17 @@ Compared on paper, for Unity 6000.0, URP 17.0.4 and Burst 1.8.30, which are in t
    [the better fit](plans/step-cost.md#for-the-owner-what-more-would-bring-and-what-it-would-cost).
 
 **Left aside too.** Fewer cells or fewer steps: coarser waves, a poorer picture. A thread of our own for the plain version: it would hide the cost from the picture and not from the battery; possible any time, without a package.
+
+## 58. The stuck truck is saved as a second vehicle, without a new field
+
+31 December 2026, on trial with [the stuck truck](plans/stuck-truck.md). How it works: [step R4](plans/recovery-and-progress.md#r4-the-stuck-truck-is-saved).
+
+| | A second entry in `Vehicles` | Fields of its own in the file | A file of its own, like the ruts |
+|---|---|---|---|
+| Older games | Read the player's truck by its name, leave the second entry alone and write it back (**measured** with the public game and app 23) | They drop what they do not know at the next save | They do not see it |
+| One moment | Both trucks and the cable are written together | The same | Two files may be from two moments; a cable between them would tear |
+| What is missing | Whether the player was told, and whether it is free | Nothing | Nothing |
+
+**Chosen: the second entry.** What it cannot say is not needed: it is written only once the player was told, and whether it is free shows from how it stands. The version of the file stays 1.
+
+**Its cable** has no field either. The foot of an anchor that moves is written as the hook itself. A tree, post or rock has its foot on the ground and the hook on its bark, so the two are never the same.
