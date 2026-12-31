@@ -20,7 +20,7 @@ namespace Offroad
         private const int Points = 256;
         private const float Wide = 32f, Lowest = 30f, Blue = 0.97f; // m; m, far below any snow; blue against red, between the greyest rock and snow pressed by wheels
 
-        private class Count { public int Both, GripOnly, SeenOnly, Neither; public float Share => (GripOnly + SeenOnly) / Mathf.Max(1f, Both + GripOnly + SeenOnly); }
+        private class SnowTally { public int Both, GripOnly, SeenOnly, Neither; public float Share => (GripOnly + SeenOnly) / Mathf.Max(1f, Both + GripOnly + SeenOnly); }
 
         public static IEnumerator Run(DriveCheck check, GroundLook ground, Land land, Camera view, string folder)
         {
@@ -44,7 +44,7 @@ namespace Offroad
                 foreach (string light in new[] { "_TrialSky", "_TrialSides", "_TrialGround" }) Shader.SetGlobalVector(light, new Vector4(0.6f, 0.6f, 0.6f, 0f));
                 RenderSettings.fog = false;
                 for (int i = 0; i < 5; i++) yield return null;
-                Count road = new Count(), gentle = new Count(), steep = new Count();
+                SnowTally road = new SnowTally(), gentle = new SnowTally(), steep = new SnowTally();
                 int nx = Mathf.CeilToInt((land.MaxX - land.MinX) / Wide), nz = Mathf.CeilToInt((land.MaxZ - land.MinZ) / Wide);
                 const int each = Points / 4; // two points of the map for each metre
                 var map = new Texture2D(nx * each, nz * each, TextureFormat.RGB24, false);
@@ -66,7 +66,7 @@ namespace Offroad
                         Color c = ((Color)seen[pz * Points + px]).linear;
                         float blue = c.b / Mathf.Max(0.001f, c.r), h = land.Height(x, z), sx = land.Height(x + 0.5f, z) - land.Height(x - 0.5f, z), sz = land.Height(x, z + 0.5f) - land.Height(x, z - 0.5f);
                         bool grips = land.SurfaceAt(x, z).Equals(land.Grounds.Snow), looks = blue > Blue, wheels = land.At(x, z).Road > 0.5f;
-                        Count n = wheels ? road : sx * sx + sz * sz > 0.6f ? steep : gentle; // steeper than 38 degrees nobody drives, and snow slides off
+                        SnowTally n = wheels ? road : sx * sx + sz * sz > 0.6f ? steep : gentle; // steeper than 38 degrees nobody drives, and snow slides off
                         if (grips && looks) n.Both++; else if (grips) n.GripOnly++; else if (looks) n.SeenOnly++; else n.Neither++;
                         if (wheels && h > 36f) bluest[grips ? 1 : 0].Add(blue);
                         float grey = Mathf.Clamp01(h / 90f) * (wheels ? 0.9f : 0.6f);
@@ -78,7 +78,7 @@ namespace Offroad
                 File.WriteAllBytes(Path.Combine(folder, $"snow-map-{name}.png"), map.EncodeToPNG());
                 foreach (List<float> l in bluest) l.Sort();
                 string Spread(List<float> l) => l.Count == 0 ? "none" : string.Join(" ", new[] { 0f, 0.05f, 0.25f, 0.5f, 0.75f, 0.95f, 1f }.Select(q => l[(int)(q * (l.Count - 1))].ToString("0.00")));
-                string Tell(string where, Count n) => $"{where}: {n.Both / 16f:0} m² snow for both, {n.GripOnly / 16f:0} only for the wheels, {n.SeenOnly / 16f:0} only to the eye; ";
+                string Tell(string where, SnowTally n) => $"{where}: {n.Both / 16f:0} m² snow for both, {n.GripOnly / 16f:0} only for the wheels, {n.SeenOnly / 16f:0} only to the eye; ";
                 Debug.Log($"DRIVECHECK snow, {name}: blue against red on the road above 36 m, bare {Spread(bluest[0])}, snow {Spread(bluest[1])}");
                 string told = Tell("roads", road) + Tell("beside them", gentle) + Tell("steep", steep);
                 if (trial) check.Report("the trial ground shows snow on the road where wheels grip as on snow, and nowhere else", road.Share < 0.1f, told);

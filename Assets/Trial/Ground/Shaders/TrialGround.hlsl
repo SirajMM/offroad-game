@@ -17,6 +17,8 @@ TEXTURE2D(_TrialCrumbs); SAMPLER(sampler_TrialCrumbs); // slope (r, g), height (
 float4 _TrialMapPlace;
 TEXTURE2D(_TrialEnds); SAMPLER(sampler_TrialEnds); // the outer metres of the field, as the mesh of the land has it: road (r), distance from its middle (g), kind (b), how near the edge is (a)
 float4 _TrialEndsPlace;
+TEXTURE2D(_TrialSnow); // from which height on the simulation has snow, over the whole land; no smaller copies
+float4 _TrialSnowRange; // m: lowest, and how much further up the highest
 
 struct Corner
 {
@@ -345,8 +347,14 @@ Ground GroundAt(Seen i, Steps steps, float sizeA, float sizeB, half3 tint, float
     }
 
     #if defined(_LAND)
-    // Snow above about 44 m, off steep faces, packed grey where wheels go.
-    half snow = smoothstep(41, 49, p.y + (map.a - 0.5) * 9 + (broad.b - 0.4) * 5) * smoothstep(0.62, 0.80, n.y + (broad.a - 0.5) * 0.2);
+    // Snow from where the wheels have it (Land.SnowFrom), frayed by half a metre up and down, off steep faces, packed grey where wheels go.
+    half snow = 0;
+    UNITY_BRANCH
+    if (p.y > _TrialSnowRange.x - 2)
+    {
+        float from = _TrialSnowRange.x + _TrialSnowRange.y * SAMPLE_TEXTURE2D_LOD(_TrialSnow, sampler_TrialMap, (p.xz - _TrialMapPlace.xy) * _TrialMapPlace.zw, 0).r;
+        snow = smoothstep(-0.6, 0.6, p.y - from + (broad.b - 0.42) * 1.2 + (fine.b - 0.42) * 0.8) * smoothstep(0.62, 0.80, n.y + (broad.a - 0.5) * 0.2);
+    }
     albedo = lerp(albedo, lerp(half3(0.72, 0.76, 0.82), half3(0.40, 0.41, 0.43), wheels), snow * lerp(1, 0.85, wheels));
     normal = lerp(normal, lerp(n, normal, 0.35), snow);
     // Snow in a rut is dirty and pressed grey, and its walls stay sharp.

@@ -21,6 +21,9 @@ namespace Offroad.Trial
         /// </summary>
         public readonly Texture2D Ends;
         public readonly Vector4 EndsPlace; // corner, 1 / size
+        /// <summary>From which height on the simulation has snow, <see cref="Land.SnowFrom"/>, for every second metre of the same places as <see cref="Picture"/>: 0 to 1 is <see cref="SnowRange"/>, lowest and how far up.</summary>
+        public readonly Texture2D Snow;
+        public static readonly Vector4 SnowRange = new Vector4(40f, 13f, 0f, 0f);
         private const float Border = 2f; // m, the flat ground is laid out so much further than the land is flat (TestTrack.Flat)
         private readonly Color32[] _cells;
         private readonly byte[] _more;
@@ -55,6 +58,7 @@ namespace Offroad.Trial
             Picture = new Texture2D(_nx, _nz, TextureFormat.RGBA32, true, true) { name = "Ground map", wrapMode = TextureWrapMode.Clamp, anisoLevel = 2 };
             Picture.SetPixels32(_cells);
             Picture.Apply(true, true);
+            Snow = SnowLine();
             _more = new byte[_nx * _nz * 2];
             Trees(trees);
             Walls(walls);
@@ -65,6 +69,19 @@ namespace Offroad.Trial
             More = new Texture2D(_nx, _nz, TextureFormat.RG16, true, true) { name = "Water and shade", wrapMode = TextureWrapMode.Clamp, anisoLevel = 2 };
             More.SetPixelData(_more, 0);
             More.Apply(true, true);
+        }
+
+        private Texture2D SnowLine()
+        {
+            int nx = (_nx + 1) / 2, nz = (_nz + 1) / 2;
+            var from = new byte[nx * nz];
+            for (int z = 0; z < nz; z++)
+            for (int x = 0; x < nx; x++)
+                from[z * nx + x] = (byte)Mathf.RoundToInt(255f * Mathf.Clamp01((Land.SnowFrom(_land.MinX + (x + 0.5f) * _nx / nx, _land.MinZ + (z + 0.5f) * _nz / nz) - SnowRange.x) / SnowRange.y));
+            var picture = new Texture2D(nx, nz, TextureFormat.R8, false, true) { name = "Where snow begins", wrapMode = TextureWrapMode.Clamp };
+            picture.SetPixelData(from, 0);
+            picture.Apply(false, true);
+            return picture;
         }
 
         /// <summary>Below a tree most of the sky is hidden, and less so up to a few metres beside its crown.</summary>

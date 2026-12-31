@@ -437,6 +437,9 @@ namespace Offroad.Core
         /// <summary>0 to 1: how much snow lies here.</summary>
         public static float Snow(float x, float height, float z) => Mathx.Clamp01((height - SnowLine + 5f * Noise(x * 0.045f, z * 0.045f)) / 5f);
 
+        /// <summary>From which height on wheels grip as on snow here: where <see cref="Snow"/> passes one half. For whoever draws the snow, so that it begins where it begins for the wheels.</summary>
+        public static float SnowFrom(float x, float z) => SnowLine + 2.5f - 5f * Noise(x * 0.045f, z * 0.045f);
+
         public Surface SurfaceAt(float x, float z)
         {
             // Asked for each wheel in every step. On a road the ground follows from the road, unless snow lies on it; so far below the snow nobody needs to know the height to the millimetre. A road

@@ -138,6 +138,8 @@ namespace Offroad.Trial
             Shader.SetGlobalVector("_TrialMapPlace", _map.Place);
             Shader.SetGlobalTexture("_TrialMore", _map.More);
             Shader.SetGlobalTexture("_TrialEnds", _map.Ends);
+            Shader.SetGlobalTexture("_TrialSnow", _map.Snow);
+            Shader.SetGlobalVector("_TrialSnowRange", GroundMap.SnowRange);
             Shader.SetGlobalVector("_TrialEndsPlace", _map.EndsPlace);
             Shader.SetGlobalTexture("_TrialBroad", GroundPictures.Broad(512));
             Shader.SetGlobalTexture("_TrialCrumbs", GroundPictures.Crumbs(512));
