@@ -5,6 +5,7 @@
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "../../Day/Shaders/TrialLamps.hlsl"
 #include "TrialCab.hlsl"
+#include "TrialMirror.hlsl"
 
 struct Attributes
 {
