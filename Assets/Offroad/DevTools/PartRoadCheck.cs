@@ -76,6 +76,7 @@ namespace Offroad
         private static TruckController _scene;
         private static readonly Dictionary<string, TruckController> Trucks = new Dictionary<string, TruckController>();
         private static StringBuilder _rows;
+        private static readonly List<GameObject> Ruts = new List<GameObject>();
 
         public static IEnumerator Run(DriveCheck check, string folder, string which)
         {
@@ -121,6 +122,8 @@ namespace Offroad
             if (which == "field") yield return ByWinch();
             File.WriteAllText(Path.Combine(folder, $"part-roads-{which}.csv"), _rows.ToString());
             foreach (TruckController truck in Trucks.Values) Object.Destroy(truck.gameObject);
+            foreach (GameObject block in Ruts) Object.Destroy(block);
+            Ruts.Clear();
             _scene.WakeUp();
             Time.maximumDeltaTime = most;
             Time.timeScale = 1f;
@@ -168,6 +171,18 @@ namespace Offroad
             yield return Line("Logs", -20f, -8f, 44f, 2, 2.6f);
             yield return Line("Rocks", -20f, 30f, 84f, 2, 2.6f);
             yield return Line("Cross humps", -20f, 72f, 114f, 2, 2.6f);
+            // The cross ruts of the test "differentials": blocks left and right in turn, half a metre high, so that wheels leave the ground.
+            Surface rock = _track.grounds.Copy().Get("rock");
+            for (int i = 0; i < 8; i++)
+            {
+                GameObject block = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                block.name = "Cross rut";
+                block.transform.position = new Vector3(-50f + (i % 2 == 0 ? -1.05f : 1.05f), 0.02f, 60f + i * 2.65f);
+                block.transform.localScale = new Vector3(1.2f, 1f, 1.2f);
+                block.AddComponent<SurfaceZone>().surface = rock;
+                Ruts.Add(block);
+            }
+            yield return Line("Cross ruts", -50f, 46f, 94f, 2, 2.6f);
         }
 
         /// <summary>The truck with these parts, built once, alone on the land and at the start of the way.</summary>
