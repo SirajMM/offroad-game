@@ -121,6 +121,7 @@ namespace Offroad
             if (parts == "beams") { yield return AxleCheck.Run(this); Finish(); yield break; }
             if (parts == "spray") { yield return SprayCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "levels") { yield return LevelsCheck.Run(this, _folder); Finish(); yield break; }
+            if (parts == "memory") { yield return MemoryCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "session") { yield return SessionCheck.Run(this); Finish(); yield break; }
             if (parts == "track" || parts == "blind") { yield return TrackParts(parts == "blind"); yield break; }
             if (parts == "quality") { yield return QualityCheck.Run(this, _folder); Finish(); yield break; }
