@@ -45,7 +45,7 @@ namespace Offroad
             _check.Report("ten restarts leave nothing behind and time runs", wrong == "", first + wrong);
 
             string parts = string.Join(", ", _run.GetComponents<MonoBehaviour>().Select(p => p.GetType().Name));
-            _check.Report("the parts are in the order in which they get a tap", parts == "TestTrack, TruckInput, OldTouchControls, RouteGuide, RouteMap, DeliveryRun, DeliveryScreen, GameSave, TrailerUse, DriveTrials, Screens", parts);
+            _check.Report("the parts are in the order in which they get a tap", parts == "TestTrack, TruckInput, OldTouchControls, RouteGuide, RouteMap, DeliveryRun, DeliveryScreen, GameSave, TrailerUse, DriveTrials, MudRuts, PressSound, Screens, StuckTruck", parts);
 
             _save.SaveNow();
             _run.GiveUp();
