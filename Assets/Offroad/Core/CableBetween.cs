@@ -1,3 +1,5 @@
+using System;
+
 namespace Offroad.Core
 {
     /// <summary>
@@ -26,8 +28,15 @@ namespace Offroad.Core
         private const float Loose = 0.3f;
 
         /// <summary>
-        /// The cable has the trailer, so its brakes are let go: on a tight cable, and while the drum lets out with no more than <see cref="Loose"/> hanging. Not on a looser one: on a slope the trailer
-        /// would roll off into it, and tear at both.
+        /// Share of the speed of the empty drum below which it catches a trailer that rolls towards it. Judgement, tried out: at 0.95 the pull bounces, at 0.8 and 0.5 the catch is two and four times
+        /// as hard, 11 and 25 kN instead of 6.
+        /// </summary>
+        private const float Slower = 0.9f;
+
+        /// <summary>
+        /// The cable has the trailer, so its brakes are let go: on a tight cable, and while the drum lets out with no more than <see cref="Loose"/> hanging. Winding in with as little hanging keeps them
+        /// open but does not open them: a trailer that rolls a little faster than the drum would be stopped by its brakes and torn off again, every other second; but one on a slope would roll off into a
+        /// cable that was not tight yet. On a looser cable they close in any case, and when the drum stands, also because the cable is all in, and the cable is not tight.
         /// </summary>
         public bool Holds { get; private set; }
 
@@ -53,8 +62,13 @@ namespace Offroad.Core
             (_felt.LetOutSpeed, _felt.MaxLength, _felt.MinLength) = (_motor.LetOutSpeed, _motor.MaxLength, _motor.MinLength);
             (_felt.Stiffness, _felt.Damping) = (_motor.Stiffness * share, _motor.Damping * share);
             bool lowers = reel < 0f;
-            Model.Step(distance, separation, lowers && Model.Length - distance > Loose ? 0f : reel, dt);
-            Holds = Model.Tension > 0f || lowers && Model.Length - distance < Loose + 0.05f; // a little more than where the drum waits, or the brakes would drag there
+            // Taking up loose cable the drum stops at the hook. A trailer that still rolls towards it is a little nearer after every step, so the cable would stay loose until the trailer has come to
+            // rest, and tear it off again. So once it comes slower than the drum turns, the cable is wound to where the hook will be.
+            float ahead = reel > 0f && Model.Length > distance && separation < 0f && separation > -Slower * _motor.LineSpeed * reel ? distance + separation * dt : distance;
+            Model.Step(ahead, separation, lowers && Model.Length - distance > Loose ? 0f : reel, dt);
+            bool loose = Model.Length - distance >= Loose + 0.05f; // a little more than where the drum waits, or the brakes would drag there
+            bool winds = reel > 0f && Model.Length > _motor.MinLength; // at its shortest the drum stands, whatever is asked of it
+            Holds = Model.Tension > 0f || !loose && (lowers || winds && Holds);
         }
 
         /// <summary>

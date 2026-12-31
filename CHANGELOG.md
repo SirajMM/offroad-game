@@ -4,6 +4,8 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **The trailer on trial has a small wheel under its drawbar:** down when it is let go, up on the hook. It rolls along when the winch pulls the trailer, so an empty one is now let down on gentle slopes too
+  ([how](docs/plans/trailer.md#the-small-wheel)); that was D38. Its brakes hold it as before.
 - **A cooler phone, on trial and switched off:** the picture gets a little softer before the phone gets hot, and sharp again once it is cool. Driving is the same. Not tried on a phone yet.
   [When and how far](docs/plans/picture-and-heat.md#what-to-do-with-it).
 - **The trailer can be used on the large map,** both on trial. Wherever it is left, or rolls to, the ground stays under it while the truck is far away. [How](docs/architecture-decisions.md#55-on-the-large-map-every-body-that-may-leave-the-player-keeps-ground-of-its-own).
@@ -15,7 +17,7 @@ Newest first. Tags in brackets.
 - **Fixed, in test builds only: white glare at the edge of mud** on the new ground, from the start place too. Since the road ends of 31 December single points there were not a number, and the glow made them into
   large white balls. The app on the phone, 23, is older than that. [Where it came from](docs/testing.md#points-that-are-not-a-number).
 - **Fixed, on trial: steady sinking stood on two pages of the settings.**
-- **On trial: when the winch lets the trailer down, the drum waits for it.** Before, a trailer that came to rest stood on its brakes above a metre of loose cable. On a slope of 5 degrees the empty one still stays, because its leg drags.
+- **On trial: when the winch lets the trailer down, the drum waits for it.** Before, a trailer that came to rest stood on its brakes above a metre of loose cable.
   Nothing changes at trees and posts.
 - **Measured: which part gets over which road** ([table](docs/plans/parts-and-roads.md)). Today's truck gets over all of them, so no part opens a road yet; larger tyres save time and fuel in sand. Nothing in the driving changed.
 - **On trial, for tests: a truck without a driver can have its parking brake on.** It opens while a cable pulls, and stops the truck when the pull ends.
