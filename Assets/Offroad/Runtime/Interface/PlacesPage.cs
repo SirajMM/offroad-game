@@ -39,6 +39,7 @@ namespace Offroad
         private readonly DrivingDisplay _drive;
         private readonly Image[] _faces = new Image[MovedButtons.Groups], _edges = new Image[MovedButtons.Groups], _plates = new Image[MovedButtons.Groups];
         private readonly TMP_Text[] _names = new TMP_Text[MovedButtons.Groups];
+        private readonly Image _sayPlate;
         private readonly TMP_Text _say;
         private readonly Press _usual, _done;
         private readonly TMP_Text _usualWord, _doneWord;
@@ -65,7 +66,8 @@ namespace Offroad
                 handle.Moved = by => Move(group, by / Area.Scale);
                 handle.Up = () => Leave(group);
             }
-            _say = Ui.Head(Inside, Texts.MoveHow, Look.Small, Look.Text, TextAlignmentOptions.Capline);
+            _sayPlate = Ui.Draw(Inside, Shape.Panel, Look.Ground, "Say plate");
+            _say = Ui.Head(_sayPlate.transform, Texts.MoveHow, Look.Small, Look.Text, TextAlignmentOptions.Capline);
             _usual = Press.Make(Inside, Texts.UsualPlaces, PressLook.Plate);
             _usual.Marks(_usualWord = Ui.Head(_usual.transform, Texts.UsualPlaces, 13f, Look.Text, TextAlignmentOptions.Capline));
             _done = Press.Make(Inside, Texts.Done, PressLook.Main);
@@ -102,7 +104,7 @@ namespace Offroad
 
         public override void Arrange()
         {
-            float middle = Area.Size.x * 0.5f, high = Area.Size.y, text = Mathf.Min(Options.TextScale, 1.15f);
+            float text = Mathf.Min(Options.TextScale, 1.15f);
             for (int i = 0; i < _faces.Length; i++)
             {
                 Rect at = _drive.Bounds(i);
@@ -111,9 +113,12 @@ namespace Offroad
                 Ui.At(_plates[i], (at.width + 6f - 96f * text) * 0.5f, (at.height + 6f - 26f * text) * 0.5f, 96f * text, 26f * text);
             }
             _say.fontSize = Look.Small * text;
-            Ui.At(_say, middle - 170f, high * 0.36f - 34f, 340f, 24f);
-            Ui.At(_usual.Rect, middle - 126f, high * 0.36f, 120f, 48f);
-            Ui.At(_done.Rect, middle + 6f, high * 0.36f, 120f, 48f);
+            // Where no group can be put, so that none is ever hidden below these.
+            Rect free = _drive.AlwaysFree;
+            float half = (free.width - 8f) * 0.5f, wide = Mathf.Min(300f * text, Area.Size.x);
+            Ui.At(_usual.Rect, free.x, free.y, half, free.height);
+            Ui.At(_done.Rect, free.x + half + 8f, free.y, half, free.height);
+            Ui.At(_sayPlate, free.center.x - wide * 0.5f, free.y - 32f, wide, 26f);
             Paint();
         }
 

@@ -134,6 +134,9 @@ namespace Offroad
         /// <summary>Nothing is hidden where the groups are now.</summary>
         public bool Free => MovedButtons.Free(_taken, _screen.Size, Moves);
 
+        /// <summary>The place of LOAD: no group can be put there.</summary>
+        public Rect AlwaysFree => Lies(_load.Rect);
+
         /// <summary>Puts the groups where <see cref="Moves"/> says.</summary>
         public void Place()
         {
