@@ -18,7 +18,7 @@ namespace Offroad
         private readonly SuspensionConfig _springs;
         private readonly double _sprung, _radius, _assist, _swing, _mass, _cx, _cy, _cz;
         // Only a trailer: its ring and how high the hook holds it above the ground.
-        private readonly bool _held;
+        private readonly bool _held, _paired;
         private readonly double _ringY, _ringZ, _hook;
         private readonly double[] _up, _pushed, _touch;
 
@@ -38,7 +38,8 @@ namespace Offroad
         }
 
         /// <param name="height">Middle of the load above the origin of the truck, m.</param>
-        public WeightByHand(VehicleSpec v, SuspensionConfig springs, float load, float height) : this(v.Axles.Length * 2, v.Tyre, springs, v.DesignMass / (v.Axles.Length * 2), v.KerbMass + load)
+        /// <param name="paired">The last two axles share their springs, docs/plans/rear-axles.md.</param>
+        public WeightByHand(VehicleSpec v, SuspensionConfig springs, float load, float height, bool paired = false) : this(v.Axles.Length * 2, v.Tyre, springs, v.DesignMass / (v.Axles.Length * 2), v.KerbMass + load)
         {
             for (int i = 0; i < _x.Length; i++)
             {
@@ -46,6 +47,7 @@ namespace Offroad
                 (_x[i], _y[i], _z[i]) = ((i % 2 == 0 ? -0.5 : 0.5) * a.TrackWidth, a.MountHeight, a.Z);
             }
             _assist = v.RollAssist;
+            _paired = paired;
             _cx = (v.CentreOfMass.X * v.KerbMass) / _mass;
             _cy = (v.CentreOfMass.Y * v.KerbMass + height * load) / _mass;
             _cz = (v.CentreOfMass.Z * v.KerbMass + v.Bed.Load.Z * load) / _mass;
@@ -147,6 +149,13 @@ namespace Offroad
                 _pushed[i] = Math.Max(0.0, _up[i] + swings);
                 Load[i] = _up[i] > -_swing ? Spring(k, _pushed[i]) : 0.0;
             }
+            // One pack for both, pressed by the mean: what one is pushed in further than the other goes half to each.
+            if (_paired)
+                for (int i = n - 4; i < n - 2; i++)
+                {
+                    double over = 0.5 * k * (_pushed[i + 2] - _pushed[i]);
+                    if (_up[i] > 0.0 && _up[i + 2] > 0.0) (Load[i], Load[i + 2]) = (Load[i] + over, Load[i + 2] - over);
+                }
             for (int l = 0; l < n; l += 2)
             {
                 double bar = k * _springs.AntiRoll * (_pushed[l] - _pushed[l + 1]);

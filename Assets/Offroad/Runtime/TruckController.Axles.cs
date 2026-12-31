@@ -208,21 +208,32 @@ namespace Offroad
             return force;
         }
 
+        /// <summary>For tests: how often the two axles of a pair were asked in turns at most, and how far the last turn still moved them at most, m. A test puts it back.</summary>
+        public (int Turns, float Moved) Settled { get; set; }
+
+        private const int MostTurns = 20;
+
         /// <summary>Where every axle stands still between ground and springs, for the place where the body is now.</summary>
         private void RestBeams(float sprungMass)
         {
-            for (int n = 0; n < 20; n++)
+            float moved = 0f;
+            int turns = 0;
+            while (turns < MostTurns)
             {
-                float moved = 0f;
+                moved = 0f;
                 for (int a = 0; a < _beams.Length; a++)
                 {
-                    if (n > 0 && Partner(a) == null) continue;
+                    if (turns > 0 && Partner(a) == null) continue;
                     (float at, float lean) = (_beams[a].Compression, _beams[a].Lean);
                     RestBeam(a, sprungMass);
                     if (Partner(a) != null) moved = Mathf.Max(moved, Mathf.Abs(_beams[a].Compression - at) + HalfTrack(a) * Mathf.Abs(_beams[a].Lean - lean));
                 }
+                turns++;
                 if (moved < 1e-5f) break; // two that share their springs move each other: in turns, until neither does
             }
+            // What is left would swing out in the first steps. Not known to happen; if it does, it shall be read somewhere.
+            Settled = (Mathf.Max(Settled.Turns, turns), Mathf.Max(Settled.Moved, moved));
+            if (moved > 0.001f) Debug.LogWarning($"Rear axles: still {moved * 1000f:0.0} mm from standing still after {MostTurns} turns.");
             PressSprings(sprungMass);
         }
 

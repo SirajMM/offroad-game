@@ -205,7 +205,7 @@ Do not add `-quit` or `-nographics`: the test ends Unity itself and takes pictur
 | `vibration` | On trial. When the hand would feel something: not standing, not driving, dropped, stuck with spinning wheels. The phone itself is left out |
 | `hearing` | The ear in the game: from the seat when the view is from there, without a crack at the sound card; a dead engine is silent and the wind is heard. On trial: the knock in the hook, a wall that answers, wheels in water; three sources, never more. The lines of the page for sound, silence behind a page, and another number of samples a second as with headphones |
 | `trials` | On trial. Tyre grip by load, an engine that stalls, and the fuel tank: off until asked for, each alone, and off again |
-| `part-roads-forest`, `-canyon`, `-ridge`, `-sand`, `-field`, `-soils` | [Which part gets over which road](plans/parts-and-roads.md): up to 18 trucks, one after the other, with the same driver. A table, no judgement; fails when the first truck does not drive the same again at the end. 2 to 4 minutes each |
+| `part-roads-forest`, `-canyon`, `-ridge`, `-sand`, `-field`, `-soils`, `-pair` | [Which part gets over which road](plans/parts-and-roads.md): up to 18 trucks, one after the other, with the same driver. A table, no judgement; fails when the first truck does not drive the same again at the end. 2 to 4 minutes each |
 | `step-cost` | [What a step of the physics costs](plans/step-cost.md), part by part, on this computer: field, routes and mud. A table; fails when a step makes garbage. Numbers for heights, grounds, ruts and picture of the mud show whether two states give the same ground. About 2 minutes, alone |
 | `garage` | [The garage on trial](plans/truck-parts.md#the-garage-on-trial): what each place shows, no price anywhere; a finger turns the truck; other parts fitted half way through a job, with cargo, setup and a trailer on the hook; restarts; driven with them; refused with the winch hooked, rolling, on its side; switched off and on; a part that is no more; the new truck model; all sizes of screen and text. Alone |
 | `vehicle` | Every value of the built truck against its description; what everything in the scene is made of; a scripted drive, bit by bit (5). Alone. [How to compare](#the-same-driving-as-before) |
@@ -247,7 +247,9 @@ gives the real differences, what the truck does without a restart, and how exact
 | `giving-` before any name | The same part with these tyres, such as `giving-drive` |
 | `breaking-` before any name | The same part with [damage](plans/damage.md) switched on. `breaking-vehicle` mends the truck before each step and has to end with the bits of `vehicle` |
 | `beams` | The same on solid axles, and one wheel on a block beside wheels that move alone |
+| `rear-pair` | On trial. The [rear axles as a pair](plans/rear-axles.md) beside today's truck, giving tyres and solid axles alone: bumps, the hardest setup, a ditch, a slope, a bend, setting down, a second truck, the cost of a step |
 | `axles-` before any name | The same part on solid axles, such as `axles-drive` |
+| `pair-` before any name | The same part with the rear axles as a pair, such as `pair-weights` |
 | `tracks` | Ruts along the routes: depth, rolling in them, none on gravel, none of another place in the picture, saved and damaged files, a new game; with pictures |
 | `ruts-` before any name | The same part with these ruts, such as `ruts-axles-route1` |
 | `steps` | The same drives with steps of different length |

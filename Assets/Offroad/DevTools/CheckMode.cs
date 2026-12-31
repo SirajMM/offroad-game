@@ -22,6 +22,8 @@ namespace Offroad
         public static bool Giving { get; private set; }
         /// <summary>With "axles-" they stand on solid axles too, <see cref="TruckController.SolidAxles"/>.</summary>
         public static bool Solid { get; private set; }
+        /// <summary>With "pair-" the rear ones share their load on top of that, <see cref="TruckController.PairedAxles"/>.</summary>
+        public static bool Paired { get; private set; }
         public static bool Soil { get; private set; }
         /// <summary>With "grip-" the grip of the tyres depends on their load, <see cref="GripByLoad"/>.</summary>
         public static bool Grip { get; private set; }
@@ -59,7 +61,7 @@ namespace Offroad
                 TyreTrial.Wanted = RouteRuts.Wanted = true;
                 WishedSettings.Read(Settings, out _)?.ForEach(w => Options.Set(w.Option, w.Value)); // what cannot be read is reported when the test begins
             }
-            const string giving = "giving-", solid = "axles-", ruts = "ruts-", soil = "soil-";
+            const string giving = "giving-", solid = "axles-", pair = "pair-", ruts = "ruts-", soil = "soil-";
             // With "grip-" before everything else, tyres grip a little less for each kilo under a heavy load: GripByLoad.
             const string grip = "grip-";
             if (Parts.StartsWith(grip))
@@ -104,10 +106,11 @@ namespace Offroad
                     }
                 };
             }
-            Solid = Parts.StartsWith(solid);
+            Paired = Parts.StartsWith(pair);
+            Solid = Paired || Parts.StartsWith(solid);
             Giving = Solid || Parts.StartsWith(giving);
             if (!Giving) return;
-            Parts = Parts.Substring(Solid ? solid.Length : giving.Length);
+            Parts = Parts.Substring(Paired ? pair.Length : Solid ? solid.Length : giving.Length);
             UnityEngine.SceneManagement.SceneManager.sceneLoaded += (scene, mode) =>
             {
                 foreach (TruckController truck in Object.FindObjectsByType<TruckController>(FindObjectsSortMode.None)) Choose(truck);
@@ -116,6 +119,7 @@ namespace Offroad
 
         private static void Choose(TruckController truck)
         {
+            truck.PairedAxles = Paired;
             truck.SolidAxles = Solid;
             truck.GivingTyres = true;
         }
