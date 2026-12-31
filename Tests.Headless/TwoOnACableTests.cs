@@ -160,6 +160,7 @@ internal static class TwoOnACableTests
         }
 
         Holds(check);
+        Brakes(check);
     }
 
     /// <summary>The real tyres of both: the truck level with its brakes on, the trailer on a slope, with its brakes on until the cable is tight, as in the game.</summary>
@@ -220,5 +221,115 @@ internal static class TwoOnACableTests
             else if (slope < 6f) check($"two on a cable: and is let down {slope:0} degrees again, 4.6 t, with the drum waiting for it", z - top > 2f && z - top < 4.5f && MathF.Abs(vz) < 0.02f && MathF.Abs(x - after) < 0.2f, down);
             else check($"two on a cable: and is let down {slope:0} degrees again as fast as the drum turns, {mass / 1000f:0.0} t, on {name}", z - top > 3f && z - top < 4.5f && MathF.Abs(vz) < 0.02f && MathF.Abs(x - after) < 0.2f && caught <= 1, down);
         }
+    }
+
+    /// <summary>When the brakes of the trailer are let go: as the game has it, only on a tight cable or while the drum lets out, and on any cable that is nearly tight while the drum turns.</summary>
+    private enum Rule { Game, Tight, Turning }
+
+    private struct Wound
+    {
+        public float First, Later, Before, Loosest, Slack; // N in the first second of pull and after it; m the trailer rolled before the cable was tight; m the cable hung loose after that, and at the end
+        public int Closed, Early, Idle; // steps with the brakes wanted after the cable was tight once; with them let go before it was; and let go on a loose cable that is all wound in
+        public bool Shut;  // they are wanted at the end
+        public float Fastest; // m/s towards the winch
+        public float Drum, Behind, Own; // m/s the drum turned at most, and once it had caught up with a trailer slower than itself; N of pull in a step that took up loose cable
+    }
+
+    /// <summary>The truck stands on its brakes, the trailer is on a slope away from it, on its wheels and its small wheel. The drum winds in for so long and then stands.</summary>
+    /// <param name="hangs">m of loose cable at the start.</param>
+    private static Wound Wind(float slope, float load, float hangs, float winds, float seconds, Rule rule)
+    {
+        VehicleSpec v = VehicleTests.Heavy;
+        TrailerSpec t = TrailerSpec.Cargo(v.Tyre);
+        float mass = t.KerbMass + load, steep = slope * MathF.PI / 180f, weight = mass * Mathx.Gravity * MathF.Sin(steep);
+        // The small wheel carries its share, and takes 4 % of that on gravel: JockeyWheel.Resists.
+        float front = mass * Mathx.Gravity * MathF.Cos(steep) * t.CentreOfMass.Z / t.Leg.Centre.Z, small = 0.04f * front;
+        var its = new Wheel[4];
+        for (int i = 0; i < 4; i++) its[i] = new Wheel { Surface = On.Gravel, Grounded = true, Load = (mass * Mathx.Gravity * MathF.Cos(steep) - front) / 4f };
+        var cable = new CableBetween(Motor);
+        float z = 25f, vz = 0f, brake = 1f;
+        // First it comes to rest on its brakes: the tyres give way a little.
+        for (int i = 0; i < 200; i++)
+        {
+            float back = weight;
+            foreach (Wheel w in its) w.VelLong = vz;
+            FreeWheels.Step(t.Tyre, its, t.BrakeTorque, Dt, 4);
+            foreach (Wheel w in its) back += w.ForceLong;
+            vz = Mathx.MoveTowards(vz + back / mass * Dt, 0f, small / mass * Dt);
+            z += vz * Dt;
+        }
+        float stood = z;
+        cable.Hook(z + hangs - 0.3f); // the winch itself starts with 30 cm
+        var told = new Wound();
+        int tight = -1;
+        for (int i = 0; i < seconds / Dt; i++)
+        {
+            float reel = i * Dt < winds ? 1f : 0f;
+            float slack = cable.Model.Length - z;
+            bool open = rule == Rule.Game ? cable.Holds : cable.Model.Tension > 0f || rule == Rule.Turning && i > 0 && reel != 0f && slack < 0.35f;
+            if (tight >= 0 && !open && i * Dt < winds) told.Closed++;
+            if (tight < 0 && open) told.Early++;
+            if (open && cable.Model.Tension <= 0f && cable.Model.Length <= Motor.MinLength) told.Idle++;
+            told.Shut = !open;
+            foreach (Wheel w in its) w.VelLong = vz;
+            brake = Mathx.MoveTowards(brake, open ? 0f : 1f, Dt / t.BrakeDelay);
+            FreeWheels.Step(t.Tyre, its, brake * t.BrakeTorque, Dt, 4);
+            cable.Step(z, vz, reel, 1f / mass, Dt);
+            float pull = cable.Model.Tension, back = weight;
+            if (reel > 0f)
+            {
+                told.Drum = MathF.Max(told.Drum, -cable.Model.LineRate);
+                if (slack > 1e-5f) told.Own = MathF.Max(told.Own, pull);
+                if (tight >= 0 && slack < 1e-3f && vz < 0f && vz > -0.9f * Motor.LineSpeed) told.Behind = MathF.Max(told.Behind, -cable.Model.LineRate);
+            }
+            foreach (Wheel w in its) back += w.ForceLong;
+            vz += (back - pull) / mass * Dt;
+            vz = Mathx.MoveTowards(vz, 0f, small / mass * Dt);
+            z += vz * Dt;
+            told.Fastest = MathF.Max(told.Fastest, -vz);
+            if (tight < 0 && pull > 0f) tight = i;
+            if (tight < 0) told.Before = MathF.Max(told.Before, MathF.Abs(z - stood));
+            else if (i < tight + 100) told.First = MathF.Max(told.First, pull);
+            else
+            {
+                told.Later = MathF.Max(told.Later, pull);
+                if (i * Dt < winds) told.Loosest = MathF.Max(told.Loosest, cable.Model.Length - z);
+            }
+            told.Slack = cable.Model.Length - z;
+        }
+        return told;
+    }
+
+    private static void Brakes(Action<string, bool, string> check)
+    {
+        foreach (float load in new[] { 0f, 4536f })
+        {
+            string what = load > 0f ? "loaded" : "empty";
+            Wound now = Wind(0f, load, 0.3f, 10f, 10f, Rule.Game), old = Wind(0f, load, 0.3f, 10f, 10f, Rule.Tight);
+            check($"two on a cable: wound in on the flat, the {what} trailer is not braked again and not torn off again", now.Closed == 0 && now.Later < 12000f, $"brakes wanted in {now.Closed} steps; first pull {now.First / 1000f:0} kN, later at most {now.Later / 1000f:0.0}; at most {now.Loosest * 100f:0.0} cm loose");
+            check($"two on a cable: with brakes that open on a tight cable only it would be, {what}, so this test can see it", old.Closed > 50 && old.Later > 1.5f * now.Later, $"{old.Closed} steps, later up to {old.Later / 1000f:0} kN");
+        }
+        foreach (float slope in new[] { 12f, 20f })
+        {
+            Wound now = Wind(slope, 0f, 0.3f, 4f, 4f, Rule.Game), first = Wind(slope, 0f, 0.3f, 4f, 4f, Rule.Turning);
+            check($"two on a cable: on {slope:0} degrees with 30 cm loose the brakes stay on until the cable is tight, and the trailer does not roll", now.Early == 0 && now.Before < 0.005f && now.First > 0f, $"let go {now.Early} steps too early; {now.Before * 100f:0.0} cm; pull up to {now.First / 1000f:0} kN");
+            check($"two on a cable: if winding in opened the brakes they would not, on {slope:0} degrees, so this test can see it", first.Early > 5, $"{first.Early} steps too early; {first.Before * 100f:0.0} cm; pull up to {first.First / 1000f:0} kN");
+        }
+        foreach (float slope in new[] { 0f, -2f, -5f })
+        {
+            Wound follows = Wind(slope, 0f, 0.3f, 10f, 10f, Rule.Game);
+            check($"two on a cable: taking up loose cable the drum does not pull, and following the hook it is no faster than without load, {MathF.Abs(slope):0} degrees down", follows.Own == 0f && follows.Behind > 0f && follows.Behind <= Motor.LineSpeed + 0.001f && follows.Drum <= Motor.SlackSpeed + 0.001f,
+                $"{follows.Own:0} N; {follows.Behind:0.00} m/s, empty {Motor.LineSpeed:0.0}; at most {follows.Drum:0.00}, for loose cable {Motor.SlackSpeed:0.0}");
+        }
+        foreach (float slope in new[] { -5f, -12f })
+        {
+            Wound down = Wind(slope, 0f, 0.3f, 8f, 8f, Rule.Game), runs = Wind(slope, 0f, 0.3f, 8f, 8f, Rule.Turning);
+            check($"two on a cable: rolling down {-slope:0} degrees towards the winch it is braked and does not run away", down.Fastest < 2f * Motor.LineSpeed, $"at most {down.Fastest:0.0} m/s, the empty drum {Motor.LineSpeed:0.0}; caught with up to {down.Later / 1000f:0} kN");
+            check($"two on a cable: with brakes that only a loose cable closes it would, down {-slope:0} degrees, so this test can see it", runs.Fastest > 2f * Motor.LineSpeed, $"{runs.Fastest:0.0} m/s");
+        }
+        Wound near = Wind(0f, 4536f, 0.3f, 40f, 40f, Rule.Game);
+        check("two on a cable: all wound in the brakes close, with the button still pressed", near.Shut && near.Idle == 0 && near.Slack > 0f, $"brakes wanted {near.Shut}, let go for {near.Idle} steps on the loose cable, {near.Slack * 100f:0.0} cm loose");
+        Wound stood = Wind(0f, 0f, 0.3f, 3.5f, 6f, Rule.Game);
+        check("two on a cable: when the drum stands and the cable is loose the brakes close", stood.Shut && stood.Slack > 0f, $"{stood.Slack * 100f:0.0} cm loose, brakes wanted {stood.Shut}");
     }
 }

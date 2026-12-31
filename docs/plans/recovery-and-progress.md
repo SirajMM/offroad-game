@@ -85,7 +85,7 @@ Each is on trial: development builds only, off by default. Each can be played or
 |---|---|---|---|---|
 | **R1** | **The winch pulls something that moves: the trailer.** Hook goes along, equal force on both, own brakes hold, the trailer's brakes open while it hangs on the cable | Winch a trailer out of the mud or up from below the ridge | `Winch`, `WinchAnchor`, `Core/Winch` (A), `Towing/` | Nothing |
 | R2 | A truck without a driver: engine off, rolls, sinks, sleeps. In a test at first | Nothing yet | `TruckController`, `VehicleBuilder` (A) | R1 |
-| R3 | One stuck truck on the usual map, always at the same place, put there by the settings. Sign, way, winch | Find it and pull it onto the road. No job, no money | `Runtime/Game` (F), `GameParts` | R2, a phone for the cost |
+| R3 | [First step built, on trial](stuck-truck.md#what-is-built). One stuck truck on the usual map, always at the same place, put there by the settings. Sign, way, winch | Find it and pull it onto the road. No job, no money | `Runtime/Game` (F), `GameParts` | R2, a phone for the cost |
 | R4 | It is saved: a second entry in `Vehicles`, with its place and what it hangs on | Stop in the middle of it and go on tomorrow | `GameSave` (shared) | R3 |
 | R5 | It becomes a job: a kind of job, card, receipt. **Without a sum until the owner names a rule** | Take the job, bring the truck out | `Core/Delivery`, `WorkList`, `JobCard` | R4, [decision 2](#2-what-a-recovery-pays) |
 | R6 | A tow bar, and the way home | Tow it to the depot | `Towing/`, A | R5, the trailer agreed |

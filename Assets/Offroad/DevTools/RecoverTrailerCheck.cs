@@ -181,8 +181,8 @@ namespace Offroad
             }
             _winch.DrawCable();
             _check.TakePicture($"recover-3-{under}-{load:0}", new Vector3(X - 13f, High + 3f, 8f), new Vector3(X, High - 1.5f, 4f));
-            float came = Vector3.Dot(trailer - Trailer.Body.position, along);
-            string what = $"the calculation: {asks / 1000f:0.0} kN asked, {grip / 1000f:0.0} kN of grip; truck {farthest:0.00} m, trailer {came:0.00} m up; before it was hooked it moved {before * 100f:0.0} cm, on the loose cable {loose * 100f:0.0}; {Told()}, {steady / 1000f:0.0} kN steady";
+            float came = Vector3.Dot(trailer - Trailer.Body.position, along), small = Trailer.JockeyResistance;
+            string what = $"the calculation: {asks / 1000f:0.0} kN asked, {grip / 1000f:0.0} kN of grip; truck {farthest:0.00} m, trailer {came:0.00} m up; before it was hooked it moved {before * 100f:0.0} cm, on the loose cable {loose * 100f:0.0}; {Told()}, {steady / 1000f:0.0} kN steady; the small wheel takes {small:P0} of what is on it";
             string name = $"up {slope:0} degrees, {mass / 1000f:0.0} t, the truck on {under}";
             if (slides)
             {
@@ -198,32 +198,12 @@ namespace Offroad
             at = Trailer.Body.position;
             Vector3 stood = _body.position;
             Begin();
-            float lets = slope < 15f ? 4f : 2f; // s; on a gentle slope it takes longer to get going
+            float lets = slope < 10f ? 6f : slope < 15f ? 4f : 2f; // s; on a gentle slope it takes longer to get going
             yield return Drive(-1f, lets);
             float lowered = Vector3.Dot(Trailer.Body.position - at, along);
             yield return Drive(0f, 1f);
             float dragged = Vector3.Distance(stood, _body.position);
             string caught = Told();
-            if (slope < 10f)
-            {
-                // Here it is not its brakes that keep it, but the leg it stands on: that one has no wheel and drags. Without its friction it goes.
-                yield return Drive(-1f, 1f);
-                bool open = Trailer.OnCable;
-                float hangs = _winch.Length - Vector3.Distance(_winch.PullPoint, _winch.HookPoint);
-                BoxCollider leg = null;
-                foreach (BoxCollider box in Trailer.GetComponentsInChildren<BoxCollider>()) if (leg == null || box.bounds.min.y < leg.bounds.min.y) leg = box;
-                PhysicsMaterial was = leg.sharedMaterial;
-                leg.sharedMaterial = new PhysicsMaterial { dynamicFriction = 0f, staticFriction = 0f, frictionCombine = PhysicsMaterialCombine.Minimum };
-                yield return Drive(-1f, lets);
-                float slick = Vector3.Dot(Trailer.Body.position - at, along);
-                leg.sharedMaterial = was;
-                _check.Report($"{name}: the trailer comes; let down again it stands on its leg, brakes open, with little loose cable, and goes as soon as the leg does not drag",
-                    hooked && farthest < 0.1f && came > 1f && Mathf.Abs(lowered) < 0.05f && open && hangs < 0.4f && slick > 1f && slick < lets * 1.3f,
-                    $"{what}; let down {lowered * 100f:0.0} cm in {lets:0} s, brakes open {open}, {hangs:0.00} m loose; without friction under {leg.name} at {leg.center.z:0.0} m {slick:0.0} m in {lets:0} s");
-                _winch.Unhook();
-                Clear();
-                yield break;
-            }
             at = Trailer.Body.position;
             _winch.Unhook();
             yield return Drive(0f, 2f); // its brakes need 0.3 s to close, and then have to stop it
@@ -231,7 +211,7 @@ namespace Offroad
             at = Trailer.Body.position;
             yield return Drive(0f, 4f);
             float brakes = Vector3.Distance(at, Trailer.Body.position);
-            _check.Report($"{name}: the truck holds and the trailer comes, is held, let down and left standing", hooked && farthest < 0.1f && came > 1f && before < 0.1f && loose < 0.1f && held < 0.15f && lowered > 1f && lowered < lets * 1.3f && dragged < 0.3f && rolled < 0.6f && brakes < 0.02f,
+            _check.Report($"{name}: the truck holds and the trailer comes, is held, let down and left standing", hooked && farthest < 0.1f && came > 1f && before < 0.1f && loose < 0.1f && held < 0.15f && lowered > 1f && lowered < lets * 1.3f && dragged < 0.3f && rolled < 0.6f && brakes < 0.02f && steady < asks + 2000f, // a leg that drags took 6 kN more
                 $"{what}; held {held * 100f:0.0} cm, let down {lowered:0.0} m in {lets:0} s, the truck {dragged * 100f:0.0} cm, {caught}; let go it rolled {rolled * 100f:0.0} cm, then in 4 s {brakes * 100f:0.0} cm");
             Clear();
         }
@@ -242,8 +222,16 @@ namespace Offroad
             yield return Place(0.3f, 0f);
             yield return Stand(new Vector3(X, 0f, 18f), 180f, 0f, 2f);
             bool hooked = Hook();
-            yield return Drive(1f, 3f);
-            bool pulls = _winch.Tension > 0f && Trailer.OnCable;
+            yield return Drive(1f, 2f);
+            // For a second: on the flat it rolls a little faster than the drum now and then, and the cable does not pull at that moment. Held it is all the time.
+            bool pulls = false, held = true;
+            for (int i = 0; i < 100; i++)
+            {
+                yield return Drive(1f, 0.01f);
+                pulls |= _winch.Tension > 0f;
+                held &= Trailer.OnCable;
+            }
+            pulls &= held;
             Trailer.PutDown(new Vector3(X + 10f, 0f, 30f), 0f);
             bool free = !_winch.Hooked && _winch.Tension == 0f && !Trailer.OnCable;
             yield return Drive(1f, 2f);

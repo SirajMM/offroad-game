@@ -74,6 +74,7 @@ namespace Offroad
             else if (part == "trailer") yield return WithTrailer();
             else if (part == "trailer-job") yield return TrailerJob();
             else if (part == "trailer-sign") yield return TrailerSigns();
+            else if (part == "stuck-sign") yield return StuckSigns();
             else if (part == "garage") yield return WithGarage();
             else if (part == "look-pages") yield return PagePictures();
             else if (part != "look")

@@ -37,6 +37,8 @@ namespace Offroad
                 beam.left = trailer.visuals[a * 2];
                 beam.right = trailer.visuals[a * 2 + 1];
             }
+            BoxSpec leg = spec.Leg;
+            JockeyLook.Build(trailer, new Vector3(leg.Centre.X, leg.Centre.Y - 0.5f * leg.Size.Y, leg.Centre.Z), look);
             foreach (Transform child in root.GetComponentsInChildren<Transform>(true)) child.gameObject.layer = 2;
             root.SetActive(true);
             return trailer;

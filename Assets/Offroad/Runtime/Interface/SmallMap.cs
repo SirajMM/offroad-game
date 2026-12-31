@@ -16,7 +16,7 @@ namespace Offroad
         private readonly RawImage _picture;
         private readonly RectTransform _arrow, _goal;
         private readonly Image _goalImage;
-        private readonly TrailerSign _trailer;
+        private readonly TrailerSign _trailer, _stuck;
         private readonly WayLine _way;
         private Vector2 _size, _at;
         private float _turn = 999f;
@@ -40,7 +40,8 @@ namespace Offroad
             _way.color = Color.white;
             _goalImage = Ui.Draw(frame, Shape.Pin, Look.Signal);
             _goal = _goalImage.rectTransform;
-            _trailer = new TrailerSign(run, frame, 20f);
+            _stuck = TrailerSign.OfStuck(map, frame, 20f);
+            _trailer = TrailerSign.OfTrailer(run, frame, 20f);
             _arrow = Ui.Draw(frame, Shape.Pointer, Look.Text).rectTransform;
             Ui.Draw(frame, Shape.Edge, Look.StrongBorder);
             Frame = frame;
@@ -68,7 +69,7 @@ namespace Offroad
                 _arrow.localRotation = Quaternion.Euler(0f, 0f, -turn);
             }
             var at = new Vector2(p.x, p.z);
-            if (!_trailer.Changed() && (at - _at).sqrMagnitude < 0.2f * 0.2f && _shownWay == _run.Way) return;
+            if (!(_trailer.Changed() | _stuck.Changed()) && (at - _at).sqrMagnitude < 0.2f * 0.2f && _shownWay == _run.Way) return;
             _at = at;
             _shownWay = _run.Way;
             Land land = _map.land;
@@ -77,6 +78,7 @@ namespace Offroad
             _way.Follow(_shownWay, at, points);
             Vector2 Inside(float x, float z, float edge) => new Vector2(_size.x * 0.5f + Mathf.Clamp((x - p.x) * points, edge - _size.x * 0.5f, _size.x * 0.5f - edge), _size.y * 0.5f - Mathf.Clamp((z - p.z) * points, edge - _size.y * 0.5f, _size.y * 0.5f - edge));
             if (_trailer.Shown) _trailer.Put(Inside(_trailer.At.x, _trailer.At.y, 12f));
+            if (_stuck.Shown) _stuck.Put(Inside(_stuck.At.x, _stuck.At.y, 12f));
             Stop goal = _run.LeftBehind ? null : _run.Delivery.Goal; // then the way leads to the trailer
             if (_goal.gameObject.activeSelf != (goal != null)) _goal.gameObject.SetActive(goal != null);
             if (goal == null) return;

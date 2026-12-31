@@ -96,7 +96,9 @@ namespace Offroad
             if (parts == "ford") { yield return FordCheck.Run(this); Finish(); yield break; }
             if (parts == "water") { yield return WaterCheck.Run(this); Finish(); yield break; }
             if (parts == "winch-path") { yield return WinchPathCheck.Run(this); Finish(); yield break; }
+            if (parts == "jockey-wheel") { yield return JockeyCheck.Run(this); Finish(); yield break; }
             if (parts == "recover-trailer") { yield return RecoverTrailerCheck.Run(this); Finish(); yield break; }
+            if (parts == "stuck-truck") { yield return StuckTruckCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "lone-truck") { yield return LoneTruckCheck.Run(this); Finish(); yield break; }
             if (parts.StartsWith("part-roads-")) { yield return PartRoadCheck.Run(this, _folder, parts.Substring(11)); Finish(); yield break; }
             if (parts == "step-cost") { yield return StepCostCheck.Run(this); Finish(); yield break; }

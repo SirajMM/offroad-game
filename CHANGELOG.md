@@ -4,6 +4,10 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **A stuck truck to find and pull out, on trial and switched off:** one truck without a driver beside the Forest Track, on the usual and on the large map. Both maps show it, the winch brings it onto the road. No job, no money, and it is
+  back there after each start. [What is a stand-in, and what is to be decided](docs/plans/stuck-truck.md).
+- **The trailer on trial has a small wheel under its drawbar:** down when it is let go, up on the hook. It rolls along when the winch pulls the trailer, so an empty one is now let down on gentle slopes too
+  ([how](docs/plans/trailer.md#the-small-wheel)); that was D38. Its brakes hold it as before.
 - **Waves on water, in tests only, cost a tenth of what they did,** and nothing once the water is smooth. They look the same. Fixed on the way: waves that reached the edge of their square never ended. [Figures](docs/plans/water.md#what-the-waves-cost).
 - **On trial: ruts on the routes make no garbage any more,** on fresh ground neither, and a step that puts old ruts away takes a third of the time. Saved ruts are the same to the byte and load as before.
   [Figures](docs/plans/route-ruts.md#no-garbage-while-driving).
@@ -24,7 +28,7 @@ Newest first. Tags in brackets.
 - **Fixed, in test builds only: white glare at the edge of mud** on the new ground, from the start place too. Since the road ends of 31 December single points there were not a number, and the glow made them into
   large white balls. The app on the phone, 23, is older than that. [Where it came from](docs/testing.md#points-that-are-not-a-number).
 - **Fixed, on trial: steady sinking stood on two pages of the settings.**
-- **On trial: when the winch lets the trailer down, the drum waits for it.** Before, a trailer that came to rest stood on its brakes above a metre of loose cable. On a slope of 5 degrees the empty one still stays, because its leg drags.
+- **On trial: when the winch lets the trailer down, the drum waits for it.** Before, a trailer that came to rest stood on its brakes above a metre of loose cable.
   Nothing changes at trees and posts.
 - **A step of the physics is cheaper on the routes and in mud,** and drives the same to the bit: 10 % less time on two routes, about half in mud, on a computer. Not measured on a phone yet. [What a step costs](docs/plans/step-cost.md).
 - **Fixed, on trial: larger tyres sank deeper in measured soils than small ones.** The spring answered to the sinking one step late, and its blows drove the wheel in. Both are worked out together now. Today's sinking is as it was.

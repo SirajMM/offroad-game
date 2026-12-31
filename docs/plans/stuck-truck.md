@@ -1,9 +1,34 @@
 # One stuck truck to find and pull out: a plan for R3
 
-**31 December 2026,** for workstreams A and F of the [roadmap](../roadmap.md#f-gameplay-and-content). **A plan; nothing of it is built.** It goes on where [a truck without a driver](driverless-truck.md) and
+**31 December 2026,** for workstreams A and F of the [roadmap](../roadmap.md#f-gameplay-and-content). **The first step is built, on trial and switched off** ([below](#what-is-built)); the rest is a plan. It goes on where [a truck without a driver](driverless-truck.md) and
 [the winch that pulls something that moves](winch-moving.md) end, and follows step R3 of [recovery and progress](recovery-and-progress.md#steps). No job, no money, nothing in the saved game: that is R4 and R5.
 
-It waits for the trailer on the large map (M3 of the [map cells](map-cells.md#steps)), because both need `GameParts` and a second place that keeps its ground.
+## What is built
+
+31 December 2026. A line in the settings of development builds, `LOADS`, "Stuck truck", off. `Runtime/Game/StuckTruck` builds it, `TestTrack` adds the part, `GameParts` gives it to the maps.
+
+- **It stands beside the Forest Track,** 208 m along it, 5.5 m to the right of its middle and 40 cm below it, between the lay-by and the deep mud, looking back the way the player comes from and 20 degrees towards the road. Pulled from four places on the road it stays 2.5 m clear of the hut of the logging camp; with 12 degrees it brushed it. The same place on both maps: the
+  first part of the large one is the same road.
+- **Both maps show it** with a sign of its own, until it is free. `TrailerSign` now serves for both. Who comes within 45 m is told, once, also that it is back there after the next start.
+- **The winch pulls it out** as the player has it, by one of its three hooks. It counts as free on the level part of a road or on the field, upright, standing, on no cable, with no wheel in mud.
+- **On the large map it keeps ground of its own** for as long as it is there, with `WorldStream.Hold`, as the trailer does ([decision 55](../architecture-decisions.md#55-on-the-large-map-every-body-that-may-leave-the-player-keeps-ground-of-its-own)).
+  Way 1 below, sleeping beyond 88 m in any case, was not needed, and `LoneTruck` was not changed.
+- **If somebody stands in its place** when it is switched on, it waits until they are 20 m away.
+- **Switched off it is hidden and not thrown away,** because its meshes and materials are its own. With the trial never on, nothing of it is built.
+
+**Measured** by the test `stuck-truck`, on a computer, in the editor:
+
+| | |
+|---|---|
+| Stands for a minute, usual map and large map | moves 0.3 and 0.0 mm; touches nothing, the next tree is 9.0 and 5.0 m from its middle |
+| Pulled onto the road | 20 m of cable, 17 m of way, up to 49 kN, at most 1.9 m/s down the slope; it ends 1.8 m from the middle of the road, the own truck, 12.4 t with logs, moves 0.4 cm |
+| Let go there, brake on | moves 0.3 cm |
+| Building it, when it is switched on | 32 ms and 3.7 MB, without what the graphics driver takes |
+
+**Stand-ins, each to be decided by the owner** ([below](#for-the-owner-to-decide)): the reason is only told, "a dead engine"; the place; the same truck in olive green, empty; its parking brake is on when no cable has it. Each is
+one value or one line in `StuckTruck`.
+
+**Not built:** the way to it on the road and on the map, a job, money, saving it (R4, R5). Not measured: two awake trucks on a phone, what drawing the second one costs, and driving past at speed.
 
 ## What a player can do then
 
@@ -23,7 +48,7 @@ On the usual map a truck stands beside a road, sunk in and unable to drive on. T
   off the road where wheels do not help. That it has no driver and no engine running is what the game simulates.
 - **It gives up its place at the next start,** until R4 saves it. The page has to say so, or somebody pulls for ten minutes and finds it back in the mud.
 
-**The switch.** There is no room on the settings page for one more line, and the meaning of a stored option must not change. So R3 needs either a page more or a place of its own in the menu; that belongs to the interface.
+**The switch.** It is a line on the page `LOADS`, the sixth there; the list can be moved, and the test `interface-settings` finds every line at the largest text.
 
 ## The sign
 

@@ -9,7 +9,7 @@ settings of development builds puts one beside the start. Switched off, the truc
   and its wheels, `Runtime/Towing` the body and a stand-in look made of plain shapes.
 - Truck and trailer push each other only through the hook. The ring turns freely sideways, 62 degrees up and down and 105 degrees round the drawbar;
   sideways the two bodies end it by touching.
-- Hooking up closes the last half metre at 0.2 m/s, so nothing jumps. While it stands alone it rests on a leg with its brakes on.
+- Hooking up closes the last half metre at 0.2 m/s, so nothing jumps. While it stands alone it rests on a [small wheel](#the-small-wheel) under the drawbar, with its brakes on.
 - Its brakes follow the pedal and the hand brake of the truck, 0.3 s late.
 - A rocker on each side shares the load between its two axles. Without it a small tilt would move much of the load on the hitch. **It has an end,** since 31 December 2026: a wheel goes 31 mm further down, or up, than
   its spring alone lets it, then the rocker lies against its stop, and the hanging wheel carries only what its own spring still gives. The rocker is 14.5 inches between the ends of the springs, as published for
@@ -24,6 +24,19 @@ wheels, springs and forces. The truck drives to the same bit as with its own cop
 
 The [tyres that give way](https://github.com/SirajMM/offroad-game/tree/feature/tyre-contact) are on a branch of their own that changes the same lines of `TruckController`. Whoever brings the two
 together moves their contact into this class too; then the trailer gets those tyres with it. Until then it does not have them.
+
+## The small wheel
+
+Under the drawbar, down while the trailer is not coupled, cranked up by 35 cm once the hook carries the drawbar (since 31 December 2026; before, an invisible leg stood there and dragged). `Runtime/Towing/JockeyWheel` is
+the wheel in the physics, `JockeyLook` what is seen of it, a stand-in of plain shapes.
+
+- **It turns to wherever it is pushed,** so it resists the same in every direction, with a share of what presses on it. That is what friction does under a ball: the wheel is a ball without friction of its own whose
+  friction is set, in every step, to what rolling takes on the ground below it. Unity's physics does the rest.
+- **It does not hold the trailer.** It has no brake. The brakes on the four wheels keep a parked trailer where it is.
+- **How hard it rolls:** on hard ground as the list of grounds says for the truck's tyre, times the root of how much smaller it is; in soft ground the depth it sinks to, over its height, on top
+  ([both rules](https://en.wikipedia.org/wiki/Rolling_resistance), the second without a source there). That it sinks as deep as the wheels of the truck, and its height of 40 cm, are **judgement**. On gravel that is 4 % of
+  what presses on it, in deep mud 92 %; there it slides instead, which takes 60 %.
+- **In mud it does not sink** to be seen: it stands on top, as the leg did.
 
 ## In the game
 
