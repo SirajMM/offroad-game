@@ -16,6 +16,7 @@ namespace Offroad.Trial
         private TruckController _truck;
         private Mesh _mesh;
         private Material _look;
+        private MeshRenderer _shown;
 
         public static RainFall Begin(TruckController truck)
         {
@@ -40,17 +41,17 @@ namespace Offroad.Trial
             _mesh = new Mesh { name = "Rain", vertices = at, uv = side, triangles = corners, bounds = new Bounds(Vector3.zero, Vector3.one * 1000f) };
             _look = new Material(Resources.Load<Shader>("TrialRain"));
             gameObject.AddComponent<MeshFilter>().sharedMesh = _mesh;
-            var shown = gameObject.AddComponent<MeshRenderer>();
-            shown.sharedMaterial = _look;
-            shown.shadowCastingMode = ShadowCastingMode.Off;
-            shown.receiveShadows = false;
-            shown.lightProbeUsage = LightProbeUsage.Off;
-            shown.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            _shown = gameObject.AddComponent<MeshRenderer>();
+            _shown.sharedMaterial = _look;
+            _shown.shadowCastingMode = ShadowCastingMode.Off;
+            _shown.receiveShadows = false;
+            _shown.lightProbeUsage = LightProbeUsage.Off;
+            _shown.reflectionProbeUsage = ReflectionProbeUsage.Off;
         }
 
         private void LateUpdate()
         {
-            GetComponent<MeshRenderer>().enabled = Now > 0f;
+            _shown.enabled = Now > 0f;
             _look.SetFloat(Much, Now);
             if (_truck == null) return;
             Transform t = _truck.transform;

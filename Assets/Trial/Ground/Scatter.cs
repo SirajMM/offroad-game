@@ -51,7 +51,8 @@ namespace Offroad.Trial
 
         private class Square
         {
-            public Piece[] Pieces = Array.Empty<Piece>();
+            public Piece[] Pieces = Array.Empty<Piece>(); // may be longer than Count
+            public int Count;
             public int[] Starts; // per kind, and the end
             public float Low, Top; // lowest place, and highest point of anything that stands here
             public bool Old;
@@ -176,10 +177,10 @@ namespace Offroad.Trial
             _seen.Clear();
             for (int z = 0; z < _wide; z++)
             for (int x = 0; x < _wide; x++)
-                _low[z * _wide + x] = _squares.TryGetValue(new Vector2Int(here.x + x - _half, here.y + z - _half), out Square s) && s.Pieces.Length >= 12 ? s.Low - 0.45f : float.MinValue;
+                _low[z * _wide + x] = _squares.TryGetValue(new Vector2Int(here.x + x - _half, here.y + z - _half), out Square s) && s.Count >= 12 ? s.Low - 0.45f : float.MinValue;
             foreach (Vector2Int step in _ring)
             {
-                if (!_squares.TryGetValue(here + step, out Square s) || s.Pieces.Length == 0) continue;
+                if (!_squares.TryGetValue(here + step, out Square s) || s.Count == 0) continue;
                 float x = (here.x + step.x) * Side, z = (here.y + step.y) * Side;
                 var box = new Bounds(new Vector3(x + Side * 0.5f, (s.Low + s.Top) * 0.5f, z + Side * 0.5f), new Vector3(Side + 0.6f, s.Top - s.Low + 0.4f, Side + 0.6f));
                 float near = Mathf.Sqrt(box.SqrDistance(eye));
@@ -255,7 +256,9 @@ namespace Offroad.Trial
                 _filled++;
                 s.Starts ??= new int[_kinds.Length + 1];
                 Array.Clear(s.Starts, 0, s.Starts.Length);
-                s.Pieces = new Piece[_found.Count];
+                // Mud under the wheels fills the same squares again and again; those keep their list, with a little room to grow.
+                if (s.Pieces.Length < _found.Count) s.Pieces = new Piece[s.Count == 0 ? _found.Count : _found.Count + _found.Count / 4];
+                s.Count = _found.Count;
                 s.Low = float.MaxValue;
                 s.Top = float.MinValue;
                 foreach ((int kind, Piece p) in _found) { s.Starts[kind + 1]++; s.Low = Mathf.Min(s.Low, p.At.y); s.Top = Mathf.Max(s.Top, p.At.y + _kinds[kind].High * Mathf.Max(1f, p.Size)); }
