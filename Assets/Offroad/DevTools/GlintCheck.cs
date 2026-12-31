@@ -25,6 +25,7 @@ namespace Offroad
             PhoneQuality.On = false;
             #if UNITY_EDITOR
             UnityEditor.ShaderUtil.allowAsyncCompilation = false;
+            BranchCheck.Run(check);
             #endif
             while (!WarmUp.Done) yield return null;
             var truck = Object.FindFirstObjectByType<TruckController>();
