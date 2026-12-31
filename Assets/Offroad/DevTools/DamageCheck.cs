@@ -148,7 +148,7 @@ namespace Offroad
         private static string Seen(string name)
         {
             DamageModel d = _truck.Damage;
-            string text = $"{name}: {d.Seen()}. ";
+            string text = $"{name}: {d.InWords()}. ";
             d.MostLoad = d.MostBlow = d.MostRpm = d.MostHeat = d.MostPinch = 0f;
             return text;
         }

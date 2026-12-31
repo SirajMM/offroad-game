@@ -40,7 +40,7 @@ namespace Offroad
                 yield return SceneManager.LoadSceneAsync(SceneManager.GetActiveScene().buildIndex);
                 SceneManager.sceneLoaded -= Loaded;
                 while (!driver.Done) yield return null;
-                if (CheckMode.Breaking) check.Report("it could break all the way, and was mended before each step", driver.GetComponent<Mender>().Mended > 0, driver.GetComponent<TruckController>().Damage?.Seen());
+                if (CheckMode.Breaking) check.Report("it could break all the way, and was mended before each step", driver.GetComponent<Mender>().Mended > 0, driver.GetComponent<TruckController>().Damage?.InWords());
                 string trace = driver.Text.ToString();
                 if (n == 0)
                 {

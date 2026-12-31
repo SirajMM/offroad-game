@@ -77,7 +77,7 @@ namespace Offroad.Core
         public float MostPinch;
 
         /// <summary>All that in one line.</summary>
-        public string Seen()
+        public string InWords()
         {
             float springs = 0f, tyres = 0f;
             foreach (float s in _harm.Springs) springs = MathF.Max(springs, s);
