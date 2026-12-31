@@ -28,11 +28,11 @@ namespace Offroad
             yield return Shot("places-1-open");
             float scale = _screens.Area.Scale;
             RectTransform steering = Handle(ButtonGroup.Steering), pedals = Handle(ButtonGroup.Pedals), winch = Handle(ButtonGroup.Winch);
-            // The winch lies right above it: up there is no room before that is moved aside.
+            // The winch lies right above it: up there is no room before that is moved aside, and up, past the place of LOAD.
             yield return Drag(At(steering), At(steering) + new Vector2(0f, 24f) * scale);
             bool full = Display.Moves[0] == Vector2.zero;
             float aside = Display.Bounds((int)ButtonGroup.Winch).width + 16f;
-            yield return Drag(At(winch), At(winch) + new Vector2(aside, 0f) * scale);
+            yield return Drag(At(winch), At(winch) + new Vector2(aside, 40f) * scale);
             yield return Drag(At(steering), At(steering) + new Vector2(0f, 24f) * scale);
             Vector2 moved = Display.Moves[0], beside = Display.Moves[(int)ButtonGroup.Winch];
             // On top of the other hand: red, and back again.
@@ -46,7 +46,7 @@ namespace Offroad
             bool back = Display.Moves[0] == moved && Display.Free;
             // Out of the page: the same.
             yield return Drag(At(pedals), At(pedals) + new Vector2(400f, -300f) * scale);
-            Report("places: a group follows the finger, and goes back from another group and from outside the page", full && (moved - new Vector2(0f, -24f)).magnitude < 9f && (beside - new Vector2(aside, 0f)).magnitude < 9f && red && back && Display.Moves[1] == Vector2.zero, $"no room under the winch {full}, winch moved by {beside}, then moved by {moved}, on the pedals {(red ? "red" : "NOT red")}, then {Display.Moves[0]}, pedals {Display.Moves[1]}");
+            Report("places: a group follows the finger, and goes back from another group and from outside the page", full && (moved - new Vector2(0f, -24f)).magnitude < 9f && (beside - new Vector2(aside, -40f)).magnitude < 9f && red && back && Display.Moves[1] == Vector2.zero, $"no room under the winch {full}, winch moved by {beside}, then moved by {moved}, on the pedals {(red ? "red" : "NOT red")}, then {Display.Moves[0]}, pedals {Display.Moves[1]}");
             yield return Shot("places-3-moved");
             yield return Tap(Texts.Done);
             Report("places: done leads back to the settings", _screens.Now == Shown.Settings && PlayerPrefs.HasKey(PlaceKeys[0]), $"{_screens.Now}, \"{PlayerPrefs.GetString(PlaceKeys[0])}\"");
