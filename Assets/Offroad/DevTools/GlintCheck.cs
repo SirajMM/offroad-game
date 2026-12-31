@@ -17,7 +17,7 @@ namespace Offroad
     /// </summary>
     internal static class GlintCheck
     {
-        private const int Wide = 1158, High = 540, Sides = 48;
+        private const int Wide = 1158, High = 540, Sides = 48, Places = 3;
         private const float TooBright = 12f; // the sun on white paint gives about 3
 
         public static IEnumerator Run(DriveCheck check, string folder)
@@ -31,7 +31,12 @@ namespace Offroad
             Object.FindFirstObjectByType<TruckInput>().enabled = false;
             Land land = Object.FindFirstObjectByType<RouteMap>().land;
             Camera view = Camera.main;
+            yield return new WaitForSeconds(2f);
             view.GetComponent<TruckCamera>().enabled = false;
+            // The first picture a player sees: the field with its mud and its built hills.
+            Vector3 startAt = truck.transform.position, startEye = view.transform.position;
+            float startTurn = truck.transform.eulerAngles.y, startWide = view.fieldOfView;
+            Quaternion startWay = view.transform.rotation;
             view.GetUniversalAdditionalCameraData().renderPostProcessing = false;
             GroundLook ground = GroundLook.Begin(truck, land, Object.FindFirstObjectByType<DeliveryRun>().jobs, Object.FindFirstObjectByType<TestTrack>().look);
             truck.Input = new DriverInput { Handbrake = true };
@@ -52,14 +57,15 @@ namespace Offroad
                 int points = 0, pictures = 0;
                 float brightest = 0f;
                 string where = "";
-                for (int place = 0; place < 2; place++)
+                for (int place = 0; place < Places; place++)
                 {
                     // On the forest road, and across the hill beside it, where plants stand around the truck.
                     route.Sample(122f, out float x, out _, out float z, out float dx, out float dz);
                     float turn = Mathf.Atan2(dx, dz) * Mathf.Rad2Deg;
                     if (place == 1) (x, z, turn) = (89.2f, 164.2f, 86f);
                     Time.timeScale = 1f;
-                    truck.MoveTo(new Vector3(x, land.Height(x, z) + 0.2f, z), turn);
+                    if (place == 2) truck.MoveTo(startAt, startTurn);
+                    else truck.MoveTo(new Vector3(x, land.Height(x, z) + 0.2f, z), turn);
                     yield return new WaitForSeconds(1.5f);
                     Time.timeScale = 0f;
                     for (int n = 0; n < Sides; n++)
@@ -68,6 +74,11 @@ namespace Offroad
                         eye.y = Mathf.Max(land.Height(eye.x, eye.z) + 0.95f, middle.y + 0.1f);
                         view.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(middle - eye));
                         view.fieldOfView = 34f;
+                        if (place == 2) // which points fall on the edge of a triangle changes with every centimetre
+                        {
+                            view.transform.SetPositionAndRotation(startEye + startWay * Vector3.right * (n * 0.013f), startWay);
+                            view.fieldOfView = startWide;
+                        }
                         ground.Draw();
                         yield return null;
                         ground.Draw();
@@ -96,7 +107,7 @@ namespace Offroad
                     }
                 }
                 foreach (Renderer r in hidden) if (r != null) r.enabled = true;
-                check.Report($"no point is far too bright: {name}", points == 0, $"{points} points in {pictures} of {Sides * 2} pictures, brightest {Mathf.Max(most, brightest):0.0};{where}");
+                check.Report($"no point is far too bright: {name}", points == 0, $"{points} points in {pictures} of {Sides * Places} pictures, brightest {Mathf.Max(most, brightest):0.0};{where}");
             }
             Time.timeScale = 1f;
             target.Release();

@@ -46,6 +46,7 @@ namespace Offroad
         }
 
         private const float TooBright = 12f; // the sun on white paint gives about 3
+        private const int Views = 24;
         private static int _bad;
         private static Vector2Int _at;
         private static string _worst;
@@ -55,6 +56,7 @@ namespace Offroad
         {
             yield return new WaitForEndOfFrame();
             Camera view = Camera.main;
+            Vector3 eye = view.transform.position;
             var pipeline = (UniversalRenderPipelineAsset)UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline;
             UniversalAdditionalCameraData data = view.GetUniversalAdditionalCameraData();
             bool glow = data.renderPostProcessing;
@@ -62,28 +64,35 @@ namespace Offroad
             Texture2D copy = keep != null ? keep : new Texture2D(target.width, target.height, TextureFormat.RGBAHalf, false);
             data.renderPostProcessing = false;
             view.targetTexture = target;
-            view.Render();
-            RenderTexture.active = target;
-            copy.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);
-            RenderTexture.active = null;
-            view.targetTexture = null;
-            data.renderPostProcessing = glow;
             (_bad, _at) = (0, new Vector2Int(-1, -1));
             int none = 0, endless = 0;
             float most = 0f;
-            var all = copy.GetPixelData<ushort>(0);
-            for (int i = 0; i < all.Length; i += 4)
-            {
-                float v = 0f;
-                for (int c = 0; c < 3; c++) { float one = Mathf.HalfToFloat(all[i + c]); if (float.IsNaN(one) || one > v) v = one; if (float.IsNaN(one)) break; }
-                if (v <= TooBright) continue;
-                _bad++;
-                if (float.IsNaN(v)) none++; else if (float.IsInfinity(v)) endless++; else most = Mathf.Max(most, v);
-                if (_at.x < 0) _at = new Vector2Int(i / 4 % target.width, i / 4 / target.width);
-            }
             string what = "";
-            if (_at.x >= 0 && Physics.Raycast(view.ViewportPointToRay(new Vector3((_at.x + 0.5f) / target.width, (_at.y + 0.5f) / target.height)), out RaycastHit hit, 2000f)) what = $", near {hit.collider.name} {hit.distance:0} m away";
-            _worst = $"{_bad} points, {none} not a number, {endless} endless, the brightest of the others {most:0}; the first at {_at.x},{_at.y}{what}; {pipeline.msaaSampleCount} samples";
+            // Which points fall on the edge of a triangle changes with every centimetre, so one picture says little.
+            for (int n = 0; n < Views; n++)
+            {
+                view.transform.position = eye + view.transform.right * (n * 0.013f);
+                view.Render();
+                RenderTexture.active = target;
+                copy.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);
+                RenderTexture.active = null;
+                var all = copy.GetPixelData<ushort>(0);
+                for (int i = 0; i < all.Length; i += 4)
+                {
+                    float v = 0f;
+                    for (int c = 0; c < 3; c++) { float one = Mathf.HalfToFloat(all[i + c]); if (float.IsNaN(one) || one > v) v = one; if (float.IsNaN(one)) break; }
+                    if (v <= TooBright) continue;
+                    _bad++;
+                    if (float.IsNaN(v)) none++; else if (float.IsInfinity(v)) endless++; else most = Mathf.Max(most, v);
+                    if (_at.x >= 0) continue;
+                    _at = new Vector2Int(i / 4 % target.width, i / 4 / target.width);
+                    if (Physics.Raycast(view.ViewportPointToRay(new Vector3((_at.x + 0.5f) / target.width, (_at.y + 0.5f) / target.height)), out RaycastHit hit, 2000f)) what = $" in view {n}, near {hit.collider.name} {hit.distance:0} m away";
+                }
+            }
+            view.transform.position = eye;
+            view.targetTexture = null;
+            data.renderPostProcessing = glow;
+            _worst = $"{_bad} points in {Views} pictures, {none} not a number, {endless} endless, the brightest of the others {most:0}; the first at {_at.x},{_at.y}{what}; {pipeline.msaaSampleCount} samples";
             Debug.Log($"DRIVECHECK white, before the glow, {name}: {_worst}");
             if (keep == null) Object.Destroy(copy);
             target.Release();
