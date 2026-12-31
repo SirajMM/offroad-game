@@ -64,6 +64,7 @@ namespace Offroad
                 GripByLoad.Choose(spec.Tyre);
                 Trailer = TrailerBuilder.Build(spec, look, truck.defaultSurface);
                 Trailer.CameOff += Lost;
+                if (NewInterface.CanChange) Trailer.LetWinch(); // docs/plans/winch-moving.md
                 PutBack();
             }
             else

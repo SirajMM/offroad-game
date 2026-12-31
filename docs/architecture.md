@@ -137,7 +137,8 @@ Why it is done like this: [decision 23](architecture-decisions.md#23-jobs-cargo-
 | `GroundFile` | A file for what wheels did to the ground: copied in the frame, packed and written outside it |
 | `RutStore` (Core), `RouteRuts`, `RutPicture` | [Ruts along the routes](plans/route-ruts.md), on trial and off: storage, switch, picture |
 | `Soil`, `SoilBed`, `SoilBeds` (Core) | [Sinking in measured soils](plans/soil-pressure.md), on trial and off |
-| `WinchModel` (Core), `Winch`, `WinchAnchor` | Winch rules; cable and hook; things to hook to |
+| `WinchModel` (Core), `Winch`, `WinchAnchor`; on trial `CableBetween` (Core) | Winch rules; cable and hook; things to hook to; the cable when both ends move |
+| `LoneTruck`, `TruckController.Driverless` | [A truck without a driver](plans/driverless-truck.md), in tests only: rolls, sinks, sleeps and wakes |
 | `Land`, `Route` (Core), `LandMesh`, `SurfaceZone` | Hills and roads; their picture; which ground is where |
 | `CargoList`, `WorkList`, `GroundList` (Core), `CargoTypes`, `Work`, `GroundTypes` | The lists and their checks; the assets that hold them |
 | `Jobs`, `Delivery`, `CargoState` (Core) | Places and jobs; stages and pay; damage to cargo |

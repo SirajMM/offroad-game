@@ -110,6 +110,7 @@ namespace Offroad
         public void Stand(Vector3 place, Quaternion turn)
         {
             Uncouple();
+            foreach (WinchAnchor hook in _hooks) hook.LetGo();
             _body.rotation = transform.rotation = turn;
             _body.position = transform.position = place;
             _body.linearVelocity = _body.angularVelocity = Vector3.zero;
@@ -168,6 +169,7 @@ namespace Offroad
 
         private void Hang(TruckController truck, Rigidbody tow, Vector3 hitch)
         {
+            foreach (WinchAnchor hook in _hooks) hook.enabled = false; // the truck cannot winch what it tows
             _truck = truck;
             _hitch = hitch;
             _joint = gameObject.AddComponent<ConfigurableJoint>();
@@ -198,6 +200,32 @@ namespace Offroad
             _joint = null;
             _truck = null;
             _leg.enabled = true;
+            foreach (WinchAnchor hook in _hooks) hook.enabled = true;
+        }
+
+        private WinchAnchor[] _hooks = Array.Empty<WinchAnchor>();
+
+        /// <summary>From now on a winch can hook to its ring, and to the end of its frame. On trial, docs/plans/winch-moving.md.</summary>
+        public void LetWinch()
+        {
+            if (_hooks.Length > 0) return;
+            BoxSpec frame = spec.Boxes[0];
+            _hooks = new[]
+            {
+                WinchAnchor.On(_body, Vector(spec.Eye), Vector3.forward),
+                WinchAnchor.On(_body, Vector(frame.Centre) + Vector3.back * (0.5f * frame.Size.Z + 0.03f), Vector3.back),
+            };
+            foreach (WinchAnchor hook in _hooks) hook.enabled = !Coupled;
+        }
+
+        /// <summary>A winch holds it on a tight cable now.</summary>
+        public bool OnCable
+        {
+            get
+            {
+                foreach (WinchAnchor hook in _hooks) if (hook.Pulled) return true;
+                return false;
+            }
         }
 
         private void Close(float dt)
@@ -359,8 +387,9 @@ namespace Offroad
             }
 
             // The brakes hang on the pedal and the hand brake of the truck, and are on when nothing is connected.
+            // On the cable of a winch somebody lets them go, but only as long as it is tight: on a slope it would roll off into a loose one, and tear at both.
             // While the ring is drawn into the hook they are let go: dragged there on locked wheels, the tyres would push on the hitch for good.
-            float asked = !Coupled ? 1f : !Locked ? 0f : _truck.State.Handbrake ? 1f : _truck.State.Brake;
+            float asked = !Coupled ? OnCable ? 0f : 1f : !Locked ? 0f : _truck.State.Handbrake ? 1f : _truck.State.Brake;
             _brake = Mathf.MoveTowards(_brake, asked, dt / Mathf.Max(spec.BrakeDelay, dt));
             FreeWheels.Step(spec.Tyre, _wheels, _brake * spec.BrakeTorque, dt, _truck != null ? _truck.powertrain.Substeps : 4);
 

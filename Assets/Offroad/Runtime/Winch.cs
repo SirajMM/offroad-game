@@ -28,7 +28,8 @@ namespace Offroad
         private const int CablePoints = 18;
         private readonly List<WinchAnchor> _inReach = new List<WinchAnchor>();
         private readonly Vector3[] _points = new Vector3[CablePoints + 1];
-        private WinchModel _model;
+        private WinchModel _model, _toStill;
+        private CableBetween _toMoving; // docs/plans/winch-moving.md
         private Rigidbody _body;
         private LineRenderer _cable;
         private Transform _hook, _strap;
@@ -41,6 +42,8 @@ namespace Offroad
 
         public WinchAnchor Anchor { get; private set; }
         public bool Hooked => Anchor != null;
+        /// <summary>It hangs on something that moves, and pulls that as hard as the truck.</summary>
+        public bool Moves => Hooked && Anchor.carrier != null;
         public float Length => _model.Length;
         /// <summary>Pull on the truck, N.</summary>
         public float Tension => Hooked ? _model.Tension : 0f;
@@ -60,7 +63,8 @@ namespace Offroad
         private void Awake()
         {
             _body = GetComponent<Rigidbody>();
-            _model = new WinchModel(config);
+            _model = _toStill = new WinchModel(config);
+            _toMoving = new CableBetween(config);
         }
 
         private void Start()
@@ -82,28 +86,32 @@ namespace Offroad
         }
 
         /// <summary>Lets the winch and the wheels work together. Call it on the driver's input.</summary>
-        public DriverInput Assist(DriverInput input) => Hooked ? _model.Assist(input, Reel) : input;
+        public DriverInput Assist(DriverInput input) => !Hooked ? input : Moves ? _toMoving.Assist(input, Reel) : _model.Assist(input, Reel);
 
         /// <summary>Looks for anchors in front that the cable can reach in a straight line.</summary>
         public void Search()
         {
             Vector3 from = transform.TransformPoint(fairlead);
             var scores = new List<KeyValuePair<float, WinchAnchor>>();
-            foreach (WinchAnchor anchor in WinchAnchor.All)
-            {
-                Vector3 way = anchor.transform.position - from;
-                float reach = config.MaxLength - 1f;
-                if (way.sqrMagnitude > (reach + 3f) * (reach + 3f)) continue;
-                Vector3 point = anchor.HookPoint(from);
-                way = point - from;
-                float distance = way.magnitude, angle = Vector3.Angle(transform.forward, way);
-                if (distance < config.MinLength + 1f || distance > reach || angle > maxAngle) continue;
-                if (Physics.Linecast(from, point, out RaycastHit hit, ~(1 << 2), QueryTriggerInteraction.Ignore) && hit.collider != anchor.solid) continue;
-                scores.Add(new KeyValuePair<float, WinchAnchor>(angle / 45f + Mathf.Abs(distance - 25f) / 25f, anchor));
-            }
+            foreach (WinchAnchor anchor in WinchAnchor.All) Judge(anchor, from, scores);
+            foreach (WinchAnchor anchor in WinchAnchor.Moving) // not from behind, through what it is fixed to
+                if (anchor.carrier != _body && Vector3.Dot(anchor.transform.forward, from - anchor.transform.position) > 0f) Judge(anchor, from, scores);
             scores.Sort((a, b) => a.Key.CompareTo(b.Key));
             _inReach.Clear();
             for (int i = 0; i < scores.Count && i < 4; i++) _inReach.Add(scores[i].Value);
+        }
+
+        private void Judge(WinchAnchor anchor, Vector3 from, List<KeyValuePair<float, WinchAnchor>> scores)
+        {
+            Vector3 way = anchor.transform.position - from;
+            float reach = config.MaxLength - 1f;
+            if (way.sqrMagnitude > (reach + 3f) * (reach + 3f)) return;
+            Vector3 point = anchor.HookPoint(from);
+            way = point - from;
+            float distance = way.magnitude, angle = Vector3.Angle(transform.forward, way);
+            if (distance < config.MinLength + 1f || distance > reach || angle > maxAngle) return;
+            if (Physics.Linecast(from, point, out RaycastHit hit, ~(1 << 2), QueryTriggerInteraction.Ignore) && hit.collider != anchor.solid) return;
+            scores.Add(new KeyValuePair<float, WinchAnchor>(angle / 45f + Mathf.Abs(distance - 25f) / 25f, anchor));
         }
 
         /// <summary>Hooks to the best anchor in reach. False when there is none.</summary>
@@ -120,8 +128,11 @@ namespace Offroad
             Vector3 from = transform.TransformPoint(fairlead), point = anchor.HookPoint(from);
             float distance = Vector3.Distance(from, point);
             if (!(distance <= config.MaxLength)) return false;
+            if (Moves) Unhook();
             _hookPoint = point;
-            _model.Hook(distance);
+            _model = anchor.carrier != null ? _toMoving.Model : _toStill;
+            if (anchor.carrier != null) _toMoving.Hook(distance);
+            else _model.Hook(distance);
             Attach(anchor);
             return true;
         }
@@ -147,6 +158,7 @@ namespace Offroad
             float off = anchor.radius > 0f ? Mathf.Abs(Vector3.Distance(hook, anchor.Centre) - anchor.radius) : Vector3.Distance(anchor.solid.ClosestPoint(hook), hook);
             if (off > 0.1f) return "the hook would hang beside what it was hooked to";
             _hookPoint = hook;
+            _model = _toStill;
             Vector3 from = transform.TransformPoint(fairlead), way = hook - from;
             if (around.Length > 0)
             {
@@ -173,6 +185,10 @@ namespace Offroad
             _bent = bends ?? Options.Is(Option.BentCable);
             _model.Even = _bent;
             if (_bent) LieOnPosts(anchor);
+            if (anchor.carrier == null) return;
+            _bent = false; // the way round posts begins at a hook that stands still
+            _model.Even = true;
+            anchor.Left += Unhook;
         }
 
         private void LieOnPosts(WinchAnchor anchor)
@@ -191,14 +207,20 @@ namespace Offroad
 
         public void Unhook()
         {
+            if (Moves)
+            {
+                Anchor.Left -= Unhook;
+                Anchor.Pulled = false;
+            }
             Anchor = null;
             Reel = 0f;
-            _strap.gameObject.SetActive(false);
+            if (_strap != null) _strap.gameObject.SetActive(false); // when the scene ends, a trailer that goes last says so to a winch that has lost its parts
         }
 
         private void FixedUpdate()
         {
             if (!Hooked) return;
+            if (Moves) { PullBoth(Anchor.carrier); return; }
             Vector3 from = _body.position + _body.rotation * fairlead, way = _hookPoint - from;
             if (_bent)
             {
@@ -210,6 +232,29 @@ namespace Offroad
             _model.Step(distance, -Vector3.Dot(_body.GetPointVelocity(from), along), Reel, Time.fixedDeltaTime);
             if (_model.RanOut) { Unhook(); return; }
             _body.AddForceAtPosition(along * _model.Tension, from);
+        }
+
+        /// <summary>The same pull on both ends, each at its hook. Neither gets anything else.</summary>
+        private void PullBoth(Rigidbody other)
+        {
+            Vector3 from = _body.position + _body.rotation * fairlead, hook = other.position + other.rotation * Anchor.transform.localPosition, way = hook - from;
+            float distance = way.magnitude;
+            Vector3 along = way / Mathf.Max(distance, 0.01f);
+            float apart = Vector3.Dot(other.GetPointVelocity(hook) - _body.GetPointVelocity(from), along);
+            _toMoving.Step(distance, apart, Reel, Gives(_body, from, along) + Gives(other, hook, along), Time.fixedDeltaTime);
+            _hookPoint = hook;
+            Anchor.Pulled = _toMoving.Holds;
+            if (_model.RanOut) { Unhook(); return; }
+            Vector3 pull = along * _model.Tension;
+            _body.AddForceAtPosition(pull, from);
+            other.AddForceAtPosition(-pull, hook);
+        }
+
+        /// <summary>Speed that a body gets there in this direction for each N s in it, 1/kg: by its mass, and by turning.</summary>
+        public static float Gives(Rigidbody body, Vector3 at, Vector3 along)
+        {
+            Vector3 turn = Quaternion.Inverse(body.rotation * body.inertiaTensorRotation) * Vector3.Cross(at - body.worldCenterOfMass, along), inertia = body.inertiaTensor;
+            return 1f / body.mass + turn.x * turn.x / inertia.x + turn.y * turn.y / inertia.y + turn.z * turn.z / inertia.z;
         }
 
         private void Update()
@@ -237,6 +282,7 @@ namespace Offroad
                 _hook.SetPositionAndRotation(from, transform.rotation); // stowed at the bumper
                 return;
             }
+            if (Moves) _hookPoint = Anchor.transform.position; // where the picture has it
             if (_bent && _path.Count > 0) { DrawBent(from); return; }
             if (_cable.positionCount != _points.Length) _cable.positionCount = _points.Length;
             Vector3 way = _hookPoint - from, flat = way.normalized;
