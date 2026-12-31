@@ -4,6 +4,7 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **Fixed, on trial: the trailer's tyres follow the pressure set for the truck** at once. They kept the pressure from when the trailer was built, until the next start.
 - **Fixed, on trial: a trailer that is switched on in the settings while the truck rolls** rolls along on its hook. It was locked to the truck standing still, which was a blow for both.
 - **Several kinds of differential, on trial and switched off** (A11): open, locked, with friction plates, torque sensing, and a transfer case with a middle differential, as data of the truck. No truck has them; the usual one
   drives as before. [What each does](docs/plans/differentials.md).

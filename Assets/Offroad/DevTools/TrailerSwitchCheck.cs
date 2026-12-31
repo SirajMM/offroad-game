@@ -51,9 +51,42 @@ namespace Offroad
             check.Report("switched on while the truck rolls, the trailer rolls along on its hook without a blow", hooked && gone && before > 6f && trailer.Locked && hardest < 0.5f && slowest > before - 0.6f && gap < 0.03f,
                 $"{before * 3.6f:0.0} km/h, after a second {had * 3.6f:0.0}, trailer {trailer.Body.linearVelocity.magnitude * 3.6f:0.0}; at most {hardest:0.00} g along; ring {gap * 1000f:0} mm from the hook; hung {hooked}, went {gone}");
             yield return Drive(new DriverInput { Drive = -1f }, 4f);
+
+            // Air let out in the truck setup, in sand, where it shows; then the trailer built anew from what was saved, as a restart does.
+            var ground = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            ground.transform.position = new Vector3(-50f, 0.1f, 0f);
+            ground.transform.localScale = new Vector3(12f, 1f, 40f);
+            ground.AddComponent<SurfaceZone>().surface = Object.FindFirstObjectByType<TestTrack>().grounds.Copy().Get("sand");
+            var setup = _truck.GetComponent<TruckSetup>();
+            float usual = _truck.tyre.Pressure;
+            setup.Turn(SetupValue.Pressure, 1.2f);
+            yield return null;
+            yield return null;
+            float follows = trailer.spec.Tyre.Pressure;
+            _truck.MoveTo(new Vector3(-50f, 0.8f, 8f), 0f);
+            yield return Drive(new DriverInput { Handbrake = true }, 3f);
+            trailer.StandBehind(_truck, TrailerBuilder.Hitch, 0.02f);
+            yield return Drive(new DriverInput { Handbrake = true }, 1f);
+            trailer.Couple(_truck, TrailerBuilder.Hitch);
+            yield return Drive(new DriverInput { Handbrake = true }, 8f);
+            string stood = State(trailer);
+            Vector3 place = trailer.Body.position;
+            float sank = trailer.Wheels[0].Sink;
+            Options.Set(Option.Trailer, 0);
+            yield return null;
+            Options.Set(Option.Trailer, 1);
+            trailer = _use.Trailer;
+            string again = State(trailer);
+            yield return Drive(new DriverInput { Handbrake = true }, 3f);
+            check.Report("the tyres of the trailer follow the pressure of the truck, and the saved trailer stands as it stood", follows == 1.2f && stood == again && Vector3.Distance(place, trailer.Body.position) < 0.005f && Mathf.Abs(trailer.Wheels[0].Sink - sank) < 0.002f && sank > 0.03f,
+                $"{follows:0.0} bar; before {stood}, after {again}, then moved {Vector3.Distance(place, trailer.Body.position) * 1000f:0.0} mm");
+            setup.Turn(SetupValue.Pressure, usual);
+            Object.Destroy(ground);
             Options.Set(Option.Trailer, 0);
             yield return null;
         }
+
+        private static string State(TrailerController t) => $"{t.spec.Tyre.Pressure:0.00} bar, {t.Wheels[0].Sink * 1000f:0.0} and {t.Wheels[3].Sink * 1000f:0.0} mm deep, {(t.Locked ? "hooked" : "loose")}";
 
         private static IEnumerator Drive(DriverInput input, float seconds)
         {
