@@ -78,6 +78,7 @@ start)
         play*) meter "minute 1" 3; meter "minute 2" 3 ;;
         *) meter "Forest Track" 2.5; [ -e "$W/notkept" ] && line "FAIL it kept what it was started with to the end [NewForest 0]" || line "PASS it kept what it was started with to the end [$set]" ;;
         esac
+        [ -e "$W/slow" ] && sleep 60
         [ -e "$W/notkept" ] && line FAILED || line PASSED
     ) > /dev/null 2>&1 < /dev/null &
     [ "$part" = nothing ] && line PASSED
@@ -123,7 +124,7 @@ t=$(check collect); is "collect: the drive, its clock and its heat are read" "$(
 is "collect: nothing of ours stays on the phone" "$([ -z "$(ls "$W/data/local/tmp")" ] && echo yes)" "$(ls "$W/data/local/tmp")"
 t=$(check collect); is "collect: twice says so" "$(has "$t" 'No drive was started')" "$t"
 
-(sleep 6; touch "$W/gone") & t=$(sed -i 's/line PASSED$/sleep 60; line PASSED/' "$W/phone/am"; check run track 45); rm "$W/gone"; is "a phone that is gone is no result" "$(has "$t" 'THE PHONE IS GONE')" "$t"
+touch "$W/slow"; (sleep 12; touch "$W/gone") & t=$(check run track 45); rm "$W/gone"; is "a phone that is gone is no result" "$(has "$t" 'THE PHONE IS GONE')" "$t"
 is "the player's progress is untouched" "$([ "$(cat "$SAVES"/progress.save* "$W/app/shared_prefs/"* | md5sum)" = "$before" ] && echo yes)"
 is "nothing was ever uninstalled or cleared" "$(grep -qE '^uninstall|pm (uninstall|clear)' "$W/asked" && echo no || echo yes)"
 is "the serial number stands in no file" "$(grep -rq STANDIN01 "$W/out" && echo no || echo yes)"

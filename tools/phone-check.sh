@@ -300,8 +300,9 @@ turns)
 unplugged)
     device; backup
     minutes=${2:-20}
+    sh_ am force-stop $P
+    watch $((minutes * 60 + 900)) 5 log || exit 1 # before the game, so that its first lines are kept too
     begin "play$minutes"
-    watch $((minutes * 60 + 900)) 5 log || exit 1
     wait_for "DRIVECHECK" 90 || exit 1
     echo "$minutes $SET $(date +%s)" > "$OUT/unplugged-now"
     say "It drives. Pull out the cable now, and put it back after $((minutes + 3)) minutes. Then: $0 collect"
