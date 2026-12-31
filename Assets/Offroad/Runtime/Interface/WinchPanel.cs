@@ -24,10 +24,11 @@ namespace Offroad
         public HoldArea LetOut => _out;
         public RectTransform Rect => _plate.rectTransform;
 
-        public WinchPanel(Winch winch, Transform still, Transform moving)
+        /// <param name="stowed">What the button for the stowed winch lies on.</param>
+        public WinchPanel(Winch winch, Transform still, Transform stowed)
         {
             _winch = winch;
-            Stowed = new RoundButton(still, Shape.Hook, Texts.UseWinch, Look.Signal);
+            Stowed = new RoundButton(stowed, Shape.Hook, Texts.UseWinch, Look.Signal);
             _plate = Ui.Plate(still, Look.Panel, "Winch");
             _track = Ui.Draw(_plate.transform, Shape.Fill, Look.Track, "Pull track");
             Hold("Pull in", Texts.PullIn, Shape.PullIn, out _in, out _pullPlate, out _pullIcon, out _pullWord);

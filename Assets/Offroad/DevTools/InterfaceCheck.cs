@@ -56,6 +56,10 @@ namespace Offroad
             else if (part == "whole") yield return Whole();
             else if (part == "places") yield return PlacesOfButtons();
             else if (part == "slice") yield return Slice();
+            else if (part == "today") yield return Today();
+            else if (part == "moments") yield return Moments();
+            else if (part == "slice-calm") yield return SliceCalm();
+            else if (part == "calm") yield return CalmOne();
             else if (part == "settings") yield return SettingsWhole();
             else if (part == "release") yield return AsReleased();
             else if (part == "trials") yield return TrialsLeaveNothing();

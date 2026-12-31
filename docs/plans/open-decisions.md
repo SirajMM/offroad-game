@@ -18,6 +18,7 @@ stand. They are in the order of what they hold up: the first ones first. A decis
 | 39 to 41 | [Sound](#sound) | Sound in releases | By ear, on the phone |
 | 42 to 47 | [Release and phones](#release-and-phones) | The first real release | App ID early: it can never be changed |
 | 48 to 59 | [New on 31 December](#new-on-31-december) | Soils, recovery, two faults of today's game | 48, 51 and 56 are quick |
+| 70, 71 | [The same day](#70-which-driving-display) | Which driving display, tyre pressure beside the wheels | 70 after both were driven on a phone |
 
 ## First
 
@@ -313,3 +314,12 @@ cross ruts, but new values that need a source, and another travel than the one t
 Where deep mud ends and wet earth begins, the wheels of the game are put 13 to 17 cm higher from one step to the next, because the limit of the new ground counts at once. A rear wheel then carries 74 to 96 kN for a step, about five times its share; on hard ground it climbs out over about its own radius, as it should.
 The tyres on trial do that everywhere since 31 December. *Today's wheels too:* the truck comes out of the mud holes of the Forest Track more softly, but it is a change of the driving, and the scripted drive may get another checksum. *Leave it.* **Recommended:** yes, together with the next change of the driving
 (5 or 6), so that the figures change once. [Where it was found](tyre-contact.md#hits-that-no-ground-gave).
+
+### 70. Which driving display
+
+Both are in the settings of test builds, READING, "Driving display". *Today's,* *the calm one,* or *the calm one without a part of it*: (a) winch and way back onto the wheels only while the truck stands or crawls, (b) wheels only while one sinks or spins, (c) words under the switches only while
+standing, (d) no strip in the cab, (e) the sign over the road without name and distance, (f) the job card without the job's name. **Recommended:** the calm one, after both were driven on a phone; if one part is left out, then (c), because new players learn the signs by their words. [What it does](driving-display.md).
+
+### 71. Tyre pressure while driving
+
+It decides in sand and is seen only in the truck setup, two taps away, and in the new cab. *Leave it there,* or *show it beside the wheels while they sink, and a tap there opens the setup*. The second is a new way through the pages, so nothing of it is built. **Recommended:** the second, once 70 is decided.

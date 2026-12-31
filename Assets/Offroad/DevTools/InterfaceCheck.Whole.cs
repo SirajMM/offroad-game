@@ -98,12 +98,12 @@ namespace Offroad
         }
 
         /// <summary>Drives to a place, or a part of the way there, and stops.</summary>
-        private IEnumerator Go(Stop to, float share)
+        private IEnumerator Go(Stop to, float share, int ahead = 0)
         {
             TruckController truck = _screens.truck;
             Vector3 p = truck.transform.position;
             Place on = Work.land.At(p.x, p.z);
-            var pilot = new JobPilot(truck, Work, p.x, p.z, on.Road > 0f ? on.Route : -1, on.Along, to);
+            var pilot = new JobPilot(truck, Work, p.x, p.z, on.Road > 0f ? on.Route : -1, on.Along, to, ahead);
             _screens.input.enabled = false; // it would read the pedals of the screen, which nobody holds
             var step = new WaitForFixedUpdate();
             Time.timeScale = 8f;

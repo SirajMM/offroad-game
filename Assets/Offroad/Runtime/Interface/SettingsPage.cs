@@ -109,6 +109,7 @@ namespace Offroad
             Add(2, Option.TextSize, Texts.Letters, Texts.LettersNote, Texts.LetterChoices);
             Add(2, Option.LessMovement, Texts.Movement, Texts.MovementNote, Texts.MovementChoices);
             Add(2, Option.Miles, Texts.Units, Texts.UnitsNote, Texts.UnitChoices);
+            if (NewInterface.CanChange) Add(2, Option.CalmDisplay, Texts.Calm, Texts.CalmNote, Texts.CalmChoices);
             if (NewInterface.CanChange) Add(2, Option.ClearView, Texts.Clear, Texts.ClearNote, Texts.ClearChoices);
             if (NewInterface.CanChange) Add(2, Option.Damage, Texts.Damage, Texts.DamageNote, Texts.OffOn); // no reading, but there is room
             if (NewInterface.CanChange) Add(1, 0, Texts.Interface, Texts.InterfaceNote, Texts.InterfaceChoices, () => 1, choice => { if (choice == 0) OldInterface?.Invoke(); });

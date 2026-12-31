@@ -10,6 +10,8 @@ Newest first. Tags in brackets.
   [What it was](docs/plans/tyre-contact.md#hits-that-no-ground-gave).
 - **Tipping on solid axles, on trial, is worked out properly:** with axles that do not lean with the body and tyres that give. On a slope to the side these tyres now meet the ground where it is. [Figures](docs/results/2026-12-31-computer-weight-and-tipping.md#on-solid-axles).
 - **Setting the truck down takes less time with the wheels on trial.** [Figures](docs/plans/rear-axles.md#setting-it-down).
+- **A calmer driving display, on trial and switched off:** Settings, READING, "Driving display". On the way there is only what one drives with; standing, stuck or on its side the winch and the way back onto the wheels come as well. The wheels are
+  shown while one sinks or spins, nothing is said twice, and in the cab the strip goes. The display of today stays beside it. [What was seen, and the rule](docs/plans/driving-display.md).
 - **The two rear axles share their load, on trial and switched off:** Settings, "Rear axles as a pair", only together with the solid axles. Over a bump both carry alike, and over logs and humps wheels are in the air for less time, except with the heaviest load. No road is driven faster. Setting the truck down
   takes longer than it should. [Sources, figures and what is open](docs/plans/rear-axles.md).
 - **Fixed, on trial: with the hardest setup an empty truck trembled while it stood,** on solid axles by 1 to 2 mm and on tyres that give way by 3. Both stand still now. Today's wheels were not concerned.
