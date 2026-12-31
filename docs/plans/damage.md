@@ -40,3 +40,43 @@ From the code: nothing breaks. The simulation knows all that is needed: load on 
 | Engine beyond its highest speed is damaged | no figure | excerpt: [valves no longer close in time](https://www.motor.com/magazine-summary/trouble-shooter-may-2009/) |
 | Everything else: worst blow, loads, 1.1 times the engine speed, heat of the clutch, how much each part loses | in `DamageModel` | **judgement** |
 
+## Without Unity
+
+`DamageTests`: what each limit does by hand; a blow counts the same in one step or in four; harmed parts slow the truck from 53 to 44 km/h (engine half broken), 33 (clutch burnt) and 48 (one tyre flat) after 15 s; nonsense in a saved state is
+made harmless. A step costs 0.03 µs whole and 0.06 µs with everything broken, on a computer, without garbage.
+
+## Driven in Unity
+
+Part `damage`, 31 December 2026, on a computer, truck with all its logs for practice:
+
+| | Seen | Broken |
+|---|---|---|
+| Flat out and braking | 1.8 times the usual load on a wheel | nothing |
+| Humps of 15 cm at 11 and 22 km/h | 4.2 and 4.7 times | nothing |
+| Wall at 4, 11, 22 and 36 km/h | blows of 0.8, 3.0, 6.0 and 9.8 m/s | engine 0, 10, 44 and 100 % |
+| Fall of 0.3, 1, 2 and 4 m | 2.5, 4.6, 9.9 and 14.2 times | springs 0, 0, 17 and 45 %; tyres 0, 0, 59 and 100 % |
+
+| 9 s flat out on gravel, hands off | Speed | Aside |
+|---|---|---|
+| Whole | 37 km/h | 0.0 m |
+| Engine half broken, clutch burnt | 30 and 24 km/h | 0.0 m |
+| Rod bent on the left | 37 km/h | 11.3 m to the left |
+| Front tyre flat, left or right | 35 km/h | 0.4 m to that side |
+
+## What a saved game would keep
+
+`TruckController.Damage.Harm`, a `TruckHarm`: `Engine`, `Gearbox`, and `Springs` and `Tyres` with one number for each wheel, all from 0 to 1. Missing or empty means whole, so old files need nothing. Read it back with
+`LetBreak(true, harm)`; what cannot be is made harmless there. Today nothing saves it: after a restart the truck is whole. The heat of the clutch is not kept.
+
+## Limits
+
+- Springs and tyres count for today's wheels, not for the tyres that give way or solid axles on trial, and not for the trailer.
+- The nearest wheel suffers from a blow only within 1.2 m of its middle.
+- An engine turned too fast by a slope needs a gearbox that holds the gear; the automatic one changes up before.
+- Nothing is seen of it: no dents, no smoke. A flat tyre keeps its round shape in the picture and stands up to 18 cm in the ground.
+
+## For the owner to decide
+
+1. Whether trucks shall break at all, and how much. The limits are judgement and made to be changed in one place, `DamageModel`.
+2. What a repair costs, where it is done and whether a broken truck can be towed.
+3. Whether a broken engine ends a job.

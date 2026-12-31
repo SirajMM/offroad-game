@@ -58,6 +58,33 @@ axle gets nothing.
 - **No energy from nothing:** 100,000 random trucks, speeds and torques; at most 0.0013 J of some 15,000, which is rounding. What wheels turn altogether stays the same.
 - **Stable at 100 steps a second:** standing on a slope after a bend each kind moves less than 0.05 mm in 4 s; driving round a bend with one side on snow no force jumps to and fro.
 
+## Driven in Unity
+
+Part `differentials`, 31 December 2026, on a computer, truck with all its logs for practice, low range:
+
+| | Today | Open | Plates | Sensing | Locked |
+|---|---|---|---|---|---|
+| Cross ruts of 0.5 m, a quarter of the time a wheel in the air, rear drive: way in 15 s | 7.5 m | 7.3 m | 18.0 m | 14.8 m | 18.3 m |
+| The same: how much too fast a wheel spins, at most | 5.6 m/s | 5.6 m/s | 0.7 m/s | 3.4 m/s | 0.5 m/s |
+| Up 20 %, ice under the left wheels, all-wheel drive: way in 10 s | slides back 5.6 m | slides back 5.4 m | 9.5 m | 0.4 m | 10.5 m |
+| Standing on 20 % for 5 s | 0.1 mm | 0.1 mm | 0.1 mm | 0.1 mm | 0.1 mm |
+
+Torque sensing with a bias of 3 only just holds the truck on that ice; it has no spring that works when one side has next to no grip.
+
+A bend on asphalt with the wheels turned fully:
+
+| | Circle | Lost along the wheels |
+|---|---|---|
+| Today, rear drive | 9.32 m | 23 N |
+| Today, all-wheel drive | 9.92 m | 1,593 N |
+| Middle differential, always all wheels | 9.26 m | 9 N |
+| The same, locked by the switch | 9.92 m | 1,593 N |
+
+## To try it
+
+In the settings of development builds, CONTROLS, Differentials: TODAY, PLATES (every axle, transfer case of today) or SENSING (every axle, with a middle differential). `DrivelineSpec.OnTrial` says what each is. A release does not
+read the choice.
+
 ## Limits
 
 - Every wheel must have the same inertia, as all have today.
