@@ -120,6 +120,8 @@ namespace Offroad
         public WinchPanel Cable => _cable;
         public SmallMap SmallMap => _map;
         public JobCard Job => _job;
+        /// <summary>LOAD or UNLOAD is there.</summary>
+        public bool Loads => _load.gameObject.activeSelf;
         public WhatMatters Calm => _calm;
 
         /// <summary>Everything is there, whatever matters now: its places are being chosen.</summary>
@@ -146,8 +148,8 @@ namespace Offroad
         /// <summary>Nothing is hidden where the groups are now.</summary>
         public bool Free => MovedButtons.Free(_taken, _screen.Size, Moves);
 
-        /// <summary>The place of LOAD: no group can be put there.</summary>
-        public Rect AlwaysFree => Lies(_load.Rect);
+        /// <summary>The usual place of LOAD, above the strip: no group can be put there, with either display.</summary>
+        public Rect AlwaysFree { get; private set; }
 
         /// <summary>Puts the groups where <see cref="Moves"/> says.</summary>
         public void Place()
@@ -209,7 +211,7 @@ namespace Offroad
             }
             bool all = !calm || Whole, usual = Options.Get(Option.TextSize) == 0; // who needs larger letters needs the words, and cannot read the dials
             _waysOut.Show(all || !_calm.Rolling || _putBack.Area.Held || _marks.Choosing, seconds);
-            _dash.Soft(all || !_calm.Dials || !usual || Options.Is(Option.Miles) || _calm.Broken > 0f, all || _calm.Trouble, _calm.Broken, seconds);
+            _dash.Soft(Whole || _shownLoad <= 0 && (all || !_calm.Dials || !usual || Options.Is(Option.Miles) || _calm.Broken > 0f), all || _calm.Trouble, _calm.Broken, seconds);
             bool words = all || !usual || !_calm.Rolling;
             _allWheel.Worded(words || _allWheel.Press.Lit, seconds);
             _lock.Worded(words || _lock.Press.Lit, seconds);
@@ -321,7 +323,11 @@ namespace Offroad
             if (!aside && !byJob && second.x > 0f && (mirrored ? plate.anchoredPosition.x + second.x > width - end : plate.anchoredPosition.x < end))
                 thirdTop = Mathf.Min(thirdTop, _dash.Top - 8f - roundHigh - (Mathf.Abs(ends - X(third, round) - round * 0.5f) < 90f + round * 0.5f + 14f * text ? 64f : 0f));
             _trailer.Arrange(X(third, round), thirdTop, round, text);
-            Ui.At(_load.Rect, (mirrored ? width - middle : middle) - 90f, _dash.Top - 10f - 54f, 180f, 54f);
+            AlwaysFree = new Rect((mirrored ? width - middle : middle) - 90f, _dash.Top - 10f - 54f, 180f, 54f);
+            Ui.At(_load.Rect, AlwaysFree.x, AlwaysFree.y, AlwaysFree.width, AlwaysFree.height);
+            // There it covers the rear of the truck, just when one looks how it stands. The truck stands still then, so the calm display gives it the place of the strip.
+            Rect strip = Lies(_dash.Plate);
+            if (WhatMatters.On) Ui.At(_load.Rect, strip.center.x - 90f, strip.center.y - 27f, 180f, 54f);
             _loadWord.fontSize = Look.Word * Mathf.Min(text, 1.15f);
             Ui.At(_loadWord, 0f, 0f, 180f, 54f);
 
@@ -360,7 +366,8 @@ namespace Offroad
             Take(ButtonGroup.Winch, X(edge + 2f, round * 2f + 20f), top - roundHigh, round * 2f + 20f, roundHigh);
             if (towing) Take(ButtonGroup.Winch, X(third, round), thirdTop, round, roundHigh);
             _taken.Add(new Taken { Group = (int)ButtonGroup.Winch, Place = Lies(_cable.Rect) });
-            foreach (RectTransform one in new[] { _pause.Rect, _map.Press.Rect, _load.Rect, _dash.Plate }) Stays(one);
+            foreach (RectTransform one in new[] { _pause.Rect, _map.Press.Rect, _dash.Plate }) Stays(one);
+            _taken.Add(new Taken { Group = Taken.Fixed, Place = AlwaysFree });
             _taken.Add(new Taken { Group = Taken.Fixed, Place = new Rect(cardX, topEdge, card, cardHigh) }); // all that takes the finger
             if (second.x > 0f || next) Stays(_dash.WheelPlate);
             Vector2[] kept = MovedButtons.Stored(_screen.IsTablet);
@@ -406,7 +413,7 @@ namespace Offroad
             }
             bool receipt = _run.Delivery.Last != null;
             _marks.Show(!receipt, notice);
-            int load = !_run.CanHandle || receipt ? 0 : _run.Delivery.Stage == Stage.ToPickup ? 1 : 2;
+            int load = !_run.CanHandle || receipt || calm && Whole ? 0 : _run.Delivery.Stage == Stage.ToPickup ? 1 : 2;
             if (load == _shownLoad) return;
             _shownLoad = load;
             _load.gameObject.SetActive(load > 0);
