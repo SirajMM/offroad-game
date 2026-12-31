@@ -51,6 +51,8 @@ internal static class BendingTyreTests
         }
         check("bending tyre: with less air our wheel stands on more ground", grows, told);
 
+        Grows(check);
+
         // The side of the tyre as a second spring behind that of the tread. Half as stiff as up and down: judgement, no measurement was found.
         float tread = VehicleTests.Heavy.Tyre.Stiffness;
         told = "";
@@ -69,5 +71,77 @@ internal static class BendingTyreTests
             grows &= widest < 0.05f && MathF.Abs(x) < 0.001f;
         }
         check("bending tyre: a side that gives way comes to rest at 100 steps a second", grows, told);
+    }
+
+    /// <summary>The footprint goes with load to the power of this, and with less stiffness by less air to the power of that. Fitted to the five tyres below; leaving out any one of them moves neither by more than 0.05.</summary>
+    private const float WithLoad = 0.75f, WithAir = 2f / 3f;
+
+    /// <summary>What touches hard ground against what does at another load and pressure of the same tyre. By less than load over pressure would say, and by more than the round shape alone.</summary>
+    private static float Grown(float load, float usual, float bar, float usualBar) => MathF.Pow(load / usual, WithLoad) * MathF.Pow(TyreGive.Flattening(bar) / TyreGive.Flattening(usualBar), WithAir);
+
+    /// <summary>
+    /// Footprints of five truck tyres as straight lines over load and pressure, fitted by those who measured them, and the loads, lb, and pressures, psi, they measured at: report 0-4361-1 of the Texas
+    /// Transportation Institute, equations 4.1 to 4.6 and tables 2.3 to 2.7. The sixth, whose line bends, is left out.
+    /// </summary>
+    private static readonly (string Name, float Fixed, float EachPound, float EachPsi, (float[] Pounds, float[] Psi)[] At)[] Printed =
+    {
+        ("11R24.5", 41.9417f, 0.0087f, -0.2228f, new[] { (new[] { 4600f, 5400f, 6200f, 7000f, 7800f }, new[] { 70f, 85f, 100f, 115f, 130f }) }),
+        ("215/75R17.5", 36.9172f, 0.0059f, -0.1965f, new[] { (new[] { 3000f, 4000f, 5000f, 6000f, 7000f }, new[] { 85f, 100f, 115f, 130f, 145f }) }),
+        ("11R22.5", 54.474f, 0.0066f, -0.4258f, Both), ("10x20", 66.6831f, 0.0059f, -0.4218f, Both),
+        ("425/65R22.5", 53.64f, 0.0055f, -0.2915f, new[] { (new[] { 5860f, 10360f, 12610f, 14870f }, new[] { 73f, 102f, 131f, 145f }), (new[] { 19370f, 23880f }, new[] { 102f, 131f, 145f }) }),
+    };
+
+    private static (float[], float[])[] Both => new[]
+    {
+        (new[] { 5860f, 6980f, 8110f }, new[] { 32f, 61f, 75f, 90f, 100f, 104f, 119f, 133f }), (new[] { 9240f, 10360f }, new[] { 61f, 75f, 90f, 100f, 104f, 119f, 133f }),
+        (new[] { 11490f, 12620f }, new[] { 75f, 90f, 100f, 104f, 119f, 133f }),
+    };
+
+    private static void Grows(Action<string, bool, string> check)
+    {
+        // How it grows: every tyre against its own middle, so that neither its size nor its stiffness is needed.
+        (float Usual, float Most) Off(Func<float, float, float> rule)
+        {
+            double all = 0.0, most = 0.0;
+            foreach (var t in Printed)
+            {
+                double sum = 0.0, squares = 0.0;
+                var each = new System.Collections.Generic.List<double>();
+                foreach ((float[] loads, float[] airs) in t.At) foreach (float pounds in loads) foreach (float psi in airs) each.Add(Math.Log(rule(pounds, psi * Psi) / (t.Fixed + t.EachPound * pounds + t.EachPsi * psi)));
+                foreach (double e in each) sum += e / each.Count;
+                foreach (double e in each) { squares += (e - sum) * (e - sum) / each.Count; most = Math.Max(most, Math.Abs(e - sum)); }
+                all += squares / Printed.Length;
+            }
+            return ((float)Math.Sqrt(all), (float)Math.Exp(most) - 1f);
+        }
+        var now = Off((load, bar) => Grown(load, 7000f, bar, 7f));
+        var shape = Off((load, bar) => MathF.Sqrt(load * TyreGive.Flattening(bar)));
+        var carried = Off((load, bar) => load / (bar + TyreGive.Carcass));
+        check("bending tyre: the footprint grows with load and with less air as that of five measured truck tyres", now.Usual < 0.05f && shape.Usual > 1.5f * now.Usual && carried.Usual > 3f * now.Usual,
+            $"usually {now.Usual * 100f:0.0} % off and at most {now.Most * 100f:0}; by shape alone {shape.Usual * 100f:0.0} and {shape.Most * 100f:0}, by load over pressure alone {carried.Usual * 100f:0.0} and {carried.Most * 100f:0}");
+        float Softer(int tyre) => (Printed[tyre].Fixed + Printed[tyre].EachPound * 6980f + Printed[tyre].EachPsi * 32f) / (Printed[tyre].Fixed + Printed[tyre].EachPound * 6980f + Printed[tyre].EachPsi * 100f);
+        float ours = Grown(1f, 1f, 32f * Psi, 100f * Psi);
+        check("bending tyre: down to 2.2 bar as well, the lowest pressure that was printed", MathF.Abs(ours / Softer(2) - 1f) < 0.1f && MathF.Abs(ours / Softer(3) - 1f) < 0.1f, $"2.2 instead of 6.9 bar: {ours:0.00} times as large, measured {Softer(2):0.00} and {Softer(3):0.00}");
+
+        // How large it is, for the one size whose print, stiffness and line are all published: by its shape at one load and pressure of the first report, against the line of the second.
+        float size = 0f, apart = 0f, at = Filled * 7.48f * Inch * Length(0.55f, 6000f * Inch / 4600f) / (Inch * Inch);
+        float Line(float pounds, float psi) => Printed[0].Fixed + Printed[0].EachPound * pounds + Printed[0].EachPsi * psi;
+        foreach (float pounds in Printed[0].At[0].Pounds) foreach (float psi in Printed[0].At[0].Psi) size = MathF.Max(size, MathF.Abs(at * Grown(pounds, 6000f, psi * Psi, 95f * Psi) / Line(pounds, psi) - 1f));
+        foreach ((float pounds, float psi, float square) in new[] { (6000f, 95f, 64.66f), (8000f, 95f, 72.45f), (6000f, 110f, 59.59f), (8000f, 110f, 72.72f) }) apart = MathF.Max(apart, MathF.Abs(Line(pounds, psi) / square - 1f));
+        check("bending tyre: it is about as large as that of the 11R24.5 in another report than the one its shares are from", size < apart, $"at most {size * 100f:0} % off at 25 loads and pressures; the two reports themselves are up to {apart * 100f:0} % apart");
+
+        // Our wheel. Below 2.2 bar nobody has printed one: the rule is carried on there.
+        TyreConfig tyre = VehicleTests.Heavy.Tyre;
+        float usual = VehicleTests.Heavy.DesignMass * Mathx.Gravity / 6f, usually = Filled * tyre.Width * Length(tyre.Radius, TyreGive.Flattening(TyreConfig.RoadPressure)), before = 0f;
+        string told = "";
+        bool grows = true;
+        foreach (float bar in new[] { 3.2f, 2.4f, 1f })
+        {
+            float half = usually * Grown(0.5f, 1f, bar, TyreConfig.RoadPressure), whole = usually * Grown(1f, 1f, bar, TyreConfig.RoadPressure), more = usually * Grown(1.5f, 1f, bar, TyreConfig.RoadPressure);
+            grows &= more > whole && whole > half && whole > before;
+            before = whole;
+            told += $"{bar} bar: {half * 10000f:0} {whole * 10000f:0} {more * 10000f:0} cm², {usual / whole / 1000f:0} kPa under the usual load; ";
+        }
+        check("bending tyre: so grows that of our wheel, with half, the whole and one and a half of its usual load", grows, told);
     }
 }
