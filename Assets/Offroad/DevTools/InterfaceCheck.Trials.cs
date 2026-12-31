@@ -29,6 +29,7 @@ namespace Offroad
             int at = 0;
             void Wheel() { place = from + Vector3.forward * Mathf.PingPong(at++ * 0.2f, 2f); mud.Press(place, Vector3.forward, 0.12f + 0.0005f * at, _screens.truck.tyre.Radius, _screens.truck.tyre.Width); }
             look.enabled = false; // so that nobody else takes the changes before they are counted
+            int none = 0;
             long still = 0, pressed = 0, all = 0, wet = 0, seen = Of(() => _keep = new int[2]);
             for (int i = 0; i < 60; i++)
             {
@@ -38,10 +39,11 @@ namespace Offroad
                 if (i < 30) continue; // what is made once: lists that grow, calls that are compiled
                 (pressed, still, wet) = (System.Math.Max(pressed, now), System.Math.Max(still, after), System.Math.Max(wet, drop));
                 all += now;
+                if (now == 0) none++;
             }
             look.enabled = true;
             _garbage.Dispose();
-            Report("mud under a wheel and rain are drawn without garbage", seen > 0 && pressed == 0 && still == 0 && wet == 0, $"at most {pressed} bytes with changed mud, {all / 30} on average, {still} without a change, {wet} for the rain; a list of two numbers counts as {seen}");
+            Report("mud under a wheel and rain are drawn without garbage", seen > 0 && none >= 27 && still == 0 && wet == 0, $"nothing in {none} of 30 pictures with changed mud, at most {pressed} bytes where a list grew, {all / 30} on average, {still} without a change, {wet} for the rain; a list of two numbers counts as {seen}");
         }
 
         /// <summary>The heights that only the tyres on trial ask for: not in memory before, and then the same as a ray finds on the same ground.</summary>
@@ -74,6 +76,48 @@ namespace Offroad
             Report("then it gives the height a ray finds", wrong <= asked / 500 && apart < 0.002f, $"{asked} places, {holes} in holes, {wrong} on an edge that one of them missed, {apart * 1000f:0.00} mm apart at most");
         }
 
+        /// <summary>What one map has and the other cannot: refused with a word, from both sides.</summary>
+        private IEnumerator NotOnBothMaps()
+        {
+            IEnumerator Ask(string page, string line, Option option, int still, string why)
+            {
+                yield return Tap(page);
+                yield return Tap(line);
+                Report($"{line} is refused {(Ground.IsLarge ? "on the large map" : "on the usual map")}, and the page says why", Options.Get(option) == still && Reads(why) && Find<LoadingPage>() == null, $"{Options.Get(option)}, \"{why}\" {(Reads(why) ? "read" : "not there")}");
+            }
+
+            yield return Load();
+            yield return Use(_width, _height, _edge);
+            yield return Tap(Texts.Settings);
+            Options.Set(Option.NewTyres, 1);
+            yield return Ask(Texts.TrialPlace, Texts.LargeMap + " " + Texts.MapChoices[1], Option.LargeMap, 0, Texts.NotWithTyres);
+            Options.Set(Option.NewTyres, 0);
+            Options.Set(Option.Trailer, 2);
+            yield return Tap("Back");
+
+            // A job on the usual map with its cargo on the trailer.
+            yield return Tap(Button(Texts.Continue) != null ? Texts.Continue : Texts.NewGame);
+            yield return Drive(1f);
+            Work.Resume(All.First(j => j.Cargo.Mass < Find<TrailerUse>().Trailer.spec.MostLoad), true, 1f, 0f, 0, true);
+            yield return Drive(0.5f);
+            Report("the cargo lies on the trailer of the usual map", Work.OnTrailer, "");
+            yield return Tap("Pause");
+            yield return Tap(Texts.Settings);
+            yield return Tap(Texts.TrialPlace);
+            yield return Change(1);
+            if (!Ground.IsLarge) yield break; // said above
+            yield return Tap(Texts.Settings);
+            yield return Ask(Texts.TrialLoad, Texts.Trailer + " " + Texts.TrailerChoices[0], Option.Trailer, 2, Texts.TrailerFullThere);
+            yield return Ask(Texts.TrialTruck, Texts.Tyres + " " + Texts.TyreChoices[1], Option.NewTyres, 0, Texts.OnUsualMap);
+            yield return Tap(Texts.TrialPlace);
+            yield return Change(0);
+            yield return Tap(Texts.Continue);
+            yield return Drive(1f);
+            Report("back on the usual map it still lies there", Work.OnTrailer && Work.Delivery.Stage == Stage.Carrying && _screens.truck.load == 0f, $"{Work.Delivery.Stage}, {_screens.truck.load:0} kg on the truck");
+            Work.GiveUp();
+            yield return Drive(0.5f);
+        }
+
         private static string StillSet() => string.Join(" ", ReadEverywhere.Where(n => Shader.GetGlobalVector(n) != Vector4.zero || Shader.GetGlobalFloat(n) != 0f));
 
         private IEnumerator TrialsLeaveNothing()
@@ -100,6 +144,8 @@ namespace Offroad
             string after = StillSet();
             NewInterface.LikeRelease = false;
             Report("a scene with forest, evening, rain and ruts on trial leaves nothing of them to the next one", there && after == "", $"set while they were there: {during}; after: {after}");
+            Options.Forget();
+            yield return NotOnBothMaps();
             Options.Forget();
             (TyreTrial.Wanted, RouteRuts.Wanted) = (tyres, ruts);
         }

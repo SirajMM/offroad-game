@@ -326,7 +326,12 @@ namespace Offroad
         private string Refuse(Option option, int choice)
         {
             if (option == Option.Trailer && choice == 0 && run.OnTrailer) return Texts.TrailerFull;
-            if (choice != 0 && guide.land.IsLarge && (option == Option.Trailer || option == Option.NewForest)) return Texts.OnUsualMap;
+            bool large = guide.land.IsLarge;
+            // Its cargo would lie on the truck the next time the usual map is opened.
+            if (option == Option.Trailer && choice == 0 && large && Options.Is(Option.Trailer) && GameSave.CargoOnUsualTrailer()) return Texts.TrailerFullThere;
+            // There is no trailer there, no forest all at once, and the squares of the land have no heights for tyres that give way: each would be a ray.
+            if (choice != 0 && large && (option == Option.Trailer || option == Option.NewForest || option == Option.NewTyres)) return Texts.OnUsualMap;
+            if (option == Option.LargeMap && choice != 0 && !large && Options.Is(Option.NewTyres)) return Texts.NotWithTyres;
             if (option != Option.LargeMap || choice == Options.Get(option)) return null;
             string problem = save.Leave(); // before the other map begins
             if (problem == null) return null;
