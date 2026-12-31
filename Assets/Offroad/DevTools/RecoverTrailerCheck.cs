@@ -45,6 +45,7 @@ namespace Offroad
             foreach (float load in new[] { 0f, Full }) yield return OutOfMud(load);
             yield return Up("gravel", 20f, 0f);
             yield return Up("gravel", 20f, Full);
+            yield return Up("gravel", 12f, 0f);
             yield return Up("gravel", 5f, 0f);
             yield return Up("ice", 20f, 0f);
             yield return Up("ice", 20f, Full);
@@ -197,12 +198,32 @@ namespace Offroad
             at = Trailer.Body.position;
             Vector3 stood = _body.position;
             Begin();
-            float lets = slope < 10f ? 4f : 2f; // s; on a gentle slope it takes longer to get going
+            float lets = slope < 15f ? 4f : 2f; // s; on a gentle slope it takes longer to get going
             yield return Drive(-1f, lets);
             float lowered = Vector3.Dot(Trailer.Body.position - at, along);
             yield return Drive(0f, 1f);
             float dragged = Vector3.Distance(stood, _body.position);
             string caught = Told();
+            if (slope < 10f)
+            {
+                // Here it is not its brakes that keep it, but the leg it stands on: that one has no wheel and drags. Without its friction it goes.
+                yield return Drive(-1f, 1f);
+                bool open = Trailer.OnCable;
+                float hangs = _winch.Length - Vector3.Distance(_winch.PullPoint, _winch.HookPoint);
+                BoxCollider leg = null;
+                foreach (BoxCollider box in Trailer.GetComponentsInChildren<BoxCollider>()) if (leg == null || box.bounds.min.y < leg.bounds.min.y) leg = box;
+                PhysicsMaterial was = leg.sharedMaterial;
+                leg.sharedMaterial = new PhysicsMaterial { dynamicFriction = 0f, staticFriction = 0f, frictionCombine = PhysicsMaterialCombine.Minimum };
+                yield return Drive(-1f, lets);
+                float slick = Vector3.Dot(Trailer.Body.position - at, along);
+                leg.sharedMaterial = was;
+                _check.Report($"{name}: the trailer comes; let down again it stands on its leg, brakes open, with little loose cable, and goes as soon as the leg does not drag",
+                    hooked && farthest < 0.1f && came > 1f && Mathf.Abs(lowered) < 0.05f && open && hangs < 0.4f && slick > 1f && slick < lets * 1.3f,
+                    $"{what}; let down {lowered * 100f:0.0} cm in {lets:0} s, brakes open {open}, {hangs:0.00} m loose; without friction under {leg.name} at {leg.center.z:0.0} m {slick:0.0} m in {lets:0} s");
+                _winch.Unhook();
+                Clear();
+                yield break;
+            }
             at = Trailer.Body.position;
             _winch.Unhook();
             yield return Drive(0f, 2f); // its brakes need 0.3 s to close, and then have to stop it

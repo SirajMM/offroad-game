@@ -263,6 +263,7 @@ namespace Offroad
             }
             float came = its.z - _body.position.z, slid = Vector3.Distance(mine, _truck.transform.position), left = Vector3.Distance(_winch.PullPoint, _winch.HookPoint);
             _winch.Unhook();
+            yield return Drive(0f, 0.1f); // the brake closes in the step after that
             _check.Report(parks ? "and with its parking brake it comes as well, and stops in front of the winch" : "the winch pulls it out of deep mud", offered.Length > 0 && hooked && came > 10f && tilt < 15f && (!parks || left > 2.3f && _other.State.Handbrake), $"came {came:0.0} m, own truck {slid * 100f:0} cm, up to {most / 1000f:0} kN, leaned up to {tilt:0.0} degrees, {left:0.0} m left; hooks offered: {offered}");
             Clear();
         }
