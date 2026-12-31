@@ -148,10 +148,8 @@ namespace Offroad
         private static string Seen(string name)
         {
             DamageModel d = _truck.Damage;
-            float usual = _truck.designMass / 6f * Mathx.Gravity, springs = 0f, tyres = 0f;
-            for (int i = 0; i < 6; i++) { springs = Mathf.Max(springs, d.Spring(i)); tyres = Mathf.Max(tyres, d.Tyre(i)); }
-            string text = $"{name}: load {d.MostLoad / usual:0.0} x, blow {d.MostBlow:0.0} m/s, {d.MostRpm / _truck.powertrain.MaxRpm * 100f:0} % engine speed, broken E {d.Engine * 100f:0} G {d.Gearbox * 100f:0} S {springs * 100f:0} T {tyres * 100f:0} %; ";
-            d.MostLoad = d.MostBlow = d.MostRpm = 0f;
+            string text = $"{name}: {d.Seen()}. ";
+            d.MostLoad = d.MostBlow = d.MostRpm = d.MostHeat = d.MostPinch = 0f;
             return text;
         }
 

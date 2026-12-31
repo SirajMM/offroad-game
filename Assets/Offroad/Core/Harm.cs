@@ -72,7 +72,18 @@ namespace Offroad.Core
         /// <summary>K above the air.</summary>
         public float ClutchTemperature { get; private set; }
         /// <summary>The largest load on a wheel, N, blow, m/s, and engine speed, turns a minute, that it has seen. For tests and for setting the limits.</summary>
-        public float MostLoad, MostBlow, MostRpm;
+        public float MostLoad, MostBlow, MostRpm, MostHeat;
+        /// <summary>The largest load as a share of the one at which the rim touches.</summary>
+        public float MostPinch;
+
+        /// <summary>All that in one line.</summary>
+        public string Seen()
+        {
+            float springs = 0f, tyres = 0f;
+            foreach (float s in _harm.Springs) springs = MathF.Max(springs, s);
+            foreach (float t in _harm.Tyres) tyres = MathF.Max(tyres, t);
+            return FormattableString.Invariant($"load {MostLoad / _usualLoad:0.0} x, {MostPinch * 100f:0} % of what the rim needs, blow {MostBlow:0.0} m/s, engine {MostRpm / _maxRpm * 100f:0} %, clutch {MostHeat:0} K; broken: engine {Engine * 100f:0.0}, gearbox {Gearbox * 100f:0.0}, spring {springs * 100f:0.0}, tyre {tyres * 100f:0.0} %");
+        }
 
         public float Engine => _harm.Engine;
         public float Gearbox => _harm.Gearbox;
@@ -142,6 +153,7 @@ namespace Offroad.Core
             if (over > SafeSpeed) Add(ref _harm.Engine, (over - SafeSpeed) / (1.5f - SafeSpeed) * dt / SpeedTime);
 
             ClutchTemperature += MathF.Abs(slip * Mathx.RpmToRadPerSec * torque) * dt / ClutchHeat - ClutchTemperature * dt / ClutchCools;
+            MostHeat = MathF.Max(MostHeat, ClutchTemperature);
             if (ClutchTemperature > SafeHeat) Add(ref _harm.Gearbox, (ClutchTemperature - SafeHeat) / WorstHeat * dt);
 
             for (int i = 0; i < wheels.Length; i++)
@@ -154,6 +166,7 @@ namespace Offroad.Core
                 _worst[i] = load;
                 Add(ref _harm.Springs[i], Between(load / _usualLoad, SafeLoad, WorstLoad) - Between(before / _usualLoad, SafeLoad, WorstLoad));
                 float rim = RimLoad(_tyre.Pressure);
+                MostPinch = MathF.Max(MostPinch, load / rim);
                 Add(ref _harm.Tyres[i], Between(load / rim, 1f, WorstPinch) - Between(before / rim, 1f, WorstPinch));
             }
         }
