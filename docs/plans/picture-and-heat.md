@@ -110,7 +110,7 @@ Going back up is slower than going down, as today.
 
 ### Before the owner comes
 
-About a day of work without a phone. **Without these five the session is not worth its time.**
+All of it is work without a phone. **Without these five the session is not worth its time.**
 
 | | What | Why |
 |---|---|---|
