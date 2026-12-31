@@ -12,7 +12,7 @@ namespace Offroad
     {
         private readonly VehicleSpec _v;
         private readonly SuspensionConfig _springs;
-        private readonly double _k, _rate, _body, _cy, _cz, _bar;
+        private readonly double _k, _rate, _body, _cy, _cz;
         private readonly bool _paired;
         private readonly int _axles;
         private double[] _at; // height, roll and pitch of the body; then how far each axle is pushed up and how it leans under the body
