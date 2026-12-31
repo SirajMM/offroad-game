@@ -84,14 +84,14 @@ against today. Look for smearing behind the wheels. **Decides** how much room th
 
 **Tried on 29 December 2026, standing still** ([figures and pictures judged](../performance.md#ways-to-a-cheaper-picture)): **STP is out for this phone,** it costs 30 to 99 % more than
 today. Plain scaling to 65 % with the same edge smoothing saves about 20 % and looks nearly the same. MSAA with 2 samples stays: every other way of smoothing costs as much or
-more. Driving was not compared.
+more. Driving was not compared. [What URP and newer versions offer, and how it goes on](picture-and-heat.md#t4-what-there-is).
 
 ## T5. Easing off before the phone gets hot
 
 Today: only once frames are late. Adaptive Performance 5.1.6 with an Android provider is in the package list (installed). It reports
 temperature and [which chip is the limit](https://docs.unity3d.com/Packages/com.unity.adaptiveperformance@5.1/manual/user-guide.html).
 Nothing was found for iOS. The other way: ask Android ourselves with a few lines. **Trial:** 20 minutes on the phone, both ways beside
-the measured heat.
+the measured heat. **Compared on 31 December 2026:** [asking ourselves is proposed](picture-and-heat.md#how-to-know); the package can change the time step of the physics.
 
 ## T6. Simulation on several threads
 
@@ -123,7 +123,7 @@ The most important trial of A and D. Today a grid of 10 cm cells on the processo
 Own meshes today. Unity Terrain can be [changed while playing](https://docs.unity.com/en-us/engine/6000.0/script-reference/unityengine/terraindata);
 what that costs on a phone was not found. **Trial:** 2 by 2 km (milestone D8) in both: loading, memory, frame time, how well roads and ruts join.
 Loading in pieces: Addressables 2.10.3 (installed), scenes added while playing, or cells our own code generates. First decide what is
-stored at all: hills from code need none.
+stored at all: hills from code need none. **Compared on 31 December 2026:** [files or made while playing](map-cells.md#files-or-made-while-playing).
 
 ## T10. Models
 

@@ -52,7 +52,7 @@ graph LR
 
 | | First choice | Also |
 |---|---|---|
-| Steering | Two buttons, as today | Wheel, slider, tilting the phone, controller |
+| Steering | Two buttons, as today | [Wheel and slider](steering.md), there since 31 December 2026; tilting the phone, controller |
 | Drive, brake | Two pedals that know how far they are pressed (thumb up and down) | Fixed buttons |
 | Drive switches | Four buttons at the top right, lit when on | Left-handed layout, own places |
 | View | A third finger, as today | Buttons for the cab and wheel cameras |
@@ -113,7 +113,7 @@ A tool, not a toy: like the plates and gauges in a working truck. Proposed in th
 | B5 | Driving display and controls | All ten [steps by hand](../testing.md#by-hand-on-a-phone) pass, and again with four fingers; no garbage per frame |
 | B6 | Map, jobs, receipt, and the truck setup as it is today | The played session gives the same saved file |
 | B1, B8 | Menu, loading, pause, settings, messages | Start to driving in one tap; every special case above was seen |
-| B7 | Garage | After truck parts are data (F3) |
+| B7 | Garage | [On trial](truck-parts.md#the-garage-on-trial), off: axles, tyres, winch. No paint, no choice of trucks, no money |
 | B9, B2 | Vibration, languages, controllers, help | Checked with a person who needs it |
 
 **Tests:** each screen is opened, pressed and drawn by the self-driving tests in three sizes and with the largest text; a picture of each is

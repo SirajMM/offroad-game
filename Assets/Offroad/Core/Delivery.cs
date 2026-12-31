@@ -25,6 +25,23 @@ namespace Offroad.Core
             land.Routes[Route].Sample(Along, out X, out _, out Z, out _, out _);
         }
 
+        /// <summary>Something that stands anywhere on the land and is no place of a job, such as a trailer that was let go.</summary>
+        public Stop(string name, float x, float z, Land land)
+        {
+            Id = "";
+            Name = name;
+            Alone = true;
+            X = x;
+            Z = z;
+            Place at = land.At(x, z);
+            bool field = x > land.FlatMinX && x < land.FlatMaxX && z > land.FlatMinZ && z < land.FlatMaxZ;
+            Route = field ? -1 : at.Route; // beside a road counts as at it: that is how one gets there
+            Along = Route < 0 ? 0f : at.Along;
+        }
+
+        /// <summary>It is no place of a job. On the field one drives straight to it.</summary>
+        public readonly bool Alone;
+
         public bool Near(float x, float z, float times = 1f) => (x - X) * (x - X) + (z - Z) * (z - Z) < Reach * Reach * times * times;
     }
 
@@ -38,13 +55,23 @@ namespace Offroad.Core
         public float Distance; // m, by road with the cargo
         public float Par;      // s, on time
         public int Pay, Bonus; // the bonus is for being on time
+
+        /// <summary>Whether a trailer can do it, else why not.</summary>
+        /// <param name="most">What it may carry, kg.</param>
+        public Towing With(Land land, float most)
+            => Cargo.Mass > most ? Towing.TooHeavy : To.Route >= 0 && !land.Routes[To.Route].UpWithTrailer ? Towing.TooSteep : Towing.Can;
     }
+
+    /// <summary>Whether a job can be done with the trailer: yes; its cargo is too heavy for it; or the truck does not pull it up to the goal. From up there it goes down.</summary>
+    public enum Towing { Can, TooHeavy, TooSteep }
 
     /// <summary>The places, the roads between them and the jobs.</summary>
     public class Jobs
     {
         // Past the test obstacles, round the field.
         private const float West = -62f, East = 62f, South = -38f, North = 192f;
+        /// <summary>So far behind, m, one backs up instead of driving round; and so near on the field one drives straight to something. Set by judgement.</summary>
+        private const float Back = 25f, Straight = 60f;
 
         public readonly Land Land;
         public readonly Stop[] Stops;
@@ -103,12 +130,19 @@ namespace Offroad.Core
         }
 
         /// <summary>The same into a list that is used again and again: makes no garbage once the lists are long enough. One thread at a time.</summary>
-        public void Path(float x, float z, int route, float along, Stop to, List<Way> into)
+        /// <param name="ahead">For who cannot turn round on a road: 1 leaves it only at its end, -1 only at its beginning, 0 where it is shorter.</param>
+        public void Path(float x, float z, int route, float along, Stop to, List<Way> into, int ahead = 0)
         {
             into.Clear();
-            if (route >= 0 && route == to.Route) { Follow(into, route, along, to.Along); return; }
+            if (route >= 0 && route == to.Route && (to.Along - along) * ahead > -Back) { Follow(into, route, along, to.Along); return; }
+            if (to.Alone && route < 0 && to.Route < 0 && (to.X - x) * (to.X - x) + (to.Z - z) * (to.Z - z) < Straight * Straight)
+            {
+                into.Add(new Way { X = x, Z = z, Route = -1 });
+                into.Add(new Way { X = to.X, Z = to.Z, Route = -1 });
+                return;
+            }
             float shortest = float.MaxValue;
-            for (int a = 0; a < (route < 0 ? 1 : 2); a++)
+            for (int a = route >= 0 && ahead > 0 ? 1 : 0; a < (route < 0 || ahead < 0 ? 1 : 2); a++)
             for (int b = 0; b < (to.Route < 0 ? 1 : 2); b++)
             for (int turn = -1; turn <= 1; turn += 2)
             {
@@ -200,6 +234,8 @@ namespace Offroad.Core
     {
         public const float Front = 0.8f, SideRear = 0.5f, Down = 2.2f, Up = 0.1f; // g
         private const float Rate = 0.9f; // part broken per second, per g too much
+        /// <summary>How fast it may meet a board of the bed without harm, m/s: docs/plans/loose-cargo.md.</summary>
+        public const float SafeKnock = 1.1f;
 
         private readonly float _fragility;
         private float _forward, _side, _down = 1f, _lean;
@@ -223,7 +259,8 @@ namespace Offroad.Core
         }
 
         /// <param name="forward">What the load feels, in g: pushed to the front, to the right and onto the bed.</param>
-        public void Step(float forward, float side, float down, float dt)
+        /// <param name="slides">It slides just now: friction is all that pushes it along the bed, so only up and down can harm it.</param>
+        public void Step(float forward, float side, float down, float dt, bool slides = false)
         {
             if (Lost) return;
             float quick = MathF.Min(1f, dt / 0.06f), slow = MathF.Min(1f, dt / 0.4f);
@@ -234,10 +271,22 @@ namespace Offroad.Core
 
             float along = _forward > 0f ? _forward / Front : -_forward / SideRear, across = MathF.Abs(_side) / SideRear;
             Strain = MathF.Max(MathF.Max(along, across), _down / Down);
-            float over = MathF.Max(0f, _forward > 0f ? _forward - Front : -_forward - SideRear) + MathF.Max(0f, MathF.Abs(_side) - SideRear)
-                + MathF.Max(0f, _down - Down) + MathF.Max(0f, Up - _down);
+            float over = MathF.Max(0f, _down - Down) + MathF.Max(0f, Up - _down);
+            if (!slides) over += MathF.Max(0f, _forward > 0f ? _forward - Front : -_forward - SideRear) + MathF.Max(0f, MathF.Abs(_side) - SideRear);
             Condition = MathF.Max(0f, Condition - over * Rate * _fragility * dt);
             if (_lean > 0.82f || Condition <= 0f) Lost = true; // on its side
+        }
+
+        /// <summary>
+        /// Loose, it met a board of the bed. A push of 1 g for one second takes away 9.81 m/s, so what is too fast counts by the same
+        /// measure as a push that is too hard.
+        /// </summary>
+        /// <param name="speed">m/s.</param>
+        public void Knock(float speed)
+        {
+            if (Lost || !(speed > SafeKnock)) return;
+            Condition = MathF.Max(0f, Condition - (speed - SafeKnock) / Mathx.Gravity * Rate * _fragility);
+            if (Condition <= 0f) Lost = true;
         }
     }
 

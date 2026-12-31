@@ -7,7 +7,7 @@ using UnityEngine.TextCore.LowLevel;
 namespace Offroad.EditorTools
 {
     /// <summary>
-    /// Makes what the interface is drawn with: the sheet of shapes, the pedals and the letters. Run it again after changing a drawing
+    /// Makes what the interface is drawn with: the sheet of shapes, the pedals, the steering wheel and the letters. Run it again after changing a drawing
     /// or a font; the results are in the repository, so nobody else has to.
     /// </summary>
     public static class InterfaceArt
@@ -24,7 +24,10 @@ namespace Offroad.EditorTools
             Save("Shapes", ShapeSheet.Width, ShapeSheet.Height, i => new Color32(255, 255, 255, shapes[i]));
             byte[] pedals = PedalDrawing.Sheet();
             Save("Pedals", PedalDrawing.Width, PedalDrawing.Height, i => new Color32(pedals[i * 4], pedals[i * 4 + 1], pedals[i * 4 + 2], pedals[i * 4 + 3]));
+            byte[] wheel = WheelDrawing.Sheet();
+            Save("SteeringWheel", WheelDrawing.Size, WheelDrawing.Size, i => new Color32(wheel[i * 4], wheel[i * 4 + 1], wheel[i * 4 + 2], wheel[i * 4 + 3]));
             AssetDatabase.Refresh();
+            Import("SteeringWheel", false);
             Import("Shapes", true);
             Import("Pedals", false);
             Settings(null); // without it no letters can be made

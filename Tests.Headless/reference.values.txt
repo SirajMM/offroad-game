@@ -9,8 +9,12 @@ engine.share-at-1000 | 0.77 | 0.69 | 0.85 | of peak | excerpt | outside | https:
 engine.share-at-1100 | 0.92 | 0.83 | 1.00 | of peak | excerpt | inside | https://www.scribd.com/document/558067225/Cargo-2429-286hp
 engine.share-at-1700 | 1.00 | 0.90 | 1.00 | of peak | excerpt | inside | https://www.scribd.com/document/558067225/Cargo-2429-286hp
 engine.power | 132 to 228 | 132 | 228 | kW | read | inside | https://en.wikipedia.org/wiki/Ural-4320
+engine.highest-speed | 2300 | 2070 | 2530 | rpm | read | outside | https://uralaz.ru/en/models/ural-m/ural-m-onboard-cabover/
 engine.drag-at-1000 | 50 to 165 | 50 | 165 | N m | judgement | inside | -
+engine.fuel-at-idle | 1.67 | 1.2 | 3.0 | l/h | excerpt | inside | https://www.energy.gov/node/1017831
+engine.best-consumption | 195 to 225 | 195 | 225 | g/kWh | excerpt | inside | https://en.wikipedia.org/wiki/Brake-specific_fuel_consumption
 drive.low-range | 2.07 | 1.86 | 2.28 | times | read | inside | https://uralaz.ru/en/models/ural-m/ural-m-onboard-cabover/
+drive.axle-ratio | 7.79 | 7.01 | 8.57 | times | read | outside | https://uralaz.ru/en/models/ural-m/ural-m-onboard-cabover/
 tyre.radius | 0.59 | 0.57 | 0.61 | m | read | outside | https://uralaz.ru/en/models/ural-m/ural-m-onboard-cabover/
 tyre.width | 0.425 | 0.38 | 0.47 | m | read | inside | https://uralaz.ru/en/models/ural-m/ural-m-onboard-cabover/
 tyre.grip-on-dry-road | 0.749 | 0.662 | 0.848 | of load | read | outside | https://www.mdpi.com/2076-3417/15/22/12269
@@ -24,16 +28,28 @@ rolling.gravel | 0.02 to 0.08 | 0.02 | 0.08 | of weight | read | inside | https:
 rolling.earth | 0.04 to 0.08 | 0.04 | 0.08 | of weight | read | inside | https://www.engineeringtoolbox.com/rolling-friction-resistance-d_1303.html
 rolling.sand | 0.2 to 0.4 | 0.2 | 0.4 | of weight | read | inside | https://www.engineeringtoolbox.com/rolling-friction-resistance-d_1303.html
 rolling.mud | 0.1 to 0.35 | 0.1 | 0.35 | of weight | judgement | inside | -
+ground.gravel-grip | 0.60 | 0.51 | 0.69 | of load | excerpt | inside | https://hpwizard.com/tire-friction-coefficient.html
+ground.snow-grip | 0.20 | 0.17 | 0.23 | of load | excerpt | inside | https://hpwizard.com/tire-friction-coefficient.html
+ground.ice-grip | 0.10 | 0.085 | 0.115 | of load | excerpt | inside | https://hpwizard.com/tire-friction-coefficient.html
+ground.gravel-sliding | 0.92 | 0.78 | 1.00 | of peak | excerpt | inside | https://hpwizard.com/tire-friction-coefficient.html
+ground.wet-earth-sliding | 0.73 to 0.91 | 0.73 | 0.91 | of peak | excerpt | inside | https://hpwizard.com/tire-friction-coefficient.html
+ground.snow-sliding | 0.75 | 0.64 | 0.86 | of peak | excerpt | inside | https://hpwizard.com/tire-friction-coefficient.html
+ground.ice-sliding | 0.70 | 0.60 | 0.80 | of peak | excerpt | inside | https://hpwizard.com/tire-friction-coefficient.html
 soil.sand-grip | 0.51 to 0.62 | 0.51 | 0.62 | of load | read | inside | https://ar5iv.arxiv.org/html/1908.00130
 soil.wet-earth-grip | 0.57 | 0.48 | 0.66 | of load | read | inside | https://ar5iv.arxiv.org/html/1908.00130
 soil.mud-grip | 0.27 | 0.20 | 0.35 | of load | read | outside | https://ar5iv.arxiv.org/html/1908.00130
 soil.sand-sinking | 0.156 | 0.104 | 0.208 | m | read | inside | https://ar5iv.labs.arxiv.org/html/2506.22579
+soil.wet-earth-sinking | 0.074 to 0.176 | 0.049 | 0.235 | m | read | outside | https://ar5iv.labs.arxiv.org/html/2506.22579
 soil.mud-sinking | 0.355 | 0.237 | 0.473 | m | read | outside | https://ar5iv.labs.arxiv.org/html/2506.22579
 soil.deep-mud-sinking | 0.437 | 0.291 | 0.583 | m | read | inside | https://ar5iv.labs.arxiv.org/html/2506.22579
 truck.kerb-mass | 7370 to 9800 | 7370 | 9800 | kg | read | inside | https://uralaz.ru/en/models/ural-m/ural-m-chassis/
+truck.heaviest-loaded | at most 14975 | - | 14975 | kg | read | inside | https://en.wikipedia.org/wiki/Ural-4320
+truck.towed | at most 11500 | - | 11500 | kg | read | inside | https://uralaz.ru/en/models/ural-m/ural-m-onboard-cabover/
+truck.wheelbase | 3.45 to 4.83 | 3.45 | 4.83 | m | read | inside | https://uralaz.ru/en/models/ural-m/ural-m-chassis/
 truck.top-speed | 75 to 85 | 75 | 85 | km/h | read | inside | https://en.wikipedia.org/wiki/Ural-4320
 truck.stop-from-50-mph | at most 65.8 | 25.0 | 65.8 | m | read | inside | https://www.law.cornell.edu/cfr/text/49/571.121
 truck.steepest-climb | at least 60 | 60 | - | % | read | inside | https://man.fas.org/dod-101/sys/land/m1083.htm
 truck.parking-brake | at least 20 | 20 | - | % | read | inside | https://www.law.cornell.edu/cfr/text/49/571.121
 truck.turning-radius | 11.4 | 9.7 | 13.1 | m | excerpt | inside | https://deagel.com/armies/ural-4320/a002606
 truck.tipping | 0.40 to 0.70 | 0.40 | 0.70 | g | read | outside | https://www.mdpi.com/2076-3417/15/22/12269
+truck.tipping-empty | 0.70 | 0.60 | 0.80 | g | read | outside | https://www.mdpi.com/2076-3417/15/22/12269

@@ -141,8 +141,9 @@ namespace Offroad
             var all = new (string tab, Option option, string name, string[] words)[]
             {
                 (Texts.Controls, Option.SteerBySlider, Texts.Steering, Texts.SteeringChoices), (Texts.Controls, Option.LeftHanded, Texts.Hand, Texts.HandChoices), (Texts.Controls, Option.ControlSize, Texts.Size, Texts.SizeChoices),
-                (Texts.Picture, Option.FrameRate, Texts.FrameRate, Texts.OffOn), (Texts.Reading, Option.TextSize, Texts.Letters, Texts.LetterChoices),
-                (Texts.Reading, Option.LessMovement, Texts.Movement, Texts.MovementChoices), (Texts.Reading, Option.Miles, Texts.Units, Texts.UnitChoices),
+                (Texts.Picture, Option.FrameRate, Texts.FrameRate, Texts.OffOn), (Texts.Controls, Option.Vibration, Texts.Vibration, Texts.OffOn), (Texts.TrialSound, Option.PlaceSound, Texts.PlaceSound, Texts.OffOn), (Texts.TrialSound, Option.SoundWhole, Texts.SoundWhole, Texts.SoundChoices), (Texts.TrialSound, Option.SoundTruck, Texts.SoundTruck, Texts.SoundChoices), (Texts.TrialSound, Option.SoundAround, Texts.SoundAround, Texts.SoundChoices), (Texts.TrialSound, Option.SoundButtons, Texts.SoundButtons, Texts.SoundChoices), (Texts.TrialTruck, Option.NewTyres, Texts.Tyres, Texts.TyreChoices), (Texts.TrialTruck, Option.View, Texts.View, Texts.ViewChoices), (Texts.TrialTruck, Option.GearsByHand, Texts.Gears, Texts.GearChoices),
+                (Texts.TrialTruck, Option.FitParts, Texts.FitParts, Texts.OffOn), (Texts.TrialLoad, Option.LoadGrip, Texts.LoadGrip, Texts.OffOn), (Texts.TrialLoad, Option.FuelTank, Texts.Tank, Texts.OffOn), (Texts.TrialTruck, Option.NewTruck, Texts.TruckLook, Texts.InterfaceChoices), (Texts.TrialPlace, Option.DayTime, Texts.DayTime, Texts.TimeChoices), (Texts.TrialPlace, Option.Rain, Texts.Rain, Texts.OffOn), (Texts.TrialPlace, Option.NewForest, Texts.ForestLook, Texts.InterfaceChoices), (Texts.TrialPlace, Option.Ruts, Texts.Ruts, Texts.RutChoices), (Texts.TrialPlace, Option.KeepMud, Texts.KeepMud, Texts.KeepChoices), (Texts.TrialLoad, Option.Trailer, Texts.Trailer, Texts.TrailerChoices), (Texts.TrialLoad, Option.LooseCargo, Texts.LooseCargo, Texts.OffOn), (Texts.TrialLoad, Option.BentCable, Texts.BentCable, Texts.OffOn), (Texts.Reading, Option.TextSize, Texts.Letters, Texts.LetterChoices),
+                (Texts.Reading, Option.LessMovement, Texts.Movement, Texts.MovementChoices), (Texts.Reading, Option.Miles, Texts.Units, Texts.UnitChoices), (Texts.Reading, Option.ClearView, Texts.Clear, Texts.ClearChoices),
             };
             string first = "";
             foreach (var row in all)
@@ -257,6 +258,9 @@ namespace Offroad
             slide.Move(At(Controls.Steering.Slide.Rect, 0.02f));
             yield return Wait(0.5f);
             Report("the slider steers as far as the thumb goes", some > 0.2f && some < 0.95f && truck.SteerInput == -1f, $"{some:0.00}, {truck.SteerInput:0.00}");
+            slide.Move(At(Controls.Steering.Slide.Rect, 0.3f, 3f));
+            yield return Wait(0.4f);
+            Report("the slider holds on when the thumb slides off it, until it is lifted", truck.SteerInput < -0.2f && truck.SteerInput > -0.95f, $"{truck.SteerInput:0.00}");
             slide.Up();
             Options.Set(Option.SteerBySlider, 0);
             yield return Wait(0.4f);
@@ -275,6 +279,26 @@ namespace Offroad
             var modes = new List<GearMode>();
             for (int i = 0; i < 4; i++) { yield return Tap(Texts.Auto); modes.Add(input.Switches.Mode); }
             Report("the gear button goes through all modes", modes.SequenceEqual(new[] { GearMode.Low, GearMode.High, GearMode.Neutral, GearMode.Auto }), string.Join(", ", modes));
+
+            // Gears by hand: two buttons more, and the truck takes what they say.
+            bool none = Button(Texts.GearUp) == null;
+            Options.Set(Option.GearsByHand, 1);
+            yield return Wait(0.2f);
+            // Forwards first: a truck that last went back stays in reverse until then, and there is nothing to change.
+            var gas = new MadeUpFinger(1).Down(At(_screens.Display.Controls.Drive.Area.Rect, 0.5f, 0.6f));
+            yield return Wait(0.6f);
+            gas.Up();
+            int began = input.Switches.Hold;
+            string touched = Touched(Button(Texts.GearUp));
+            yield return Tap(Texts.GearUp);
+            yield return Wait(1.6f);
+            int up = _screens.truck.State.Gear, wanted = input.Switches.Hold;
+            yield return Tap(Texts.GearDown);
+            yield return Wait(1.6f);
+            Report("gears by hand go up and down one at a time", none && began == 1 && up == 2 && _screens.truck.State.Gear == 1, $"{began}, {up}, {_screens.truck.State.Gear}, asked for {wanted}, mode {input.Switches.Mode}, {_screens.truck.Powertrain.Mode}; the finger meets {touched}");
+            Options.Set(Option.GearsByHand, 0);
+            yield return Wait(0.2f);
+            Report("and back to the truck's own choice", input.Switches.Hold == 0 && Button(Texts.GearUp) == null, "");
 
             // Recover: a touch is not enough.
             int tows = 0;

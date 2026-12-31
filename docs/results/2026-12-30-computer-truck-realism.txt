@@ -1,0 +1,17 @@
+# Trial truck, second pass on its look, 30 December 2026: a computer, Unity 6000.0.85f2, no window, pictures 1920 x 1080.
+# A trial on the branch trial/truck-model, not a finished asset. Nothing here is valid for a phone; no frame time was measured.
+# Triangles, before and after. The limit was a tenth more for each step.
+outside, step 0: 120598 -> 125150 (+3.8 %)
+outside, step 1: 38704 -> 38672 (-0.1 %)
+outside, step 2: 9109 -> 9174 (+0.7 %), the front lamps are kept now
+outside, step 3: 2336 -> 2336
+cab inside, step 0: 34141 -> 34834 (+2.0 %), without the mesh of the display, which is made while the game runs
+cab inside, step 1: 4074 -> 4314 (+5.9 %)
+draws of the cab inside: 4 -> 6, and one more for the display within 3 m; textures as before (20.0 MB outside and 12.0 MB cab, on step 0)
+# Checks
+truckmodel: passed, with a new check that the display shows gear, speed, locks and driven axles as the simulation has them
+vehicle, and vehicle with the prototype shown: passed, all steps d65aef70, as before
+# Changed: glass of the panes and lamps, wear and dust, skins of the metals, hook, shackles, lamps, light in the cab, dials, display.
+# Taken out: six small gauges for fuel, heat, oil, air and volts, which the simulation does not have.
+# Open: cost on a phone. The panes are drawn from both sides now, and painted surfaces read the mud picture up to twice more.
+# Open: gauge, lamp and cable length of the winch were not seen with the winch hooked, nor the parking brake lamp lit.

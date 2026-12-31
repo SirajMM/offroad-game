@@ -1,0 +1,127 @@
+# 30 December 2026, 17:28 to 17:43: test app 21 (46ce300, development build) on a Galaxy S23 Ultra, Vulkan, charging over USB.
+# Same settings as with apps 18 and 19: new truck, new forest and new tyres on. "phone" was ended by us after 185 s, on purpose, so it has no result line.
+# Android chose the clock of the graphics chip: 220 to 615 MHz in "order", on average 495 to 560 MHz in each minute of "play5". App 18 had 295 MHz, app 19 on average 499 to 604 MHz in the same minutes.
+# Not tried here on purpose: leaving the app with Home and coming back, jobs with the trailer.
+# The "long frame 3600 ms" in "phone" is no slow picture: Android put the app into the background at 17:35:23.8 and back at 17:35:27.2 (onPause, onResume in its log; by whom is not known).
+# Afterwards the drive went on at 60 pictures a second with the same resolution. That is one short absence, not the test "resume".
+
+== vehicle
+DRIVECHECK PASS the values of the truck are written down [125 values]
+DRIVECHECK PASS the truck has every value of its description []
+DRIVECHECK PASS every surface in the scene says what it is [261 surfaces, 0 without]
+DRIVECHECK PASS the drive covers ground [110.0 m, last 40 s: -2.495 0.699 16.767, 0.002 m/s, all steps 568420cd]
+DRIVECHECK PASS the same drive gives the same bits again [40 s: -2.495 0.699 16.767, 0.002 m/s, all steps 568420cd]
+DRIVECHECK PASSED
+
+== glints
+DRIVECHECK PASS no point is far too bright: nothing new, no truck [0 points in 0 of 96 pictures, brightest 2.2;]
+DRIVECHECK PASS no point is far too bright: the new truck [0 points in 0 of 96 pictures, brightest 8.0;]
+DRIVECHECK PASS no point is far too bright: the new land, no truck [0 points in 0 of 96 pictures, brightest 2.2;]
+DRIVECHECK PASS no point is far too bright: everything new [0 points in 0 of 96 pictures, brightest 8.0;]
+DRIVECHECK PASSED
+
+== order
+DRIVECHECK PASS field: ground last: the same picture [0.0001 % of the points differ by more than 2 of 255]
+DRIVECHECK PASS field: depth of the ground first, its colour last: the same picture [0.0001 % of the points differ by more than 2 of 255]
+DRIVECHECK order least: ground first (before) 38.27, ground last 34.79, depth of the ground first, its colour last 29.51
+DRIVECHECK order field, new look, ms a picture: ground first (before) 40.1, ground last 39.4, depth of the ground first, its colour last 38.8
+DRIVECHECK order least: everything new 38.06, today's truck 35.01, without undergrowth 36.79, today's trees 41.46, without things on the road 34.42, without shade and mist 32.04, nothing new 29.78
+DRIVECHECK order field, parts, ms a picture: everything new 38.4, today's truck 37.0, without undergrowth 39.6, today's trees 43.7, without things on the road 38.7, without shade and mist 38.2, nothing new 31.9
+DRIVECHECK PASS field: today's look, way 1: the same picture [0.0002 % of the points differ by more than 2 of 255]
+DRIVECHECK PASS field: today's look, way 2: the same picture [0.0002 % of the points differ by more than 2 of 255]
+DRIVECHECK order least: before, today's look 33.48, ground last 33.56, depth first, ground last 37.24
+DRIVECHECK order field, today's look, ms a picture: before 38.9, ground last 38.0, depth first 38.4
+DRIVECHECK PASS forest road: ground last: the same picture [0.0002 % of the points differ by more than 2 of 255]
+DRIVECHECK PASS forest road: depth of the ground first, its colour last: the same picture [0.0002 % of the points differ by more than 2 of 255]
+DRIVECHECK order least: ground first (before) 28.88, ground last 26.61, depth of the ground first, its colour last 25.55
+DRIVECHECK order forest road, new look, ms a picture: ground first (before) 30.8, ground last 28.3, depth of the ground first, its colour last 29.5
+DRIVECHECK order least: everything new 30.45, today's truck 30.22, without undergrowth 29.11, today's trees 33.15, without things on the road 30.64, without shade and mist 32.16, nothing new 24.45
+DRIVECHECK order forest road, parts, ms a picture: everything new 33.1, today's truck 33.3, without undergrowth 31.9, today's trees 34.9, without things on the road 32.6, without shade and mist 34.3, nothing new 26.5
+DRIVECHECK PASS forest road: today's look, way 1: the same picture [0.0000 % of the points differ by more than 2 of 255]
+DRIVECHECK PASS forest road: today's look, way 2: the same picture [0.0000 % of the points differ by more than 2 of 255]
+DRIVECHECK order least: before, today's look 29.15, ground last 27.91, depth first, ground last 32.63
+DRIVECHECK order forest road, today's look, ms a picture: before 32.1, ground last 29.5, depth first 34.0
+DRIVECHECK PASS ridge: ground last: the same picture [0.0000 % of the points differ by more than 2 of 255]
+DRIVECHECK PASS ridge: depth of the ground first, its colour last: the same picture [0.0001 % of the points differ by more than 2 of 255]
+DRIVECHECK order least: ground first (before) 34.57, ground last 32.45, depth of the ground first, its colour last 32.99
+DRIVECHECK order ridge, new look, ms a picture: ground first (before) 35.8, ground last 37.0, depth of the ground first, its colour last 36.8
+DRIVECHECK order least: everything new 30.45, today's truck 32.94, without undergrowth 37.16, today's trees 40.11, without things on the road 32.25, without shade and mist 32.15, nothing new 28.31
+DRIVECHECK order ridge, parts, ms a picture: everything new 36.5, today's truck 37.3, without undergrowth 39.3, today's trees 44.1, without things on the road 38.4, without shade and mist 36.5, nothing new 31.8
+DRIVECHECK PASS ridge: today's look, way 1: the same picture [0.0001 % of the points differ by more than 2 of 255]
+DRIVECHECK PASS ridge: today's look, way 2: the same picture [0.0001 % of the points differ by more than 2 of 255]
+DRIVECHECK order least: before, today's look 32.96, ground last 30.86, depth first, ground last 30.71
+DRIVECHECK order ridge, today's look, ms a picture: before 33.9, ground last 32.6, depth first 33.0
+DRIVECHECK PASS forest: ground last: the same picture [0.0000 % of the points differ by more than 2 of 255]
+DRIVECHECK PASS forest: depth of the ground first, its colour last: the same picture [0.0000 % of the points differ by more than 2 of 255]
+DRIVECHECK order least: ground first (before) 33.10, ground last 34.27, depth of the ground first, its colour last 34.13
+DRIVECHECK order forest, new look, ms a picture: ground first (before) 35.6, ground last 36.6, depth of the ground first, its colour last 35.9
+DRIVECHECK order least: everything new 29.94, today's truck 30.13, without undergrowth 30.39, today's trees 34.15, without things on the road 31.37, without shade and mist 29.12, nothing new 20.04
+DRIVECHECK order forest, parts, ms a picture: everything new 33.1, today's truck 32.2, without undergrowth 32.6, today's trees 36.9, without things on the road 32.4, without shade and mist 33.7, nothing new 22.1
+DRIVECHECK PASS forest: today's look, way 1: the same picture [0.0000 % of the points differ by more than 2 of 255]
+DRIVECHECK PASS forest: today's look, way 2: the same picture [0.0000 % of the points differ by more than 2 of 255]
+DRIVECHECK order least: before, today's look 22.01, ground last 28.93, depth first, ground last 25.85
+DRIVECHECK order forest, today's look, ms a picture: before 26.2, ground last 30.4, depth first 28.3
+DRIVECHECK PASS canyon: ground last: the same picture [0.0000 % of the points differ by more than 2 of 255]
+DRIVECHECK PASS canyon: depth of the ground first, its colour last: the same picture [0.0000 % of the points differ by more than 2 of 255]
+DRIVECHECK order least: ground first (before) 21.81, ground last 19.62, depth of the ground first, its colour last 21.96
+DRIVECHECK order canyon, new look, ms a picture: ground first (before) 24.7, ground last 25.1, depth of the ground first, its colour last 27.0
+DRIVECHECK order least: everything new 26.72, today's truck 26.03, without undergrowth 28.35, today's trees 30.86, without things on the road 27.25, without shade and mist 27.63, nothing new 19.13
+DRIVECHECK order canyon, parts, ms a picture: everything new 30.7, today's truck 29.1, without undergrowth 31.0, today's trees 33.4, without things on the road 32.2, without shade and mist 32.1, nothing new 22.6
+DRIVECHECK PASS canyon: today's look, way 1: the same picture [0.0000 % of the points differ by more than 2 of 255]
+DRIVECHECK PASS canyon: today's look, way 2: the same picture [0.0000 % of the points differ by more than 2 of 255]
+DRIVECHECK order least: before, today's look 25.98, ground last 23.13, depth first, ground last 25.80
+DRIVECHECK order canyon, today's look, ms a picture: before 29.1, ground last 27.0, depth first 28.9
+DRIVECHECK PASSED
+
+== phone
+DRIVECHECK phone samsung SM-S918B, Adreno (TM) 740, Vulkan, 11044 MB, screen 2316x1080
+DRIVECHECK ready 4.4 s after the start
+DRIVECHECK mud driven, at z 22
+DRIVECHECK meter mud: 32 s, 57.0 frames a second, scale 0.65 | frame ms: mean 17.5, median 16.7, 95 % 33.3, worst 33.4, 99 % 33.3, late 5.21 % | main thread ms: mean 10.1, median 9.9, 95 % 15.4, worst 23.9 | GPU ms: mean 15.1, median 14.0, 95 % 21.3, worst 23.8
+DRIVECHECK meter mud, physics: a step ms: mean 0.932, median 0.899, 95 % 1.606, worst 4.431 | a frame ms: mean 1.63, median 1.49, 95 % 3.31, worst 8.43 | steps a frame: mean 1.75, most 4 | game time 99.97 % of real time
+DRIVECHECK meter mud, memory: garbage KB a frame: mean 5.7, median 4.1, 95 % 14.9, worst 67.5 | 5 collections | 157 MB used by Unity, 43 MB by scripts | 0 saves, frames with one ms: not measured
+DRIVECHECK long frame 3600 ms at -83 255
+
+== play5
+DRIVECHECK meter minute 1: 60 s, 60.0 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 17.2, 99 % 16.7, late 0.00 % | main thread ms: mean 10.4, median 10.4, 95 % 13.2, worst 29.3 | GPU ms: mean 13.8, median 13.9, 95 % 14.8, worst 16.7
+DRIVECHECK meter minute 1, physics: a step ms: mean 0.868, median 0.878, 95 % 1.232, worst 2.848 | a frame ms: mean 1.45, median 1.43, 95 % 2.20, worst 3.68 | steps a frame: mean 1.67, most 4 | game time 100.00 % of real time
+DRIVECHECK meter minute 1, memory: garbage KB a frame: mean 9.3, median 9.5, 95 % 17.5, worst 64.4 | 13 collections | 158 MB used by Unity, 48 MB by scripts | 3 saves, frames with one ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7
+DRIVECHECK PASS job 1 Food and tools for the loggers [234 of 241 m in 69 s of 90, cargo 100 % whole, strain 0.94, tilt 10, slow 0 s, paid 440]
+DRIVECHECK meter minute 2: 60 s, 59.5 frames a second, scale 0.75 | frame ms: mean 16.8, median 16.7, 95 % 16.7, worst 33.4, 99 % 16.8, late 0.90 % | main thread ms: mean 10.7, median 10.6, 95 % 14.1, worst 23.4 | GPU ms: mean 15.0, median 14.6, 95 % 17.3, worst 20.6
+DRIVECHECK meter minute 2, physics: a step ms: mean 0.952, median 0.941, 95 % 1.446, worst 4.183 | a frame ms: mean 1.60, median 1.55, 95 % 2.61, worst 6.08 | steps a frame: mean 1.68, most 4 | game time 100.02 % of real time
+DRIVECHECK meter minute 2, memory: garbage KB a frame: mean 9.5, median 10.2, 95 % 17.5, worst 75.5 | 11 collections | 159 MB used by Unity, 50 MB by scripts | 5 saves, frames with one ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7
+DRIVECHECK PASS job 2 Logs for the depot [234 of 241 m in 66 s of 90, cargo 100 % whole, strain 0.86, tilt 10, slow 0 s, paid 460]
+DRIVECHECK meter minute 3: 60 s, 59.4 frames a second, scale 0.85 | frame ms: mean 16.8, median 16.7, 95 % 16.7, worst 50.0, 99 % 16.9, late 0.93 % | main thread ms: mean 10.6, median 10.6, 95 % 13.5, worst 22.0 | GPU ms: mean 14.2, median 13.7, 95 % 16.6, worst 20.1
+DRIVECHECK meter minute 3, physics: a step ms: mean 0.774, median 0.770, 95 % 1.127, worst 2.849 | a frame ms: mean 1.30, median 1.29, 95 % 1.96, worst 4.80 | steps a frame: mean 1.68, most 5 | game time 100.02 % of real time
+DRIVECHECK meter minute 3, memory: garbage KB a frame: mean 9.0, median 7.3, 95 % 19.2, worst 74.0 | 12 collections | 158 MB used by Unity, 41 MB by scripts | 4 saves, frames with one ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7
+DRIVECHECK meter minute 4: 60 s, 60.0 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.9, 99 % 16.7, late 0.00 % | main thread ms: mean 10.7, median 10.6, 95 % 13.5, worst 20.0 | GPU ms: mean 13.5, median 13.4, 95 % 14.5, worst 16.6
+DRIVECHECK meter minute 4, physics: a step ms: mean 0.808, median 0.800, 95 % 1.187, worst 5.475 | a frame ms: mean 1.35, median 1.30, 95 % 2.12, worst 5.47 | steps a frame: mean 1.67, most 2 | game time 100.01 % of real time
+DRIVECHECK meter minute 4, memory: garbage KB a frame: mean 9.4, median 8.9, 95 % 17.4, worst 41.4 | 12 collections | 158 MB used by Unity, 42 MB by scripts | 2 saves, frames with one ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7
+DRIVECHECK meter minute 5: 60 s, 60.0 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.8, 99 % 16.7, late 0.00 % | main thread ms: mean 9.8, median 10.0, 95 % 12.3, worst 22.2 | GPU ms: mean 13.3, median 13.5, 95 % 14.1, worst 16.1
+DRIVECHECK meter minute 5, physics: a step ms: mean 0.974, median 0.997, 95 % 1.355, worst 4.807 | a frame ms: mean 1.62, median 1.63, 95 % 2.43, worst 5.03 | steps a frame: mean 1.67, most 2 | game time 100.03 % of real time
+DRIVECHECK meter minute 5, memory: garbage KB a frame: mean 6.4, median 6.0, 95 % 9.3, worst 30.4 | 9 collections | 158 MB used by Unity, 43 MB by scripts | 2 saves, frames with one ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7
+DRIVECHECK meter minute 6: 60 s, 60.0 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.9, 99 % 16.7, late 0.00 % | main thread ms: mean 10.0, median 10.1, 95 % 12.1, worst 17.4 | GPU ms: mean 13.3, median 13.3, 95 % 14.4, worst 16.2
+DRIVECHECK meter minute 6, physics: a step ms: mean 1.013, median 1.039, 95 % 1.372, worst 4.129 | a frame ms: mean 1.69, median 1.76, 95 % 2.43, worst 4.98 | steps a frame: mean 1.67, most 2 | game time 100.01 % of real time
+DRIVECHECK meter minute 6, memory: garbage KB a frame: mean 6.6, median 6.0, 95 % 10.6, worst 30.1 | 9 collections | 158 MB used by Unity, 42 MB by scripts | 2 saves, frames with one ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7
+DRIVECHECK PASS job 3 Fuel for the drill site [415 of 422 m in 195 s of 220, cargo 100 % whole, strain 0.93, tilt 18, slow 1 s, paid 680]
+DRIVECHECK meter whole drive: 371 s, 59.8 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 50.0, 99 % 16.7, late 0.29 % | main thread ms: mean 10.3, median 10.4, 95 % 13.2, worst 29.3 | GPU ms: mean 13.8, median 13.7, 95 % 16.0, worst 20.6
+DRIVECHECK meter whole drive, physics: a step ms: mean 0.905, median 0.907, 95 % 1.328, worst 5.483 | a frame ms: mean 1.51, median 1.46, 95 % 2.37, worst 6.10 | steps a frame: mean 1.67, most 5 | game time 100.00 % of real time
+DRIVECHECK meter whole drive, memory: garbage KB a frame: mean 8.3, median 6.0, 95 % 15.9, worst 75.5 | 67 collections | 158 MB used by Unity, 42 MB by scripts | 19 saves, frames with one ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7
+DRIVECHECK play 20 saves, money 1580
+DRIVECHECK PASSED
+
+== apps 19 and 21 on the same drive (play), graphics time, clock and work in each minute
+app 19
+  minute 1: 60.0 fps, scale at the end 0.85, GPU 13.9 ms at 584 MHz, busy 83 %, 8.1 M cycles by time, 8.1 by load
+  minute 2: 59.1 fps, scale at the end 0.65, GPU 15.5 ms at 604 MHz, busy 91 %, 9.4 M cycles by time, 9.3 by load
+  minute 3: 59.2 fps, scale at the end 0.85, GPU 14.1 ms at 524 MHz, busy 84 %, 7.4 M cycles by time, 7.5 by load
+  minute 4: 60.0 fps, scale at the end 0.85, GPU 13.6 ms at 591 MHz, busy 82 %, 8.0 M cycles by time, 8.0 by load
+  minute 5: 60.0 fps, scale at the end 0.85, GPU 13.6 ms at 579 MHz, busy 81 %, 7.9 M cycles by time, 7.9 by load
+  minute 6: 60.0 fps, scale at the end 0.85, GPU 13.2 ms at 499 MHz, busy 79 %, 6.6 M cycles by time, 6.6 by load
+app 21
+  minute 1: 60.0 fps, scale at the end 0.85, GPU 13.8 ms at 523 MHz, busy 83 %, 7.2 M cycles by time, 7.3 by load
+  minute 2: 59.5 fps, scale at the end 0.75, GPU 15.0 ms at 560 MHz, busy 89 %, 8.4 M cycles by time, 8.4 by load
+  minute 3: 59.4 fps, scale at the end 0.85, GPU 14.2 ms at 536 MHz, busy 84 %, 7.6 M cycles by time, 7.7 by load
+  minute 4: 60.0 fps, scale at the end 0.85, GPU 13.5 ms at 551 MHz, busy 81 %, 7.4 M cycles by time, 7.5 by load
+  minute 5: 60.0 fps, scale at the end 0.85, GPU 13.3 ms at 550 MHz, busy 80 %, 7.3 M cycles by time, 7.4 by load
+  minute 6: 60.0 fps, scale at the end 0.85, GPU 13.3 ms at 495 MHz, busy 80 %, 6.6 M cycles by time, 6.6 by load

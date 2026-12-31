@@ -142,22 +142,11 @@ internal static partial class Program
         return best;
     }
 
-    /// <summary>
-    /// The sideways slope at which the wheels above carry nothing, as its tangent, which is also the sideways g. The body leans on its springs,
-    /// which moves the weight outwards. Good for the loaded truck; the empty one, heavier in front, tips a little earlier than this says.
-    /// </summary>
+    /// <summary>The sideways slope at which the wheels above carry nothing, as its tangent, which is also the sideways g.</summary>
     private static float Tipping(bool loaded)
     {
         VehicleSpec v = VehicleTests.Heavy;
-        SuspensionConfig s = SuspensionPreset.All[0].Suspension;
-        float mass = loaded ? v.DesignMass : v.KerbMass, height = Balance.Centre(loaded).Height, half = v.Axles[0].TrackWidth * 0.5f, tangent = 1f;
-        for (int i = 0; i < 50; i++)
-        {
-            float weight = mass * Mathx.Gravity / MathF.Sqrt(1f + tangent * tangent);
-            float difference = weight / (v.Axles.Length * SuspensionModel.SpringRate(s, v.DesignMass / 6f) * (1f + 2f * s.AntiRoll));
-            tangent = (half - height * difference / (2f * half)) / (height - v.RollAssist);
-        }
-        return tangent;
+        return (float)Math.Tan(new Offroad.WeightByHand(v, SuspensionPreset.All[0].Suspension, loaded ? v.DesignMass - v.KerbMass : 0f, v.Bed.Load.Y).Tips() * Math.PI / 180.0);
     }
 
     /// <summary>A wheel rolling at 10 m/s with a small slip along or to the side: how much force it gives, N for a slip of 1, and over how many metres 63 % of it build up.</summary>
@@ -183,6 +172,14 @@ internal static partial class Program
         var w = new Wheel { Grounded = true, Load = load, Surface = surface };
         TyreModel.Hold(t, w, 10f * load, 0f);
         return TyreModel.Standing(t, w).Long / load;
+    }
+
+    /// <summary>What is left of that when it slides fast, as a share.</summary>
+    private static float SlidingOf(Surface surface, float load, TyreConfig t)
+    {
+        var w = new Wheel { Grounded = true, Load = load, Surface = surface, VelLong = 30f };
+        for (int i = 0; i < 2000; i++) TyreModel.Step(t, w, 0.001f);
+        return -w.StepLong / load / GripOf(surface, load, t);
     }
 
     private static float SinkOf(Surface surface, float load)
@@ -256,6 +253,25 @@ internal static partial class Program
             float length = v.Axles[0].Z - 0.5f * (v.Axles[1].Z + v.Axles[2].Z);
             return length / MathF.Sin(Steering.WheelAngle(v.Steering.LowSpeedAngle, length, -0.5f * v.Axles[0].TrackWidth) * MathF.PI / 180f);
         }
+        // The same engine left alone for some seconds, as its governor holds it.
+        float idle()
+        {
+            var alone = new Balance(On.Asphalt) { Input = new DriverInput { Mode = GearMode.Neutral } };
+            alone.Run(5f);
+            float litres = 0f;
+            for (int i = 0; i < 500; i++) { alone.Run(Balance.Dt); litres += FuelUse.Rate(p, alone.Powertrain.EngineTorque(alone.Powertrain.Rpm), alone.Powertrain.Rpm, alone.Powertrain.EngineLoad) / 500f; }
+            return litres;
+        }
+        float best()
+        {
+            float least = float.MaxValue;
+            for (float rpm = p.IdleRpm; rpm < p.MaxRpm; rpm += 10f)
+            {
+                float torque = engine.EngineTorque(rpm);
+                least = MathF.Min(least, FuelUse.Rate(p, torque, rpm, 1f) * FuelUse.Density * 1000f / (torque * rpm * Mathx.RpmToRadPerSec / 1000f));
+            }
+            return least;
+        }
         return new Dictionary<string, Func<float>>
         {
             ["engine.peak-torque"] = () => peak,
@@ -265,8 +281,12 @@ internal static partial class Program
             ["engine.share-at-1100"] = () => engine.EngineTorque(1100f) / peak,
             ["engine.share-at-1700"] = () => engine.EngineTorque(1700f) / peak,
             ["engine.power"] = () => power,
+            ["engine.highest-speed"] = () => p.MaxRpm,
             ["engine.drag-at-1000"] = () => Mathx.Lerp(p.DragAtZero, p.DragAtMax, 1000f / p.MaxRpm),
+            ["engine.fuel-at-idle"] = idle,
+            ["engine.best-consumption"] = best,
             ["drive.low-range"] = () => p.LowRange,
+            ["drive.axle-ratio"] = () => p.FinalDrive,
             ["tyre.radius"] = () => v.Tyre.Radius,
             ["tyre.width"] = () => v.Tyre.Width,
             ["tyre.grip-on-dry-road"] = () => GripOf(On.Asphalt, wheel, v.Tyre),
@@ -280,19 +300,31 @@ internal static partial class Program
             ["rolling.earth"] = () => RollingOf(On.Earth, 2.4f),
             ["rolling.sand"] = () => RollingOf(On.Sand, 2.4f),
             ["rolling.mud"] = () => RollingOf(On.Mud, 2.4f),
+            ["ground.gravel-grip"] = () => GripOf(On.Gravel, wheel, v.Tyre),
+            ["ground.snow-grip"] = () => GripOf(On.Snow, wheel, v.Tyre),
+            ["ground.ice-grip"] = () => GripOf(On.Ice, wheel, v.Tyre),
+            ["ground.gravel-sliding"] = () => SlidingOf(On.Gravel, wheel, v.Tyre),
+            ["ground.wet-earth-sliding"] = () => SlidingOf(On.WetEarth, wheel, v.Tyre),
+            ["ground.snow-sliding"] = () => SlidingOf(On.Snow, wheel, v.Tyre),
+            ["ground.ice-sliding"] = () => SlidingOf(On.Ice, wheel, v.Tyre),
             ["soil.sand-grip"] = () => GripOf(On.Sand, wheel, v.Tyre),
             ["soil.wet-earth-grip"] = () => GripOf(On.WetEarth, wheel, v.Tyre),
             ["soil.mud-grip"] = () => GripOf(On.Mud, wheel, v.Tyre),
             ["soil.sand-sinking"] = () => SinkOf(On.Sand, wheel),
+            ["soil.wet-earth-sinking"] = () => SinkOf(On.WetEarth, wheel),
             ["soil.mud-sinking"] = () => SinkOf(On.Mud, wheel),
             ["soil.deep-mud-sinking"] = () => SinkOf(On.DeepMud, wheel),
             ["truck.kerb-mass"] = () => v.KerbMass,
+            ["truck.heaviest-loaded"] = () => v.KerbMass + Cargos.All.Max(c => c.Mass),
+            ["truck.towed"] = () => { TrailerSpec t = TrailerSpec.Cargo(v.Tyre); return t.KerbMass + t.MostLoad; },
+            ["truck.wheelbase"] = () => v.Axles[0].Z - v.Axles[1].Z,
             ["truck.top-speed"] = () => new Balance(On.Asphalt) { Input = new DriverInput { Drive = 1f } }.Run(150f).V * 3.6f,
             ["truck.stop-from-50-mph"] = () => StopFrom(22.352f, On.Asphalt),
             ["truck.steepest-climb"] = () => SteepestClimb(On.Asphalt),
             ["truck.parking-brake"] = parked,
             ["truck.turning-radius"] = turning,
             ["truck.tipping"] = () => Tipping(true),
+            ["truck.tipping-empty"] = () => Tipping(false),
         };
     }
 
@@ -333,6 +365,8 @@ internal static partial class Program
 
         // Published soil values, the same as in docs/reference-data.md, against the sinking worked out from them.
         float load = VehicleTests.Heavy.DesignMass * Mathx.Gravity / 6000f;
+        float loam = Bekker(5.3f, 1515f, 0.7f, load), loose = Bekker(11.9f, 674f, 0.81f, load);
+        Check("so do both ends of the sinking in sandy loam", figures.Find(f => f.Id == "soil.wet-earth-sinking").Published == FormattableString.Invariant($"{loam:0.000} to {loose:0.000}"), $"{loam:0.000} and {loose:0.000} m");
         float sand = Bekker(0.99f, 1520f, 1.10f, load), lean = Bekker(1.52f, 119f, 0.15f, load), heavy = Bekker(1.84f, 103f, 0.11f, load);
         float Listed(string id) => float.Parse(figures.Find(f => f.Id == id).Published, CultureInfo.InvariantCulture);
         Check("the sinking in the list follows from the published soil values", MathF.Abs(sand - Listed("soil.sand-sinking")) < 0.006f && MathF.Abs(lean - Listed("soil.mud-sinking")) < 0.006f && MathF.Abs(heavy - Listed("soil.deep-mud-sinking")) < 0.006f,
@@ -342,5 +376,23 @@ internal static partial class Program
         string document = File.ReadAllText(TestFile("../docs/reference-data.md"));
         string[] left = figures.Where(f => !document.Contains($"| `{f.Id}` |") || f.Source != "-" && !document.Contains(f.Source)).Select(f => f.Id).ToArray();
         Check("the document lists every figure with its source", left.Length == 0, string.Join(", ", left));
+
+        // No value of truck and grounds without a word on where it comes from.
+        var all = new List<string>();
+        Leaves(typeof(VehicleSpec), "", all);
+        Leaves(typeof(Surface), "Ground.", all);
+        string[] silent = all.Where(n => n != "Id" && n != "Name" && !document.Contains($"`{n}`")).ToArray();
+        Check("the document says of every value of truck and grounds where it comes from", all.Count > 60 && silent.Length == 0, $"{all.Count} values{string.Join("", silent.Select(n => ", nothing about " + n))}");
+    }
+
+    /// <summary>The names of all values in a description, such as Powertrain.Gears.</summary>
+    private static void Leaves(Type type, string path, List<string> into)
+    {
+        foreach (var field in type.GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance))
+        {
+            Type of = field.FieldType.IsArray ? field.FieldType.GetElementType() : field.FieldType;
+            if (of.IsPrimitive || of == typeof(string) || of == typeof(Point3)) into.Add(path + field.Name);
+            else Leaves(of, path + field.Name + ".", into);
+        }
     }
 }

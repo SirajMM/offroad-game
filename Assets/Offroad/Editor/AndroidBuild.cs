@@ -17,7 +17,7 @@ namespace Offroad.EditorTools
     {
         private const string Id = "com.offroad.prototype";
         // Unity notes in these during a build which shader variants it needs.
-        private static readonly string[] ChangedByUnity = { "Assets/Offroad/Settings/Pipeline.asset", "Assets/UniversalRenderPipelineGlobalSettings.asset" };
+        internal static readonly string[] ChangedByUnity = { "Assets/Offroad/Settings/Pipeline.asset", "Assets/UniversalRenderPipelineGlobalSettings.asset" };
 
         [MenuItem("Offroad/Build Android/Development APK")]
         public static void Development() => Finish(Build(false, false));

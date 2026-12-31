@@ -14,7 +14,8 @@ namespace Offroad
     [DefaultExecutionOrder(100)] // starts after the parts it restores, before the first physics step
     public class GameSave : MonoBehaviour
     {
-        private const string Truck = "truck-1", Map = "proving-ground";
+        private const string Truck = "truck-1";
+        private const string Stuck = "stuck-1";  // the truck to pull out, on trial
         private const string OldType = "heavy-6x6"; // the only truck there was up to version 0.1
 
         public TruckController truck;
@@ -23,6 +24,12 @@ namespace Offroad
         public TruckInput input;
         public RouteGuide guide;
         public DeliveryRun run;
+        /// <summary>Null in releases, while the trailer is on trial.</summary>
+        public TrailerUse trailer;
+        /// <summary>Null in releases, while the fuel tank is on trial.</summary>
+        public DriveTrials trials;
+        /// <summary>Null in releases, while the truck to pull out is on trial.</summary>
+        public StuckTruck stuck;
         [Tooltip("Longest time without a save while something changes, s.")]
         public float every = 30f;
 
@@ -30,6 +37,9 @@ namespace Offroad
         // How hard the truck may start to move after a restart, g, before it is set down anew. Set by judgement.
         private const float StartStill = 0.05f, StartOnCable = 0.25f;
         private const float Damage = 0.05f;      // of the cargo's condition; more than this is saved at once
+
+        private string Map => guide.land.Id;
+        private string _name; // of the file, one for each land
 
         private SaveFile _file;
         private SaveData _data;
@@ -46,16 +56,21 @@ namespace Offroad
         public double LastText { get; private set; }
         /// <summary>False while the saved progress cannot be read or must not be touched.</summary>
         public bool Saving => _writer != null;
+        /// <summary>The progress is put aside and empty; whoever keeps something beside it does the same.</summary>
+        public event Action StartedOver;
         /// <summary>The game goes on from progress of an earlier session.</summary>
         public bool Restored { get; private set; }
 
         private void Start()
         {
             if (!SavedProgress.On) return;
-            _file = new SaveFile(SavedProgress.Folder ?? Application.persistentDataPath, "progress");
+            _name = SavedProgress.File("progress", guide.land);
+            _file = new SaveFile(SavedProgress.Folder ?? Application.persistentDataPath, _name);
             Load();
             run.Changed += Ask;
             setup.Closed += Ask;
+            if (trailer != null) trailer.Settled += Ask;
+            if (stuck != null) stuck.Tell += Ask;
         }
 
         private void OnDestroy()
@@ -63,6 +78,8 @@ namespace Offroad
             _writer?.Flush();
             if (run != null) run.Changed -= Ask;
             if (setup != null) setup.Closed -= Ask;
+            if (trailer != null) trailer.Settled -= Ask;
+            if (stuck != null) stuck.Tell -= Ask;
         }
 
         // One place decides, once a frame and after all physics steps of that frame, so the values fit together and several
@@ -96,6 +113,7 @@ namespace Offroad
         private void OnApplicationQuit() => SaveNow();
 
         private void Ask() => _asked = true;
+        private void Ask(string told) => _asked = true;
 
         /// <summary>Saves without holding up the picture. Writes nothing when nothing has changed.</summary>
         public void Save()
@@ -118,6 +136,14 @@ namespace Offroad
             _writer?.Flush();
         }
 
+        /// <summary>Saves before the game goes on on another map.</summary>
+        /// <returns>Null, or why it is not on the disk. Null too when nothing is kept in this session; the player was told.</returns>
+        public string Leave()
+        {
+            SaveNow();
+            return _writer?.TakeProblem();
+        }
+
         /// <summary>
         /// Puts the progress aside as a copy beside its file and writes an empty one, which the next start of the scene finds. This
         /// one saves nothing any more after that.
@@ -132,14 +158,65 @@ namespace Offroad
             try
             {
                 // With its first line, so it is a whole save: under its old name the game would take it again.
-                string copy = Path.Combine(Path.GetDirectoryName(_file.Main), $"progress-before-{DateTime.Now:yyyy-MM-dd-HHmmss}.save");
+                string copy = Path.Combine(Path.GetDirectoryName(_file.Main), $"{_name}-before-{DateTime.Now:yyyy-MM-dd-HHmmss}.save");
                 File.Copy(_file.Main, copy, true);
             }
             catch (Exception error) when (error is IOException || error is UnauthorizedAccessException) { return error.Message; }
             _writer.Queue(JsonUtility.ToJson(new SaveData()));
             _writer.Flush();
             problem = _writer.TakeProblem();
-            if (problem == null) _writer = null;
+            if (problem != null) return problem;
+            _writer = null;
+            StartedOver?.Invoke();
+            return problem;
+        }
+
+        /// <summary>The parts on the truck in the saved game, by ID. Whether the truck has them is another question: the garage is on trial.</summary>
+        public string[] Parts => _data?.Vehicle(Truck)?.Parts ?? Array.Empty<string>();
+
+        /// <summary>The same before the scene is built, because a truck is built with its parts. Reads only.</summary>
+        /// <param name="type">The kind of truck there will be; parts of another one are not for it.</param>
+        /// <param name="land">Each has progress of its own, so also a truck of its own.</param>
+        public static string[] ReadParts(string type, Land land)
+        {
+            VehicleSave v = Peek(land.Id)?.Vehicle(Truck);
+            return v != null && v.Type == type ? v.Parts : Array.Empty<string>();
+        }
+
+        /// <summary>In the progress of the map that is not open now, the cargo of a job lies on the trailer. Reads only.</summary>
+        public bool CargoOnTrailerElsewhere()
+        {
+            JobSave job = Peek(Map == Land.Usual ? Land.Large : Land.Usual)?.Job;
+            return job != null && job.Id != "" && job.Loaded && job.OnTrailer;
+        }
+
+        /// <summary>The newest progress of a map as it would be opened, or null. Changes nothing on the disk.</summary>
+        private static SaveData Peek(string map)
+        {
+            if (!SavedProgress.On) return null;
+            string name = SavedProgress.File("progress", map);
+            string text = new SaveFile(SavedProgress.Folder ?? Application.persistentDataPath, name).Newest(t => SaveUpgrade.Judge(Parse(t)));
+            if (text == null) return null;
+            SaveData data = Parse(text);
+            SaveUpgrade.Run(data);
+            SaveRepair.Run(data);
+            return data;
+        }
+
+        /// <summary>Saves everything as it is now, with other parts on the truck. They are on it once the scene is built again.</summary>
+        /// <returns>Null, or why not; then the saved parts are as they were.</returns>
+        public string Fit(string[] parts)
+        {
+            if (_writer == null) return "the saved progress cannot be read or written right now.";
+            Collect();
+            VehicleSave v = _data.Vehicle(Truck);
+            string[] before = v.Parts;
+            v.Parts = parts;
+            SaveNow();
+            string problem = _writer.TakeProblem();
+            if (problem == null) return null;
+            v.Parts = before;
+            _asked = true;
             return problem;
         }
 
@@ -169,7 +246,8 @@ namespace Offroad
             }
             else
             {
-                OldProgress old = ReadOld(SavedProgress.OldKeys);
+                // Version 0.1 had only the usual land; on another one there is nothing to take over.
+                OldProgress old = Map == Land.Usual ? ReadOld(SavedProgress.OldKeys) : new OldProgress();
                 data = old.Empty ? new SaveData() : old.Convert(Truck, OldType, Map);
                 Restored = !old.Empty;
             }
@@ -179,7 +257,9 @@ namespace Offroad
             List<string> changed = SaveRepair.Run(data);
             if (changed.Count > 0) Debug.LogWarning("Saved progress had impossible values, now inside their limits: " + string.Join(", ", changed));
             _data = data;
+            if (trailer != null) trailer.Give(data.Trailer); // the truck has to know what pulls at it
             Restore();
+            if (trailer != null) trailer.PutBack();
             _writer = new SaveWriter(_file, found.Text);
             _asked = true; // takes over old progress and repairs at once
         }
@@ -231,10 +311,24 @@ namespace Offroad
                 setup.Use(s.Preset, new SuspensionConfig { Travel = s.Travel, Frequency = s.Frequency, BumpDamping = s.Bump, ReboundDamping = s.Rebound, AntiRoll = s.AntiRoll }, s.Pressure);
                 setup.SetLogs(s.Logs);
             }
-            if (job != null) run.Resume(job, saved.Loaded, saved.Condition, saved.Clock, saved.Tows);
+            bool towed = saved.OnTrailer && job != null && saved.Loaded && trailer != null && Options.Is(Option.Trailer);
+            if (saved.OnTrailer && !towed) _data.Trailer.Load = 0f; // no such job, or no trailer in this game: then the cargo is on the truck
+            if (job != null) run.Resume(job, saved.Loaded, saved.Condition, saved.Clock, saved.Tows, towed);
+            if (job != null && saved.Loaded && !towed) run.bed.Lay(saved.SlidX, saved.SlidZ, saved.Lashing);
             _condition = saved.Condition;
 
+            // The stuck truck first: the player's may hang on it. How it stands is judged after that, with the pull of the cable.
+            VehicleSave other = stuck != null ? _data.Vehicle(Stuck) : null;
+            if (other != null && other.Placed && (other.Map != Map || !OnLand(other)))
+            {
+                Debug.LogWarning("Saved progress: the stuck truck's place is not on this land, so it stands where it was found.");
+                other.Placed = false;
+            }
+            if (stuck != null) stuck.Give(other);
             if (v != null && v.Placed && v.Map == Map) Place(v);
+            string off = stuck != null ? stuck.PutBack(winch) : null;
+            if (off != null) CableOff(off, v);
+            if (v != null && trials != null) trials.Burned = v.FuelUsed;
             if (v != null) input.Restore(v.AllWheelDrive, v.DiffLock, v.Handbrake, (GearMode)v.Gears);
             int route = Array.FindIndex(guide.land.Routes, r => r.Id == _data.Route.Id);
             guide.Progress.Resume(route, route >= 0 ? _data.Route.Driven : 0f, route >= 0 && _data.Route.Finished);
@@ -242,22 +336,23 @@ namespace Offroad
 
         private void Place(VehicleSave v)
         {
-            Land land = guide.land;
             var place = new Vector3(v.X, v.Y, v.Z);
-            // The land may have changed since. The test hills stand on it, up to 14 m high.
-            if (v.X < land.MinX || v.X > land.MaxX || v.Z < land.MinZ || v.Z > land.MaxZ || v.Y > land.Height(v.X, v.Z) + 30f)
+            if (!OnLand(v))
             {
                 Debug.LogWarning("Saved progress: the truck's place is not on this land, so it stands at the start.");
                 return;
             }
+            guide.Ground(place);
             var turn = new Quaternion(v.TurnX, v.TurnY, v.TurnZ, v.TurnW).normalized;
             Vector3 start = truck.transform.position;
             float startYaw = truck.transform.eulerAngles.y;
             truck.Restore(place, turn, v.Sink);
             WinchSave w = v.Winch;
-            string loose = !w.Hooked ? null : winch.Restore(new Vector3(w.AnchorX, w.AnchorY, w.AnchorZ), new Vector3(w.HookX, w.HookY, w.HookZ), w.Length);
+            string loose = !w.Hooked ? null : winch.Restore(new Vector3(w.AnchorX, w.AnchorY, w.AnchorZ), new Vector3(w.HookX, w.HookY, w.HookZ), w.Length, w.Around, stuck != null ? stuck.Hooks : null);
             // While the cable holds, a little unrest is better than letting it go.
+            if (trailer != null) truck.Towed = (turn * trailer.Pull, place + turn * TrailerBuilder.Hitch);
             string problem = truck.Hold(winch.Pull, winch.PullPoint, v.Stretch, loose == null ? v.Load : Array.Empty<float>(), v.Mass, winch.Hooked ? StartOnCable : StartStill);
+            truck.Towed = default;
             if (problem != null)
             {
                 Debug.LogWarning($"Saved progress: the truck cannot stand as it did, {problem}. It is set down there on the ground of today.");
@@ -267,8 +362,19 @@ namespace Offroad
                 SetDown(place, turn, start, startYaw);
                 run.Moved();
             }
-            if (loose == null) return;
-            Debug.LogWarning($"Saved progress: the winch is not hooked, {loose}.");
+            if (loose != null) CableOff(loose, v);
+        }
+
+        /// <summary>The land may have changed since. The test hills stand on it, up to 14 m high.</summary>
+        private bool OnLand(VehicleSave v)
+        {
+            Land land = guide.land;
+            return !(v.X < land.MinX || v.X > land.MaxX || v.Z < land.MinZ || v.Z > land.MaxZ || v.Y > land.Height(v.X, v.Z) + 30f);
+        }
+
+        private static void CableOff(string why, VehicleSave v)
+        {
+            Debug.LogWarning($"Saved progress: the winch is not hooked, {why}.");
             Notice.Show("The winch cable could not be hooked again. The parking brake is on.");
             v.Handbrake = true;
         }
@@ -311,6 +417,7 @@ namespace Offroad
             v.DiffLock = driver.DiffLock;
             v.Handbrake = driver.Handbrake;
             v.Gears = (int)driver.Mode;
+            if (trials != null && trials.Tank != null) v.FuelUsed = Mathf.Round(trials.Tank.Used * 10f) / 10f; // an engine at idle does not make a new file every time
             SuspensionConfig s = truck.suspension;
             v.Setup.Preset = setup.Preset;
             v.Setup.Travel = s.Travel; v.Setup.Frequency = s.Frequency; v.Setup.Bump = s.BumpDamping; v.Setup.Rebound = s.ReboundDamping; v.Setup.AntiRoll = s.AntiRoll;
@@ -325,6 +432,11 @@ namespace Offroad
             job.Condition = _condition = now.State != null ? now.State.Condition : 1f;
             job.Clock = now.Clock;
             job.Tows = now.Tows;
+            job.OnTrailer = now.HasCargo && run.OnTrailer;
+            LooseLoad loose = now.HasCargo && !run.OnTrailer ? truck.Loose : null;
+            job.SlidX = loose != null ? loose.X : 0f;
+            job.SlidZ = loose != null ? loose.Z : 0f;
+            job.Lashing = loose != null ? loose.Lashing : 1f;
 
             _data.Route.Id = guide.Progress.Chosen >= 0 ? guide.land.Routes[guide.Progress.Chosen].Id : "";
             _data.Route.Driven = Mathf.Round(guide.Progress.Driven * 10f) / 10f;
@@ -337,17 +449,60 @@ namespace Offroad
         /// </summary>
         private void CollectPlace(VehicleSave v)
         {
-            var body = truck.GetComponent<Rigidbody>(); // where physics has the truck; the picture is smoothed and a little behind
-            Vector3 p = body.position, hook = winch.HookPoint;
-            Quaternion q = body.rotation;
+            Vector3 hook = winch.HookPoint;
+            Vector3 foot = winch.Hooked ? winch.Anchor.transform.position : Vector3.zero;
+            // On the stuck truck the foot is the hook itself, which tells it from trees and rocks, and it is where physics has it now, like that truck.
+            if (winch.Moves && stuck != null && winch.Anchor.carrier == stuck.Body) foot = hook = stuck.Body.position + stuck.Body.rotation * winch.Anchor.transform.localPosition;
             WinchSave w = v.Winch;
-            int wheels = truck.Wheels.Count;
-            bool same = v.Placed && v.Sink.Length == wheels && v.Stretch.Length > 0 && w.Hooked == winch.Hooked
-                && (new Vector3(v.X, v.Y, v.Z) - p).sqrMagnitude < 0.01f * 0.01f && Quaternion.Angle(new Quaternion(v.TurnX, v.TurnY, v.TurnZ, v.TurnW), q) < 0.2f
-                && (!w.Hooked || (Mathf.Abs(w.Length - winch.Length) < 0.005f && (new Vector3(w.HookX, w.HookY, w.HookZ) - hook).sqrMagnitude < 1e-4f));
-            for (int i = 0; same && i < wheels; i++) same = Mathf.Abs(v.Sink[i] - truck.Wheels[i].Sink) < 0.005f;
-            if (same) return;
+            bool same = Stands(v, truck) && w.Hooked == winch.Hooked
+                && (!w.Hooked || (Mathf.Abs(w.Length - winch.Length) < 0.005f && (new Vector3(w.HookX, w.HookY, w.HookZ) - hook).sqrMagnitude < 1e-4f && w.Around.Length == winch.Corners * 4));
+            VehicleSave other = _data.Vehicle(Stuck);
+            bool known = stuck != null && stuck.There && stuck.Known;
+            if (!known && stuck != null && other != null) // switched off, it is forgotten
+            {
+                _data.Vehicles.Remove(other);
+                other = null;
+            }
+            if (known && other == null) _data.Vehicles.Add(other = new VehicleSave { Id = Stuck });
+            same &= !known || Stands(other, stuck.Truck);
+            TrailerSave towed = trailer != null ? trailer.Collect() : _data.Trailer;
+            // Loading and unloading that were not finished start again, for the trailer as for the job.
+            if (run.OnTrailer) towed.Load = run.Delivery.HasCargo ? run.Delivery.Job.Cargo.Mass : 0f;
+            if (same && TrailerUse.Alike(towed, _data.Trailer)) return;
+            _data.Trailer = towed; // all of them or none
+            if (known)
+            {
+                other.Type = stuck.Truck.type;
+                other.Map = Map;
+                other.Setup = SaveRepair.Setup(0, stuck.Truck.suspension, stuck.Truck.tyre.Pressure, 0); // for the reader of the file: it is always built as new
+                Keep(other, stuck.Truck);
+            }
+            Keep(v, truck);
+            w.Hooked = winch.Hooked;
+            if (!winch.Hooked) hook = Vector3.zero;
+            w.AnchorX = foot.x; w.AnchorY = foot.y; w.AnchorZ = foot.z;
+            w.HookX = hook.x; w.HookY = hook.y; w.HookZ = hook.z;
+            w.Length = winch.Hooked ? winch.Length : 0f;
+            w.Around = winch.Around;
+        }
 
+        /// <summary>It stands where it is written down, but for the trembling of a parked truck.</summary>
+        private static bool Stands(VehicleSave v, TruckController truck)
+        {
+            var body = truck.GetComponent<Rigidbody>();
+            int wheels = truck.Wheels.Count;
+            bool same = v.Placed && v.Sink.Length == wheels && v.Stretch.Length > 0
+                && (new Vector3(v.X, v.Y, v.Z) - body.position).sqrMagnitude < 0.01f * 0.01f && Quaternion.Angle(new Quaternion(v.TurnX, v.TurnY, v.TurnZ, v.TurnW), body.rotation) < 0.2f;
+            for (int i = 0; same && i < wheels; i++) same = Mathf.Abs(v.Sink[i] - truck.Wheels[i].Sink) < 0.005f;
+            return same;
+        }
+
+        private static void Keep(VehicleSave v, TruckController truck)
+        {
+            var body = truck.GetComponent<Rigidbody>(); // where physics has the truck; the picture is smoothed and a little behind
+            Vector3 p = body.position;
+            Quaternion q = body.rotation;
+            int wheels = truck.Wheels.Count;
             v.Placed = true;
             v.X = p.x; v.Y = p.y; v.Z = p.z;
             v.TurnX = q.x; v.TurnY = q.y; v.TurnZ = q.z; v.TurnW = q.w;
@@ -359,12 +514,6 @@ namespace Offroad
             if (v.Load.Length != v.Stretch.Length / 3) v.Load = new float[v.Stretch.Length / 3];
             for (int i = 0; i < v.Load.Length; i++) v.Load[i] = truck.Wheels[i].Load;
             for (int i = 0; i < v.Stretch.Length / 3; i++) (v.Stretch[i * 3], v.Stretch[i * 3 + 1], v.Stretch[i * 3 + 2]) = truck.Wheels[i].Stretch;
-            w.Hooked = winch.Hooked;
-            Vector3 foot = winch.Hooked ? winch.Anchor.transform.position : Vector3.zero;
-            if (!winch.Hooked) hook = Vector3.zero;
-            w.AnchorX = foot.x; w.AnchorY = foot.y; w.AnchorZ = foot.z;
-            w.HookX = hook.x; w.HookY = hook.y; w.HookZ = hook.z;
-            w.Length = winch.Hooked ? winch.Length : 0f;
         }
     }
 }

@@ -45,10 +45,11 @@ internal static class UnityAsset
             {
                 Type part = kind.GetElementType();
                 var list = new ArrayList();
+                if (text != "" && text != "[]") throw new FormatException($"{inside}: {text}");
                 while (at < lines.Length && Indent(lines[at]) == indent && lines[at].TrimStart().StartsWith("- "))
                 {
                     string first = lines[at].TrimStart().Substring(2);
-                    if (part == typeof(float)) { list.Add(Simple(part, first)); at++; continue; }
+                    if (part == typeof(float) || part == typeof(string)) { list.Add(Simple(part, first)); at++; continue; }
                     lines[at] = new string(' ', indent + 2) + first;
                     list.Add(Block(part, lines, ref at, indent + 2, inside));
                 }

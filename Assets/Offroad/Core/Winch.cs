@@ -37,6 +37,11 @@ namespace Offroad.Core
         public float Tension { get; private set; }
         /// <summary>Speed of the cable leaving the drum, m/s. Negative when reeling in.</summary>
         public float LineRate { get; private set; }
+        /// <summary>
+        /// On trial, off in the game: motor and pull are worked out together. Without it the motor answers the pull of the step before, a little too strongly,
+        /// and the pull goes up and down between two steps. docs/plans/winch-path.md.
+        /// </summary>
+        public bool Even { get; set; }
         /// <summary>The load pulled the last of the cable off the drum.</summary>
         public bool RanOut { get; private set; }
 
@@ -85,8 +90,14 @@ namespace Offroad.Core
             if (reel > 0f && Length > _config.MinLength)
             {
                 bool slack = Length > distance;
-                float speed = slack ? _config.SlackSpeed : _config.LineSpeed * Mathx.Clamp01(1f - Tension / _config.MaxPull);
+                float speed = slack ? _config.SlackSpeed : _config.LineSpeed * (Even ? 1f : Mathx.Clamp01(1f - Tension / _config.MaxPull));
                 speed *= Mathx.Clamp((Length - _config.MinLength) / 2f, 0.15f, 1f); // ease up to the hook
+                if (Even && !slack)
+                {
+                    // Motor: speed = free * (1 - pull / most). Cable: pull = held + more * speed. Both at once.
+                    float held = _config.Stiffness * (distance - Length) + _config.Damping * separation, more = _config.Stiffness * dt + _config.Damping, free = speed * Mathx.Clamp01(reel);
+                    speed *= Mathx.Clamp01((1f - held / _config.MaxPull) / (1f + more * free / _config.MaxPull));
+                }
                 Length -= speed * Mathx.Clamp01(reel) * dt;
                 if (slack) Length = MathF.Max(Length, distance);
                 Length = MathF.Max(Length, _config.MinLength);

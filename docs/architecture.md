@@ -52,6 +52,9 @@ Then it has everything built in this order:
 7. `GameParts`: input, routes, map, jobs, `GameSave`, camera and colour grading, [connected](#how-the-parts-know-each-other)
 8. `WarmUp`, on phones only
 
+With the [large map on trial](plans/large-map-play.md) `WorldStream` and `WorldForest` take the place of step 4 and of the forest. Whoever puts the truck somewhere asks `RouteGuide.Ground` first,
+so that the ground is there.
+
 After all of it has started and before the first physics step, `GameSave.Start` brings back the
 [saved game](save-system.md#how-it-comes-back).
 
@@ -130,7 +133,14 @@ Why it is done like this: [decision 23](architecture-decisions.md#23-jobs-cargo-
 | `TruckController` | Reads the ground under each wheel, runs the physics, applies the forces |
 | `Powertrain`, `TyreModel`, `SuspensionModel`, `Steering` (Core) | The physics itself |
 | `RutField` (Core), `MudField` | Shape of the mud; its picture and wheel marks |
-| `WinchModel` (Core), `Winch`, `WinchAnchor` | Winch rules; cable and hook; things to hook to |
+| `MudTracks` (Core), `MudRuts` | Ruts of the mud, kept between two sessions; on trial and off |
+| `GroundFile` | A file for what wheels did to the ground: copied in the frame, packed and written outside it |
+| `RutStore` (Core), `RouteRuts`, `RutPicture` | [Ruts along the routes](plans/route-ruts.md), on trial and off: storage, switch, picture |
+| `Soil`, `SoilBed`, `SoilBeds` (Core) | [Sinking in measured soils](plans/soil-pressure.md), on trial and off |
+| `WinchModel` (Core), `Winch`, `WinchAnchor`; on trial `CableBetween` (Core) | Winch rules; cable and hook; things to hook to; the cable when both ends move |
+| `LoneTruck`, `TruckController.Driverless` | [A truck without a driver](plans/driverless-truck.md): rolls, sinks, sleeps and wakes |
+| `PlayersTruck` | Which truck is the player's. Whoever is not given it when the game is built asks here, never for the first truck that is found |
+| `StuckTruck` | [One such truck to pull out](plans/stuck-truck.md), on trial and off: puts it beside a road, says when it is free, keeps ground under it on the large map. `GameSave` keeps where it is and gives it back before the own truck is set down Read by `TrailerSign` on both maps |
 | `Land`, `Route` (Core), `LandMesh`, `SurfaceZone` | Hills and roads; their picture; which ground is where |
 | `CargoList`, `WorkList`, `GroundList` (Core), `CargoTypes`, `Work`, `GroundTypes` | The lists and their checks; the assets that hold them |
 | `Jobs`, `Delivery`, `CargoState` (Core) | Places and jobs; stages and pay; damage to cargo |
@@ -140,13 +150,18 @@ Why it is done like this: [decision 23](architecture-decisions.md#23-jobs-cargo-
 | `TruckInput`, `OldTouchControls`, `Pad`, `GuiStyles` | Keys and what the driver wants; buttons, wheel and pedals of the old interface; several fingers; the look of panels |
 | `Screens`, `ScreenArea`, `Look`, `Texts`, `Options`, `NewInterface` (Interface) | [The new interface](#the-new-interface): which page is open; sizes and safe area; colours and type; all words; the settings; the switch |
 | `MenuPage`, `NewGamePage`, `SettingsPage`, `PausePage`, `LoadingPage`, `MenuCamera` | One page each; the camera behind the menu |
+| `Crown`, `Crowns` | [What a tree covers](plans/menu-camera.md) when one looks past it; the trees that are shown near a place, whichever forest that is |
 | `DrivingDisplay`, `Dash`, `JobCard`, `SmallMap`, `WinchPanel`, `WorldMarks`, `SteeringField`, `Pedal` | What is on the screen while driving |
+| `SteeringWheel` (Core), `WheelGrip` | [The steering wheel for the thumb](plans/steering.md): what a finger going round it makes of the steering; the finger on it |
 | `MapPage`, `MapCard`, `MapView`, `MapTouch`, `MapLines`, `AskPanel` | The page with map, jobs and routes; one line of its lists; the map itself; fingers on it; its roads; the question before giving up |
 | `SetupPage`, `ReceiptPage`, `Aside` | The truck setup and the receipt; moves the picture aside so the truck is seen beside the receipt |
 | `Say`, `ScrollList`, `Slide`, `WordButton` | How money, distances, weights and times are written, the same everywhere; a list that scrolls; a slider; a button that can be closed and says why |
+| `PartList`, `Workshop`, `TruckFigures` (Core), `TruckParts`, `Garage`, `GaragePage` | [The garage](plans/truck-parts.md#the-garage-on-trial), on trial and off: what parts there are and what may be fitted; the values shown; the asset; the parts of the truck in the scene and how they are changed; the page |
 | `TruckSetup`, `RouteMap`, `MapPicture`, `MapLists` | Setup of the truck and its old panel; which list and route the map shows, small map and old full page; the picture of the land; the old lists of jobs and routes |
 | `TruckCamera`, `WheelEffects` | Camera; mud, dust and dirt |
-| `TruckSound`, `TruckVoice` (Core), `TruckSoundSource` | What is heard of the truck; the sound worked out from it; plays it where the truck is, silent while time stands still or hurries ([why](architecture-decisions.md#29-the-trucks-sound-is-worked-out-while-playing)) |
+| `TruckEar`, `GearTeeth` (Core) | Turn the state after each step into what can be heard: loudness of each ground, teeth a second, blows |
+| `TruckSound`, `DrivingSound`, `Handover` (Core) | What is heard, as plain numbers; hands the newest of them to the sound thread, and neither thread waits |
+| `TruckVoice` with `GearVoice`, `GroundVoice`, `WinchVoice`, `KnockVoice`, `StallVoice` (Core), `TruckSoundSource`; on trial `TrailerEar`, `TrailerVoice`, `TrailerSoundSource`, `PlaceEar`, `EchoVoice` | The sound worked out from it; plays it where the truck is, silent while time stands still or hurries ([why](architecture-decisions.md#29-the-trucks-sound-is-worked-out-while-playing), [the drive](architecture-decisions.md#30-the-sounds-of-driving-are-worked-out-too)) |
 | `TruckModel`, `Scenery`, `Props`, `MeshBuilder` | Shapes made in code |
 | `PhoneQuality`, `WarmUp` | Resolution that adapts; first drawing behind a loading screen |
 | `SaveData`, `SaveUpgrade`, `SaveRepair` (Saving) | What is saved; older layouts; impossible values |
@@ -154,6 +169,12 @@ Why it is done like this: [decision 23](architecture-decisions.md#23-jobs-cargo-
 | `GameSave`, `SavedProgress` | When to save, and between file and game; whether and where |
 | `StartError`, `Notice` | Page when the game cannot start; short messages to the player |
 | `DriveCheck`, `CheckMode` (DevTools) | Self-driving tests; finding out whether to run them |
+| `Easing` (Core), `HeatWatch` | On trial, off: how far the picture eases off before a phone gets hot, and what Android says about its heat. [Why](architecture-decisions.md#56-easing-off-asks-android-itself-and-a-rule-without-unity-decides) |
+| `WishedSettings`, `FixedPicture`, `LevelsCheck`, `SessionCheck` (DevTools) | For measuring on a phone: settings given with the start, a picture that keeps its resolution, what Android says about heat; the eight ways to draw; whether all of that works |
+| `MemoryKinds`, `MemoryCheck` (DevTools) | What the world holds in memory, shared out by kind, and its limits |
+| `LandFile` (Core), `LandWriter` (Editor) | Heights of the large map before its roads, from a file or worked out; writing that file |
+| `TrialParts`, `TrialInBuilds` (Editor) | Finds what is on trial, in the editor by path, in a development build through an object in its scene; a release has none ([why](architecture-decisions.md#53-what-is-on-trial-is-packed-through-the-scene-of-a-development-build-not-through-resources)) |
+| `DesktopBuild` (Editor), `BuiltCheck`, `LandFileCheck`, `TerrainTrial`, `LogEndsCheck` (DevTools) | Builds for the computer and what they hold; what a real build does; the parts `land-file`, `terrain`, `log-ends` |
 | `StartCheck`, `SaveCheck`, `SceneCheck`, `TimingCheck`, `FrameMeter` (DevTools) | Broken starts; restarts; the built scene as a list; time of physics steps; frames, garbage and saves while something else drives |
 
 ## The new interface
@@ -188,6 +209,11 @@ one switch for releases and stays off until the owner has accepted it.
 6. applies the forces to the one rigid body
 7. presses ruts, in mud only
 8. adds air drag
+
+With `GivingTyres`, off unless a test or a development build sets it, steps 2, 3 and 6 are others: a tyre with width that gives way, and a wheel with a weight of its own
+([plan and figures](plans/tyre-contact.md)). With `SolidAxles` besides, off as well, two wheels move as one beam
+([plan and figures](plans/solid-axles.md)), and with `PairedAxles` on top the last two share their springs
+([plan and figures](plans/rear-axles.md)). The old way stays beside all of them.
 
 The tyre is a tread that stretches and slides at a friction limit. It works at standstill, so the truck stays put on a
 hill. Soft ground adds a bank the wheel has to push through; an existing rut makes that easier.
@@ -237,7 +263,7 @@ the visible surface.
 ## What is saved
 
 Money, results, the running job with its cargo, the truck with setup, switches and winch, and the chosen route. All of it is
-in [save-system.md](save-system.md). Ruts are not saved. Self-driving tests never touch a player's progress: they switch
+in [save-system.md](save-system.md). Ruts are only saved by [trials that are switched off](save-system.md#not-saved-on-purpose). Self-driving tests never touch a player's progress: they switch
 saving off or use a folder of their own.
 
 ## How to add things

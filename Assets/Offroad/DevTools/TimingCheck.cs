@@ -48,7 +48,7 @@ namespace Offroad
         public static IEnumerator Run(DriveCheck check, string part, SaveCheck life)
         {
             var t = new GameObject("Timing check").AddComponent<TimingCheck>();
-            t._truck = FindFirstObjectByType<TruckController>();
+            t._truck = PlayersTruck.Find();
             t._body = t._truck.GetComponent<Rigidbody>();
             while (!WarmUp.Done) yield return null;
             if (part == "resume")
@@ -56,7 +56,7 @@ namespace Offroad
                 DontDestroyOnLoad(t.gameObject);
                 t._life = life;
                 yield return life.Life();
-                t._truck = FindFirstObjectByType<TruckController>();
+                t._truck = PlayersTruck.Find();
                 t._body = t._truck.GetComponent<Rigidbody>();
                 yield return t.Resume();
                 yield break;
@@ -154,7 +154,7 @@ namespace Offroad
                 Time.timeScale = 0f;
                 yield return SceneManager.LoadSceneAsync(SceneManager.GetActiveScene().buildIndex);
                 yield return null;
-                _truck = FindFirstObjectByType<TruckController>();
+                _truck = PlayersTruck.Find();
                 _body = _truck.GetComponent<Rigidbody>();
                 FindFirstObjectByType<TruckInput>().enabled = false;
                 Time.fixedDeltaTime = length;

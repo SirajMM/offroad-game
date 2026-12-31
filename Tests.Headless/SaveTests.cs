@@ -21,6 +21,7 @@ internal static class SaveTests
             Files(check);
             OutOfReach(check);
             Interrupted(check);
+            Pair(check);
             Writer(check);
             Old(check);
             Limits(check);
@@ -153,6 +154,34 @@ internal static class SaveTests
         check("a damaged file that cannot be set aside stops saving, and the backup stays", root || (!none.MayWrite && none.Text == "older" && File.ReadAllText(stuck.Backup).EndsWith("older")), string.Join("; ", none.Problems));
     }
 
+    /// <summary>A truck and what it tows, saved again and again and cut off at every byte of the file: never one of today with the other of yesterday.</summary>
+    private static void Pair(Action<string, bool, string> check)
+    {
+        string Text(int n)
+        {
+            var data = new SaveData { Trailer = new TrailerSave { Placed = true, Coupled = n % 2 == 0, X = n, PullZ = n * 1000f } };
+            data.Vehicles.Add(new VehicleSave { Id = "truck", X = n });
+            return JsonSerializer.Serialize(data, Fields);
+        }
+        SaveFile file = With(Text(1), Text(2)), next = With(Text(1), Text(2), Text(3));
+        byte[] whole = File.ReadAllBytes(next.Main);
+        int wrong = 0, before = 0, after = 0;
+        for (int length = 0; length <= whole.Length; length++)
+        {
+            File.WriteAllBytes(file.Unfinished, whole.Take(length).ToArray());
+            SaveData read = JsonSerializer.Deserialize<SaveData>(new SaveFile(Path.GetDirectoryName(file.Main), "progress").Read(_ => SaveState.Good).Text, Fields);
+            float truck = read.Vehicles[0].X;
+            if (read.Trailer.X != truck || read.Trailer.PullZ != truck * 1000f || read.Trailer.Coupled != (truck == 2f)) wrong++;
+            if (truck == 2f) before++; else if (truck == 3f) after++;
+        }
+        check("cut off at any byte, truck and trailer are of the same moment", wrong == 0 && before == whole.Length && after == 1, $"{before} times the one before, {after} the new one, {wrong} mixed");
+
+        SaveData old = JsonSerializer.Deserialize<SaveData>("{\"Version\":1,\"Player\":{\"Money\":5}}", Fields), odd = JsonSerializer.Deserialize<SaveData>(Text(4), Fields);
+        odd.Trailer.X = float.NaN;
+        List<string> none = SaveRepair.Run(old), said = SaveRepair.Run(odd);
+        check("progress from before there was a trailer is taken as it is, one that makes no sense is left out", none.Count == 0 && old.Player.Money == 5 && !old.Trailer.Placed && said.Contains("trailer") && !odd.Trailer.Placed && odd.Vehicles[0].X == 4f, string.Join(", ", said));
+    }
+
     /// <summary>The state of the folder after each step of a write that was stopped there.</summary>
     private static void Interrupted(Action<string, bool, string> check)
     {
@@ -274,15 +303,25 @@ internal static class SaveTests
         wild.Player.Money = -5;
         wild.Vehicles.Add(new VehicleSave
         {
-            Id = "truck-1", Placed = true, X = float.NaN, Gears = 9, Sink = new[] { 0.1f, float.PositiveInfinity }, Stretch = new[] { 0.01f, 5f, 0f }, Winch = new WinchSave { Hooked = true, Length = float.NaN },
+            Id = "truck-1", Placed = true, X = float.NaN, Gears = 9, FuelUsed = -3f, Sink = new[] { 0.1f, float.PositiveInfinity }, Stretch = new[] { 0.01f, 5f, 0f }, Winch = new WinchSave { Hooked = true, Length = float.NaN },
             Setup = new SetupSave { Preset = 77, Travel = -1f, Frequency = 90f, Bump = float.NaN, Rebound = 0.45f, AntiRoll = 0.2f, Pressure = 0f, Logs = -3 },
         });
-        wild.Job = new JobSave { Id = "logs-depot", Loaded = true, Condition = 7f, Clock = -1f, Tows = -1 };
+        wild.Job = new JobSave { Id = "logs-depot", Loaded = true, Condition = 7f, Clock = -1f, Tows = -1, SlidX = float.NaN, SlidZ = 400f, Lashing = -2f };
         changed = SaveRepair.Run(wild);
         VehicleSave v = wild.Vehicles[0];
-        check("impossible values are brought inside the limits and named", wild.Player.Money == 0 && !v.Placed && !v.Winch.Hooked && v.Gears == 0 && v.Sink.Length == 0 && v.Stretch.Length == 0
+        check("impossible values are brought inside the limits and named", wild.Player.Money == 0 && !v.Placed && !v.Winch.Hooked && v.Gears == 0 && v.FuelUsed == 0f && v.Sink.Length == 0 && v.Stretch.Length == 0
             && v.Setup.Preset == 0 && v.Setup.Travel == SetupLimits.LeastTravel && v.Setup.Frequency == SetupLimits.MostFrequency && v.Setup.Bump == 0.30f && v.Setup.Pressure == TyreConfig.LowestPressure
-            && wild.Job.Condition == 1f && wild.Job.Clock == 0f && wild.Job.Tows == 0, string.Join(", ", changed));
+            && wild.Job.Condition == 1f && wild.Job.Clock == 0f && wild.Job.Tows == 0 && wild.Job.SlidX == 0f && wild.Job.SlidZ == 20f && wild.Job.Lashing == 0f, string.Join(", ", changed));
+
+        WinchSave Cable(float[] around)
+        {
+            var data = new SaveData();
+            data.Vehicles.Add(new VehicleSave { Id = "truck-1", Winch = new WinchSave { Hooked = true, Length = 12f, Around = around } });
+            SaveRepair.Run(data);
+            return data.Vehicles[0].Winch;
+        }
+        check("a cable from before it could bend stays hooked, straight", Cable(null).Hooked && Cable(null).Around.Length == 0 && Cable(new[] { 1f, 2f, 1f, 0.4f }).Around.Length == 4, "");
+        check("a cable with a broken way comes off", !Cable(new[] { 1f, 2f, 1f }).Hooked && !Cable(new[] { 1f, float.NaN, 1f, 0f }).Hooked, "");
 
         bool allInside = true;
         foreach (SuspensionPreset preset in SuspensionPreset.All)

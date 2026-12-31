@@ -30,12 +30,25 @@ namespace Offroad.Core
         public readonly float FlatMinX, FlatMinZ, FlatMaxX, FlatMaxZ;
         public readonly Route[] Routes;
         public readonly Grounds Grounds;
+        /// <summary>The usual land, and the large one on trial.</summary>
+        public const string Usual = "proving-ground", Large = "large-map";
+        /// <summary>Written in saved games and never shown. Do not change it.</summary>
+        public string Id { get; private set; } = Usual;
+        /// <summary>On trial: too large to be there as a whole. docs/plans/large-map.md.</summary>
+        public bool IsLarge => Id == Large;
 
-        private readonly int _nx, _nz, _bx, _bz;
+        private readonly int _nx, _nz, _bx, _bz, _drops;
         private readonly float[] _height;
-        private readonly int[][] _near; // route * 65536 + point, per bucket
+        // The stretches of road near a square of 8 m: those of square b are _near[_first[b]] to _near[_first[b + 1] - 1].
+        private readonly int[] _first;
+        private readonly Stretch[] _near;
 
-        public Land(float flatMinX, float flatMinZ, float flatMaxX, float flatMaxZ, float reach, Route[] routes, Grounds grounds)
+        /// <summary>The heights came from a file, <see cref="LandFile"/>, and were not worked out.</summary>
+        public bool FromFile { get; }
+
+        /// <param name="drops">Of rain that wear the hills. A larger land needs more for the same look.</param>
+        /// <param name="made">The heights of this very land, worked out before by <see cref="LandFile.Write"/>. When it does not fit they are worked out as without it.</param>
+        public Land(float flatMinX, float flatMinZ, float flatMaxX, float flatMaxZ, float reach, Route[] routes, Grounds grounds, Brook brook = null, int drops = 26000, byte[] made = null)
         {
             FlatMinX = flatMinX; FlatMinZ = flatMinZ; FlatMaxX = flatMaxX; FlatMaxZ = flatMaxZ;
             MinX = flatMinX - reach; MinZ = flatMinZ - reach; MaxX = flatMaxX + reach; MaxZ = flatMaxZ + reach;
@@ -43,21 +56,49 @@ namespace Offroad.Core
             Grounds = grounds;
             _nx = (int)MathF.Ceiling((MaxX - MinX) / Cell) + 1;
             _nz = (int)MathF.Ceiling((MaxZ - MinZ) / Cell) + 1;
-            _height = new float[_nx * _nz];
-            for (int i = 0; i < _height.Length; i++) _height[i] = Shape(MinX + i % _nx * Cell, MinZ + i / _nx * Cell);
-            Rain(26000);
+            _drops = drops;
+            _height = made != null && brook == null ? LandFile.Read(made, this) : null;
+            FromFile = _height != null;
+            if (!FromFile)
+            {
+                _height = new float[_nx * _nz];
+                for (int i = 0; i < _height.Length; i++) _height[i] = Shape(MinX + i % _nx * Cell, MinZ + i / _nx * Cell);
+                Rain(drops);
+            }
+            if (brook != null) for (int i = 0; i < _height.Length; i++) _height[i] = brook.Cut(_height[i], MinX + i % _nx * Cell, MinZ + i / _nx * Cell);
 
             foreach (Route route in routes) route.Grade(Natural, Snow);
             _bx = (int)MathF.Ceiling((MaxX - MinX) / Bucket);
             _bz = (int)MathF.Ceiling((MaxZ - MinZ) / Bucket);
-            _near = Index();
+            (_first, _near) = Index();
         }
 
         /// <summary>The routes and hills of the test track.</summary>
         /// <param name="grounds">Checked before.</param>
-        public static Land Create(GroundList grounds)
+        public static Land Create(GroundList grounds) => new Land(-78f, -48f, 78f, 208f, 230f, TestRoutes(), new Grounds(grounds));
+
+        /// <summary>
+        /// On trial: 2 by 2 km round the same field, with the routes of the test track, without their mud, and one long way round the outside
+        /// that leaves the field in the south and comes back to it in the west. docs/plans/large-map.md.
+        /// </summary>
+        /// <param name="made">Its heights from a file, or null.</param>
+        public static Land CreateWide(GroundList grounds, byte[] made = null)
         {
-            return new Land(-78f, -48f, 78f, 208f, 230f, new[]
+            var routes = new List<Route>(TestRoutes());
+            foreach (Route route in routes) route.Mud = Array.Empty<MudHole>();
+            routes.Add(new Route("Long Way", "Round the outside of the map", new[]
+            {
+                -20f, -40f, -40f, -90f, -130f, -210f, -290f, -310f, -480f, -360f, -640f, -470f, -760f, -640f, -720f, -800f, -520f, -850f, -280f, -790f, -40f, -720f,
+                220f, -760f, 480f, -800f, 740f, -740f, 890f, -560f, 860f, -320f, 780f, -80f, 860f, 180f, 900f, 430f, 800f, 680f, 600f, 880f, 340f, 960f,
+                60f, 920f, -160f, 800f, -330f, 620f, -400f, 420f, -350f, 250f, -240f, 215f, -150f, 215f, -70f, 188f,
+            }) { Id = "long-way", Width = 5f, MaxGrade = 0.12f, Ground = Ground.Gravel, Roughness = 0.04f, Stops = new[] { new LayBy(1500f, 18f, 1) } });
+            const float reach = 946f, small = 616f * 716f, wide = (156f + 2f * reach) * (256f + 2f * reach);
+            return new Land(-78f, -48f, 78f, 208f, reach, routes.ToArray(), new Grounds(grounds), drops: (int)(26000f * wide / small), made: made) { Id = Large };
+        }
+
+        private static Route[] TestRoutes()
+        {
+            return new[]
             {
                 new Route("Forest Track", "Wet earth, mud holes, crossed ruts", new[]
                 {
@@ -75,9 +116,31 @@ namespace Offroad.Core
                 new Route("Sand Pit Climb", "Loose sand and a 30 % climb", new[]
                 {
                     70f, 118f, 98f, 116f, 128f, 108f, 160f, 116f, 188f, 138f, 200f, 170f, 184f, 200f, 154f, 206f, 124f, 194f, 98f, 178f, 70f, 176f,
-                }) { Id = "sand-pit", Width = 4.4f, MaxGrade = 0.33f, Ground = Ground.Sand, Roughness = 0.06f, Stops = new[] { new LayBy(160f, 18f, 1) } },
-            }, new Grounds(grounds));
+                }) { Id = "sand-pit", Width = 4.4f, MaxGrade = 0.33f, Ground = Ground.Sand, Roughness = 0.06f, UpWithTrailer = false, Stops = new[] { new LayBy(160f, 18f, 1) } },
+            };
         }
+
+        /// <summary>On trial, not in the game: a small land with a road that goes through a brook. docs/plans/water.md.</summary>
+        public static Land CreateFord(GroundList grounds, out Brook brook)
+        {
+            brook = new Brook { X = 128f, Level = 8f, Half = 17f, Depth = 1.3f };
+            return new Land(-1f, -1f, 1f, 1f, 230f, new[]
+            {
+                new Route("Ford", "Through the brook", new[] { 68f, -22f, 84f, -10f, 102f, -3f, 120f, 0f, 140f, 1f, 158f, 6f, 176f, 18f, 190f, 34f })
+                    { Id = "ford", Width = 4.5f, MaxGrade = 0.16f, Ground = Ground.Gravel, Roughness = 0.05f, FreeEnds = true },
+            }, new Grounds(grounds), brook);
+        }
+
+        // For the file with the heights.
+
+        internal int Points => _nx * _nz;
+        internal float[] Heights => _height;
+
+        /// <summary>What the heights follow from, as numbers: size, field, rain.</summary>
+        internal float[] Told => new[] { Cell, MinX, MinZ, MaxX, MaxZ, FlatMinX, FlatMinZ, FlatMaxX, FlatMaxZ, _nx, _nz, _drops };
+
+        /// <summary>The land before the rain at one of the points, worked out anew.</summary>
+        internal float Dry(int point) => Shape(MinX + point % _nx * Cell, MinZ + point / _nx * Cell);
 
         // The untouched land.
 
@@ -86,6 +149,9 @@ namespace Offroad.Core
             float dx = MathF.Max(MathF.Max(FlatMinX - x, x - FlatMaxX), 0f), dz = MathF.Max(MathF.Max(FlatMinZ - z, z - FlatMaxZ), 0f);
             return MathF.Sqrt(dx * dx + dz * dz);
         }
+
+        /// <summary>On the flat field or close beside it.</summary>
+        public bool OnField(float x, float z) => FromFlat(x, z) < 8f;
 
         private float Shape(float x, float z)
         {
@@ -217,60 +283,54 @@ namespace Offroad.Core
 
         // Routes.
 
-        private int[][] Index()
+        /// <summary>Points of a road that follow each other, both ends counted, as route * 65536 + point.</summary>
+        private struct Stretch { public int From, To; }
+
+        /// <summary>A road goes past a square in one to five stretches of about forty points each, so only where they begin and end is kept.</summary>
+        private (int[], Stretch[]) Index()
         {
-            var lists = new List<int>[_bx * _bz];
+            var found = new List<(int Square, Stretch Points)>();
+            var last = new int[_bx * _bz]; // of each square the place in the list + 1
+            var first = new int[last.Length + 1];
             int reach = (int)MathF.Ceiling(Reach / Bucket) + 1;
             for (int r = 0; r < Routes.Length; r++)
             for (int p = 0; p < Routes[r].Count - 1; p++)
             {
-                int cx = (int)((Routes[r].X[p] - MinX) / Bucket), cz = (int)((Routes[r].Z[p] - MinZ) / Bucket);
+                int id = r * 65536 + p, cx = (int)((Routes[r].X[p] - MinX) / Bucket), cz = (int)((Routes[r].Z[p] - MinZ) / Bucket);
                 for (int z = Math.Max(0, cz - reach); z <= Math.Min(_bz - 1, cz + reach); z++)
                 for (int x = Math.Max(0, cx - reach); x <= Math.Min(_bx - 1, cx + reach); x++)
-                    (lists[z * _bx + x] ??= new List<int>()).Add(r * 65536 + p);
+                {
+                    int square = z * _bx + x, at = last[square] - 1;
+                    if (at >= 0 && found[at].Points.To == id - 1)
+                    {
+                        found[at] = (square, new Stretch { From = found[at].Points.From, To = id });
+                        continue;
+                    }
+                    found.Add((square, new Stretch { From = id, To = id }));
+                    last[square] = found.Count;
+                    first[square + 1]++;
+                }
             }
-            var result = new int[lists.Length][];
-            for (int i = 0; i < lists.Length; i++) result[i] = lists[i]?.ToArray();
-            return result;
+            for (int i = 1; i < first.Length; i++) first[i] += first[i - 1];
+            // Square by square, and in each in the order of the roads, as they were found.
+            var near = new Stretch[found.Count];
+            var next = (int[])first.Clone();
+            foreach ((int square, Stretch points) in found) near[next[square]++] = points;
+            return (first, near);
         }
 
         private struct Leg { public int Route; public float Distance, Offset, Along, Height; }
 
         [ThreadStatic] private static Leg[] _legs;
 
-        public Place At(float x, float z)
+        public Place At(float x, float z) => At(x, z, Passing(x, z));
+
+        /// <param name="count">From <see cref="Passing"/>, for this very point.</param>
+        private Place At(float x, float z, int count)
         {
             var place = new Place { Height = Natural(x, z), Route = -1 };
             float away = FromFlat(x, z);
             if (away <= 0f) place.Height = 0f;
-            int bx = (int)((x - MinX) / Bucket), bz = (int)((z - MinZ) / Bucket);
-            int[] near = bx >= 0 && bz >= 0 && bx < _bx && bz < _bz ? _near[bz * _bx + bx] : null;
-            if (near == null) return place;
-
-            // Each stretch of road that passes by, by its closest point.
-            _legs ??= new Leg[8];
-            int count = 0, last = -2;
-            float previous = float.MaxValue;
-            bool falling = false;
-            Leg best = default;
-            for (int n = 0; n <= near.Length; n++)
-            {
-                Leg leg = default;
-                bool joined = n < near.Length && near[n] == last + 1;
-                if (n < near.Length)
-                {
-                    leg = Closest(near[n], x, z);
-                    last = near[n];
-                }
-                if ((!joined || leg.Distance > previous) && falling)
-                {
-                    Keep(best, ref count);
-                    falling = false;
-                }
-                if (n == near.Length) break;
-                if (!joined || leg.Distance < previous) { best = leg; falling = true; }
-                previous = leg.Distance;
-            }
             if (count == 0) return place;
 
             // The closest road is applied last, so it always wins.
@@ -299,9 +359,38 @@ namespace Offroad.Core
             return place;
         }
 
+        /// <summary>Each stretch of road that passes by, by its closest point: the nearest first, in <see cref="_legs"/>. How many there are.</summary>
+        private int Passing(float x, float z)
+        {
+            int bx = (int)((x - MinX) / Bucket), bz = (int)((z - MinZ) / Bucket);
+            if (bx < 0 || bz < 0 || bx >= _bx || bz >= _bz) return 0;
+            int count = 0, end = _first[bz * _bx + bx + 1];
+            for (int n = _first[bz * _bx + bx]; n < end; n++)
+            {
+                Stretch points = _near[n];
+                Leg best = Closest(points.From, x, z);
+                float previous = best.Distance;
+                bool falling = true;
+                for (int id = points.From + 1; id <= points.To; id++)
+                {
+                    Leg leg = Closest(id, x, z);
+                    if (leg.Distance > previous && falling)
+                    {
+                        Keep(best, ref count);
+                        falling = false;
+                    }
+                    if (leg.Distance < previous) { best = leg; falling = true; }
+                    previous = leg.Distance;
+                }
+                if (falling) Keep(best, ref count);
+            }
+            return count;
+        }
+
         private void Keep(Leg leg, ref int count)
         {
             if (leg.Distance > Reach) return;
+            _legs ??= new Leg[8];
             if (count == _legs.Length)
             {
                 if (_legs[count - 1].Distance <= leg.Distance) return;
@@ -349,12 +438,39 @@ namespace Offroad.Core
             return p.Route < 0 ? float.MaxValue : MathF.Max(0f, MathF.Abs(p.Offset) - Routes[p.Route].Half(p.Along, p.Offset));
         }
 
+        /// <summary>The nearest point of all roads, however far away. Looks at every point of every road, so not for every step.</summary>
+        public (int Route, float Along) NearestRoad(float x, float z)
+        {
+            (int route, int point) = (-1, 0);
+            float nearest = float.MaxValue;
+            for (int r = 0; r < Routes.Length; r++)
+            for (int p = 0; p < Routes[r].Count; p++)
+            {
+                float dx = Routes[r].X[p] - x, dz = Routes[r].Z[p] - z, away = dx * dx + dz * dz;
+                if (away < nearest) (nearest, route, point) = (away, r, p);
+            }
+            return (route, point * Route.Step);
+        }
+
         /// <summary>0 to 1: how much snow lies here.</summary>
         public static float Snow(float x, float height, float z) => Mathx.Clamp01((height - SnowLine + 5f * Noise(x * 0.045f, z * 0.045f)) / 5f);
 
+        /// <summary>From which height on wheels grip as on snow here: where <see cref="Snow"/> passes one half. For whoever draws the snow, so that it begins where it begins for the wheels.</summary>
+        public static float SnowFrom(float x, float z) => SnowLine + 2.5f - 5f * Noise(x * 0.045f, z * 0.045f);
+
         public Surface SurfaceAt(float x, float z)
         {
-            Place p = At(x, z);
+            // Asked for each wheel in every step. On a road the ground follows from the road, unless snow lies on it; so far below the snow nobody needs to know the height to the millimetre. A road
+            // is at most 4 m off the height of its line, bumps and banks counted, and the noise in the edge of the snow moves it by 11 m at most.
+            int count = Passing(x, z);
+            if (count > 0)
+            {
+                Leg first = _legs[0];
+                Route on = Routes[first.Route];
+                float road = Mathx.Clamp01(1.4f - (first.Distance - on.Half(first.Along, first.Offset) + 0.4f) / 1.2f); // as in At
+                if (road >= 0.5f && first.Height < SnowLine - 16f) return Grounds.Of(on.Ground);
+            }
+            Place p = At(x, z, count);
             if (Snow(x, p.Height, z) > 0.5f) return Grounds.Snow;
             if (p.Road < 0.5f)
             {

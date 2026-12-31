@@ -59,7 +59,8 @@ in small things such as vSync. The real phone settings come from the scripts bel
 | On phones | What it does | Where |
 |---|---|---|
 | Resolution that adapts | Starts at 85 %. Every 3 s: when more than 8 % of the frames were late it goes down 10 points, to 65 % at least; after 20 calm seconds it tries one step up, and waits longer each time that fails | `PhoneQuality` |
-| Less smoothing, shorter shadows | 2x edge smoothing, shadows to 45 m | `PhoneQuality` |
+| Less smoothing, shorter shadows | 2x edge smoothing, shadows to 45 m | `PictureLevel`, set by `PhoneQuality` |
+| Three levels, development builds only | Saving: 75 to 55 %, shadows to 35 m. Usual: as above. Fine: 100 to 75 %, 4x smoothing, shadows to 60 m. Not measured yet | `PictureLevel` |
 | Simpler mud | Further than 27 m, only every fourth point is drawn; back to all points within 24 m. No shadows from mud | `MudField` |
 | First drawing | Everything is drawn once behind a loading screen | `WarmUp` |
 | Several fingers | Buttons work while other fingers drive | `Pad` |
@@ -68,6 +69,19 @@ in small things such as vSync. The real phone settings come from the scripts bel
 |---|---|---|
 | Tree LOD | Three steps by size on screen: full tree, simpler needles, needles without trunk. On a phone the simpler tree starts at about 50 m, on a computer at about twice that. Trees never disappear completely | `Scenery.Forest` |
 | Rock on the hills | Its six texture reads happen only where rock shows | `OffroadGround.shader` |
+
+## What a build holds
+
+**Measured on a computer, 31 December 2026,** with builds for Linux from the same project (`DesktopBuild.All`). An Android build packs textures another way and was not made, so what this saves on a phone is **not known**.
+
+| Build | Size on disk | Things packed | Data files | What is on trial |
+|---|---|---|---|---|
+| Release, before | 133.2 MB | 52.9 MB in 1,381 files | the same files as the development build | About 23 MB, of it the truck 21.4, ground 1.4, the rest 0.2 |
+| **Release, now** | **110.1 MB** | **29.8 MB in 1,256 files** | 30.0 MB | **Nothing** but the names of scripts |
+| Development build, now | 239.9 MB | 53.9 MB in 1,388 files | 54.2 MB | All of it, with 1.1 MB for the heights of the large map |
+
+- The biggest things left in a release: textures of the ground 14.8 MB, URP 6.0, interface 4.9, Unity's own start picture 2.7.
+- `DesktopBuild` looks for four names of trial content in the finished files and fails when a release has one, or a development build has none. [How it is left out](architecture-decisions.md#53-what-is-on-trial-is-packed-through-the-scene-of-a-development-build-not-through-resources).
 
 ## Known bottlenecks
 
@@ -166,6 +180,8 @@ where the graphics chip took 14.9 ms on average. The 20 minutes that were planne
 13.1 ms.
 
 **The physics on a phone, measured for the first time while driving:** a step takes 0.94 ms on average, 1.34 ms at the 95th of 100, 10.9 ms at worst.
+**Where a step spends it,** measured on a computer on 31 December 2026: a tenth is our own calculation, half is Unity's physics, the rest mostly rays and asking for the ground. On the routes a step takes 10 % less now and in mud half, to the bit the same
+drive. Not measured on a phone. [Part by part](plans/step-cost.md).
 
 ### The seven branches of sprint 01 together
 
@@ -193,6 +209,59 @@ So the branches cost 0.1 to 0.2 ms, the old buttons about 1.0 to 1.5, and the ne
 
 **New interface** (3 s each, about 60 frames a second everywhere): garbage standing, in pause and with no interface 1.18 KB a frame on average; driving with the new display 3.0 and 6.9 KB, with the old interface
 8.7 KB. The part above 1.18 comes in bursts from the driving display. Its own time on the main thread was not measured.
+
+### Test app 18, with new truck, forest and tyres
+
+30 December 2026, `f00a211`, development build, charging, surface 38 to 41 °C ([lines](results/2026-12-30-galaxy-s23-ultra-app-18.txt)). Both drives used the settings
+on the phone: **new truck, new forest and new tyres on.** The drives of 29 December had them off, so the difference is not one of the app alone, and which part costs how much is not measured.
+
+| | 29 December, all off | App 18, all three on |
+|---|---|---|
+| Mud and routes, resolution adapts | 60 a second, mostly at 85 % | **56 on average, 42 to 60, mostly at 65 %, the lowest** |
+| Graphics chip / main thread there | 12.7 / 9.3 ms | 16.1 / 10.8 ms |
+| Jobs for 10 minutes, resolution stuck at 85 % (a fault after "New game", solved since) | 60, once 56 (8 minutes) | **51 on average, 39 to 60 by the minute, 17 % of the pictures late** |
+| Graphics chip / main thread there | 12 to 15 / 8 to 9 ms | 18.2 / 11.8 ms |
+| Memory altogether (PSS) | 684 MB | 844 MB, level for 10 minutes |
+
+### Test app 19 on the same phone, two hours later
+
+The resolution now moves during ten minutes of jobs, between 65 and 85 %; before it stayed at 85 % after "New game". **60 pictures a second on average (58.7 to 60 by the minute), 0.7 % late, GPU 14.2 ms, main thread
+10.5 ms.** This is not a measure of the changes: Android ran the graphics chip at 401 to 615 MHz, with app 18 at 295. It shows what the same picture does when the phone allows more, and what that costs: 43.5 °C at the
+surface and heat level 2 after ten minutes, 40.7 °C and level 1 before. What the corrected light on the ground costs is therefore still open
+([log](results/2026-12-30-galaxy-s23-ultra-app-19.txt)).
+
+- **The 60 of the target is missed** with the three trials on. The graphics chip sets the speed: it stood at 295 MHz of 719 and was 90 to 93 % busy; the phone gave no more, with thermal status 0 and 1.
+- One physics step: 0.96 ms on average, within its budget. The game kept real time. The scripted drive is the same to the bit (`568420cd`).
+- The new driving display adds no garbage and about 70 draw calls while driving; its time was not measured.
+- One long picture in the drive over the routes, 133 ms. Saving causes none of its own above 33 ms.
+- **Not measured:** the same drives with the three off in this app, the sound's cost, unplugged, longer than 11 minutes, the end of the Sand Pit Climb.
+
+### The new look, drawn in another order
+
+30 December 2026, on a computer only (Intel UHD 730, 1600 x 738, MSAA with 2 samples, without glow), test `order`: ms a picture. In each run the mean of the three fastest of nine rounds by turns;
+here the mean of three runs with nothing else of ours beside them.
+
+| | Field | Forest road | Ridge | Forest | Canyon |
+|---|---|---|---|---|---|
+| Ground first (before) | 18.3 | 19.0 | 15.0 | 15.8 | 14.8 |
+| **Its depth first, its colour last (chosen)** | **17.1** | **17.4** | **14.7** | **15.8** | **14.8** |
+| Difference in the three runs | -5 to -7 % | -8 to -9 % | -1 to -2 % | -2 to +2 % | 0 % |
+
+- **The picture is the same.** At most 0.0016 % of the points differ by more than 2 of 255; with the same order drawn twice it is up to 0.0014 %.
+- **The ground last, without its depth first, is not enough:** the hills no longer hide the trees behind them. With today's look that cost 15 to 17 % more in the forest.
+- **Near trees before far ones gained nothing** and was taken out again.
+- **What the parts cost on this computer:** the new truck 0.6 to 1.2 ms, everything else up to 0.6 ms each. Today's trees cost up to 2 ms more than the new ones.
+- Today's look was not changed.
+
+**On the phone the gain is not proven.** Galaxy S23 Ultra, app 21, the same evening ([all lines](results/2026-12-30-galaxy-s23-ultra-app-21.txt)):
+
+| | |
+|---|---|
+| The picture | The same: at most 0.0002 % of the points differ |
+| Test `order`, ground first to chosen way, middle of nine rounds | Field -3 %, forest road -4 %, ridge +3 %, forest +1 %, canyon +9 %. Android moved the clock between 220 and 615 MHz meanwhile, so these differences say nothing |
+| The first six minutes of the same deliveries, app 19 to app 21 | 59.7 to 59.8 pictures a second; graphics time 14.0 to 13.9 ms, at a clock that was 5 % lower on average |
+
+It is not slower in play, and may do about 5 % less work, but work and clock hang together, so that is no proof either. It stays on trial. To know, both ways have to be drawn at one fixed clock, or by turns for much longer.
 
 ## Measured on a computer
 
@@ -251,6 +320,10 @@ The game's own `FixedUpdate` code took 0.17 to 0.18 ms a frame. This says little
 - **Nothing was changed in the game.** Two runs of each way differ by less than 2 %. Clock 295 MHz on the ridge, 220 in the forest; where a way needed a higher clock, its
   cycles look a little dearer than they are.
 
+**Crumbs of ruts, 31 December 2026 (compared on a computer).** The ground shader read two pictures for the crumbs at the edge of a rut for every pixel, in every build. Now it reads them only while ruts are switched on;
+what that saves was not measured on a phone. Six pictures of 1600 x 720 against the shader before: with ruts, on earth and on sand, the same to the bit. Without ruts 6 and 12 of 1,152,000 pixels differ, by 1 or 2 of 255 steps:
+rounding, not to be seen, but not the same to the bit. A branch for each pixel, with given derivatives, would also save the far ground while ruts are on; it changed up to 608 pixels, by up to 128 steps, and was taken out.
+
 ## What fills the memory
 
 29 December 2026, **Galaxy S23 Ultra**, development build of phase 1.4 with the memory check, truck standing, picture 1968 x 918
@@ -277,6 +350,37 @@ The game's own `FixedUpdate` code took 0.17 to 0.18 ms a frame. This says little
 - **22 MB of the models are held a second time** so that scripts can read them. The mud needs it, because it changes. Whether the others do is to be checked before
   anything is switched off.
 - **The content is small.** Textures and models take 70 MB; the vertical slice will multiply that. That is why the limits above come first.
+
+**Heights of the land, 31 December 2026 (measured on a computer, `interface-trials`).** Each of the 270 pieces kept a second copy of its corners and squares for the tyres on trial, in every build: 5.2 MB and a list of
+squares for each. Now a piece copies only its heights, 2.9 KB, and only when such a tyre comes there: 0 bytes in a release and with today's tyres, 0.8 MB if all were asked.
+
+### Limits for each kind
+
+**Proposed, and waiting for the owner's yes,** as a share of the [budget](roadmap.md#12-budgets-on-phones). The part `memory` drives all roads of both maps twice with everything on trial, stops at ten places in each round, and
+shares out what the world holds among these kinds: pictures and shapes by their names, our own lists and arrays by going through them. It fails, and names the three largest things, when a kind is above its limit; when the second round holds over
+2 % more than the first; and when squares of the large map that were left are still there.
+
+MB, **measured in the editor on a computer, 31 December 2026**, the fullest of twenty stops. The editor counts most pictures about twice, and packs them another way than a phone, so the limits for the computer only notice what is new.
+**On a phone nothing was measured yet.**
+
+| Kind | Usual map | Large map | Limit, computer | Limit, flagship phone |
+|---|---|---|---|---|
+| Squares of ground | 16.2 | 1.8 | 25 | 25 |
+| Heights, roads, picture of the map | 2.2 | 12.7 | 25 | 10 |
+| Textures of the ground | 32.2 | 20.0 | 50 | 90 |
+| Trees, rocks, plants | 44.2 | 15.8 | 65 | 120 |
+| Places | 22.9 | 2.0 | 35 | 60 |
+| Ruts and mud | 29.9 | 18.1 | 32 | 25 |
+| Far picture | with the squares | 2.7 | 5 | 10 |
+| Nobody knows | 1.2 | 1.0 | 3 | 5 |
+| **The world, mean of ten stops, first and second round** | 148.0, 148.1 | 72.9, 73.6 | | 350 with 10 of room |
+
+- **Heights and roads take less since the afternoon of that day** (before: 3.0 and 16.8), **ruts more from the start** (before: 28.7 and 13.5): the room for all pieces that may lie open, 4.2 MB, is there [as soon as ruts are switched on](plans/route-ruts.md#no-garbage-while-driving)
+  and no longer grows while driving. On the usual map that kind is now close to its limit for the computer.
+- **"Nobody knows" is there on purpose:** something new with a name the test has not heard of lands there and is soon too much.
+- The new truck takes 46 MB in the editor, and the picture on the screen, the pages and the sky are counted but have no limit here: they are not part of the world.
+- **The large map keeps to its share on a phone** for heights, roads and picture: about 7.4 of 10 MB (worked out: 5.8 for the picture; measured on a computer: 1.6 for heights and the index of roads, 5.8 before 31 December). The picture is still [not packed](technical-debt.md), D46.
+- Kinds are only known in development builds. A release is watched as a whole, with `tools/phone-check.sh memory` and `grow`.
 
 ### Where the growth comes from
 

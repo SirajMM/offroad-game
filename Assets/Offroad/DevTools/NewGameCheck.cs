@@ -20,10 +20,12 @@ namespace Offroad
         {
             Object.DontDestroyOnLoad(check.gameObject);
             var pipeline = (UniversalRenderPipelineAsset)GraphicsSettings.currentRenderPipeline;
-            (float scale, int smoothing, float shadows) = (pipeline.renderScale, pipeline.msaaSampleCount, pipeline.shadowDistance);
+            (float scale, int smoothing, float shadows, int points) = (pipeline.renderScale, pipeline.msaaSampleCount, pipeline.shadowDistance, pipeline.mainLightShadowmapResolution);
             bool phone = Application.isMobilePlatform;
             while (!WarmUp.Done) yield return null;
             PhoneQuality made = phone ? null : PhoneQuality.Make();
+            yield return null; // it sets the picture level when it starts
+            float detail = QualitySettings.lodBias;
             for (int n = 0; n < 2; n++)
             {
                 string when = n == 0 ? "after loading" : "after loading again";
@@ -38,6 +40,7 @@ namespace Offroad
                 int parts = Object.FindObjectsByType<PhoneQuality>(FindObjectsSortMode.None).Length;
                 check.Report($"{when} one part looks after the resolution", parts == 1, $"{parts}");
                 check.Report($"{when} the resolution is what it was", PhoneQuality.Scale == before, $"{before:0.00}, {PhoneQuality.Scale:0.00}");
+                check.Report($"{when} detailed trees are seen as far as before", QualitySettings.lodBias == detail, $"{detail:0.00}, {QualitySettings.lodBias:0.00}");
                 Time.timeScale = 1f;
                 float start = Time.realtimeSinceStartup;
                 while (PhoneQuality.Scale >= before && Time.realtimeSinceStartup - start < Longest)
@@ -51,7 +54,7 @@ namespace Offroad
             }
             if (made == null) yield break;
             Object.Destroy(made.gameObject);
-            (pipeline.renderScale, pipeline.msaaSampleCount, pipeline.shadowDistance) = (scale, smoothing, shadows);
+            (pipeline.renderScale, pipeline.msaaSampleCount, pipeline.shadowDistance, pipeline.mainLightShadowmapResolution) = (scale, smoothing, shadows, points);
         }
 
         private static int Flying()

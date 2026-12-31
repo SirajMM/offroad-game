@@ -14,7 +14,7 @@ namespace Offroad
     /// <summary>
     /// The new interface: opens every page, presses its buttons with made-up fingers and looks whether what they say comes true. All on
     /// a saved game and on settings of its own. "interface-pages" is about map, jobs, routes, truck setup and receipt; "interface-look" only takes the pictures
-    /// ("interface-look-pages" those of these pages alone); "interface-cost" measures on the real screen, for
+    /// ("interface-look-pages" those of these pages alone); "interface-release" that no trial acts in a release; "interface-trials" what trials leave behind, hold and refuse; "interface-whole" is one delivery from the menu to the receipt; "interface-cost" measures on the real screen, for
     /// a development build.
     /// </summary>
     internal partial class InterfaceCheck
@@ -53,6 +53,29 @@ namespace Offroad
                 yield return Cost();
             }
             else if (part == "pages") yield return NewPages();
+            else if (part == "whole") yield return Whole();
+            else if (part == "places") yield return PlacesOfButtons();
+            else if (part == "slice") yield return Slice();
+            else if (part == "settings") yield return SettingsWhole();
+            else if (part == "release") yield return AsReleased();
+            else if (part == "trials") yield return TrialsLeaveNothing();
+            else if (part == "steer") yield return ThreeWaysToSteer();
+            else if (part.StartsWith("view")) yield return MenuViews(part);
+            else if (part == "big-map") yield return BigMap();
+            else if (part == "big-map-garbage") yield return BigMapGarbage();
+            else if (part == "driving")
+            {
+                yield return Load();
+                yield return Use(_width, _height, _edge);
+                yield return Tap(Texts.NewGame);
+                yield return Switches();
+                yield return Layout();
+            }
+            else if (part == "trailer") yield return WithTrailer();
+            else if (part == "trailer-job") yield return TrailerJob();
+            else if (part == "trailer-sign") yield return TrailerSigns();
+            else if (part == "stuck-sign") yield return StuckSigns();
+            else if (part == "garage") yield return WithGarage();
             else if (part == "look-pages") yield return PagePictures();
             else if (part != "look")
             {
@@ -114,7 +137,24 @@ namespace Offroad
             return RectTransformUtility.WorldToScreenPoint(_screen.Pages, piece.TransformPoint(new Vector3(Mathf.LerpUnclamped(r.xMin, r.xMax, x), Mathf.LerpUnclamped(r.yMin, r.yMax, y))));
         }
 
-        private Press Button(string name) => Object.FindObjectsByType<Press>(FindObjectsSortMode.None).FirstOrDefault(p => p.name == name);
+        // A page that fades away still has its buttons for some frames, but takes no finger: several pages have a "Back".
+        private Press Button(string name) => Object.FindObjectsByType<Press>(FindObjectsSortMode.None).FirstOrDefault(p => p.name == name && !Fades(p));
+
+        private static bool Fades(Press press)
+        {
+            var page = press.GetComponentInParent<CanvasGroup>();
+            return page != null && !page.blocksRaycasts;
+        }
+
+        /// <summary>What a finger in the middle of this button meets first.</summary>
+        private string Touched(Press press)
+        {
+            if (press == null) return "no button";
+            var hits = new List<UnityEngine.EventSystems.RaycastResult>();
+            var events = UnityEngine.EventSystems.EventSystem.current;
+            events.RaycastAll(new UnityEngine.EventSystems.PointerEventData(events) { position = At(press.Rect) }, hits);
+            return hits.Count == 0 ? "nothing" : hits[0].gameObject.name;
+        }
 
         private IEnumerator Tap(RectTransform piece)
         {
@@ -131,6 +171,8 @@ namespace Offroad
         {
             Press press = Button(name);
             if (press == null) { _check.Report("there is a button " + name, false, ""); yield break; }
+            if (_screens != null && _screens.Now == Shown.Settings) // a line or a group further down
+                foreach (ScrollList list in new[] { _screens.SettingsPage.List, _screens.SettingsPage.Names }) if (press.transform.IsChildOf(list.View)) yield return Reach(list, press.Rect);
             yield return Tap(press.Rect);
         }
 

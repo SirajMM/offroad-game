@@ -29,16 +29,18 @@ namespace Offroad
                 string values = null, described = null;
                 void Loaded(Scene scene, LoadSceneMode mode)
                 {
-                    var truck = UnityEngine.Object.FindFirstObjectByType<TruckController>();
+                    var truck = PlayersTruck.Find();
                     values = Values(truck);
                     described = Values(UnityEngine.Object.FindFirstObjectByType<TestTrack>().vehicle.Copy());
                     UnityEngine.Object.FindFirstObjectByType<TruckInput>().enabled = false;
                     driver = truck.gameObject.AddComponent<TraceDriver>();
+                    if (CheckMode.Breaking) truck.gameObject.AddComponent<Mender>();
                 }
                 SceneManager.sceneLoaded += Loaded;
                 yield return SceneManager.LoadSceneAsync(SceneManager.GetActiveScene().buildIndex);
                 SceneManager.sceneLoaded -= Loaded;
                 while (!driver.Done) yield return null;
+                if (CheckMode.Breaking) check.Report("it could break all the way, and was mended before each step", driver.GetComponent<Mender>().Mended > 0, driver.GetComponent<TruckController>().Damage?.InWords());
                 string trace = driver.Text.ToString();
                 if (n == 0)
                 {
@@ -135,6 +137,27 @@ namespace Offroad
                 case Array list: for (int i = 0; i < list.Length; i++) Add(text, $"{name}[{i}]", list.GetValue(i)); return;
             }
             foreach (FieldInfo field in value.GetType().GetFields(BindingFlags.Public | BindingFlags.Instance)) Add(text, name + "." + field.Name, field.GetValue(value));
+        }
+    }
+
+    /// <summary>
+    /// The scripted drive runs into something at 28 km/h, which breaks the engine. Mended before each step the truck has to drive as if it could not break. So this shows that the damage which is switched on, and
+    /// feels everything, changes no bit by itself.
+    /// </summary>
+    [DefaultExecutionOrder(-5)] // after the blows were felt, before the truck's step
+    internal class Mender : MonoBehaviour
+    {
+        /// <summary>How often something was broken.</summary>
+        public int Mended { get; private set; }
+        private TruckController _truck;
+
+        private void Awake() => _truck = GetComponent<TruckController>();
+
+        private void FixedUpdate()
+        {
+            if (_truck.Damage == null || _truck.Damage.Harm.Whole) return;
+            Mended++;
+            _truck.Damage.Repair();
         }
     }
 

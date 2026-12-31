@@ -1,0 +1,150 @@
+# 30 December 2026, 13:46 to 14:02: test app 19 (b3c040f, development build) on a Galaxy S23 Ultra, Vulkan, charging over USB.
+# Same settings and saved place as with app 18: new truck, new forest and new tyres on. "phone" was ended by us after 185 s, on purpose, so it has no result line.
+# NOT a like for like comparison with app 18: Android ran the graphics chip at 295 MHz then, and at 401 to 615 MHz now. Why is not known. The higher speed is not a gain of this version.
+# Clock, two readings a second: "phone" 615 MHz 59 %, 550 MHz 41 %; "play10" 475 MHz 36 %, 615 MHz 29 %, 550 MHz 28 %, 401 MHz 7 %.
+# "glints" failed: 5 to 7 points in 3 of 96 pictures were not a number. Only on this phone. Changed after this run (Along in TrialLight.hlsl) and run again at 15:21 as test app 20 (14f8735): 4 of 4, 0 points. That part stands at the end.
+
+== newgame
+13:46:19 newgame: thermal status 0, skin 36.3, battery 91% 32.8 C charging, memory 53 MB
+13:46:21 state: thermal status 0, skin 36.3, battery 91% 32.8 C charging, memory 313 MB
+DRIVECHECK PASS after loading nothing hangs in the air [2 while everything was drawn once, 0 afterwards]
+DRIVECHECK PASS after loading one part looks after the resolution [1]
+DRIVECHECK PASS after loading the resolution is what it was [0.85, 0.85]
+DRIVECHECK PASS after loading detailed trees are seen as far as before [1.00, 1.00]
+DRIVECHECK PASS after loading slow pictures lower the resolution [0.85 to 0.75 in 7.2 s]
+DRIVECHECK PASS after loading again nothing hangs in the air [2 while everything was drawn once, 0 afterwards]
+DRIVECHECK PASS after loading again one part looks after the resolution [1]
+DRIVECHECK PASS after loading again the resolution is what it was [0.75, 0.75]
+DRIVECHECK PASS after loading again detailed trees are seen as far as before [1.00, 1.00]
+DRIVECHECK PASS after loading again slow pictures lower the resolution [0.75 to 0.65 in 7.1 s]
+DRIVECHECK PASSED
+13:46:43 end: thermal status 0, skin 36.8, battery 91% 33 C charging, memory 737 MB
+
+== glints
+13:46:44 glints: thermal status 0, skin 36.8, battery 91% 33 C charging, memory 29 MB
+13:46:46 state: thermal status 0, skin 37.0, battery 91% 33.2 C charging, memory 313 MB
+DRIVECHECK PASS no point is far too bright: nothing new, no truck [0 points in 0 of 96 pictures, brightest 2.2;]
+DRIVECHECK PASS no point is far too bright: the new truck [0 points in 0 of 96 pictures, brightest 8.0;]
+13:47:17 state: thermal status 0, skin 37.0, battery 91% 33.4 C charging, memory 822 MB
+DRIVECHECK FAIL no point is far too bright: the new land, no truck [7 points in 3 of 96 pictures, brightest 340282300000000000000000000000000000000.0; 0/20:45,370=NaN 0/20:46,370=NaN 1/3:991,326=NaN 1/3:992,326=NaN 1/3:993,326=NaN 1/8:398,536=NaN 1/8:399,536=NaN]
+DRIVECHECK FAIL no point is far too bright: everything new [5 points in 3 of 96 pictures, brightest 340282300000000000000000000000000000000.0; 0/20:45,370=NaN 0/20:46,370=NaN 1/3:979,326=NaN 1/3:980,326=NaN 1/7:519,505=NaN]
+DRIVECHECK FAILED
+13:47:30 end: thermal status 0, skin 37.0, battery 91% 33.4 C charging, memory 800 MB
+
+== vehicle
+13:47:31 vehicle: thermal status 0, skin 37.0, battery 91% 33.4 C charging, memory 30 MB
+13:47:34 state: thermal status 0, skin 37.0, battery 91% 33.4 C charging, memory 310 MB
+DRIVECHECK PASS the values of the truck are written down [125 values]
+DRIVECHECK PASS the truck has every value of its description []
+DRIVECHECK PASS every surface in the scene says what it is [261 surfaces, 0 without]
+DRIVECHECK PASS the drive covers ground [110.0 m, last 40 s: -2.495 0.699 16.767, 0.002 m/s, all steps 568420cd]
+DRIVECHECK PASS the same drive gives the same bits again [40 s: -2.495 0.699 16.767, 0.002 m/s, all steps 568420cd]
+DRIVECHECK PASSED
+13:47:55 end: thermal status 0, skin 37.5, battery 91% 33.6 C charging, memory 781 MB
+
+== phone
+13:47:56 phone: thermal status 0, skin 37.5, battery 91% 33.6 C charging, memory 31 MB
+13:47:59 state: thermal status 0, skin 37.5, battery 91% 33.7 C charging, memory 313 MB
+DRIVECHECK phone samsung SM-S918B, Adreno (TM) 740, Vulkan, 11044 MB, screen 2316x1080
+DRIVECHECK ready 4.7 s after the start
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 10.2 ms, GPU 16.2 ms, scale 0.85, at 0 -7, 5 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 10.2 ms, GPU 15.7 ms, scale 0.85, at 0 7, 5 km/h
+13:48:29 state: thermal status 0, skin 38.1, battery 91% 34.1 C charging, memory 783 MB
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 10.2 ms, GPU 15.7 ms, scale 0.85, at 0 19, 5 km/h
+DRIVECHECK mud driven, at z 22
+DRIVECHECK meter mud: 32 s, 60.0 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.9, 99 % 16.8, late 0.00 % | main thread ms: mean 10.3, median 10.1, 95 % 14.2, worst 23.3 | GPU ms: mean 15.9, median 15.9, 95 % 16.8, worst 18.5
+DRIVECHECK meter mud, physics: a step ms: mean 0.968, median 0.942, 95 % 1.557, worst 2.953 | a frame ms: mean 1.61, median 1.57, 95 % 2.82, worst 4.42 | steps a frame: mean 1.67, most 2 | game time 100.02 % of real time
+DRIVECHECK meter mud, memory: garbage KB a frame: mean 5.6, median 4.1, 95 % 13.7, worst 68.1 | 5 collections | 156 MB used by Unity, 43 MB by scripts | 0 saves, frames with one ms: not measured
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 10.6 ms, GPU 14.3 ms, scale 0.85, at 39 221, 9 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.8 ms, GPU 14.1 ms, scale 0.85, at 26 240, 10 km/h
+13:48:59 state: thermal status 0, skin 39.0, battery 91% 34.6 C charging, memory 797 MB
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.6 ms, GPU 13.7 ms, scale 0.85, at 0 249, 11 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.9 ms, GPU 13.4 ms, scale 0.85, at -31 250, 12 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 10.0 ms, GPU 13.6 ms, scale 0.85, at -64 252, 13 km/h
+13:49:30 state: thermal status 0, skin 39.5, battery 91% 35 C charging, memory 798 MB
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 10.0 ms, GPU 13.8 ms, scale 0.85, at -99 259, 12 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.9 ms, GPU 13.9 ms, scale 0.85, at -128 269, 11 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.8 ms, GPU 13.7 ms, scale 0.85, at -149 288, 9 km/h
+13:50:00 state: thermal status 0, skin 39.8, battery 90% 35.3 C charging, memory 798 MB
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 10.0 ms, GPU 13.7 ms, scale 0.85, at -148 309, 9 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 9.9 ms, GPU 13.7 ms, scale 0.85, at -129 322, 10 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 10.6 ms, GPU 14.8 ms, scale 0.85, at -101 320, 11 km/h
+13:50:31 state: thermal status 1, skin 40.3, battery 90% 35.7 C charging, memory 798 MB
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 10.5 ms, GPU 14.5 ms, scale 0.85, at -70 309, 12 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 10.5 ms, GPU 13.4 ms, scale 0.85, at -37 304, 13 km/h
+DRIVECHECK frames 60 a second, 95 % within 16.7 ms, worst 17 ms, main thread 10.3 ms, GPU 12.9 ms, scale 0.85, at -2 304, 13 km/h
+13:51:01 state: thermal status 1, skin 40.7, battery 90% 36.1 C charging, memory 799 MB
+13:51:02 end: thermal status 1, skin 40.7, battery 90% 36.1 C charging, memory 799 MB
+
+== play10
+13:51:04 play10: thermal status 1, skin 40.7, battery 90% 36.1 C charging, memory 53 MB
+13:51:06 state: thermal status 1, skin 40.8, battery 90% 36.1 C charging, memory 312 MB
+13:51:37 state: thermal status 1, skin 41.0, battery 90% 36.4 C charging, memory 832 MB
+13:52:07 state: thermal status 1, skin 41.4, battery 90% 36.7 C charging, memory 838 MB
+DRIVECHECK meter minute 1: 60 s, 60.0 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 17.0, 99 % 16.7, late 0.00 % | main thread ms: mean 10.4, median 10.4, 95 % 13.2, worst 27.0 | GPU ms: mean 13.9, median 13.8, 95 % 15.2, worst 17.0
+DRIVECHECK meter minute 1, physics: a step ms: mean 0.889, median 0.892, 95 % 1.261, worst 3.479 | a frame ms: mean 1.48, median 1.47, 95 % 2.24, worst 3.95 | steps a frame: mean 1.67, most 2 | game time 100.00 % of real time
+DRIVECHECK meter minute 1, memory: garbage KB a frame: mean 9.3, median 9.6, 95 % 17.6, worst 73.7 | 13 collections | 158 MB used by Unity, 48 MB by scripts | 3 saves, frames with one ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7
+DRIVECHECK PASS job 1 Food and tools for the loggers [234 of 241 m in 69 s of 90, cargo 100 % whole, strain 0.94, tilt 10, slow 0 s, paid 440]
+13:52:37 state: thermal status 1, skin 41.9, battery 90% 37.1 C charging, memory 845 MB
+13:53:08 state: thermal status 2, skin 42.4, battery 90% 37.4 C charging, memory 828 MB
+DRIVECHECK meter minute 2: 60 s, 59.1 frames a second, scale 0.65 | frame ms: mean 16.9, median 16.7, 95 % 16.7, worst 33.5, 99 % 33.3, late 1.61 % | main thread ms: mean 10.7, median 10.5, 95 % 13.9, worst 26.6 | GPU ms: mean 15.5, median 15.4, 95 % 17.8, worst 19.9
+DRIVECHECK meter minute 2, physics: a step ms: mean 0.974, median 0.962, 95 % 1.477, worst 6.936 | a frame ms: mean 1.65, median 1.60, 95 % 2.66, worst 11.14 | steps a frame: mean 1.69, most 4 | game time 100.02 % of real time
+DRIVECHECK meter minute 2, memory: garbage KB a frame: mean 9.6, median 10.2, 95 % 17.9, worst 77.0 | 12 collections | 159 MB used by Unity, 43 MB by scripts | 5 saves, frames with one ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7
+13:53:38 state: thermal status 2, skin 42.6, battery 89% 37.8 C charging, memory 829 MB
+DRIVECHECK PASS job 2 Logs for the depot [234 of 241 m in 66 s of 90, cargo 100 % whole, strain 0.86, tilt 10, slow 0 s, paid 460]
+13:54:09 state: thermal status 2, skin 42.5, battery 89% 38 C charging, memory 840 MB
+DRIVECHECK meter minute 3: 60 s, 59.2 frames a second, scale 0.85 | frame ms: mean 16.9, median 16.7, 95 % 16.7, worst 33.3, 99 % 33.3, late 1.29 % | main thread ms: mean 10.7, median 10.6, 95 % 13.7, worst 20.2 | GPU ms: mean 14.1, median 13.5, 95 % 17.6, worst 20.2
+DRIVECHECK meter minute 3, physics: a step ms: mean 0.803, median 0.811, 95 % 1.146, worst 2.466 | a frame ms: mean 1.35, median 1.37, 95 % 1.99, worst 4.15 | steps a frame: mean 1.69, most 4 | game time 100.02 % of real time
+DRIVECHECK meter minute 3, memory: garbage KB a frame: mean 8.8, median 7.3, 95 % 18.9, worst 77.4 | 12 collections | 158 MB used by Unity, 44 MB by scripts | 4 saves, frames with one ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7
+13:54:39 state: thermal status 2, skin 42.6, battery 89% 38.1 C charging, memory 851 MB
+13:55:09 state: thermal status 2, skin 42.8, battery 89% 38.4 C charging, memory 850 MB
+DRIVECHECK meter minute 4: 60 s, 60.0 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.9, 99 % 16.7, late 0.00 % | main thread ms: mean 10.5, median 10.5, 95 % 13.4, worst 18.4 | GPU ms: mean 13.6, median 13.7, 95 % 14.7, worst 16.3
+DRIVECHECK meter minute 4, physics: a step ms: mean 0.844, median 0.846, 95 % 1.215, worst 2.628 | a frame ms: mean 1.41, median 1.38, 95 % 2.18, worst 3.38 | steps a frame: mean 1.67, most 2 | game time 100.01 % of real time
+DRIVECHECK meter minute 4, memory: garbage KB a frame: mean 9.3, median 8.5, 95 % 17.4, worst 45.5 | 12 collections | 159 MB used by Unity, 42 MB by scripts | 2 saves, frames with one ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7
+13:55:40 state: thermal status 2, skin 43.0, battery 89% 38.6 C charging, memory 850 MB
+13:56:10 state: thermal status 2, skin 43.1, battery 89% 38.8 C charging, memory 847 MB
+DRIVECHECK meter minute 5: 60 s, 60.0 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.9, 99 % 16.8, late 0.00 % | main thread ms: mean 10.1, median 10.3, 95 % 12.3, worst 18.4 | GPU ms: mean 13.6, median 13.4, 95 % 14.5, worst 17.4
+DRIVECHECK meter minute 5, physics: a step ms: mean 1.037, median 1.068, 95 % 1.375, worst 2.682 | a frame ms: mean 1.73, median 1.80, 95 % 2.50, worst 4.00 | steps a frame: mean 1.67, most 2 | game time 100.01 % of real time
+DRIVECHECK meter minute 5, memory: garbage KB a frame: mean 6.4, median 6.0, 95 % 9.3, worst 38.3 | 9 collections | 158 MB used by Unity, 43 MB by scripts | 2 saves, frames with one ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7
+13:56:41 state: thermal status 2, skin 43.0, battery 89% 38.9 C charging, memory 848 MB
+13:57:11 state: thermal status 2, skin 42.9, battery 88% 39 C charging, memory 849 MB
+DRIVECHECK meter minute 6: 60 s, 60.0 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.9, 99 % 16.8, late 0.00 % | main thread ms: mean 10.1, median 10.2, 95 % 12.2, worst 21.2 | GPU ms: mean 13.2, median 13.1, 95 % 14.3, worst 16.4
+DRIVECHECK meter minute 6, physics: a step ms: mean 1.045, median 1.069, 95 % 1.393, worst 3.902 | a frame ms: mean 1.74, median 1.84, 95 % 2.48, worst 5.93 | steps a frame: mean 1.67, most 2 | game time 100.03 % of real time
+DRIVECHECK meter minute 6, memory: garbage KB a frame: mean 6.6, median 6.0, 95 % 10.6, worst 27.0 | 9 collections | 158 MB used by Unity, 44 MB by scripts | 2 saves, frames with one ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7
+DRIVECHECK PASS job 3 Fuel for the drill site [415 of 422 m in 195 s of 220, cargo 100 % whole, strain 0.93, tilt 18, slow 1 s, paid 680]
+13:57:41 state: thermal status 2, skin 42.8, battery 88% 39.1 C charging, memory 851 MB
+13:58:12 state: thermal status 2, skin 42.9, battery 88% 39.2 C charging, memory 851 MB
+DRIVECHECK meter minute 7: 60 s, 60.0 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.9, 99 % 16.8, late 0.00 % | main thread ms: mean 10.5, median 10.5, 95 % 12.7, worst 22.4 | GPU ms: mean 13.3, median 13.2, 95 % 14.3, worst 18.4
+DRIVECHECK meter minute 7, physics: a step ms: mean 0.967, median 0.976, 95 % 1.374, worst 2.723 | a frame ms: mean 1.61, median 1.62, 95 % 2.45, worst 3.54 | steps a frame: mean 1.67, most 2 | game time 100.00 % of real time
+DRIVECHECK meter minute 7, memory: garbage KB a frame: mean 8.2, median 6.0, 95 % 14.1, worst 222.2 | 11 collections | 159 MB used by Unity, 42 MB by scripts | 4 saves, frames with one ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7
+13:58:42 state: thermal status 2, skin 43.2, battery 88% 39.3 C charging, memory 851 MB
+DRIVECHECK PASS job 4 Stone from the quarry [235 of 242 m in 91 s of 100, cargo 100 % whole, strain 0.77, tilt 10, slow 0 s, paid 590]
+13:59:13 state: thermal status 2, skin 43.3, battery 88% 39.5 C charging, memory 852 MB
+DRIVECHECK meter minute 8: 60 s, 60.0 frames a second, scale 0.85 | frame ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.9, 99 % 16.7, late 0.00 % | main thread ms: mean 10.4, median 10.4, 95 % 13.1, worst 18.7 | GPU ms: mean 13.8, median 13.6, 95 % 15.4, worst 17.2
+DRIVECHECK meter minute 8, physics: a step ms: mean 0.852, median 0.855, 95 % 1.211, worst 3.919 | a frame ms: mean 1.42, median 1.43, 95 % 2.13, worst 4.89 | steps a frame: mean 1.67, most 2 | game time 100.02 % of real time
+DRIVECHECK meter minute 8, memory: garbage KB a frame: mean 7.9, median 5.8, 95 % 16.0, worst 76.2 | 10 collections | 159 MB used by Unity, 42 MB by scripts | 4 saves, frames with one ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7
+13:59:43 state: thermal status 2, skin 43.3, battery 88% 39.6 C charging, memory 841 MB
+DRIVECHECK meter minute 9: 60 s, 59.1 frames a second, scale 0.85 | frame ms: mean 16.9, median 16.7, 95 % 16.7, worst 50.1, 99 % 33.3, late 1.52 % | main thread ms: mean 10.9, median 10.7, 95 % 13.8, worst 21.0 | GPU ms: mean 15.2, median 15.0, 95 % 18.0, worst 21.9
+DRIVECHECK meter minute 9, physics: a step ms: mean 0.802, median 0.791, 95 % 1.179, worst 2.941 | a frame ms: mean 1.36, median 1.34, 95 % 2.04, worst 4.14 | steps a frame: mean 1.69, most 5 | game time 100.02 % of real time
+DRIVECHECK meter minute 9, memory: garbage KB a frame: mean 9.2, median 6.0, 95 % 18.1, worst 41.9 | 12 collections | 159 MB used by Unity, 43 MB by scripts | 2 saves, frames with one ms: mean 16.6, median 16.6, 95 % 16.7, worst 16.7
+14:00:14 state: thermal status 2, skin 43.3, battery 88% 39.7 C charging, memory 853 MB
+14:00:44 state: thermal status 2, skin 43.4, battery 88% 39.8 C charging, memory 853 MB
+DRIVECHECK meter minute 10: 60 s, 58.7 frames a second, scale 0.75 | frame ms: mean 17.0, median 16.7, 95 % 16.7, worst 33.4, 99 % 33.3, late 2.16 % | main thread ms: mean 10.7, median 10.7, 95 % 13.6, worst 20.8 | GPU ms: mean 16.0, median 15.6, 95 % 18.3, worst 20.2
+DRIVECHECK meter minute 10, physics: a step ms: mean 0.953, median 0.944, 95 % 1.379, worst 4.036 | a frame ms: mean 1.62, median 1.56, 95 % 2.42, worst 5.12 | steps a frame: mean 1.70, most 4 | game time 100.00 % of real time
+DRIVECHECK meter minute 10, memory: garbage KB a frame: mean 9.1, median 8.5, 95 % 16.3, worst 49.9 | 12 collections | 159 MB used by Unity, 44 MB by scripts | 2 saves, frames with one ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7
+14:01:14 state: thermal status 2, skin 43.5, battery 87% 39.9 C charging, memory 841 MB
+14:01:45 state: thermal status 2, skin 43.5, battery 87% 40 C charging, memory 842 MB
+DRIVECHECK PASS job 5 Radio parts for the ridge [699 of 706 m in 167 s of 200, cargo 100 % whole, strain 0.92, tilt 10, slow 0 s, paid 660]
+DRIVECHECK meter whole drive: 657 s, 59.6 frames a second, scale 0.75 | frame ms: mean 16.8, median 16.7, 95 % 16.7, worst 50.1, 99 % 16.8, late 0.72 % | main thread ms: mean 10.5, median 10.5, 95 % 13.3, worst 27.0 | GPU ms: mean 14.2, median 13.9, 95 % 17.1, worst 21.9
+DRIVECHECK meter whole drive, physics: a step ms: mean 0.929, median 0.931, 95 % 1.342, worst 7.320 | a frame ms: mean 1.56, median 1.52, 95 % 2.42, worst 11.15 | steps a frame: mean 1.68, most 5 | game time 100.00 % of real time
+DRIVECHECK meter whole drive, memory: garbage KB a frame: mean 8.5, median 6.0, 95 % 16.2, worst 516.8 | 121 collections | 159 MB used by Unity, 44 MB by scripts | 33 saves, frames with one ms: mean 16.7, median 16.7, 95 % 16.7, worst 16.7
+DRIVECHECK play 34 saves, money 2830
+DRIVECHECK PASSED
+14:02:12 end: thermal status 2, skin 43.4, battery 87% 40.1 C charging, memory 841 MB
+
+== glints, test app 20, the same phone, 15:21
+DRIVECHECK PASS no point is far too bright: nothing new, no truck [0 points in 0 of 96 pictures, brightest 2.2;]
+DRIVECHECK PASS no point is far too bright: the new truck [0 points in 0 of 96 pictures, brightest 8.0;]
+DRIVECHECK PASS no point is far too bright: the new land, no truck [0 points in 0 of 96 pictures, brightest 2.2;]
+DRIVECHECK PASS no point is far too bright: everything new [0 points in 0 of 96 pictures, brightest 8.0;]
+DRIVECHECK PASSED

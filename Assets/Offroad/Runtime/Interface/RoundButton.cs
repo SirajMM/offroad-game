@@ -14,10 +14,12 @@ namespace Offroad
 
         public readonly Press Press;
 
-        public RoundButton(Transform parent, Shape shape, string word, Color lit)
+        /// <param name="turned">How far the sign is turned to the left, degrees.</param>
+        public RoundButton(Transform parent, Shape shape, string word, Color lit, float turned = 0f)
         {
             Press = Press.Make(parent, word, PressLook.Lamp(lit), true);
             _icon = Ui.Draw(Press.transform, shape, Look.Text);
+            _icon.rectTransform.localEulerAngles = new Vector3(0f, 0f, turned);
             _plate = Ui.Draw(parent, Shape.Panel, Look.Panel, word + " plate");
             _word = Ui.Head(_plate.transform, word, 11f, Look.Text, TextAlignmentOptions.Capline);
             _word.characterSpacing = 4f;
@@ -33,7 +35,7 @@ namespace Offroad
             Ui.Round(Press.Face, size * 0.5f);
             Ui.Round(Press.Edge, size * 0.5f);
             float icon = size * 0.5f;
-            Ui.At(_icon, (size - icon) * 0.5f, (size - icon) * 0.5f, icon, icon);
+            Ui.Middle(_icon.rectTransform, size * 0.5f, size * 0.5f, icon, icon);
             _word.fontSize = 11f * text;
             float wide = _word.GetPreferredValues(_word.text).x + 10f;
             Ui.At(_plate, x + (size - wide) * 0.5f, y + size + 3f, wide, Word * text);
@@ -45,6 +47,8 @@ namespace Offroad
             _word.text = word;
             Arrange(Press.Rect.anchoredPosition.x, -Press.Rect.anchoredPosition.y, Press.Rect.sizeDelta.x, text);
         }
+
+        public void Draw(Shape shape) => _icon.sprite = Look.Of(shape);
 
         public bool Shown
         {

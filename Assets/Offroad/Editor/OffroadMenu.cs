@@ -27,7 +27,9 @@ namespace Offroad.EditorTools
             track.vehicle = AssetDatabase.LoadAssetAtPath<Vehicle>(VehiclePath);
             track.cargo = AssetDatabase.LoadAssetAtPath<CargoTypes>(ContentFolder + "/Cargo.asset");
             track.work = AssetDatabase.LoadAssetAtPath<Work>(ContentFolder + "/Work.asset");
+            track.largeWork = AssetDatabase.LoadAssetAtPath<Work>(ContentFolder + "/WorkLarge.asset");
             track.grounds = AssetDatabase.LoadAssetAtPath<GroundTypes>(ContentFolder + "/Grounds.asset");
+            track.parts = AssetDatabase.LoadAssetAtPath<TruckParts>(ContentFolder + "/Parts.asset");
             OffroadLook.LightScene();
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };

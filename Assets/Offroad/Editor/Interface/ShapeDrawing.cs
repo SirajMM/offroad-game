@@ -127,9 +127,34 @@ namespace Offroad.EditorTools
                     break;
                 case Shape.PullIn: p.Path(Line, 4f, 4f, 4f, 20f); p.Path(Line, 20.5f, 12f, 8f, 12f); p.Path(Line, 13f, 7f, 8f, 12f, 13f, 17f); break;
                 case Shape.LetOut: p.Path(Line, 4f, 4f, 4f, 20f); p.Path(Line, 8f, 12f, 20.5f, 12f); p.Path(Line, 15.5f, 7f, 20.5f, 12f, 15.5f, 17f); break;
+                case Shape.Loud:
+                    p.Path(Line, 3.5f, 9.2f, 7.4f, 9.2f, 12.4f, 4.8f, 12.4f, 19.2f, 7.4f, 14.8f, 3.5f, 14.8f, 3.5f, 9.2f);
+                    p.Arc(12.4f, 12f, 4.2f, -48f, 48f, Line);
+                    p.Arc(12.4f, 12f, 8f, -48f, 48f, Line);
+                    break;
                 case Shape.Close: p.Path(Line, 5.5f, 5.5f, 18.5f, 18.5f); p.Path(Line, 18.5f, 5.5f, 5.5f, 18.5f); break;
+                case Shape.HookUp: // a trailer from the side; its ring and the ring of the truck hold each other
+                    Trailer(p);
+                    p.Circle(17f, 14f, 2.5f, Line);
+                    p.Circle(20.4f, 14f, 2.5f, Line);
+                    break;
+                case Shape.LetGo: // the same, and the truck's ring goes away
+                    Trailer(p);
+                    p.Circle(17f, 14f, 2.5f, Line);
+                    p.Path(Line, 14f, 5.2f, 21.6f, 5.2f);
+                    p.Path(Line, 18.6f, 2.2f, 21.6f, 5.2f, 18.6f, 8.2f);
+                    break;
                 default: throw new ArgumentOutOfRangeException(nameof(shape), shape, "nobody draws it");
             }
+        }
+
+        private static void Trailer(Pen p)
+        {
+            p.Path(Line, 1.6f, 8f, 1.6f, 14f, 14.5f, 14f);
+            p.Path(Line, 11.6f, 14f, 11.6f, 8f);
+            p.Path(Line, 1.6f, 10.6f, 11.6f, 10.6f);
+            p.Circle(4.4f, 17.2f, 1.8f, Line);
+            p.Circle(9f, 17.2f, 1.8f, Line);
         }
 
         private static void SteeringWheel(Pen p, float line, float radius)

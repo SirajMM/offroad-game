@@ -53,8 +53,19 @@ namespace Offroad
 
         private IEnumerator Start()
         {
-            _truck = FindFirstObjectByType<TruckController>();
-            string parts = CheckMode.Parts;
+            _truck = PlayersTruck.Find();
+            if (CheckMode.Giving) Report("the tyres give way in this run", _truck != null && _truck.GivingTyres, "");
+            if (CheckMode.Grip) Report("grip depends on load in this run", _truck != null && _truck.tyre.LoadLoss == TyreModel.PublishedLoss, "");
+            if (CheckMode.Breaking) Report("the truck can break in this run, and is whole", _truck != null && _truck.Damage != null && _truck.Damage.Harm.Whole, "");
+            if (CheckMode.Steady) Report("the wheels sink together with their springs in this run", _truck != null && _truck.SteadySinking, "");
+            string parts = CheckMode.Parts.Replace(Trial.TruckModelCheck.Word, "");
+            if (CheckMode.Settings != null || CheckMode.Scale != 0f)
+            {
+                bool kept = WishedSettings.Kept(CheckMode.Settings ?? WishedSettings.Usual, out string now);
+                Report("this run has the settings it was started with", kept && CheckMode.Scale >= 0f, now + (CheckMode.Scale > 0f ? $", resolution {CheckMode.Scale:0.00}" : CheckMode.Scale < 0f ? ", and the resolution cannot be read" : ""));
+                if (_failed) { Finish(); yield break; }
+            }
+            if (CheckMode.Solid) Report("the truck stands on solid axles in this run", _truck != null && _truck.SolidAxles, "");
             if (_truck == null)
             {
                 Debug.Log("DRIVECHECK FAIL the game did not start; the reason is in the log");
@@ -67,18 +78,92 @@ namespace Offroad
                 Finish();
                 yield break;
             }
+            if (parts == "recover-save") parts = "save-recover";
             if (parts.StartsWith("save")) { yield return new SaveCheck(this, _folder).Run(parts.Substring(4).TrimStart('-')); Finish(); yield break; }
             if (parts == "timing" || parts == "steps" || parts == "resume") { yield return TimingCheck.Run(this, parts, new SaveCheck(this, _folder)); Finish(); yield break; }
+            if (parts == "order") { yield return DrawOrderCheck.Run(this, _folder); Finish(); yield break; }
+            if (parts == "glints") { yield return GlintCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "newgame") { yield return NewGameCheck.Run(this); Finish(); yield break; }
             if (parts == "scene") { yield return SceneCheck.Run(this, _folder); Finish(); yield break; }
+            if (parts == "truckmodel" || parts.StartsWith("truckmodel-")) { yield return Trial.TruckModelCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "vehicle") { yield return VehicleCheck.Run(this, _folder); Finish(); yield break; }
+            if (parts == "joined") { yield return JoinedCheck.Run(this); Finish(); yield break; }
+            if (parts.StartsWith("towing")) { yield return TowCheck.Run(this, parts.Substring(6).TrimStart('-')); Finish(); yield break; }
+            if (parts == "trailer") { yield return TrailerCheck.Run(this); Finish(); yield break; }
+            if (parts == "trailer-switch") { yield return TrailerSwitchCheck.Run(this); Finish(); yield break; }
+            if (parts == "differentials") { yield return DifferentialCheck.Run(this); Finish(); yield break; }
+            if (parts == "damage") { yield return DamageCheck.Run(this); Finish(); yield break; }
+            if (parts == "loose") { yield return LooseCheck.Run(this); Finish(); yield break; }
+            if (parts == "ford") { yield return FordCheck.Run(this); Finish(); yield break; }
+            if (parts == "water") { yield return WaterCheck.Run(this); Finish(); yield break; }
+            if (parts == "winch-path") { yield return WinchPathCheck.Run(this); Finish(); yield break; }
+            if (parts == "jockey-wheel") { yield return JockeyCheck.Run(this); Finish(); yield break; }
+            if (parts == "recover-trailer") { yield return RecoverTrailerCheck.Run(this); Finish(); yield break; }
+            if (parts == "stuck-truck") { yield return StuckTruckCheck.Run(this, _folder); Finish(); yield break; }
+            if (parts == "lone-truck") { yield return LoneTruckCheck.Run(this); Finish(); yield break; }
+            if (parts == "own-truck") { yield return OwnTruckCheck.Run(this, _folder); Finish(); yield break; }
+            if (parts.StartsWith("part-roads-")) { yield return PartRoadCheck.Run(this, _folder, parts.Substring(11)); Finish(); yield break; }
+            if (parts == "step-cost") { yield return StepCostCheck.Run(this); Finish(); yield break; }
+            if (parts == "winch-trees") { yield return WinchTreesCheck.Run(this); Finish(); yield break; }
+            if (parts == "world") { yield return WorldCheck.Run(this); Finish(); yield break; }
+            if (parts == "forest-stream") { yield return ForestStreamCheck.Run(this, _folder); Finish(); yield break; }
+            if (parts == "forest-far") { yield return ForestStreamCheck.Far(this, _folder); Finish(); yield break; }
+            if (parts == "forest-drives") { yield return ForestStreamCheck.Drives(this); Finish(); yield break; }
+            if (parts == "far") { yield return FarCheck.Run(this); Finish(); yield break; }
             if (parts == "borders") { yield return BorderCheck.Run(this); Finish(); yield break; }
+            if (parts == "trials") { yield return DriveTrialsCheck.Run(this); Finish(); yield break; }
+            if (parts == "sinking" || parts == "sinking-climb") { yield return SinkCheck.Run(this, parts != "sinking"); Finish(); yield break; }
+            if (parts == "brakes") { yield return BrakeCheck.Run(this); Finish(); yield break; }
+            if (parts == "weights") { yield return WeightCheck.Run(this); Finish(); yield break; }
+            if (parts == "tyres") { yield return TyreCheck.Run(this); Finish(); yield break; }
+            if (parts == "tracks+forest")
+            {
+                var ground = Trial.GroundLook.Begin(_truck, FindFirstObjectByType<RouteMap>().land, FindFirstObjectByType<DeliveryRun>().jobs, FindFirstObjectByType<TestTrack>().look);
+                ground.Show(Trial.GroundPart.All);
+                RutCheck.BeforePicture = ground.Draw;
+                parts = "tracks";
+            }
+            if (CheckMode.Clear) { Trial.ClearView.Begin(Camera.main.GetComponent<TruckCamera>(), FindFirstObjectByType<TestTrack>().look).Show(true); Report("trees give way in this run", true, ""); }
+            if (CheckMode.Soil) Report("the wheels stand in measured soils in this run", _truck != null && _truck.SoilGrounds != null, "");
+            if (parts == "soil") { yield return SoilCheck.Run(this); Finish(); yield break; }
+            if (parts == "tracks") { yield return RutCheck.Run(this, _folder); Finish(); yield break; }
+            if (parts.StartsWith("rear-pair")) { yield return RearPairCheck.Run(this, parts.Substring(9).TrimStart('-')); Finish(); yield break; }
+            if (parts == "beams") { yield return AxleCheck.Run(this); Finish(); yield break; }
+            if (parts == "spray") { yield return SprayCheck.Run(this, _folder); Finish(); yield break; }
+            if (parts == "levels") { yield return LevelsCheck.Run(this, _folder); Finish(); yield break; }
+            if (parts == "memory") { yield return MemoryCheck.Run(this, _folder); Finish(); yield break; }
+            if (parts == "land-file") { yield return LandFileCheck.Run(this, _folder); Finish(); yield break; }
+            if (parts == "built") { yield return BuiltCheck.Run(this, _folder); Finish(); yield break; }
+            if (parts == "white") { yield return WhiteCheck.Run(this, _folder); Finish(); yield break; }
+            if (parts == "terrain") { yield return TerrainTrial.Run(this); Finish(); yield break; }
+            if (parts == "log-ends") { yield return LogEndsCheck.Run(this, _folder); Finish(); yield break; }
+            if (parts == "session") { yield return SessionCheck.Run(this); Finish(); yield break; }
+            if (parts == "track" || parts == "blind") { yield return TrackParts(parts == "blind"); yield break; }
+            if (parts == "quality") { yield return QualityCheck.Run(this, _folder); Finish(); yield break; }
+            if (parts == "day") { yield return DayCheck.Run(this, _folder); Finish(); yield break; }
+            if (parts == "views+new")
+            {
+                var ground = Trial.GroundLook.Begin(_truck, FindFirstObjectByType<RouteMap>().land, FindFirstObjectByType<DeliveryRun>().jobs, FindFirstObjectByType<TestTrack>().look);
+                ground.Show(Trial.GroundPart.All);
+                Trial.TruckPrototype.Show(_truck, true);
+                FindFirstObjectByType<TruckCamera>().Eyes = new Vector3(-0.52f, 1.80f, 0.84f);
+                ViewCheck.BeforePicture = ground.Draw;
+                parts = "views";
+            }
+            if (parts == "clear" || parts == "clear+new") { yield return ClearCheck.Run(this, _folder, parts == "clear+new"); Finish(); yield break; }
+            if (parts == "views") { yield return ViewCheck.Run(this, _folder); Finish(); yield break; }
             if (parts.StartsWith("interface")) { yield return new InterfaceCheck(this, _folder).Run(parts.Substring(9).TrimStart('-')); Finish(); yield break; }
+            if (parts == "big-map" || parts == "big-map-garbage" || parts == "garage") { yield return new InterfaceCheck(this, _folder).Run(parts); Finish(); yield break; }
+            if (parts == "air") { yield return AirCheck.Run(this); Finish(); yield break; }
+            if (parts == "easing") { yield return EasingCheck.Run(this); Finish(); yield break; }
+            if (parts == "vibration") { yield return VibrationCheck.Run(this); Finish(); yield break; }
+            if (parts == "hearing") { yield return HearingCheck.Run(this); Finish(); yield break; }
             if (parts == "keep") { yield return new SaveCheck(this, _folder).Keep(); yield break; }
             if (parts == "kept") { yield return new SaveCheck(this, _folder).Kept(); Finish(); yield break; }
             if (parts == "resumed") { yield return new SaveCheck(this, _folder).Lived(); Finish(); yield break; }
             if (parts.StartsWith("play")) { yield return PlayParts(int.TryParse(parts.Substring(4), out int minutes) ? minutes : 20); yield break; }
             if (parts == "cost") { yield return CostParts(); yield break; }
+            if (parts.StartsWith("ground")) { yield return new GroundTrial(_truck, _folder).Run(this, parts.Substring(6)); Finish(); yield break; }
             if (parts == "phone") { yield return PhoneParts(); yield break; }
             if (parts == "screen") { yield return ScreenParts(); yield break; }
             foreach (string part in parts.Split(',', ' '))
@@ -104,6 +189,7 @@ namespace Offroad
         private void Finish()
         {
             if (_checked == 0) Report("something was checked", false, $"parts '{CheckMode.Parts}'");
+            Trial.TruckModelCheck.Shown(this);
             Debug.Log("DRIVECHECK " + (_failed ? "FAILED" : "PASSED"));
             if (Application.isBatchMode) Quit(_failed ? 1 : 0);
         }
@@ -123,7 +209,8 @@ namespace Offroad
             WinchAnchor ahead = null;
             foreach (WinchAnchor anchor in WinchAnchor.All)
                 if ((anchor.transform.position - new Vector3(5.5f, 0f, 101f)).sqrMagnitude < 1f) ahead = anchor;
-            winch.Hook(ahead);
+            // The tree is as far away as the cable is long. A few centimetres further back it is out of reach; then a player pulls closer with the near one first.
+            for (int i = 0; i < 10 && !winch.Hook(ahead); i++) yield return Reel(winch, 1f, 1f);
             yield return Reel(winch, 1f, 9f);
             winch.DrawCable();
             Picture("11-winch", t.position + new Vector3(-6f, 3f, 9f), t.position + new Vector3(0.5f, 0.6f, 5f));
@@ -163,19 +250,9 @@ namespace Offroad
             var run = FindFirstObjectByType<DeliveryRun>();
             Job job = run.jobs.All[number];
             Stop from = job.From, to = job.To;
-            var way = run.jobs.Path(from.X, from.Z, from.Route, from.Along, to);
-            var line = new System.Collections.Generic.List<Vector2>();
-            // Points every half metre; the corners on the field are rounded off, as anyone would drive them.
-            for (int i = 1; i < way.Count; i++)
-            {
-                Vector2 a = new Vector2(way[i - 1].X, way[i - 1].Z), b = new Vector2(way[i].X, way[i].Z);
-                int steps = Mathf.CeilToInt(Vector2.Distance(a, b) * 2f);
-                for (int k = 0; k < steps; k++) line.Add(Vector2.Lerp(a, b, k / (float)steps));
-            }
-            line.Add(new Vector2(way[way.Count - 1].X, way[way.Count - 1].Z));
-            Vector2 start = line[Mathf.Min(6, line.Count - 1)] - line[0];
+            var pilot = new JobPilot(_truck, run, from.X, from.Z, from.Route, from.Along, to);
             _truck.GetComponent<TruckSetup>().Use(SuspensionPreset.All[0]);
-            _truck.MoveTo(new Vector3(from.X, run.land.Height(from.X, from.Z), from.Z), Mathf.Atan2(start.x, start.y) * Mathf.Rad2Deg);
+            _truck.MoveTo(new Vector3(from.X, run.land.Height(from.X, from.Z), from.Z), pilot.Yaw);
             run.Take(job);
             run.Moved();
             yield return Drive(new DriverInput { Handbrake = true }, 0f, 3f);
@@ -187,41 +264,17 @@ namespace Offroad
 
             _maxTilt = 0f;
             Time.timeScale = _slow ? 1f : 8f;
-            int at = 0;
-            float time = 0f, stuck = 0f, low = 0f, worst = 0f, crawl = 0f;
+            float worst = 0f, crawl = 0f;
             var step = new WaitForFixedUpdate();
             bool shot = false;
-            while (now.Stage == Stage.Carrying && time < 500f && stuck < 25f && !(at > line.Count - 14 && to.Near(t.position.x, t.position.z)))
+            while (now.Stage == Stage.Carrying && pilot.Clock < 500f && pilot.Stuck < 25f && !pilot.There)
             {
-                Vector2 p = new Vector2(t.position.x, t.position.z);
-                int best = at;
-                float nearest = float.MaxValue;
-                for (int i = at; i < Mathf.Min(line.Count, at + 24); i++)
-                    if ((line[i] - p).sqrMagnitude < nearest) { nearest = (line[i] - p).sqrMagnitude; best = i; }
-                stuck = best > at ? 0f : stuck + Time.fixedDeltaTime;
-                at = best;
                 float v = _truck.Speed;
-                Vector2 goal = line[Mathf.Min(line.Count - 1, at + Mathf.RoundToInt((5.5f + v * 0.7f) * 2f))];
-                Vector3 rear = t.TransformPoint(0f, 0f, -1.95f), aim = t.InverseTransformDirection(new Vector3(goal.x - rear.x, 0f, goal.y - rear.z));
-                float wanted = Mathf.Atan(2f * 4.65f * Mathf.Sin(Mathf.Atan2(aim.x, aim.z)) / new Vector2(aim.x, aim.z).magnitude) * Mathf.Rad2Deg;
-                Place place = run.land.At(t.position.x, t.position.z);
-                bool field = place.Road <= 0f;
-                float cruise = field ? 7f : run.land.Routes[place.Route].Ground == Ground.Rock ? 2.6f : 4.5f;
-                float speed = Mathf.Lerp(cruise, 2f, Mathf.Abs(wanted) / 25f);
-                // Slows down in time for a bend or the goal.
-                Vector2 later = line[Mathf.Min(line.Count - 1, at + 36)] - line[Mathf.Min(line.Count - 1, at + 30)], here = line[Mathf.Min(line.Count - 1, at + 4)] - line[Mathf.Max(0, at - 2)];
-                if (later.sqrMagnitude > 0.1f && Vector2.Angle(later, here) > 40f) speed = Mathf.Min(speed, 3f);
-                speed = Mathf.Min(speed, 1f + (line.Count - at) * 0.5f * 0.25f);
-                float gap = speed - v;
-                low = gap > speed * 0.7f && time > 4f ? 6f : low - Time.fixedDeltaTime;
-                bool slow = low > 0f;
-                _truck.SteerInput = Mathf.Clamp(wanted / 29f, -1f, 1f);
-                _truck.Input = new DriverInput { Drive = Mathf.Clamp(gap * 0.9f, v > 1.5f ? -0.6f : 0f, 1f), AllWheelDrive = !field, DiffLock = slow && !field, Mode = slow ? GearMode.Low : GearMode.Auto };
+                pilot.Steer();
                 Watch();
                 if (now.State != null) worst = Mathf.Max(worst, now.State.Strain);
                 crawl = v < 0.5f ? crawl + Time.fixedDeltaTime : crawl;
-                time += Time.fixedDeltaTime;
-                if (!shot && at > line.Count * 0.55f)
+                if (!shot && pilot.At > pilot.Points * 0.55f)
                 {
                     shot = true;
                     Picture($"job{number + 1}-b", t.position + t.forward * 9f + t.right * 5f + Vector3.up * 3.5f, t.position + Vector3.up);
@@ -237,7 +290,7 @@ namespace Offroad
             Delivery.Receipt slip = now.Last;
             bool paid = slip != null && !slip.Lost && slip.Total == slip.Pay + slip.Bonus && _truck.load < 1f;
             Report($"job {number + 1} {job.Name}", loaded && paid && whole > 0.85f && slip.Bonus > 0,
-                $"{at * 0.5f:0} of {line.Count * 0.5f:0} m in {time:0} s of {job.Par:0}, cargo {whole * 100f:0} % whole, strain {worst:0.00}, tilt {_maxTilt:0}, slow {crawl:0} s, paid {(slip != null ? slip.Total : -1)}");
+                $"{pilot.At * 0.5f:0} of {pilot.Points * 0.5f:0} m in {pilot.Clock:0} s of {job.Par:0}, cargo {whole * 100f:0} % whole, strain {worst:0.00}, tilt {_maxTilt:0}, slow {crawl:0} s, paid {(slip != null ? slip.Total : -1)}");
             run.GiveUp();
             run.Delivery.Dismiss();
         }
@@ -272,6 +325,7 @@ namespace Offroad
             // Loose crates lie where the camera looks from; it stays outside the truck. A wall there still pushes it in.
             var follow = FindFirstObjectByType<TruckCamera>();
             Vector3 focus = t.position + Vector3.up * follow.height, eye = follow.transform.position;
+            Debug.Log($"DRIVECHECK the overturned truck lies at {t.position}, up {t.up}, moves {body.linearVelocity.magnitude:0.000} m/s, turns {body.angularVelocity.magnitude:0.000}, camera {Vector3.Distance(eye, focus):0.0} m away");
             Rigidbody near = null;
             foreach (Rigidbody piece in FindObjectsByType<Rigidbody>(FindObjectsSortMode.None)) if (piece != body && piece.name.StartsWith("Crate")) near = piece;
             near.isKinematic = true;
@@ -351,7 +405,7 @@ namespace Offroad
             yield return Drive(parked, 0f, 2f);
             Stage stage = run.Delivery.Stage;
             float half = _truck.load;
-            var setup = FindFirstObjectByType<TruckSetup>();
+            var setup = _truck.GetComponent<TruckSetup>();
             run.GiveUp();
             bool shown = FindObjectsByType<Transform>(FindObjectsSortMode.None).Any(p => p.IsChildOf(t) && (p.name.StartsWith("Crate") || p.name == "Straps"));
             Report("given up while loading, the truck is empty again", stage == Stage.Loading && half > 100f && half < job.Cargo.Mass - 100f && _truck.load < 1f && Mathf.Abs(body.mass - bare) < 1f && !shown && setup.Carrying == null,
@@ -366,6 +420,7 @@ namespace Offroad
             FindFirstObjectByType<TruckInput>().enabled = false;
             while (!WarmUp.Done) yield return null;
             Debug.Log($"DRIVECHECK ready {Time.realtimeSinceStartup:0.0} s after the start");
+            if (CheckMode.Scale > 0f) new FixedPicture().Keep(CheckMode.Scale);
             yield return new WaitForSecondsRealtime(3f);
             var meter = StartCoroutine(Frames());
             FrameMeter area = FrameMeter.Begin(false), whole = FrameMeter.Begin(false);
@@ -382,6 +437,31 @@ namespace Offroad
             Debug.Log("DRIVECHECK phone " + (_failed ? "FAILED" : "PASSED"));
         }
 
+        /// <summary>
+        /// The Forest Track once, to compare what this run was started with to another: by itself, or driven by hand for three minutes. Whoever drives by hand is not told what the
+        /// resolution is; it stands in the log only.
+        /// </summary>
+        private IEnumerator TrackParts(bool byHand)
+        {
+            _slow = Application.isMobilePlatform;
+            while (!WarmUp.Done) yield return null;
+            if (CheckMode.Scale > 0f) new FixedPicture().Keep(CheckMode.Scale);
+            FindFirstObjectByType<TruckInput>().enabled = byHand;
+            yield return new WaitForSecondsRealtime(3f);
+            FrameMeter meter = FrameMeter.Begin();
+            if (byHand)
+            {
+                FindFirstObjectByType<RouteGuide>().GoTo(0);
+                yield return new WaitForSecondsRealtime(_slow ? 180f : 3f);
+            }
+            else yield return FollowRoute(0);
+            meter.Tell("Forest Track");
+            // Some settings go off by themselves, and the resolution must not have adapted: then the run measured something else than its name says.
+            bool kept = WishedSettings.Kept(CheckMode.Settings ?? WishedSettings.Usual, out string now);
+            Report("it kept what it was started with to the end", kept && (CheckMode.Scale <= 0f || Mathf.Approximately(FixedPicture.Scale, CheckMode.Scale)), $"{now}, resolution {FixedPicture.Scale:0.00}");
+            Finish();
+        }
+
         /// <summary>Drives one job after the other over all kinds of ground, with real saves, and sums up every minute.</summary>
         private IEnumerator PlayParts(int minutes)
         {
@@ -389,8 +469,9 @@ namespace Offroad
             while (!WarmUp.Done) yield return null;
             var saves = new SaveCheck(this, _folder);
             yield return saves.Begin();
-            _truck = FindFirstObjectByType<TruckController>();
+            _truck = PlayersTruck.Find();
             FindFirstObjectByType<TruckInput>().enabled = false;
+            if (CheckMode.Scale > 0f) new FixedPicture().Keep(CheckMode.Scale);
             yield return new WaitForSecondsRealtime(3f);
             FrameMeter minute = FrameMeter.Begin(), whole = FrameMeter.Begin(false);
             float until = Time.realtimeSinceStartup + minutes * 60f;
@@ -458,6 +539,9 @@ namespace Offroad
             Debug.Log($"DRIVECHECK cost {what}: {(Time.realtimeSinceStartup - since) * 1000f / frames:0.0} ms a frame, GPU {gpu / counted:0.0}, main thread {cpu / counted:0.0}, render thread {render / counted:0.0}");
         }
 
+        private bool _away;
+        private void OnApplicationPause(bool paused) { if (paused) _away = true; }
+
         /// <summary>One line about frame times every ten seconds.</summary>
         private IEnumerator Frames()
         {
@@ -470,6 +554,7 @@ namespace Offroad
                 yield return null;
                 times.Add(Time.unscaledDeltaTime * 1000f);
                 FrameTimingManager.CaptureFrameTimings();
+                if (_away) { _away = false; Debug.Log($"DRIVECHECK the app was in the background, back after {times[times.Count - 1]:0} ms"); times.RemoveAt(times.Count - 1); continue; } // not a slow picture
                 if (times[times.Count - 1] > 100f) Debug.Log($"DRIVECHECK long frame {times[times.Count - 1]:0} ms at {_truck.transform.position.x:0} {_truck.transform.position.z:0}");
                 if (FrameTimingManager.GetLatestTimings(1, timing) > 0 && timing[0].gpuFrameTime < 1000.0) { cpu += (float)timing[0].cpuMainThreadFrameTime; gpu += (float)timing[0].gpuFrameTime; counted++; }
                 if (Time.realtimeSinceStartup - since < 10f) continue;
@@ -815,6 +900,8 @@ namespace Offroad
 
         private void Picture(string name)
             => Picture(name, _truck.transform.position + new Vector3(7f, 3.5f, 9f), _truck.transform.position + Vector3.up * 0.5f);
+
+        internal void TakePicture(string name, Vector3 from, Vector3 at) => Picture(name, from, at);
 
         private void Picture(string name, Vector3 from, Vector3 at)
         {

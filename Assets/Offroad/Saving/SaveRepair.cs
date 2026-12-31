@@ -33,11 +33,19 @@ namespace Offroad.Saving
             job.Condition = Within(job.Condition, 0f, 1f, 1f, "cargo condition", changed);
             job.Clock = Within(job.Clock, 0f, 1e6f, 0f, "job time", changed);
             job.Tows = AtLeast0(job.Tows, "tows", changed);
+            job.SlidX = Within(job.SlidX, -20f, 20f, 0f, "place of the cargo", changed); // the bed it lies on knows its own limits
+            job.SlidZ = Within(job.SlidZ, -20f, 20f, 0f, "place of the cargo", changed);
+            job.Lashing = Within(job.Lashing, 0f, 1f, 1f, "lashings", changed);
             if (string.IsNullOrEmpty(job.Id)) data.Job = new JobSave();
             else if (job.Loaded && job.Condition <= 0f)
             {
                 changed.Add("job without cargo left");
                 data.Job = new JobSave();
+            }
+            if (!TrailerSave.Usable(data.Trailer))
+            {
+                if (data.Trailer != null && data.Trailer.Placed) changed.Add("trailer");
+                data.Trailer = new TrailerSave();
             }
             data.Route.Driven = Within(data.Route.Driven, 0f, 1e6f, 0f, "distance on the route", changed);
             return changed;
@@ -54,14 +62,19 @@ namespace Offroad.Saving
                 v.Placed = false;
             }
             WinchSave w = v.Winch ??= new WinchSave();
-            if (w.Hooked && !(Real(w.AnchorX) && Real(w.AnchorY) && Real(w.AnchorZ) && Real(w.HookX) && Real(w.HookY) && Real(w.HookZ) && Real(w.Length) && w.Length > 0f))
+            w.Around ??= Array.Empty<float>();
+            bool around = w.Around.Length % 4 == 0 && w.Around.Length <= 400;
+            foreach (float value in w.Around) around &= Real(value);
+            if (w.Hooked && !(Real(w.AnchorX) && Real(w.AnchorY) && Real(w.AnchorZ) && Real(w.HookX) && Real(w.HookY) && Real(w.HookZ) && Real(w.Length) && w.Length > 0f && around))
             {
                 changed.Add("winch of " + v.Id);
                 v.Winch = new WinchSave();
             }
+            v.Parts = Array.FindAll(v.Parts ?? Array.Empty<string>(), id => !string.IsNullOrEmpty(id)); // whether there is such a part is asked in the garage
             v.Sink = Wheels(v.Sink, 0f, 1f);
             v.Load = Wheels(v.Load, 0f, 1e6f);
             if (!Real(v.Mass)) v.Mass = 0f;
+            v.FuelUsed = Within(v.FuelUsed, 0f, 10000f, 0f, "fuel", changed);
             v.Stretch = Wheels(v.Stretch, -0.2f, 0.2f); // the best grip under the heaviest wheel stretches a tread by 0.16 m
             if (v.Gears < 0 || v.Gears > (int)GearMode.Neutral) v.Gears = (int)GearMode.Auto;
 

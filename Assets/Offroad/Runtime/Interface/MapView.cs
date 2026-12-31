@@ -15,6 +15,7 @@ namespace Offroad
     {
         private const float Around = 30f;            // m shown beyond the roads at first
         private const float Closer = 5f, Step = 1.6f; // times larger than at first at most, and for one press
+        private const float Close = 2f;              // points for one metre that can always be reached, on a large map too
         private const float Reach = 28f;             // points from what a finger means, at most
         private const float RoadWide = 6.6f, RimWide = 10.4f; // m, a little more than the roads in the picture, which these lines cover
         private const float Spot = 10f, Sign = 28f, Post = 24f, Tag = 20f, Bar = 16f, BarWide = 2.5f; // points
@@ -41,6 +42,9 @@ namespace Offroad
         private readonly Vector2[][] _roads;
         private readonly Vector2 _low, _high; // of all roads and places, m
         private readonly RectTransform _truck, _arrow;
+        private readonly TrailerSign _trailer, _stuck;
+        private readonly Image _trailerPlate, _stuckPlate;
+        private readonly TMP_Text _trailerName, _stuckName;
         private readonly Image _legend;
         private readonly TMP_Text _legendText;
         private readonly Press _larger, _smaller;
@@ -114,6 +118,10 @@ namespace Offroad
                 m.Ring = Ui.Draw(m.Sign.transform, Shape.Ring, Look.Signal);
                 m.Icon = Ui.Draw(m.Sign.transform, Shape.Box, Look.Signal);
             }
+            _stuckName = Plate("Stuck truck plate", out _stuckPlate);
+            _stuck = TrailerSign.OfStuck(map, _all, Sign);
+            _trailerName = Plate("Trailer plate", out _trailerPlate);
+            _trailer = TrailerSign.OfTrailer(run, _all, Sign);
             Image under = Ui.Draw(_all, Shape.Disc, Look.Ground, "Truck");
             Ui.Draw(under.transform, Shape.Ring, Look.Text);
             _truck = under.rectTransform;
@@ -123,6 +131,14 @@ namespace Offroad
             _smaller = Zoom(Texts.Smaller, 1, 1f / Step, out _minus);
             _legend = Ui.Draw(_touch, Shape.Panel, new Color(Look.Panel.r, Look.Panel.g, Look.Panel.b, 1f), "Legend");
             _legendText = Ui.Write(_legend.transform, Texts.MapLegend, 11f, Look.Quiet, TextAlignmentOptions.Center);
+        }
+
+        private TMP_Text Plate(string name, out Image plate)
+        {
+            plate = Ui.Draw(_all, Shape.Panel, Look.Panel, name);
+            TMP_Text text = Ui.Head(plate.transform, "", 13f, Look.Text, TextAlignmentOptions.Capline);
+            text.characterSpacing = 2f;
+            return text;
         }
 
         /// <param name="bars">One for a minus, two for a plus.</param>
@@ -148,6 +164,10 @@ namespace Offroad
         public Vector2 Middle => _middle;
         public Vector2 Truck => _truckAt;
         public bool ShowsWay => _way != null;
+        public Vector2 WayEnds => _way[_way.Length - 1];
+        public TrailerSign Trailer => _trailer;
+        public TrailerSign Stuck => _stuck;
+        public RectTransform TrailerPlate => _trailerPlate.rectTransform;
         /// <summary>A place on the land, m, as a share of the piece fingers touch, from its lower left.</summary>
         public Vector2 Share(Vector2 metres) => new Vector2(0.5f, 0.5f) + (metres - _middle) * _scale / _size;
         /// <summary>What a place is marked with: none, picked up here, brought here, or the goal of the job under way.</summary>
@@ -256,7 +276,7 @@ namespace Offroad
 
         private void Size(float scale, bool move = true)
         {
-            _scale = Mathf.Clamp(scale, Least, Usual * Closer);
+            _scale = Mathf.Clamp(scale, Least, Mathf.Max(Usual * Closer, Close));
             Draw();
             if (move) MoveTo(_middle);
         }
@@ -319,7 +339,36 @@ namespace Offroad
                 Ui.Middle(m.Icon.rectTransform, Sign * 0.5f, Sign * 0.5f, 16f, 16f);
                 _taken.Add(Square(m.At - new Vector2(0f, Post), Sign));
             }
+            _trailer.Changed();
+            _stuck.Changed();
+            Show(_trailer, _trailerPlate, _trailerName, _trailer.Loaded ? Texts.TrailerWithCargo : Texts.Trailer);
+            Show(_stuck, _stuckPlate, _stuckName, Texts.Stuck);
             foreach (Mark m in _marks) Name(m);
+        }
+
+        /// <summary>Where the trailer stands when it is not on the hook, and the truck to pull out. Their names come before those of the places: they are what the player looks for.</summary>
+        private void Show(TrailerSign sign, Image plate, TMP_Text name, string text)
+        {
+            plate.gameObject.SetActive(sign.Shown);
+            if (!sign.Shown) return;
+            Vector2 at = On(sign.At);
+            sign.Put(at);
+            _taken.Add(Square(at, Sign));
+            name.text = text;
+            name.fontSize = 13f * _text;
+            float wide = name.GetPreferredValues(text).x + 12f, high = 19f * _text, side = Sign * 0.5f + 3f;
+            Rect spot = default;
+            for (int i = 0; i < 4; i++) // right, left, below, above
+            {
+                var here = new Rect(at.x + (i == 0 ? side : i == 1 ? -side - wide : -wide * 0.5f), at.y + (i < 2 ? -high * 0.5f : i == 2 ? side : -side - high), wide, high);
+                if (i == 0) spot = here;
+                if (!OnLand(here) || Covers(here)) continue;
+                spot = here;
+                break;
+            }
+            _taken.Add(spot);
+            Ui.At(plate, spot.x, spot.y, wide, high);
+            Ui.At(name, 0f, 0f, wide, high);
         }
 
         private static Rect Square(Vector2 middle, float size) => new Rect(middle.x - size * 0.5f, middle.y - size * 0.5f, size, size);
@@ -330,7 +379,6 @@ namespace Offroad
             m.Name.fontSize = 13f * _text;
             float wide = m.Name.GetPreferredValues(m.Stop.Name).x + 12f, high = 19f * _text, off = Spot * 0.5f + 6f, side = Sign * 0.5f + 3f;
             bool sign = m.Sign.gameObject.activeSelf;
-            Vector2 a = On(new Vector2(_low.x - Around, _high.y + Around)), b = On(new Vector2(_high.x + Around, _low.y - Around));
             Rect best = default;
             for (int n = 0; n < 12; n++) // first where it covers no road either
             {
@@ -339,13 +387,20 @@ namespace Offroad
                 float y = i < 2 ? -high * 0.5f : i == 2 ? off : i == 3 ? -(sign ? Post + Sign * 0.5f + 3f : off) - high : -Post - high * 0.5f;
                 var spot = new Rect(m.At.x + x, m.At.y + y, wide, high);
                 if (n == 0) best = spot;
-                if (spot.xMin < a.x || spot.xMax > b.x || spot.yMin < a.y || spot.yMax > b.y || Covers(spot) || (n < 6 && OnRoad(spot))) continue;
+                if (!OnLand(spot) || Covers(spot) || (n < 6 && OnRoad(spot))) continue;
                 best = spot;
                 break;
             }
             _taken.Add(m.Label = best);
             Ui.At(m.Plate, best.x, best.y, wide, high);
             Ui.At(m.Name, 0f, 0f, wide, high);
+        }
+
+        /// <summary>No further out than what is seen of the land when the map opens.</summary>
+        private bool OnLand(Rect spot)
+        {
+            Vector2 a = On(new Vector2(_low.x - Around, _high.y + Around)), b = On(new Vector2(_high.x + Around, _low.y - Around));
+            return spot.xMin >= a.x && spot.xMax <= b.x && spot.yMin >= a.y && spot.yMax <= b.y;
         }
 
         private bool OnRoad(Rect spot)

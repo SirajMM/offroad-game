@@ -14,13 +14,18 @@ Unity objects. Layout version 1:
 | Vehicles, a list | ID, type, map, place and direction; for each wheel its depth in the ground and how its tyre is stretched; to compare only: mass and the load on each wheel |
 | - switches | All-wheel drive, differential lock, parking brake, gears |
 | - setup | Preset, wheel travel, springs, damping up and down, anti-roll bar, tyre pressure, practice logs |
-| - winch | Hooked or not, foot of the tree, rock or post, place of the hook, length of cable |
+| - parts | IDs of the parts fitted in the garage ([on trial](plans/truck-parts.md#the-garage-on-trial)). Empty, as in every older file: the truck of the factory |
+| - winch | Hooked or not, foot of the tree, rock or post, place of the hook, length of cable; the trunks it lies against ([on trial](plans/winch-path.md)) |
 | Driving | ID of the vehicle the player drives |
-| Job | ID, vehicle, cargo on the bed or not, its condition, time, tows |
+| Job | ID, vehicle, cargo on the bed or not, its condition, time, tows; how far it has slid and what is left of the lashings ([on trial](plans/loose-cargo.md)) |
 | Route | ID, how far driven, finished or not |
+| Trailer | Place, load, wheels, on the hook or not and how it pulls at it ([on trial](plans/trailer.md)). In this file, not one of its own: it and the truck have to be of one moment |
+| The stuck truck | A second vehicle, `stuck-1`, once the player was told of it ([on trial](plans/recovery-and-progress.md#r4-the-stuck-truck-is-saved)). Switched off, it is taken out |
+| Cargo on the trailer | Whether the cargo of the job lies on it and not on the truck ([on trial](plans/trailer-delivery.md)). Left somewhere, both stay there; the way to it is worked out anew |
 
 **IDs never change.** Jobs, routes and vehicles are named by an ID in the code (`logs-depot`), never by their name on screen
-or their place in a list. Trees, rocks and posts have no names; they never move, so the place of their foot tells them apart.
+or their place in a list. Trees, rocks and posts have no names; they never move, so the place of their foot tells them apart. The hook of the stuck
+truck does move: its foot is written as the hook itself, which no tree or rock has.
 
 ### State, and what follows from it
 
@@ -37,13 +42,23 @@ with them by 0.0 cm, also after ten starts in a row.
 ### Not saved, on purpose
 
 - **Speed.** A truck saved while driving stands there after the start.
-- **Ruts.** The wheels press their own hollow again, the track behind is smooth. They come with the [terrain
+- **Ruts,** unless one of the two trials below is on. The wheels press their own hollow again, the track behind is smooth. They come with the [terrain
   phase](roadmap.md#d-terrain-and-environment), in files of their own for each map.
 - **Spilled cargo.** The pieces on the ground are for show: they cannot be picked up, and disappear after 90 s anyway. What
   counts is saved: the job is over, the cargo is gone and nothing is paid.
 - **Half a loading or unloading.** It takes 4 s and starts again. Cargo that was half loaded was never on the job; cargo that
   was half unloaded is all still there.
 - **The pay slip** on screen. The money is saved.
+
+**Ruts along the routes,** on trial and off: when they are on, they are kept in a second file, `ruts.save`, with the same protection. They are no part of the progress, and a truck stands
+safely with older ruts or none. [Why and when](plans/route-ruts.md#how-it-works).
+
+**Ruts in the mud,** on trial and off (Settings, Place, "Ruts in mud"): `mud.save`, and `mud-large-map.save` for the large map, in the same way. Switched off, nothing of it is read or written and
+the progress is the same to the byte. [The ways compared](architecture-decisions.md#50-ruts-are-kept-in-a-file-beside-the-progress-copied-in-the-frame-and-packed-outside-it).
+
+**The large map,** [on trial](plans/large-map-play.md), has files of its own beside these: `progress-large-map.save` and `ruts-large-map.save`, with the same layout and version. The usual map
+keeps its old names, so nothing about its files changes. A save that is damaged or cut off on one map cannot touch the other. Money is therefore separate too; whether there shall be one purse for all maps is
+the owner's to decide.
 
 ## How it comes back
 
@@ -54,7 +69,8 @@ with them by 0.0 cm, also after ten starts in a row.
 3. Put impossible values inside their limits and say so in the log. Progress is never invented.
 4. Money, jobs, best results.
 5. An empty bed; then springs, tyre pressure and practice logs; then the job with its cargo, which sets mass and balance.
-6. The truck where it stood. Wheels are at most as deep as the ground there allows today. Then the springs are measured from
+6. The stuck truck, on trial, where it stood: the winch may be hooked to it. Its balance is checked last.
+   The truck where it stood. Wheels are at most as deep as the ground there allows today. Then the springs are measured from
    the ground.
 7. The winch, if its anchor is still there and this cable can hold over this distance.
 8. The tyres hold as they did. For a truck saved while moving there are no values; then they are worked out from weight,
@@ -171,15 +187,18 @@ of it, and nothing is paid twice. The tests restart each of the eight jobs at 26
 
 ## Changing the layout
 
+- **Needed before the truck is built:** the fitted parts. `SaveFile.Newest` looks for the newest whole save without moving a file; `GameSave` reads it properly later, as always.
 - **A new value:** add a field. Older files leave it at the value written in the code. No new version.
 - **A changed meaning:** raise `SaveData.Newest`, add a step to `SaveUpgrade.Run`, and a test with a real old file.
 - **Never** reuse an ID or change the first line of the file.
 
 | Later | Where it goes |
 |---|---|
-| Several trucks, a garage | More entries in `Vehicles` |
-| Upgrades, fuel, damage | Fields of a vehicle |
-| Several maps | `Map` of a vehicle |
+| Several trucks | More entries in `Vehicles` |
+| Which parts the player owns | With money for them, once that is decided. What is fitted is there already, on trial |
+| Fuel | `FuelUsed` of a vehicle, on trial: litres burned, 0 is a full tank ([plan](plans/engine-stall.md#fuel-tank)) |
+| Damage | Fields of a vehicle |
+| Several maps | A file for each, [on trial](plans/large-map-play.md); its ID is also in `Map` of a vehicle |
 | Ruts and other changes to the world | A `SaveFile` of its own for each map, with the same safety |
 
 None of this is built.

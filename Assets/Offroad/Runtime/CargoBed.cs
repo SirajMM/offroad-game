@@ -7,7 +7,7 @@ namespace Offroad
     /// <summary>The job cargo standing on the truck's bed: shown piece by piece, and thrown off if the truck rolls over.</summary>
     public class CargoBed : MonoBehaviour
     {
-        private const float Floor = 0.84f; // of the bed that TruckModel makes
+        public const float Floor = 0.84f; // of the bed that TruckModel makes
         private const float Under = 3f; // m below the frame: wheels, and the 1.5 m it is lifted when it is put back up
 
         public TruckController truck;
@@ -18,8 +18,14 @@ namespace Offroad
 
         private readonly Dictionary<CargoKind, GameObject[]> _pieces = new Dictionary<CargoKind, GameObject[]>();
         private readonly Dictionary<CargoKind, GameObject> _straps = new Dictionary<CargoKind, GameObject>();
-        private readonly List<Rigidbody> _lost = new List<Rigidbody>(); // lies about, for a while
+        private static readonly List<Rigidbody> _lost = new List<Rigidbody>(); // lies about for a while, from the truck and from a trailer
         private Cargo _cargo;
+
+        // Between the boards of the bed that TruckModel makes, local metres.
+        private const float Front = -0.10f, Rear = -3.80f, Half = 1.15f;
+        /// <summary>Whether cargo can slide: chosen by a test, otherwise by the setting, which is on trial.</summary>
+        [System.NonSerialized] public bool? slides;
+        private Vector3 _shown; // how far the pieces are drawn from where they were loaded
 
         public void Build()
         {
@@ -82,6 +88,42 @@ namespace Offroad
             if (Mathf.Abs(mass - truck.load) < 1f) return;
             truck.loadPosition = new Vector3(0f, cargo.Height, empty.z);
             truck.SetLoad(mass);
+            if (count == pieces.Length && (slides ?? Options.Is(Option.LooseCargo))) truck.LetSlide(Room(pieces));
+        }
+
+        /// <summary>The room the pieces have between the boards.</summary>
+        private static LooseLoad Room(GameObject[] pieces)
+        {
+            float front = float.MinValue, rear = float.MaxValue, half = 0f;
+            foreach (GameObject piece in pieces)
+            {
+                Bounds size = piece.GetComponent<MeshFilter>().sharedMesh.bounds;
+                Vector3 middle = piece.transform.localPosition + piece.transform.localRotation * size.center, reach = piece.transform.localRotation * size.extents;
+                front = Mathf.Max(front, middle.z + Mathf.Abs(reach.z));
+                rear = Mathf.Min(rear, middle.z - Mathf.Abs(reach.z));
+                half = Mathf.Max(half, Mathf.Abs(middle.x) + Mathf.Abs(reach.x));
+            }
+            return new LooseLoad(Front - front, rear - Rear, Half - half);
+        }
+
+        /// <summary>For a saved one: the cargo lies where it had slid to. When cargo does not slide any more, it lies where it is loaded.</summary>
+        public void Lay(float x, float z, float lashing)
+        {
+            if (truck.Loose == null) return;
+            truck.Loose.Restore(x, z, lashing);
+            truck.LetSlide(truck.Loose); // the balance goes with it
+            LateUpdate();
+        }
+
+        private void LateUpdate()
+        {
+            if (_cargo == null) return;
+            LooseLoad load = truck.Loose;
+            Vector3 at = load == null ? Vector3.zero : new Vector3(load.X, 0f, load.Z);
+            if (load != null && load.Lashing <= 0f && _straps.TryGetValue(_cargo.Kind, out GameObject strap) && strap.activeSelf) strap.SetActive(false);
+            if (at == _shown) return;
+            foreach (GameObject piece in _pieces[_cargo.Kind]) piece.transform.localPosition += at - _shown;
+            _shown = at;
         }
 
         /// <summary>Empties the bed.</summary>
@@ -89,33 +131,53 @@ namespace Offroad
         {
             foreach (GameObject[] pieces in _pieces.Values) foreach (GameObject piece in pieces) piece.SetActive(false);
             foreach (GameObject strap in _straps.Values) strap.SetActive(false);
+            truck.LetSlide(null);
+            LateUpdate(); // back to where they are loaded
             _cargo = setup.Carrying = null;
             truck.loadPosition = empty;
             setup.SetLogs(0);
+        }
+
+        /// <summary>The same pieces and lashings once more, hidden, for another bed.</summary>
+        /// <param name="shift">From this bed to that one, m.</param>
+        public (GameObject[] Pieces, GameObject Strap) Copy(CargoKind kind, Transform onto, Vector3 shift)
+        {
+            GameObject One(GameObject from)
+            {
+                GameObject copy = Instantiate(from, onto, false);
+                copy.SetActive(false);
+                copy.transform.localPosition += shift;
+                return copy;
+            }
+            return (System.Array.ConvertAll(_pieces[kind], One), _straps.TryGetValue(kind, out GameObject strap) ? One(strap) : null);
         }
 
         /// <summary>The lashings gave way: the pieces fall to the ground and stay there for a while.</summary>
         public void Spill()
         {
             if (_cargo == null) return;
-            var body = truck.GetComponent<Rigidbody>();
-            GameObject[] pieces = _pieces[_cargo.Kind];
+            Drop(_pieces[_cargo.Kind], _cargo.Mass, truck.GetComponent<Rigidbody>());
+            Clear();
+        }
+
+        /// <summary>Has the pieces that are there fall from what carries them.</summary>
+        public static void Drop(GameObject[] pieces, float mass, Rigidbody body)
+        {
             foreach (GameObject piece in pieces)
             {
                 if (!piece.activeSelf) continue;
-                GameObject loose = Instantiate(piece, piece.transform.position + truck.transform.up * 0.25f, piece.transform.rotation);
+                GameObject loose = Instantiate(piece, piece.transform.position + body.transform.up * 0.25f, piece.transform.rotation);
                 foreach (Transform part in loose.GetComponentsInChildren<Transform>(true)) part.gameObject.layer = 0;
                 var box = loose.AddComponent<BoxCollider>(); // takes the size of the mesh
                 Bounds size = loose.GetComponent<MeshFilter>().sharedMesh.bounds;
                 box.center = size.center;
                 box.size = size.size * 0.96f;
                 var fall = loose.AddComponent<Rigidbody>();
-                fall.mass = _cargo.Mass / pieces.Length;
+                fall.mass = mass / pieces.Length;
                 fall.linearVelocity = body.GetPointVelocity(piece.transform.position);
                 Destroy(loose, 90f);
                 _lost.Add(fall);
             }
-            Clear();
         }
 
         /// <summary>

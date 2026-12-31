@@ -40,6 +40,8 @@ namespace Offroad.Core
         public float LoadLoss { get; set; }
         /// <summary>Load at which the grip in the list of grounds counts, N. Only used with <see cref="LoadLoss"/>.</summary>
         public float ReferenceLoad { get; set; }
+        /// <summary>What a tyre without its air loses by being kneaded, as a share of the load, besides rolling resistance. Only for a damaged one, <see cref="DamageModel"/>.</summary>
+        public float Kneading { get; set; }
 
         public TyreConfig Copy() => (TyreConfig)MemberwiseClone();
     }
@@ -55,6 +57,10 @@ namespace Offroad.Core
         public Surface Surface;
         /// <summary>How deep the ground just ahead is already pressed, m.</summary>
         public float RutAhead;
+        /// <summary>The measured soil it stands in. Null, as in every game today: depth and bank follow the shares in <see cref="TyreConfig"/>.</summary>
+        public SoilBed Soil;
+        /// <summary>A tyre of its own, damaged, or null, as in every game today: the one of the truck. Radius and inertia are the same either way.</summary>
+        public TyreConfig Own;
 
         // State.
         public float AngularSpeed; // rad/s, positive rolls forward
@@ -101,6 +107,13 @@ namespace Offroad.Core
         /// <summary>Loads for which the loss of grip is believed, as a share of the reference load. Outside of them it stays as at the limit.</summary>
         public const float LeastLoad = 0.5f, MostLoad = 4f;
 
+        // What the trial of it uses, docs/plans/tyres.md. The loss is from a published curve through measurements of truck tyres on dry concrete.
+        // The load is that on a wheel of the loaded truck, 12.4 t on six: with it our stops and climbs were compared with published ones.
+        public const float PublishedLoss = 0.179f, ComparedLoad = 12400f * Mathx.Gravity / 6f;
+
+        /// <summary>A wheel sinks deeper with its load up to this many times the usual one.</summary>
+        private const float HeaviestSink = 1.6f;
+
         /// <summary>
         /// What the load does to the grip of a wheel: 1 at the reference load, less above. A power of the load, because the force still
         /// grows with every newton of load then, as it does in measurements; a straight line would let it fall again. Soft ground is left
@@ -110,6 +123,14 @@ namespace Offroad.Core
         {
             if (!(c.LoadLoss > 0f) || w.Surface.SinkDepth > 0f) return 1f; // times 1 changes no bit
             return MathF.Pow(Mathx.Clamp(w.Load / c.ReferenceLoad, LeastLoad, MostLoad), -c.LoadLoss);
+        }
+
+        /// <summary>Most grip here before it slides.</summary>
+        private static float Peak(TyreConfig c, Wheel w)
+        {
+            float held = w.Soil != null ? w.Soil.Grip(w.Load, w.Sink, MostSink(c, w.Surface)) : 0f;
+            if (held > 0f) return held;
+            return w.Surface.Grip * (w.Surface.SinkDepth > 0f ? 1f + 0.12f * c.Softness : 1f);
         }
 
         public static void Step(TyreConfig c, Wheel w, float dt)
@@ -134,8 +155,7 @@ namespace Offroad.Core
             float fy = c.Stiffness * w.DeflectLat + damping * slipLat;
 
             float slip = MathF.Sqrt(slipLong * slipLong + slipLat * slipLat);
-            float soft = w.Surface.SinkDepth > 0f ? 1f + 0.12f * c.Softness : 1f;
-            float mu = w.Surface.Grip * soft * Mathx.Lerp(w.Surface.SlideRatio, 1f, MathF.Exp(-slip / c.SlideSpeed)) * LoadFactor(c, w);
+            float mu = Peak(c, w) * Mathx.Lerp(w.Surface.SlideRatio, 1f, MathF.Exp(-slip / c.SlideSpeed)) * LoadFactor(c, w);
             float limit = mu * w.Load;
             float force = MathF.Sqrt(fx * fx + fy * fy);
             if (force > limit)
@@ -160,7 +180,7 @@ namespace Offroad.Core
         private static float GroundPush(TyreConfig c, Wheel w, float dt)
         {
             float bank = w.Sink - c.RutRelief * MathF.Min(w.RutAhead, w.Sink);
-            float limit = c.SinkResistance * bank / c.Radius * w.Load;
+            float limit = w.Soil != null ? w.Soil.Bank(w.Load, w.Sink, w.RutAhead) : c.SinkResistance * bank / c.Radius * w.Load;
             w.DeflectGround -= w.VelLong * dt;
             float force = c.Stiffness * w.DeflectGround - c.Damping * w.VelLong;
             if (MathF.Abs(force) <= limit) return force;
@@ -174,7 +194,7 @@ namespace Offroad.Core
         {
             if (!w.Grounded) return 0f;
             float flex = w.Surface.SinkDepth > 0f ? 0f : 0.012f * c.Softness; // the tyre itself bending
-            return (w.Surface.RollingResistance + flex) * w.Load * c.Radius;
+            return (w.Surface.RollingResistance + flex + c.Kneading) * w.Load * c.Radius;
         }
 
         /// <summary>Stretches the tread of a standing wheel as far as it is when it gives this force, N. Beyond its grip it slips as always.</summary>
@@ -188,10 +208,10 @@ namespace Offroad.Core
         public static (float Long, float Lat) Standing(TyreConfig c, Wheel w)
         {
             float fx = c.Stiffness * w.DeflectLong, fy = c.Stiffness * w.DeflectLat;
-            float limit = w.Surface.Grip * (w.Surface.SinkDepth > 0f ? 1f + 0.12f * c.Softness : 1f) * LoadFactor(c, w) * w.Load;
+            float limit = Peak(c, w) * LoadFactor(c, w) * w.Load;
             float force = MathF.Sqrt(fx * fx + fy * fy);
             if (force > limit) { fx *= limit / force; fy *= limit / force; }
-            float bank = c.SinkResistance * (w.Sink - c.RutRelief * MathF.Min(w.RutAhead, w.Sink)) / c.Radius * w.Load;
+            float bank = w.Soil != null ? w.Soil.Bank(w.Load, w.Sink, w.RutAhead) : c.SinkResistance * (w.Sink - c.RutRelief * MathF.Min(w.RutAhead, w.Sink)) / c.Radius * w.Load;
             return (fx + Mathx.Clamp(c.Stiffness * w.DeflectGround, -bank, bank), fy);
         }
 
@@ -211,6 +231,7 @@ namespace Offroad.Core
             float target = depth * Mathx.Clamp(w.Load / referenceLoad, 0f, 1.6f);
             float max = MathF.Min(MathF.Max(depth * 2.5f, target), 0.8f * c.Radius);
             target = MathF.Max(target, MathF.Min(w.RutAhead, max)); // an existing rut leads the wheel down
+            if (w.Soil != null) target = MathF.Min(w.Soil.Sink(w.Load, w.RutAhead), max); // the soft layer ends there, whatever the load
             float freshGround = MathF.Abs(w.VelLong) / c.Radius;
             float settle = w.Sink < target || depth <= 0f ? 1.5f : 0f;
             w.Sink += (target - w.Sink) * Mathx.Clamp01((freshGround + settle) * dt);
@@ -218,6 +239,32 @@ namespace Offroad.Core
                 w.Sink += c.DigRate * Mathx.Clamp01(w.SlipSpeed / 4f) * dt;
 
             if (depth > 0f) w.Sink = Mathx.Clamp(w.Sink, 0f, max);
+        }
+
+        /// <summary>
+        /// The same with a spring above that answers at once. A wheel that sinks lets its damper out and is pressed less, so it sinks less: both are worked out
+        /// together here. In the way above, which the truck uses, the sinking hears of the damper one step late and overshoots. Where speed, soft ground and
+        /// damper together are too much, the wheel then presses hard and lightly in turn with every step: docs/results/2026-12-30-computer-trailer-trembling.md.
+        /// Not for measured soils yet. It is a method of its own because the other one has to keep every bit: a line more in it, and Unity's compiler rounds
+        /// in other places.
+        /// </summary>
+        /// <param name="still">What would press on the wheel if it sank no further in this step, N.</param>
+        /// <param name="answer">What the spring takes off that for each metre it does sink within this step, N/m, <see cref="SuspensionModel.Answer"/>.</param>
+        public static void StepSink(TyreConfig c, Wheel w, float referenceLoad, float dt, float still, float answer)
+        {
+            float depth = w.Surface.SinkDepth * (1f - 0.35f * c.Softness);
+            if (!w.Grounded || depth <= 0f || answer <= 0f || w.Soil != null)
+            {
+                StepSink(c, w, referenceLoad, dt);
+                return;
+            }
+
+            float target = depth * Mathx.Clamp(still / referenceLoad, 0f, HeaviestSink), max = MathF.Min(MathF.Max(depth * 2.5f, target), 0.8f * c.Radius), rut = MathF.Min(w.RutAhead, max);
+            float share = Mathx.Clamp01((MathF.Abs(w.VelLong) / c.Radius + (w.Sink < MathF.Max(target, rut) ? 1.5f : 0f)) * dt);
+            // By the load that is left once it has sunk, but no less than a rut leads it down and no more than the most a load does.
+            float given = depth / referenceLoad, both = (given * still - w.Sink) * share / (1f + share * given * answer);
+            w.Sink += MathF.Max((rut - w.Sink) * share, MathF.Min((HeaviestSink * depth - w.Sink) * share, both));
+            w.Sink = Mathx.Clamp(w.Sink + c.DigRate * Mathx.Clamp01(w.SlipSpeed / 4f) * dt, 0f, max);
         }
     }
 }

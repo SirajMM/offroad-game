@@ -22,6 +22,8 @@ namespace Offroad.Saving
         public string Driving = "";
         public JobSave Job = new JobSave();
         public RouteSave Route = new RouteSave();
+        /// <summary>In the same file as the truck: a coupled trailer and its truck have to be of one moment, also when saving is cut off.</summary>
+        public TrailerSave Trailer = new TrailerSave();
 
         public VehicleSave Vehicle(string id) => Vehicles.Find(v => v.Id == id);
     }
@@ -68,6 +70,13 @@ namespace Offroad.Saving
         public int Gears; // GearMode
         public WinchSave Winch = new WinchSave();
         public SetupSave Setup = new SetupSave();
+        /// <summary>
+        /// Parts fitted in the garage, by ID. Empty: as it came from the factory. Never changed by a game that does not use them, such as one with
+        /// the garage switched off, so they are there again when it is switched on.
+        /// </summary>
+        public string[] Parts = Array.Empty<string>();
+        /// <summary>Litres burned since the tank was full; 0 is a full one, as in every file from before there was a tank. Stays as it is while the tank is switched off.</summary>
+        public float FuelUsed;
     }
 
     /// <summary>
@@ -80,6 +89,11 @@ namespace Offroad.Saving
         public float AnchorX, AnchorY, AnchorZ; // m, the foot of the tree, rock or post
         public float HookX, HookY, HookZ;       // m, where the hook holds it
         public float Length;                    // m of cable
+        /// <summary>
+        /// The trunks the cable lies against, from the hook on, four values each: x and z of its middle, m, the side it passes, and how far it
+        /// goes round, radians. Empty for a straight cable, as in every file from before this.
+        /// </summary>
+        public float[] Around = Array.Empty<float>();
     }
 
     [Serializable]
@@ -100,6 +114,13 @@ namespace Offroad.Saving
         public bool Loaded;
         public float Condition = 1f, Clock;
         public int Tows;
+        /// <summary>
+        /// How far the cargo has slid on the bed, m, to the right and to the front, and what is left of the lashings. A file from before
+        /// this has none of it: the cargo then lies lashed where it was loaded.
+        /// </summary>
+        public float SlidX, SlidZ, Lashing = 1f;
+        /// <summary>The cargo lies on the trailer, not on the truck. False in every file from before that.</summary>
+        public bool OnTrailer;
     }
 
     /// <summary>The route chosen on the map.</summary>

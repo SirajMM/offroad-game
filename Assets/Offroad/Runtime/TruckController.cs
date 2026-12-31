@@ -26,10 +26,8 @@ namespace Offroad
     /// Offroad.Core, which has no Unity code and is tested on its own.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
-    public class TruckController : MonoBehaviour
+    public partial class TruckController : MonoBehaviour
     {
-        private const int RaysPerWheel = 5;
-        private const float RayArc = 55f; // degrees either side of straight down
         private const float MostLoad = 100000f; // kg; only keeps nonsense out, a bed carries far less
 
         [Tooltip("What kind of truck this is, the Id of its description. Saved games name it.")]
@@ -65,25 +63,44 @@ namespace Offroad
         /// <summary>What the driver wants, set every frame. Anything may be handed in: what cannot be is made harmless here.</summary>
         public DriverInput Input { get => _input; set => _input = value.Checked(); }
         /// <summary>-1 left .. 1 right.</summary>
-        public float SteerInput { get => _steerInput; set => _steerInput = Mathx.Command(value); }
+        public float SteerInput { get => _steerInput; set => _steerInput = Driverless ? 0f : Mathx.Command(value); }
 
-        private struct Contact
-        {
-            public Vector3 Point, Normal, Forward, Right;
-            public MudField Mud;
-            public float PressedSink;
-            public bool IsGround; // and not a thing that lies on it
-        }
+        /// <summary>Where the wheels leave ruts on the land, or null: then only the patches of mud keep them. Set by <see cref="RouteRuts"/>.</summary>
+        public RutStore Ruts { get => _ruts; set { _ruts = value; value?.Ready(); } } // the room for them is made here, while the game loads or a setting is changed, and not under way
+        private RutStore _ruts;
 
-        private readonly Dictionary<Collider, SurfaceZone> _zones = new Dictionary<Collider, SurfaceZone>();
+        private readonly WheelOnGround _ground = new WheelOnGround();
         private Rigidbody _body;
         private Powertrain _powertrain;
         private Wheel[] _wheels;
         private bool _wheelsShown; // since the truck was last set down
-        private Contact[] _contacts;
+        private WheelContact[] _contacts;
         private float[] _compression, _springForce, _steerAngle, _spin;
         private float _steer, _steerPivot, _kerbMass, _steerInput;
         private DriverInput _input;
+        private SoilBeds _soils;
+        private float _soilsFor; // bar
+
+        /// <summary>First step of milestone A14, for tests and trials only, until the owner agrees to it: with a list of grounds here, wheels sink into measured soils by what they press on them. Null as in every game today.</summary>
+        public Grounds SoilGrounds
+        {
+            get => _soilGrounds;
+            set
+            {
+                if (value != _soilGrounds) _soils = null;
+                _soilGrounds = value;
+                Solves();
+            }
+        }
+        private Grounds _soilGrounds;
+
+        private SoilBed SoilUnder(in Surface ground)
+        {
+            if (SoilGrounds == null) return null;
+            if (_soils == null || _soilsFor != tyre.Pressure) (_soils, _soilsFor) = (new SoilBeds(tyre, SoilGrounds), tyre.Pressure);
+            return _soils.Under(ground);
+        }
+
         private TruckState _state;
         private WheelState[] _wheelStates;
 
@@ -97,6 +114,35 @@ namespace Offroad
         public Powertrain Powertrain => _powertrain;
         /// <inheritdoc cref="Powertrain"/>
         public IReadOnlyList<Wheel> Wheels => _wheels;
+        /// <summary>How the load slides on the bed. Null while it is one with the truck, as it is without the trial of loose cargo.</summary>
+        public LooseLoad Loose { get; private set; }
+        private Vector3 _loadVelocity;
+        private bool _loadKnown; // its speed one step ago; not after the truck was set down
+        /// <summary>The engine has stopped and gives nothing. The driver can still brake and steer. False without the trial of water.</summary>
+        public bool EngineDead { get; set; }
+
+        /// <summary>On trial, <see cref="Core.Powertrain.CanStall"/>: a gear the driver holds can drag the engine down until it stops.</summary>
+        public bool CanStall
+        {
+            get => _powertrain.CanStall;
+            set => _powertrain.CanStall = value;
+        }
+
+        /// <summary>On trial, docs/plans/differentials.md: other differentials from now on. Null, as in every game today: the ones the truck always had.</summary>
+        public DrivelineSpec Differentials
+        {
+            get => _powertrain.Driveline?.Spec;
+            set => _powertrain.Use(value);
+        }
+
+        /// <summary>What is left of a command without an engine: the brake.</summary>
+        private DriverInput Rolling(DriverInput input)
+        {
+            if (Mathf.Abs(Speed) < 0.3f || input.Drive * Speed >= 0f) input.Drive = 0f;
+            input.FreeRoll = input.Drive == 0f; // it would hold the truck with its brakes otherwise
+            return input;
+        }
+
         /// <summary>Forward speed, m/s.</summary>
         public float Speed { get; private set; }
 
@@ -109,7 +155,7 @@ namespace Offroad
         /// <summary>Where a wheel touches the ground. False while it is in the air.</summary>
         public bool TryGetContact(int wheel, out Vector3 point, out Vector3 forward, out bool mud)
         {
-            Contact c = _contacts[wheel];
+            WheelContact c = _contacts[wheel];
             point = c.Point;
             forward = c.Forward;
             mud = c.Mud != null;
@@ -129,9 +175,10 @@ namespace Offroad
             int count = axles.Length * 2;
             _wheels = new Wheel[count];
             for (int i = 0; i < count; i++) _wheels[i] = new Wheel();
-            _contacts = new Contact[count];
+            _contacts = new WheelContact[count];
             _compression = new float[count];
             _springForce = new float[count];
+            MakeSinking(count);
             _steerAngle = new float[count];
             _spin = new float[count];
 
@@ -148,6 +195,8 @@ namespace Offroad
             _steerPivot = fixedAxles > 0 ? pivot / fixedAxles : 0f;
             _powertrain = new Powertrain(powertrain, tyre, drives);
             _wheelStates = new WheelState[count];
+            MakeGiving();
+            if (_given != null) SetLoad(load);
             Record();
         }
 
@@ -160,6 +209,9 @@ namespace Offroad
                 EngineRpm = _powertrain.Rpm,
                 EngineMaxRpm = powertrain.MaxRpm,
                 EngineLoad = _powertrain.EngineLoad,
+                Stalled = _powertrain.Stalled,
+                Starting = _powertrain.Starting,
+                FuelRate = FuelUse.Rate(powertrain, _powertrain.EngineTorque(_powertrain.Rpm), _powertrain.Rpm, _powertrain.EngineLoad),
                 Throttle = _powertrain.Throttle,
                 Brake = _powertrain.Brake,
                 ClutchSlip = _powertrain.ClutchSlip,
@@ -175,6 +227,7 @@ namespace Offroad
             };
             for (int i = 0; i < _wheels.Length; i++)
                 _wheelStates[i] = Core.WheelState.Of(_wheels[i], tyre, Compression(i), _steerAngle[i], _contacts[i].Mud != null);
+            if (Driverless) SwitchOff();
         }
 
         /// <summary>Weight and balance with this much on the bed.</summary>
@@ -182,12 +235,53 @@ namespace Offroad
         {
             load = kilograms > 0f ? Mathf.Min(kilograms, MostLoad) : 0f; // also when it is not a number
             _body.mass = _kerbMass + load;
-            _body.centerOfMass = (centreOfMass * _kerbMass + loadPosition * load) / _body.mass;
+            Balance();
+        }
+
+        /// <summary>The middle of truck and load, with the load where it lies now.</summary>
+        private void Balance()
+        {
+            Vector3 at = loadPosition;
+            if (Loose != null) at += new Vector3(Loose.X, 0f, Loose.Z);
+            _body.centerOfMass = (centreOfMass * _kerbMass + at * load) / _body.mass;
+            if (_given != null) _body.centerOfMass = WithoutWheels(_body.centerOfMass);
             _body.ResetInertiaTensor();
+        }
+
+        /// <summary>From now on the load slides like this one, or with null not at all.</summary>
+        public void LetSlide(LooseLoad loose)
+        {
+            Loose = loose;
+            _loadKnown = false;
+            Balance();
+        }
+
+        private void RestLoad()
+        {
+            Loose?.Stop();
+            _loadKnown = false;
+        }
+
+        /// <summary>What lies on the bed feels gravity less the truck's own acceleration there. As it speeds up against the truck, it pushes it back.</summary>
+        private void StepLoose(float dt)
+        {
+            Vector3 at = transform.TransformPoint(loadPosition + new Vector3(Loose.X, 0f, Loose.Z)), velocity = _body.GetPointVelocity(at), felt = Physics.gravity - (velocity - _loadVelocity) / dt;
+            bool known = _loadKnown;
+            _loadVelocity = velocity;
+            _loadKnown = true;
+            if (!known || load <= 0f) return;
+            felt = transform.InverseTransformDirection(felt) / Mathx.Gravity;
+            float x = Loose.X, z = Loose.Z;
+            (float right, float ahead) = Loose.Step(felt.z, felt.x, -felt.y, dt);
+            _body.AddForceAtPosition(transform.TransformDirection(new Vector3(-right, 0f, -ahead)) * load, at);
+            if (Loose.X != x || Loose.Z != z) Balance();
         }
 
         /// <summary>How far a wheel is pushed up, 0 hanging to 1 at the stop.</summary>
         public float Compression(int wheel) => _compression[wheel] / suspension.Travel;
+
+        /// <summary>The middle of a wheel in the physics, in the world.</summary>
+        public Vector3 WheelMiddle(int wheel) => HubAt(wheel, _compression[wheel]);
 
         /// <summary>Puts the truck somewhere else, standing still.</summary>
         public void MoveTo(Vector3 ground, float yaw)
@@ -235,6 +329,7 @@ namespace Offroad
             if (stretch.Count == _wheels.Length * 3)
             {
                 for (int i = 0; i < _wheels.Length; i++) _wheels[i].Stretch = (stretch[i * 3], stretch[i * 3 + 1], stretch[i * 3 + 2]);
+                if (_given != null) Rest(); // the stretched tread carries along the springs too
                 (Vector3 push, Vector3 turn) = Unrest(pull, at);
                 if (Mathf.Max(push.magnitude, turn.magnitude) < most) return Blocked();
                 // Hung up on a rock: what the rock carries is not known, but nothing has changed if every wheel carries what it did.
@@ -307,7 +402,7 @@ namespace Offroad
                 Vector3 mount = MountPosition(i), p = near + heading * new Vector3(mount.x, 0f, mount.z);
                 p.y = float.MinValue;
                 foreach (RaycastHit hit in Physics.RaycastAll(new Vector3(p.x, near.y + 60f, p.z), Vector3.down, 140f, groundMask, QueryTriggerInteraction.Ignore))
-                    if (hit.point.y > p.y && ZoneOf(hit.collider) != null) p.y = hit.point.y; // trees and buildings have no zone
+                    if (hit.point.y > p.y && _ground.ZoneOf(hit.collider) != null) p.y = hit.point.y; // trees and buildings have no zone
                 if (p.y == float.MinValue) return "there is no ground";
                 ground[i] = p;
                 middle += p / count;
@@ -327,6 +422,9 @@ namespace Offroad
             return null;
         }
 
+        /// <summary>What a trailer does to it at the hook, N, in the axes of the world, and where. Only for setting it down with <see cref="Hold"/>; while driving the coupling itself pushes.</summary>
+        public (Vector3 Force, Vector3 At) Towed { get; set; }
+
         private const float Arm = 2.5f; // m; turning is judged by what it does this far from the middle, about where the axles are
 
         /// <summary>What springs and ground cannot hold, g. Along the ground and round its own axis the truck may slide, that is not a jump.</summary>
@@ -336,13 +434,31 @@ namespace Offroad
         private (Vector3 Push, Vector3 Turn) Unrest(Vector3 pull, Vector3 at)
         {
             Vector3 centre = transform.TransformPoint(_body.centerOfMass);
-            Vector3 force = Physics.gravity * _body.mass + pull, torque = Vector3.Cross(at - centre, pull);
-            for (int i = 0; i < _wheels.Length; i++)
+            Vector3 force = Physics.gravity * _body.mass + pull + Towed.Force, torque = Vector3.Cross(at - centre, pull) + Vector3.Cross(Towed.At - centre, Towed.Force);
+            if (_beams != null)
+                for (int a = 0; a < _beams.Length; a++)
+                {
+                    force += OnBodyAtRest(a, out Vector3 turns);
+                    torque += turns;
+                }
+            else for (int i = 0; i < _wheels.Length; i++)
             {
-                if (!_wheels[i].Grounded) continue;
-                Contact c = _contacts[i];
-                (float along, float side) = TyreModel.Standing(tyre, _wheels[i]);
+                if (!_wheels[i].Grounded)
+                {
+                    if (_given == null) continue;
+                    force += SharedAtRest(i, Vector3.zero, Vector3.zero, out Vector3 hangs);
+                    torque += hangs;
+                    continue;
+                }
+                WheelContact c = _contacts[i];
+                (float along, float side) = TyreModel.Standing(TyreOf(i), _wheels[i]);
                 Vector3 first = c.Normal * _wheels[i].Load + c.Forward * along, second = c.Right * side;
+                if (_given != null)
+                {
+                    force += SharedAtRest(i, first, second, out Vector3 turns);
+                    torque += turns;
+                    continue;
+                }
                 force += first + second;
                 torque += Vector3.Cross(c.Point - centre, first) + Vector3.Cross(c.Point + transform.up * rollAssist - centre, second);
             }
@@ -354,22 +470,26 @@ namespace Offroad
         /// <summary>Shares out what the ground has to give besides the springs, by the load on each wheel.</summary>
         private void StretchTyres(Vector3 pull)
         {
-            Vector3 rest = -(Physics.gravity * _body.mass + pull);
+            Vector3 rest = -(Physics.gravity * _body.mass + pull + Towed.Force);
             float total = 0f;
             for (int i = 0; i < _wheels.Length; i++)
             {
+                if (_given != null) rest -= _wall[i];
                 if (!_wheels[i].Grounded) continue;
-                rest -= _contacts[i].Normal * _springForce[i];
-                total += _springForce[i];
+                rest -= _contacts[i].Normal * _wheels[i].Load; // at rest the same as the spring, but for the weight of a wheel that has one
+                total += Carries(i);
             }
             for (int i = 0; i < _wheels.Length; i++)
             {
                 _wheels[i].Stretch = default;
                 if (!_wheels[i].Grounded || total <= 0f) continue;
-                Vector3 share = rest * (_springForce[i] / total);
-                TyreModel.Hold(tyre, _wheels[i], Vector3.Dot(share, _contacts[i].Forward), Vector3.Dot(share, _contacts[i].Right));
+                Vector3 share = rest * (Carries(i) / total);
+                TyreModel.Hold(TyreOf(i), _wheels[i], Vector3.Dot(share, _contacts[i].Forward), Vector3.Dot(share, _contacts[i].Right));
             }
         }
+
+        // On a beam the springs say little about the wheels: one that hangs in the air has a pressed spring too.
+        private float Carries(int i) => _beams != null ? _wheels[i].Load : _springForce[i];
 
         /// <summary>Whether the body itself, not a wheel, rests on something.</summary>
         private bool Touches()
@@ -396,6 +516,9 @@ namespace Offroad
             _body.linearVelocity = Vector3.zero;
             _body.angularVelocity = Vector3.zero;
             _wheelsShown = false;
+            Damage?.SetDown();
+            RestLoad();
+            ForgetSinking();
             Physics.SyncTransforms();
         }
 
@@ -403,16 +526,21 @@ namespace Offroad
         private void Rest()
         {
             float sprungMass = designMass / _wheels.Length;
+            if (_given != null)
+            {
+                RestGiving(sprungMass);
+                return;
+            }
             for (int i = 0; i < _wheels.Length; i++)
             {
                 const float still = 1e9f; // so much time that no damper works
                 ProbeGround(i, sprungMass, still);
                 Wheel w = _wheels[i];
-                if (!w.Grounded || w.Sink <= TyreModel.MostSink(tyre, w.Surface)) continue;
-                w.Sink = TyreModel.MostSink(tyre, w.Surface);
+                if (!w.Grounded || w.Sink <= TyreModel.MostSink(TyreOf(i), w.Surface)) continue;
+                w.Sink = TyreModel.MostSink(TyreOf(i), w.Surface);
                 ProbeGround(i, sprungMass, still);
             }
-            ApplyAntiRoll(sprungMass);
+            WheelOnGround.AntiRoll(suspension, sprungMass, _wheels, _compression, _springForce);
             foreach (Wheel w in _wheels) w.Load = 0f;
             for (int i = 0; i < _wheels.Length; i++) if (_wheels[i].Grounded) _wheels[i].Load = _springForce[i];
         }
@@ -425,8 +553,13 @@ namespace Offroad
             _body.position += Vector3.up * 1.5f;
             _body.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
             foreach (Wheel wheel in _wheels) wheel.Reset();
+            Damage?.SetDown();
             Array.Clear(_compression, 0, _compression.Length);
+            ForgetSinking();
+            if (_given != null) foreach (GivingWheel wheel in _given) wheel.Place(0f, 0f);
+            if (_beams != null) foreach (SolidAxle beam in _beams) beam.Place(0f, 0f, 0f, 0f);
             _powertrain.Reset();
+            RestLoad();
             Record();
         }
 
@@ -438,27 +571,52 @@ namespace Offroad
             float sprungMass = designMass / _wheels.Length;
 
             UpdateSteering(dt);
-            for (int i = 0; i < _wheels.Length; i++) ProbeGround(i, sprungMass, dt);
-            ApplyAntiRoll(sprungMass);
-
-            for (int i = 0; i < _wheels.Length; i++)
+            if (Damage != null) FeelDamage();
+            if (_given == null)
             {
-                Wheel w = _wheels[i];
-                w.Load = w.Grounded ? _springForce[i] : 0f;
-                TyreModel.StepSink(tyre, w, _kerbMass / _wheels.Length * Mathx.Gravity, dt);
-                if (!w.Grounded) continue;
-                Vector3 velocity = _body.GetPointVelocity(_contacts[i].Point);
-                w.VelLong = Vector3.Dot(velocity, _contacts[i].Forward);
-                w.VelLat = Vector3.Dot(velocity, _contacts[i].Right);
+                if (_solves) BeforeSinking();
+                for (int i = 0; i < _wheels.Length; i++) ProbeGround(i, sprungMass, dt);
+                WheelOnGround.AntiRoll(suspension, sprungMass, _wheels, _compression, _springForce);
+                if (_solves) AskSprings(sprungMass, dt);
+            }
+            else if (_beams == null)
+            {
+                FollowSprings();
+                for (int i = 0; i < _wheels.Length; i++) ProbeGiving(i, sprungMass, dt);
+                BarOfGiving(sprungMass);
+            }
+            else
+            {
+                FollowSprings();
+                for (int a = 0; a < _beams.Length; a++) ProbeBeam(a, dt);
+                PressSprings(sprungMass);
             }
 
-            _powertrain.Step(_wheels, Input, Speed, dt);
-
             for (int i = 0; i < _wheels.Length; i++)
             {
                 Wheel w = _wheels[i];
+                if (_given == null) w.Load = w.Grounded ? _springForce[i] : 0f;
+                if (_solves && _given == null) SinkSteadily(i, dt);
+                else TyreModel.StepSink(TyreOf(i), w, _kerbMass / _wheels.Length * Mathx.Gravity, dt);
                 if (!w.Grounded) continue;
-                Contact c = _contacts[i];
+                WheelOnGround.Feel(_body, _contacts[i], w, _given != null ? AgainstBody(i) : Vector3.zero);
+            }
+
+            if (Driverless) RollAlone(dt);
+            else _powertrain.Step(_wheels, EngineDead || EngineBroken ? Rolling(Input) : Input, Speed, dt);
+            Damage?.Step(_wheels, _powertrain.Rpm, _powertrain.ClutchSlip, _powertrain.ClutchLoad, dt);
+
+            if (_beams != null) for (int a = 0; a < _beams.Length; a++) PushBeam(a, sprungMass, dt);
+            else for (int i = 0; i < _wheels.Length; i++)
+            {
+                if (_given != null)
+                {
+                    PushGiving(i, sprungMass, dt);
+                    continue;
+                }
+                Wheel w = _wheels[i];
+                if (!w.Grounded) continue;
+                WheelContact c = _contacts[i];
                 _body.AddForceAtPosition(c.Normal * w.Load + c.Forward * w.ForceLong, c.Point);
                 _body.AddForceAtPosition(c.Right * w.ForceLat, c.Point + transform.up * rollAssist);
             }
@@ -467,6 +625,7 @@ namespace Offroad
 
             Vector3 v = _body.linearVelocity;
             _body.AddForce(-0.5f * 1.2f * dragArea * v.magnitude * v);
+            if (Loose != null) StepLoose(dt);
             Record();
         }
 
@@ -491,98 +650,23 @@ namespace Offroad
             return new Vector3(x, axle.mountHeight, axle.z);
         }
 
-        /// <summary>
-        /// Casts a fan of rays under the wheel and finds how far it can drop before its round edge
-        /// touches, so it climbs over rocks and logs instead of snapping onto them.
-        /// </summary>
         private void ProbeGround(int i, float sprungMass, float dt)
         {
             Vector3 up = transform.up;
-            Vector3 mount = transform.TransformPoint(MountPosition(i));
-            Vector3 heading = Quaternion.AngleAxis(_steerAngle[i], up) * transform.forward;
-            float lift = tyre.Radius;
-            float length = lift + suspension.Travel + tyre.Radius;
-
-            float drop = float.MaxValue;
-            RaycastHit best = default;
-            for (int r = 0; r < RaysPerWheel; r++)
-            {
-                float angle = Mathf.Lerp(-RayArc, RayArc, r / (RaysPerWheel - 1f)) * Mathf.Deg2Rad;
-                Vector3 origin = mount + heading * (Mathf.Sin(angle) * tyre.Radius) + up * lift;
-                if (!Physics.Raycast(origin, -up, out RaycastHit hit, length, groundMask, QueryTriggerInteraction.Ignore))
-                    continue;
-                float d = hit.distance - lift - Mathf.Cos(angle) * tyre.Radius;
-                if (d >= drop) continue;
-                drop = d;
-                best = hit;
-            }
-
-            Wheel w = _wheels[i];
             float previous = _compression[i];
-            float allowed = drop == float.MaxValue ? suspension.Travel : drop + w.Sink;
-            w.Grounded = allowed < suspension.Travel;
-            // A little over full travel is allowed so the bump stop can push back.
-            _compression[i] = Mathf.Clamp(suspension.Travel - allowed, 0f, suspension.Travel * 1.3f);
-            _springForce[i] = w.Grounded
-                ? SuspensionModel.Force(suspension, sprungMass, _compression[i], (_compression[i] - previous) / dt)
+            _compression[i] = _ground.Find(transform.TransformPoint(MountPosition(i)), up, Quaternion.AngleAxis(_steerAngle[i], up) * transform.forward, Damage?.Low(i) ?? tyre, suspension.Travel, groundMask, defaultSurface, _wheels[i], ref _contacts[i]);
+            _springForce[i] = _wheels[i].Grounded
+                ? SuspensionModel.Force(Damage == null ? suspension : Damage.Suspension(i, suspension), sprungMass, _compression[i], (_compression[i] - previous) / dt)
                 : 0f;
-            if (!w.Grounded) return;
-
-            Vector3 forward = Vector3.ProjectOnPlane(heading, best.normal).normalized;
-            SurfaceZone zone = ZoneOf(best.collider);
-            MudField mud = zone != null ? zone.mud : null;
-            // Under the hub, not at the ray that touched, so the rut sits where the wheel is.
-            Vector3 point = mud != null ? mount - up * (allowed + tyre.Radius) : best.point;
-            _contacts[i] = new Contact
-            {
-                Mud = mud,
-                IsGround = zone != null,
-                PressedSink = _contacts[i].PressedSink,
-                Point = point + (mud != null ? up * w.Sink : Vector3.zero),
-                Normal = best.normal,
-                Forward = forward,
-                Right = Vector3.Cross(best.normal, forward),
-            };
-            w.Surface = zone != null ? zone.At(best.point) : defaultSurface;
-            w.RutAhead = 0f;
-            if (mud == null) return;
-            // Which way the wheel is going: by travel, or by spin when it is stuck.
-            float travel = Mathf.Abs(w.VelLong) > 0.05f ? w.VelLong : w.AngularSpeed;
-            float reach = tyre.Radius + 0.15f; // just past the wheel's own hollow
-            w.RutAhead = mud.DepthAt(point + forward * (travel < 0f ? -reach : reach));
+            if (!_wheels[i].Grounded) return;
+            _wheels[i].Soil = SoilUnder(_wheels[i].Surface);
+            WheelOnGround.LookAhead(_wheels[i], _contacts[i], tyre, Ruts);
         }
 
         private void LeaveRut(int i)
         {
-            Wheel w = _wheels[i];
-            Contact c = _contacts[i];
-            if (!w.Grounded || c.Mud == null) return;
-            // A parked wheel has already made its mark.
-            bool moving = Mathf.Abs(w.VelLong) > 0.02f || Mathf.Abs(w.VelLat) > 0.02f || w.SlipSpeed > 0.05f;
-            if (!moving && Mathf.Abs(w.Sink - c.PressedSink) < 0.002f) return;
-            c.Mud.Press(c.Point, c.Forward, w.Sink, tyre.Radius, tyre.Width);
-            _contacts[i].PressedSink = w.Sink;
-        }
-
-        private SurfaceZone ZoneOf(Collider ground)
-        {
-            if (!_zones.TryGetValue(ground, out SurfaceZone zone))
-            {
-                zone = ground.GetComponentInParent<SurfaceZone>();
-                _zones[ground] = zone;
-            }
-            return zone;
-        }
-
-        private void ApplyAntiRoll(float sprungMass)
-        {
-            for (int l = 0; l < _wheels.Length; l += 2)
-            {
-                int r = l + 1;
-                float force = SuspensionModel.AntiRollForce(suspension, sprungMass, _compression[l], _compression[r]);
-                if (_wheels[l].Grounded) _springForce[l] = Mathf.Max(0f, _springForce[l] + force);
-                if (_wheels[r].Grounded) _springForce[r] = Mathf.Max(0f, _springForce[r] - force);
-            }
+            if (Ruts != null) WheelOnGround.PressLand(_wheels[i], ref _contacts[i], HubAt(i, _compression[i]) - transform.up * tyre.Radius, tyre, Ruts);
+            WheelOnGround.LeaveRut(_wheels[i], ref _contacts[i], tyre);
         }
 
         private void Update()
@@ -599,7 +683,7 @@ namespace Offroad
                 _spin[i] = Mathf.Repeat(_spin[i] + _wheels[i].AngularSpeed * Mathf.Rad2Deg * Time.deltaTime, 360f);
                 Vector3 target = MountPosition(i) + Vector3.down * (suspension.Travel - _compression[i]);
                 visual.localPosition = Vector3.Lerp(visual.localPosition, target, follow);
-                visual.localRotation = Quaternion.Euler(0f, _steerAngle[i], 0f) * Quaternion.Euler(_spin[i], 0f, 0f);
+                visual.localRotation = Quaternion.Euler(0f, 0f, _beams != null ? _beams[i / 2].Lean * Mathf.Rad2Deg : 0f) * Quaternion.Euler(0f, _steerAngle[i], 0f) * Quaternion.Euler(_spin[i], 0f, 0f);
             }
         }
     }

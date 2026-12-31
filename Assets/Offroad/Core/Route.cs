@@ -39,6 +39,10 @@ namespace Offroad.Core
         /// <summary>Height of bumps on the road, m.</summary>
         public float Roughness = 0.04f;
         public Ground Ground = Ground.Earth;
+        /// <summary>Its ends lie on the land as it is, instead of on the flat field at height 0. No road of the game has it.</summary>
+        public bool FreeEnds;
+        /// <summary>The truck pulls a loaded trailer up here. An empty one it pulls up everywhere. Measured by driving, see docs/plans/trailer-delivery.md.</summary>
+        public bool UpWithTrailer = true;
         public MudHole[] Mud = Array.Empty<MudHole>();
         public LayBy[] Stops = Array.Empty<LayBy>();
 
@@ -149,7 +153,7 @@ namespace Offroad.Core
 
         /// <summary>
         /// Height of the road: follows the land, evened out, level across mud, never steeper than allowed.
-        /// Both ends are at height 0. Where snow lies the road is laid out gentler, because packed snow (grip 0.20)
+        /// Both ends are at height 0, unless they are free. Where snow lies the road is laid out gentler, because packed snow (grip 0.20)
         /// cannot hold a truck without chains on more than about 12 %.
         /// </summary>
         public void Grade(Func<float, float, float> land, Func<float, float, float, float> snow)
@@ -184,6 +188,7 @@ namespace Offroad.Core
 
             void Level()
             {
+                if (FreeEnds) return;
                 for (int i = 0; i <= start; i++) raw[i] = 0f;
                 for (int i = end; i < n; i++) raw[i] = 0f;
             }

@@ -70,6 +70,7 @@ dotnet run -c Release
 | [Architecture](docs/architecture.md) | How the code is put together, and how to add jobs or routes |
 | [Architecture decisions](docs/architecture-decisions.md) | Why things are the way they are |
 | [Roadmap](docs/roadmap.md) | Every milestone, the workstreams, what comes next |
+| [Open decisions](docs/plans/open-decisions.md) | What waits for the owner, with ways to choose |
 | [Technical debt](docs/technical-debt.md) | Known weaknesses, with evidence |
 | [Testing](docs/testing.md) | All tests, how to run them, what is missing |
 | [Performance](docs/performance.md) | Phone measurements, limits, how to measure |

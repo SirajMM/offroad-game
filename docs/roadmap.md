@@ -51,24 +51,24 @@ Nothing here may be cut or made simpler: [vision](vision.md#the-simulation-is-ne
 
 | | Milestone | State | Needs |
 |---|---|---|---|
-| A1 | **(V)** Reference data: engine curves, tyre and soil measurements with sources, instead of values set by judgement | Open | - |
-| A2 | **(V)** Automatic comparison with that data, with limits for how far off each figure may be | Open | A1 |
-| A3 | **(V)** A test that driving is the same on every quality level and at low frame rates | Partly: same with slow frames | G1 |
+| A1 | **(V)** Reference data: engine curves, tyre and soil measurements with sources, instead of values set by judgement | Partly: 51 figures with a source, and for every value of the truck it is said whether it has one ([list](reference-data.md)). Winch, clutch and gear changes are judged | - |
+| A2 | **(V)** Automatic comparison with that data, with limits for how far off each figure may be | Built: every figure with a source is compared in the tests, 35 of 51 inside their limits | A1 |
+| A3 | **(V)** A test that driving is the same on every quality level and at low frame rates | Built: same on the three levels, with slow frames, and with the picture changing all the way; the phone is open | G1 |
 | A4 | Shorter longest physics catch-up after a slow frame (now up to 33 steps) | Open | Phone |
-| A5 | **(V)** Decide how several threads fit with Core: Jobs and Burst cannot use its classes, and Core may not use Unity. Only once a measurement shows the need | Open | Phone, T6 |
-| A6 | Wheels with width and side contact | Open | A2 |
-| A7 | Real solid axles | Open | A2 |
-| A8 | Tyres that lose some grip per kilo under heavy load | Open | A1, A2 |
-| A9 | **(N)** Tyres that bend: a footprint that grows with load and with less pressure, and a side that gives way | Open | A6, A8 |
-| A10 | Manual gears, engine stall, fuel, damage | Open | A2 |
-| A11 | **(N)** Several kinds of differential and transfer case, as data of the truck | Open | A10 |
-| A12 | **(V)** Loose cargo that shifts, trailers with a real coupling, a winch cable that bends around things | Open | A7 |
-| A13 | **(N)** Weight on each wheel and tipping, checked against calculation for every load | Partly: tilt table | A2 |
-| A14 | **(V)** A soil model with sources: moisture, repeated passes, ground pressure | Open | A1, T8 |
-| A15 | One snow formula for grip and picture | Open | D |
-| A16 | **(N)** Water that resists and lifts, and an engine that takes it in | Open | D3 |
-| A17 | **(V)** Physics that stays exact far from the middle of the map | Open | D6 |
-| A18 | **(N)** The world stays as it was left: ruts, moved things, water | Open | D2 |
+| A5 | **(V)** Decide how several threads fit with Core: Jobs and Burst cannot use its classes, and Core may not use Unity. Only once a measurement shows the need | Open; a step taken apart on a computer, and what each way would bring ([figures](plans/step-cost.md)) | Phone, T6 |
+| A6 | Wheels with width and side contact | On trial, switched off ([figures](plans/tyre-contact.md)) | A2 |
+| A7 | Real solid axles | First step on trial, switched off ([figures](plans/solid-axles.md)); second, the rear axles share their load, on trial too ([figures](plans/rear-axles.md)) | A2 |
+| A8 | Tyres that lose some grip per kilo under heavy load | On trial, switched off ([figures](plans/tyres.md#a8-grip-that-depends-on-load)) | A1, A2 |
+| A9 | **(N)** Tyres that bend: a footprint that grows with load and with less pressure, and a side that gives way | Open; a plan, and a rule for the footprint held against five measured tyres and a measured rut, used by the soils on trial ([plan](plans/bending-tyres.md)) | A6, A8 |
+| A10 | Manual gears, engine stall, fuel, damage | On trial, switched off: gears by hand, an engine that stalls, a tank that only counts ([plan](plans/engine-stall.md)), and [damage](plans/damage.md) | A2 |
+| A11 | **(N)** Several kinds of differential and transfer case, as data of the truck | On trial, switched off; no truck has them ([plan](plans/differentials.md)) | A10 |
+| A12 | **(V)** Loose cargo that shifts, trailers with a real coupling, a winch cable that bends around things | Open; a first trailer ([plan](plans/trailer.md)), jobs with it as a choice in development builds, on trial ([plan](plans/trailer-delivery.md)), cargo that slides ([plan](plans/loose-cargo.md)) and a cable that lies against trunks ([plan](plans/winch-path.md)) on trial, switched off; the winch pulls the trailer too ([plan](plans/winch-moving.md)) | A7 |
+| A13 | **(N)** Weight on each wheel and tipping, checked against calculation for every load | Weight on each wheel and tipping: [checked for every cargo](results/2026-12-31-computer-weight-and-tipping.md), truck and trailer | A2 |
+| A14 | **(V)** A soil model with sources: moisture, repeated passes, ground pressure | First step on trial, switched off: pressure, passes, grip from strength; deep mud holds the truck since 31 December, and a tyre that presses less sinks less; with the printed footprint clay nearly takes no notice of air ([figures](plans/soil-pressure.md)) | A1, T8 |
+| A15 | One snow formula for grip and picture | On trial: the new ground draws snow where wheels have it. Today's ground agrees on 72 % of the road in the snow; how it could follow is described, the owner's word is open ([figures](plans/snow.md)) | D |
+| A16 | **(N)** Water that resists and lifts, and an engine that takes it in | Open; a first trial in a test, no water in the game ([plan](plans/water.md)) | D3 |
+| A17 | **(V)** Physics that stays exact far from the middle of the map | Open; a trial on a computer says 2 by 2 km need nothing for it ([plan](plans/large-map.md)) | D6 |
+| A18 | **(N)** The world stays as it was left: ruts, moved things, water | [Ruts on trial](plans/route-ruts.md#ruts-in-the-mud-kept); moved things and water open | D2 |
 
 ## 2. The workstreams
 
@@ -102,21 +102,21 @@ fixes: simpler far trees and mud, resolution that adapts, buttons for several fi
 | | Milestone | State | Needs |
 |---|---|---|---|
 | B1 | Main menu and a proper touch interface | First step on `feature/interface-base`; the phone is open | B4 |
-| B2 | **(V)** Several languages, controllers, buttons that can be moved, help for players with limited sight or movement | Open | B4, T2 |
+| B2 | **(V)** Several languages, controllers, buttons that can be moved, help for players with limited sight or movement | [Buttons that can be moved on trial](plans/movable-buttons.md) | B4, T2 |
 | B3 | **(N)** The look, agreed in a preview | Agreed by the owner on 29 December 2026 | - |
 | B4 | **(N)** Base: colours, type, buttons, changing screens, phone and tablet | Built, phone open | B3, T1 |
 | B5 | **(N)** Driving display and controls | Built, phone open | B4, 0.12 |
 | B6 | **(N)** Map, choice of jobs, receipt, truck setup as it is today | Built, phone open | B4 |
-| B7 | **(N)** Garage: choose, look at and change a truck | Open | B4, F3 |
+| B7 | **(N)** Garage: choose, look at and change a truck | On trial, off: [look at it and change three places](plans/truck-parts.md#the-garage-on-trial). No choice of trucks | B4, F3 |
 | B8 | **(N)** Continue and new game, loading, pause, settings, messages | Built, phone open | B4 |
-| B9 | **(N)** Vibration that follows the simulation | Open | 0.12 |
+| B9 | **(N)** Vibration that follows the simulation | [On trial, not felt yet](plans/vibration.md) | 0.12 |
 
 ### C. Graphics
 
 | | Milestone | State | Needs |
 |---|---|---|---|
 | C1 | Real models for trees, rocks and truck, with simpler versions far away | Open | C3, a model |
-| C2 | Headlights that light the road | Open | D5 |
+| C2 | Headlights that light the road | On trial, off: [two beams](plans/daylight-and-rain.md), no shadows | D5 |
 | C3 | **(V)** An art direction, and a way for models and textures to come in: sizes, LODs, compression, automatic checks | Open | - |
 | C4 | **(V)** Instancing for plants and stones, and hiding what is behind hills | Open | T3 |
 | C5 | Dust, snow and splashes that match the ground | Partly: mud and dust | 0.12 |
@@ -124,43 +124,43 @@ fixes: simpler far trees and mud, resolution that adapts, buttons for several fi
 | C7 | **(N)** Materials for paint, glass, rubber, rust and wood, physically based | Partly | C3 |
 | C8 | **(N)** Dirt and water on the truck, where the simulation puts them | Partly: dirt | 0.12 |
 | C9 | **(N)** Light, reflections and shadows | Partly: sun, shadows to 45 m | T4, T11 |
-| C10 | **(N)** Cameras: behind, cab, wheel, winch, garage | Partly: behind | - |
-| C11 | **(N)** Haze, fog, rain, falling snow, drops on the lens | Open | D5, T11 |
+| C10 | **(N)** Cameras: behind, cab, wheel, winch, garage | Partly: behind; wheel in development builds; the cab waits for C6. On trial, off: [trees that hide the truck give way](plans/clear-view.md) | - |
+| C11 | **(N)** Haze, fog, rain, falling snow, drops on the lens | On trial, off: haze and [rain](plans/daylight-and-rain.md) | D5, T11 |
 
 ### D. Terrain and environment
 
 | | Milestone | State | Needs |
 |---|---|---|---|
-| D1 | Ruts in snow, sand and wet earth | Open | T8 |
-| D2 | **(V)** Soft ground everywhere on the map, not in four patches: cells that are loaded and saved near the truck | Open | T8, A14 |
-| D3 | Water: depth, current, flooding | Open | T11 |
+| D1 | Ruts in snow, sand and wet earth | [First step on trial](plans/route-ruts.md) | T8 |
+| D2 | **(V)** Soft ground everywhere on the map, not in four patches: cells that are loaded and saved near the truck | [Storage and saving in the game, on trial](plans/route-ruts.md); cells for the whole map open | T8, A14 |
+| D3 | Water: depth, current, flooding | Open; a brook to look at in a test ([plan](plans/water.md)) | T11 |
 | D4 | Grass, bushes and dead wood | Open | C3, C4 |
-| D5 | Weather, day and night | Open | C9 |
-| D6 | **(V)** Maps cut into cells that load and unload around the truck, without stops | Open | D8 |
+| D5 | Weather, day and night | On trial, off: [three times of day, rain](plans/daylight-and-rain.md); time does not pass | C9 |
+| D6 | **(V)** Maps cut into cells that load and unload around the truck, without stops | Ground and forest in the trial of D8; the rest open ([plan](plans/map-cells.md)) | D8 |
 | D7 | **(V)** Tools to make landscapes by hand, on top of what the code generates | Open | D8 |
-| D8 | **(V)** First: a trial with one map of 2 by 2 km, measured on a fast and a mid-range phone | Open | T9 |
+| D8 | **(V)** First: a trial with one map of 2 by 2 km, measured on a fast and a mid-range phone | Trial runs on a computer, phones not measured ([plan](plans/large-map.md)); trees and rocks along 900 m of it too ([plan](plans/forest-stream.md)); one job on it can be played in development builds, off by default ([plan](plans/large-map-play.md)) | T9 |
 
 ### E. Sound
 
 | | Milestone | State | Needs |
 |---|---|---|---|
-| E1 | Sound: engine, tyres, ground, surroundings | The voice of the truck is built and its direction agreed; phone cost, volume and surroundings open | 0.12, recordings |
+| E1 | Sound: engine, tyres, ground, surroundings | The voice of the truck is built and its direction agreed; wind, forest and the way into the cab built, to be judged by ear; phone cost and volume open | 0.12, recordings |
 | E2 | **(V)** Sound that follows the simulation: engine load and speed, each surface, echo, inside and outside the cab | Open | E1 |
 | E3 | **(N)** Gearbox, differentials, springs, cargo, winch | Open | E1, A10 |
-| E4 | **(N)** Mud, water, wind, weather, places | Open | E1, D3, D5 |
-| E5 | **(N)** Volumes, calls and other apps' music, a budget for voices and memory | Open | E1 |
+| E4 | **(N)** Mud, water, wind, weather, places | On trial: wind, forest; rain, off | E1, D3, D5 |
+| E5 | **(N)** Volumes, calls and other apps' music, a budget for voices and memory | [Volumes on trial](plans/sound-and-environment.md#the-page-for-sound); budget open | E1 |
 
 ### F. Gameplay and content
 
 | | Milestone | State | Needs |
 |---|---|---|---|
-| F1 | Garage, upgrades, something to spend money on | Open | F3 |
+| F1 | Garage, upgrades, something to spend money on | Open: on trial [parts can be fitted](plans/truck-parts.md#the-garage-on-trial), but nothing costs anything | F3 |
 | F2 | More trucks, trailers, more jobs | Partly: a second truck exists in tests | C1, A12 |
-| F3 | **(V)** Truck parts that change the physics: engine, gearbox, tyres, differentials, snorkel | Open | A11 |
+| F3 | **(V)** Truck parts that change the physics: engine, gearbox, tyres, differentials, snorkel | Open; rules and tests exist, no parts ([plan](plans/truck-parts.md)). [Driven over every road](plans/parts-and-roads.md): today no part opens one | A11 |
 | F4 | **(V)** Names, brands and trucks of our own; the game's final name | Open, owner | - |
-| F5 | **(N)** Recovery: find, winch out and bring home a stuck truck | Open | A12 |
+| F5 | **(N)** Recovery: find, winch out and bring home a stuck truck | Open ([plan](plans/recovery-and-progress.md)); first steps on trial: the winch pulls [the trailer](plans/winch-moving.md), and [a truck without a driver](plans/driverless-truck.md) in a test | A12 |
 | F6 | **(N)** Exploration: areas and places that have to be found | Open | D6 |
-| F7 | **(N)** Progress: owning trucks, opening areas, pay and prices in balance | Open | F1 |
+| F7 | **(N)** Progress: owning trucks, opening areas, pay and prices in balance | Open ([plan](plans/recovery-and-progress.md#for-the-owner-to-decide)) | F1 |
 
 ### G. Speed
 
@@ -168,13 +168,13 @@ Runs all the time, across all others.
 
 | | Milestone | State | Needs |
 |---|---|---|---|
-| G1 | Real quality levels (all six use the same settings today) | Open | T4 |
-| G2 | **(V)** Easing off before the phone gets hot: today the game reacts only when frames are already late | Open | T5 |
+| G1 | Real quality levels (Unity's six use the same settings) | First step in development builds. The session that sets the values is prepared, and waits for a phone ([plan](plans/picture-and-heat.md)) | T4 |
+| G2 | **(V)** Easing off before the phone gets hot: today the game reacts only when frames are already late | Open ([plan](plans/picture-and-heat.md#g2-easing-off-before-the-phone-gets-hot)) | T5 |
 | G3 | **(V)** The missing figures on phones: battery, memory over an hour, garbage, physics time, draw calls | Open | Phone |
 | G4 | **(V)** Speed compared automatically between versions, on the same phones | Partly: a script | Phone |
 | G5 | Tests on a mid-range phone, a Mali phone and one with 4 GB | Open | Phones |
 | G6 | iOS, once a Mac is available | Open | Mac |
-| G7 | **(V)** A memory limit for each kind of content, checked by a test | Open | G3 |
+| G7 | **(V)** A memory limit for each kind of content, checked by a test | Test built, with [limits that are proposed](performance.md#limits-for-each-kind); the phone and the yes are open | G3 |
 
 ## 3. What works today
 
@@ -286,7 +286,7 @@ Ultra.
 | S1 | Grey but right: tyres, axles, ruts along the route, driving display, first engine sound | A, D, B, E |
 | S2 | The truck: outside, cab, dirt, all its sounds | C, E |
 | S3 | The place: ground, plants, stones, haze, sounds | D, C, E |
-| S4 | The whole delivery: menu to receipt, saving with ruts, mid-range settings | B, F, G |
+| S4 | The whole delivery: menu to receipt, saving with ruts, mid-range settings. **On trial since 31 December 2026:** one line switches all looks on, the job "Logs for the depot" is driven from menu to receipt by `interface-slice`, ruts are kept. Open: a phone, mid-range settings, unloaded logs that lie somewhere | B, F, G |
 | S5 | Proof: 20 minutes, full tests, comparison, the owner's yes | All |
 
 ## 11. Putting it together and testing
@@ -403,9 +403,13 @@ gitGraph
 **First wave:** 4 and 5 beside 6, then 7. **Second wave:** steps S1 to S3 of the slice. **Third wave:** S4 and S5. **Fourth wave:** the game grows: more
 trucks, trailers, garage, large maps, weather, water, recovery, exploration.
 
+The order for the first two weeks of January 2027: [next two weeks](plans/next-two-weeks.md).
+
 Want to take one of these? See [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Open decisions
+
+**All of them, with ways to choose and a recommendation: [one page](plans/open-decisions.md).** The oldest:
 
 - Final app ID, company name, and who keeps the signing key
 - Slow phones: decided once real ones are measured. Targets for the others are in [performance.md](performance.md#targets)

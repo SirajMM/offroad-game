@@ -13,6 +13,20 @@ namespace Offroad
     /// </summary>
     internal partial class SaveCheck
     {
+        /// <summary>The text of a file without what came later than phase 1.2, and only where that says "nothing". Anything else stays and is found.</summary>
+        private static string WithoutNewer(string text)
+        {
+            foreach (string newer in new[] { ",\"Around\":[]", ",\"SlidX\":0.0,\"SlidZ\":0.0,\"Lashing\":1.0", ",\"OnTrailer\":false", ",\"Parts\":[]", ",\"FuelUsed\":0.0", ",\"Trailer\":" + JsonUtility.ToJson(new TrailerSave()) }) text = text.Replace(newer, "");
+            return text;
+        }
+
+        private static string Apart(string a, string b)
+        {
+            int i = 0;
+            while (i < a.Length && i < b.Length && a[i] == b[i]) i++;
+            return $"from {i} on: {a.Substring(i, Mathf.Min(60, a.Length - i))} / {b.Substring(i, Mathf.Min(60, b.Length - i))}";
+        }
+
         private IEnumerator Earlier()
         {
             yield return Earlier("1.1", "radio-ridge", 777, 5, 1, 37.5f);
@@ -50,7 +64,17 @@ namespace Offroad
             _check.Report($"phase {phase}: the player's own setup and switches", _setup.Preset == 3 && s.Travel == 0.41f && s.Frequency == 1.71f && s.BumpDamping == 0.33f && s.ReboundDamping == 0.51f && s.AntiRoll == 0.44f && _truck.tyre.Pressure == 1.9f
                 && d.AllWheelDrive && d.DiffLock && d.Handbrake && d.Mode == GearMode.Low, $"{s.Travel} m, {s.Frequency} Hz, {_truck.tyre.Pressure} bar");
             _save.SaveNow();
-            _check.Report($"phase {phase}: saving again gives the same file, byte for byte", Same(bytes, File.ReadAllBytes(Main)), $"{bytes.Length} bytes");
+            string was = new SaveFile(_folder, "progress").Read(_ => SaveState.Good).Text, left = WithoutNewer(was);
+            string first = System.Text.Encoding.UTF8.GetString(bytes);
+            first = first.Substring(first.IndexOf('\n') + 1).TrimEnd('\n');
+            if (!_truck.GivingTyres) _check.Report($"phase {phase}: saving again keeps every byte of it, and what is newer is empty", left == first, left == first ? $"{was.Length - left.Length} of {was.Length} are newer" : Apart(first, left));
+            else
+            {
+                // It was saved on tyres that do not give way. On these it stands a little lower, but in the same place.
+                Vector3 away = _body.position - new Vector3(v.X, v.Y, v.Z);
+                float turned = Quaternion.Angle(_body.rotation, new Quaternion(v.TurnX, v.TurnY, v.TurnZ, v.TurnW));
+                _check.Report($"phase {phase}: on other tyres it stands where it stood", new Vector2(away.x, away.z).magnitude < 0.05f && Mathf.Abs(away.y) < 0.12f && turned < 2f, $"{away.x * 100f:0.0} {away.z * 100f:0.0} cm aside, {away.y * 100f:0.0} up, turned {turned:0.0} degrees");
+            }
 
             var place = new Vector3(v.X, v.Y, v.Z);
             float off = (_body.position - place).magnitude; // up to one step of the numbers, 0.004 mm this far out

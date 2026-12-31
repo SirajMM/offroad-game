@@ -1,0 +1,8 @@
+# 30 December 2026: test app 19 (code of b3c040f, development build) on the virtual phone (Android emulator). Functions and pictures only, no speed.
+# Same saved place, settings (new truck, forest and tyres on) and moments as with test app 18. Points brighter than 80 % in a part of the menu picture.
+view 800x360, under the truck:            app 18: 100 to 136 in all 22 pictures    app 19: 0 in all 22
+view 800x360, plants at the front wheel:  app 18: 6 to 26 in 4 of 22 pictures      app 19: 0 in all 22
+view 2316x1080, truck and ground:         app 18: 0 to 4 in 30 pictures            app 19: 0 to 3 in 30, those looked at are rivets in the sun
+newgame 10 of 10, glints 4 of 4, vehicle passed (all steps c04afabb, as before), no exceptions
+# On the computer: newgame, glints, day, vehicle (d65aef70), borders, start, truckmodel, save-restarts, scene, quality, interface, ground-missing and the tests without Unity passed.
+# newgame fails 6 of its 10 lines without the fixes. Open: a real phone, and what reading corner values inside the triangle costs there.

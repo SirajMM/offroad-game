@@ -5,6 +5,7 @@
 
 # Never changed by Git.
 *.jpg binary
+*.bytes binary
 *.png binary
 *.hdr binary
 *.exr binary

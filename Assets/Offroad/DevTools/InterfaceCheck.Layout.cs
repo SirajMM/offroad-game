@@ -34,28 +34,11 @@ namespace Offroad
             foreach ((int w, int h, int edge) in Sizes)
             {
                 yield return Use(w, h, edge);
-                for (int text = 0; text < 3; text++)
-                for (int size = 0; size < 3; size++)
-                for (int hand = 0; hand < 2; hand++)
-                {
-                    if (text == 1 && size == 1) continue; // in between
-                    Options.Set(Option.TextSize, text);
-                    Options.Set(Option.ControlSize, size);
-                    Options.Set(Option.LeftHanded, hand);
-                    Options.Set(Option.FrameRate, text % 2 == 0 ? 1 : 0);
-                    string on = $"{w}x{h}, text {text}, controls {size}{(hand == 1 ? ", left-handed" : "")}";
-                    winch.Unhook();
-                    Tell(true);
-                    yield return Settled();
-                    Judge("driving " + on, true);
-                    winch.HookBest();
-                    Tell(false);
-                    yield return Settled();
-                    Judge("winch " + on, true);
-                }
+                yield return DrivingShapes($"{w}x{h}");
                 Options.Set(Option.ControlSize, 1);
                 Options.Set(Option.LeftHanded, 0);
                 Options.Set(Option.FrameRate, 0);
+                Options.Set(Option.GearsByHand, 0);
                 for (int text = 0; text < 3; text += 2)
                 {
                     Options.Set(Option.TextSize, text);
@@ -63,7 +46,7 @@ namespace Offroad
                     yield return Tap("Pause");
                     yield return Page("pause " + on);
                     yield return Tap(Texts.Settings);
-                    foreach (string tab in new[] { Texts.Controls, Texts.Picture, Texts.Reading }) { yield return Tap(tab); yield return Page($"settings {tab} {on}"); }
+                    foreach (string tab in new[] { Texts.Controls, Texts.Picture, Texts.Reading, Texts.TrialTruck, Texts.TrialPlace, Texts.TrialLoad, Texts.TrialSound }) { yield return Tap(tab); yield return Page($"settings {tab} {on}"); }
                     yield return Tap("Back");
                     yield return Tap(Texts.Leave);
                     yield return Page("menu " + on);
@@ -78,6 +61,32 @@ namespace Offroad
             Options.Set(Option.LessMovement, 0);
             Report("nothing overlaps, is cut off or lies outside the safe area", _wrong.Count == 0, $"{_looked} pages on {Sizes.Length} screens, {_wrong.Count} wrong: {string.Join("; ", _wrong.Take(12))}");
             yield return Use(_width, _height, _edge);
+        }
+
+        /// <summary>The display while driving with every size of text and controls and for both hands, with the winch and without.</summary>
+        private IEnumerator DrivingShapes(string screen)
+        {
+            var winch = _screens.input.winch;
+            for (int text = 0; text < 3; text++)
+            for (int size = 0; size < 3; size++)
+            for (int hand = 0; hand < 2; hand++)
+            {
+                if (text == 1 && size == 1) continue; // in between
+                Options.Set(Option.TextSize, text);
+                Options.Set(Option.ControlSize, size);
+                Options.Set(Option.LeftHanded, hand);
+                Options.Set(Option.FrameRate, text % 2 == 0 ? 1 : 0);
+                Options.Set(Option.GearsByHand, (text + size + hand) % 2);
+                string on = $"{screen}, text {text}, controls {size}{(hand == 1 ? ", left-handed" : "")}";
+                winch.Unhook();
+                Tell(true);
+                yield return Settled();
+                Judge("driving " + on, true);
+                winch.HookBest();
+                Tell(false);
+                yield return Settled();
+                Judge("winch " + on, true);
+            }
         }
 
         private void Tell(bool on) => _screens.gameObject.SendMessage("Tell", on ? Texts.HoldToRecover : "");

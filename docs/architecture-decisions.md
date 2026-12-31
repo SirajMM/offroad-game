@@ -39,6 +39,11 @@ driving. **Cost:** only four patches; other soft ground has no ruts.
 `PhoneQuality` changes the resolution with the frame time instead of offering quality levels. **Why:** it also handles
 a phone that slows down when warm. **Cost:** no tiers for weaker phones yet (debt D4).
 
+**Added on 30 December 2026, on trial in development builds:** three levels the player chooses, `PictureLevel`. The adapting resolution stays and moves between the limits of the level.
+They are values set on the one pipeline asset by code, [as Unity describes](https://docs.unity3d.com/6000.0/Documentation/Manual/urp/quality/change-urp-asset-settings.html). Left aside: one
+asset for each of Unity's quality levels, because the levels differ in a handful of numbers and each asset can bring shader variants of its own into the app; the Adaptive Performance package,
+which belongs to easing off before the phone gets hot (G2). No level takes plants, trees or shadows away. The values of "saving" and "fine" are judgement until they are measured.
+
 ## 8. IMGUI and the old Input Manager
 
 Used for the prototype because they need no packages or assets. **To be replaced** together, when the real touch
@@ -289,3 +294,318 @@ Weakness: nobody can arrange a page with the mouse. If a designer joins, this ha
 **The old interface stays** until the new one has passed on a phone and the owner has accepted it: the player can switch in development builds, and both hand in the same commands.
 
 **Typefaces:** Oswald Bold and Liberation Sans, both under the SIL Open Font License, which allows a public repository ([notices](../THIRD_PARTY_NOTICES.md)).
+## 30. The sounds of driving are worked out too
+
+29 December 2026, milestones E1 and E2. **Not yet judged by ear;** in development builds only, like the engine.
+
+| Way | Judgement |
+|---|---|
+| **Each part with a small voice of its own, fed by the same copy of the state** | **Built.** Pitch, load, slip and depth are exactly those of the drive, nothing repeats, no licence. The engine of decision 29 stays the same to the bit |
+| Free recordings for stones, mud and knocks, chosen by chance ([the plan before](plans/sound-and-environment.md#proposed)) | Real, but none is agreed yet, and a recording does not know how deep a wheel is. Can still be laid over any part |
+| Unity's sound generators with Burst | Only from 6000.3 on, and the game is on 6000.0 |
+
+- **`TruckEar` listens on the side of the physics,** because gears, blows and springs need the step before. The game, the tests and the demo use the same one.
+- **Blows are counted, not switched on.** Unity asks for sound [about every 20 ms](https://docs.unity.com/en-us/engine/6000.0/script-reference/unityengine/monobehaviour/onaudiofilterread), so it misses every second step.
+- **No lock any more** between physics and sound: three places and one exchange, `Handover`.
+- **The kind of ground is told from its values,** because a wheel knows grip and depth but no name. A test fails when a ground of the list gets the wrong sound.
+  **Cost:** a new ground with unusual values needs a look at `GroundLevels.Kind`. A name in `Surface` would be cleaner, but that belongs to the simulation.
+- **Judgement, all of it:** numbers of teeth (23:41, pairs of 64 together, transfer case 31, axle 6:39; they give the ratios within 3 %), space between lugs, resonances, every loudness.
+## 28. Trial: small things on the ground are one drawing order for each kind
+
+29 December 2026, on the branch `trial/ground-look`, never merged. Thousands of tufts, stones and twigs round the camera cannot be objects.
+Read in the documentation of Unity 6000.0:
+[RenderMeshIndirect](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Graphics.RenderMeshIndirect.html),
+[RenderMeshInstanced](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Graphics.RenderMeshInstanced.html).
+
+| Way | Judgement |
+|---|---|
+| **`Graphics.RenderMeshIndirect`, 32 bytes a piece in one buffer** | **Chosen.** One order for each kind and level, however many pieces. The buffer is written only when what can be seen changes. Own data for each piece (lean, tone, how dry) without more buffers |
+| `Graphics.RenderMeshInstanced` | At most 1023 pieces an order, 511 with both matrices. All matrices are handed over again for every picture, and further data for each piece need a property block. Works on more phones |
+| GPU Resident Drawer | Needs an object for each piece, and Forward+ |
+| Unity's terrain with its grass | The land is not a Unity terrain, and its details follow no rule of ours |
+
+**Culling** is ours: squares of 4 m, tested against the camera before the buffer is written. Unity tests an order only as a whole.
+
+**Cost:** the shader reads a buffer while it places corners. Some phones with OpenGL ES cannot (`SystemInfo.maxComputeBufferInputsVertex` is 0);
+they show no small things. A game would need the second way for them. Neither way was measured on a phone.
+
+## 31. Tyres and axles that move for themselves, stepped as plainly as the rest
+
+**On trial, switched off.** 30 December 2026, for A6, A7 and the first part of A9. Figures: [tyres](plans/tyre-contact.md), [axles](plans/solid-axles.md).
+
+A real tyre bends round a stone, and a beam with a mass needs something soft below it. So tyre, wheel and axle became springs and masses of their own between ground and body.
+
+| Way | Judgement |
+|---|---|
+| **Our own masses, 100 plain steps a second** | **Chosen.** Core without Unity, no garbage. The fastest swing, 9.6 Hz, holds with steps of up to 27 ms; with the hardest setup 22 ms, since all dampers work with the speed after the step |
+| Smaller steps for the axles | Not needed for that, and dearer |
+| Unity's `ConfigurableJoint` or `ArticulationBody` for the axles | Tied to Unity's solver: another result with another version or order, and Core could not be tested without it |
+| `WheelCollider` | See [decision 2](#2-rays-and-one-rigid-body-instead-of-wheelcolliders) |
+
+Price: a step takes 0.1 to 0.14 ms longer in the editor, 0.08 to 0.09 ms on a Galaxy S23 Ultra, the latter measured with the tyres only. Both ways stay in the code until the owner has chosen.
+
+## 32. Ruts everywhere are kept in small pieces of our own, and drawn by the ground shader
+
+**On trial, switched off.** 30 December 2026, for D1 and D2. [Plan and figures](plans/route-ruts.md).
+
+| Way | Judgement |
+|---|---|
+| **Pieces of 1.6 m on the processor, made where a wheel presses; one picture round the truck for the shader** | **Chosen.** Physics and picture read the same millimetres, nothing waits for the graphics chip, 4 MB at most, and it can be saved |
+| Depth worked out on the graphics chip | Cheap for large areas, but the physics would have to read it back some pictures later, and phones differ in rounding: the same drive would not be the same |
+| `RutField` for the whole land | It is one closed field of 10 cm: 744 m of route would need it by the hundred, and it lifts a wheel put back into its own rut by up to 19 cm |
+| Unity's `Terrain` with changed heights | The land is not one, and its finest step is far too coarse for a tyre |
+| Real geometry round the truck | Looks best from low down. Comes after the picture was measured on a phone |
+
+## 33. How deep a wheel sinks is read from a table for each soil
+
+**On trial, switched off.** 30 December 2026, first step of A14. [Plan and figures](plans/soil-pressure.md).
+
+| Way | Judgement |
+|---|---|
+| **Bekker's formula with published values, added up under a tyre that flattens, once for each soil and pressure** | **Chosen.** Core without Unity, no garbage, and every value but the one for repeated passes comes from a source or from the tyre we have |
+| The set depths of today, with more shares set by hand | Cheapest, but nothing says what a new truck, load or pressure should do |
+| The same formula at each point of the tread in every step | Needed once earth is pushed aside. The trial found the contact in mud too coarse for it, and it costs a power for each point |
+| Soil as particles, or worked out on the graphics chip | Far beyond a phone for six wheels, and phones differ in rounding |
+
+## 34. Trees between camera and truck are left out point by point
+
+**On trial, switched off.** 30 December 2026, for C10. The needle shader leaves out the points of a tree that would hide the truck; the few trees that can be in the way get a material for it. Unity's
+[cross-fade](https://docs.unity3d.com/6000.0/Documentation/Manual/class-LODGroup.html) fades whole trees only, and see-through needles would need sorting. [All ways, figures and what is open](plans/clear-view.md).
+
+## 35. The new ground is drawn twice: its depth first, its colour last
+
+**On trial, switched off** with the new look. 30 December 2026, for C6 and G. [Figures](performance.md#the-new-look-drawn-in-another-order), from a computer only.
+
+| Way | Judgement |
+|---|---|
+| **Depth of the ground alone, then truck, plants and trees, then its colour** | **Chosen.** The costly shader of the ground runs only where the ground is seen, and hills still hide the trees behind them. The picture is the same |
+| Ground last, without its depth first | Trees behind hills are worked out in full; dearer in the forest |
+| URP's own depth priming | Its code leaves it out as soon as MSAA is on, and we use MSAA. It would also draw every tree twice, not only the ground |
+| Near trees before far ones | Tried, gained nothing, taken out again |
+
+Price: the corners of the ground are worked out twice. On a Galaxy S23 Ultra the picture is the same, but no gain could be shown, so it does not become the usual way yet.
+
+## 36. Each map keeps its progress in a file of its own
+
+**On trial, switched off,** with the large map. 30 December 2026, for D6. [Plan and figures](plans/large-map-play.md).
+
+| Way | Judgement |
+|---|---|
+| **A `SaveFile` for each map, the usual one with its old name** | **Chosen.** The usual progress cannot be harmed by the trial, not even by a save that is cut off; old files load as before; no new version. When the trial is dropped, its file is simply not read any more |
+| One file, with a place of the truck, a job and a route for each map | One purse for all maps. But the file changes for everybody, an older game drops what it does not know, and a fault in the trial can cost the real progress |
+| One file, truck back at the start with each change of map | Loses the place and the job under way |
+
+Price: money and jobs done are separate. If the owner wants one purse, money moves to a small file for all maps, with a step that takes over what is there.
+
+## 37. Which jobs the trailer can do stands with the road
+
+**On trial, switched off** with the jobs for the trailer. 30 December 2026, for A12 and F2. [Figures](plans/trailer-delivery.md#where-there-is-room).
+
+| Way | Judgement |
+|---|---|
+| **A mark on the road, `Route.UpWithTrailer`, set after driving it** | **Chosen.** One road has it. The game can say it before the job is taken, and a test drives the road and fails when the mark is wrong |
+| Worked out from slope, ground, load and air | Would follow the player's tyre pressure and new trucks. The game would promise what a formula says, and 26 % in loose sand is just where a small error decides |
+| Another land with room for the trailer while the setting is on | Changes the place for the trial only, but means two lands to keep, two pictures of the map and saved games between them |
+| Nothing: the player finds out | Finds it out half way up, with the cargo |
+
+## 38. Another part is fitted by saving and building the place anew
+
+**On trial, switched off.** 30 December 2026, for B7 and F3. [What it does and what is open](plans/truck-parts.md#the-garage-on-trial).
+
+| Way | Judgement |
+|---|---|
+| **Save the game with the other parts, load the scene, build the truck with them** | **Chosen.** One way back for truck, cargo, trailer and job, the one every restart takes and the `save-` tests hold. Nothing old can stay behind in the new truck. Price: the loading page after each fitting; so several places are chosen first and fitted at once |
+| Build only the truck anew in the running scene | Quicker to look at, but more than ten parts of the game hold on to the truck, its winch or its body. Each would need a way to let go, and a second way back for cargo and trailer beside the tested one |
+| Change the values of the running truck | Quickest. The truck takes its mass, wheels and drivetrain from the description once, when it is built; wheels and mudguards are shapes made then. It would mean changing the simulation's own code for a menu |
+
+The truck has to know its parts before `GameSave` starts, so the save is looked into once more, earlier, without touching a file.
+
+## 39. The trailer's sinking is worked out together with its spring, the truck's is not
+
+**On trial, switched off** with the trailer. 31 December 2026, for D33. [How the cause was found](results/2026-12-30-computer-trailer-trembling.md).
+
+| Way | Judgement |
+|---|---|
+| **Work out in one step how deep a wheel sinks and what its spring then still presses, for the trailer only** | **Chosen.** Takes the cause away: nothing is smoothed, the depth is the same, step and solver stay. A method beside the old one, because one line more in the old one changed the bits of the truck in Unity |
+| The same for the truck at once | It has the same fault in sand and deep mud. But it would drive differently there, and that is for the owner to decide (D35). Since then on trial for the truck too, switched off, with [figures of both](plans/steady-sinking.md) |
+| A shorter step | Tried without Unity with a tenth of it: it jumps as much. And it would change the truck |
+| Weaker dampers, or a limit on how fast the load may change | Hides it. The trailer would swing for longer everywhere, on ground that never trembled too |
+
+## 40. A loading place is one mesh, drawn by code
+
+**On trial, switched off** with the new ground. 31 December 2026. [Figures](results/2026-12-31-road-ends-places-and-cab.md#the-loading-places).
+
+| Way | Judgement |
+|---|---|
+| **One mesh and one material for each place, made when it is loaded, its pictures drawn by code as layers of one texture** | **Chosen.** One draw call instead of up to 45, three steps of detail with `LODGroup`, no file and no licence. Costs about 0.6 s of loading on the computer |
+| A mesh for each kind of thing, drawn many times by instancing | Better once there are many places. With five it saves little memory and costs several calls a place |
+| Bought or free models | Need a licence that fits a public repository, and would not match each other. Open to the owner |
+| Pictures stored as compressed files | Would load faster and take less memory. The next step if the phone shows that loading is too slow |
+
+## 41. An echo is worked out from the distance to the walls, not from a preset
+
+**On trial, switched off.** 31 December 2026, for E2. A store of a third of a second that is read where the walls of the land are, instead of Unity's reverb or Steam Audio.
+[The ways compared](plans/sound-and-environment.md#echo-water-and-clods).
+
+## 42. Friction in a differential is worked out as the clutch is
+
+**On trial, switched off.** 31 December 2026, for A11. The torque that would bring both sides to one speed within the part of a step, but no more than the friction holds: from the transfer case down to the wheels, in one pass. A
+smooth curve of the difference in speed would let a standing truck creep; Unity's joints cannot be tested in Core. [All ways, sources and figures](plans/differentials.md).
+
+## 43. Damage is a state for each part, and a whole part is the very part of today
+
+**31 December 2026, on trial.** Each wheel can have a tyre of its own (`Wheel.Own`), and engine and clutch a share that is left. Whole means none of it: the truck gets back the objects it always had, so its drive keeps every bit.
+The rules know no Unity; `TruckDamage` only hands them the blows. Left aside: one number for the whole truck, and parts that break off as bodies. [Plan and sources](plans/damage.md).
+
+## 44. Water that goes along with the truck is felt one step late
+
+**31 December 2026, on trial.** The force is worked out from the speed gained since the last step. That stays calm because this water weighs less than the truck, 15 % of it in a depth of 1.2 m; for something lighter than the water it
+carries it would swing. Changing the mass of the body instead would also change its weight and every other force. [Plan](plans/water.md).
+
+## 45. The pull between two things that move fits the speed at the end of the step
+
+**31 December 2026, on trial.** The cable of the winch is the same stiff spring and damper, but its force is the one that is right after it has worked for a step (implicit Euler): a trailer pulled at its drawbar from the side gives
+way so easily that the cable of the trees would swing up. Trees keep their own way through the code, to the bit. Left aside: a joint of Unity, and a softer cable. [Plan, figures and source](plans/winch-moving.md).
+
+## 46. A truck without a driver is the same truck without its drivetrain
+
+**31 December 2026, in a test only.** Its wheels turn as those under the trailer do. Asleep its steps stop and its body sleeps in Unity's physics, so that whoever runs into it meets its real weight. Left aside: an engine that
+idles, and a body that is held fast. [Plan](plans/driverless-truck.md).
+
+## 50. Ruts are kept in a file beside the progress, copied in the frame and packed outside it
+
+**On trial, switched off.** 31 December 2026, for D2, A18 and D23. [Figures](plans/route-ruts.md#ruts-in-the-mud-kept).
+
+| Way | Judgement |
+|---|---|
+| **A file of its own for each map and kind of ground: only heights that changed, in whole mm, packed on another thread** | **Chosen.** A damaged one costs ruts and never progress. Without the trial there is no file and the progress is the same to the byte. The game only waits for the copy; ruts along the routes can be many, so they are copied over several pictures |
+| Fields in the progress | One moment for truck and ruts. But the progress, a few KB today, would carry the ruts with every save, a fault in them could cost it, and it would change for everybody |
+| All heights as they are, 4 bytes each | Simplest and exact. 114,000 cells make about 450 KB before it is text, most of it smooth mud |
+| Pressing the ruts again from the way the truck took | Smallest. It has to run the pressing again at each start, and any change to a tyre would change ruts of long ago |
+| Packing in slices over several frames | No other thread, but the ground changes between two slices, so it needs the copy as well |
+
+Price: ruts can be up to 30 s older than the truck after a crash. A wheel remembers itself how deep it stands, so the truck does not jump.
+
+## 51. The phone vibrates by what its system has for buttons, not by a motor of our own timing
+
+**On trial, switched off.** 31 December 2026, for B9. No permission, the player's setting for the whole phone counts, and three strengths are enough to tell a stone from a rock. [The ways compared](plans/vibration.md#ways-compared).
+
+## 52. A run on a phone gets its settings with the start
+
+**31 December 2026, development builds only.** The test app took what the player had chosen on the phone, so no two runs could be compared.
+
+| Way | Judgement |
+|---|---|
+| **Given with the start of the app,** by the names in `Options.cs`, held in memory only | **Chosen.** One line starts a run and says in its log what it was. The player's own choice is neither read nor written. A name or value that does not exist refuses the whole run |
+| Writing the settings of the phone and putting them back | Lost when a run is cut off, and then the player's settings are gone |
+| An app of its own for tests | The cleanest, but it needs a second package name for development builds, and what the owner plays would no longer be what is measured |
+
+The price: a run with settings given has to keep out everything that changes a setting by itself. `track` looks at its end whether it kept what it was started with.
+
+## 53. What is on trial is packed through the scene of a development build, not through "Resources"
+
+**31 December 2026.** Nothing on trial can be chosen in a release, but releases carried all of it: Unity puts [everything in folders called "Resources" into every build](https://docs.unity.com/en-us/engine/6000.0/manual/assets-and-media/assets-managing-runtime/assets-resources-system/loading-resourcesat-runtime), with all it points to.
+[What that was](performance.md#what-a-build-holds).
+
+| Way | Judgement |
+|---|---|
+| **The files lie in folders called "Loaded". While Unity builds a development build, [`IProcessSceneWithReport`](https://docs.unity.com/en-us/engine/6000.0/script-reference/unityeditor/build/iprocessscenewithreport) puts one object that points to them into its copy of the scene** (`TrialInBuilds`, `TrialParts`) | **Chosen.** No scene, setting or package changes, nothing is moved while building, so a build that breaks off leaves nothing behind. A release that holds something on trial after all says so as an error. One trap, closed: Unity takes what it packed for the build before when no script and no file changed, also from a development build for a release (measured). The object therefore has a field that only development builds know |
+| Moving the folders away before a release and back after it | Leaves somebody's project without them when the build breaks off |
+| A second scene with the parts, only in the list of development builds | As good, but one more scene to keep, and the list of scenes is a setting of the project |
+| Addressables or asset bundles | A new package, or a second build beside the first. Worth it when content has to be loaded and freed, [not now](plans/map-cells.md#files-or-made-while-playing) |
+| Leaving them in | The simplest. Every player would carry it |
+
+To give something on trial to everybody: move its files into a folder that a released object points to, or put it on `TrackLook`. In the editor the files are found by their path, so nothing has to be built there.
+
+## 54. The large map reads its heights from a file; its picture is still drawn at the start, by all cores
+
+**On trial, development builds only.** 31 December 2026, step M2 of [map cells](plans/map-cells.md#steps).
+
+| Way | Judgement |
+|---|---|
+| **Heights as the very numbers, 4 bytes each, before the roads are laid** (`LandFile`) | **Chosen.** The same land to the bit as worked out, so nothing that was tested changes, and where the file is missing or does not fit the game works them out. A changed road needs no new file |
+| 2 bytes each, as planned | Half the file, but the land with the file and the land without it would differ by up to a millimetre, and so would every drive |
+| **The picture of the map worked out by all cores at once** (`MapPicture`) | **Chosen instead of a file.** Each row follows from the land alone, so the picture is the same to the byte. It helps the usual map and releases too, and can never be out of date |
+| The picture from a file, as planned | Quicker still, but another file to write again after each change of a road, a colour or a rock, and some MB in the repository |
+| Unity's Terrain | Measured for comparison, [not chosen](plans/map-cells.md#unitys-terrain-measured) |
+
+How the file knows that it is out of date: it holds size, field and amount of rain, and 64 heights from before the rain, which are worked out again and compared to a millimetre, not to the bit, because a phone may work out the last digit otherwise. A change of the
+rain itself is only noticed by the tests, which work out all of it.
+
+## 55. On the large map every body that may leave the player keeps ground of its own
+
+**On trial, development builds only.** 31 December 2026, step M3 of [map cells](plans/map-cells.md#steps).
+
+| Way | Judgement |
+|---|---|
+| **`WorldStream.Hold(body, place)`: the squares are chosen round the truck and round each body that asked; round those only the finest, within 24 m** | **Chosen.** One rule for a trailer that was left, one that rolls away, and later a truck without a driver. The map is still covered exactly once, nothing jumps when the truck comes back, and each costs up to about 30 squares |
+| The ground round the truck reaches to the trailer as well | Everything between the two would have to be fine |
+| Put the body to sleep and take the ground away | What rolls would stop in mid-roll. [Way 2 of the plan](plans/map-cells.md#two-places-that-need-ground), for when there are more than a few |
+| A stream of its own for each body | Two squares in one place, and trees twice |
+
+The ground is there before the body is: `Hold` comes back when the squares below that place are finished. A body that is destroyed is forgotten by itself. **Who puts a body somewhere on the large map, or lets it go there, calls `Hold`.**
+
+## 56. Easing off asks Android itself, and a rule without Unity decides
+
+31 December 2026. On trial, switched off. [The plan](plans/picture-and-heat.md#g2-easing-off-before-the-phone-gets-hot) compares the ways.
+
+**Decision.** `HeatWatch` asks Android for headroom and status, at most every 10.5 s and for everybody together. `Easing` in Core makes a step from 0 to 3 of it. `PhoneQuality`, which already decides about the resolution, does what the
+step means. Nothing of it knows the simulation.
+
+**Left aside.** Adaptive Performance: a package, nothing found for heat on iOS, and its physics part changes the step of the simulation. The message that Android sends when the status changes: some phones always say 0, so headroom has
+to be asked anyway. A rule inside `PhoneQuality`: it could not be tested with made-up afternoons.
+
+**Price.** Two questions to Android in 21 s, only while the setting is on. The values are Android's or judgement; none is measured. On iOS nobody answers yet, so nothing changes there.
+
+## 57. The waves stay on the processor for now; the graphics chip comes next
+
+31 December 2026. **Proposed.** There is no water in the game, only in tests. [What was measured](plans/water.md#what-the-waves-cost): while the water moves about 0.2 ms a step and 0.2 ms for its picture, on a computer in the editor; nothing while it is smooth.
+Compared on paper, for Unity 6000.0, URP 17.0.4 and Burst 1.8.30, which are in the project. What the pages do not say is marked.
+
+| | A job with Burst | A compute shader |
+|---|---|---|
+| What it takes away | The step from the main thread. Shaping the picture can go into the job too, because the numbers of a texture [can be written directly](https://docs.unity.com/en-us/engine/6000.0/script-reference/unityengine/texture2d/getrawtexturedata). Sending it, `Apply`, stays | The step, the picture and sending it. What is left is to say where the parts of the truck push |
+| Does it fit the task | Yes: plain numbers. But [no classes, and no arrays of C#](https://docs.unity3d.com/Packages/com.unity.burst@1.8/manual/csharp-type-support.html) other than fixed tables: `Ripples` would be written anew with containers of Unity | Yes: each cell by itself, from its neighbours. **Nothing has to be read back,** because only the picture uses the waves. [Reading back takes some pictures](https://docs.unity.com/en-us/engine/6000.0/script-reference/unityengine/rendering/asyncgpureadback), so the day waves shall rock a truck this way is closed |
+| Border of Core | Containers and Burst are Unity's. Either Core may use them, or the waves leave Core. **The owner's decision** | The waves leave Core for a shader. The version in Core stays as what it is tested against, and for phones without compute shaders |
+| Phones | Everywhere. [Processors of 64 bits](https://docs.unity3d.com/Packages/com.unity.burst@1.8/manual/building-projects.html), which is what this project builds for | [Android with Vulkan or OpenGL ES 3.1, iOS with Metal](https://docs.unity.com/en-us/engine/6000.0/manual/materials-and-shaders/shaders/writing-custom/class-compute-shader/introduction). Has to be asked with `SystemInfo.supportsComputeShaders`. The game still allows Android 6, where a phone may have less |
+| Traps | **Building:** the same page says that Android projects built with the editor on Linux cannot use Burst. Apps built here on Linux do hold a library of Burst for 64 bits, with URP's jobs in it, so it works, but Unity does not promise it | [Only four buffers are sure on OpenGL ES 3.1](https://docs.unity.com/en-us/engine/6000.0/manual/materials-and-shaders/shaders/writing-custom/class-compute-shader/crossplatform), and a texture that is read and written has to have exactly the format its type stands for. Two textures by turns, or two buffers, avoid both |
+| Tests | Without Unity only the plain version | Only with a graphics chip; compared with the version in Core, which needs reading back in the test |
+| Heat | A little work on another core | 16,384 cells are about 1.4 % of the pixels of one picture at 1600 x 738, 25 times a second. Worked out, **not measured** |
+
+**Chosen.**
+
+1. **Now: neither.** The plain version in Core has lost most of its cost, rests with the water, and needs no package and no new border.
+2. **When a map gets water: measure it on a phone first,** with `ford`. The limit is judgement: together no more than 0.3 ms in a picture in which a step falls.
+3. **Above that: the compute shader.** The waves are only seen, so they belong where they are drawn, and it is the only way that also ends sending a picture 25 times a second. The version in Core stays for phones that cannot.
+4. **Burst is left aside here.** It would save the smaller part, asks for a new border of Core, and rests on something Unity's page excludes for this computer. For the mud, whose numbers the wheels need in the same step, it is still
+   [the better fit](plans/step-cost.md#for-the-owner-what-more-would-bring-and-what-it-would-cost).
+
+**Left aside too.** Fewer cells or fewer steps: coarser waves, a poorer picture. A thread of our own for the plain version: it would hide the cost from the picture and not from the battery; possible any time, without a package.
+
+## 58. The rear axles share one pack of springs, as a rule for the spring and not as a new body
+
+**On trial, switched off.** 31 December 2026, second step of A7. [Plan, sources and figures](plans/rear-axles.md).
+
+| Way | Judgement |
+|---|---|
+| **The spring over an axle is pressed by the mean of both** | **Chosen.** One pack of leaf springs on a pivot, as on trucks of this kind. No new mass, no new swing, no new value; when both axles move alike every force is the same to the bit |
+| A walking beam as a body of its own | Shares alike too. Needs a mass, a second kind of spring and stops, all without a source for our truck |
+| Moving load from one axle to the other after the springs | Right while standing; while driving it would push without anything that moves |
+
+A choice of its own, `RearPair`, and not a fourth one of the tyres: four plates in one line leave about 60 points for its words with the largest text, and what is stored for the tyres keeps its meaning. It waits while the solid axles are off. It reaches the player's truck only.
+
+**Price.** 5 µs a step in the editor at most, no garbage. Setting the truck down takes twice as long as on solid axles alone, which is long already (D54). No road is driven faster with it; what it brings is even load, and with all but the heaviest load less time with wheels in the air.
+
+## 59. The stuck truck is saved as a second vehicle, without a new field
+
+31 December 2026, on trial with [the stuck truck](plans/stuck-truck.md). How it works: [step R4](plans/recovery-and-progress.md#r4-the-stuck-truck-is-saved).
+
+| | A second entry in `Vehicles` | Fields of its own in the file | A file of its own, like the ruts |
+|---|---|---|---|
+| Older games | Read the player's truck by its name, leave the second entry alone and write it back (**measured** with the public game and app 23) | They drop what they do not know at the next save | They do not see it |
+| One moment | Both trucks and the cable are written together | The same | Two files may be from two moments; a cable between them would tear |
+| What is missing | Whether the player was told, and whether it is free | Nothing | Nothing |
+
+**Chosen: the second entry.** What it cannot say is not needed: it is written only once the player was told, and whether it is free shows from how it stands. The version of the file stays 1.
+
+**Its cable** has no field either. The foot of an anchor that moves is written as the hook itself. A tree, post or rock has its foot on the ground and the hook on its bark, so the two are never the same.

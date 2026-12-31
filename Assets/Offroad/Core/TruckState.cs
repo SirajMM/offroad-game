@@ -56,12 +56,18 @@ namespace Offroad.Core
         public float EngineRpm, EngineMaxRpm;
         /// <summary>How much of what it could give now the engine gives, 0 to 1. Above the pedal while it holds its idle speed.</summary>
         public float EngineLoad;
+        /// <summary>Diesel the engine burns now, litres an hour. A reading: nothing gets lighter and nothing stops.</summary>
+        public float FuelRate;
         /// <summary>Pedals after the gearbox has read them, 0 to 1.</summary>
         public float Throttle, Brake;
         /// <summary>How much faster the engine turns than the gearbox, turns a minute. 0 in neutral.</summary>
         public float ClutchSlip;
         /// <summary>N m through the clutch.</summary>
         public float ClutchTorque;
+        /// <summary>The engine was dragged down until it stopped. Only on trial, <see cref="Powertrain.CanStall"/>.</summary>
+        public bool Stalled;
+        /// <summary>The starter turns the stalled engine. Its speed is that of the starter then.</summary>
+        public bool Starting;
         public GearMode Mode;
         /// <summary>1 is the lowest forward gear.</summary>
         public int Gear;

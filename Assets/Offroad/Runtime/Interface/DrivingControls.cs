@@ -14,12 +14,12 @@ namespace Offroad
         public readonly Pedal Drive, Brake;
         public HoldArea PullIn, LetOut;
 
-        public DrivingControls(ScreenArea screen, Transform parent)
+        public DrivingControls(ScreenArea screen, Transform steering, Transform pedals)
         {
             _screen = screen;
-            Steering = new SteeringField(parent);
-            Brake = new Pedal(parent, "Brake", Look.BrakePedal, Texts.Brake);
-            Drive = new Pedal(parent, "Drive", Look.DrivePedal, Texts.Drive);
+            Steering = new SteeringField(steering);
+            Brake = new Pedal(pedals, "Brake", Look.BrakePedal, Texts.Brake);
+            Drive = new Pedal(pedals, "Drive", Look.DrivePedal, Texts.Drive);
             _holds.AddRange(new[] { Steering.Left, Steering.Right, Steering.Slide, Brake.Area, Drive.Area });
         }
 
@@ -52,6 +52,7 @@ namespace Offroad
         public bool Owns(Vector2 screen)
         {
             for (int i = 0; i < _holds.Count; i++) if (_holds[i].isActiveAndEnabled && (_holds[i].Follows(screen) || On(_holds[i].Rect, screen))) return true;
+            if (Steering.Grip.isActiveAndEnabled && (Steering.Grip.Follows(screen) || On(Steering.Grip.Rect, screen))) return true;
             for (int i = 0; i < _others.Count; i++) if (_others[i].gameObject.activeInHierarchy && On(_others[i], screen)) return true;
             return false;
         }

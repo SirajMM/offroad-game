@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea046b59f023404d9f86676bf3e4ecf4, type: 3}
+  m_Name: Parts
+  m_EditorClassIdentifier: 
+  list:
+    All:
+    - Id: axles-7-49
+      Name: Axles 7.49
+      Slot: 1
+      Price: -1
+      Weight: 0
+      WeightSource: 
+      Fits:
+      - heavy-6x6
+      Needs: 
+      Changes:
+      - Value: 2
+        Factor: 1.1523
+        Source: https://uralaz.ru/en/models/ural-m/ural-m-onboard-cabover/
+    - Id: tyres-395-85-r20
+      Name: Tyres 395/85 R20
+      Slot: 2
+      Price: -1
+      Weight: 86
+      WeightSource: 
+      Fits:
+      - heavy-6x6
+      Needs: 
+      Changes:
+      - Value: 4
+        Factor: 1.0691
+        Source: https://business.michelinman.com/tires/michelin-xzl-plus
+      - Value: 5
+        Factor: 0.9716
+        Source: https://business.michelin.com.au/tyres/michelin-xzl-2
+      - Value: 6
+        Factor: 1.27
+        Source: 
+    - Id: winch-133
+      Name: Winch 133 kN
+      Slot: 3
+      Price: -1
+      Weight: 60
+      WeightSource: 
+      Fits:
+      - heavy-6x6
+      Needs: 
+      Changes:
+      - Value: 8
+        Factor: 1.3345
+        Source: https://zips.com/parts-detail/ramsey-h-930r-fols-with-dow-lok-h-930
+      - Value: 9
+        Factor: 0.749
+        Source: 
