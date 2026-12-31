@@ -4,6 +4,15 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **Damage of the truck, on trial and switched off** (A10): blows, falls, an engine turned too fast, a clutch that slips for long and water in the engine break engine, clutch, springs and tyres, and the truck drives accordingly.
+  No prices. A line in the settings of development builds; switching it off repairs all. [What breaks when](docs/plans/damage.md).
+- **Water on trial is truer** (A16): rear wheels run in the wake of the front ones, water goes along with the truck, the cab fills, and the place of the air intake is data. There is still no water in the game.
+  [What is missing](docs/plans/water.md).
+- **Differentials can be tried** in the settings of development builds: today's, plates, or torque sensing with a middle differential.
+- **Fixed, on trial: the trailer's tyres follow the pressure set for the truck** at once. They kept the pressure from when the trailer was built, until the next start.
+- **Fixed, on trial: a trailer that is switched on in the settings while the truck rolls** rolls along on its hook. It was locked to the truck standing still, which was a blow for both.
+- **Several kinds of differential, on trial and switched off** (A11): open, locked, with friction plates, torque sensing, and a transfer case with a middle differential, as data of the truck. No truck has them; the usual one
+  drives as before. [What each does](docs/plans/differentials.md).
 - **New ground, on trial: roads begin on the field without a line.** The last metres of the field are painted as the land behind it. [What made the line](docs/results/2026-12-31-road-ends-places-and-cab.md).
 - **New ground, on trial: huts, logs, drums, crates and boards of the loading places** in a design of our own, with a lamp and a lit window in the evening. They stand where they stood, and what one bumps into is the same.
 - **The truck on trial:** a fuel gauge while the tank on trial is switched on, light in the cab that comes in through the panes, and far steps that begin where they are not seen to change.

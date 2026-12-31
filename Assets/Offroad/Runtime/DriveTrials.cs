@@ -45,6 +45,8 @@ namespace Offroad
             if (_trailer != null && _trailer.Trailer != null) GripByLoad.Choose(_trailer.Trailer.spec.Tyre);
             if (SinkingWanted) truck.SteadySinking = Is(Option.SteadySinking);
             truck.CanStall = Is(Option.GearsByHand, 2);
+            truck.Differentials = NewInterface.CanChange ? DrivelineSpec.OnTrial(Options.Get(Option.Differentials), truck.axles.Length) : null; // docs/plans/differentials.md
+            TruckDamage.Use(truck, Is(Option.Damage)); // docs/plans/damage.md
             Tank = Is(Option.FuelTank) ? _tank : null;
         }
 

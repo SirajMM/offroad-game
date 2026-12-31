@@ -40,6 +40,8 @@ namespace Offroad.Core
         public float LoadLoss { get; set; }
         /// <summary>Load at which the grip in the list of grounds counts, N. Only used with <see cref="LoadLoss"/>.</summary>
         public float ReferenceLoad { get; set; }
+        /// <summary>What a tyre without its air loses by being kneaded, as a share of the load, besides rolling resistance. Only for a damaged one, <see cref="DamageModel"/>.</summary>
+        public float Kneading { get; set; }
 
         public TyreConfig Copy() => (TyreConfig)MemberwiseClone();
     }
@@ -57,6 +59,8 @@ namespace Offroad.Core
         public float RutAhead;
         /// <summary>The measured soil it stands in. Null, as in every game today: depth and bank follow the shares in <see cref="TyreConfig"/>.</summary>
         public SoilBed Soil;
+        /// <summary>A tyre of its own, damaged, or null, as in every game today: the one of the truck. Radius and inertia are the same either way.</summary>
+        public TyreConfig Own;
 
         // State.
         public float AngularSpeed; // rad/s, positive rolls forward
@@ -190,7 +194,7 @@ namespace Offroad.Core
         {
             if (!w.Grounded) return 0f;
             float flex = w.Surface.SinkDepth > 0f ? 0f : 0.012f * c.Softness; // the tyre itself bending
-            return (w.Surface.RollingResistance + flex) * w.Load * c.Radius;
+            return (w.Surface.RollingResistance + flex + c.Kneading) * w.Load * c.Radius;
         }
 
         /// <summary>Stretches the tread of a standing wheel as far as it is when it gives this force, N. Beyond its grip it slips as always.</summary>

@@ -117,6 +117,13 @@ namespace Offroad
             set => _powertrain.CanStall = value;
         }
 
+        /// <summary>On trial, docs/plans/differentials.md: other differentials from now on. Null, as in every game today: the ones the truck always had.</summary>
+        public DrivelineSpec Differentials
+        {
+            get => _powertrain.Driveline?.Spec;
+            set => _powertrain.Use(value);
+        }
+
         /// <summary>What is left of a command without an engine: the brake.</summary>
         private DriverInput Rolling(DriverInput input)
         {
@@ -432,7 +439,7 @@ namespace Offroad
                     continue;
                 }
                 WheelContact c = _contacts[i];
-                (float along, float side) = TyreModel.Standing(tyre, _wheels[i]);
+                (float along, float side) = TyreModel.Standing(TyreOf(i), _wheels[i]);
                 Vector3 first = c.Normal * _wheels[i].Load + c.Forward * along, second = c.Right * side;
                 if (_given != null)
                 {
@@ -465,7 +472,7 @@ namespace Offroad
                 _wheels[i].Stretch = default;
                 if (!_wheels[i].Grounded || total <= 0f) continue;
                 Vector3 share = rest * (Carries(i) / total);
-                TyreModel.Hold(tyre, _wheels[i], Vector3.Dot(share, _contacts[i].Forward), Vector3.Dot(share, _contacts[i].Right));
+                TyreModel.Hold(TyreOf(i), _wheels[i], Vector3.Dot(share, _contacts[i].Forward), Vector3.Dot(share, _contacts[i].Right));
             }
         }
 
@@ -497,6 +504,7 @@ namespace Offroad
             _body.linearVelocity = Vector3.zero;
             _body.angularVelocity = Vector3.zero;
             _wheelsShown = false;
+            Damage?.SetDown();
             RestLoad();
             ForgetSinking();
             Physics.SyncTransforms();
@@ -516,8 +524,8 @@ namespace Offroad
                 const float still = 1e9f; // so much time that no damper works
                 ProbeGround(i, sprungMass, still);
                 Wheel w = _wheels[i];
-                if (!w.Grounded || w.Sink <= TyreModel.MostSink(tyre, w.Surface)) continue;
-                w.Sink = TyreModel.MostSink(tyre, w.Surface);
+                if (!w.Grounded || w.Sink <= TyreModel.MostSink(TyreOf(i), w.Surface)) continue;
+                w.Sink = TyreModel.MostSink(TyreOf(i), w.Surface);
                 ProbeGround(i, sprungMass, still);
             }
             WheelOnGround.AntiRoll(suspension, sprungMass, _wheels, _compression, _springForce);
@@ -533,6 +541,7 @@ namespace Offroad
             _body.position += Vector3.up * 1.5f;
             _body.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
             foreach (Wheel wheel in _wheels) wheel.Reset();
+            Damage?.SetDown();
             Array.Clear(_compression, 0, _compression.Length);
             ForgetSinking();
             if (_given != null) foreach (GivingWheel wheel in _given) wheel.Place(0f, 0f);
@@ -550,6 +559,7 @@ namespace Offroad
             float sprungMass = designMass / _wheels.Length;
 
             UpdateSteering(dt);
+            if (Damage != null) FeelDamage();
             if (_given == null)
             {
                 if (SteadySinking) BeforeSinking();
@@ -574,12 +584,13 @@ namespace Offroad
                 Wheel w = _wheels[i];
                 if (_given == null) w.Load = w.Grounded ? _springForce[i] : 0f;
                 if (SteadySinking && _given == null) SinkSteadily(i, dt);
-                else TyreModel.StepSink(tyre, w, _kerbMass / _wheels.Length * Mathx.Gravity, dt);
+                else TyreModel.StepSink(TyreOf(i), w, _kerbMass / _wheels.Length * Mathx.Gravity, dt);
                 if (!w.Grounded) continue;
                 WheelOnGround.Feel(_body, _contacts[i], w, _given != null ? AgainstBody(i) : Vector3.zero);
             }
 
-            _powertrain.Step(_wheels, EngineDead ? Rolling(Input) : Input, Speed, dt);
+            _powertrain.Step(_wheels, EngineDead || EngineBroken ? Rolling(Input) : Input, Speed, dt);
+            Damage?.Step(_wheels, _powertrain.Rpm, _powertrain.ClutchSlip, _powertrain.ClutchLoad, dt);
 
             if (_beams != null) for (int a = 0; a < _beams.Length; a++) PushBeam(a, sprungMass, dt);
             else for (int i = 0; i < _wheels.Length; i++)
@@ -629,9 +640,9 @@ namespace Offroad
         {
             Vector3 up = transform.up;
             float previous = _compression[i];
-            _compression[i] = _ground.Find(transform.TransformPoint(MountPosition(i)), up, Quaternion.AngleAxis(_steerAngle[i], up) * transform.forward, tyre, suspension.Travel, groundMask, defaultSurface, _wheels[i], ref _contacts[i]);
+            _compression[i] = _ground.Find(transform.TransformPoint(MountPosition(i)), up, Quaternion.AngleAxis(_steerAngle[i], up) * transform.forward, Damage?.Low(i) ?? tyre, suspension.Travel, groundMask, defaultSurface, _wheels[i], ref _contacts[i]);
             _springForce[i] = _wheels[i].Grounded
-                ? SuspensionModel.Force(suspension, sprungMass, _compression[i], (_compression[i] - previous) / dt)
+                ? SuspensionModel.Force(Damage == null ? suspension : Damage.Suspension(i, suspension), sprungMass, _compression[i], (_compression[i] - previous) / dt)
                 : 0f;
             if (!_wheels[i].Grounded) return;
             _wheels[i].Soil = SoilUnder(_wheels[i].Surface);

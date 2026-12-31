@@ -282,37 +282,55 @@ namespace Offroad
             return s;
         }
 
-        /// <summary>Has it stand as it did, on the hook of the truck or alone. The truck has to stand where it belongs already.</summary>
+        /// <summary>
+        /// Has it stand as it did, on the hook of the truck or alone. The truck has to stand where it belongs already. If the truck rolls, a trailer on its hook rolls along: one that
+        /// is locked to it has no other motion, and at rest it would stop the truck with a blow.
+        /// </summary>
         /// <returns>False when something is in its way; then it is still there, uncoupled.</returns>
         public bool Restore(TrailerSave s, TruckController truck, Vector3 hitch)
         {
             var place = new Vector3(s.X, s.Y, s.Z);
             Quaternion turn = new Quaternion(s.TurnX, s.TurnY, s.TurnZ, s.TurnW).normalized;
             Transform t = truck.transform;
-            if (s.Coupled) (place, turn) = (t.position + t.rotation * place, t.rotation * turn);
+            var tow = truck.GetComponent<Rigidbody>();
+            bool rolls = s.Coupled && (tow.linearVelocity.sqrMagnitude > 1e-4f || tow.angularVelocity.sqrMagnitude > 1e-4f);
+            // A rolling truck is drawn a little behind where it is.
+            (Vector3 at, Quaternion heading) = rolls ? (tow.position, tow.rotation) : (t.position, t.rotation);
+            if (s.Coupled) (place, turn) = (at + heading * place, heading * turn);
             SetLoad(s.Load);
             Stand(place, turn);
             for (int i = 0; i < _wheels.Length; i++)
             {
                 if (s.Sink.Length == _wheels.Length) _wheels[i].Sink = s.Sink[i];
-                if (s.Stretch.Length == _wheels.Length * 3) _wheels[i].Stretch = (s.Stretch[i * 3], s.Stretch[i * 3 + 1], s.Stretch[i * 3 + 2]);
+                if (s.Stretch.Length == _wheels.Length * 3 && !rolls) _wheels[i].Stretch = (s.Stretch[i * 3], s.Stretch[i * 3 + 1], s.Stretch[i * 3 + 2]);
             }
-            if (Blocked()) return false;
+            if (Blocked(rolls ? tow : null)) return false;
             if (!s.Coupled) return true;
-            Hang(truck, truck.GetComponent<Rigidbody>(), hitch);
-            if (Gap > Torn) { Uncouple(); return false; }
+            Hang(truck, tow, hitch);
+            if ((rolls ? Vector3.Distance(Eye, at + heading * hitch) : Gap) > Torn) { Uncouple(); return false; }
             Lock();
             _savedPull = new Vector3(s.PullX, s.PullY, s.PullZ);
+            if (rolls) RollWith(tow);
             return true;
         }
 
-        private bool Blocked()
+        /// <summary>The same motion as the truck, as if both were one body, its wheels turning and its brakes as the pedal of the truck has them.</summary>
+        private void RollWith(Rigidbody tow)
+        {
+            _body.linearVelocity = tow.linearVelocity + Vector3.Cross(tow.angularVelocity, _body.worldCenterOfMass - tow.worldCenterOfMass);
+            _body.angularVelocity = tow.angularVelocity;
+            for (int i = 0; i < _wheels.Length; i++) _wheels[i].AngularSpeed = Vector3.Dot(_body.GetPointVelocity(transform.TransformPoint(Mount(i))), transform.forward) / spec.Tyre.Radius;
+            _brake = _truck.State.Handbrake ? 1f : _truck.State.Brake;
+        }
+
+        /// <param name="tow">What it hung on before does not count, or null.</param>
+        private bool Blocked(Rigidbody tow)
         {
             foreach (BoxCollider part in GetComponents<BoxCollider>())
             {
                 if (part == _leg) continue; // it stands on the ground
                 foreach (Collider other in Physics.OverlapBox(transform.TransformPoint(part.center), part.size * 0.5f, transform.rotation, groundMask, QueryTriggerInteraction.Ignore))
-                    if (other.attachedRigidbody != _body && Physics.ComputePenetration(part, transform.position, transform.rotation, other, other.transform.position, other.transform.rotation, out _, out float depth) && depth > 0.1f)
+                    if (other.attachedRigidbody != _body && (tow == null || other.attachedRigidbody != tow) && Physics.ComputePenetration(part, transform.position, transform.rotation, other, other.transform.position, other.transform.rotation, out _, out float depth) && depth > 0.1f)
                         return true;
             }
             return false;

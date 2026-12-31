@@ -559,6 +559,9 @@ internal static partial class Program
         SoundCost.Run(Check);
         RainTests.Run(Check);
         GearsByHand(Check);
+        Differentials(Check);
+        DamageTests.Run(Check);
+        BendingTyreTests.Run(Check);
         Stalling(Check);
         StallSounds(Check);
         FuelInTank(Check);

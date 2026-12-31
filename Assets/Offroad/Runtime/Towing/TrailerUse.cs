@@ -154,7 +154,11 @@ namespace Offroad
 
         private void LateUpdate()
         {
-            if (Trailer != null) Trailer.Ruts = truck.Ruts; // the player can switch them at any time
+            if (Trailer != null)
+            {
+                Trailer.Ruts = truck.Ruts; // the player can switch them at any time
+                Trailer.spec.Tyre.Pressure = truck.tyre.Pressure; // and let air out in the setup
+            }
             if (Time.unscaledTime < _settles) return;
             _settles = float.MaxValue;
             Settled?.Invoke();

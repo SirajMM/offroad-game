@@ -57,7 +57,7 @@ namespace Offroad
         {
             Wheel w = _wheels[i];
             float before = w.Sink;
-            TyreModel.StepSink(tyre, w, _kerbMass / _wheels.Length * Mathx.Gravity, dt, _still[i], _answer[i]);
+            TyreModel.StepSink(TyreOf(i), w, _kerbMass / _wheels.Length * Mathx.Gravity, dt, _still[i], _answer[i]);
             _sank[i] = w.Sink - before;
         }
     }

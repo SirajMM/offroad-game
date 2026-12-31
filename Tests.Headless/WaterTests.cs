@@ -27,6 +27,33 @@ internal static class WaterTests
         float wheels = towed.Skip(towed.Length - 4).Sum(p => Wading.Lift(p, 1f)) / Mathx.Gravity;
         check("the trailer has the same wheels, four of them, and a frame, a bed and a drawbar", towed.Length == 7 && Math.Abs(wheels - tyres * 4f / 6f) < 1f, $"{wheels:0} kg, all parts together {towed.Sum(p => Wading.Lift(p, 1f)) / Mathx.Gravity:0} kg");
 
+        check("the water carried along by a part is half of what it pushes away, as for a ball", Math.Abs(Wading.CarriedMass(crate, 1f) - 1500f) < 0.1f && Wading.CarriedMass(crate, 0f) == 0f, "3 m³ pushed away");
+
+        // Explicit, so it follows by one step: it has to settle, and at the speed worked out by hand. A constant pull on a crate that weighs twice the water it carries.
+        float mass = 3000f, moving = 0f, was = 0f, worst = 0f;
+        for (int i = 0; i < 300; i++)
+        {
+            float carried = i == 0 ? 0f : -Wading.CarriedMass(crate, 1f) * (moving - was) / 0.01f;
+            was = moving;
+            moving += (9000f + carried) / mass * 0.01f;
+            if (i > 20) worst = Math.Max(worst, Math.Abs((moving - was) / 0.01f - 2f));
+        }
+        check("pulled in water it gains speed as if it were that much heavier, without trembling", worst < 0.001f, $"2 m/s² by hand, at most {worst:0.0000} beside it");
+
+        string told = "";
+        float last = -1f;
+        bool grows = true;
+        foreach (float d in new[] { 0.5f, 1.3f, 2f, 4f, 8f, 100f }) { float left = Wading.InWake(d, 0f, 0.4f); grows &= left >= last; last = left; told += $"{d} m {left:0.00}, "; }
+        check("a wheel in the wake of another is held back less, and beside it as if alone", grows && last < 1f && last > 0.8f && Wading.InWake(1.3f, 0.4f, 0.4f) == 1f && Wading.InWake(-1f, 0f, 0.4f) == 1f && Wading.InWake(1.3f, 0f, 0.4f) < 0.2f, told + "wheel 0.4 m wide");
+
+        WetPart cab = Wading.Parts(VehicleTests.Heavy)[3];
+        float empty = Wading.Lift(cab, 1f);
+        for (int i = 0; i < 9000; i++) Wading.Fill(cab, 1f, 0.01f);
+        float full = Wading.Lift(cab, 1f), carries = Wading.Lift(cab, 0f);
+        for (int i = 0; i < 9100; i++) Wading.Fill(cab, 0f, 0.01f);
+        check("a cab fills in its time and lifts little then, weighs more when it comes out, and runs empty", Math.Abs(full - 0.1f * empty) < 0.01f * empty && carries < -0.8f * empty && cab.Filled == 0f && parts.Count(p => p.FillTime > 0f) == 1,
+            $"lifts {empty / Mathx.Gravity:0} kg empty, {full / Mathx.Gravity:0} full; out of the water {-carries / Mathx.Gravity:0} kg heavier");
+
         var engine = new DrownedEngine();
         for (int i = 0; i < 40; i++) engine.Step(true, 0.01f);
         engine.Step(false, 0.01f);

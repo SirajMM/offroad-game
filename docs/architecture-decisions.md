@@ -446,3 +446,18 @@ The truck has to know its parts before `GameSave` starts, so the save is looked 
 
 **On trial, switched off.** 31 December 2026, for E2. A store of a third of a second that is read where the walls of the land are, instead of Unity's reverb or Steam Audio.
 [The ways compared](plans/sound-and-environment.md#echo-water-and-clods).
+
+## 42. Friction in a differential is worked out as the clutch is
+
+**On trial, switched off.** 31 December 2026, for A11. The torque that would bring both sides to one speed within the part of a step, but no more than the friction holds: from the transfer case down to the wheels, in one pass. A
+smooth curve of the difference in speed would let a standing truck creep; Unity's joints cannot be tested in Core. [All ways, sources and figures](plans/differentials.md).
+
+## 43. Damage is a state for each part, and a whole part is the very part of today
+
+**31 December 2026, on trial.** Each wheel can have a tyre of its own (`Wheel.Own`), and engine and clutch a share that is left. Whole means none of it: the truck gets back the objects it always had, so its drive keeps every bit.
+The rules know no Unity; `TruckDamage` only hands them the blows. Left aside: one number for the whole truck, and parts that break off as bodies. [Plan and sources](plans/damage.md).
+
+## 44. Water that goes along with the truck is felt one step late
+
+**31 December 2026, on trial.** The force is worked out from the speed gained since the last step. That stays calm because this water weighs less than the truck, 15 % of it in a depth of 1.2 m; for something lighter than the water it
+carries it would swing. Changing the mass of the body instead would also change its weight and every other force. [Plan](plans/water.md).
