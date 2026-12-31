@@ -37,6 +37,25 @@ namespace Offroad
             Object.FindFirstObjectByType<TruckInput>().enabled = false;
             _truck.GetComponent<TruckSetup>().SetLogs(0);
             check.Report("the rear axles of the game are as they were: each on its own springs", !_truck.PairedAxles && !_truck.SolidAxles && !_truck.GivingTyres, "");
+            // As a player would choose it; and it waits, doing nothing, while the axles are not there. A made-up store, so that nobody's settings change.
+            string keys = Options.Keys;
+            Options.Keys = "RearPairTest.";
+            Options.Forget();
+            Options.Set(Option.RearPair, 1);
+            TyreTrial trial = TyreTrial.Add(_truck.gameObject, _truck, Object.FindFirstObjectByType<TestTrack>().look);
+            yield return null;
+            yield return null;
+            bool waits = !_truck.SolidAxles && !_truck.GivingTyres;
+            Options.Set(Option.NewTyres, 2);
+            bool both = _truck.PairedAxles && _truck.SolidAxles && _truck.GivingTyres;
+            Options.Set(Option.RearPair, 0);
+            bool alone = !_truck.PairedAxles && _truck.SolidAxles;
+            Options.Set(Option.NewTyres, 0);
+            Object.DestroyImmediate(trial);
+            Options.Forget();
+            bool usual = Options.Get(Option.RearPair) == 0;
+            Options.Keys = keys;
+            check.Report("the setting makes the rear axles a pair, only together with the solid axles, and is off until somebody asks", usual && waits && both && alone && !_truck.PairedAxles && !_truck.SolidAxles, $"{usual}, {waits}, {both}, {alone}");
             Time.timeScale = 5f;
             var all = new Dictionary<string, Func<IEnumerator>>
             {
