@@ -62,6 +62,7 @@ solved, and name it in the changelog. Numbers are not used again.
 | D50 | What a release no longer carries was measured with builds for Linux. The way is the same for Android, but no Android build was made with it | measured on a computer | `TrialInBuilds`, `AndroidBuild` |
 | D51 | The rock of today's ground chooses the size of its pictures inside a branch, where the point beside may hold anything. It can only read a picture too coarse or too fine at the edge of rock, never a wrong colour; left as it is, because a change would touch the picture of the game | from the code Unity makes | `OffroadGround.shader`, `BranchCheck` |
 | D52 | Easing off before a phone gets hot was tried with made-up answers only. When it goes up again (60 s below 0.75), how much shorter shadows get (0.7) and how much earlier things get simpler (0.8) is judgement. On iOS nobody asks the phone | assumed | `Easing`, `PictureLevel`, `HeatWatch` |
+| D53 | **On trial:** with the [tyres that give way](plans/tyre-contact.md) and without solid axles, the hardest setup a player can choose (2.4 Hz, 0.80, 0.90, full anti-roll bar) makes an empty truck tremble while it stands: a wheel by 3.1 mm, its load by up to 4.4 kN from one step to the next. Loaded it stands still, and so do solid axles, the pair and today's wheels (under 0.3 kN). Without Unity the swing begins between steps of 9.5 and 10 ms: the damper works with the speed before the step | measured in the editor, `rear-pair-trembles`, and without Unity | `GivingWheel.Drive`, `TruckController.Giving` |
 
 ## Not known
 
