@@ -21,8 +21,8 @@ namespace Offroad
             public string Usual;
         }
 
-        private static readonly string[] Groups = NewInterface.CanChange ? new[] { Texts.Controls, Texts.Picture, Texts.Reading, Texts.TrialTruck, Texts.TrialPlace, Texts.TrialLoad } : new[] { Texts.Controls, Texts.Picture, Texts.Reading };
-        private static readonly Shape[] Signs = { Shape.Wheel, Shape.Screen, Shape.Person, Shape.Wrench, Shape.Road, Shape.Box };
+        private static readonly string[] Groups = NewInterface.CanChange ? new[] { Texts.Controls, Texts.Picture, Texts.Reading, Texts.TrialTruck, Texts.TrialPlace, Texts.TrialLoad, Texts.TrialSound } : new[] { Texts.Controls, Texts.Picture, Texts.Reading };
+        private static readonly Shape[] Signs = { Shape.Wheel, Shape.Screen, Shape.Person, Shape.Wrench, Shape.Road, Shape.Box, Shape.Loud };
 
         private readonly Image _side;
         private readonly Press _back;
@@ -66,7 +66,6 @@ namespace Offroad
             Add(0, Option.SteerBySlider, Texts.Steering, Texts.SteeringNote, Texts.SteeringChoices);
             Add(0, Option.LeftHanded, Texts.Hand, Texts.HandNote, Texts.HandChoices);
             Add(0, Option.ControlSize, Texts.Size, Texts.SizeNote, Texts.SizeChoices);
-            if (NewInterface.CanChange) Add(0, Option.SteadySinking, Texts.SteadySinking, Texts.SteadySinkingNote, Texts.OffOn); // a sixth line has no room on the pages of the truck, the place and the loads
             if (NewInterface.CanChange) Add(3, Option.View, Texts.View, Texts.ViewNote, Texts.ViewChoices);
             if (NewInterface.CanChange) Add(3, Option.GearsByHand, Texts.Gears, Texts.GearsNote, Texts.GearChoices);
             if (NewInterface.CanChange) Add(5, Option.Trailer, Texts.Trailer, Texts.TrailerNote, Texts.TrailerChoices);
@@ -77,9 +76,17 @@ namespace Offroad
             if (Application.isMobilePlatform) Add(1, Option.AutoResolution, Texts.Resolution, Texts.ResolutionNote, Texts.OffOn); // it does nothing on a computer
             if (Application.isMobilePlatform && NewInterface.CanChange) Add(1, Option.PictureLevel, Texts.Level, Texts.LevelNote, Texts.LevelChoices); // in releases once it was measured on phones
             if (NewInterface.CanChange) Add(1, Option.FrameRate, Texts.FrameRate, Texts.FrameRateNote, Texts.OffOn);
-            if (NewInterface.CanChange) Add(1, Option.PlaceSound, Texts.PlaceSound, Texts.PlaceSoundNote, Texts.OffOn); // no picture, but there is room; a page for sound comes with the player's volume
+            if (NewInterface.CanChange) // the page of a sound that releases do not have yet
+            {
+                Add(6, Option.SoundWhole, Texts.SoundWhole, Texts.SoundWholeNote, Texts.SoundChoices);
+                Add(6, Option.SoundTruck, Texts.SoundTruck, Texts.SoundTruckNote, Texts.SoundChoices);
+                Add(6, Option.SoundAround, Texts.SoundAround, Texts.SoundAroundNote, Texts.SoundChoices);
+                Add(6, Option.SoundButtons, Texts.SoundButtons, Texts.SoundButtonsNote, Texts.SoundChoices);
+                Add(6, Option.PlaceSound, Texts.PlaceSound, Texts.PlaceSoundNote, Texts.OffOn);
+            }
             if (NewInterface.CanChange) Add(3, Option.NewTyres, Texts.Tyres, Texts.TyresNote, Texts.TyreChoices);
             if (NewInterface.CanChange) Add(3, Option.NewTruck, Texts.TruckLook, Texts.TruckNote, Texts.InterfaceChoices);
+            if (NewInterface.CanChange) Add(3, Option.SteadySinking, Texts.SteadySinking, Texts.SteadySinkingNote, Texts.OffOn);
             if (NewInterface.CanChange) Add(3, Option.FitParts, Texts.FitParts, Texts.FitPartsNote, Texts.OffOn);
             if (NewInterface.CanChange) Add(4, Option.NewForest, Texts.ForestLook, Texts.ForestNote, Texts.InterfaceChoices);
             if (NewInterface.CanChange) Add(4, Option.DayTime, Texts.DayTime, Texts.DayTimeNote, Texts.TimeChoices);

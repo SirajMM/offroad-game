@@ -185,7 +185,7 @@ Do not add `-quit` or `-nographics`: the test ends Unity itself and takes pictur
 | `sinking`, `sinking-climb` | On trial. [Steady sinking](plans/steady-sinking.md) against today's: at steady speeds and flat out over level sand and mud, and the steepest climb there |
 | `weights` | Every cargo on the truck and on the trailer, on a table that is tilted: weight on each wheel and the angle at which it tips, against a [calculation without the physics engine](results/2026-12-31-computer-weight-and-tipping.md) |
 | `grip-`, `steady-` before any name | The same part with grip by load, or with steady sinking, such as `steady-route3`; `grip-` comes first |
-| `hearing` | The ear in the game: from the seat when the view is from there, without a crack at the sound card; a dead engine is silent and the wind is heard. On trial: the knock in the hook, a wall that answers, wheels in water; three sources, never more |
+| `hearing` | The ear in the game: from the seat when the view is from there, without a crack at the sound card; a dead engine is silent and the wind is heard. On trial: the knock in the hook, a wall that answers, wheels in water; three sources, never more. The lines of the page for sound, silence behind a page, and another number of samples a second as with headphones |
 | `trials` | On trial. Tyre grip by load, an engine that stalls, and the fuel tank: off until asked for, each alone, and off again |
 | `garage` | [The garage on trial](plans/truck-parts.md#the-garage-on-trial): what each place shows, no price anywhere; a finger turns the truck; other parts fitted half way through a job, with cargo, setup and a trailer on the hook; restarts; driven with them; refused with the winch hooked, rolling, on its side; switched off and on; a part that is no more; the new truck model; all sizes of screen and text. Alone |
 | `vehicle` | Every value of the built truck against its description; what everything in the scene is made of; a scripted drive, bit by bit (5). Alone. [How to compare](#the-same-driving-as-before) |
@@ -207,6 +207,7 @@ the scene again, so everything is built anew and reads the file.
 | `save-session` | A played session by script: what each step changes, tells and saves, and the file at the end; twice. [How to compare](#the-same-scene-and-session-as-before) |
 | `save-restarts` | Ten restarts, also with the map open, while loading and with the setup open: nothing left behind, nothing told or saved twice, time runs. Left with the map open; parts that end in any order; no saving |
 | `save-files` | Damaged, out of reach, from a newer game; pause; what saving costs |
+| `save-ruts` | On trial. Ruts in the mud after a restart, each map its own, files damaged, missing or refused by the disk, a new game; without the trial no file and the same progress to the byte; what a save costs |
 | `save-cost` | Each part of saving 90 times, parked and while driving: mean, median, 95 %, worst. Two minutes |
 | `keep`, then `kept` | `keep` saves without a break until you kill the app; `kept` looks at the file in a new start |
 | `save` | All `save-` parts after each other |

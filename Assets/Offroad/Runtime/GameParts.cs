@@ -69,11 +69,12 @@ namespace Offroad
             if (NewInterface.CanChange) save.trials = DriveTrials.Add(game, truck);
             if (NewInterface.CanChange && RouteRuts.Wanted) save.StartedOver += RouteRuts.Add(game, truck, land).StartOver;
             if (NewInterface.CanChange) save.StartedOver += MudRuts.Add(game, land).StartOver;
-            if (NewInterface.CanChange) // sound: until its cost is measured on a phone and the player can set how loud it is
+            if (NewInterface.CanChange) // sound: until its cost is measured on a phone
             {
                 TruckSoundSource voice = AirSoundSource.Add(Camera.main).truck = TruckSoundSource.Add(truck, winch, run);
                 voice.land = land;
                 TrailerSoundSource.Add(input.trailer, voice);
+                game.AddComponent<PressSound>();
             }
 
             if (!NewInterface.On && !NewInterface.CanChange) return;

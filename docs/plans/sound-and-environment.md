@@ -287,3 +287,28 @@ A saved game finds the tree its winch was hooked to by place, within 0.5 m, and 
 tree, winch anchor and collider is the same as today, and that a game saved earlier while winching is taken up again. The prototype leaves `Scenery` as it is; **these tests do not exist yet.** It stays a trial until the
 rocks fit and the loose stones are settled.
 
+## The page for sound
+
+31 December 2026, for E5, on trial: the sound itself is in development builds only. Settings, SOUND.
+
+| Line | Does | Usual |
+|---|---|---|
+| All sound | Everything the game makes, by `AudioListener.volume` | Full |
+| Truck | Engine, gears, tyres, winch, trailer | Full |
+| Surroundings | Wind, forest, rain | Full |
+| Buttons | A tick of 30 ms in menus, worked out in code | **Off:** until now there was none |
+| Echo | As before; it moved here from PICTURE, and what was stored counts | Off |
+
+Low is a factor of 0.4, 8 dB less (**judgement**). Full is what it was, to the bit. What is off does no work on the sound thread. Three steps, because every other line has them; a slider would be finer and is **open**.
+
+**What Unity 6.0 says, read on 31 December 2026,** and what follows from it. No project setting was changed.
+
+| Case | Unity | In this game |
+|---|---|---|
+| Music of another app | ["Mute Other Audio Sources"](https://docs.unity.com/en-us/engine/6000.0/manual/platform-specific/android/getting-started/class-player-settings) stops it when on; when off both are heard | It is **off**: the player's music goes on, and our lines set how loud the truck is beside it |
+| The phone rings | With that setting off, [the game is muted while it rings, from Android 6](https://docs.unity3d.com/ScriptReference/PlayerSettings-muteOtherAudioSources.html) (*excerpt*) | Nothing to add, and no permission for the state of the phone |
+| A call is taken, another app opened | The app is paused | The game opens its pause page, time stands, every voice fades to nothing. Back in the game it waits there |
+| Headphones come or go | [`OnAudioConfigurationChanged`](https://docs.unity.com/en-us/engine/6000.0/script-reference/unityengine/audiosettings) | **New:** the voices are made anew for the samples a second of the new way out, and go on. Before, they stayed stopped, or would have sounded too high or too low |
+| The phone's own volume is 0 | [`AudioSettings.Mobile`](https://docs.unity.com/en-us/engine/6000.0/script-reference/unityengine/audiosettings/mobile) can stop the sound thread | Not used: it would save battery, but nobody has measured it. To be tried on a phone |
+
+**Not tested:** a call, music and a headset on a real phone. The test `hearing` changes the samples a second on a computer.

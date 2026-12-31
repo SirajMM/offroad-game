@@ -148,7 +148,7 @@ fixes: simpler far trees and mud, resolution that adapts, buttons for several fi
 | E2 | **(V)** Sound that follows the simulation: engine load and speed, each surface, echo, inside and outside the cab | Open | E1 |
 | E3 | **(N)** Gearbox, differentials, springs, cargo, winch | Open | E1, A10 |
 | E4 | **(N)** Mud, water, wind, weather, places | On trial: wind, forest; rain, off | E1, D3, D5 |
-| E5 | **(N)** Volumes, calls and other apps' music, a budget for voices and memory | Open | E1 |
+| E5 | **(N)** Volumes, calls and other apps' music, a budget for voices and memory | [Volumes on trial](plans/sound-and-environment.md#the-page-for-sound); budget open | E1 |
 
 ### F. Gameplay and content
 

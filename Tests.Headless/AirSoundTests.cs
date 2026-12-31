@@ -33,6 +33,10 @@ internal static class AirSoundTests
 
     public static void Run(Action<string, bool, string> check)
     {
+        float[] tick = TickVoice.Make(44100);
+        float most = 0f;
+        foreach (float s in tick) most = MathF.Max(most, MathF.Abs(s));
+        check("the tick of a button starts and ends at nothing", tick[0] == 0f && tick[tick.Length - 1] == 0f && MathF.Abs(most - TickVoice.Loudest) < 1e-4f, $"{tick.Length} samples, {most:0.000} at most");
         float[] calm = Blow(new AirSound { Wind = 2f }, 12f)[0], pass = Blow(new AirSound { Wind = 9f }, 12f)[0], storm = Blow(new AirSound { Wind = 20f }, 12f)[0];
         check("more wind is louder", Loud(calm) > 0f && Loud(pass) > 3f * Loud(calm) && Loud(storm) > Loud(pass), $"{Loud(calm):0.0000} at 2 m/s, {Loud(pass):0.0000} at 9, {Loud(storm):0.0000} at 20");
         float[][] forest = Blow(new AirSound { Wind = 5f, Trees = 1f }, 12f);

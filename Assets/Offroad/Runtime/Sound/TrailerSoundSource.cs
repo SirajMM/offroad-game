@@ -22,6 +22,7 @@ namespace Offroad
         private TrailerEar _ear;
         private TrailerVoice _voice;
         private volatile bool _runs, _inside;
+        private volatile float _gain;
 
         /// <summary>What it hears now, for the tests.</summary>
         public TrailerSound Now { get; private set; }
@@ -38,13 +39,25 @@ namespace Offroad
         private void Awake()
         {
             _source = GetComponent<AudioSource>();
-            TruckSoundSource.Prepare(_source, "Trailer");
+            Anew(false);
+        }
+
+        private void OnEnable() => AudioSettings.OnAudioConfigurationChanged += Anew;
+        private void OnDisable() => AudioSettings.OnAudioConfigurationChanged -= Anew;
+
+        // Also when headphones or a loudspeaker come or go, as in TruckSoundSource.
+        private void Anew(bool newDevice)
+        {
+            _gain = volume * Loudness.Truck;
             _voice = new TrailerVoice(AudioSettings.outputSampleRate);
+            TruckSoundSource.Prepare(_source, "Trailer");
+            if (_trailer != null) _source.Play();
         }
 
         private void Update()
         {
             _runs = Time.timeScale == 1f && _trailer != null;
+            _gain = volume * Loudness.Truck;
             _inside = truck != null && truck.Inside;
             if (_trailer != null) transform.position = _trailer.transform.position;
         }
@@ -71,12 +84,14 @@ namespace Offroad
         {
             TrailerVoice voice = _voice;
             if (voice == null) return;
+            float gain = _gain;
+            if (gain == 0f) { System.Array.Clear(data, 0, data.Length); return; }
             bool runs = _runs;
             voice.Inside = _inside ? 1f : 0f;
             ref readonly TrailerSound now = ref _steps.Take();
             for (int i = 0; i < data.Length; i += channels)
             {
-                float sample = voice.Next(now, runs) * volume;
+                float sample = voice.Next(now, runs) * gain;
                 for (int c = 0; c < channels; c++) data[i + c] *= sample;
             }
         }

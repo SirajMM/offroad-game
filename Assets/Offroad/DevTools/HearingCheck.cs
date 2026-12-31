@@ -7,7 +7,7 @@ using Object = UnityEngine.Object;
 namespace Offroad
 {
     /// <summary>From where the player hears, in the real game: from the seat when the view is from there, and what reaches the sound card meanwhile. How it sounds is measured without Unity and judged by ear.</summary>
-    internal static class HearingCheck
+    internal static partial class HearingCheck
     {
         public static IEnumerator Run(DriveCheck check)
         {
@@ -24,6 +24,7 @@ namespace Offroad
             if (voice == null || air == null) yield break;
             yield return Cab(check, truck, voice, air, follow);
             yield return Silence(check, truck, voice, air);
+            yield return Loud(check, truck, voice, air);
             yield return Trailer(check, truck, air);
             yield return Place(check, truck, voice);
             check.Report("three places in the world make all sounds", Object.FindObjectsByType<AudioSource>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length == 3, "truck, trailer, air: the number of voices does not grow with what happens");
