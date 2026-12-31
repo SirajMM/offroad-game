@@ -479,3 +479,15 @@ Price: ruts can be up to 30 s older than the truck after a crash. A wheel rememb
 ## 51. The phone vibrates by what its system has for buttons, not by a motor of our own timing
 
 **On trial, switched off.** 31 December 2026, for B9. No permission, the player's setting for the whole phone counts, and three strengths are enough to tell a stone from a rock. [The ways compared](plans/vibration.md#ways-compared).
+
+## 52. A run on a phone gets its settings with the start
+
+**31 December 2026, development builds only.** The test app took what the player had chosen on the phone, so no two runs could be compared.
+
+| Way | Judgement |
+|---|---|
+| **Given with the start of the app,** by the names in `Options.cs`, held in memory only | **Chosen.** One line starts a run and says in its log what it was. The player's own choice is neither read nor written. A name or value that does not exist refuses the whole run |
+| Writing the settings of the phone and putting them back | Lost when a run is cut off, and then the player's settings are gone |
+| An app of its own for tests | The cleanest, but it needs a second package name for development builds, and what the owner plays would no longer be what is measured |
+
+The price: a run with settings given has to keep out everything that changes a setting by itself. `track` looks at its end whether it kept what it was started with.

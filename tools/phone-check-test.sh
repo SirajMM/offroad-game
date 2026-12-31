@@ -71,7 +71,7 @@ start)
     line() { echo "12-31 10:00:00.000 I/Unity   (4242): DRIVECHECK $*" >> "$W/log"; }
     now() { date +%s%3N; }
     meter() { local f=$(now); sleep "$2"; line "meter $1: ${2%.*} s, 60.0 frames a second, scale 0.75 | frame ms: mean 16.7, median 16.7, 95 % 17.0, worst 20.0, 99 % 18.0, late 0.00 % | main thread ms: mean 5.0 | GPU ms: mean 13.1, median 13.0 | heat: status 0, headroom 0.50 now, 0.55 in 10 s | from $f to $(now)"; }
-    [ -n "$part" ] && [ "$part" != nothing ] && (
+    if [ -n "$part" ] && [ "$part" != nothing ]; then ( # "if", or the shell around it keeps the pipe open and starting takes as long as the drive
         line "PASS this run has the settings it was started with [$set]"
         case "$part" in
         levels) for r in 1 2 3; do for w in USUAL "75 % with FSR"; do meter "level Forest Track; $w; round $r" 2.5; done; done; for i in 1 2 3 4 5 6 7 8; do echo picture > "$W/sdcard/Android/data/com.offroad.prototype/files/level-$i.png"; line "picture level-$i.png: way $i"; done ;;
@@ -80,7 +80,7 @@ start)
         esac
         [ -e "$W/slow" ] && sleep 60
         [ -e "$W/notkept" ] && line FAILED || line PASSED
-    ) > /dev/null 2>&1 < /dev/null &
+    ) > /dev/null 2>&1 < /dev/null & fi
     [ "$part" = nothing ] && line PASSED
     ;;
 esac

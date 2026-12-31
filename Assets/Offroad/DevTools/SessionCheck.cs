@@ -78,7 +78,7 @@ namespace Offroad
             for (int frame = 0; frame < 60 * 60; frame++) watch.Look(now = frame / 60.0);
             check.Report("the heat is asked for at most every 10 s, now and ahead by turns", refused == 0 && asked >= 5 && watch.Now == 0.5f && watch.Soon == 0.75f, $"{asked} times in a minute, {refused} refused");
             status = 2;
-            watch.Look(now + 11.0);
+            watch.Look(now += 11.0);
             check.Report("the line says what is known and what is not", empty == "heat: status not known, headroom no answer now, no answer in 10 s" && watch.Text(2) == "heat: status 2, headroom 0.50 now, 0.75 in 10 s" && watch.Status == 2, watch.Text(2));
         }
     }

@@ -53,7 +53,7 @@ Nothing here may be cut or made simpler: [vision](vision.md#the-simulation-is-ne
 |---|---|---|---|
 | A1 | **(V)** Reference data: engine curves, tyre and soil measurements with sources, instead of values set by judgement | Partly: 51 figures with a source, and for every value of the truck it is said whether it has one ([list](reference-data.md)). Winch, clutch and gear changes are judged | - |
 | A2 | **(V)** Automatic comparison with that data, with limits for how far off each figure may be | Built: every figure with a source is compared in the tests, 35 of 51 inside their limits | A1 |
-| A3 | **(V)** A test that driving is the same on every quality level and at low frame rates | Built: same on the three levels and with slow frames; the phone is open | G1 |
+| A3 | **(V)** A test that driving is the same on every quality level and at low frame rates | Built: same on the three levels, with slow frames, and with the picture changing all the way; the phone is open | G1 |
 | A4 | Shorter longest physics catch-up after a slow frame (now up to 33 steps) | Open | Phone |
 | A5 | **(V)** Decide how several threads fit with Core: Jobs and Burst cannot use its classes, and Core may not use Unity. Only once a measurement shows the need | Open | Phone, T6 |
 | A6 | Wheels with width and side contact | On trial, switched off ([figures](plans/tyre-contact.md)) | A2 |
@@ -168,7 +168,7 @@ Runs all the time, across all others.
 
 | | Milestone | State | Needs |
 |---|---|---|---|
-| G1 | Real quality levels (Unity's six use the same settings) | First step in development builds; the phone is open ([plan](plans/picture-and-heat.md)) | T4 |
+| G1 | Real quality levels (Unity's six use the same settings) | First step in development builds. The session that sets the values is prepared, and waits for a phone ([plan](plans/picture-and-heat.md)) | T4 |
 | G2 | **(V)** Easing off before the phone gets hot: today the game reacts only when frames are already late | Open ([plan](plans/picture-and-heat.md#g2-easing-off-before-the-phone-gets-hot)) | T5 |
 | G3 | **(V)** The missing figures on phones: battery, memory over an hour, garbage, physics time, draw calls | Open | Phone |
 | G4 | **(V)** Speed compared automatically between versions, on the same phones | Partly: a script | Phone |
