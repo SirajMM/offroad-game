@@ -316,6 +316,7 @@ namespace Offroad
             if (job != null) run.Resume(job, saved.Loaded, saved.Condition, saved.Clock, saved.Tows, towed);
             if (job != null && saved.Loaded && !towed) run.bed.Lay(saved.SlidX, saved.SlidZ, saved.Lashing);
             _condition = saved.Condition;
+            if (v != null && trials != null) trials.Burned = v.FuelUsed; // it may weigh something
 
             // The stuck truck first: the player's may hang on it. How it stands is judged after that, with the pull of the cable.
             VehicleSave other = stuck != null ? _data.Vehicle(Stuck) : null;
@@ -328,7 +329,6 @@ namespace Offroad
             if (v != null && v.Placed && v.Map == Map) Place(v);
             string off = stuck != null ? stuck.PutBack(winch) : null;
             if (off != null) CableOff(off, v);
-            if (v != null && trials != null) trials.Burned = v.FuelUsed;
             if (v != null) input.Restore(v.AllWheelDrive, v.DiffLock, v.Handbrake, (GearMode)v.Gears);
             int route = Array.FindIndex(guide.land.Routes, r => r.Id == _data.Route.Id);
             guide.Progress.Resume(route, route >= 0 ? _data.Route.Driven : 0f, route >= 0 && _data.Route.Finished);

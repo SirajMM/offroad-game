@@ -573,6 +573,8 @@ internal static partial class Program
         Stalling(Check);
         StallSounds(Check);
         FuelInTank(Check);
+        FuelFelt(Check);
+        CutOnTheRim(Check);
         EasingTests.Run(Check);
         SaveTests.Run(Check);
         TrailerTests.Run(Check);

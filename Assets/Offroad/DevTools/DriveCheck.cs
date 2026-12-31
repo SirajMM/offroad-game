@@ -57,6 +57,7 @@ namespace Offroad
             if (CheckMode.Giving) Report("the tyres give way in this run", _truck != null && _truck.GivingTyres, "");
             if (CheckMode.Grip) Report("grip depends on load in this run", _truck != null && _truck.tyre.LoadLoss == TyreModel.PublishedLoss, "");
             if (CheckMode.Breaking) Report("the truck can break in this run, and is whole", _truck != null && _truck.Damage != null && _truck.Damage.Harm.Whole, "");
+            if (CheckMode.Fuelled) Report("the truck feels its fuel in this run, and the tank is full", _truck != null && _truck.Fuel != null && _truck.Fuel.Used < 0.1f, "");
             if (CheckMode.Steady) Report("the wheels sink together with their springs in this run", _truck != null && _truck.SteadySinking, "");
             string parts = CheckMode.Parts.Replace(Trial.TruckModelCheck.Word, "");
             if (CheckMode.Settings != null || CheckMode.Scale != 0f)
@@ -92,6 +93,7 @@ namespace Offroad
             if (parts == "trailer") { yield return TrailerCheck.Run(this); Finish(); yield break; }
             if (parts == "trailer-switch") { yield return TrailerSwitchCheck.Run(this); Finish(); yield break; }
             if (parts == "differentials") { yield return DifferentialCheck.Run(this); Finish(); yield break; }
+            if (parts == "fuel") { yield return FuelCheck.Run(this); Finish(); yield break; }
             if (parts == "damage") { yield return DamageCheck.Run(this); Finish(); yield break; }
             if (parts == "loose") { yield return LooseCheck.Run(this); Finish(); yield break; }
             if (parts == "ford") { yield return FordCheck.Run(this); Finish(); yield break; }

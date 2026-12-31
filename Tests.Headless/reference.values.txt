@@ -51,5 +51,7 @@ truck.stop-from-50-mph | at most 65.8 | 25.0 | 65.8 | m | read | inside | https:
 truck.steepest-climb | at least 60 | 60 | - | % | read | inside | https://man.fas.org/dod-101/sys/land/m1083.htm
 truck.parking-brake | at least 20 | 20 | - | % | read | inside | https://www.law.cornell.edu/cfr/text/49/571.121
 truck.turning-radius | 11.4 | 9.7 | 13.1 | m | excerpt | inside | https://deagel.com/armies/ural-4320/a002606
+truck.fuel-at-60 | 24 to 34 | 24 | 34 | l/100 km | excerpt | inside | https://military-review.com/12527369-ural-as-a-brand
+truck.fuel-in-service | 35.8 | 30.4 | 41.2 | l/100 km | read | inside | https://meganorm.ru/mega_doc/norm/vremennye-normy/0/lineynye_normy_raskhoda_topliva_dlya_avtomobilnogo.html
 truck.tipping | 0.40 to 0.70 | 0.40 | 0.70 | g | read | outside | https://www.mdpi.com/2076-3417/15/22/12269
 truck.tipping-empty | 0.70 | 0.60 | 0.80 | g | read | outside | https://www.mdpi.com/2076-3417/15/22/12269

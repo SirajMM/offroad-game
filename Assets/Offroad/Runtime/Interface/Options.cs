@@ -30,7 +30,7 @@ namespace Offroad
             new Rule { Name = "LooseCargo", Most = 1, Usual = 0 }, new Rule { Name = "BentCable", Most = 1, Usual = 0 }, new Rule { Name = "ClearView", Most = 1, Usual = 0 },
             new Rule { Name = "LargeMap", Most = 1, Usual = 0 },
             new Rule { Name = "FitParts", Most = 1, Usual = 0 },
-            new Rule { Name = "LoadGrip", Most = 1, Usual = 0 }, new Rule { Name = "FuelTank", Most = 1, Usual = 0 },
+            new Rule { Name = "LoadGrip", Most = 1, Usual = 0 }, new Rule { Name = "FuelTank", Most = 2, Usual = 0 },
             new Rule { Name = "SteadySinking", Most = 1, Usual = 0 },
             new Rule { Name = "PlaceSound", Most = 1, Usual = 0 },
             new Rule { Name = "Differentials", Most = 2, Usual = 0 },

@@ -81,7 +81,7 @@ namespace Offroad
             if (NewInterface.CanChange) Add(5, Option.LooseCargo, Texts.LooseCargo, Texts.LooseCargoNote, Texts.OffOn);
             if (NewInterface.CanChange) Add(5, Option.BentCable, Texts.BentCable, Texts.BentCableNote, Texts.OffOn);
             if (NewInterface.CanChange) Add(5, Option.LoadGrip, Texts.LoadGrip, Texts.LoadGripNote, Texts.OffOn);
-            if (NewInterface.CanChange) Add(5, Option.FuelTank, Texts.Tank, Texts.TankNote, Texts.OffOn);
+            if (NewInterface.CanChange) Add(5, Option.FuelTank, Texts.Tank, Texts.TankNote, Texts.TankChoices);
             if (NewInterface.CanChange) Add(5, Option.Rescue, Texts.Stuck, Texts.StuckNote, Texts.OffOn);
             if (NewInterface.CanChange) Add(1, Option.NewForest, Texts.NewLooks, Texts.NewLooksNote, Texts.OffOn, () => NewLooks.On ? 1 : 0, choice => NewLooks.Set(choice == 1)); // refused where the forest is
             if (Application.isMobilePlatform) Add(1, Option.AutoResolution, Texts.Resolution, Texts.ResolutionNote, Texts.OffOn); // it does nothing on a computer

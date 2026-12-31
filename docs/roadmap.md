@@ -44,7 +44,7 @@ Nothing here may be cut or made simpler: [vision](vision.md#the-simulation-is-ne
 | Ground that deforms | In mud, in four patches | Everywhere else | D1, D2, A14 |
 | Mud, snow, sand, wet soil | Each its own grip, sinking and drag | Ruts outside mud, moisture | D1, A14, A15 |
 | Water | Missing | Everything | A16, D3 |
-| Fuel and damage | Missing | Everything | A10 |
+| Fuel and damage | Missing; on trial both | Where fuel is had, repair | A10 |
 | A world that stays | Truck, job, cargo, winch | Ruts, moved things, water | A18 |
 
 ### A. Simulation engine
@@ -60,7 +60,7 @@ Nothing here may be cut or made simpler: [vision](vision.md#the-simulation-is-ne
 | A7 | Real solid axles | First step on trial, switched off ([figures](plans/solid-axles.md)); second, the rear axles share their load, on trial too ([figures](plans/rear-axles.md)) | A2 |
 | A8 | Tyres that lose some grip per kilo under heavy load | On trial, switched off ([figures](plans/tyres.md#a8-grip-that-depends-on-load)) | A1, A2 |
 | A9 | **(N)** Tyres that bend: a footprint that grows with load and with less pressure, and a side that gives way | Open; a plan, and a rule for the footprint held against five measured tyres and a measured rut, used by the soils on trial ([plan](plans/bending-tyres.md)) | A6, A8 |
-| A10 | Manual gears, engine stall, fuel, damage | On trial, switched off: gears by hand, an engine that stalls, a tank that only counts ([plan](plans/engine-stall.md)), and [damage](plans/damage.md) | A2 |
+| A10 | Manual gears, engine stall, fuel, damage | On trial, switched off: gears by hand, an engine that stalls, a tank that counts, or weighs and runs empty ([plan](plans/engine-stall.md)), and [damage](plans/damage.md) | A2 |
 | A11 | **(N)** Several kinds of differential and transfer case, as data of the truck | On trial, switched off; no truck has them ([plan](plans/differentials.md)) | A10 |
 | A12 | **(V)** Loose cargo that shifts, trailers with a real coupling, a winch cable that bends around things | Open; a first trailer ([plan](plans/trailer.md)), jobs with it as a choice in development builds, on trial ([plan](plans/trailer-delivery.md)), cargo that slides ([plan](plans/loose-cargo.md)) and a cable that lies against trunks ([plan](plans/winch-path.md)) on trial, switched off; the winch pulls the trailer too ([plan](plans/winch-moving.md)) | A7 |
 | A13 | **(N)** Weight on each wheel and tipping, checked against calculation for every load | Weight on each wheel and tipping: [checked for every cargo](results/2026-12-31-computer-weight-and-tipping.md), truck and trailer | A2 |

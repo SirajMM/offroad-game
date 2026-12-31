@@ -63,6 +63,7 @@ namespace Offroad.Core
 
         private readonly float _maxRpm, _usualLoad;
         private readonly float[] _worst; // load of the peak each wheel is in now, N
+        private readonly float[] _pinch; // how hard the rim is on the ground in that peak, 0 while it is not
         private TruckHarm _harm;
         private readonly TyreConfig _tyre;
         private readonly TyreConfig[] _flat, _low;
@@ -70,15 +71,16 @@ namespace Offroad.Core
         private float _rest, _blow, _blowLeft;
 
         /// <summary>
-        /// False while the wheels are not today's: springs and tyres then take no harm, and what they had before does nothing, for only a part of the simulation would feel it. It is kept.
+        /// False while the wheels are not today's: springs then take no harm, and what they had before does nothing, for only a part of the simulation would feel it. It is kept. Tyres that give way do break,
+        /// by how far they are really pressed in: <see cref="Step"/>.
         /// </summary>
-        public bool WheelsBreak { get; set; } = true;
+        public bool SpringsBreak { get; set; } = true;
 
         /// <summary>K above the air.</summary>
         public float ClutchTemperature { get; private set; }
         /// <summary>The largest load on a wheel, N, blow, m/s, and engine speed, turns a minute, that it has seen. For tests and for setting the limits.</summary>
         public float MostLoad, MostBlow, MostRpm, MostHeat;
-        /// <summary>The largest load as a share of the one at which the rim touches.</summary>
+        /// <summary>The largest load as a share of the one at which the rim touches; with tyres that give way, how far one was pressed in as a share of that.</summary>
         public float MostPinch;
 
         /// <summary>All that in one line.</summary>
@@ -102,6 +104,7 @@ namespace Offroad.Core
             _usualLoad = usualLoad;
             _tyre = tyre;
             _worst = new float[wheels];
+            _pinch = new float[wheels];
             _flat = new TyreConfig[wheels];
             _low = new TyreConfig[wheels];
             _weak = new SuspensionConfig[wheels];
@@ -138,7 +141,7 @@ namespace Offroad.Core
             float harm = Between(_blow, SafeBlow, WorstBlow) - Between(before, SafeBlow, WorstBlow);
             if (place == KnockPlace.Front) Add(ref _harm.Engine, harm);
             if (place == KnockPlace.Below) Add(ref _harm.Gearbox, harm);
-            if (WheelsBreak && wheel >= 0 && wheel < _worst.Length) Add(ref _harm.Springs[wheel], harm);
+            if (SpringsBreak && wheel >= 0 && wheel < _worst.Length) Add(ref _harm.Springs[wheel], harm);
         }
 
         /// <summary>The engine breathed water while it ran: water cannot be pressed together, so its rods bend.</summary>
@@ -148,7 +151,8 @@ namespace Offroad.Core
         /// <summary>After each step of the truck.</summary>
         /// <param name="slip">Of the clutch, turns a minute.</param>
         /// <param name="torque">Through the clutch, N m.</param>
-        public void Step(Wheel[] wheels, float rpm, float slip, float torque, float dt)
+        /// <param name="pressed">How far each tyre is pressed in, m, <see cref="TyreTouch.Pressed"/>, where that is known: with tyres that give way. Null for today's wheels, for which only the load tells.</param>
+        public void Step(Wheel[] wheels, float rpm, float slip, float torque, float dt, float[] pressed = null)
         {
             _rest -= dt;
             _blowLeft -= dt;
@@ -161,19 +165,36 @@ namespace Offroad.Core
             MostHeat = MathF.Max(MostHeat, ClutchTemperature);
             if (ClutchTemperature > SafeHeat) Add(ref _harm.Gearbox, (ClutchTemperature - SafeHeat) / WorstHeat * dt);
 
-            for (int i = 0; WheelsBreak && i < wheels.Length; i++)
+            for (int i = 0; i < wheels.Length; i++)
             {
+                if (pressed != null) Pinch(i, wheels[i].Grounded ? pressed[i] : 0f);
                 // One blow is one peak, however many steps it lasts: only what is worse than before within it adds something.
                 float load = wheels[i].Grounded ? wheels[i].Load : 0f, before = _worst[i];
                 MostLoad = MathF.Max(MostLoad, load);
                 if (load < 1.5f * _usualLoad) { _worst[i] = 0f; continue; }
                 if (load <= before) continue;
                 _worst[i] = load;
-                Add(ref _harm.Springs[i], Between(load / _usualLoad, SafeLoad, WorstLoad) - Between(before / _usualLoad, SafeLoad, WorstLoad));
+                if (SpringsBreak) Add(ref _harm.Springs[i], Between(load / _usualLoad, SafeLoad, WorstLoad) - Between(before / _usualLoad, SafeLoad, WorstLoad));
+                if (pressed != null) continue;
                 float rim = RimLoad(_tyre.Pressure);
                 MostPinch = MathF.Max(MostPinch, load / rim);
                 Add(ref _harm.Tyres[i], Between(load / rim, 1f, WorstPinch) - Between(before / rim, 1f, WorstPinch));
             }
+        }
+
+        /// <summary>
+        /// A tyre between rim and ground. Where it is known how far it is pressed in, that decides and not the load: a stone gets to the rim under a load that level ground carries easily. Beyond
+        /// that the force grows as the tread's does on level ground, to the power of one and a half; so the same worst case counts as for a load.
+        /// </summary>
+        private void Pinch(int wheel, float pressed)
+        {
+            float share = pressed / RimDepth;
+            MostPinch = MathF.Max(MostPinch, share);
+            if (share <= 1f) { _pinch[wheel] = 0f; return; }
+            float now = share * MathF.Sqrt(share), before = _pinch[wheel];
+            if (now <= before) return;
+            _pinch[wheel] = now;
+            Add(ref _harm.Tyres[wheel], Between(now, 1f, WorstPinch) - Between(before, 1f, WorstPinch));
         }
 
         /// <summary>Load at which the rim touches the ground through the tyre, N. Less air, sooner.</summary>
@@ -190,7 +211,7 @@ namespace Offroad.Core
         public SuspensionConfig Suspension(int wheel, SuspensionConfig whole)
         {
             float harm = _harm.Springs[wheel];
-            if (harm <= 0f || !WheelsBreak) return whole;
+            if (harm <= 0f || !SpringsBreak) return whole;
             SuspensionConfig weak = _weak[wheel] ??= new SuspensionConfig();
             weak.Travel = whole.Travel;
             weak.AntiRoll = whole.AntiRoll;
@@ -204,13 +225,13 @@ namespace Offroad.Core
         }
 
         /// <summary>How far a bent rod turns a steered wheel to its own side, degrees.</summary>
-        public float Bent(int wheel) => !WheelsBreak ? 0f : (wheel % 2 == 0 ? -4f : 4f) * _harm.Springs[wheel];
+        public float Bent(int wheel) => !SpringsBreak ? 0f : (wheel % 2 == 0 ? -4f : 4f) * _harm.Springs[wheel];
 
         /// <summary>The tyre of one wheel with the air it has left, or null while it is whole. It turns as far for each metre as before, because its tread is as long.</summary>
         public TyreConfig Flat(int wheel)
         {
             float harm = _harm.Tyres[wheel];
-            if (harm <= 0f || !WheelsBreak) return null;
+            if (harm <= 0f) return null;
             TyreConfig flat = _flat[wheel] ??= _tyre.Copy();
             flat.Pressure = Mathx.Lerp(_tyre.Pressure, 0f, harm);
             flat.Stiffness = _tyre.Stiffness * (1f - 0.6f * harm);
@@ -221,11 +242,11 @@ namespace Offroad.Core
             return flat;
         }
 
-        /// <summary>The same tyre as the ground meets it: its middle is lower. Null while it is whole.</summary>
+        /// <summary>The same tyre as the ground meets it: its middle is lower. Null while it is whole. For today's wheels; a tyre that gives way gets lower by itself, for less air lets it in further.</summary>
         public TyreConfig Low(int wheel)
         {
             float harm = _harm.Tyres[wheel];
-            if (harm <= 0f || !WheelsBreak) return null;
+            if (harm <= 0f) return null;
             TyreConfig low = _low[wheel] ??= _tyre.Copy();
             low.Radius = _tyre.Radius - 0.8f * RimDepth * harm * harm;
             return low;

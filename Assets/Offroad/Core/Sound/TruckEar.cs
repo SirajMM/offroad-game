@@ -57,7 +57,7 @@ namespace Offroad.Core
             _springs.Begin();
             _hooked = false;
             _s = TruckSound.Of(truck, _mostTorque);
-            if (Drowned || CanStall || _off || _catching > 0f) Engine(Drowned ? Under(truck) : truck);
+            if (Drowned || CanStall || truck.Stalled || _off || _catching > 0f) Engine(Drowned ? Under(truck) : truck);
             Drivetrain(truck);
         }
 

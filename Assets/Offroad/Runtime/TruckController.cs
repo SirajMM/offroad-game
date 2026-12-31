@@ -234,16 +234,16 @@ namespace Offroad
         public void SetLoad(float kilograms)
         {
             load = kilograms > 0f ? Mathf.Min(kilograms, MostLoad) : 0f; // also when it is not a number
-            _body.mass = _kerbMass + load;
+            _body.mass = _kerbMass - _fuelGone + load;
             Balance();
         }
 
-        /// <summary>The middle of truck and load, with the load where it lies now.</summary>
+        /// <summary>The middle of truck and load, with the load where it lies now and without the fuel that is gone.</summary>
         private void Balance()
         {
             Vector3 at = loadPosition;
             if (Loose != null) at += new Vector3(Loose.X, 0f, Loose.Z);
-            _body.centerOfMass = (centreOfMass * _kerbMass + at * load) / _body.mass;
+            _body.centerOfMass = (centreOfMass * _kerbMass - TankPlace * _fuelGone + at * load) / _body.mass;
             if (_given != null) _body.centerOfMass = WithoutWheels(_body.centerOfMass);
             _body.ResetInertiaTensor();
         }
@@ -572,6 +572,7 @@ namespace Offroad
 
             UpdateSteering(dt);
             if (Damage != null) FeelDamage();
+            if (_fuel != null) FeelFuel();
             if (_given == null)
             {
                 if (_solves) BeforeSinking();
@@ -605,7 +606,7 @@ namespace Offroad
 
             if (Driverless) RollAlone(dt);
             else _powertrain.Step(_wheels, EngineDead || EngineBroken ? Rolling(Input) : Input, Speed, dt);
-            Damage?.Step(_wheels, _powertrain.Rpm, _powertrain.ClutchSlip, _powertrain.ClutchLoad, dt);
+            Damage?.Step(_wheels, _powertrain.Rpm, _powertrain.ClutchSlip, _powertrain.ClutchLoad, dt, _given != null ? _pressedIn : null);
 
             if (_beams != null) for (int a = 0; a < _beams.Length; a++) PushBeam(a, sprungMass, dt);
             else for (int i = 0; i < _wheels.Length; i++)

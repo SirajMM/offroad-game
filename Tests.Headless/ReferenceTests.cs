@@ -323,6 +323,8 @@ internal static partial class Program
             ["truck.steepest-climb"] = () => SteepestClimb(On.Asphalt),
             ["truck.parking-brake"] = parked,
             ["truck.turning-radius"] = turning,
+            ["truck.fuel-at-60"] = () => LitresFor(On.Asphalt, 60f, 0f, out _, out _),
+            ["truck.fuel-in-service"] = () => LitresFor(On.Asphalt, 60f, 1000f, out _, out _),
             ["truck.tipping"] = () => Tipping(true),
             ["truck.tipping-empty"] = () => Tipping(false),
         };

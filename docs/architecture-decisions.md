@@ -626,3 +626,17 @@ A choice of its own, `RearPair`, and not a fourth one of the tyres: four plates 
 the place at once. What is gone is switched off and is not drawn. The groups are made only once the calm display is chosen.
 
 **By the time of the game,** not of the clock: while a page is open nothing comes or goes behind it.
+
+## 62. Fuel weighs by what is gone from a full tank
+
+**1 January 2027,** on trial. [Plan, figures, sources](plans/engine-stall.md#fuel-that-weighs).
+
+| | What is gone is taken off the weight of today | The truck without fuel, and the fuel on top | A body of its own on the truck |
+|---|---|---|---|
+| A full tank | Today's truck, to the bit | A new weight and middle of the empty truck, without a source | Another drive, and one more joint to solve |
+| Cost | The balance is worked out anew each 0.1 l, every few seconds | The same | In every step |
+| Sloshing | No | No | Possible |
+
+**Chosen: what is gone.** It uses the same way as the load (`SetLoad`), so solid axles and tyres that give way follow by themselves. The steps of 0.1 l are those of the saved game: a truck weighs the same after a restart, and stands as it stood.
+
+**An empty tank is a stall,** not another state: `Powertrain.Dry` takes the fuel away and the engine dies by its own drag. Left aside: `EngineDead`, the way of the water, which leaves the engine turning at idle in the simulation and opens the gears.

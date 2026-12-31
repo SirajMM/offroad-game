@@ -21,6 +21,8 @@ namespace Offroad.Core
     {
         /// <summary>How far the hub has to go up until the tyre only just touches, m. Negative: that much air is below it.</summary>
         public float Lift;
+        /// <summary>How far the ground stands inside the round of the tyre where it is highest, m, towards the hub. At a step ahead less than <see cref="Lift"/>, which counts straight up. For the rim: <see cref="DamageModel"/>.</summary>
+        public float Pressed;
         /// <summary>Depth added up over the tread, m³. Times a stiffness in N/m³ it is the force of the tyre upwards.</summary>
         public float Volume;
         /// <summary>The middle of the load, m from the middle of the wheel: forward, and to its right along the axle.</summary>
@@ -112,8 +114,11 @@ namespace Offroad.Core
                 if (_lift[j] > _lift[j - 1] && _lift[_lines - 1] > LeastWall && right < _lift[_lines - 1] && last == _lines - 1) { last = j - 1; touch.WallRight = right; }
             }
             if (first > last) { first = 0; last = _lines - 1; touch.WallLeft = touch.WallRight = 0f; }
-            for (int j = first; j <= last; j++) top = MathF.Max(top, _lift[j]);
+            int highest = first;
+            for (int j = first; j <= last; j++) if (_lift[j] > top) (top, highest) = (_lift[j], j);
             touch.Lift = top;
+            float at = _along[highest], under = Below(at) - top / cos;
+            touch.Pressed = top <= 0f ? 0f : under > 0f ? _radius - MathF.Sqrt(at * at + under * under) : _radius;
 
             for (int j = first; j <= last; j++)
             {

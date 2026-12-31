@@ -137,9 +137,13 @@ These papers quote older measurements; those were not read. The two sandy loams 
 | `truck.steepest-climb` | at least 60 % | from 60 | 81 | inside | read: [M1083](https://man.fas.org/dod-101/sys/land/m1083.htm), 6x6 with 4.5 t; the [MTVR](https://handwiki.org/wiki/Engineering:Medium_Tactical_Vehicle_Replacement) has 60 % too |
 | `truck.parking-brake` | at least 20 % | from 20 | 45 | inside | read: [US rule 121](https://www.law.cornell.edu/cfr/text/49/571.121), up and down, loaded |
 | `truck.turning-radius` | 11.4 m | 15 % | 10.2 | inside | excerpt: [Ural-4320](https://deagel.com/armies/ural-4320/a002606), wheel not stated |
+| `truck.fuel-at-60` | 24 to 34 l for 100 km | the same | 26 | inside | excerpt, 1 January 2027: about 28 at 60 km/h for the [Ural-4320](https://military-review.com/12527369-ural-as-a-brand); other pages say 24 and 30 to 34, without load or speed |
+| `truck.fuel-in-service` | 35.8 l for 100 km | 15 % | 36 | inside | read, 1 January 2027: [Russian norm](https://meganorm.ru/mega_doc/norm/vremennye-normy/0/lineynye_normy_raskhoda_topliva_dlya_avtomobilnogo.html) for the Ural-4320, 32 l and 1.3 for each tonne of load |
 | `truck.tipping` | 0.40 to 0.70 g | the same | 0.727 | **outside, +3.8 %** | read: [0.5 g half loaded, 0.7 g light](https://www.mdpi.com/2076-3417/15/22/12269), road trucks; 40 % side slope for the loaded [MTVR](https://handwiki.org/wiki/Engineering:Medium_Tactical_Vehicle_Replacement) |
 | `truck.tipping-empty` | 0.70 g | 0.60 to 0.80 | 0.850 | **outside, +6.2 %** | read: [road trucks, light](https://www.mdpi.com/2076-3417/15/22/12269); how far off it may be is judgement |
 
+- **Fuel** (`truck.fuel-at-60` steady, `truck.fuel-in-service` up to 60 km/h with a stop each kilometre, both 12.4 t on asphalt) shows the size only: one stop every 500 m gives 49 l, one every 5 km 28. How often it stops is judgement, the norm covers a truck in service
+  without saying how it is driven, and no measurement of such a truck was found that could be read. [More](plans/engine-stall.md#consumption).
 - **Stopping:** a rule says what a truck must reach, not what it does. The low limit is what grip of 1.02, that of the test road, allows at best.
 - **Climbing and stopping** are worked out with the load moving between the axles, but without the swing of the springs. On asphalt.
 - **Turning** is worked out from the steering angle alone; the driven circle in Unity is 10.8 m.

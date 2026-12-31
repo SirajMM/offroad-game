@@ -4,8 +4,8 @@ using UnityEngine;
 namespace Offroad
 {
     /// <summary>
-    /// On trial, off in every game: what blows, loads and heat break, and how the truck drives then. The rules are in <see cref="DamageModel"/>, docs/plans/damage.md. Springs and tyres count
-    /// for today's wheels only: with <see cref="GivingTyres"/>, on solid axles or not, they neither break nor do anything.
+    /// On trial, off in every game: what blows, loads and heat break, and how the truck drives then. The rules are in <see cref="DamageModel"/>, docs/plans/damage.md. Springs count
+    /// for today's wheels only: with <see cref="GivingTyres"/>, on solid axles or not, they neither break nor do anything. Tyres break there too, by how far they are pressed in.
     /// </summary>
     public partial class TruckController
     {
@@ -17,7 +17,7 @@ namespace Offroad
         /// <summary>Lets it take damage from now on, beginning with this, or with false makes it whole and unbreakable as ever.</summary>
         public void LetBreak(bool on, TruckHarm harm = default)
         {
-            Damage = on ? new DamageModel(powertrain, tyre, _wheels.Length, designMass / _wheels.Length * Mathx.Gravity) { Harm = harm, WheelsBreak = !_giving } : null;
+            Damage = on ? new DamageModel(powertrain, tyre, _wheels.Length, designMass / _wheels.Length * Mathx.Gravity) { Harm = harm, SpringsBreak = !_giving } : null;
             _powertrain.EngineGives = _powertrain.ClutchHolds = 1f;
             foreach (Wheel w in _wheels) w.Own = null;
         }
