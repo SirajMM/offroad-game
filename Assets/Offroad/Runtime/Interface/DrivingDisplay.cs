@@ -268,10 +268,10 @@ namespace Offroad
 
             // The strip between steering and pedals, and what it has no room for.
             float left = edge + wheel * size + 12f, right = brakeX - 12f, room = right - left, middle = (left + right) * 0.5f;
-            if (Mathf.Abs(width * 0.5f - middle) < (room - _dash.Usual(text)) * 0.5f) middle = width * 0.5f; // in the middle of the screen where there is room
+            if (Mathf.Abs(width * 0.5f - middle) < (room - (WhatMatters.On ? _dash.Calm(text) : _dash.Usual(text))) * 0.5f) middle = width * 0.5f; // in the middle of the screen where there is room
             Vector2 second = _dash.Second(room, text);
-            // The calm strip is short: on a wide screen the wheels stand right beside it.
-            bool next = WhatMatters.On && _dash.Calm(text) * 0.5f + 6f + second.x <= Mathf.Min(middle - left, right - middle);
+            // The calm strip is short: on a wide screen the wheels stand right beside it, towards the pedals.
+            bool next = WhatMatters.On && _dash.Calm(text) * 0.5f + 6f + second.x <= right - middle;
             float wheelsAt = mirrored ? width - middle - _dash.Calm(text) * 0.5f - 6f - second.x : middle + _dash.Calm(text) * 0.5f + 6f;
             if (next) second.x = 0f;
             float cardHigh = JobCard.High(text), mapWide = _screen.IsTablet ? 250f : 138f;

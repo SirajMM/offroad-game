@@ -315,4 +315,4 @@ standing, (d) no strip in the cab, (e) the sign over the road without name and d
 
 ### 71. Tyre pressure while driving
 
-It decides in sand and is seen only in the truck setup, three taps away, and in the new cab. *Leave it there,* or *show it beside the wheels while they sink, and a tap there opens the setup*. The second is a new way through the pages, so nothing of it is built. **Recommended:** the second, once 70 is decided.
+It decides in sand and is seen only in the truck setup, two taps away, and in the new cab. *Leave it there,* or *show it beside the wheels while they sink, and a tap there opens the setup*. The second is a new way through the pages, so nothing of it is built. **Recommended:** the second, once 70 is decided.
