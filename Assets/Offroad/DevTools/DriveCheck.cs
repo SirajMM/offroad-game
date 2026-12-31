@@ -123,6 +123,7 @@ namespace Offroad
             if (parts == "levels") { yield return LevelsCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "memory") { yield return MemoryCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "land-file") { yield return LandFileCheck.Run(this); Finish(); yield break; }
+            if (parts == "built") { yield return BuiltCheck.Run(this); Finish(); yield break; }
             if (parts == "log-ends") { yield return LogEndsCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "session") { yield return SessionCheck.Run(this); Finish(); yield break; }
             if (parts == "track" || parts == "blind") { yield return TrackParts(parts == "blind"); yield break; }
