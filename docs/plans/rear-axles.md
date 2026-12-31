@@ -94,9 +94,10 @@ In the editor on a computer, 31 December 2026, commit 5811f66 where nothing else
 | Forest Track | 0.1 / 3.1 | 0.0 / 1.1 | 0.0 / 0.2 | 10 / 11 | 8 / 8 | **3 / 4** | 105 / 109 | 104 / 103 | 104 / 104 |
 | Rock Canyon | 0.1 / 0.8 | 0.1 / 0.5 | 0.1 / 0.3 | 11 / 12 | 8 / 9 | **3 / 3** | 139 / 138 | 138 / 138 | 138 / 138 |
 
-- **It does what it is for:** the rear axles carry nearly alike, and over logs and humps wheels are in the air about half as long as on solid axles alone. The axles twist more against each other: at most 21 instead of 13 degrees on the cross humps.
-- **It makes the truck no faster on any road.** Neither do the empty and the heaviest truck (4.6 t of stone) tell the two apart. All three get through everywhere, but for the cross ruts, where today's truck lies on its side with two loads of three; that place [tells
-  little](parts-and-roads.md), and solid axles alone get over it as well.
+- **It does what it is for:** the rear axles carry nearly alike on every road and with every load. Over logs and humps the wheels are in the air half as long as on solid axles alone with 12.4 t, and a third less empty.
+- **Not with the heaviest load:** with 4.6 t of stone they are in the air a little longer, 1.7 instead of 0.8 % over logs, 8.1 instead of 6.4 over humps, 3.2 instead of 1.8 in the cross ruts. All of it is little, and one drive each.
+- **The axles twist more against each other,** at most 21 instead of 13 degrees on the cross humps.
+- **It makes the truck no faster on any road,** with no load, 2.9 t or 4.6 t. All kinds get through everywhere but for the cross ruts: there today's truck lies on its side with two loads of three, and solid axles alone get over it as well as the pair. That place [tells little](parts-and-roads.md).
 - **Hanging wheels on a slope,** 25 % with blocks of 25 cm left and right in turn: with 12.4 t only the pair got to the top (18 % of the work slipped away), the others stood with spinning wheels after 6 to 10 m. Empty none did. One drive each: a hint, no proof.
 - **A gap of 1 m:** all get across in 15 to 16 s. The pair slips a little more, 25 % of the work instead of 21, and holds its axles closer, 4 instead of 7 kN apart.
 - **Tipping** (`pair-weights`): 41.9 degrees empty and 37.3 with logs, as solid axles alone within 0.1. The check of 1.5 degrees fails for the empty truck with both ([there](solid-axles.md#results-on-a-computer)).
@@ -116,7 +117,7 @@ springs give way under both axles' share.
 | Stiffness: one straight line for every load | Judgement in its size | Nothing to compare with |
 | Grip by load, on trial | Limits at 10 and 81 kN are judgement | Inside |
 
-So the load itself is one a tyre of this size can carry, and no figure that was found covers it at 1 to 3.2 bar, with which we drive. A real tyre at 2.4 bar would be pressed in further than a straight line says, or stand on its rim; ours cannot. **Outside of what is sourced.**
+So the load itself is one a tyre of this size can carry, and no figure that was found covers it at 1 to 3.2 bar, with which we drive. Judgement: a real tyre at 2.4 bar would be pressed in further than a straight line says, or stand on its rim; ours cannot. **Outside of what is sourced.**
 
 ### Peaks
 

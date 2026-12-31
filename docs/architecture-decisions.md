@@ -594,4 +594,4 @@ Compared on paper, for Unity 6000.0, URP 17.0.4 and Burst 1.8.30, which are in t
 
 A choice of its own, `RearPair`, and not a fourth one of the tyres: four plates in one line leave about 60 points for its words with the largest text, and what is stored for the tyres keeps its meaning. It waits while the solid axles are off. It reaches the player's truck only.
 
-**Price.** 5 µs a step in the editor at most, no garbage. Setting the truck down takes twice as long as on solid axles alone, which is long already (D54). No road is driven faster with it; what it brings is even load and fewer wheels in the air.
+**Price.** 5 µs a step in the editor at most, no garbage. Setting the truck down takes twice as long as on solid axles alone, which is long already (D54). No road is driven faster with it; what it brings is even load, and with all but the heaviest load less time with wheels in the air.
