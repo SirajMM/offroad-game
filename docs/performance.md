@@ -70,6 +70,19 @@ in small things such as vSync. The real phone settings come from the scripts bel
 | Tree LOD | Three steps by size on screen: full tree, simpler needles, needles without trunk. On a phone the simpler tree starts at about 50 m, on a computer at about twice that. Trees never disappear completely | `Scenery.Forest` |
 | Rock on the hills | Its six texture reads happen only where rock shows | `OffroadGround.shader` |
 
+## What a build holds
+
+**Measured on a computer, 31 December 2026,** with builds for Linux from the same project (`DesktopBuild.All`). An Android build packs textures another way and was not made, so what this saves on a phone is **not known**.
+
+| Build | Size on disk | Things packed | Data files | What is on trial |
+|---|---|---|---|---|
+| Release, before | 133.2 MB | 52.9 MB in 1,381 files | the same files as the development build | About 23 MB, of it the truck 21.4, ground 1.4, the rest 0.2 |
+| **Release, now** | **110.1 MB** | **29.8 MB in 1,256 files** | 30.0 MB | **Nothing** but the names of scripts |
+| Development build, now | 239.9 MB | 53.9 MB in 1,388 files | 54.2 MB | All of it, with 1.1 MB for the heights of the large map |
+
+- The biggest things left in a release: textures of the ground 14.8 MB, URP 6.0, interface 4.9, Unity's own start picture 2.7.
+- `DesktopBuild` looks for four names of trial content in the finished files and fails when a release has one, or a development build has none. [How it is left out](architecture-decisions.md#53-what-is-on-trial-is-packed-through-the-scene-of-a-development-build-not-through-resources).
+
 ## Known bottlenecks
 
 - **Measured:** needles, the number of pixels, the land and edge smoothing cost the graphics chip most. Without the limit of 60 it is the graphics chip that sets the speed.
@@ -338,6 +351,32 @@ rounding, not to be seen, but not the same to the bit. A branch for each pixel, 
 
 **Heights of the land, 31 December 2026 (measured on a computer, `interface-trials`).** Each of the 270 pieces kept a second copy of its corners and squares for the tyres on trial, in every build: 5.2 MB and a list of
 squares for each. Now a piece copies only its heights, 2.9 KB, and only when such a tyre comes there: 0 bytes in a release and with today's tyres, 0.8 MB if all were asked.
+
+### Limits for each kind
+
+**Proposed, and waiting for the owner's yes,** as a share of the [budget](roadmap.md#12-budgets-on-phones). The part `memory` drives all roads of both maps twice with everything on trial, stops at ten places in each round, and
+shares out what the world holds among these kinds: pictures and shapes by their names, our own lists and arrays by going through them. It fails, and names the three largest things, when a kind is above its limit; when the second round holds over
+2 % more than the first; and when squares of the large map that were left are still there.
+
+MB, **measured in the editor on a computer, 31 December 2026**, the fullest of twenty stops. The editor counts most pictures about twice, and packs them another way than a phone, so the limits for the computer only notice what is new.
+**On a phone nothing was measured yet.**
+
+| Kind | Usual map | Large map | Limit, computer | Limit, flagship phone |
+|---|---|---|---|---|
+| Squares of ground | 16.2 | 1.8 | 25 | 25 |
+| Heights, roads, picture of the map | 3.0 | 16.8 | 25 | 10 |
+| Textures of the ground | 32.2 | 20.0 | 50 | 90 |
+| Trees, rocks, plants | 44.2 | 15.8 | 65 | 120 |
+| Places | 22.9 | 2.0 | 35 | 60 |
+| Ruts and mud | 28.7 | 13.5 | 32 | 25 |
+| Far picture | with the squares | 2.7 | 5 | 10 |
+| Nobody knows | 1.2 | 1.0 | 3 | 5 |
+| **The world, mean of ten stops, first and second round** | 145.8, 147.5 | 72.4, 73.1 | | 350 with 10 of room |
+
+- **"Nobody knows" is there on purpose:** something new with a name the test has not heard of lands there and is soon too much.
+- The new truck takes 46 MB in the editor, and the picture on the screen, the pages and the sky are counted but have no limit here: they are not part of the world.
+- **The large map would be a little above its share on a phone** for heights, roads and picture: about 11 of 10 MB (worked out: 5.8 for the picture, 5.6 for heights and the index of roads). [What can be done](technical-debt.md), D46.
+- Kinds are only known in development builds. A release is watched as a whole, with `tools/phone-check.sh memory` and `grow`.
 
 ### Where the growth comes from
 

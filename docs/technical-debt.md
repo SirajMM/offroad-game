@@ -50,6 +50,11 @@ solved, and name it in the changelog. Numbers are not used again.
 | D37 | On trial. The drum of the winch has its full speed at once. A trailer that is let down hangs in a loose cable for up to a second and is caught with 80 to 120 kN; the first pull at a loose cable is about 50 kN. A drum that starts softly would cure both, but would change every pull at a tree | calculation without Unity | `Core/Winch.cs`, `Core/CableBetween.cs` |
 | D38 | On trial. A trailer that has come to rest above a loose cable keeps its brakes, so on a gentle slope it is not let down: 5 degrees, empty | calculation without Unity | `Core/CableBetween.cs`, `Holds` |
 | D39 | On trial. The cable to something that moves is a straight line: through trunks, and through the trailer when that turns under it | code | `Winch.cs`, `PullBoth` |
+| D46 | Heights, roads and picture of the large map, on trial, take more than their proposed share on a phone: about 11 of 10 MB. The index of roads holds every point for each square of 8 m, 4.5 MB; from and to instead of every point would be a twentieth. The picture is not packed, 5.8 MB | measured in the editor, worked out for a phone | `Land.Index`, `MapPicture` |
+| D47 | The land is worked out at every start, and rain makes small differences large: with other mathematics (.NET instead of Unity's Mono) the large map comes out up to 1.5 m different, nine tenths of it within 9 cm. So a phone may have another land than the computer on which everything is tested. For the large map the file ends that; the usual map has none | measured between two programs on one computer; a phone was not asked | `Land.Rain`; the part `land-file` writes what a phone works out, to be compared |
+| D48 | Unity's Terrain was compared for time, memory and heights only. How it looks and what it costs to draw is not known | measured in the editor | `TerrainTrial` |
+| D49 | The session for picture and heat was only tried with a stand-in for adb and the phone. Names of the files for the clock of the graphics chip and for heat can differ on a real one | tested with a stand-in | `tools/phone-check.sh`, `tools/phone-check-test.sh` |
+| D50 | What a release no longer carries was measured with builds for Linux. The way is the same for Android, but no Android build was made with it | measured on a computer | `TrialInBuilds`, `AndroidBuild` |
 
 ## Not known
 

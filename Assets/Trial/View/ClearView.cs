@@ -35,7 +35,7 @@ namespace Offroad.Trial
         {
             var view = follow.gameObject.AddComponent<ClearView>();
             (view._follow, view._look) = (follow, look);
-            var shader = Resources.Load<Shader>("TrialClear");
+            var shader = TrialParts.Find<Shader>("TrialClear");
             if (shader == null || !shader.isSupported) Debug.LogError("Trial: shader TrialClear is missing or does not work here");
             view._bough = Like(look.bough, shader);
             view._trunk = Like(look.trunk, shader);

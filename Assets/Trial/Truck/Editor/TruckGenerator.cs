@@ -9,12 +9,12 @@ using UnityEngine.Rendering;
 namespace Offroad.Trial
 {
     /// <summary>
-    /// Makes the truck prototype from code: shapes, shade, textures, materials and the prefab in Assets/Trial/Truck/Resources.
+    /// Makes the truck prototype from code: shapes, shade, textures, materials and the prefab in Assets/Trial/Truck/Loaded.
     /// Run it again after changing a shape. Nothing is downloaded and nothing comes from another maker.
     /// </summary>
     public static class TruckGenerator
     {
-        private const string Home = "Assets/Trial/Truck/", Made = Home + "Generated/", Prefab = Home + "Resources/Truck prototype.prefab";
+        private const string Home = "Assets/Trial/Truck/", Made = Home + "Generated/", Prefab = Home + "Loaded/Truck prototype.prefab";
         private static readonly int[] BodyPicture = { 2048, 1024, 512, 0 }, CabinPicture = { 1024, 512 };
         // Part of the height of the screen at which the next step takes over, for a view of 60 degrees and a detail bias of 1.
         // With the size below: 17 m, 56 m, 145 m, gone at 900 m.
@@ -28,7 +28,7 @@ namespace Offroad.Trial
         {
             var clock = System.Diagnostics.Stopwatch.StartNew();
             Directory.CreateDirectory(Made);
-            Directory.CreateDirectory(Home + "Resources");
+            Directory.CreateDirectory(Home + "Loaded");
             var container = ScriptableObject.CreateInstance<TruckMeshes>();
             container.name = "Truck meshes";
             string meshPath = Made + "Truck meshes.asset";

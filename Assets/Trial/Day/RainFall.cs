@@ -39,7 +39,7 @@ namespace Offroad.Trial
                 (corners[c], corners[c + 1], corners[c + 2], corners[c + 3], corners[c + 4], corners[c + 5]) = (v, v + 2, v + 1, v + 1, v + 2, v + 3);
             }
             _mesh = new Mesh { name = "Rain", vertices = at, uv = side, triangles = corners, bounds = new Bounds(Vector3.zero, Vector3.one * 1000f) };
-            _look = new Material(Resources.Load<Shader>("TrialRain"));
+            _look = new Material(TrialParts.Find<Shader>("TrialRain"));
             gameObject.AddComponent<MeshFilter>().sharedMesh = _mesh;
             _shown = gameObject.AddComponent<MeshRenderer>();
             _shown.sharedMaterial = _look;

@@ -170,7 +170,10 @@ Do not add `-quit` or `-nographics`: the test ends Unity itself and takes pictur
 | `truckmodel-cab` | On trial. The fuel gauge with and without a tank; corners of the cab by day, evening, night and rain, neither black nor flat; nothing changes outside |
 | `truckmodel-far` | On trial. Each step of detail of the truck beside the next at the distance where they change: how far the outline moves, how many points jump |
 | `ground-missing`, `ground-sheets` | New ground and forest, along all roads: whether anything is left out that can be seen (compared with a picture of everything), and whether far trees on narrow sheets, near ones first, give the picture they gave before (compared by numbers) |
+| `quality` | The scripted drive is the same to the bit on each of the three picture levels, with slow pictures, and with the picture changed every seventh frame through all eight ways of `levels`; always 100 steps a second. Alone |
 | `interface` | The new interface on a saved game of its own: opens every page, presses its buttons with made-up fingers, several at once, and looks whether what they say comes true; every page in 308 shapes without overlaps; contrast; the menu camera sees the truck; a new game keeps the old one, also when the disk refuses; the same drive to the bit. `interface-look` takes the pictures, `interface-cost` measures on the real screen: garbage in KB a second, median, mean and worst frame, and draw calls, with the interface shown and hidden by turns. At most 2 KB a second more than without it. It stands far from mud, so that nothing but the interface differs. Only in a development build do these numbers count: in the editor TextMesh Pro makes strings for its own window |
+| `interface-settings` | The settings at the smallest screen with the largest text: every line can be brought into sight and pressed, none stands on two pages |
+| `log-ends` | On trial. Logs that are carried show sawn ends; bodies and weights stay the same, copies and fallen logs take the look along and give it back |
 | `interface-release` | Every option chosen in a development build, then the game as in a release: goes through all options there are, and an option that is not written down as released must give its usual value; the place is built the same as with nothing chosen, with the same parts at work, cargo that lies fast and a straight cable |
 | `interface-places` | On trial. Groups of buttons dragged elsewhere: they work there, are there after a restart, and never lie on each other or outside, whatever is stored |
 | `interface-slice` | The first whole delivery with all looks on trial and the simulation of today, 18 pictures from the menu to the receipt; that the line for all looks changes nothing of how the truck drives |
@@ -243,6 +246,14 @@ gives the real differences, what the truck does without a restart, and how exact
 | `resumed` | After `resume` was ended in the background: is everything as it was when the app was left? |
 | `phone` | The benchmark drive: mud and four routes, without saves, about 12 minutes |
 | `play20` | One job after the other with real saves, here 20 minutes; a summary every minute |
+| `levels` | Eight ways to draw (three levels; 65, 75 and 85 %; 75 % with FSR; 85 % with 4 samples) at three places, by turns, three rounds, and a picture of each. Without the clock of the graphics chip its milliseconds say little |
+| `track` | The Forest Track once by itself. With settings given at the start it says what one trial costs |
+| `blind` | The Forest Track driven by hand for three minutes; the script of the phone chooses the resolution and tells nobody |
+| `memory` | [What the world holds](performance.md#limits-for-each-kind), by kind, on both maps, two rounds each: limits, growth, squares that stay. About 10 minutes |
+| `land-file` | The heights of the large map from their file are the land worked out, to the bit; the picture of both maps is the same with one core and with all; how long each takes. Writes `land-usual.bytes`, to compare a phone with a computer |
+| `terrain` | A trial, not a check: the large map as Unity's Terrain, [figures](plans/map-cells.md#unitys-terrain-measured) |
+| `built` | Only in a real build: a release holds nothing on trial, starts and drives with everything chosen; a development build has all of it. With `tools/run-build.sh`, see below |
+| `session` | Whether everything a session on a phone needs works: settings given at the start, a kept resolution, heat asked as seldom as Android wants it. Checked |
 
 `resume`, `phone`, `play` and `save-cost` print `meter` lines: frame times with their spread, processor and graphics, cost of a
 physics step and of all steps in a frame, garbage, memory, and the frames with a save.
@@ -329,6 +340,34 @@ update, stop there: uninstalling would delete the player's progress.
 | 6 | `tools/phone-check.sh bench 3` | 50 min, with breaks to cool down |
 | 7 | `tools/phone-check.sh play 20` | 25 min |
 | 8 | `tools/phone-check.sh same`, then `migrate` | 2 min. Progress untouched, then the first real start |
+
+### A build for the computer
+
+`-executeMethod Offroad.EditorTools.DesktopBuild.All -buildTarget Linux64` builds a development build, a release, a release with the tests in it and a development build again, writes down what each holds, and looks for trial content in the
+finished files. `tools/run-build.sh Build/desktop/release-tests/offroad built <folder>` then runs one part in it, on a screen nobody sees and with a home of its own, so no settings or saves of yours are touched. It needs sway with Xwayland.
+After a change of the rain or of the amount of rain on the large map: **Offroad > Write the heights of the large map**. The headless tests say when that was forgotten.
+
+### The session for picture and heat
+
+What [the plan](plans/picture-and-heat.md#the-next-session-on-the-phone) asks for, so that it can begin within ten minutes. **Not tried on a phone.** `tools/phone-check-test.sh` runs all of it against a stand-in for `adb` and a phone; that shows
+that the script does what it says, not that a phone answers.
+
+| Step | Command | About |
+|---|---|---|
+| 1 | `tools/phone-check.sh ready` | 10 s. Only looks: heat, battery, light, what is wrong with the conditions, and whether the phone tells the clock of its graphics chip |
+| 2 | `tools/phone-check.sh session <development APK> <release check APK>` | 5 min. `ready`, `backup`, both apps. The release check stands beside the game |
+| 3 | `tools/phone-check.sh levels` | 10 min. Work of each way in million cycles for one picture |
+| 4 | `tools/phone-check.sh blind` | 15 min. Four drives by hand; asks after each pair, says at the end what was right |
+| 5 | `SCALE=0.75 tools/phone-check.sh turns 2` | 25 min. Nothing on trial, each trial alone, all of them |
+| 6 | `tools/phone-check.sh unplugged 20`, pull out the cable when it says so, then `collect` | 25 min. A loop on the phone writes heat, clock, battery and memory every 5 s; it needs no cable and no Wi-Fi |
+| 7 | `tools/phone-check.sh memory`, then `grow 60` | 5 min, then an hour that somebody drives and stands |
+
+**Settings go with the start,** never with what the player has chosen: `SET="NewTyres=2,Rain=1"` by the names in `Options.cs`, `SET=usual` when nothing is said, `SET=own` for the player's. `SCALE=0.75` keeps the resolution. Nothing of it is stored on the phone, and every
+run says both in its first lines. On a computer the same two are called `OFFROAD_SETTINGS` and `OFFROAD_SCALE`. For `blind` with the slider for steering `SET=SteerBySlider=1`, with the wheel `SteerBySlider=2`.
+
+Over Wi-Fi the script works too, with the same backup: the phone is known by its own number, not by its address. Pairing is done by hand, in Android's developer options under "Wireless debugging".
+
+### The first run on a phone
 
 28 December 2026, Galaxy S23 Ultra, Android 17, development build of commit `9652f46`, quality as the game sets it: scale
 0.85, edge smoothing 2x, shadows to 45 m. Test code drove; nobody touched the buttons.

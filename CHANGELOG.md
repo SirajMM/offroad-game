@@ -4,6 +4,12 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **Releases no longer carry what is on trial.** Its models, textures and shaders went into every build, although nothing of it can be chosen in a release; now only development builds have them. [What a build holds](docs/performance.md#what-a-build-holds), [how](docs/architecture-decisions.md#53-what-is-on-trial-is-packed-through-the-scene-of-a-development-build-not-through-resources).
+- **The large map on trial starts sooner:** its heights come from a file, to the bit the same land, and all cores draw the picture of the map, on the usual map too. [Figures](docs/plans/map-cells.md#m2-measured).
+- **The next session on a phone is prepared:** its script gives each run its settings, reads the clock of the graphics chip and the heat beside the times, and goes on without the cable. Not tried on a phone yet. [Steps](docs/testing.md#the-session-for-picture-and-heat).
+- **Each kind of content has a proposed limit for memory,** and a test that names what is above it. [Limits and figures](docs/performance.md#limits-for-each-kind).
+- **New places, on trial: logs on the truck and the trailer have sawn ends with year rings,** as in the pile they come from. They weigh and fall as before.
+- **Fixed, on trial: steady sinking stood on two pages of the settings.**
 - **The winch pulls the trailer, on trial** with the trailer of development builds: hook to its ring or its tail and winch it out of the mud or up a slope. The truck holds itself with its brakes, and slides when the ground does
   not hold. Hooked to trees and posts the winch pulls as before. [How](docs/plans/winch-moving.md).
 - **A truck without a driver exists in a test:** it rolls, sinks, sleeps far from the player and wakes when somebody comes near, touches or pulls it. [What it is for](docs/plans/driverless-truck.md).

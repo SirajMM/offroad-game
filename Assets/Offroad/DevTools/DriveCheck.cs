@@ -59,6 +59,12 @@ namespace Offroad
             if (CheckMode.Breaking) Report("the truck can break in this run, and is whole", _truck != null && _truck.Damage != null && _truck.Damage.Harm.Whole, "");
             if (CheckMode.Steady) Report("the wheels sink together with their springs in this run", _truck != null && _truck.SteadySinking, "");
             string parts = CheckMode.Parts.Replace(Trial.TruckModelCheck.Word, "");
+            if (CheckMode.Settings != null || CheckMode.Scale != 0f)
+            {
+                bool kept = WishedSettings.Kept(CheckMode.Settings ?? WishedSettings.Usual, out string now);
+                Report("this run has the settings it was started with", kept && CheckMode.Scale >= 0f, now + (CheckMode.Scale > 0f ? $", resolution {CheckMode.Scale:0.00}" : CheckMode.Scale < 0f ? ", and the resolution cannot be read" : ""));
+                if (_failed) { Finish(); yield break; }
+            }
             if (CheckMode.Solid) Report("the truck stands on solid axles in this run", _truck != null && _truck.SolidAxles, "");
             if (_truck == null)
             {
@@ -117,6 +123,15 @@ namespace Offroad
             if (parts == "tracks") { yield return RutCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "beams") { yield return AxleCheck.Run(this); Finish(); yield break; }
             if (parts == "spray") { yield return SprayCheck.Run(this, _folder); Finish(); yield break; }
+            if (parts == "levels") { yield return LevelsCheck.Run(this, _folder); Finish(); yield break; }
+            if (parts == "memory") { yield return MemoryCheck.Run(this, _folder); Finish(); yield break; }
+            if (parts == "land-file") { yield return LandFileCheck.Run(this, _folder); Finish(); yield break; }
+            if (parts == "built") { yield return BuiltCheck.Run(this, _folder); Finish(); yield break; }
+            if (parts == "white") { yield return WhiteCheck.Run(this, _folder); Finish(); yield break; }
+            if (parts == "terrain") { yield return TerrainTrial.Run(this); Finish(); yield break; }
+            if (parts == "log-ends") { yield return LogEndsCheck.Run(this, _folder); Finish(); yield break; }
+            if (parts == "session") { yield return SessionCheck.Run(this); Finish(); yield break; }
+            if (parts == "track" || parts == "blind") { yield return TrackParts(parts == "blind"); yield break; }
             if (parts == "quality") { yield return QualityCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "day") { yield return DayCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "views+new")
@@ -397,6 +412,7 @@ namespace Offroad
             FindFirstObjectByType<TruckInput>().enabled = false;
             while (!WarmUp.Done) yield return null;
             Debug.Log($"DRIVECHECK ready {Time.realtimeSinceStartup:0.0} s after the start");
+            if (CheckMode.Scale > 0f) new FixedPicture().Keep(CheckMode.Scale);
             yield return new WaitForSecondsRealtime(3f);
             var meter = StartCoroutine(Frames());
             FrameMeter area = FrameMeter.Begin(false), whole = FrameMeter.Begin(false);
@@ -413,6 +429,31 @@ namespace Offroad
             Debug.Log("DRIVECHECK phone " + (_failed ? "FAILED" : "PASSED"));
         }
 
+        /// <summary>
+        /// The Forest Track once, to compare what this run was started with to another: by itself, or driven by hand for three minutes. Whoever drives by hand is not told what the
+        /// resolution is; it stands in the log only.
+        /// </summary>
+        private IEnumerator TrackParts(bool byHand)
+        {
+            _slow = Application.isMobilePlatform;
+            while (!WarmUp.Done) yield return null;
+            if (CheckMode.Scale > 0f) new FixedPicture().Keep(CheckMode.Scale);
+            FindFirstObjectByType<TruckInput>().enabled = byHand;
+            yield return new WaitForSecondsRealtime(3f);
+            FrameMeter meter = FrameMeter.Begin();
+            if (byHand)
+            {
+                FindFirstObjectByType<RouteGuide>().GoTo(0);
+                yield return new WaitForSecondsRealtime(_slow ? 180f : 3f);
+            }
+            else yield return FollowRoute(0);
+            meter.Tell("Forest Track");
+            // Some settings go off by themselves, and the resolution must not have adapted: then the run measured something else than its name says.
+            bool kept = WishedSettings.Kept(CheckMode.Settings ?? WishedSettings.Usual, out string now);
+            Report("it kept what it was started with to the end", kept && (CheckMode.Scale <= 0f || Mathf.Approximately(FixedPicture.Scale, CheckMode.Scale)), $"{now}, resolution {FixedPicture.Scale:0.00}");
+            Finish();
+        }
+
         /// <summary>Drives one job after the other over all kinds of ground, with real saves, and sums up every minute.</summary>
         private IEnumerator PlayParts(int minutes)
         {
@@ -422,6 +463,7 @@ namespace Offroad
             yield return saves.Begin();
             _truck = FindFirstObjectByType<TruckController>();
             FindFirstObjectByType<TruckInput>().enabled = false;
+            if (CheckMode.Scale > 0f) new FixedPicture().Keep(CheckMode.Scale);
             yield return new WaitForSecondsRealtime(3f);
             FrameMeter minute = FrameMeter.Begin(), whole = FrameMeter.Begin(false);
             float until = Time.realtimeSinceStartup + minutes * 60f;

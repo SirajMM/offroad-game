@@ -37,12 +37,16 @@ namespace Offroad.Core
         /// <summary>On trial: too large to be there as a whole. docs/plans/large-map.md.</summary>
         public bool IsLarge => Id == Large;
 
-        private readonly int _nx, _nz, _bx, _bz;
+        private readonly int _nx, _nz, _bx, _bz, _drops;
         private readonly float[] _height;
         private readonly int[][] _near; // route * 65536 + point, per bucket
 
+        /// <summary>The heights came from a file, <see cref="LandFile"/>, and were not worked out.</summary>
+        public bool FromFile { get; }
+
         /// <param name="drops">Of rain that wear the hills. A larger land needs more for the same look.</param>
-        public Land(float flatMinX, float flatMinZ, float flatMaxX, float flatMaxZ, float reach, Route[] routes, Grounds grounds, Brook brook = null, int drops = 26000)
+        /// <param name="made">The heights of this very land, worked out before by <see cref="LandFile.Write"/>. When it does not fit they are worked out as without it.</param>
+        public Land(float flatMinX, float flatMinZ, float flatMaxX, float flatMaxZ, float reach, Route[] routes, Grounds grounds, Brook brook = null, int drops = 26000, byte[] made = null)
         {
             FlatMinX = flatMinX; FlatMinZ = flatMinZ; FlatMaxX = flatMaxX; FlatMaxZ = flatMaxZ;
             MinX = flatMinX - reach; MinZ = flatMinZ - reach; MaxX = flatMaxX + reach; MaxZ = flatMaxZ + reach;
@@ -50,9 +54,15 @@ namespace Offroad.Core
             Grounds = grounds;
             _nx = (int)MathF.Ceiling((MaxX - MinX) / Cell) + 1;
             _nz = (int)MathF.Ceiling((MaxZ - MinZ) / Cell) + 1;
-            _height = new float[_nx * _nz];
-            for (int i = 0; i < _height.Length; i++) _height[i] = Shape(MinX + i % _nx * Cell, MinZ + i / _nx * Cell);
-            Rain(drops);
+            _drops = drops;
+            _height = made != null && brook == null ? LandFile.Read(made, this) : null;
+            FromFile = _height != null;
+            if (!FromFile)
+            {
+                _height = new float[_nx * _nz];
+                for (int i = 0; i < _height.Length; i++) _height[i] = Shape(MinX + i % _nx * Cell, MinZ + i / _nx * Cell);
+                Rain(drops);
+            }
             if (brook != null) for (int i = 0; i < _height.Length; i++) _height[i] = brook.Cut(_height[i], MinX + i % _nx * Cell, MinZ + i / _nx * Cell);
 
             foreach (Route route in routes) route.Grade(Natural, Snow);
@@ -69,7 +79,8 @@ namespace Offroad.Core
         /// On trial: 2 by 2 km round the same field, with the routes of the test track, without their mud, and one long way round the outside
         /// that leaves the field in the south and comes back to it in the west. docs/plans/large-map.md.
         /// </summary>
-        public static Land CreateWide(GroundList grounds)
+        /// <param name="made">Its heights from a file, or null.</param>
+        public static Land CreateWide(GroundList grounds, byte[] made = null)
         {
             var routes = new List<Route>(TestRoutes());
             foreach (Route route in routes) route.Mud = Array.Empty<MudHole>();
@@ -80,7 +91,7 @@ namespace Offroad.Core
                 60f, 920f, -160f, 800f, -330f, 620f, -400f, 420f, -350f, 250f, -240f, 215f, -150f, 215f, -70f, 188f,
             }) { Id = "long-way", Width = 5f, MaxGrade = 0.12f, Ground = Ground.Gravel, Roughness = 0.04f, Stops = new[] { new LayBy(1500f, 18f, 1) } });
             const float reach = 946f, small = 616f * 716f, wide = (156f + 2f * reach) * (256f + 2f * reach);
-            return new Land(-78f, -48f, 78f, 208f, reach, routes.ToArray(), new Grounds(grounds), drops: (int)(26000f * wide / small)) { Id = Large };
+            return new Land(-78f, -48f, 78f, 208f, reach, routes.ToArray(), new Grounds(grounds), drops: (int)(26000f * wide / small), made: made) { Id = Large };
         }
 
         private static Route[] TestRoutes()
@@ -117,6 +128,17 @@ namespace Offroad.Core
                     { Id = "ford", Width = 4.5f, MaxGrade = 0.16f, Ground = Ground.Gravel, Roughness = 0.05f, FreeEnds = true },
             }, new Grounds(grounds), brook);
         }
+
+        // For the file with the heights.
+
+        internal int Points => _nx * _nz;
+        internal float[] Heights => _height;
+
+        /// <summary>What the heights follow from, as numbers: size, field, rain.</summary>
+        internal float[] Told => new[] { Cell, MinX, MinZ, MaxX, MaxZ, FlatMinX, FlatMinZ, FlatMaxX, FlatMaxZ, _nx, _nz, _drops };
+
+        /// <summary>The land before the rain at one of the points, worked out anew.</summary>
+        internal float Dry(int point) => Shape(MinX + point % _nx * Cell, MinZ + point / _nx * Cell);
 
         // The untouched land.
 

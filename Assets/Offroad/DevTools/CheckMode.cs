@@ -10,7 +10,8 @@ namespace Offroad
     /// Tells whether the game is driving itself for a test. In the editor the OFFROAD_CHECK and OFFROAD_PARTS
     /// environment variables start one; on a phone (development builds only) the start command does:
     /// adb shell am start -n com.offroad.prototype/com.unity3d.player.UnityPlayerGameActivity -e offroad phone
-    /// Nothing is saved during a test.
+    /// Nothing is saved during a test. "-e settings NewTyres=2,Rain=1" (OFFROAD_SETTINGS) chooses settings for this run alone, "-e scale 0.75"
+    /// (OFFROAD_SCALE) keeps the resolution.
     /// </summary>
     public static class CheckMode
     {
@@ -31,6 +32,11 @@ namespace Offroad
         /// <summary>With "clear-" before all of that, trees give way in the picture, <see cref="Trial.ClearView"/>.</summary>
         public static bool Clear { get; private set; }
 
+        /// <summary>The settings this run was started with, "usual" for those of a new player; null when nobody said: <see cref="WishedSettings"/>.</summary>
+        public static string Settings { get; private set; }
+        /// <summary>The share of the screen's resolution this run shall keep, 0 when it may adapt.</summary>
+        public static float Scale { get; private set; }
+
         // With "ruts-" before all of that, the wheels leave ruts on the routes: RouteRuts.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Read()
@@ -42,11 +48,17 @@ namespace Offroad
             NewInterface.OpensItself = false;
             NewInterface.Use(false, false);
             // What the player chose in the settings must not reach a test. Measurements are the exception: they measure what is chosen.
-            if (Parts == "phone" || Parts == "cost" || Parts == "screen" || Parts.StartsWith("play")) return;
+            // A run that says its settings is measured with those, so that two runs can be compared whatever the player changed between them.
+            if (Settings == null && (Parts == "phone" || Parts == "cost" || Parts == "screen" || Parts.StartsWith("play"))) return;
             Options.Keys = "Check.";
             Options.Forget();
             TyreTrial.Wanted = false; // a test chooses the tyres itself
             RouteRuts.Wanted = false;
+            if (Settings != null)
+            {
+                TyreTrial.Wanted = RouteRuts.Wanted = true;
+                WishedSettings.Read(Settings, out _)?.ForEach(w => Options.Set(w.Option, w.Value)); // what cannot be read is reported when the test begins
+            }
             const string giving = "giving-", solid = "axles-", ruts = "ruts-", soil = "soil-";
             // With "grip-" before everything else, tyres grip a little less for each kilo under a heavy load: GripByLoad.
             const string grip = "grip-";
@@ -112,6 +124,8 @@ namespace Offroad
         {
             Folder = null;
             Parts = "";
+            Settings = null;
+            Scale = 0f;
 #if UNITY_ANDROID && !UNITY_EDITOR
             if (!Debug.isDebugBuild) return;
             using var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
@@ -121,12 +135,20 @@ namespace Offroad
             if (string.IsNullOrEmpty(parts)) return;
             Parts = parts;
             Folder = Application.persistentDataPath;
+            Say(intent.Call<string>("getStringExtra", "settings"), intent.Call<string>("getStringExtra", "scale"));
 #else
             string folder = Environment.GetEnvironmentVariable("OFFROAD_CHECK");
             if (string.IsNullOrEmpty(folder)) return;
             Folder = folder;
             Parts = Environment.GetEnvironmentVariable("OFFROAD_PARTS") ?? "";
+            Say(Environment.GetEnvironmentVariable("OFFROAD_SETTINGS"), Environment.GetEnvironmentVariable("OFFROAD_SCALE"));
 #endif
+        }
+
+        private static void Say(string settings, string scale)
+        {
+            Settings = string.IsNullOrEmpty(settings) ? null : settings;
+            Scale = WishedSettings.Resolution(scale);
         }
     }
 }

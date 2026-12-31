@@ -38,7 +38,7 @@ namespace Offroad.Trial
             if (rig == null)
             {
                 if (!prototype) return null;
-                var made = Resources.Load<GameObject>("Truck prototype");
+                var made = TrialParts.Find<GameObject>("Truck prototype");
                 if (made == null) { Debug.LogError("The truck prototype has not been built: menu Offroad > Trial."); return null; }
                 rig = Object.Instantiate(made, truck.transform, false).GetComponent<TruckRig>();
                 rig.Attach(truck);

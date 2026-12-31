@@ -210,6 +210,24 @@ namespace Offroad.Trial
             Open = before;
         }
 
+        /// <summary>Only the sawn end of a log, on a rim that is there already, in order round it.</summary>
+        public void SawnEnd(System.Collections.Generic.IReadOnlyList<Vector3> rim, Vector3 facing, Color wood)
+        {
+            const float high = 1f; // it lies on a truck: nothing splashes up to it from the ground
+            (Picture, Tint) = (PlacePictures.CutEnd, Near(wood, 0.16f));
+            float own = R(0f, 1f), turn = R(0f, 6.28f);
+            Vector3 middle = Vector3.zero;
+            foreach (Vector3 p in rim) middle += p / rim.Count;
+            int centre = Corner(middle, facing, 0.5f, 0.5f, own, 0f, 0.92f), first = _at.Count;
+            for (int s = 0; s <= rim.Count; s++)
+            {
+                float a = s * Mathf.PI * 2f / rim.Count + turn;
+                Corner(rim[s % rim.Count], facing, 0.5f + 0.5f * Mathf.Cos(a), 0.5f + 0.5f * Mathf.Sin(a), own, 0f, 0.78f);
+            }
+            for (int s = 0; s < rim.Count; s++) Triangle(centre, first + s, first + s + 1);
+            for (int i = centre; i < _more.Count; i++) _more[i] = new Vector2(high, _more[i].y);
+        }
+
         /// <summary>A rough stone that fills a box: its corners are knocked off, none like the other.</summary>
         public void Stone(Vector3 middle, Vector3 size, float rough)
         {

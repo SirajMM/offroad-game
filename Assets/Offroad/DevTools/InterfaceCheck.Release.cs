@@ -54,6 +54,7 @@ namespace Offroad
         /// <param name="found">The place as it was built; the kinds of parts in it after a moment of driving; what the truck does with cargo and cable.</param>
         private IEnumerator InRelease(string[] found)
         {
+            Trial.TrialParts.Missing = NewInterface.LikeRelease; // a release does not hold them: whoever asks finds nothing, and says so
             string list = "";
             void Built(Scene scene, LoadSceneMode mode) => list = SceneCheck.Write(scene, out string _, out int _);
             NewInterface.OpensItself = false; // without a loading page all of it is there at once, and nothing has moved yet
@@ -83,6 +84,7 @@ namespace Offroad
             }
             found[1] = string.Join("\n", kinds.Select(k => $"{k.Key} {k.Value}"));
             winch.Unhook();
+            Trial.TrialParts.Missing = false;
         }
     }
 }

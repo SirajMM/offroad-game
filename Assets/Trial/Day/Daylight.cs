@@ -50,7 +50,7 @@ namespace Offroad.Trial
             (_skyColour, _sides, _ground) = (RenderSettings.ambientSkyColor, RenderSettings.ambientEquatorColor, RenderSettings.ambientGroundColor);
             (_fog, _mirror) = (RenderSettings.fogColor, RenderSettings.reflectionIntensity);
             _shade = _sun.shadowStrength;
-            _other = new Material(Resources.Load<Shader>("TrialSky")) { name = "Trial sky" };
+            _other = new Material(TrialParts.Find<Shader>("TrialSky")) { name = "Trial sky" };
             _other.SetTexture("_MainTex", _today.GetTexture("_MainTex"));
             _other.SetFloat("_Rotation", _today.GetFloat("_Rotation"));
             _left = Spot("left");

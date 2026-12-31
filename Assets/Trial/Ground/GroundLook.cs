@@ -100,7 +100,7 @@ namespace Offroad.Trial
 
         private static Material Make(string shader)
         {
-            var found = Resources.Load<Shader>(shader);
+            var found = TrialParts.Find<Shader>(shader);
             if (found == null || !found.isSupported) Debug.LogError("Trial: shader " + shader + " is missing or does not work here");
             return new Material(found);
         }

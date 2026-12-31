@@ -71,8 +71,8 @@ namespace Offroad
             Add(0, Option.SteerBySlider, Texts.Steering, Texts.SteeringNote, Texts.SteeringChoices);
             Add(0, Option.LeftHanded, Texts.Hand, Texts.HandNote, Texts.HandChoices);
             Add(0, Option.ControlSize, Texts.Size, Texts.SizeNote, Texts.SizeChoices);
-            if (NewInterface.CanChange) Add(0, Option.SteadySinking, Texts.SteadySinking, Texts.SteadySinkingNote, Texts.OffOn); // a sixth line has no room on the pages of the truck, the place and the loads
-            if (NewInterface.CanChange) Add(0, Option.Differentials, Texts.Differentials, Texts.DifferentialsNote, Texts.DifferentialChoices); // here for the same reason
+            if (NewInterface.CanChange) Add(0, Option.SteadySinking, Texts.SteadySinking, Texts.SteadySinkingNote, Texts.OffOn); // with the differentials, because both are about how the wheels meet the ground
+            if (NewInterface.CanChange) Add(0, Option.Differentials, Texts.Differentials, Texts.DifferentialsNote, Texts.DifferentialChoices);
             if (NewInterface.CanChange) Add(0, Option.ControlSize, Texts.Places, Texts.PlacesNote, Texts.PlacesChoices, () => AreMoved != null && AreMoved() ? 1 : 0, choice => Places?.Invoke(choice));
             if (NewInterface.CanChange) Add(0, Option.Vibration, Texts.Vibration, Texts.VibrationNote, Texts.OffOn);
             if (NewInterface.CanChange) Add(3, Option.View, Texts.View, Texts.ViewNote, Texts.ViewChoices);
@@ -96,7 +96,6 @@ namespace Offroad
             }
             if (NewInterface.CanChange) Add(3, Option.NewTyres, Texts.Tyres, Texts.TyresNote, Texts.TyreChoices);
             if (NewInterface.CanChange) Add(3, Option.NewTruck, Texts.TruckLook, Texts.TruckNote, Texts.InterfaceChoices);
-            if (NewInterface.CanChange) Add(3, Option.SteadySinking, Texts.SteadySinking, Texts.SteadySinkingNote, Texts.OffOn);
             if (NewInterface.CanChange) Add(3, Option.FitParts, Texts.FitParts, Texts.FitPartsNote, Texts.OffOn);
             if (NewInterface.CanChange) Add(4, Option.NewForest, Texts.ForestLook, Texts.ForestNote, Texts.InterfaceChoices);
             if (NewInterface.CanChange) Add(4, Option.DayTime, Texts.DayTime, Texts.DayTimeNote, Texts.TimeChoices);

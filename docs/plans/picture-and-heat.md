@@ -1,6 +1,6 @@
 # Sharp picture, quality levels and heat: a plan for T4, G1 and G2
 
-**31 December 2026,** for workstreams G and C of the [roadmap](../roadmap.md#g-speed). **A plan; nothing new is built or measured.** It ends with [the next session on a phone](#the-next-session-on-the-phone), minute by minute. Facts about URP were read in
+**31 December 2026,** for workstreams G and C of the [roadmap](../roadmap.md#g-speed). **A plan. H1 and H2 are built since then, and not tried on a phone; nothing new is measured.** It ends with [the next session on a phone](#the-next-session-on-the-phone), minute by minute. Facts about URP were read in
 the installed package 17.0.4 and in Unity's documentation for 6000.0 on that day; where a page is for another version, it says so. What was measured before stands in [performance](../performance.md#ways-to-a-cheaper-picture).
 
 ## The answer in short
@@ -61,8 +61,8 @@ Three levels exist in development builds (`PictureLevel`); **what they cost was 
 | Pictures a second, 60 or 30 | 60 | 60 | 60 | Yes: [the owner](#for-the-owner-to-decide) |
 | **100 steps a second, ground and its colliders, ruts, mud, water, tyres, loads, trees that stop a truck, where jobs are** | | | | **Never** |
 
-**The test that holds it** (missing): the scripted drive on each of the three levels, and once with the level changed in the middle of it. Same checksum every time. Nothing in `PictureLevel` touches the simulation (from the code), so it should pass at once. It is there for the
-day on which somebody adds a line.
+**The test that holds it** is the part `quality`: the scripted drive on each of the three levels, and once with the picture changed every seventh frame through all eight ways of the session. Same checksum every time, and 100 steps a second. Nothing in `PictureLevel` touches the
+simulation (from the code); the test is there for the day on which somebody adds a line.
 
 **Which level a phone starts with:**
 
@@ -110,7 +110,8 @@ Going back up is slower than going down, as today.
 
 ### Before the owner comes
 
-All of it is work without a phone. **Without these five the session is not worth its time.**
+All of it is work without a phone. **Without these five the session is not worth its time.** All five are built, and tried against a stand-in for a phone only. [The commands, in their order](../testing.md#the-session-for-picture-and-heat).
+Left open until the phone is there: whether it lets a loop go on without the cable, whether it answers for headroom, and whether the release check can be watched as the plan says.
 
 | | What | Why |
 |---|---|---|
@@ -175,8 +176,8 @@ A mid-range phone with 6 to 8 GB and a Mali chip answers more than any further h
 
 | | Step | Files | Waits for |
 |---|---|---|---|
-| H1 | P1 to P5 | `tools/` (shared), `DevTools` | Nothing |
-| H2 | Test: same drive on every level | `DevTools` | Nothing |
+| **H1** | P1 to P5. **Built, not tried on a phone** | `tools/` (shared), `DevTools` | Nothing |
+| **H2** | Test: same drive on every level, and with the picture changing all the way. **Built:** part `quality` | `DevTools` | Nothing |
 | H3 | `Easing` in Core with tests; asking Android; off by default | `Core`, `PhoneQuality` (G) | Nothing to build; the values wait for the session |
 | H4 | The session | - | **The owner, the phone** |
 | H5 | Values of levels, start at 75 %, easing off switched on | `PictureLevel`, `PhoneQuality` | H4, a yes |

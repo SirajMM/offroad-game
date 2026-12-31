@@ -489,3 +489,45 @@ Price: ruts can be up to 30 s older than the truck after a crash. A wheel rememb
 ## 51. The phone vibrates by what its system has for buttons, not by a motor of our own timing
 
 **On trial, switched off.** 31 December 2026, for B9. No permission, the player's setting for the whole phone counts, and three strengths are enough to tell a stone from a rock. [The ways compared](plans/vibration.md#ways-compared).
+
+## 52. A run on a phone gets its settings with the start
+
+**31 December 2026, development builds only.** The test app took what the player had chosen on the phone, so no two runs could be compared.
+
+| Way | Judgement |
+|---|---|
+| **Given with the start of the app,** by the names in `Options.cs`, held in memory only | **Chosen.** One line starts a run and says in its log what it was. The player's own choice is neither read nor written. A name or value that does not exist refuses the whole run |
+| Writing the settings of the phone and putting them back | Lost when a run is cut off, and then the player's settings are gone |
+| An app of its own for tests | The cleanest, but it needs a second package name for development builds, and what the owner plays would no longer be what is measured |
+
+The price: a run with settings given has to keep out everything that changes a setting by itself. `track` looks at its end whether it kept what it was started with.
+
+## 53. What is on trial is packed through the scene of a development build, not through "Resources"
+
+**31 December 2026.** Nothing on trial can be chosen in a release, but releases carried all of it: Unity puts [everything in folders called "Resources" into every build](https://docs.unity.com/en-us/engine/6000.0/manual/assets-and-media/assets-managing-runtime/assets-resources-system/loading-resourcesat-runtime), with all it points to.
+[What that was](performance.md#what-a-build-holds).
+
+| Way | Judgement |
+|---|---|
+| **The files lie in folders called "Loaded". While Unity builds a development build, [`IProcessSceneWithReport`](https://docs.unity.com/en-us/engine/6000.0/script-reference/unityeditor/build/iprocessscenewithreport) puts one object that points to them into its copy of the scene** (`TrialInBuilds`, `TrialParts`) | **Chosen.** No scene, setting or package changes, nothing is moved while building, so a build that breaks off leaves nothing behind. A release that holds something on trial after all says so as an error. One trap, closed: Unity takes what it packed for the build before when no script and no file changed, also from a development build for a release (measured). The object therefore has a field that only development builds know |
+| Moving the folders away before a release and back after it | Leaves somebody's project without them when the build breaks off |
+| A second scene with the parts, only in the list of development builds | As good, but one more scene to keep, and the list of scenes is a setting of the project |
+| Addressables or asset bundles | A new package, or a second build beside the first. Worth it when content has to be loaded and freed, [not now](plans/map-cells.md#files-or-made-while-playing) |
+| Leaving them in | The simplest. Every player would carry it |
+
+To give something on trial to everybody: move its files into a folder that a released object points to, or put it on `TrackLook`. In the editor the files are found by their path, so nothing has to be built there.
+
+## 54. The large map reads its heights from a file; its picture is still drawn at the start, by all cores
+
+**On trial, development builds only.** 31 December 2026, step M2 of [map cells](plans/map-cells.md#steps).
+
+| Way | Judgement |
+|---|---|
+| **Heights as the very numbers, 4 bytes each, before the roads are laid** (`LandFile`) | **Chosen.** The same land to the bit as worked out, so nothing that was tested changes, and where the file is missing or does not fit the game works them out. A changed road needs no new file |
+| 2 bytes each, as planned | Half the file, but the land with the file and the land without it would differ by up to a millimetre, and so would every drive |
+| **The picture of the map worked out by all cores at once** (`MapPicture`) | **Chosen instead of a file.** Each row follows from the land alone, so the picture is the same to the byte. It helps the usual map and releases too, and can never be out of date |
+| The picture from a file, as planned | Quicker still, but another file to write again after each change of a road, a colour or a rock, and some MB in the repository |
+| Unity's Terrain | Measured for comparison, [not chosen](plans/map-cells.md#unitys-terrain-measured) |
+
+How the file knows that it is out of date: it holds size, field and amount of rain, and 64 heights from before the rain, which are worked out again and compared to a millimetre, not to the bit, because a phone may work out the last digit otherwise. A change of the
+rain itself is only noticed by the tests, which work out all of it.

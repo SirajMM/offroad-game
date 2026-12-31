@@ -46,7 +46,8 @@ namespace Offroad
         private GameSave _save;
         private FrameSpent _now, _last;
         private double _start, _real, _game;
-        private int _collections, _writes, _firstWrites;
+        private long _from;
+        private int _collections, _writes, _firstWrites, _worst;
         private bool _any;
 
         public static FrameMeter Begin(bool capture = true)
@@ -76,6 +77,8 @@ namespace Offroad
             _game = Time.timeAsDouble;
             _any = false;
             _now = default;
+            _from = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            _worst = HeatWatch.Phone.Status;
         }
 
         private void FixedUpdate() => _start = _clock.Elapsed.TotalMilliseconds;
@@ -96,6 +99,8 @@ namespace Offroad
         // The time Unity gives here is that of the frame before.
         private void Update()
         {
+            HeatWatch.Phone.Look(Time.realtimeSinceStartupAsDouble);
+            _worst = Math.Max(_worst, HeatWatch.Phone.Status);
             int writes = _save != null ? _save.Writes : 0;
             _now.Save = writes != _writes;
             _writes = writes;
@@ -119,12 +124,14 @@ namespace Offroad
             _now = default;
         }
 
-        /// <summary>One line about everything since the last one, then starts again.</summary>
-        public void Tell(string what)
+        /// <summary>One line about everything since the last one, then starts again. "From" and "to" are the clock of the phone in ms, to find the clock of the graphics chip beside it.</summary>
+        /// <param name="brief">Only the pictures, nothing of physics and memory.</param>
+        public void Tell(string what, bool brief = false)
         {
             double real = Time.realtimeSinceStartupAsDouble - _real, game = Time.timeAsDouble - _game;
             float late = Times.Count == 0 ? 0f : Times.Above(1300f / Mathf.Max(30, Application.targetFrameRate)) * 100f / Times.Count;
-            Debug.Log($"DRIVECHECK meter {what}: {real:0} s, {Times.Count / real:0.0} frames a second, scale {PhoneQuality.Scale:0.00} | frame ms: {Times.Text("0.0")}, 99 % {Times.At(0.99f):0.0}, late {late:0.00} % | main thread ms: {Main.Text("0.0")} | GPU ms: {Gpu.Text("0.0")}");
+            Debug.Log($"DRIVECHECK meter {what}: {real:0} s, {Times.Count / real:0.0} frames a second, scale {FixedPicture.Scale:0.00} | frame ms: {Times.Text("0.0")}, 99 % {Times.At(0.99f):0.0}, late {late:0.00} % | main thread ms: {Main.Text("0.0")} | GPU ms: {Gpu.Text("0.0")} | {HeatWatch.Phone.Text(_worst)} | from {_from} to {DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}");
+            if (brief) { Restart(); return; }
             Debug.Log($"DRIVECHECK meter {what}, physics: a step ms: {Step.Text("0.000")} | a frame ms: {Physics.Text()} | steps a frame: mean {Steps.Mean:0.00}, most {Steps.At(1f):0} | game time {game / real * 100.0:0.00} % of real time");
             Debug.Log($"DRIVECHECK meter {what}, memory: garbage KB a frame: {Garbage.Text("0.0")} | {GC.CollectionCount(0) - _collections} collections | {UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576} MB used by Unity, {GC.GetTotalMemory(false) / 1048576} MB by scripts | {_writes - _firstWrites} saves, frames with one ms: {Saved.Text("0.0")}");
             Restart();

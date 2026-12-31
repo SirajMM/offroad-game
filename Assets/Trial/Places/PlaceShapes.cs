@@ -9,7 +9,7 @@ namespace Offroad.Trial
     /// </summary>
     internal static class PlaceShapes
     {
-        private static readonly Color Tarred = new Color(0.335f, 0.262f, 0.205f), Trim = new Color(0.50f, 0.475f, 0.42f), Raw = new Color(0.545f, 0.450f, 0.335f), Grey = new Color(0.455f, 0.415f, 0.36f),
+        internal static readonly Color Tarred = new Color(0.335f, 0.262f, 0.205f), Trim = new Color(0.50f, 0.475f, 0.42f), Raw = new Color(0.545f, 0.450f, 0.335f), Grey = new Color(0.455f, 0.415f, 0.36f),
             Zinc = new Color(0.52f, 0.53f, 0.53f), Dark = new Color(0.12f, 0.11f, 0.10f), Iron = new Color(0.27f, 0.265f, 0.26f), Fieldstone = new Color(0.47f, 0.455f, 0.43f), Bark = new Color(0.80f, 0.75f, 0.70f), Cut = new Color(0.68f, 0.555f, 0.40f), Leaf = new Color(0.27f, 0.36f, 0.30f), Strap = new Color(0.62f, 0.30f, 0.09f);
 
         private static float Smooth(float from, float to, float v) { v = Mathf.Clamp01((v - from) / (to - from)); return v * v * (3f - 2f * v); }
