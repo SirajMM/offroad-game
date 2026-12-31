@@ -1,3 +1,4 @@
+using Offroad.Core;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
@@ -38,12 +39,16 @@ namespace Offroad
         };
 
         /// <param name="detail">The bias of the project, without any level.</param>
-        public void Use(UniversalRenderPipelineAsset pipeline, float detail)
+        /// <param name="eased">How far it eases off for a cooler phone, 0 to <see cref="Easing.Most"/>.</param>
+        public void Use(UniversalRenderPipelineAsset pipeline, float detail, int eased = 0)
         {
             pipeline.msaaSampleCount = Smoothing;
-            pipeline.shadowDistance = Shadows;
+            pipeline.shadowDistance = eased < 2 ? Shadows : Shadows * 0.7f;
             pipeline.mainLightShadowmapResolution = ShadowPoints;
-            QualitySettings.lodBias = detail * Detail;
+            QualitySettings.lodBias = detail * Detail * (eased < 2 ? 1f : 0.8f);
         }
+
+        /// <summary>The upper end of the resolution when it eases off. The third step does no more than the second: fewer pictures a second would be the next thing, and that is for the owner to decide.</summary>
+        public float HighestAt(int eased) => eased == 0 ? Highest : eased == 1 ? Mathf.Max(Lowest, Highest - 0.1f) : Lowest;
     }
 }

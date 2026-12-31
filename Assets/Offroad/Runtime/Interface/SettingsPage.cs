@@ -85,6 +85,7 @@ namespace Offroad
             if (NewInterface.CanChange) Add(1, Option.NewForest, Texts.NewLooks, Texts.NewLooksNote, Texts.OffOn, () => NewLooks.On ? 1 : 0, choice => NewLooks.Set(choice == 1)); // refused where the forest is
             if (Application.isMobilePlatform) Add(1, Option.AutoResolution, Texts.Resolution, Texts.ResolutionNote, Texts.OffOn); // it does nothing on a computer
             if (Application.isMobilePlatform && NewInterface.CanChange) Add(1, Option.PictureLevel, Texts.Level, Texts.LevelNote, Texts.LevelChoices); // in releases once it was measured on phones
+            if (Application.isMobilePlatform && NewInterface.CanChange) Add(1, Option.EaseOff, Texts.EaseOff, Texts.EaseOffNote, Texts.OffOn);
             if (NewInterface.CanChange) Add(1, Option.FrameRate, Texts.FrameRate, Texts.FrameRateNote, Texts.OffOn);
             if (NewInterface.CanChange) // the page of a sound that releases do not have yet
             {

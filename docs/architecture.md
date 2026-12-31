@@ -167,7 +167,8 @@ Why it is done like this: [decision 23](architecture-decisions.md#23-jobs-cargo-
 | `GameSave`, `SavedProgress` | When to save, and between file and game; whether and where |
 | `StartError`, `Notice` | Page when the game cannot start; short messages to the player |
 | `DriveCheck`, `CheckMode` (DevTools) | Self-driving tests; finding out whether to run them |
-| `WishedSettings`, `FixedPicture`, `HeatWatch`, `LevelsCheck`, `SessionCheck` (DevTools) | For measuring on a phone: settings given with the start, a picture that keeps its resolution, what Android says about heat; the eight ways to draw; whether all of that works |
+| `Easing` (Core), `HeatWatch` | On trial, off: how far the picture eases off before a phone gets hot, and what Android says about its heat. [Why](architecture-decisions.md#56-easing-off-asks-android-itself-and-a-rule-without-unity-decides) |
+| `WishedSettings`, `FixedPicture`, `LevelsCheck`, `SessionCheck` (DevTools) | For measuring on a phone: settings given with the start, a picture that keeps its resolution, what Android says about heat; the eight ways to draw; whether all of that works |
 | `MemoryKinds`, `MemoryCheck` (DevTools) | What the world holds in memory, shared out by kind, and its limits |
 | `LandFile` (Core), `LandWriter` (Editor) | Heights of the large map before its roads, from a file or worked out; writing that file |
 | `TrialParts`, `TrialInBuilds` (Editor) | Finds what is on trial, in the editor by path, in a development build through an object in its scene; a release has none ([why](architecture-decisions.md#53-what-is-on-trial-is-packed-through-the-scene-of-a-development-build-not-through-resources)) |

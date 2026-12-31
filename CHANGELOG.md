@@ -4,6 +4,8 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **A cooler phone, on trial and switched off:** the picture gets a little softer before the phone gets hot, and sharp again once it is cool. Driving is the same. Not tried on a phone yet.
+  [When and how far](docs/plans/picture-and-heat.md#what-to-do-with-it).
 - **The trailer can be used on the large map,** both on trial. Wherever it is left, or rolls to, the ground stays under it while the truck is far away. [How](docs/architecture-decisions.md#55-on-the-large-map-every-body-that-may-leave-the-player-keeps-ground-of-its-own).
 - **Releases no longer carry what is on trial.** Its models, textures and shaders went into every build, although nothing of it can be chosen in a release; now only development builds have them. [What a build holds](docs/performance.md#what-a-build-holds), [how](docs/architecture-decisions.md#53-what-is-on-trial-is-packed-through-the-scene-of-a-development-build-not-through-resources).
 - **The large map on trial starts sooner:** its heights come from a file, to the bit the same land, and all cores draw the picture of the map, on the usual map too. [Figures](docs/plans/map-cells.md#m2-measured).

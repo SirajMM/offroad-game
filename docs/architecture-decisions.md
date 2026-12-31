@@ -544,3 +544,15 @@ rain itself is only noticed by the tests, which work out all of it.
 | A stream of its own for each body | Two squares in one place, and trees twice |
 
 The ground is there before the body is: `Hold` comes back when the squares below that place are finished. A body that is destroyed is forgotten by itself. **Who puts a body somewhere on the large map, or lets it go there, calls `Hold`.**
+
+## 56. Easing off asks Android itself, and a rule without Unity decides
+
+31 December 2026. On trial, switched off. [The plan](plans/picture-and-heat.md#g2-easing-off-before-the-phone-gets-hot) compares the ways.
+
+**Decision.** `HeatWatch` asks Android for headroom and status, at most every 10.5 s and for everybody together. `Easing` in Core makes a step from 0 to 3 of it. `PhoneQuality`, which already decides about the resolution, does what the
+step means. Nothing of it knows the simulation.
+
+**Left aside.** Adaptive Performance: a package, nothing found for heat on iOS, and its physics part changes the step of the simulation. The message that Android sends when the status changes: some phones always say 0, so headroom has
+to be asked anyway. A rule inside `PhoneQuality`: it could not be tested with made-up afternoons.
+
+**Price.** Two questions to Android in 21 s, only while the setting is on. The values are Android's or judgement; none is measured. On iOS nobody answers yet, so nothing changes there.

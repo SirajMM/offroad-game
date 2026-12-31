@@ -1,3 +1,4 @@
+using Offroad.Core;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -8,6 +9,7 @@ namespace Offroad
     /// <summary>
     /// Keeps the game smooth as a phone warms up: draws the world at a lower resolution when frames come late, and
     /// tries a higher one again after a calm spell. The buttons and text stay sharp. Does nothing on a computer.
+    /// On trial and switched off: eases off before the phone gets hot, as <see cref="Easing"/> says.
     /// </summary>
     public class PhoneQuality : MonoBehaviour
     {
@@ -18,6 +20,8 @@ namespace Offroad
         private bool _back;
         private int _level;
         private float _detail;
+        private Easing _easing; // null while nobody wants it
+        private HeatWatch _heat;
 
         public static bool On = true;
         public static float Scale { get; private set; } = PictureLevel.All[1].Highest;
@@ -30,12 +34,18 @@ namespace Offroad
             Make();
         }
 
+        /// <summary>How far the picture eases off, 0 for not at all.</summary>
+        public int Eased => _easing?.Step ?? 0;
+
         /// <summary>Public so that a test can have one on a computer too.</summary>
-        public static PhoneQuality Make()
+        /// <param name="heat">Another phone to ask, for a test.</param>
+        public static PhoneQuality Make(HeatWatch heat = null)
         {
             var holder = new GameObject("Phone quality");
             DontDestroyOnLoad(holder); // Unity calls Begin once in the life of the app, and a new game loads the scene again
-            return holder.AddComponent<PhoneQuality>();
+            var quality = holder.AddComponent<PhoneQuality>();
+            quality._heat = heat;
+            return quality;
         }
 
         private void Start()
@@ -60,7 +70,7 @@ namespace Offroad
         {
             // The scene has just set how far one sees the detailed trees to what suits the machine, without the picture level.
             _detail = QualitySettings.lodBias;
-            PictureLevel.All[_level].Use(_pipeline, _detail);
+            PictureLevel.All[_level].Use(_pipeline, _detail, Eased);
             Again(5f); // as at the first start
         }
 
@@ -75,12 +85,30 @@ namespace Offroad
         {
             // Releases have no such setting yet, so what a development build left behind does not count there.
             int level = NewInterface.CanChange ? Options.Get(Option.PictureLevel) : 1;
-            if (level == _level) return;
+            bool ease = Options.Is(Option.EaseOff);
+            if (level == _level && ease == (_easing != null)) return;
+            if (!ease) _easing = null;
+            else _easing ??= new Easing();
             _level = level;
-            PictureLevel.All[level].Use(_pipeline, _detail);
+            PictureLevel.All[level].Use(_pipeline, _detail, Eased);
             _patience = 20f;
             Again(1f); // the first pictures at another size are late
-            Use(PictureLevel.All[level].Highest);
+            Use(Highest);
+        }
+
+        private float Highest => PictureLevel.All[_level].HighestAt(Eased);
+
+        private void Ease()
+        {
+            if (_easing == null) return;
+            _heat ??= HeatWatch.Phone;
+            _heat.Look(Time.realtimeSinceStartupAsDouble);
+            // The hotter of now and in 10 s; what is not a number does not count.
+            float headroom = float.IsNaN(_heat.Soon) || _heat.Now > _heat.Soon ? _heat.Now : _heat.Soon;
+            if (!_easing.Look(Time.realtimeSinceStartup, headroom, _heat.Status)) return;
+            PictureLevel.All[_level].Use(_pipeline, _detail, Eased);
+            Again(1f);
+            if (Scale > Highest) Use(Highest); // up again it goes by itself, as after late pictures
         }
 
         private void Update()
@@ -94,6 +122,7 @@ namespace Offroad
                 _back = false;
                 Again(2f);
             }
+            if (On) Ease();
             if (Time.unscaledTime < _since) return;
             _frames++;
             if (Time.unscaledDeltaTime > 1.3f / Application.targetFrameRate) _late++;
@@ -106,7 +135,7 @@ namespace Offroad
                 if (Time.unscaledTime - _lastRise < 15f) _patience = Mathf.Min(_patience * 2f, 240f);
                 Use(Scale - Step);
             }
-            else if (_calm >= _patience && Scale < PictureLevel.All[_level].Highest - 0.01f)
+            else if (_calm >= _patience && Scale < Highest - 0.01f)
             {
                 _lastRise = Time.unscaledTime;
                 Use(Scale + Step);
@@ -119,7 +148,7 @@ namespace Offroad
 
         private void Use(float scale)
         {
-            Scale = Mathf.Clamp(scale, PictureLevel.All[_level].Lowest, PictureLevel.All[_level].Highest);
+            Scale = Mathf.Clamp(scale, PictureLevel.All[_level].Lowest, Highest);
             _pipeline.renderScale = Scale;
             _calm = 0f;
         }

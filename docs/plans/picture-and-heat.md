@@ -99,6 +99,14 @@ One place decides, `PhoneQuality`. A small part in Core without Unity (`Easing`)
 | 2 | From 0.95, or status 2 | Resolution at the lower end, shorter shadows, less far detail |
 | 3 | From 1.0, or status 3 | 30 pictures a second, if the owner agrees, with a word to the player |
 
+**What was built** (steps 0 to 2, on trial, off by default):
+
+- Down at once, up one step after 60 s below 0.75. Between 0.75 and 0.85 nothing changes. Counted are the headroom now and in 10 s, whichever is higher.
+- **Step 3 does no more than step 2.** 30 pictures a second waits for [the owner](#for-the-owner-to-decide).
+- Late pictures stay the business of `PhoneQuality`, as today; `Easing` lowers the upper end between which it moves. So `Easing` gets two things and not three.
+- A phone whose first answer is 0 does not know its headroom, [says Android](https://developer.android.com/games/optimize/adpf/thermal), just as one that answers "not a number". Then only the status counts. The plan did not know that.
+- Not built: waiting with a step until the cable is slack. `PhoneQuality` has never done so, and a step goes down by 10 points as after late pictures.
+
 0.85 and 0.95 are the values at which [Android's page](https://developer.android.com/games/optimize/adpf/thermal) speaks of light and moderate throttling. The step from 60 to 30 changes nothing in the driving: there are 100 steps a second either way, up to four in a picture instead of two.
 Going back up is slower than going down, as today.
 
@@ -178,7 +186,7 @@ A mid-range phone with 6 to 8 GB and a Mali chip answers more than any further h
 |---|---|---|---|
 | **H1** | P1 to P5. **Built, not tried on a phone** | `tools/` (shared), `DevTools` | Nothing |
 | **H2** | Test: same drive on every level, and with the picture changing all the way. **Built:** part `quality` | `DevTools` | Nothing |
-| H3 | `Easing` in Core with tests; asking Android; off by default | `Core`, `PhoneQuality` (G) | Nothing to build; the values wait for the session |
+| **H3** | `Easing` in Core with tests; asking Android; off by default. **Built, not tried on a phone.** Setting "Cooler phone", part `easing` | `Core`, `PhoneQuality` (G) | The values wait for the session |
 | H4 | The session | - | **The owner, the phone** |
 | H5 | Values of levels, start at 75 %, easing off switched on | `PictureLevel`, `PhoneQuality` | H4, a yes |
 | H6 | Levels on the settings page of releases | `SettingsPage` (B) | H5, the new interface in releases |

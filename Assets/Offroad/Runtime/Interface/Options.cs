@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Offroad
 {
-    public enum Option { SteerBySlider, LeftHanded, ControlSize, AutoResolution, FrameRate, TextSize, LessMovement, Miles, NewTyres, NewTruck, NewForest, Ruts, PictureLevel, View, GearsByHand, DayTime, Rain, Trailer, LooseCargo, BentCable, ClearView, LargeMap, FitParts, LoadGrip, FuelTank, SteadySinking, PlaceSound, Differentials, Damage, KeepMud, SoundWhole, SoundTruck, SoundAround, SoundButtons, Vibration }
+    public enum Option { SteerBySlider, LeftHanded, ControlSize, AutoResolution, FrameRate, TextSize, LessMovement, Miles, NewTyres, NewTruck, NewForest, Ruts, PictureLevel, View, GearsByHand, DayTime, Rain, Trailer, LooseCargo, BentCable, ClearView, LargeMap, FitParts, LoadGrip, FuelTank, SteadySinking, PlaceSound, Differentials, Damage, KeepMud, SoundWhole, SoundTruck, SoundAround, SoundButtons, Vibration, EaseOff }
 
     /// <summary>
     /// What the player set for controls, picture and reading. Kept in PlayerPrefs, apart from the saved game: a new game or a damaged
@@ -38,6 +38,7 @@ namespace Offroad
             new Rule { Name = "KeepMud", Most = 1, Usual = 0 },
             new Rule { Name = "SoundWhole", Most = 2, Usual = 2 }, new Rule { Name = "SoundTruck", Most = 2, Usual = 2 }, new Rule { Name = "SoundAround", Most = 2, Usual = 2 }, new Rule { Name = "SoundButtons", Most = 2, Usual = 0 }, // 0 off, 1 low, 2 full
             new Rule { Name = "Vibration", Most = 1, Usual = 0 },
+            new Rule { Name = "EaseOff", Most = 1, Usual = 0 },
         };
 
         private static string _keys = "Interface.";

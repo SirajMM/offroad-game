@@ -1,4 +1,3 @@
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System;
 using System.Globalization;
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -8,17 +7,18 @@ using UnityEngine;
 namespace Offroad
 {
     /// <summary>
-    /// What Android says about the heat of the phone, for the lines of <see cref="FrameMeter"/>. Headroom is 1 where strong throttling begins. Android answers
+    /// What Android says about the heat of the phone, for <see cref="PhoneQuality"/> and for the lines of the self-driving test. Headroom is 1 where strong throttling begins. Android answers
     /// "not a number" to those who ask too often and advises once in 10 s, so the two questions, now and in 10 s, are asked by turns, and never at once.
     /// https://developer.android.com/games/optimize/adpf/thermal
     /// Built without a phone: not tried on one.
     /// </summary>
-    internal class HeatWatch
+    public class HeatWatch
     {
         public const double Gap = 10.5;
 
         private readonly Func<int, float> _headroom;
         private readonly Func<int> _status;
+        private readonly double _gap;
         private double _next = double.MinValue;
         private bool _ahead;
 
@@ -29,8 +29,10 @@ namespace Offroad
         public int Status { get; private set; } = -1;
 
         /// <param name="headroom">Asks for the headroom in so many seconds.</param>
-        public HeatWatch(Func<int, float> headroom, Func<int> status)
+        /// <param name="gap">Another time between two questions, for a test with a phone that is none.</param>
+        public HeatWatch(Func<int, float> headroom, Func<int> status, double gap = Gap)
         {
+            _gap = gap;
             _headroom = headroom;
             _status = status;
         }
@@ -38,7 +40,7 @@ namespace Offroad
         public void Look(double now)
         {
             if (now < _next) return;
-            _next = now + Gap;
+            _next = now + _gap;
             if (_ahead) Soon = _headroom(10); else Now = _headroom(0);
             _ahead = !_ahead;
             Status = _status();
@@ -68,4 +70,3 @@ namespace Offroad
         }
     }
 }
-#endif
