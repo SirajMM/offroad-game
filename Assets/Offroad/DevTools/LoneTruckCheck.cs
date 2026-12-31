@@ -208,6 +208,7 @@ namespace Offroad
             Object.Destroy(_alone);
             foreach (WinchAnchor hook in _other.GetComponentsInChildren<WinchAnchor>()) Object.Destroy(hook.gameObject);
             yield return null;
+            _other.WakeUp();
             _alone = LoneTruck.Leave(_other, _truck.transform);
             Block(new Vector3(X, -0.4f, 30f), new Vector3(10f, 1f, 16f), Quaternion.identity, "deep-mud");
             _truck.MoveTo(new Vector3(X, 0.3f, 0f), 0f);
@@ -239,19 +240,24 @@ namespace Offroad
             var all = new[] { new List<float>(), new List<float>(), new List<float>() };
             Object.Destroy(_alone);
             yield return null;
+            _other.WakeUp();
             yield return Put(new Vector3(X, 0.3f, 80f), 180f, 4f);
+            var effects = _other.GetComponent<WheelEffects>();
+            bool slept = true;
             Time.timeScale = 10f;
             for (int round = 0; round < 5; round++)
                 for (int k = 0; k < 3; k++)
                 {
                     _other.gameObject.SetActive(k != 0);
-                    _other.enabled = k == 2;
-                    if (k == 1) _body.Sleep();
+                    if (effects != null) effects.enabled = k == 2;
+                    if (k == 1) _other.FallAsleep();
+                    if (k == 2) _other.WakeUp();
                     _truck.MoveTo(new Vector3(X, 0.3f, -20f), 0f);
                     yield return Circle(3f);
                     watch.Cost.Clear();
                     yield return Circle(8f);
                     all[k].AddRange(watch.Cost);
+                    if (k == 1) slept &= _body.IsSleeping() && !_other.enabled;
                 }
             var half = new float[3];
             string told = "";
@@ -262,7 +268,7 @@ namespace Offroad
                 told += $"{names[k]} {half[k]:0.000} ms (95 % within {(all[k].Count > 0 ? all[k][(int)(all[k].Count * 0.95f)] : 0f):0.000}, {all[k].Count} steps); ";
             }
             Object.Destroy(watch.gameObject);
-            _check.Report("what a second truck costs was seen, on this computer and not on a phone", all[0].Count > 500 && all[1].Count > 500 && all[2].Count > 500 && half[2] > half[0] && half[1] < half[2],
+            _check.Report("what a second truck costs was seen, on this computer and not on a phone", slept && all[0].Count > 500 && all[1].Count > 500 && all[2].Count > 500 && half[2] > half[0] && half[1] < half[2],
                 $"{told}awake {half[2] - half[0]:0.000} ms more in each step, asleep {half[1] - half[0]:0.000}");
         }
 
