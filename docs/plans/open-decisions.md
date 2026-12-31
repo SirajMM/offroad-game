@@ -70,7 +70,7 @@ Its pull jumps by up to 110 kN from step to step, and it hauls 12 % faster than 
 
 ### 6. Steady sinking (D35)
 
-In sand and deep mud the loads of the wheels jump by up to 50 kN with every step. The cure makes the truck go differently there. *Yes,* or *leave it*. **Recommended:** yes, before all other changes to tyres and ground. [Before and after](steady-sinking.md).
+In sand and deep mud the loads of the wheels jump by up to 110 kN with every step. The cure makes the truck go differently there. *Yes,* or *leave it*. **Recommended:** yes, before all other changes to tyres and ground. [Before and after](steady-sinking.md).
 
 ### 7. Grip that falls with load (A8)
 
