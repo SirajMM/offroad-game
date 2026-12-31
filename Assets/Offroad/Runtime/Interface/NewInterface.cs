@@ -14,7 +14,10 @@ namespace Offroad
         private const string Key = "Interface.New";
         private static bool? _on;
 
-        public static bool CanChange => Application.isEditor || Debug.isDebugBuild;
+        /// <summary>For a test: this session behaves like a release, also in the editor.</summary>
+        public static bool LikeRelease;
+
+        public static bool CanChange => !LikeRelease && (Application.isEditor || Debug.isDebugBuild);
 
         public static bool On
         {

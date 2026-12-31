@@ -11,15 +11,16 @@ namespace Offroad
     /// </summary>
     public static class Options
     {
-        private struct Rule { public string Name; public int Most, Usual; }
+        /// <summary>An option is on trial until it says that it is <see cref="Released"/>.</summary>
+        private struct Rule { public string Name; public int Most, Usual; public bool Released; }
 
         // In the order of the list above.
         private static readonly Rule[] Rules =
         {
-            new Rule { Name = "SteerBySlider", Most = 2, Usual = 0 }, // SteerBy: 0 buttons and 1 slider as ever, so nobody loses their choice; 2 is the wheel
-            new Rule { Name = "LeftHanded", Most = 1, Usual = 0 }, new Rule { Name = "ControlSize", Most = 2, Usual = 1 },
-            new Rule { Name = "AutoResolution", Most = 1, Usual = 1 }, new Rule { Name = "FrameRate", Most = 1, Usual = 0 },
-            new Rule { Name = "TextSize", Most = 2, Usual = 0 }, new Rule { Name = "LessMovement", Most = 1, Usual = 0 }, new Rule { Name = "Miles", Most = 1, Usual = 0 },
+            new Rule { Name = "SteerBySlider", Most = 2, Usual = 0, Released = true }, // SteerBy: 0 buttons and 1 slider as ever, so nobody loses their choice; 2 is the wheel
+            new Rule { Name = "LeftHanded", Most = 1, Usual = 0, Released = true }, new Rule { Name = "ControlSize", Most = 2, Usual = 1, Released = true },
+            new Rule { Name = "AutoResolution", Most = 1, Usual = 1, Released = true }, new Rule { Name = "FrameRate", Most = 1, Usual = 0 },
+            new Rule { Name = "TextSize", Most = 2, Usual = 0, Released = true }, new Rule { Name = "LessMovement", Most = 1, Usual = 0, Released = true }, new Rule { Name = "Miles", Most = 1, Usual = 0, Released = true },
             new Rule { Name = "NewTyres", Most = 2, Usual = 0 }, new Rule { Name = "NewTruck", Most = 1, Usual = 0 }, new Rule { Name = "NewForest", Most = 1, Usual = 0 }, new Rule { Name = "Ruts", Most = 2, Usual = 0 },
             new Rule { Name = "PictureLevel", Most = 2, Usual = 1 },
             new Rule { Name = "View", Most = 2, Usual = 0 },
@@ -49,8 +50,13 @@ namespace Offroad
         /// <summary>How many choices there are: 2 for on and off.</summary>
         public static int Choices(Option option) => Rules[(int)option].Most + 1;
 
+        /// <summary>
+        /// What is chosen. Where nothing on trial can be chosen, in a release, that is the usual for all that is on trial, whatever an earlier
+        /// development build stored; the stored choice stays as it is.
+        /// </summary>
         public static int Get(Option option)
         {
+            if (!Rules[(int)option].Released && !NewInterface.CanChange) return Rules[(int)option].Usual;
             if (_values == null)
             {
                 _values = new int[Rules.Length];
@@ -75,8 +81,8 @@ namespace Offroad
 
         public static bool Is(Option option) => Get(option) != 0;
 
-        /// <summary>On trial: the game begins on the large map. Never in a release, whatever was saved.</summary>
-        public static bool WantsLargeMap => NewInterface.CanChange && Is(Option.LargeMap);
+        /// <summary>On trial: the game begins on the large map.</summary>
+        public static bool WantsLargeMap => Is(Option.LargeMap);
 
         /// <summary>For the tests: back to how a new player finds it.</summary>
         public static void Forget()
