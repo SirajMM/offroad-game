@@ -627,7 +627,7 @@ the place at once. What is gone is switched off and is not drawn. The groups are
 
 **By the time of the game,** not of the clock: while a page is open nothing comes or goes behind it.
 
-## 61. Fuel weighs by what is gone from a full tank
+## 62. Fuel weighs by what is gone from a full tank
 
 **1 January 2027,** on trial. [Plan, figures, sources](plans/engine-stall.md#fuel-that-weighs).
 
