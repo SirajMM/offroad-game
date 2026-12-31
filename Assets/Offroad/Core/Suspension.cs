@@ -66,12 +66,15 @@ namespace Offroad.Core
 
         /// <summary>Force pushing the truck up, N. Compression is metres from full droop.</summary>
         public static float Force(SuspensionConfig c, float sprungMass, float compression, float speed)
+            => compression <= 0f ? 0f : Force(c, sprungMass, compression, speed, compression);
+
+        /// <param name="pressed">How far the spring itself is pressed, m: something else than its axle moved when two axles share it, <see cref="AxlePair"/>.</param>
+        public static float Force(SuspensionConfig c, float sprungMass, float compression, float speed, float pressed)
         {
-            if (compression <= 0f) return 0f;
             float k = SpringRate(c, sprungMass);
             float critical = 2f * MathF.Sqrt(k * sprungMass);
             float ratio = speed > 0f ? c.BumpDamping : c.ReboundDamping;
-            float force = k * compression + ratio * critical * Mathx.Clamp(speed, -MaxDamperSpeed, MaxDamperSpeed);
+            float force = k * pressed + ratio * critical * Mathx.Clamp(speed, -MaxDamperSpeed, MaxDamperSpeed);
 
             float zone = c.Travel * c.BumpStopZone;
             float into = compression - (c.Travel - zone);
@@ -79,6 +82,10 @@ namespace Offroad.Core
 
             return MathF.Max(0f, force); // a wheel cannot pull the truck down
         }
+
+        /// <summary>What the damper gives more for each m/s more, N s/m, as long as the spring presses at all.</summary>
+        public static float DamperRate(SuspensionConfig c, float sprungMass, float speed)
+            => MathF.Abs(speed) >= MaxDamperSpeed ? 0f : (speed > 0f ? c.BumpDamping : c.ReboundDamping) * 2f * MathF.Sqrt(SpringRate(c, sprungMass) * sprungMass);
 
         /// <summary>
         /// How much more <see cref="Force"/> gives for each metre the spring is pushed in further within this step, N/m. Nearly all of it is the

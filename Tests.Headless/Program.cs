@@ -518,6 +518,7 @@ internal static partial class Program
         BrakingWheelsTests();
         TyreContactTests();
         SolidAxleTests();
+        AxlePairTests();
         RutStoreTests();
         MudTracksTests();
         LandTests();

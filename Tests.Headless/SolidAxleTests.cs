@@ -15,19 +15,21 @@ internal static partial class Program
         public readonly SolidAxle[] Axles = { new SolidAxle(), new SolidAxle(), new SolidAxle() };
         public readonly SuspensionConfig Spring;
         public readonly float[] Ground = new float[6], Load = new float[6], At = new float[3];
-        public readonly float Mass = VehicleTests.Heavy.DesignMass - 3f * AxleBeam.Mass, LeanInertia, PitchInertia, Most;
+        public readonly float Mass, LeanInertia, PitchInertia, Most;
         public float Height, Pitch, Lean, HeightSpeed, PitchSpeed, LeanSpeed;
-        public float TyreDamper = TyreGive.Damping, Push; // Push: turns the body, N m
+        public float TyreDamper = TyreGive.Damping, Push, Nod; // Push leans the body to the right side up, Nod lifts its nose, N m
         public bool Held;                                 // the body stays where it is
+        public bool Pair;                                 // the rear axles share their springs
 
-        public OnAxles(SuspensionConfig spring = null)
+        public OnAxles(SuspensionConfig spring = null, bool loaded = true)
         {
+            Mass = (loaded ? VehicleTests.Heavy.DesignMass : VehicleTests.Heavy.KerbMass) - 3f * AxleBeam.Mass;
             Spring = spring ?? SuspensionPreset.All[0].Suspension;
             Most = Spring.Travel * 1.3f;
             // Judgement: the truck without axles as wide as 0.9 m and as long as 2.2 m around its middle.
             LeanInertia = Mass * 0.9f * 0.9f;
             PitchInertia = Mass * 2.2f * 2.2f;
-            for (int a = 0; a < 3; a++) At[a] = VehicleTests.Heavy.Axles[a].Z - Balance.Centre(true).Along;
+            for (int a = 0; a < 3; a++) At[a] = VehicleTests.Heavy.Axles[a].Z - Balance.Centre(loaded).Along;
         }
 
         /// <summary>A body that is held, its springs pressed by this much, and its axle still.</summary>
@@ -58,15 +60,15 @@ internal static partial class Program
         {
             for (int n = (int)MathF.Round(seconds / dt); n > 0; n--)
             {
-                float force = -Mass * Mathx.Gravity, turn = Push, nod = 0f;
+                float force = -Mass * Mathx.Gravity, turn = Push, nod = Nod;
+                for (int a = 0; a < 3; a++) Axles[a].Move(HeightSpeed + PitchSpeed * At[a], LeanSpeed, Most, dt);
                 for (int a = 0; a < 3; a++)
                 {
-                    SolidAxle x = Axles[a];
-                    x.Move(HeightSpeed + PitchSpeed * At[a], LeanSpeed, Most, dt);
+                    SolidAxle x = Axles[a], y = Pair && a > 0 ? Axles[3 - a] : null;
                     (float up, float turns) = OnAxle(a, x.Compression, x.Lean, x.Speed, x.LeanSpeed);
-                    float left = SuspensionModel.Force(Spring, Share, x.At(-AxleBeam.HalfSprings), x.PressingAt(-AxleBeam.HalfSprings));
-                    float right = SuspensionModel.Force(Spring, Share, x.At(AxleBeam.HalfSprings), x.PressingAt(AxleBeam.HalfSprings));
-                    float bar = x.Drive(up, turns, left, right, AxleBeam.Bar(Spring, Share, HalfTrack), AxleBeam.BarDamper(Spring, Share, HalfTrack), 1f, dt);
+                    float left = Takes(x, y, -AxleBeam.HalfSprings), right = Takes(x, y, AxleBeam.HalfSprings);
+                    float bar = x.Drive(up, turns, ref left, ref right, Damps(x, -AxleBeam.HalfSprings), Damps(x, AxleBeam.HalfSprings), y == null ? AxleBeam.Bar(Spring, Share, HalfTrack) : AxlePair.OwnBar(Spring, Share, HalfTrack),
+                        AxleBeam.BarDamper(Spring, Share, HalfTrack), y == null ? 0f : AxlePair.SharedBar(Spring, Share, HalfTrack, x.Lean, y.Lean), 1f, dt);
                     (left, right) = (left - x.StopLeft, right - x.StopRight);
                     force += left + right;
                     turn += AxleBeam.HalfSprings * (right - left) + bar - x.StopLean;
@@ -82,6 +84,11 @@ internal static partial class Program
             }
             return this;
         }
+
+        private float Damps(SolidAxle x, float side) => SuspensionModel.DamperRate(Spring, Share, x.PressingAt(side));
+
+        private float Takes(SolidAxle x, SolidAxle other, float side) => other == null ? SuspensionModel.Force(Spring, Share, x.At(side), x.PressingAt(side))
+            : AxlePair.Spring(Spring, Share, x.At(side), other.At(side), x.PressingAt(side));
 
         /// <summary>What the first axle has in swing, springs, bar, tyres and height, J, under a held body and with springs that stay pressed.</summary>
         public float Energy()

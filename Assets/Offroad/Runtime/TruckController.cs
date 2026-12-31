@@ -588,7 +588,8 @@ namespace Offroad
             else
             {
                 FollowSprings();
-                for (int a = 0; a < _beams.Length; a++) ProbeBeam(a, sprungMass, dt);
+                for (int a = 0; a < _beams.Length; a++) ProbeBeam(a, dt);
+                PressSprings(sprungMass);
             }
 
             for (int i = 0; i < _wheels.Length; i++)
