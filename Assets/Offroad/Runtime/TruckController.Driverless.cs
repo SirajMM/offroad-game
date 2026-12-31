@@ -30,11 +30,10 @@ namespace Offroad
             _body.Sleep();
         }
 
-        public void WakeUp()
-        {
-            enabled = true;
-            _body.WakeUp();
-        }
+        /// <summary>
+        /// The body is not woken here: Unity runs this component from the next step on, and until then the truck would fall without its springs. Their push wakes it, in the same step as its weight.
+        /// </summary>
+        public void WakeUp() => enabled = true;
 
         /// <summary>The wheels alone, with nothing on them but the ground and their own rolling: the same as under the trailer.</summary>
         private void RollAlone(float dt) => FreeWheels.Step(tyre, _wheels, 0f, dt, powertrain.Substeps);

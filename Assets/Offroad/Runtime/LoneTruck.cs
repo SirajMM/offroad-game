@@ -43,7 +43,7 @@ namespace Offroad
 
         private void FixedUpdate()
         {
-            float away = (_player.position - _body.position).sqrMagnitude;
+            float away = _player == null ? float.MaxValue : (_player.position - _body.position).sqrMagnitude; // nobody there is far away
             if (Asleep)
             {
                 if (away < Wakes * Wakes || !_body.IsSleeping()) Rouse();
@@ -55,6 +55,12 @@ namespace Offroad
             Asleep = true;
             _truck.FallAsleep();
             foreach (Behaviour other in _others) other.enabled = false;
+        }
+
+        /// <summary>Told right after the step in which something ran into it, so that its springs miss no step after that.</summary>
+        private void OnCollisionEnter(Collision hit)
+        {
+            if (Asleep) Rouse();
         }
 
         /// <summary>Springs, tyres and wheels go on from where they stopped, so nothing jumps.</summary>

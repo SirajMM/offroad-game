@@ -159,10 +159,14 @@ namespace Offroad
             yield return Drive(0f, 0.5f);
             bool notYet = _alone.Asleep;
             walker.position = _body.position + Vector3.right * (LoneTruck.Wakes - 1f);
-            yield return Drive(0f, 0.02f);
-            bool woke = !_alone.Asleep && _other.enabled;
+            bool woke = false;
             float jump = 0f;
-            for (int i = 0; i < 300; i++) { yield return Drive(0f, 0.01f); jump = Mathf.Max(jump, _body.linearVelocity.magnitude); }
+            for (int i = 0; i < 300; i++)
+            {
+                yield return Drive(0f, 0.01f);
+                if (i == 1) woke = !_alone.Asleep && _other.enabled;
+                jump = Mathf.Max(jump, _body.linearVelocity.magnitude);
+            }
             float moved = Vector3.Distance(_body.position, at);
             walker.position = _body.position + Vector3.right * (LoneTruck.Sleeps - 5f);
             yield return Drive(0f, 5f);
