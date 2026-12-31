@@ -190,20 +190,24 @@ namespace Offroad
             built(truck);
         }
 
-        /// <summary>Mud keeps ruts, so the next one would drive in those of the last.</summary>
-        private static void Smooth()
+        /// <summary>Mud keeps ruts, so the next one would drive in those of the last. Every patch is laid anew in its place.</summary>
+        private static IEnumerator Smooth()
         {
-            foreach (MudField mud in Object.FindObjectsByType<MudField>(FindObjectsSortMode.None))
+            foreach (MudField old in Object.FindObjectsByType<MudField>(FindObjectsSortMode.None))
             {
-                RutField field = mud.Field;
-                field.Lay(new short[field.CountX * field.CountZ]);
-                mud.Laid(new CellRange { MaxX = field.CountX - 1, MaxZ = field.CountZ - 1 });
+                Vector3 size = old.GetComponent<BoxCollider>().size;
+                MudField mud = MudField.Create(old.name, old.transform.position, size.x, size.z, _track.look.mud, old.GetComponent<SurfaceZone>().surface, old.transform.eulerAngles.y);
+                mud.transform.rotation = old.transform.rotation;
+                old.gameObject.SetActive(false);
+                Object.Destroy(old.gameObject);
             }
+            yield return null;
+            Physics.SyncTransforms();
         }
 
         private static IEnumerator Over(RoadLine way, PartRig with, Action<RoadRide> found)
         {
-            Smooth();
+            yield return Smooth();
             TruckController truck = null;
             yield return Take(with, way, t => truck = t);
             Transform t = truck.transform;
