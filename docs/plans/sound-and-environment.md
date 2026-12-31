@@ -297,7 +297,7 @@ rocks fit and the loose stones are settled.
 | Truck | Engine, gears, tyres, winch, trailer | Full |
 | Surroundings | Wind, forest, rain | Full |
 | Buttons | A tick of 30 ms in menus, worked out in code | **Off:** until now there was none |
-| Echo | As before; it moved here from PICTURE, and what was stored counts | Off |
+| Echo | As before; it moved here from PICTURE, and what was stored counts. New with it: each piece of cargo that is loaded or unloaded knocks once | Off |
 
 Low is a factor of 0.4, 8 dB less (**judgement**). Full is what it was, to the bit. What is off does no work on the sound thread. Three steps, because every other line has them; a slider would be finer and is **open**.
 

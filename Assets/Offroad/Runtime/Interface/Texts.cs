@@ -118,7 +118,7 @@ namespace Offroad
         public const string TrailerFull = "Not now: the cargo of your job lies on it";
         public const string LooseCargo = "Loose cargo", LooseCargoNote = "On trial. Slides, from the next loading";
         public const string BentCable = "Winch cable", BentCableNote = "On trial. Bends, from the next hooking";
-        public const string PlaceSound = "Echo", PlaceSoundNote = "On trial. Rock, forest, water, mud";
+        public const string PlaceSound = "Echo", PlaceSoundNote = "On trial. Rock, water, mud, loading";
         public const string LoadGrip = "Tyre grip", LoadGripNote = "On trial. Less for each kilo when heavy";
         public const string Tank = "Fuel tank", TankNote = "On trial. It counts, nothing stops", TankLeft = "On trial. {0:0.0} of {1:0} l left";
         public const string SteadySinking = "Soft ground", SteadySinkingNote = "On trial. Wheels press evenly in mud";

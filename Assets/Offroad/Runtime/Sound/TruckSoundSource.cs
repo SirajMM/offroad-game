@@ -26,7 +26,8 @@ namespace Offroad
         private readonly Handover<Surroundings> _places = new Handover<Surroundings>();
         private EchoVoice _echo;
         private PlaceEar _place;
-        private float _follow, _look;
+        private float _follow, _look, _load;
+        private bool _handling;
         private volatile bool _runs;
         private volatile float _gain;
         private volatile bool _inside;
@@ -137,6 +138,11 @@ namespace Offroad
             if (winch != null && winch.Hooked) _ear.Winch(winch.Length, winch.Tension, winch.Reel);
             CargoState cargo = run != null ? run.Delivery.State : null;
             if (cargo != null && !cargo.Lost) _ear.Cargo(cargo.Strain);
+            Stage stage = run != null ? run.Delivery.Stage : Stage.Free;
+            // Also the last piece, with which the stage ends. Not what a saved game puts there at once.
+            if (stage == Stage.Loading || stage == Stage.Unloading || _handling) _ear.Handled(Mathf.Abs(truck.load - _load));
+            _handling = stage == Stage.Loading || stage == Stage.Unloading;
+            _load = truck.load;
             Heard = _ear.End();
             _steps.Give(Heard);
         }
