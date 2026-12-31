@@ -12,6 +12,9 @@ Newest first. Tags in brackets.
 - **Fixed, on trial: steady sinking stood on two pages of the settings.**
 - **On trial: when the winch lets the trailer down, the drum waits for it.** Before, a trailer that came to rest stood on its brakes above a metre of loose cable. On a slope of 5 degrees the empty one still stays, because its leg drags.
   Nothing changes at trees and posts.
+- **Fixed, on trial: larger tyres sank deeper in measured soils than small ones.** The spring answered to the sinking one step late, and its blows drove the wheel in. Both are worked out together now. Today's sinking is as it was.
+  [Cause and figures](docs/plans/soil-pressure.md#changed-on-31-december-a-wheel-sinks-together-with-its-spring).
+- **Measured: cross ruts,** blocks half a metre high, left and right in turn. The one place where parts tell trucks apart, though not clearly. [Table](docs/plans/parts-and-roads.md).
 - **Measured: which part gets over which road** ([table](docs/plans/parts-and-roads.md)). Today's truck gets over all of them, so no part opens a road yet; larger tyres save time and fuel in sand. Nothing in the driving changed.
 - **On trial, for tests: a truck without a driver can have its parking brake on.** It opens while a cable pulls, and stops the truck when the pull ends.
 - **The winch pulls the trailer, on trial** with the trailer of development builds: hook to its ring or its tail and winch it out of the mud or up a slope. The truck holds itself with its brakes, and slides when the ground does

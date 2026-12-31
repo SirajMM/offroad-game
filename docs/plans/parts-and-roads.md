@@ -13,13 +13,16 @@
    holds it. There is none.
 5. **The hill of 35 degrees stops everybody a few metres up:** the wheels spin, so the engine has more than the ground takes. No part changes that. **The winch gets everybody up:** 45 s with 2.9 t and 65 s with 4.6 t. The stronger one takes 44 and 51 s.
 6. **Rock Canyon tells nothing apart:** all within 2 %. The careful driver goes 2.6 m/s there, and that is what it takes.
-7. **Sinking hardly knows the size of a tyre.** Today's way of sinking knows load and air, not width: large tyres sink as deep as the usual ones, 25 cm on average in deep mud. The soils [on trial](soil-pressure.md) know it, and still differ by
-   2 cm at most, in deep mud even the other way round.
+7. **Sinking hardly knows the size of a tyre.** Today's way of sinking knows load and air, not width: large tyres sink as deep as the usual ones, 25 cm on average in deep mud. The soils [on trial](soil-pressure.md) know it: 17.7 cm
+   instead of 18.1. That is little because 395/85 R20 are 7 % taller but **3 % narrower** than today's tyres; tyres a quarter wider come to 7 cm instead of 18, worked out headless. A first version of this list said the large tyres sank deeper in
+   those soils. That was [a fault](soil-pressure.md#changed-on-31-december-a-wheel-sinks-together-with-its-spring), now corrected.
+8. **Cross ruts are the one place that tells trucks apart:** blocks half a metre high, left and right in turn. Today's truck with 2.9 t of logs falls on its side there, with the lock and without; with plates, sensing differentials, large tyres, lower
+   axles or the axles on trial it does not. **But neither does it empty or with 4.6 t.** So it is a close thing and not a wall that a part opens: each truck drove there once, at the speed of the script. It is on the test track, not on a road.
 
 ## The drives
 
 Same driver, same start, same line for all: the one of the scripted drives over the roads. It aims ahead, slows down in bends, has all-wheel drive, and takes low range with the lock as soon as it falls behind. Springs and air as somebody would set them for that ground (rocks,
-logs and humps 1.4 bar, sand, mud and the Forest Track 1.0, else 2.4). The mud is laid anew before each drive. Time in s; **bold: does not get through.**
+logs and humps 1.4 bar, sand, mud and the Forest Track 1.0, else 2.4). The cross ruts are driven at 1.4 bar and 9 km/h. The mud is laid anew before each drive. Time in s; **bold: does not get through.**
 
 | | Forest Track, 366 m | back | Rock Canyon, 316 m | back | Ridge Ledge, 744 m | back | Sand Pit, 320 m | back |
 |---|---|---|---|---|---|---|---|---|
@@ -40,25 +43,25 @@ logs and humps 1.4 bar, sand, mud and the Forest Track 1.0, else 2.4). The mud i
 | Measured soils | 105 | 106 | - | - | - | - | 179 | 173 |
 | Measured soils, tyres 395/85 R20 | 105 | 106 | - | - | - | - | 165 | 163 |
 
-| On the test track | Mud | Deep mud | 15 degrees | 25 | 35 | Logs | Rocks | Cross humps |
-|---|---|---|---|---|---|---|---|---|
-| **Today, 2.9 t of logs** | 12 | 14 | 10 | 25 | **16 m** | 19 | 18 | 17 |
-| Empty | 12 | 13 | 10 | 12 | **17 m** | 19 | 18 | 15 |
-| 4.6 t | 12 | 14 | 11 | 27 | **15 m** | 19 | 18 | 17 |
-| Rear axles alone | 12 | 14 | 11 | 35 | **14 m** | 21 | 18 | 20 |
-| Plates, without the lock | 12 | 14 | 10 | 25 | **16 m** | 19 | 18 | 14 |
-| Tyres 395/85 R20 | 12 | 14 | 10 | 23 | **15 m** | 18 | 18 | 17 |
-| Axles 7.49 | 12 | 14 | 10 | 26 | **16 m** | 20 | 18 | 15 |
-| On solid axles | 12 | 14 | 10 | 24 | **16 m** | 19 | 18 | 14 |
+| On the test track | Mud | Deep mud | 15 degrees | 25 | 35 | Logs | Rocks | Cross humps | Cross ruts |
+|---|---|---|---|---|---|---|---|---|---|
+| **Today, 2.9 t of logs** | 12 | 14 | 10 | 25 | **16 m** | 19 | 18 | 17 | **on its side, 26 m** |
+| Empty | 12 | 13 | 10 | 12 | **17 m** | 19 | 18 | 15 | 19 |
+| 4.6 t | 12 | 14 | 11 | 27 | **15 m** | 19 | 18 | 17 | 16 |
+| Rear axles alone | 12 | 14 | 11 | 35 | **14 m** | 21 | 18 | 20 | **on its side, 29 m** |
+| Plates, without the lock | 12 | 14 | 10 | 25 | **16 m** | 19 | 18 | 14 | 15 |
+| Tyres 395/85 R20 | 12 | 14 | 10 | 23 | **15 m** | 18 | 18 | 17 | 16 |
+| Axles 7.49 | 12 | 14 | 10 | 26 | **16 m** | 20 | 18 | 15 | 17 |
+| On solid axles | 12 | 14 | 10 | 24 | **16 m** | 19 | 18 | 14 | 16 |
 
-The trucks that are missing in the second table differ from today's by 1 s at most, only both parts with 4.6 t by 3 s at 25 degrees. Every drive starts at 6 m. Fuel, slip, deepest and average sinking, lean and the slowest 5 m of all drives:
+The trucks that are missing in the second table differ from today's by 1 s at most, only both parts with 4.6 t by 3 s at 25 degrees; and in the cross ruts, where 2.4 bar and no lock end **on the side at 26 m** and the others get through in 16 s. Every drive starts at 6 m. Fuel, slip, deepest and average sinking, lean and the slowest 5 m of all drives:
 [all rows](../results/2026-12-31-computer-parts-and-roads.txt).
 
 ## How far to trust it
 
 | | |
 |---|---|
-| **Measured** | Every row, on a computer, on one state of the game. Today's truck drove each way twice, first and last: the same to 0.1 s and 1 % of fuel |
+| **Measured** | Every row, on a computer, Rock Canyon and Ridge Ledge on an older state than the rest; between the two, times differ by up to 0.3 s. Today's truck drove each way twice, first and last: the same to 0.1 s and 1 % of fuel |
 | **Judgement** | The driver: how fast it goes, when it takes low range. Setting the air for each ground. That 2 % is too little to mean anything |
 | **Not known** | Whether a person gets through where the script does, and the other way round. A person uses speed, another line, a second try |
 
@@ -77,7 +80,7 @@ The trucks that are missing in the second table differ from today's by 1 s at mo
 
 ## What it means for what comes next
 
-- **Prices:** none of the three parts can be sold as "opens this road". An honest text says what it does: faster and thriftier in sand; stronger pull; quicker winch. The sum stays [the owner's](truck-parts.md#decisions-of-the-owner-before-it-goes-on).
+- **Prices:** none of the three parts can be sold as "opens this road", the cross ruts included. An honest text says what it does: faster and thriftier in sand; stronger pull; quicker winch. The sum stays [the owner's](truck-parts.md#decisions-of-the-owner-before-it-goes-on).
 - **Roads:** if parts shall open roads, there have to be roads that ask for them. What the hill shows: somewhere between 25 and 35 degrees grip becomes the limit, and only winch and weight help. Deeper or longer sand is where tyres count, and mud only
   once sinking knows their size.
 - **A truck that is stuck:** no mud on the map holds a truck with all axles driven. One that a player shall [pull out](stuck-truck.md) needs another reason to be there.

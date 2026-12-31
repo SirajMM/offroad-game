@@ -52,7 +52,7 @@ Now there are measurements to decide it: [report 0-4361-1](https://library.ctr.u
 - **At 2.2 instead of 6.9 bar,** the lowest that was printed: 1.50 times the area; measured 1.50 (11R22.5) and 1.44 (10.00-20).
 - The two powers are fitted, not derived. Leaving out any one tyre moves them by 0.05 at most. A first try, a third of the one rule and two thirds of the other, fitted the high pressures and gave 1.74 at 2.2 bar; it was dropped.
 - **Size:** for the 11R24.5, the one tyre in both reports, at most 16 % off. The reports themselves are up to 25 % apart for that size, so nothing here is more exact than that.
-- An [older report](https://library.ctr.utexas.edu/digitized/TexasArchive/phase2/386-1-CTR.pdf) with eight tyres says the same: half as much load again gives 30 to 35 % more area (the rule: 36 %), half as much pressure again takes 8 to 20 % (the rule: 17 %, from 5 to 7.5 bar).
+- An [older report](https://library.ctr.utexas.edu/digitized/TexasArchive/phase2/386-1-CTR.pdf) with eight tyres says the same: half as much load again gives 30 to 35 % more area (the rule: 36 %), half as much pressure again takes 8 to 20 % (the rule: 15 %, from 5.2 to 7.6 bar).
 - **For our wheel** letting the air out from 3.2 to 1 bar gives **31 % more ground,** not nearly three times as much.
 
 **Where it ends:** road tyres on steel. Below 2.2 bar the rule is carried on, not measured. The size at the usual load comes from the shape and a stiffness that is judgement. An off-road tyre stands on its lugs, so less rubber touches a hard
