@@ -71,13 +71,16 @@ namespace Offroad
         private CellTree _tree;
         private bool[,] _fine;
         private Vector3 _at;
+        // Bodies that need ground wherever the truck is, and where each was when the squares were last chosen. In the same order.
+        private readonly List<Rigidbody> _held = new List<Rigidbody>();
+        private readonly List<(float X, float Z)> _heldAt = new List<(float X, float Z)>();
         private bool _chosen, _hurries = true;
         private Comparison<Cell> _nearest;
 
         // For the test.
         public int Pieces => _cells.Count;
         public int Open => _open.Count;
-        /// <summary>Squares that had to be finished at once because the truck was there already.</summary>
+        /// <summary>Squares that had to be finished at once because the truck, or a body that keeps ground, was there already.</summary>
         public int Late { get; private set; }
         public int Made { get; private set; }
         /// <summary>The most time one picture took here, ms, without those in a hurry.</summary>
@@ -114,6 +117,50 @@ namespace Offroad
             return stream;
         }
 
+        /// <summary>
+        /// Keeps the finest ground under a body until <see cref="LetGo"/>, wherever the truck goes and wherever the body rolls: a trailer that was left, whatever else may stand or move away
+        /// from the player. When this comes back the ground at that place is there, so call it before the body is put there. Calling it again for the same body moves its place.
+        /// A body that is destroyed is let go by itself.
+        /// </summary>
+        public void Hold(Rigidbody body, Vector3 at)
+        {
+            int i = _held.IndexOf(body);
+            if (i < 0) { _held.Add(body); _heldAt.Add((at.x, at.z)); }
+            else _heldAt[i] = (at.x, at.z);
+            Choose(true, _chosen ? _at : follow.position);
+            if (Under(at) == 0) return;
+            Tidy();
+            Physics.SyncTransforms();
+        }
+
+        public void LetGo(Rigidbody body)
+        {
+            int i = _held.IndexOf(body);
+            if (i < 0) return;
+            _held.RemoveAt(i);
+            _heldAt.RemoveAt(i);
+            _chosen = false; // chosen again in the next step
+        }
+
+        /// <summary>How many bodies keep ground.</summary>
+        public int Holds => _held.Count;
+
+        /// <summary>Finishes the ground that has to be there round a place now.</summary>
+        /// <returns>How many squares were not there yet.</returns>
+        private int Under(Vector3 p)
+        {
+            int late = 0;
+            for (int corner = 0; corner < 4; corner++)
+            {
+                float dx = (corner & 1) == 0 ? -Must : Must, dz = corner < 2 ? -Must : Must;
+                if (!_cells.TryGetValue(_tree.At(p.x + dx, p.z + dz), out Cell cell) || cell.Stage == Stage.Ready) continue;
+                Complete(cell);
+                _open.Remove(cell);
+                late++;
+            }
+            return late;
+        }
+
         /// <summary>Loads everything that is wanted now and comes back when it is there.</summary>
         public void Finish()
         {
@@ -141,18 +188,12 @@ namespace Offroad
         private void FixedUpdate()
         {
             Vector3 p = follow.position;
-            Choose(false, p);
-            bool late = false;
-            for (int corner = 0; corner < 4; corner++)
-            {
-                float dx = (corner & 1) == 0 ? -Must : Must, dz = corner < 2 ? -Must : Must;
-                if (!_cells.TryGetValue(_tree.At(p.x + dx, p.z + dz), out Cell cell) || cell.Stage == Stage.Ready) continue;
-                Complete(cell);
-                _open.Remove(cell);
-                Late++;
-                late = true;
-            }
-            if (late) Tidy();
+            Choose(Rolled(), p);
+            int late = Under(p);
+            foreach (Rigidbody body in _held) late += Under(body.position);
+            if (late == 0) return;
+            Late += late;
+            Tidy();
         }
 
         private void Update()
@@ -181,12 +222,28 @@ namespace Offroad
             else if (_open.Count == 0) _hurries = false;
         }
 
+        /// <summary>One of the bodies that keep ground has gone further since the last choice, or is no more.</summary>
+        private bool Rolled()
+        {
+            bool rolled = false;
+            for (int i = _held.Count - 1; i >= 0; i--)
+            {
+                if (_held[i] == null) { _held.RemoveAt(i); _heldAt.RemoveAt(i); rolled = true; continue; }
+                Vector3 now = _held[i].position;
+                float dx = now.x - _heldAt[i].X, dz = now.z - _heldAt[i].Z;
+                if (dx * dx + dz * dz < Moved * Moved) continue;
+                _heldAt[i] = (now.x, now.z);
+                rolled = true;
+            }
+            return rolled;
+        }
+
         private void Choose(bool anyway, Vector3 p)
         {
             if (_chosen && !anyway && (p - _at).sqrMagnitude < Moved * Moved) return;
             _chosen = true;
             _at = p;
-            _tree.Choose(p.x, p.z, _wanted);
+            _tree.Choose(p.x, p.z, _wanted, _heldAt);
             foreach (Cell cell in _cells.Values) cell.Wanted = false;
             foreach (CellId id in _wanted)
             {
@@ -202,7 +259,7 @@ namespace Offroad
                 _open.RemoveAt(i);
                 Drop(cell);
             }
-            _open.Sort(_nearest ??= (a, b) => _tree.Distance(a.Id, _at.x, _at.z).CompareTo(_tree.Distance(b.Id, _at.x, _at.z)));
+            _open.Sort(_nearest ??= (a, b) => _tree.Distance(a.Id, _at.x, _at.z, _heldAt).CompareTo(_tree.Distance(b.Id, _at.x, _at.z, _heldAt)));
             Tidy();
         }
 

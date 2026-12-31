@@ -164,7 +164,8 @@ Do not add `-quit` or `-nographics`: the test ends Unity itself and takes pictur
 | `scene` | Writes down every object of the built scene in its order, with place, shape, collider, ground and connections, and a checksum of the map picture; twice (3). [How to compare](#the-same-scene-and-session-as-before) |
 | `newgame` | Loads the place twice, as at the start and for a new game: nothing hangs in the air, one part looks after the resolution, loading does not change it and slow pictures lower it and detailed trees are seen as far as before (10). About half a minute. On a computer it makes the parts that only phones have |
 | `order` | Draws five places with the ground first, last, and its depth first: the pictures must be the same but for what differs with the same order twice (20). Writes down what each way costs, and each part of the new look. Alone on the computer, or the times say nothing. About two minutes |
-| `glints` | Looks at the new ground and the new truck from 96 places, before the glow is added: no point is brighter than 12, where the sun on white paint gives about 3 (4). Saves a close picture of the worst point |
+| `glints` | Looks at the new ground and the new truck from 144 places, 48 of them the first picture a player sees, before the glow is added: no point is brighter than 12, where the sun on white paint gives about 3 (4). Saves a close picture of the worst point. In the editor it also reads the [translated code of the shaders](#points-that-are-not-a-number) |
+| `white` | For a real build: `tools/run-build.sh <build> white <folder>`. The start place at night with everything on trial at once, before the glow and after it: at most 1 % of the picture is white. If not, it names what is drawn there and the setting without which it is gone |
 | `ground-ends`, `ground-ends-why` | On trial. Where the roads begin on the field: no step in brightness at the edge that is larger than elsewhere on the same road, with a control that finds the old line. `why` switches one suspect off at a time |
 | `ground-places` | On trial. The loading places: the bodies are the ones of before, nothing is seen where nothing is touched, one draw call each. Writes down triangles and time |
 | `truckmodel-cab` | On trial. The fuel gauge with and without a tank; corners of the cab by day, evening, night and rain, neither black nor flat; nothing changes outside |
@@ -196,6 +197,7 @@ Do not add `-quit` or `-nographics`: the test ends Unity itself and takes pictur
 | `sinking`, `sinking-climb` | On trial. [Steady sinking](plans/steady-sinking.md) against today's: at steady speeds and flat out over level sand and mud, and the steepest climb there |
 | `weights` | Every cargo on the truck and on the trailer, on a table that is tilted: weight on each wheel and the angle at which it tips, against a [calculation without the physics engine](results/2026-12-31-computer-weight-and-tipping.md) |
 | `grip-`, `steady-` before any name | The same part with grip by load, or with steady sinking, such as `steady-route3`; `grip-` comes first |
+| `easing` | On trial. Easing off before a phone gets hot, with a phone that is none: off it is not asked and changes nothing; the hotter, the less work for the picture, never below its level; the scripted drive is the same to the bit while it goes down and is taken back (100 steps a second). When it does so is tested without Unity |
 | `vibration` | On trial. When the hand would feel something: not standing, not driving, dropped, stuck with spinning wheels. The phone itself is left out |
 | `hearing` | The ear in the game: from the seat when the view is from there, without a crack at the sound card; a dead engine is silent and the wind is heard. On trial: the knock in the hook, a wall that answers, wheels in water; three sources, never more. The lines of the page for sound, silence behind a page, and another number of samples a second as with headphones |
 | `trials` | On trial. Tyre grip by load, an engine that stalls, and the fuel tank: off until asked for, each alone, and off again |
@@ -217,6 +219,7 @@ the scene again, so everything is built anew and reads the file.
 | `save-work` | A cargo, a place and a job that only the test knows: taken, damaged, saved, resumed, paid; then opened by a game without them. A running job while all lists are turned round and everything is renamed: same job, weight, damage, clock and results, paid once. The lists stay untouched |
 | `save-old` | Files written by phases [1.1](../Tests.Headless/saves/phase-1.1.save) and [1.2](../Tests.Headless/saves/phase-1.2.save), never changed since: loaded and saved again every byte of them is still there, and what the file has learned since (trailer, sliding cargo, winch round trees) says "nothing". A truck this game does not know. In the editor only |
 | `save-towed`, `save-parked` | On trial. A job with the trailer: loaded, driven, unloaded and paid, restarted half way. And the trailer let go with its cargo, on the flat and on the steepest pieces of forest road, ridge and sand: it stays, also after a restart, the way leads to it, and where it would tip over it is not let go; fallen onto its tail, one press brings it back onto the hook |
+| `save-left` | On trial. The trailer on the large map: towed, left at a road, the truck as far away as the road goes, a new start there, fetched again. A ball that rolls down a hill far from the truck has ground all the way when it asked for some, and falls through when it did not |
 | `save-winched` | On trial. The game ends while the winch hangs on the trailer: the cable is let go with a word, and both stand where they stood |
 | `save-session` | A played session by script: what each step changes, tells and saves, and the file at the end; twice. [How to compare](#the-same-scene-and-session-as-before) |
 | `save-restarts` | Ten restarts, also with the map open, while loading and with the setup open: nothing left behind, nothing told or saved twice, time runs. Left with the map open; parts that end in any order; no saving |
@@ -347,6 +350,17 @@ update, stop there: uninstalling would delete the player's progress.
 `-executeMethod Offroad.EditorTools.DesktopBuild.All -buildTarget Linux64` builds a development build, a release, a release with the tests in it and a development build again, writes down what each holds, and looks for trial content in the
 finished files. `tools/run-build.sh Build/desktop/release-tests/offroad built <folder>` then runs one part in it, on a screen nobody sees and with a home of its own, so no settings or saves of yours are touched. It needs sway with Xwayland.
 After a change of the rain or of the amount of rain on the large map: **Offroad > Write the heights of the large map**. The headless tests say when that was forgotten.
+
+### Points that are not a number
+
+One such point on the picture becomes a white ball, because the glow spreads it. Two causes were found so far, both at edges:
+
+- **Read beside a triangle** (30 December): with MSAA a value is worked out in the middle of a point that the triangle covers only in part. Cure: `centroid` on what may not run away.
+- **Asked for in a branch** (31 December): `ddx` and `ddy` compare with the point beside. In a branch that each point takes for itself, the point beside may hold what was left from before. The mud did so with the ground around it.
+  **The compiler moves such a line into the branch when its result is needed only there,** wherever it is written. So the result has to be used before the branch as well: see `Steps` in `TrialGround.hlsl`.
+
+What is left from before changes with every edit, so such a fault comes and goes, and a picture without it proves little: two tries to look at it made it vanish. `glints` therefore reads the code Unity makes of our shaders
+for OpenGL. Three shaders are left out, each with its reason in `BranchCheck`.
 
 ### The session for picture and heat
 

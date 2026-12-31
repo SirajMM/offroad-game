@@ -531,3 +531,28 @@ To give something on trial to everybody: move its files into a folder that a rel
 
 How the file knows that it is out of date: it holds size, field and amount of rain, and 64 heights from before the rain, which are worked out again and compared to a millimetre, not to the bit, because a phone may work out the last digit otherwise. A change of the
 rain itself is only noticed by the tests, which work out all of it.
+
+## 55. On the large map every body that may leave the player keeps ground of its own
+
+**On trial, development builds only.** 31 December 2026, step M3 of [map cells](plans/map-cells.md#steps).
+
+| Way | Judgement |
+|---|---|
+| **`WorldStream.Hold(body, place)`: the squares are chosen round the truck and round each body that asked; round those only the finest, within 24 m** | **Chosen.** One rule for a trailer that was left, one that rolls away, and later a truck without a driver. The map is still covered exactly once, nothing jumps when the truck comes back, and each costs up to about 30 squares |
+| The ground round the truck reaches to the trailer as well | Everything between the two would have to be fine |
+| Put the body to sleep and take the ground away | What rolls would stop in mid-roll. [Way 2 of the plan](plans/map-cells.md#two-places-that-need-ground), for when there are more than a few |
+| A stream of its own for each body | Two squares in one place, and trees twice |
+
+The ground is there before the body is: `Hold` comes back when the squares below that place are finished. A body that is destroyed is forgotten by itself. **Who puts a body somewhere on the large map, or lets it go there, calls `Hold`.**
+
+## 56. Easing off asks Android itself, and a rule without Unity decides
+
+31 December 2026. On trial, switched off. [The plan](plans/picture-and-heat.md#g2-easing-off-before-the-phone-gets-hot) compares the ways.
+
+**Decision.** `HeatWatch` asks Android for headroom and status, at most every 10.5 s and for everybody together. `Easing` in Core makes a step from 0 to 3 of it. `PhoneQuality`, which already decides about the resolution, does what the
+step means. Nothing of it knows the simulation.
+
+**Left aside.** Adaptive Performance: a package, nothing found for heat on iOS, and its physics part changes the step of the simulation. The message that Android sends when the status changes: some phones always say 0, so headroom has
+to be asked anyway. A rule inside `PhoneQuality`: it could not be tested with made-up afternoons.
+
+**Price.** Two questions to Android in 21 s, only while the setting is on. The values are Android's or judgement; none is measured. On iOS nobody answers yet, so nothing changes there.

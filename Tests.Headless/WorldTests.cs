@@ -56,6 +56,8 @@ internal static partial class Program
         Check("nonsense does no harm", wanted.Count > 0 && still.At(float.NaN, 1e9f).Equals(new CellId(0, 0, 63)), $"{wanted.Count} squares");
         Check("squares know who lies in whom", new CellId(0, 5, 6).Overlaps(new CellId(2, 1, 1)) && new CellId(2, 1, 1).Overlaps(new CellId(0, 5, 6)) && !new CellId(0, 8, 6).Overlaps(new CellId(2, 1, 1)) && !new CellId(0, 1, 0).Overlaps(new CellId(0, 0, 0)), "");
 
+        HeldTests();
+
         var watch = Stopwatch.StartNew();
         Land land = Land.CreateWide(On.List);
         double seconds = watch.Elapsed.TotalSeconds;
@@ -67,6 +69,38 @@ internal static partial class Program
         bool real = true;
         for (int i = 0; i < 4000; i++) { float h = land.Height((float)random.NextDouble() * 2048f - 1024f, (float)random.NextDouble() * 2048f - 944f); real &= h > -30f && h < 250f; }
         Check("every place on it has a height", real, "4000 places");
+    }
+
+    /// <summary>Ground stays under what the truck leaves behind: fine there, the map still covered once, and few squares more.</summary>
+    private static void HeldTests()
+    {
+        var with = new CellTree(-1024f, -944f, 32f, 7);
+        var without = new CellTree(-1024f, -944f, 32f, 7);
+        var wanted = new List<CellId>();
+        var alone = new List<CellId>();
+        var held = new List<(float X, float Z)> { (0f, 0f), (700f, -500f) };
+        bool once = true, fine = true, same = true;
+        int more = 0;
+        for (int step = 0; step < 2000; step++)
+        {
+            float x = MathF.Sin(step * 0.011f) * 900f, z = 80f + MathF.Cos(step * 0.007f) * 900f;
+            held[0] = (MathF.Sin(step * 0.05f) * 300f, step * 0.4f); // one rolls, one stands
+            with.Choose(x, z, wanted, held);
+            without.Choose(x, z, alone);
+            once &= wanted.Sum(id => with.Size(id.Level) * with.Size(id.Level)) == 2048f * 2048f;
+            foreach ((float hx, float hz) in held)
+                for (int i = 0; i < 9; i++) fine &= wanted.Contains(with.At(hx + (i % 3 - 1) * 16f, hz + (i / 3 - 1) * 16f)); // At gives the finest square
+            more = Math.Max(more, wanted.Count - alone.Count);
+        }
+        for (int i = 0; i < wanted.Count; i++) for (int j = 0; j < i; j++) once &= !wanted[i].Overlaps(wanted[j]);
+        held.Clear();
+        with.Choose(-900f, -900f, wanted, held);
+        without.Choose(-900f, -900f, alone);
+        same = new HashSet<CellId>(wanted).SetEquals(alone);
+        Check("what is left behind keeps the finest ground under it, wherever the truck goes", fine, "a standing and a rolling one, 2000 places");
+        Check("and the map is still covered exactly once", once, "");
+        Check("each costs a few squares, not a second view", more > 0 && more <= 110, $"at most {more} more for two");
+        Check("let go, nothing of it stays", same, "");
     }
 
     /// <summary>Trees and rocks on trial: the same whatever is asked for first, once each, and where they may stand.</summary>

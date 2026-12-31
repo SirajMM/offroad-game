@@ -31,6 +31,8 @@ namespace Offroad.Core
     {
         /// <summary>A square is cut into four when it is nearer than this many times its width, and put together again a little further away.</summary>
         public const float Near = 1.5f, Slack = 1.2f;
+        /// <summary>Round a place that is held everything is on level 0 this far, m. Enough for the longest thing that stands there, and what it rolls until the next choice.</summary>
+        public const float HeldWithin = 24f;
 
         public readonly float MinX, MinZ, Smallest;
         public readonly int Levels;
@@ -68,23 +70,39 @@ namespace Offroad.Core
         }
 
         /// <summary>The squares wanted now. Remembers what was cut before, so that driving to and fro over a border changes nothing.</summary>
-        public void Choose(float x, float z, List<CellId> wanted)
+        /// <param name="held">Other places where something stands or rolls that needs the finest ground, or null. A little ground each, not the view all round.</param>
+        public void Choose(float x, float z, List<CellId> wanted, List<(float X, float Z)> held = null)
         {
             wanted.Clear();
-            Visit(new CellId(Levels - 1, 0, 0), x, z, wanted);
+            Visit(new CellId(Levels - 1, 0, 0), x, z, wanted, held);
         }
 
-        private void Visit(CellId id, float x, float z, List<CellId> wanted)
+        /// <summary>From the nearest of all these places to a square, m.</summary>
+        public float Distance(CellId id, float x, float z, List<(float X, float Z)> held)
         {
-            float reach = Size(id.Level) * Near;
-            if (id.Level == 0 || !(Distance(id, x, z) < (_open.Contains(id) ? reach * Slack : reach)))
+            float least = Distance(id, x, z);
+            if (held != null) for (int i = 0; i < held.Count; i++) least = MathF.Min(least, Distance(id, held[i].X, held[i].Z));
+            return least;
+        }
+
+        private bool Cut(CellId id, float x, float z, List<(float X, float Z)> held)
+        {
+            float slack = _open.Contains(id) ? Slack : 1f;
+            if (Distance(id, x, z) < Size(id.Level) * Near * slack) return true;
+            if (held != null) for (int i = 0; i < held.Count; i++) if (Distance(id, held[i].X, held[i].Z) < HeldWithin * slack) return true;
+            return false;
+        }
+
+        private void Visit(CellId id, float x, float z, List<CellId> wanted, List<(float X, float Z)> held)
+        {
+            if (id.Level == 0 || !Cut(id, x, z, held))
             {
                 Close(id);
                 wanted.Add(id);
                 return;
             }
             _open.Add(id);
-            for (int i = 0; i < 4; i++) Visit(new CellId(id.Level - 1, id.X * 2 + (i & 1), id.Z * 2 + (i >> 1)), x, z, wanted);
+            for (int i = 0; i < 4; i++) Visit(new CellId(id.Level - 1, id.X * 2 + (i & 1), id.Z * 2 + (i >> 1)), x, z, wanted, held);
         }
 
         private void Close(CellId id)
