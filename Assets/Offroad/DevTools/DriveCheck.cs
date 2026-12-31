@@ -82,6 +82,7 @@ namespace Offroad
             if (parts == "joined") { yield return JoinedCheck.Run(this); Finish(); yield break; }
             if (parts.StartsWith("towing")) { yield return TowCheck.Run(this, parts.Substring(6).TrimStart('-')); Finish(); yield break; }
             if (parts == "trailer") { yield return TrailerCheck.Run(this); Finish(); yield break; }
+            if (parts == "trailer-switch") { yield return TrailerSwitchCheck.Run(this); Finish(); yield break; }
             if (parts == "loose") { yield return LooseCheck.Run(this); Finish(); yield break; }
             if (parts == "ford") { yield return FordCheck.Run(this); Finish(); yield break; }
             if (parts == "water") { yield return WaterCheck.Run(this); Finish(); yield break; }
