@@ -142,6 +142,12 @@ namespace Offroad
                 went += $"{when}: gone while it rolled {gone}, both there for a finger {back}, {more}; ";
             }
 
+            // The game lets go of every finger when its window is left, as it should. Then this test would drive no more, so it says when that happened.
+            int left = 0;
+            void Focus(bool on) { if (!on) left++; }
+            Application.focusChanged += Focus;
+            string started = "";
+
             // After a stop.
             MadeUpFinger pedal = null;
             IEnumerator Roll(float z, float yaw)
@@ -152,7 +158,9 @@ namespace Offroad
                 if (_screens.input.Switches.AllWheelDrive) _screens.input.SwitchAllWheel();
                 yield return Drive(2f);
                 pedal = new MadeUpFinger(1).Down(At(Controls.Drive.Area.Rect, 0.5f, 0.95f));
+                string on = pedal.On == null ? "nothing" : pedal.On.name;
                 for (float t = 0f; t < 15f && WaysOut; t += Time.deltaTime) yield return null;
+                started += $"finger on {on}, pedal {Controls.Drive.Pressed:0.00}, {truck.Speed:0.0} m/s, upright {truck.transform.up.y:0.00}, brake {truck.Input.Handbrake}, {truck.State.EngineRpm:0} rpm, {_screens.Now}, window left {left} times; ";
             }
             yield return Roll(150f, 0f);
             bool rolled = !WaysOut;
@@ -192,7 +200,8 @@ namespace Offroad
             float spins = Enumerable.Range(0, truck.WheelCount).Max(i => Mathf.Abs(truck.WheelState(i).SlipSpeed));
             Note("stuck with the pedal down", rolled && spins > 1f && Mathf.Abs(truck.Speed) < 0.5f, $"{truck.Speed:0.00} m/s, a wheel spins with {spins:0.0} m/s");
             pedal.Up();
-            Report("calm display: whoever needs the winch or the way back onto the wheels has both, stuck with spinning wheels, on its side and after a stop", all, went);
+            Report("calm display: whoever needs the winch or the way back onto the wheels has both, stuck with spinning wheels, on its side and after a stop", all, all ? went : went + "started: " + started);
+            Application.focusChanged -= Focus;
         }
 
         private IEnumerator InMud()
