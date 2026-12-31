@@ -74,10 +74,20 @@ namespace Offroad
                 check.Report("the water is seen at the height the physics use", off < 1e-4f && points > 200, $"{at.Length} points, {surface.triangles.Length / 3} triangles");
                 check.Report("and as deep as the ground below it is", ground < 0.12f, $"at most {ground * 100f:0} cm off at {points} places; the ford is {deepest:0.00} m deep");
 
-                float standing = 0f, moving = 0f, worst = 0f;
-                var watch = new System.Diagnostics.Stopwatch();
+                float standing = 0f, moving = 0f;
+                string cost = "";
                 Transform t = driver.transform;
                 int shot = 0;
+                // What the waves cost since the last time this was asked.
+                void Cost(string when)
+                {
+                    float us = 1e6f / System.Diagnostics.Stopwatch.Frequency;
+                    cost += $"{when}: pushing {picture.Pushing * us / Mathf.Max(1, picture.Waved):0} us, waves {picture.Waving * us / Mathf.Max(1, picture.Waved):0} us in {picture.Waved} steps, picture {picture.Sending * us / Mathf.Max(1, picture.Sent):0} us, sent {picture.Sent} times; ";
+                    (picture.Pushing, picture.Waving, picture.Sending, picture.Waved, picture.Sent) = (0, 0, 0, 0, 0);
+                }
+                bool left = false;
+                Cost("");
+                cost = "";
                 while (!driver.Done)
                 {
                     yield return null;
@@ -88,6 +98,7 @@ namespace Offroad
                         float dx = (i % Ripples.Size - Ripples.Size / 2) * Ripples.Cell, dz = (i / Ripples.Size - Ripples.Size / 2) * Ripples.Cell;
                         if (dx * dx + dz * dz > 36f) high = Mathf.Max(high, Mathf.Abs(waves.Height[i]));
                     }
+                    if (!left && driver.Step >= 300) { left = true; Cost("standing on the bank"); }
                     if (driver.Step < 300) standing = Mathf.Max(standing, high); else moving = Mathf.Max(moving, high);
                     float x = t.position.x - brook.X;
                     Vector3 p = t.position;
@@ -96,12 +107,16 @@ namespace Offroad
                     if (shot == 2 && x > 0f) { shot++; check.TakePicture("water-3-deep", p + new Vector3(-4f, 5.2f, -12f), p); check.TakePicture("water-4-low", p + new Vector3(9f, 1.6f, 5f), p); }
                     if (shot == 3 && x > 8f) { shot++; check.TakePicture("water-5-wake", p + new Vector3(3f, 8f, -13f), p + new Vector3(-6f, -1f, 2f)); }
                 }
-                watch.Start();
-                for (int i = 0; i < 200; i++) picture.Ripples.Advance();
-                worst = (float)watch.Elapsed.TotalMilliseconds / 200f;
+                Cost("driving through");
+                Time.timeScale = 5f;
+                for (float until = Time.time + 60f; Time.time < until;) yield return null;
+                Cost("the minute after");
+                for (float until = Time.time + 20f; Time.time < until;) yield return null;
+                Cost("and then");
+                Time.timeScale = 1f;
                 check.Report("before the truck comes the water is calm, then it is not", standing < 0.001f && moving > 0.01f && moving < 0.2f, $"{standing * 1000f:0.0} mm, then up to {moving * 100f:0} cm, 6 m and more from the middle of the truck");
                 check.Report("spray flies", picture.Thrown > 100, $"{picture.Thrown} drops");
-                check.Report("one step of the waves is worked out", worst > 0f, $"{worst:0.00} ms on this computer, 25 a second");
+                check.Report("what the waves cost is known, 25 steps a second", cost != "", cost + "on this computer");
             }
             FordDriver one = drives[0], other = drives[1];
             int same = 0;

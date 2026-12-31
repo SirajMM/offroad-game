@@ -16,6 +16,9 @@ namespace Offroad
 
         public readonly Ripples Ripples = new Ripples();
         public int Thrown { get; private set; }
+        /// <summary>For the test: ticks spent on pushing the water, on the waves and on the picture of them, and how often.</summary>
+        public long Pushing, Waving, Sending;
+        public int Waved, Sent;
 
         private const float Grid = 1f; // m, of the surface
         /// <summary>How much of the water it pushes aside is seen as a wave. All of it would be waves of half a metre, which break in real water. Judged.</summary>
@@ -166,14 +169,27 @@ namespace Offroad
             bool any = _left >= Ripples.Step;
             for (; _left >= Ripples.Step; _left -= Ripples.Step)
             {
+                long begin = Now;
                 Push();
+                long pushed = Now;
                 Ripples.Advance();
+                Waving += Now - pushed;
+                Pushing += pushed - begin;
+                Waved++;
             }
-            if (any) Upload();
+            if (any)
+            {
+                long begin = Now;
+                Upload();
+                Sending += Now - begin;
+                Sent++;
+            }
             Throw(Time.deltaTime);
             _look.SetVector(Square, new Vector4((Ripples.X + 0.5f) * Ripples.Cell, (Ripples.Z + 0.5f) * Ripples.Cell, 1f / (Ripples.Size * Ripples.Cell), 0f));
             _look.SetVector(Current, new Vector4(water.current.x, water.current.z, _clock, 0f));
         }
+
+        private static long Now => System.Diagnostics.Stopwatch.GetTimestamp();
 
         /// <summary>Each part of the truck takes up water where it is now and gives back what it took up before.</summary>
         private void Push()
