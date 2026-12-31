@@ -1,8 +1,10 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using Offroad.Core;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace Offroad
 {
@@ -39,7 +41,9 @@ namespace Offroad
                 if (c != null) bed.Show(c, 1f); else bed.Clear();
                 yield return Tilt(_truck.Wheels, null, _truck.GetComponent<Rigidbody>());
                 var hand = new WeightByHand(v, _truck.suspension, c?.Mass ?? 0f, c?.Height ?? 0f, _truck.PairedAxles && _truck.SolidAxles);
-                Compare("truck", c, hand, ref weights, ref angles, ref told);
+                // On solid axles by its own calculation: the one above knows neither their weight nor tyres that give way.
+                var axles = _truck.GivingTyres && _truck.SolidAxles ? new AxlesByHand(v, _truck.suspension, c?.Mass ?? 0f, c?.Height ?? 0f, _truck.PairedAxles) : null;
+                Compare("truck", c, axles?.Load ?? hand.Load, axles != null ? (Func<double>)axles.Tips : hand.Tips, ref weights, ref angles, ref told);
             }
             check.Report("every cargo presses on each wheel of the truck as worked out", weights, told);
             check.Report("and the truck tips where it was worked out", angles, "within 1.5 degrees");
@@ -56,7 +60,7 @@ namespace Offroad
                 if (c != null) on.Show(c, 1f); else on.Clear();
                 yield return Tilt(trailer.Wheels, trailer, trailer.Body);
                 var hand = new WeightByHand(trailer.spec, c?.Mass ?? 0f, c != null ? TrailerBed.Middle(trailer.spec, c).y : 0f, hook);
-                Compare("trailer", c, hand, ref weights, ref angles, ref told);
+                Compare("trailer", c, hand.Load, hand.Tips, ref weights, ref angles, ref told);
             }
             check.Report("every cargo presses on each wheel of the trailer as worked out", weights, told);
             check.Report("and the trailer tips where it was worked out, the truck held", angles, "within 1.5 degrees");
@@ -65,16 +69,16 @@ namespace Offroad
             Time.timeScale = 1f;
         }
 
-        private static void Compare(string what, Cargo c, WeightByHand hand, ref bool weights, ref bool angles, ref string told)
+        private static void Compare(string what, Cargo c, double[] load, Func<double> tipsAt, ref bool weights, ref bool angles, ref string told)
         {
             string row = "";
             float off = 0f;
             for (int i = 0; i < _level.Length; i++)
             {
-                off = Mathf.Max(off, Mathf.Abs(_level[i] / (float)hand.Load[i] - 1f));
-                row += $" {_level[i] / 1000f:0.0}/{hand.Load[i] / 1000.0:0.0}";
+                off = Mathf.Max(off, Mathf.Abs(_level[i] / (float)load[i] - 1f));
+                row += $" {_level[i] / 1000f:0.0}/{load[i] / 1000.0:0.0}";
             }
-            float tips = (float)hand.Tips();
+            float tips = (float)tipsAt();
             weights &= off < 0.03f;
             angles &= Mathf.Abs(_angle - tips) < 1.5f;
             string name = c != null ? c.Id : "empty";
