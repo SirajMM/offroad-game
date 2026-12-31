@@ -76,7 +76,9 @@ namespace Offroad
         {
             Camera view = Camera.main;
             if (view == null || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return;
-            var target = new RenderTexture(1600, 720, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            var pipeline = (UniversalRenderPipelineAsset)GraphicsSettings.currentRenderPipeline;
+            // URP takes the samples at edges from the picture it draws into, not from the settings.
+            var target = new RenderTexture(1600, 720, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = pipeline.msaaSampleCount };
             var copy = new Texture2D(1600, 720, TextureFormat.RGB24, false);
             view.targetTexture = target;
             view.Render();
