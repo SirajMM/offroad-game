@@ -302,39 +302,14 @@ namespace Offroad.Core
 
         [ThreadStatic] private static Leg[] _legs;
 
-        public Place At(float x, float z)
+        public Place At(float x, float z) => At(x, z, Passing(x, z));
+
+        /// <param name="count">From <see cref="Passing"/>, for this very point.</param>
+        private Place At(float x, float z, int count)
         {
             var place = new Place { Height = Natural(x, z), Route = -1 };
             float away = FromFlat(x, z);
             if (away <= 0f) place.Height = 0f;
-            int bx = (int)((x - MinX) / Bucket), bz = (int)((z - MinZ) / Bucket);
-            int[] near = bx >= 0 && bz >= 0 && bx < _bx && bz < _bz ? _near[bz * _bx + bx] : null;
-            if (near == null) return place;
-
-            // Each stretch of road that passes by, by its closest point.
-            _legs ??= new Leg[8];
-            int count = 0, last = -2;
-            float previous = float.MaxValue;
-            bool falling = false;
-            Leg best = default;
-            for (int n = 0; n <= near.Length; n++)
-            {
-                Leg leg = default;
-                bool joined = n < near.Length && near[n] == last + 1;
-                if (n < near.Length)
-                {
-                    leg = Closest(near[n], x, z);
-                    last = near[n];
-                }
-                if ((!joined || leg.Distance > previous) && falling)
-                {
-                    Keep(best, ref count);
-                    falling = false;
-                }
-                if (n == near.Length) break;
-                if (!joined || leg.Distance < previous) { best = leg; falling = true; }
-                previous = leg.Distance;
-            }
             if (count == 0) return place;
 
             // The closest road is applied last, so it always wins.
@@ -361,6 +336,38 @@ namespace Offroad.Core
             if (away < 7f) place.Height *= Mathx.Clamp01(away / 7f);
             if (away > 0f) place.Height += Bumps(on, first, x, z) * place.Road * Mathx.Clamp01(away / 8f);
             return place;
+        }
+
+        /// <summary>Each stretch of road that passes by, by its closest point: the nearest first, in <see cref="_legs"/>. How many there are.</summary>
+        private int Passing(float x, float z)
+        {
+            int bx = (int)((x - MinX) / Bucket), bz = (int)((z - MinZ) / Bucket);
+            int[] near = bx >= 0 && bz >= 0 && bx < _bx && bz < _bz ? _near[bz * _bx + bx] : null;
+            if (near == null) return 0;
+            _legs ??= new Leg[8];
+            int count = 0, last = -2;
+            float previous = float.MaxValue;
+            bool falling = false;
+            Leg best = default;
+            for (int n = 0; n <= near.Length; n++)
+            {
+                Leg leg = default;
+                bool joined = n < near.Length && near[n] == last + 1;
+                if (n < near.Length)
+                {
+                    leg = Closest(near[n], x, z);
+                    last = near[n];
+                }
+                if ((!joined || leg.Distance > previous) && falling)
+                {
+                    Keep(best, ref count);
+                    falling = false;
+                }
+                if (n == near.Length) break;
+                if (!joined || leg.Distance < previous) { best = leg; falling = true; }
+                previous = leg.Distance;
+            }
+            return count;
         }
 
         private void Keep(Leg leg, ref int count)
@@ -432,7 +439,17 @@ namespace Offroad.Core
 
         public Surface SurfaceAt(float x, float z)
         {
-            Place p = At(x, z);
+            // Asked for each wheel in every step. On a road the ground follows from the road, unless snow lies on it; so far below the snow nobody needs to know the height to the millimetre. A road
+            // is at most 4 m off the height of its line, bumps and banks counted, and the noise in the edge of the snow moves it by 11 m at most.
+            int count = Passing(x, z);
+            if (count > 0)
+            {
+                Leg first = _legs[0];
+                Route on = Routes[first.Route];
+                float road = Mathx.Clamp01(1.4f - (first.Distance - on.Half(first.Along, first.Offset) + 0.4f) / 1.2f); // as in At
+                if (road >= 0.5f && first.Height < SnowLine - 16f) return Grounds.Of(on.Ground);
+            }
+            Place p = At(x, z, count);
             if (Snow(x, p.Height, z) > 0.5f) return Grounds.Snow;
             if (p.Road < 0.5f)
             {
