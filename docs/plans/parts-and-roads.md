@@ -16,9 +16,9 @@
 7. **Sinking hardly knows the size of a tyre.** Today's way of sinking knows load and air, not width: large tyres sink as deep as the usual ones, 25 cm on average in deep mud. The soils [on trial](soil-pressure.md) know it: 17.7 cm
    instead of 18.1. That is little because 395/85 R20 are 7 % taller but **3 % narrower** than today's tyres; tyres a quarter wider come to 7 cm instead of 18, worked out headless. A first version of this list said the large tyres sank deeper in
    those soils. That was [a fault](soil-pressure.md#changed-on-31-december-a-wheel-sinks-together-with-its-spring), now corrected.
-8. **Cross ruts are the one place that tells trucks apart, and not reliably:** blocks half a metre high, left and right in turn, driven three times by every truck. Today's truck with 2.9 t of logs falls on its side each time, with the lock and
-   without, at 2.4 bar and with rear drive. With plates, sensing differentials, large tyres, both parts, or the axles and tyres on trial it never does. **But neither does it empty or with 4.6 t,** and with axles 7.49 it fell once in three. So it is a
-   close thing at the speed of the script, and not a wall that a part opens. It is on the test track, not on a road.
+8. **Cross ruts are the one place that tells trucks apart, and not reliably:** blocks half a metre high, left and right in turn, driven four times by every truck. Today's truck with 2.9 t of logs falls on its side each time, with the lock and
+   without, at 2.4 bar and with rear drive. With plates, sensing differentials, large tyres, both parts, or the axles and tyres on trial it never did. **But neither did it with 4.6 t,** and empty and with axles 7.49 it fell once in four. So it is
+   a close thing at the speed of the script, and not a wall that a part opens. It is on the test track, not on a road.
 
 ## The drives
 
@@ -47,12 +47,12 @@ logs and humps 1.4 bar, sand, mud and the Forest Track 1.0, else 2.4). The cross
 | On the test track | Mud | Deep mud | 15 degrees | 25 | 35 | Logs | Rocks | Cross humps | Cross ruts |
 |---|---|---|---|---|---|---|---|---|---|
 | **Today, 2.9 t of logs** | 12 | 14 | 10 | 25 | **16 m** | 19 | 18 | 17 | **on its side, 26 m** |
-| Empty | 12 | 13 | 10 | 12 | **17 m** | 19 | 18 | 15 | 19 |
+| Empty | 12 | 13 | 10 | 12 | **17 m** | 19 | 18 | 15 | 19, once **on its side** |
 | 4.6 t | 12 | 14 | 11 | 27 | **15 m** | 19 | 18 | 17 | 16 |
 | Rear axles alone | 12 | 14 | 11 | 35 | **14 m** | 21 | 18 | 20 | **on its side, 29 m** |
 | Plates, without the lock | 12 | 14 | 10 | 25 | **16 m** | 19 | 18 | 14 | 15 |
 | Tyres 395/85 R20 | 12 | 14 | 10 | 23 | **15 m** | 18 | 18 | 17 | 16 |
-| Axles 7.49 | 12 | 14 | 10 | 26 | **16 m** | 20 | 18 | 15 | 17, 17, **on its side, 34 m** |
+| Axles 7.49 | 12 | 14 | 10 | 26 | **16 m** | 20 | 18 | 15 | 17, once **on its side** |
 | On solid axles | 12 | 14 | 10 | 24 | **16 m** | 19 | 18 | 14 | 16 |
 
 The trucks that are missing in the second table differ from today's by 1 s at most, only both parts with 4.6 t by 3 s at 25 degrees; and in the cross ruts, where 2.4 bar and no lock end **on the side at 26 m** and the others get through in 16 s. Every drive starts at 6 m. Fuel, slip, deepest and average sinking, lean and the slowest 5 m of all drives:

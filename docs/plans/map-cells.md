@@ -1,6 +1,6 @@
 # Map cells: a plan for D6 and G7
 
-**31 December 2026,** for workstreams D and G of the [roadmap](../roadmap.md#d-terrain-and-environment). **A plan. M1 and M2 are built since then.** It goes on from the trial with [2 by 2 km](large-map.md) and
+**31 December 2026,** for workstreams D and G of the [roadmap](../roadmap.md#d-terrain-and-environment). **A plan. M1 to M3 are built since then.** It goes on from the trial with [2 by 2 km](large-map.md) and
 [playing on it](large-map-play.md). Unity's documentation was read on that day for 6000.0, unless another version is named.
 
 ## The answer in short
@@ -57,7 +57,7 @@ Colliders are prepared by other threads, which the documentation [allows](https:
 | **1. A short list of places to hold: the truck, and whatever is awake** | **Proposed.** Each further one costs its finest squares, about a tenth of today's memory for the ground. Things further than about 200 m from the truck are put to sleep first and have no ground |
 | 2. Put everything to sleep that the truck leaves | Cheapest. But a trailer that rolls away stops in mid-roll when the truck drives on |
 
-Way 1 with a limit of three, and way 2 beyond it.
+Way 1 with a limit of three, and way 2 beyond it. **Built is way 1 without a limit and without sleep,** because only the trailer asks so far.
 
 ### Forest
 
@@ -136,7 +136,7 @@ All on trial, development builds only, off by default. Each leaves a large map t
 |---|---|---|---|---|
 | **M1** | **The memory test,** on both maps. **Built** | Nothing. From here on nobody can fill the memory unseen | `DevTools`, G | Nothing. Limits count as "proposed" until the owner's yes |
 | **M2** | Heights from a file, picture of the map by all cores. **Built, on trial** ([figures](#m2-measured)) | The large map starts about 4 s sooner on a computer | `Core/Land`, `Editor/`, `MapPicture` with B | Nothing. With it the small trial of Unity Terrain |
-| M3 | More than one place keeps its ground | The trailer can be used on the large map | `WorldStream`, `TrailerUse` with F | Nothing |
+| **M3** | More than one place keeps its ground. **Built, on trial** ([decision](../architecture-decisions.md#55-on-the-large-map-every-body-that-may-leave-the-player-keeps-ground-of-its-own)) | The trailer can be used on the large map | `WorldStream`, `TrailerUse` with F | Nothing |
 | M4 | Roads that meet, and more than one place at a road | Two or three more places, ways that branch | `Core/Land`, `Core/Delivery` (D and F, one after the other) | Pay for long ways and names of places: the owner |
 | M5 | Places come and go | Starts sooner; more places cost no more memory | `Roadside`, `RouteBuilder` | M4, or it cannot be seen |
 | M6 | Ruts in regions, only what changed is written | No pause every 30 s after a long drive | `RutStore`, `RouteRuts` | A yes to ruts at all; can be built before |

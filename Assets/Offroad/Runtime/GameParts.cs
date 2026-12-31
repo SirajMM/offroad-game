@@ -60,8 +60,7 @@ namespace Offroad
             save.guide = guide;
             save.run = run;
 
-            // Not on the large map: a trailer that is left behind there would lose the ground under it.
-            if (NewInterface.CanChange && stream == null) save.trailer = input.trailer = run.trailer = TrailerUse.Add(game, truck, look);
+            if (NewInterface.CanChange) save.trailer = input.trailer = run.trailer = TrailerUse.Add(game, truck, look, stream);
 
             View(truck, input, land, look);
             if (stream != null) stream.forest.view = Camera.main;
@@ -99,7 +98,7 @@ namespace Offroad
             garage.winch = truck.GetComponent<Winch>();
             garage.save = game.GetComponent<GameSave>();
             game.GetComponent<Screens>().garage = garage;
-            if (game.TryGetComponent(out TrailerUse trailer)) trailer.tyre = garage.Factory.Tyre; // parts for the truck are not for the trailer; the large map has none
+            if (game.TryGetComponent(out TrailerUse trailer)) trailer.tyre = garage.Factory.Tyre; // parts for the truck are not for the trailer
         }
 
         private static void View(TruckController truck, TruckInput input, Land land, TrackLook look)

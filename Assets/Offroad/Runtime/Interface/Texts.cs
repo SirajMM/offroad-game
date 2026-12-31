@@ -138,6 +138,7 @@ namespace Offroad
         public const string Ruts = "Ruts", RutsNote = "On trial. On soft ground everywhere";
         public const string NewLooks = "All new looks", NewLooksNote = "On trial. Truck, forest, echo. Drives the same";
         public const string Places = "Places of the buttons", PlacesNote = "On trial. Drag them to your thumbs", MoveHow = "DRAG A GROUP TO WHERE YOUR THUMB IS", NoRoom = "NO ROOM THERE, IT GOES BACK", UsualPlaces = "USUAL", Done = "DONE";
+        public const string EaseOff = "Cooler phone", EaseOffNote = "On trial. Softer picture before heat";
         public const string Vibration = "Vibration", VibrationNote = "On trial, phones. Blows, winch, spinning";
         public const string SoundWhole = "All sound", SoundWholeNote = "On trial. Everything in the game";
         public const string SoundTruck = "Truck", SoundTruckNote = "Engine, gears, tyres, winch, trailer";
@@ -145,7 +146,7 @@ namespace Offroad
         public const string SoundButtons = "Buttons", SoundButtonsNote = "A tick in menus when you press";
         public const string KeepMud = "Ruts in mud", KeepMudNote = "On trial. After closing the game";
         public const string LargeMap = "Map", LargeMapNote = "On trial. 2 by 2 km, own progress";
-        public const string MapStays = "Not now: your progress could not be saved", OnUsualMap = "On the usual map only", NotWithTyres = "Not with the new tyres: today's first", TrailerFullThere = "Not now: loaded, on the usual map";
+        public const string MapStays = "Not now: your progress could not be saved", OnUsualMap = "On the usual map only", NotWithTyres = "Not with the new tyres: today's first", TrailerFullThere = "Not now: loaded, on the other map";
         public const string Letters = "Text size", LettersNote = "On every page and while driving";
         public const string Movement = "Movement", MovementNote = "The slow camera in the menu, and pages that fade";
         public const string Clear = "Trees in the way", ClearNote = "On trial. Give way: they fade where they would hide the truck";

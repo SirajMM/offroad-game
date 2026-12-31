@@ -19,6 +19,8 @@ namespace Offroad
 
         public TruckController truck;
         public TrackLook look;
+        /// <summary>The ground of the large map, on trial, which keeps some under the trailer; null where all of the land is there.</summary>
+        [NonSerialized] public WorldStream stream;
         /// <summary>The tyres of the trailer, when they are not the same as the truck's. It has the pressure the truck has either way.</summary>
         public TyreConfig tyre;
         /// <summary>Null while the setting is off.</summary>
@@ -32,11 +34,12 @@ namespace Offroad
         private float _settles = float.MaxValue;
         private bool _started;
 
-        public static TrailerUse Add(GameObject game, TruckController truck, TrackLook look)
+        public static TrailerUse Add(GameObject game, TruckController truck, TrackLook look, WorldStream stream = null)
         {
             var use = game.AddComponent<TrailerUse>();
             use.truck = truck;
             use.look = look;
+            use.stream = stream;
             return use;
         }
 
@@ -70,6 +73,7 @@ namespace Offroad
             else
             {
                 _saved = Trailer.Collect(truck);
+                if (stream != null) stream.LetGo(Trailer.Body); // at once: in the menu there are no steps in which it would notice
                 Destroy(Trailer.gameObject);
                 Trailer = null;
                 Settled?.Invoke();
@@ -81,13 +85,22 @@ namespace Offroad
         {
             if (Trailer == null) return;
             TrailerSave s = _saved;
-            bool good = TrailerSave.Usable(s) && Trailer.Restore(s, truck, TrailerBuilder.Hitch);
+            bool usable = TrailerSave.Usable(s);
+            if (usable) Ground(s.Coupled ? truck.transform.TransformPoint(new Vector3(s.X, s.Y, s.Z)) : new Vector3(s.X, s.Y, s.Z));
+            bool good = usable && Trailer.Restore(s, truck, TrailerBuilder.Hitch);
             if (!good)
             {
                 if (s != null && s.Placed) Debug.LogWarning("Saved trailer: something is in its way now, so it stands at the start.");
+                Ground(Home);
                 Trailer.PutDown(Home, 0f);
             }
             _settles = 0f;
+        }
+
+        /// <summary>From here on there is ground under the trailer, first at this place and then wherever it is.</summary>
+        private void Ground(Vector3 at)
+        {
+            if (stream != null) stream.Hold(Trailer.Body, at);
         }
 
         /// <summary>What the button does now.</summary>

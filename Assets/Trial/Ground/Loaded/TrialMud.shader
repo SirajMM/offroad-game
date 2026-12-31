@@ -37,6 +37,7 @@ Shader "Trial/Mud"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fog
+            #define GROUND_IN_BRANCH
             #include "../Shaders/TrialGround.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
@@ -116,14 +117,21 @@ Shader "Trial/Mud"
                 float3 p = i.positionWS;
                 half3 n = normalize(i.normalWS);
                 half away = distance(p, _WorldSpaceCameraPos);
-                float4 shape = SAMPLE_TEXTURE2D(_Shape, sampler_Shape, i.uv);
-                float2 mudUv = p.xz / _MudSize, mx = ddx(mudUv), my = ddy(mudUv), sUv = Small(p.xz), sx = ddx(sUv), sy = ddy(sUv), lUv = Large(p.xz), lx = ddx(lUv), ly = ddy(lUv), tx = ddx(i.uv), ty = ddy(i.uv);
-                half3 mud = SAMPLE_TEXTURE2D(_MudAlbedo, sampler_AlbedoA, mudUv).rgb;
+                // How fast things change in the picture, see Steps: the two pictures that are always read use it here, so that it stays before the branches. The rest follows from it.
+                float2 px = ddx(p.xz), py = ddy(p.xz), tx = ddx(i.uv), ty = ddy(i.uv);
+                float2 mudUv = p.xz / _MudSize, mx = px / _MudSize, my = py / _MudSize, sUv = Small(p.xz), sx = Small(px), sy = Small(py), lUv = Large(p.xz), lx = Large(px), ly = Large(py);
+                float4 shape = SAMPLE_TEXTURE2D_GRAD(_Shape, sampler_Shape, i.uv, tx, ty);
+                half3 mud = SAMPLE_TEXTURE2D_GRAD(_MudAlbedo, sampler_AlbedoA, mudUv, mx, my).rgb;
                 half amount = saturate((shape.a - 0.5) * 2.2 + (0.10 - mud.g) * 3 + 0.5) * saturate(shape.a * 6);
 
                 Ground g = (Ground)0;
+                float wide = _PatchCells.x * _Patch.w, lane = _OnRoad > 0.5 ? abs(i.uv.x - 0.5) * wide : 9;
+                Steps steps;
+                steps.x = float3(px.x, -dot(n.xz, px) / max(n.y, 0.1), px.y); // up and down along the surface
+                steps.y = float3(py.x, -dot(n.xz, py) / max(n.y, 0.1), py.y);
+                steps.lane = _OnRoad > 0.5 ? float2(tx.x, ty.x) * (i.uv.x < 0.5 ? -wide : wide) : 0;
                 UNITY_BRANCH
-                if (amount < 0.98) g = GroundAt(i, _SizeA, _SizeB, _Tint.rgb, _OnRoad > 0.5 ? abs(i.uv.x - 0.5) * _PatchCells.x * _Patch.w : 9);
+                if (amount < 0.98) g = GroundAt(i, steps, _SizeA, _SizeB, _Tint.rgb, lane);
                 // A forest road is soaked round its holes: darker, and one colour with the road before them.
                 g.albedo = lerp(g.albedo, lerp(dot(g.albedo, half3(0.3, 0.6, 0.1)), g.albedo, 0.65) * half3(0.46, 0.41, 0.36), _OnRoad);
                 half water = 0, wet = 0, silt = 0, large_ = 1;

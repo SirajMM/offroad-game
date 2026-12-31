@@ -70,7 +70,7 @@ The rule was: the same results to the bit, or it stays out.
 | `step-cost`: heights of the land, grounds, ruts, picture of the mud | `b0b9472b 2a776a09 22a30ced 9580593e` in all six runs above |
 | Without Unity: ground at 826,604 places on the usual land and 397,610 on the large map, asked the old way and the new | None differs |
 | Without Unity: 60,000 presses into the mud, old code against new | None differs. A shorter run of it is kept as a test |
-| `part-roads-forest`, `-field` | Every truck gets as far as before, times within 0.2 s; only the cross ruts, on the edge of falling, end elsewhere for one. **No proof to the bit:** this test [differs as much from itself](parts-and-roads.md#how-far-to-trust-it) |
+| `part-roads-forest`, `-field` | Every truck gets as far as before, times within 0.2 s; only the cross ruts, on the edge of falling, end differently now and then. **No proof to the bit:** this test [differs as much from itself](parts-and-roads.md#how-far-to-trust-it) |
 | `save-ruts`, `interface-trials`, `drive` | Passed |
 
 **On a phone that is not shown.** Unity's compiler there is another one (IL2CPP), and it may round elsewhere when a method changes, as [Mono does](../technical-debt.md). The checks above are from the editor.
