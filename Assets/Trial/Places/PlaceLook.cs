@@ -19,6 +19,7 @@ namespace Offroad.Trial
         private readonly List<One> _places = new List<One>();
         private readonly MaterialPropertyBlock _block = new MaterialPropertyBlock();
         private readonly List<Object> _made = new List<Object>();
+        private readonly LogEnds _ends;
         private float _lit = -1f;
         private bool _shown;
 
@@ -36,6 +37,7 @@ namespace Offroad.Trial
             material.SetTexture("_Fine", pictures);
             material.SetTexture("_Bark", look.bark.GetTexture("_BaseMap"));
             material.SetTexture("_BarkBump", look.bark.GetTexture("_BumpMap"));
+            _ends = new LogEnds(material);
             float drawn = Time.realtimeSinceStartup;
             var bodies = Object.FindObjectsByType<BoxCollider>(FindObjectsSortMode.InstanceID).Where(b => b.name is "Hut" or "Drum" or "Crate" or "Log pile" && b.GetComponent<SurfaceZone>() != null);
             var told = new List<string>();
@@ -156,6 +158,7 @@ namespace Offroad.Trial
             if (on == _shown) return;
             _shown = on;
             _lit = -1f;
+            _ends.Show(on);
             foreach (One one in _places)
             {
                 foreach (Renderer r in one.Today) if (r != null) r.forceRenderingOff = on; // only not drawn; their bodies stay
@@ -182,6 +185,7 @@ namespace Offroad.Trial
 
         public void Dispose()
         {
+            _ends.Dispose();
             foreach (Object o in _made) Object.Destroy(o);
         }
     }
