@@ -199,7 +199,11 @@ namespace Offroad
             Time.timeScale = 1f;
             yield return Drive(0.3f);
             float spins = Enumerable.Range(0, truck.WheelCount).Max(i => Mathf.Abs(truck.WheelState(i).SlipSpeed));
-            Note("stuck with the pedal down", rolled && spins > 1f && Mathf.Abs(truck.Speed) < 0.5f, $"{truck.Speed:0.00} m/s, a wheel spins with {spins:0.0} m/s");
+            bool stuck = spins > 1f && Mathf.Abs(truck.Speed) < 0.5f;
+            all &= stuck;
+            float deep = Enumerable.Range(0, truck.WheelCount).Max(i => truck.WheelState(i).Sink);
+            Note("stuck with the pedal down", rolled, $"stuck {stuck}, {truck.Speed:0.00} m/s, a wheel spins with {spins:0.0} m/s");
+            started += $"at the end pedal {Controls.Drive.Pressed:0.00}, asked for {truck.Input.Drive:0.00}, brake {truck.Input.Handbrake}, {truck.State.EngineRpm:0} rpm, gear {truck.State.GearLabel}, {deep * 100f:0} cm deep at z {truck.transform.position.z:0.0}, {_screens.Now}, cargo {Work.Delivery.Stage}, window left {left} times; ";
             pedal.Up();
             Report("calm display: whoever needs the winch or the way back onto the wheels has both, stuck with spinning wheels, on its side and after a stop", all, all ? went : went + "started: " + started);
             Application.focusChanged -= Focus;
