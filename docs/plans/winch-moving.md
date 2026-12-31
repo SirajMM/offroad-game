@@ -14,7 +14,9 @@ have rolled to it.
 - **The hook goes along** with what it is fixed to (`WinchAnchor.carrier`), **both get the same pull** the other way, each at its hook, and the closing speed counts both (`Winch.PullBoth`).
 - **The truck holds itself** with all brakes while the drum turns and nobody drives. Whether the ground holds the truck is for the ground to say; nothing else does.
 - **The brakes of the trailer open when the cable is tight,** 0.3 s behind like all its brakes, and close when it is loose or let go. On a slope it would roll off into a loose cable otherwise and tear at both. While the drum
-  lets out they stay open with up to 1 m of loose cable, so that the trailer follows; without that it could not be let down at all.
+  lets out they are open with up to 0.3 m of loose cable, so that the trailer follows; without that it could not be let down at all.
+- **Letting down, the drum waits** while more than 0.3 m hangs loose, as somebody who watches the cable would. So the trailer is let down on gentle slopes too, only slower: it needs a while to get as fast as the drum. On level
+  ground nothing follows, and no more cable comes out until the truck drives away from it.
 - **The pull is worked out for the end of the step** (`Core/CableBetween`), see below.
 - **Let go** when the trailer is set down elsewhere, stood up, coupled or switched off. After a start of the game too, with the word that is there already: the file knows no hook that moves, and nothing in it changes.
 
@@ -65,7 +67,7 @@ Hooked to posts and trees, straight, askew, round a post, let out and up the ste
 - **The first jerk.** When a loose cable gets tight the pull jumps to about 50 kN for a moment, in the calculation. On ice that breaks the truck loose for a short way, even where it would hold a steady pull.
 - **Let down, it catches the cable once, with 80 to 120 kN,** because the drum lets out at its full 1 m/s at once and the trailer needs up to a second to get as fast. On gravel the truck moves up to 12 cm by it, in the calculation.
 - **Let go on a tight cable,** it rolls a little before its brakes have closed and stopped it.
-- **On a gentle slope it is not let down:** at 5 degrees it rolls to rest above a loose cable, closes its brakes, and they open only when the cable is tight again.
+- **More than 0.3 m of loose cable** has to be reeled in before a trailer that stands on a slope is let down. Its brakes would have to open above a loose cable otherwise.
 - **Above 0.4 m/s only the rear wheels brake.** Below that the game holds all six; the handbrake works on the two rear axles. A truck that slides fast holds worse than one that stands.
 - **The cable is straight.** Hooked to something that moves it does not bend around trunks, also with that trial on, and it goes through the trailer when that turns.
 - **The leg of the trailer** stays down and drags.

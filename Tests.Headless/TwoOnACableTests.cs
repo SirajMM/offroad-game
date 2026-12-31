@@ -165,7 +165,7 @@ internal static class TwoOnACableTests
     /// <summary>The real tyres of both: the truck level with its brakes on, the trailer on a slope, with its brakes on until the cable is tight, as in the game.</summary>
     private static void Holds(Action<string, bool, string> check)
     {
-        foreach ((string name, Surface under, float slope, float load) in new[] { ("gravel", On.Gravel, 20f, 0f), ("gravel", On.Gravel, 30f, 4536f), ("ice", On.Ice, 20f, 0f), ("ice", On.Ice, 2f, 0f), ("mud", On.Mud, 15f, 0f), ("gravel", On.Gravel, 5f, 0f), ("gravel", On.Gravel, 10f, 4536f), ("mud", On.Mud, 35f, 4536f) })
+        foreach ((string name, Surface under, float slope, float load) in new[] { ("gravel", On.Gravel, 20f, 0f), ("gravel", On.Gravel, 30f, 4536f), ("ice", On.Ice, 20f, 0f), ("ice", On.Ice, 2f, 0f), ("mud", On.Mud, 15f, 0f), ("gravel", On.Gravel, 0f, 0f), ("gravel", On.Gravel, 3f, 0f), ("gravel", On.Gravel, 5f, 0f), ("gravel", On.Gravel, 10f, 4536f), ("mud", On.Mud, 35f, 4536f) })
         {
             VehicleSpec v = VehicleTests.Heavy;
             TrailerSpec t = TrailerSpec.Cargo(v.Tyre);
@@ -213,10 +213,11 @@ internal static class TwoOnACableTests
             bool slides = asks > grip, clear = slides || asks < grip * under.SlideRatio;
             check($"two on a cable: on {name}, the trailer {mass / 1000f:0.0} t on {slope:0} degrees, the pulling truck {(slides ? "slides" : "holds")} as the calculation says", clear && (slides ? moved > 2f && speed > 0.5f : moved < 1f && speed < 0.02f && top < far - 2f),
                 $"slope and rolling ask for {asks / 1000f:0.0} kN, grip {grip / 1000f:0.0} kN; truck moved {moved:0.00} m and goes {speed:0.00} m/s, trailer came {far - top:0.00} m, pull at most {longest / 1000f:0} kN");
-            if (slides || slope < 4f) continue;
+            if (slides || slope > 0f && slope < 3f) continue;
             string down = $"{z - top:0.00} m in 4 s, then {vz:0.000} m/s; truck moved {x - after:0.00} m; caught {caught} times with up to {catches / 1000f:0} kN, loose for {slack / 100f:0.00} s";
-            // On a gentle slope it rolls to rest above a loose cable and stands on its brakes. They do not open again before the cable is tight: a limit, written down in the plan.
-            if (slope < 6f) check($"two on a cable: on {slope:0} degrees it stands on its brakes above a loose cable and is not let down", MathF.Abs(z - top) < 0.05f && catches == 0f, down);
+            // Pulled up a gentle slope it rolls to rest above a loose cable. It follows the drum from there too, only later.
+            if (slope == 0f) check("two on a cable: on level ground nothing rolls, and the drum waits instead of letting all of the cable out", MathF.Abs(z - top) < 0.05f && cable.Model.Length - (z - x) < 0.35f, $"{down}; {cable.Model.Length - (z - x):0.00} m loose");
+            else if (slope < 6f) check($"two on a cable: and is let down {slope:0} degrees again, 4.6 t, with the drum waiting for it", z - top > 2f && z - top < 4.5f && MathF.Abs(vz) < 0.02f && MathF.Abs(x - after) < 0.2f, down);
             else check($"two on a cable: and is let down {slope:0} degrees again as fast as the drum turns, {mass / 1000f:0.0} t, on {name}", z - top > 3f && z - top < 4.5f && MathF.Abs(vz) < 0.02f && MathF.Abs(x - after) < 0.2f && caught <= 1, down);
         }
     }

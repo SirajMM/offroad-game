@@ -4,6 +4,7 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **Fixed, on trial: the winch lets the trailer down on gentle slopes too** (D38). It stood on its brakes above a loose cable. While something is let down the drum now waits for it. Nothing changes at trees and posts.
 - **The winch pulls the trailer, on trial** with the trailer of development builds: hook to its ring or its tail and winch it out of the mud or up a slope. The truck holds itself with its brakes, and slides when the ground does
   not hold. Hooked to trees and posts the winch pulls as before. [How](docs/plans/winch-moving.md).
 - **A truck without a driver exists in a test:** it rolls, sinks, sleeps far from the player and wakes when somebody comes near, touches or pulls it. [What it is for](docs/plans/driverless-truck.md).

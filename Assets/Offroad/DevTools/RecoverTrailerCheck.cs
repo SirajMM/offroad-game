@@ -45,6 +45,7 @@ namespace Offroad
             foreach (float load in new[] { 0f, Full }) yield return OutOfMud(load);
             yield return Up("gravel", 20f, 0f);
             yield return Up("gravel", 20f, Full);
+            yield return Up("gravel", 5f, 0f);
             yield return Up("ice", 20f, 0f);
             yield return Up("ice", 20f, Full);
             yield return LetGo();
@@ -196,7 +197,8 @@ namespace Offroad
             at = Trailer.Body.position;
             Vector3 stood = _body.position;
             Begin();
-            yield return Drive(-1f, 2f);
+            float lets = slope < 10f ? 4f : 2f; // s; on a gentle slope it takes longer to get going
+            yield return Drive(-1f, lets);
             float lowered = Vector3.Dot(Trailer.Body.position - at, along);
             yield return Drive(0f, 1f);
             float dragged = Vector3.Distance(stood, _body.position);
@@ -208,8 +210,8 @@ namespace Offroad
             at = Trailer.Body.position;
             yield return Drive(0f, 4f);
             float brakes = Vector3.Distance(at, Trailer.Body.position);
-            _check.Report($"{name}: the truck holds and the trailer comes, is held, let down and left standing", hooked && farthest < 0.1f && came > 1f && before < 0.1f && loose < 0.1f && held < 0.15f && lowered > 1f && lowered < 2.6f && dragged < 0.3f && rolled < 0.6f && brakes < 0.02f,
-                $"{what}; held {held * 100f:0.0} cm, let down {lowered:0.0} m, the truck {dragged * 100f:0.0} cm, {caught}; let go it rolled {rolled * 100f:0.0} cm, then in 4 s {brakes * 100f:0.0} cm");
+            _check.Report($"{name}: the truck holds and the trailer comes, is held, let down and left standing", hooked && farthest < 0.1f && came > 1f && before < 0.1f && loose < 0.1f && held < 0.15f && lowered > 1f && lowered < lets * 1.3f && dragged < 0.3f && rolled < 0.6f && brakes < 0.02f,
+                $"{what}; held {held * 100f:0.0} cm, let down {lowered:0.0} m in {lets:0} s, the truck {dragged * 100f:0.0} cm, {caught}; let go it rolled {rolled * 100f:0.0} cm, then in 4 s {brakes * 100f:0.0} cm");
             Clear();
         }
 
