@@ -187,8 +187,8 @@ namespace Offroad
             _screens.input.Recover();
             yield return Drive(3f);
 
-            // Out of the drive into the deep mud, with the pedal down all the time.
-            yield return Roll(122f, 180f);
+            // Out of the drive into the deep mud, with the pedal down all the time. It begins at z 90; with a longer run the truck sometimes comes through, and through the next one as well.
+            yield return Roll(102f, 180f);
             rolled = !WaysOut;
             for (float t = 0f, still = 0f; t < 90f && still < 2f; t += Time.deltaTime)
             {
@@ -199,9 +199,9 @@ namespace Offroad
             Time.timeScale = 1f;
             yield return Drive(0.3f);
             float spins = Enumerable.Range(0, truck.WheelCount).Max(i => Mathf.Abs(truck.WheelState(i).SlipSpeed));
-            bool stuck = spins > 1f && Mathf.Abs(truck.Speed) < 0.5f;
-            all &= stuck;
             float deep = Enumerable.Range(0, truck.WheelCount).Max(i => truck.WheelState(i).Sink);
+            bool stuck = spins > 1f && Mathf.Abs(truck.Speed) < 0.5f && deep > WhatMatters.Deep;
+            all &= stuck;
             Note("stuck with the pedal down", rolled, $"stuck {stuck}, {truck.Speed:0.00} m/s, a wheel spins with {spins:0.0} m/s");
             started += $"at the end pedal {Controls.Drive.Pressed:0.00}, asked for {truck.Input.Drive:0.00}, brake {truck.Input.Handbrake}, {truck.State.EngineRpm:0} rpm, gear {truck.State.GearLabel}, {deep * 100f:0} cm deep at z {truck.transform.position.z:0.0}, {_screens.Now}, cargo {Work.Delivery.Stage}, window left {left} times; ";
             pedal.Up();
