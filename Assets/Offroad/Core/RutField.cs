@@ -70,22 +70,25 @@ namespace Offroad.Core
             // The tyre's round underside, pressed in.
             float moved = 0f, bankWeight = 0f;
             for (int gz = box.MinZ; gz <= box.MaxZ; gz++)
-            for (int gx = box.MinX; gx <= box.MaxX; gx++)
             {
-                float dx = gx * Cell - x, dz = gz * Cell - z;
-                float along = dx * hx + dz * hz, across = MathF.Abs(dx * hz - dz * hx);
-                if (MathF.Abs(along) >= contact) continue;
-                if (across > half)
+                (int from, int to) = Row(box, x, gz * Cell - z, hx, hz, contact, half + BankWidth);
+                for (int gx = from; gx <= to; gx++)
                 {
-                    bankWeight += BankWeight(across - half);
-                    continue;
+                    float dx = gx * Cell - x, dz = gz * Cell - z;
+                    float along = dx * hx + dz * hz, across = MathF.Abs(dx * hz - dz * hx);
+                    if (MathF.Abs(along) >= contact) continue;
+                    if (across > half)
+                    {
+                        bankWeight += BankWeight(across - half);
+                        continue;
+                    }
+                    float under = sink - (radius - MathF.Sqrt(radius * radius - along * along));
+                    float target = -under * EdgeFade(gx, gz);
+                    int i = gz * CountX + gx;
+                    if (Heights[i] <= target) continue;
+                    moved += Heights[i] - target;
+                    Heights[i] = target;
                 }
-                float under = sink - (radius - MathF.Sqrt(radius * radius - along * along));
-                float target = -under * EdgeFade(gx, gz);
-                int i = gz * CountX + gx;
-                if (Heights[i] <= target) continue;
-                moved += Heights[i] - target;
-                Heights[i] = target;
             }
 
             if (moved > 0f) Changes++;
@@ -95,16 +98,19 @@ namespace Offroad.Core
             {
                 float share = moved * BankShare / bankWeight;
                 for (int gz = box.MinZ; gz <= box.MaxZ; gz++)
-                for (int gx = box.MinX; gx <= box.MaxX; gx++)
                 {
-                    float dx = gx * Cell - x, dz = gz * Cell - z;
-                    float along = dx * hx + dz * hz, across = MathF.Abs(dx * hz - dz * hx);
-                    if (MathF.Abs(along) >= contact || across <= half) continue;
-                    float weight = BankWeight(across - half);
-                    if (weight <= 0f) continue;
-                    int i = gz * CountX + gx;
-                    float limit = MathF.Max(Heights[i], MaxBank * EdgeFade(gx, gz));
-                    Heights[i] = MathF.Min(limit, Heights[i] + share * weight);
+                    (int from, int to) = Row(box, x, gz * Cell - z, hx, hz, contact, half + BankWidth);
+                    for (int gx = from; gx <= to; gx++)
+                    {
+                        float dx = gx * Cell - x, dz = gz * Cell - z;
+                        float along = dx * hx + dz * hz, across = MathF.Abs(dx * hz - dz * hx);
+                        if (MathF.Abs(along) >= contact || across <= half) continue;
+                        float weight = BankWeight(across - half);
+                        if (weight <= 0f) continue;
+                        int i = gz * CountX + gx;
+                        float limit = MathF.Max(Heights[i], MaxBank * EdgeFade(gx, gz));
+                        Heights[i] = MathF.Min(limit, Heights[i] + share * weight);
+                    }
                 }
             }
 
@@ -145,15 +151,38 @@ namespace Offroad.Core
             };
         }
 
+        /// <summary>The cells of a row that can lie under the tyre or its banks, and one more on each side: the exact question is asked for each cell.</summary>
+        private (int From, int To) Row(CellRange box, float x, float dz, float hx, float hz, float along, float across)
+        {
+            float from = box.MinX, to = box.MaxX;
+            Narrow(ref from, ref to, dz * hz, hx, along, x);
+            Narrow(ref from, ref to, -dz * hx, hz, across, x);
+            return ((int)from, (int)to);
+        }
+
+        /// <summary>Keeps the cells where <paramref name="offset"/> and dx times <paramref name="slope"/> come to no more than <paramref name="most"/>, either way.</summary>
+        private void Narrow(ref float from, ref float to, float offset, float slope, float most, float x)
+        {
+            if (MathF.Abs(slope) < 0.01f) return;
+            float a = (-most - offset) / slope, b = (most - offset) / slope;
+            if (a > b) (a, b) = (b, a);
+            from = MathF.Max(from, MathF.Floor((x + a) / Cell) - 1f);
+            to = MathF.Min(to, MathF.Ceiling((x + b) / Cell) + 1f);
+        }
+
         private void Slump(CellRange box)
         {
             float step = MaxSlope * Cell;
+            float[] heights = Heights;
             for (int gz = box.MinZ; gz <= box.MaxZ; gz++)
-            for (int gx = box.MinX; gx <= box.MaxX; gx++)
             {
-                int i = gz * CountX + gx;
-                if (gx < box.MaxX) Settle(i, i + 1, step);
-                if (gz < box.MaxZ) Settle(i, i + CountX, step);
+                int i = gz * CountX + box.MinX;
+                for (int gx = box.MinX; gx <= box.MaxX; gx++, i++)
+                {
+                    // Nearly every cell lies still: asked here and not in a call for each.
+                    if (gx < box.MaxX && MathF.Abs(heights[i] - heights[i + 1]) > step) Settle(i, i + 1, step);
+                    if (gz < box.MaxZ && MathF.Abs(heights[i] - heights[i + CountX]) > step) Settle(i, i + CountX, step);
+                }
             }
         }
 

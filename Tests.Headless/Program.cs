@@ -575,6 +575,7 @@ internal static partial class Program
         TruckSinkTests.Run(Check);
         SoilDriveTests.Run(Check);
         GroundUnderWheelTests.Run(Check);
+        RutBitsTests.Run(Check);
         TrailerRockerTests.Run(Check);
         WeightTests.Run(Check);
         WayTests.Run(Check, new Jobs(Land.Create(On.List), Cargos, Works));
