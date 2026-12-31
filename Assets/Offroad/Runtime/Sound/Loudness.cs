@@ -8,11 +8,12 @@ namespace Offroad
         /// <summary>Low is 8 dB less, a little more than half as loud for the ear. By judgement.</summary>
         private static readonly float[] Steps = { 0f, 0.4f, 1f };
 
-        public static float Whole => Steps[Options.Get(Option.SoundWhole)];
+        // Part of each voice and not Unity's volume for everything: that one belongs to the whole application, and a voice that is off need not be worked out.
+        private static float Whole => Steps[Options.Get(Option.SoundWhole)];
         /// <summary>Engine, gears, tyres, winch and trailer.</summary>
-        public static float Truck => Steps[Options.Get(Option.SoundTruck)];
+        public static float Truck => Whole * Steps[Options.Get(Option.SoundTruck)];
         /// <summary>Wind, forest and rain.</summary>
-        public static float Around => Steps[Options.Get(Option.SoundAround)];
-        public static float Buttons => Steps[Options.Get(Option.SoundButtons)];
+        public static float Around => Whole * Steps[Options.Get(Option.SoundAround)];
+        public static float Buttons => Whole * Steps[Options.Get(Option.SoundButtons)];
     }
 }

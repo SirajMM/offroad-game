@@ -65,7 +65,6 @@ namespace Offroad
 
         private void OnEnable() => AudioSettings.OnAudioConfigurationChanged += Anew;
         private void OnDisable() => AudioSettings.OnAudioConfigurationChanged -= Anew;
-        private void OnDestroy() => AudioListener.volume = 1f; // it belongs to Unity and outlives this place
 
         /// <summary>A source whose sound is worked out while it plays, at a place in the world.</summary>
         internal static void Prepare(AudioSource source, string name)
@@ -113,7 +112,6 @@ namespace Offroad
         {
             _runs = Time.timeScale == 1f;
             _gain = volume * Loudness.Truck;
-            AudioListener.volume = Loudness.Whole;
             if (Time.time < _look) return;
             _look = Time.time + 0.1f; // one of eight directions each time, a few heights of the land
             Surroundings now = default;

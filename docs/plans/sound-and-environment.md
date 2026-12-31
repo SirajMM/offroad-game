@@ -293,7 +293,7 @@ rocks fit and the loose stones are settled.
 
 | Line | Does | Usual |
 |---|---|---|
-| All sound | Everything the game makes, by `AudioListener.volume` | Full |
+| All sound | Everything the game makes, as a factor in each voice. Not by `AudioListener.volume`: at 0 there was still something in what the test reads 3 s later, and a voice that is off need not be worked out | Full |
 | Truck | Engine, gears, tyres, winch, trailer | Full |
 | Surroundings | Wind, forest, rain | Full |
 | Buttons | A tick of 30 ms in menus, worked out in code | **Off:** until now there was none |
