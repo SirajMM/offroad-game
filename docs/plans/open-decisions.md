@@ -17,7 +17,7 @@ stand. They are in the order of what they hold up: the first ones first. A decis
 | 29 to 38 | [Picture and interface](#picture-and-interface) | What players see | By eye, on the phone |
 | 39 to 41 | [Sound](#sound) | Sound in releases | By ear, on the phone |
 | 42 to 47 | [Release and phones](#release-and-phones) | The first real release | App ID early: it can never be changed |
-| 48 to 58 | [New on 31 December](#new-on-31-december) | Soils, recovery, two faults of today's game | 48, 51 and 56 are quick |
+| 48 to 59 | [New on 31 December](#new-on-31-december) | Soils, recovery, two faults of today's game | 48, 51 and 56 are quick |
 
 ## First
 
@@ -307,3 +307,9 @@ As built it uses what the phone has for buttons and needs no permission. Own str
 
 With the [rear axles as a pair](rear-axles.md), on trial, one of them hangs once they stand 18 cm apart in height with a load. Makers give 38 to 43 cm for real pairs; how they measure it is not said. *Leave it:* today's springs and travel. *Longer droop for the pair:* nearer to real trucks in deep
 cross ruts, but new values that need a source, and another travel than the one the player sets. **Recommended:** leave it for the trial, and decide together with the choice of the axles (5 to 13). [What the pair brings](rear-axles.md#in-the-game).
+
+### 59. Out of deep mud with today's wheels
+
+Where deep mud ends and wet earth begins, the wheels of the game are put 13 to 17 cm higher from one step to the next, because the limit of the new ground counts at once. A rear wheel then carries 74 to 96 kN for a step, about five times its share; on hard ground it climbs out over about its own radius, as it should.
+The tyres on trial do that everywhere since 31 December. *Today's wheels too:* the truck comes out of the mud holes of the Forest Track more softly, but it is a change of the driving, and the scripted drive may get another checksum. *Leave it.* **Recommended:** yes, together with the next change of the driving
+(5 or 6), so that the figures change once. [Where it was found](tyre-contact.md#hits-that-no-ground-gave).

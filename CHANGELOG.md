@@ -6,6 +6,10 @@ Newest first. Tags in brackets.
 
 - **A drive recorded on a phone is held against the limits by a script:** frame rate, graphics chip, main thread, physics step, worst frame, memory and its growth, heat, and the last five minutes against the first. Each is kept, broken or not
   measured ([how](docs/testing.md#the-session-for-picture-and-heat)). Tried on two drives of 30 December; the drive of 20 minutes without a cable has not been done yet.
+- **Fixed, on trial: tyres that give way are no longer thrown out of deep mud,** and no longer pushed aside by the drop beside a rock. A rear wheel was pressed with up to 209 kN for a few steps, where its share is 20. Today's wheels are the same to the bit; for them [it is a question](docs/plans/open-decisions.md#59-out-of-deep-mud-with-todays-wheels).
+  [What it was](docs/plans/tyre-contact.md#hits-that-no-ground-gave).
+- **Tipping on solid axles, on trial, is worked out properly:** with axles that do not lean with the body and tyres that give. On a slope to the side these tyres now meet the ground where it is. [Figures](docs/results/2026-12-31-computer-weight-and-tipping.md#on-solid-axles).
+- **Setting the truck down takes less time with the wheels on trial.** [Figures](docs/plans/rear-axles.md#setting-it-down).
 - **The two rear axles share their load, on trial and switched off:** Settings, "Rear axles as a pair", only together with the solid axles. Over a bump both carry alike, and over logs and humps wheels are in the air for less time, except with the heaviest load. No road is driven faster. Setting the truck down
   takes longer than it should. [Sources, figures and what is open](docs/plans/rear-axles.md).
 - **Fixed, on trial: with the hardest setup an empty truck trembled while it stood,** on solid axles by 1 to 2 mm and on tyres that give way by 3. Both stand still now. Today's wheels were not concerned.

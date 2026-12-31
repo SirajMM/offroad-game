@@ -52,6 +52,7 @@ namespace Offroad
             _under = new WheelGround();
             _stop = new float[_given.Length];
             _wall = new Vector3[_given.Length];
+            _felt = new (float, float)[_given.Length];
             _ratedFor = -1f;
             MakeBeams();
         }
@@ -62,6 +63,11 @@ namespace Offroad
 
         private void GatherUnder(Vector3 hub, float more, float sink)
             => _under.Gather(hub, Mathf.Sqrt(tyre.Radius * tyre.Radius + 0.25f * tyre.Width * tyre.Width) + more, hub.y + more + sink, groundMask, _body);
+
+        /// <summary>For tests: how much of the tyre each wheel had pressed in when it last felt the ground, m³, and how fast that closed, m/s. Only with these tyres.</summary>
+        public (float Volume, float Closing) Felt(int i) => _given == null ? default : _felt[i];
+        public Vector3 Hub(int i) => HubAt(i, _compression[i]);
+        private (float Volume, float Closing)[] _felt;
 
         /// <summary>First half of a step: the wheel moves on, feels the ground and presses its spring.</summary>
         private void ProbeGiving(int i, float sprungMass, float dt)
@@ -94,7 +100,9 @@ namespace Offroad
             TyreTouch touch = _contact.Find(new WheelGround.Heights(_under), pose);
             float across = Vector3.Dot(velocity, side);
             _wall[i] = side * carries * (TyreGive.Side(touch.WallLeft, -across) - TyreGive.Side(touch.WallRight, across));
-            float push = carries * TyreGive.Push(_treadRate, touch.Volume, touch.SlopeLong * Vector3.Dot(velocity, along) + touch.SlopeLat * across - velocity.y);
+            float closing = touch.SlopeLong * Vector3.Dot(velocity, along) + touch.SlopeLat * across - velocity.y;
+            _felt[i] = (touch.Volume, closing);
+            float push = carries * TyreGive.Push(_treadRate, touch.Volume, closing);
             if (push <= 0f) return;
 
             Vector3 normal = Vector3.up - along * touch.SlopeLong - side * touch.SlopeLat;
@@ -104,7 +112,9 @@ namespace Offroad
             w.Load = push * steep;
             // On the tread, which leans with the wheel: straight below the hub would hold up a truck that has long lost its balance.
             Vector3 down = -Vector3.ProjectOnPlane(normal, axle).normalized;
-            Vector3 point = hub + axle * touch.Across + down * (tyre.Radius - Mathf.Clamp(touch.Lift, 0f, 0.5f * tyre.Radius)) + up * w.Sink;
+            // How far it is pressed in is measured straight up. Along a wheel that leans with a slope that is less, and the ground is further from the hub.
+            float pressed = touch.Lift / Mathf.Max(0.5f, Mathf.Cos(pose.Tilt) + touch.SlopeLat * Mathf.Sin(pose.Tilt));
+            Vector3 point = hub + axle * touch.Across + down * (tyre.Radius - Mathf.Clamp(pressed, 0f, 0.5f * tyre.Radius)) + up * w.Sink;
             _under.Height(point.x, point.z, out int thing);
             SurfaceZone zone = thing < 0 ? null : _under.ZoneOf(thing);
             Vector3 forward = Vector3.ProjectOnPlane(heading, normal).normalized;
@@ -259,20 +269,7 @@ namespace Offroad
                 }
                 return ground - Mathf.Max(0f, SuspensionModel.Force(suspension, sprungMass, compression, 0f) + bar) - weight;
             }
-            float low = 0f, high = most, atLow = Left(low);
-            if (atLow <= 0f) return low;
-            float atHigh = Left(high);
-            if (atHigh >= 0f) return high;
-            // Regula falsi, with the side that stays halved, so that it does not creep.
-            int kept = 0;
-            for (int n = 0; n < 40; n++)
-            {
-                float next = (low * atHigh - high * atLow) / (atHigh - atLow), at = Left(next);
-                if (Mathf.Abs(at) < 0.5f || high - low < 1e-6f) return next;
-                if (at > 0f) { (low, atLow) = (next, at); if (kept == 1) atHigh *= 0.5f; kept = 1; }
-                else { (high, atHigh) = (next, at); if (kept == -1) atLow *= 0.5f; kept = -1; }
-            }
-            return 0.5f * (low + high);
+            return Falling.Root(Left, 0f, most, 0.5f, _compression[i], 0.002f); // from where it was: setting down asks again after every little move
         }
     }
 }
