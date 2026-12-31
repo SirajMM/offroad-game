@@ -56,10 +56,13 @@ namespace Offroad
         {
             string list = "";
             void Built(Scene scene, LoadSceneMode mode) => list = SceneCheck.Write(scene, out string _, out int _);
+            NewInterface.OpensItself = false; // without a loading page all of it is there at once, and nothing has moved yet
             SceneManager.sceneLoaded += Built;
             yield return Load();
             SceneManager.sceneLoaded -= Built;
+            NewInterface.OpensItself = true;
             found[0] = list;
+            yield return Load();
             yield return Use(_width, _height, _edge);
             yield return Tap(Texts.NewGame);
             Stand(0f, 55f);

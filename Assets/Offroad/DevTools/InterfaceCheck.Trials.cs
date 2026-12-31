@@ -98,7 +98,9 @@ namespace Offroad
             // A job on the usual map with its cargo on the trailer.
             yield return Tap(Button(Texts.Continue) != null ? Texts.Continue : Texts.NewGame);
             yield return Drive(1f);
-            Work.Resume(All.First(j => j.Cargo.Mass < Find<TrailerUse>().Trailer.spec.MostLoad), true, 1f, 0f, 0, true);
+            Job job = All.First(j => j.Cargo.Mass < Find<TrailerUse>().Trailer.spec.MostLoad);
+            Work.Take(job); // empties the bed
+            Work.Resume(job, true, 1f, 0f, 0, true);
             yield return Drive(0.5f);
             Report("the cargo lies on the trailer of the usual map", Work.OnTrailer, "");
             yield return Tap("Pause");
