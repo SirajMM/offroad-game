@@ -203,7 +203,13 @@ namespace Offroad
         /// <summary>Mud keeps ruts, so the next one would drive in those of the last. Every patch is laid anew in its place.</summary>
         private static IEnumerator Smooth()
         {
-            foreach (TruckController truck in Trucks.Values) if (truck.gameObject.activeSelf) truck.MoveTo(new Vector3(-60f, 0.3f, -20f), 0f); // it may stand in mud, and would press the first rut
+            TruckController last = Trucks.Values.FirstOrDefault(t => t.gameObject.activeSelf);
+            if (last != null)
+            {
+                last.MoveTo(new Vector3(-60f, 0.3f, -20f), 0f); // it may stand in mud, and would press the first rut
+                last.SteerInput = 0f;
+                for (int i = 0; i < 100; i++) { last.Input = new DriverInput { Handbrake = true }; yield return Next; }
+            }
             foreach (MudField old in Object.FindObjectsByType<MudField>(FindObjectsSortMode.None))
             {
                 Vector3 size = old.GetComponent<BoxCollider>().size;
@@ -224,6 +230,10 @@ namespace Offroad
             Transform t = truck.transform;
             truck.SteerInput = 0f;
             for (int i = 0; i < 400; i++) { truck.Input = new DriverInput { Handbrake = true }; yield return Next; }
+
+            Vector3 off = t.position - way.At(6f);
+            off.y = 0f;
+            if (off.magnitude > 1.5f) _check.Report($"{way.Name}: {with.Name} stands at the start", false, $"{off.magnitude:0.0} m away");
 
             // The driver of the routes in DriveCheck, for everybody: aims ahead, slower in bends, all-wheel drive, and low range with the lock as soon as the truck falls behind.
             float along = 6f, stuck = 0f, travel = 0f, tread = 0f, ground = 0f, lately = 0f, latelyAt = 6f;
