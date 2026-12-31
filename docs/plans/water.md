@@ -56,7 +56,41 @@ With the air intake under water the engine stops; dried it runs again. With the 
 
 Test `ford`, 30 December 2026, on a computer: the picture and the ground agree within 11 cm at 2,221 places (the mesh has a point each metre). The truck gets through at about 16 km/h with
 its load; the water lifts up to 1,311 kg. Waves 6 m and more from it are up to 15 cm high. **With and without the picture the drive is the same to the bit,** 3,041 of 3,041 steps.
-One step of the waves takes 1.2 ms in the editor, 25 times a second. **That is a lot for a phone** and is not measured there; it should become a job with Burst or go to the graphics chip.
+What the waves cost, and where they should be worked out one day, stands [below](#what-the-waves-cost).
+
+## What the waves cost
+
+31 December 2026. 25 steps a second, on a square of 128 by 128 cells. **Measured on a computer, not on a phone.**
+
+**What was wasted**
+
+- **Smooth water cost as much as waves:** every cell was worked out, whether anything had ever moved or not.
+- **It never came to rest.** The outermost ring of cells was not worked out, but the square moves on with the truck, and what lay in that ring stayed there for good and threw waves back. Four minutes after a truck had left, water still stood up to 2 cm high in that ring and moved beside it; without the ring everything is still after a minute.
+- **Numbers too small to be normal.** What was left ran down towards 0 without reaching it, and the processor of the computer needs much longer for such numbers: a step in "smooth" water took up to 450 µs, one in the wake of a truck 190.
+- **A third of the cells matters** at 16 km/h: elsewhere the water is moved by less than 0.01 mm. At 4 km/h the waves run ahead of the truck, and it is nearly three quarters.
+- **A standing truck** gave its water back and took it again in every step, and the same picture was sent to the graphics chip 25 times a second.
+
+**What was done,** all inside Core and the picture of the water, without a package: the outermost ring is always smooth; each row is worked out from its first to its last cell that moves by 0.01 mm or more; a part that keeps its place makes no
+wave; smooth water is neither worked out nor sent; cells beside each other share what they read.
+
+| Without the game, .NET 10, µs a step | Before | Now |
+|---|---|---|
+| Nothing ever moved | 118 | 0 |
+| In the wake at 16 km/h | 192 | 33 |
+| At 4 km/h | 112 | 54 to 59 |
+| Four minutes after the truck has left | 113 to 452 | 0 |
+
+| In the editor, test `ford`, µs | Before | Now |
+|---|---|---|
+| Standing on the bank: a step of the waves, their picture | 1,359, 388 | 6, not sent |
+| The whole drive: a step of the waves, mean of 759 | 1,346 | 140 |
+| Their picture, each time it is sent | 384, 748 times | 172, 484 times |
+| After the drive, once the water is smooth | 1,354, 380 | 0, not sent |
+
+**The waves look the same.** In made-up drives at 16, 4 and 0.5 km/h and standing, 150 pictures each, no byte of the picture is off by more than one step of 255 where the shader shows them, and one step off are at most 0.6 % of all bytes. At the very edge, which
+the shader leaves out, up to seven steps: there the old waves were wrong. A test holds the new way against every cell of the square worked out in the simplest way: 0.4 mm apart at most.
+
+**Where it should go if a phone still finds it dear** is compared in [decision 57](../architecture-decisions.md#57-the-waves-stay-on-the-processor-for-now-the-graphics-chip-comes-next): the graphics chip, not a job with Burst. Nothing of that is built.
 
 ## What is known to be wrong
 

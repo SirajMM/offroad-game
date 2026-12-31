@@ -556,3 +556,28 @@ step means. Nothing of it knows the simulation.
 to be asked anyway. A rule inside `PhoneQuality`: it could not be tested with made-up afternoons.
 
 **Price.** Two questions to Android in 21 s, only while the setting is on. The values are Android's or judgement; none is measured. On iOS nobody answers yet, so nothing changes there.
+
+## 57. The waves stay on the processor for now; the graphics chip comes next
+
+31 December 2026. **Proposed.** There is no water in the game, only in tests. [What was measured](plans/water.md#what-the-waves-cost): while the water moves about 0.2 ms a step and 0.2 ms for its picture, on a computer in the editor; nothing while it is smooth.
+Compared on paper, for Unity 6000.0, URP 17.0.4 and Burst 1.8.30, which are in the project. What the pages do not say is marked.
+
+| | A job with Burst | A compute shader |
+|---|---|---|
+| What it takes away | The step from the main thread. Shaping the picture can go into the job too, because the numbers of a texture [can be written directly](https://docs.unity.com/en-us/engine/6000.0/script-reference/unityengine/texture2d/getrawtexturedata). Sending it, `Apply`, stays | The step, the picture and sending it. What is left is to say where the parts of the truck push |
+| Does it fit the task | Yes: plain numbers. But [no classes, and no arrays of C#](https://docs.unity3d.com/Packages/com.unity.burst@1.8/manual/csharp-type-support.html) other than fixed tables: `Ripples` would be written anew with containers of Unity | Yes: each cell by itself, from its neighbours. **Nothing has to be read back,** because only the picture uses the waves. [Reading back takes some pictures](https://docs.unity.com/en-us/engine/6000.0/script-reference/unityengine/rendering/asyncgpureadback), so the day waves shall rock a truck this way is closed |
+| Border of Core | Containers and Burst are Unity's. Either Core may use them, or the waves leave Core. **The owner's decision** | The waves leave Core for a shader. The version in Core stays as what it is tested against, and for phones without compute shaders |
+| Phones | Everywhere. [Processors of 64 bits](https://docs.unity3d.com/Packages/com.unity.burst@1.8/manual/building-projects.html), which is what this project builds for | [Android with Vulkan or OpenGL ES 3.1, iOS with Metal](https://docs.unity.com/en-us/engine/6000.0/manual/materials-and-shaders/shaders/writing-custom/class-compute-shader/introduction). Has to be asked with `SystemInfo.supportsComputeShaders`. The game still allows Android 6, where a phone may have less |
+| Traps | **Building:** the same page says that Android projects built with the editor on Linux cannot use Burst. Apps built here on Linux do hold a library of Burst for 64 bits, with URP's jobs in it, so it works, but Unity does not promise it | [Only four buffers are sure on OpenGL ES 3.1](https://docs.unity.com/en-us/engine/6000.0/manual/materials-and-shaders/shaders/writing-custom/class-compute-shader/crossplatform), and a texture that is read and written has to have exactly the format its type stands for. Two textures by turns, or two buffers, avoid both |
+| Tests | Without Unity only the plain version | Only with a graphics chip; compared with the version in Core, which needs reading back in the test |
+| Heat | A little work on another core | 16,384 cells are about 1.4 % of the pixels of one picture at 1600 x 738, 25 times a second. Worked out, **not measured** |
+
+**Chosen.**
+
+1. **Now: neither.** The plain version in Core has lost most of its cost, rests with the water, and needs no package and no new border.
+2. **When a map gets water: measure it on a phone first,** with `ford`. The limit is judgement: together no more than 0.3 ms in a picture in which a step falls.
+3. **Above that: the compute shader.** The waves are only seen, so they belong where they are drawn, and it is the only way that also ends sending a picture 25 times a second. The version in Core stays for phones that cannot.
+4. **Burst is left aside here.** It would save the smaller part, asks for a new border of Core, and rests on something Unity's page excludes for this computer. For the mud, whose numbers the wheels need in the same step, it is still
+   [the better fit](plans/step-cost.md#for-the-owner-what-more-would-bring-and-what-it-would-cost).
+
+**Left aside too.** Fewer cells or fewer steps: coarser waves, a poorer picture. A thread of our own for the plain version: it would hide the cost from the picture and not from the battery; possible any time, without a package.

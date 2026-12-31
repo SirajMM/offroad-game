@@ -366,7 +366,7 @@ MB, **measured in the editor on a computer, 31 December 2026**, the fullest of t
 | Kind | Usual map | Large map | Limit, computer | Limit, flagship phone |
 |---|---|---|---|---|
 | Squares of ground | 16.2 | 1.8 | 25 | 25 |
-| Heights, roads, picture of the map | 3.0 | 16.8 | 25 | 10 |
+| Heights, roads, picture of the map | 2.2 | 12.7 | 25 | 10 |
 | Textures of the ground | 32.2 | 20.0 | 50 | 90 |
 | Trees, rocks, plants | 44.2 | 15.8 | 65 | 120 |
 | Places | 22.9 | 2.0 | 35 | 60 |

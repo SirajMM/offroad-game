@@ -4,6 +4,7 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **Waves on water, in tests only, cost a tenth of what they did,** and nothing once the water is smooth. They look the same. Fixed on the way: waves that reached the edge of their square never ended. [Figures](docs/plans/water.md#what-the-waves-cost).
 - **On trial: ruts on the routes make no garbage any more,** on fresh ground neither, and a step that puts old ruts away takes a third of the time. Saved ruts are the same to the byte and load as before.
   [Figures](docs/plans/route-ruts.md#no-garbage-while-driving).
 - **The land takes less memory:** 4.2 MB less on the large map on trial and 0.9 MB less on the usual one. Heights and grounds are the same to the bit, and finding the ground under the wheels is a little cheaper.
