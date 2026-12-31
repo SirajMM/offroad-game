@@ -112,7 +112,9 @@ namespace Offroad
             w.Load = push * steep;
             // On the tread, which leans with the wheel: straight below the hub would hold up a truck that has long lost its balance.
             Vector3 down = -Vector3.ProjectOnPlane(normal, axle).normalized;
-            Vector3 point = hub + axle * touch.Across + down * (tyre.Radius - Mathf.Clamp(touch.Lift, 0f, 0.5f * tyre.Radius)) + up * w.Sink;
+            // How far it is pressed in is measured straight up. Along a wheel that leans with a slope that is less, and the ground is further from the hub.
+            float pressed = touch.Lift / Mathf.Max(0.5f, Mathf.Cos(pose.Tilt) + touch.SlopeLat * Mathf.Sin(pose.Tilt));
+            Vector3 point = hub + axle * touch.Across + down * (tyre.Radius - Mathf.Clamp(pressed, 0f, 0.5f * tyre.Radius)) + up * w.Sink;
             _under.Height(point.x, point.z, out int thing);
             SurfaceZone zone = thing < 0 ? null : _under.ZoneOf(thing);
             Vector3 forward = Vector3.ProjectOnPlane(heading, normal).normalized;
