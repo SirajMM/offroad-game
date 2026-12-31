@@ -35,12 +35,14 @@ namespace Offroad
                     UnityEngine.Object.FindFirstObjectByType<TruckInput>().enabled = false;
                     driver = truck.gameObject.AddComponent<TraceDriver>();
                     if (CheckMode.Breaking) truck.gameObject.AddComponent<Mender>();
+                    if (CheckMode.Fuelled) truck.gameObject.AddComponent<Filler>();
                 }
                 SceneManager.sceneLoaded += Loaded;
                 yield return SceneManager.LoadSceneAsync(SceneManager.GetActiveScene().buildIndex);
                 SceneManager.sceneLoaded -= Loaded;
                 while (!driver.Done) yield return null;
                 if (CheckMode.Breaking) check.Report("it could break all the way, and was mended before each step", driver.GetComponent<Mender>().Mended > 0, driver.GetComponent<TruckController>().Damage?.InWords());
+                if (CheckMode.Fuelled) check.Report("it burned fuel, and was filled up before each step", driver.GetComponent<Filler>().Filled > 0.05f, $"{driver.GetComponent<Filler>().Filled * 1000f:0} ml");
                 string trace = driver.Text.ToString();
                 if (n == 0)
                 {
@@ -158,6 +160,24 @@ namespace Offroad
             if (_truck.Damage == null || _truck.Damage.Harm.Whole) return;
             Mended++;
             _truck.Damage.Repair();
+        }
+    }
+
+    /// <summary>Fills the tank before every step: the truck then weighs what it always did, and all that feels the fuel may change no bit.</summary>
+    [DefaultExecutionOrder(-5)]
+    internal class Filler : MonoBehaviour
+    {
+        /// <summary>Litres.</summary>
+        public float Filled { get; private set; }
+        private TruckController _truck;
+
+        private void Awake() => _truck = GetComponent<TruckController>();
+
+        private void FixedUpdate()
+        {
+            if (_truck.Fuel == null) return;
+            Filled += _truck.Fuel.Used;
+            _truck.Fuel.Used = 0f;
         }
     }
 
