@@ -2,6 +2,7 @@
 using System.Collections;
 using System.IO;
 using System.Linq;
+using Offroad.Trial;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
@@ -26,10 +27,13 @@ namespace Offroad
         {
             Object.DontDestroyOnLoad(check.gameObject);
             check.Report("this build has what is on trial", NewInterface.CanChange, "");
+            TyreTrial.Wanted = RouteRuts.Wanted = true; // off in the other parts
             var white = new float[1];
             int[] usual = Looks.Select(Options.Get).ToArray(); // the tests begin with the settings of a new player
             yield return Look(null, usual, folder, white);
             float all = white[0];
+            GroundLook ground = Object.FindFirstObjectByType<GroundLook>();
+            check.Report("the new truck, the new ground and the night are there", Object.FindFirstObjectByType<TruckRig>() != null && ground != null && ground.Shown != GroundPart.None && Shader.GetGlobalVector("_LampWay").w > 0f, "");
             if (all > Most) // what is it? Only asked when there is something to ask
                 foreach (Option one in Looks)
                 {
