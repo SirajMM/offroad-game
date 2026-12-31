@@ -29,16 +29,20 @@
 
 ## Measured in Unity
 
-Test `water`, 30 December 2026, on a computer, truck without load, 9,500 kg:
+Test `water`, 31 December 2026, on a computer, truck without load, 9,500 kg. In brackets as it was the day before, without wake and water that goes along:
 
 | | Measured | Worked out |
 |---|---|---|
 | Still water of 0.76 m and of 1.20 m | Lifts 1,572 and 2,887 kg off the wheels | The same as the weight of the water pushed away |
-| Rolling out from 6.2 m/s in 0.76 m | Loses 2.46 m/s in the first second, on land 0.24 | 2.34 by water, 0.24 by the ground |
-| Full throttle, after 12 s | 51 km/h on land, 17 km/h in 0.76 m, 15 km/h in 1.20 m | |
-| A stream from the side, 1.2 m deep, brakes on | 1 m/s (4.6 kN) does not move it; 5 m/s (23 kN) carries it 14 m away in 10 s | |
+| Rolling out from 6.6 m/s in 0.76 m | Loses 1.72 m/s in the first second (2.46 from 6.2 m/s), on land 0.24 | 1.57 by water, 0.24 by the ground |
+| Held back in 0.76 m at 4.8 m/s | 11.7 kN | 21.4 kN if each part stood alone |
+| Full throttle, after 12 s | 51 km/h on land, 22 (17) km/h in 0.76 m, 17 (15) km/h in 1.20 m | |
+| A stream from the side, 1.2 m deep, brakes on | 1 m/s, 3.0 (4.6) kN, does not move it; 5 m/s, 23 kN, carries it 12 (14) m away in 10 s | |
+| Standing in 1.9 m | Lifted 4,295 kg, after 100 s 3,777: the cab is full to the level outside, a quarter of it | |
+| Set down in water from full speed | No faster than on land | |
+| A step of the water, in the editor | 8 µs in 1.2 m; without any water on the map it ends at once | |
 
-With the air intake under water the engine stops; dried it runs again.
+With the air intake under water the engine stops; dried it runs again. With the raised intake it runs on in 1.9 m, at 12 km/h. With damage on trial the drowned engine was 53 % broken.
 
 ## How it looks
 
@@ -60,6 +64,13 @@ One step of the waves takes 1.2 ms in the editor, 25 times a second. **That is a
 - Nothing for waves and for the water the truck pushes ahead of itself, and no blow when it drives into deep water.
 - Only the cab fills. What has run in counts at the middle of the cab and does not slosh.
 - The ground under water keeps its grip.
+
+## What real water in the game still needs
+
+- `TruckInWater`, and `TrailerInWater` for a trailer, on the vehicles of a map that has water. Today only tests put them there.
+- A saved game that knows a drowned engine and how full the cab is. Otherwise a restart dries the truck.
+- Grip under water: the wheels ask only for the ground. Wet stones and a muddy bed need values of their own, with a source.
+- Ruts and mud under water, and loose cargo that floats.
 
 ## What comes next
 
