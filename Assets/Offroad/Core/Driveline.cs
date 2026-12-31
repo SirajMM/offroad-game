@@ -105,6 +105,9 @@ namespace Offroad.Core
         /// <summary>30 % in front, published for a 6x6 of this class.</summary>
         public const float UsualFrontShare = 0.30f;
 
+        /// <summary>What a line in the settings of development builds chooses: 1 plates in every axle and the transfer case of today, 2 torque sensing and a middle differential. Else null, today's.</summary>
+        public static DrivelineSpec OnTrial(int choice, int axles) => choice == 1 ? Of(UsualPlates, axles) : choice == 2 ? Of(UsualSensing, axles, new DifferentialSpec()) : null;
+
         /// <summary>The same kind in every axle and between the rear ones.</summary>
         public static DrivelineSpec Of(DifferentialSpec kind, int axles, DifferentialSpec middle = null)
         {
