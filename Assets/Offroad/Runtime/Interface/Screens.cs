@@ -80,6 +80,7 @@ namespace Offroad
         public SetupPage SetupPage => _setupPage;
         public ReceiptPage ReceiptPage => _receiptPage;
         public GaragePage GaragePage => _garagePage;
+        public SettingsPage SettingsPage => _settings;
         public TopLine Top => _top;
 
         private void Start()

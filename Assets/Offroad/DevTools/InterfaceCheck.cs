@@ -167,6 +167,8 @@ namespace Offroad
         {
             Press press = Button(name);
             if (press == null) { _check.Report("there is a button " + name, false, ""); yield break; }
+            if (_screens != null && _screens.Now == Shown.Settings) // a line or a group further down
+                foreach (ScrollList list in new[] { _screens.SettingsPage.List, _screens.SettingsPage.Names }) if (press.transform.IsChildOf(list.View)) yield return Reach(list, press.Rect);
             yield return Tap(press.Rect);
         }
 

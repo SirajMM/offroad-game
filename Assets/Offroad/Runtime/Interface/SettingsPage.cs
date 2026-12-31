@@ -30,6 +30,7 @@ namespace Offroad
         private readonly TMP_Text _title;
         private readonly Entry[] _tabs = new Entry[Groups.Length];
         private readonly List<Row> _rows = new List<Row>();
+        private readonly ScrollList _list, _names;
         private int _group;
 
         public event Action Back;
@@ -39,6 +40,9 @@ namespace Offroad
         public Func<Option, string> Figure;
         /// <summary>In the editor and development builds only.</summary>
         public event Action OldInterface;
+        /// <summary>For the tests.</summary>
+        public ScrollList List => _list;
+        public ScrollList Names => _names;
 
         public SettingsPage(ScreenArea screen) : base(screen, "Settings", 40)
         {
@@ -50,13 +54,15 @@ namespace Offroad
             _back.Marks(_arrow);
             _back.Pressed += () => Back?.Invoke();
             _title = Ui.Head(Inside, Texts.Settings, Look.Title, Look.Text);
+            _names = new ScrollList(Inside, "Groups");
             for (int i = 0; i < Groups.Length; i++)
             {
                 int group = i;
-                _tabs[i] = new Entry(Inside, Signs[i], Groups[i], false);
+                _tabs[i] = new Entry(_names.Inside, Signs[i], Groups[i], false);
                 _tabs[i].Press.Pressed += () => Turn(group);
             }
-            _mark = Ui.Draw(Inside, Shape.Fill, Look.Signal, "Mark");
+            _mark = Ui.Draw(_names.Inside, Shape.Fill, Look.Signal, "Mark");
+            _list = new ScrollList(Inside, "Rows");
             Add(0, Option.SteerBySlider, Texts.Steering, Texts.SteeringNote, Texts.SteeringChoices);
             Add(0, Option.LeftHanded, Texts.Hand, Texts.HandNote, Texts.HandChoices);
             Add(0, Option.ControlSize, Texts.Size, Texts.SizeNote, Texts.SizeChoices);
@@ -90,14 +96,14 @@ namespace Offroad
         private void Add(int group, Option option, string name, string note, string[] choices, bool ofInterface = false)
         {
             var row = new Row { Group = group, Option = option, Interface = ofInterface, Usual = note, Choices = new Press[choices.Length], Words = new TMP_Text[choices.Length] };
-            row.Name = Ui.Write(Inside, name, 16f, Look.Text);
-            row.Note = Ui.Write(Inside, note, Look.Small, Look.Quiet, TextAlignmentOptions.TopLeft);
+            row.Name = Ui.Write(_list.Inside, name, 16f, Look.Text);
+            row.Note = Ui.Write(_list.Inside, note, Look.Small, Look.Quiet, TextAlignmentOptions.TopLeft);
             row.Note.textWrappingMode = TextWrappingModes.Normal;
-            row.Line = Ui.Draw(Inside, Shape.Fill, Look.Border, "Line");
+            row.Line = Ui.Draw(_list.Inside, Shape.Fill, Look.Border, "Line");
             for (int i = 0; i < choices.Length; i++)
             {
                 int choice = i;
-                Press press = Press.Make(Inside, name + " " + choices[i], PressLook.Plate);
+                Press press = Press.Make(_list.Inside, name + " " + choices[i], PressLook.Plate);
                 row.Choices[i] = press;
                 row.Words[i] = Ui.Head(press.transform, choices[i], 13f, Look.Text, TextAlignmentOptions.Capline);
                 press.Marks(row.Words[i]);
@@ -111,6 +117,7 @@ namespace Offroad
             _group = group;
             foreach (Row row in _rows) row.Note.text = Figure?.Invoke(row.Option) ?? row.Usual;
             Arrange();
+            _list.MoveTo(0f);
         }
 
         private void Choose(Row row, int choice)
@@ -130,20 +137,25 @@ namespace Offroad
             _title.fontSize = Look.Title;
             Ui.At(_title, edge + 62f, y, 300f, 48f);
             y += 68f;
-            float top = y;
+            float top = y, room = high - top - 8f;
+            y = 0f;
             for (int i = 0; i < _tabs.Length; i++)
             {
                 _tabs[i].Press.Lit = i == _group;
-                float next = _tabs[i].Arrange(edge, y, side, text * 0.92f);
-                if (i == _group) Ui.At(_mark, edge, y, 3f, next - y);
+                float next = _tabs[i].Arrange(0f, y, side, text * 0.92f);
+                if (i == _group) Ui.At(_mark, 0f, y, 3f, next - y);
                 y = next + 4f;
             }
+            _names.Arrange(edge, top, side + ScrollList.Side, room, y - 4f);
             float x = edge + side + 24f, right = width - edge, one = Mathf.Min(96f * Mathf.Lerp(1f, text, 0.7f), (right - x) * 0.6f / 3f);
             Ui.At(_side, x - 12f, top, 1f, high - top - edge);
             int rows = 0;
             foreach (Row row in _rows) if (row.Group == _group) rows++;
-            float each = Mathf.Min(88f, (high - top - 8f) / rows);
-            y = top;
+            // Up to five lines share the height of the page. More of them have to be moved, and the last one in sight is cut, which says so.
+            float each = Mathf.Min(88f, room / (rows <= 5 ? rows : Mathf.Min(rows, Mathf.Max(4.6f, room / 88f))));
+            float wide = right - x;
+            _list.Arrange(x, top, wide + ScrollList.Side, room, rows * each);
+            (x, right, y) = (0f, wide, 0f);
             foreach (Row row in _rows)
             {
                 bool on = row.Group == _group;
