@@ -120,6 +120,9 @@ internal static partial class Program
         check("copying asks for no new memory", made == 0, $"{made} bytes");
 
         LimitedRuts(land, radius, width);
+        // These tests leave much behind. Collected while a later test counts its garbage, some of it was counted there.
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
     }
 
     /// <summary>The ruts of the land: taken in one go, packed on another thread, and never more than there may be.</summary>
