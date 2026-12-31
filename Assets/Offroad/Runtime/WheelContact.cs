@@ -30,6 +30,19 @@ namespace Offroad
         private const int RaysPerWheel = 5;
         private const float RayArc = 55f; // degrees either side of straight down
 
+        // How far before the hub and how far below it each ray meets the round edge, as a share of the radius: the same five for every wheel in every step.
+        private static readonly float[] Before = new float[RaysPerWheel], Below = new float[RaysPerWheel];
+
+        static WheelOnGround()
+        {
+            for (int r = 0; r < RaysPerWheel; r++)
+            {
+                float angle = Mathf.Lerp(-RayArc, RayArc, r / (RaysPerWheel - 1f)) * Mathf.Deg2Rad;
+                Before[r] = Mathf.Sin(angle);
+                Below[r] = Mathf.Cos(angle);
+            }
+        }
+
         private readonly Dictionary<Collider, SurfaceZone> _zones = new Dictionary<Collider, SurfaceZone>();
 
         public SurfaceZone ZoneOf(Collider ground)
@@ -59,11 +72,10 @@ namespace Offroad
             RaycastHit best = default;
             for (int r = 0; r < RaysPerWheel; r++)
             {
-                float angle = Mathf.Lerp(-RayArc, RayArc, r / (RaysPerWheel - 1f)) * Mathf.Deg2Rad;
-                Vector3 origin = mount + heading * (Mathf.Sin(angle) * tyre.Radius) + up * lift;
+                Vector3 origin = mount + heading * (Before[r] * tyre.Radius) + up * lift;
                 if (!Physics.Raycast(origin, -up, out RaycastHit hit, length, mask, QueryTriggerInteraction.Ignore))
                     continue;
-                float d = hit.distance - lift - Mathf.Cos(angle) * tyre.Radius;
+                float d = hit.distance - lift - Below[r] * tyre.Radius;
                 if (d >= drop) continue;
                 drop = d;
                 best = hit;
