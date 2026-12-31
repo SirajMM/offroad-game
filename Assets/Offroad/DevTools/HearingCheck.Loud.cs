@@ -26,14 +26,32 @@ namespace Offroad
                 (level, loudest) = (watch.Level, watch.Loudest);
             }
 
+            // How long until nothing at all arrives any more; then a whole second of it is listened to. At most 1 s, by judgement: it fades and does not crack.
+            float after = 0f;
+            IEnumerator Silence()
+            {
+                float asked = Time.realtimeSinceStartup, last = asked;
+                while (Time.realtimeSinceStartup - last < 0.3f && Time.realtimeSinceStartup - asked < 3f)
+                {
+                    watch.Forget();
+                    yield return null;
+                    yield return null;
+                    if (watch.Loudest > 0f) last = Time.realtimeSinceStartup;
+                }
+                after = last - asked;
+                watch.Forget();
+                yield return new WaitForSecondsRealtime(1f);
+                loudest = watch.Loudest;
+            }
+
             yield return Listen();
             double full = level;
             Options.Set(Option.SoundWhole, 1);
             yield return Listen();
             double low = level;
             Options.Set(Option.SoundWhole, 0);
-            yield return Listen(1f);
-            check.Report("the line for all sound: low is 8 dB less, off is nothing", System.Math.Abs(full - low - 8) < 1.5 && loudest == 0f, $"{full:0.0} dB, low {low:0.0} dB, off at most {loudest}");
+            yield return Silence();
+            check.Report("the line for all sound: low is 8 dB less, off is nothing", System.Math.Abs(full - low - 8) < 1.5 && loudest == 0f && after < 1f, $"{full:0.0} dB, low {low:0.0} dB, off after {after:0.00} s, then at most {loudest}");
             Options.Set(Option.SoundWhole, 2);
 
             Options.Set(Option.SoundTruck, 0);
@@ -49,9 +67,8 @@ namespace Offroad
             check.Report("truck and surroundings each have their own", some > 0f && none == 0f && wind < full - 3 && System.Math.Abs(engine - full) < 1.5, $"both {full:0.0} dB, surroundings alone {wind:0.0}, truck alone {engine:0.0}, neither at most {none}");
 
             Time.timeScale = 0f; // as every page does it
-            yield return Listen(1f);
-            float behind = loudest;
-            check.Report("nothing is heard behind a page", behind == 0f, $"at most {behind}");
+            yield return Silence();
+            check.Report("nothing is heard behind a page", loudest == 0f && after < 1f, $"silent after {after:0.00} s, then at most {loudest}");
 
             var press = Press.Make(new GameObject("Canvas", typeof(Canvas)).transform, "Test", PressLook.Plate);
             var finger = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left };
