@@ -131,6 +131,27 @@ namespace Offroad
             (Vector3 at, _) = StuckTruck.Place(_guide.land);
             float off = _stuck.There ? Flat(Other.position - at) : -1f;
             _check.Report("switched off it is gone; on again it is back in its place, and waits while somebody stands there", gone && waits && _stuck.There && off < 0.5f && !_stuck.Free && WinchAnchor.Moving.Count == 3, $"gone {gone}, waits {waits}, {off:0.00} m from its place");
+
+            // Off and on again while it sleeps, and then at once while it is awake: its springs carry it from the first step on, both times.
+            var slept = new bool[2];
+            var first = new float[2];
+            var most = new float[2];
+            for (int k = 0; k < 2; k++)
+            {
+                slept[k] = _stuck.Alone.Asleep;
+                Options.Set(Option.Rescue, 0);
+                yield return Drive(0f, 0.1f);
+                Options.Set(Option.Rescue, 1);
+                for (int i = 0; i < 100; i++)
+                {
+                    yield return Drive(0f, 0.01f);
+                    float now = Mathf.Abs(Other.linearVelocity.y);
+                    if (i == 0) first[k] = now;
+                    most[k] = Mathf.Max(most[k], now);
+                }
+            }
+            _check.Report("switched off and on while it sleeps, it comes down on its springs as when it was awake", slept[0] && !slept[1] && _stuck.There && first[0] < 0.03f /* a step without springs gives 0.098 */ && Mathf.Abs(first[0] - first[1]) < 0.002f && Mathf.Abs(most[0] - most[1]) < 0.002f,
+                $"slept {slept[0]}, then {slept[1]}; after the first step {first[0]:0.0000} and {first[1]:0.0000} m/s up or down, at most {most[0]:0.0000} and {most[1]:0.0000}");
         }
 
         private static IEnumerator Large(string folder)

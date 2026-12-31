@@ -67,6 +67,7 @@ namespace Offroad
             yield return Parks();
             yield return Sinks();
             yield return Sleeps();
+            yield return LeftAsleep();
             yield return IsPulled(false);
             yield return IsPulled(true);
             yield return Costs();
@@ -149,7 +150,7 @@ namespace Offroad
             _truck.MoveTo(new Vector3(X, 0.4f, 30f), 180f);
             yield return Drive(0f, 8f);
             float ours = Deepest(_truck);
-            _truck.MoveTo(new Vector3(X, 0.3f, -20f), 0f);
+            _truck.MoveTo(new Vector3(X, 0.3f, -10f), 0f); // 70 m from it: well on this side of where it may sleep
             yield return Drive(0f, 3f);
             _check.Report("it sinks into mud as deep as the same truck with a driver", its > 0.1f && Mathf.Abs(its - ours) < 0.01f, $"{its * 100f:0.0} and {ours * 100f:0.0} cm");
             Clear();
@@ -237,6 +238,39 @@ namespace Offroad
             yield return null;
         }
 
+        /// <summary>One takes over a truck that another let sleep: it is awake, and set down elsewhere it has its springs from the first step on.</summary>
+        private static IEnumerator LeftAsleep()
+        {
+            Object.Destroy(_alone);
+            foreach (WinchAnchor hook in _other.GetComponentsInChildren<WinchAnchor>()) Object.Destroy(hook.gameObject);
+            yield return null;
+            _alone = LoneTruck.Leave(_other, _nobody);
+            yield return Put(new Vector3(X, 0.3f, 60f), 180f, 1f);
+            for (int i = 0; i < 40 && !_alone.Asleep; i++) yield return Drive(0f, 0.5f);
+            bool slept = _alone.Asleep && !_other.enabled;
+            Object.Destroy(_alone);
+            foreach (WinchAnchor hook in _other.GetComponentsInChildren<WinchAnchor>()) Object.Destroy(hook.gameObject);
+            yield return null;
+            _alone = LoneTruck.Leave(_other, _truck.transform);
+            bool awake = _other.enabled && !_alone.Asleep;
+            _winch.Unhook();
+            // Twice the same drop: taken over asleep, and awake all the time.
+            var up = new float[2];
+            var lowest = new[] { float.MaxValue, float.MaxValue };
+            for (int k = 0; k < 2; k++)
+            {
+                _other.MoveTo(new Vector3(X, 0.3f, 50f), 180f);
+                for (int i = 0; i < 400; i++)
+                {
+                    yield return Drive(0f, 0.01f);
+                    up[k] = Mathf.Max(up[k], _body.linearVelocity.y);
+                    lowest[k] = Mathf.Min(lowest[k], _body.position.y);
+                }
+            }
+            _check.Report("left by one while it slept and taken over by another, it is awake and comes down on its springs like one that never slept", slept && awake && Mathf.Abs(up[0] - up[1]) < 0.01f && Mathf.Abs(lowest[0] - lowest[1]) < 0.001f,
+                $"slept {slept}, awake {awake}, up again with {up[0]:0.000} and {up[1]:0.000} m/s at most, lowest {(_body.position.y - lowest[0]) * 100f:0.00} and {(_body.position.y - lowest[1]) * 100f:0.00} cm below where it stands");
+        }
+
         /// <summary>
         /// m. The drum stops with <c>All</c> of cable left, the shortest its winch allows, and slows down for the last 2 m. What it pulls runs ahead of it there, with open brakes for as long as no more
         /// than 0.35 hang loose and it comes no faster than 1.8 m/s (CableBetween). Then the parking brake closes: on two of three axles, on gravel, that takes 1.8 * 1.8 / (2 * 3.5) = 0.46 m. So it
@@ -269,7 +303,6 @@ namespace Offroad
             Object.Destroy(_alone);
             foreach (WinchAnchor hook in _other.GetComponentsInChildren<WinchAnchor>()) Object.Destroy(hook.gameObject);
             yield return null;
-            _other.WakeUp();
             _alone = LoneTruck.Leave(_other, _truck.transform, parks);
             Block(new Vector3(X, -0.4f, 30f), new Vector3(10f, 1f, 16f), Quaternion.identity, "deep-mud");
             _truck.MoveTo(new Vector3(X, 0.3f, 0f), 0f);

@@ -10,6 +10,7 @@ moves](winch-moving.md): the body that is to be found and pulled out later.
 - **`TruckController.Parked`:** its parking brake, on the axles that have one and as strong as with a driver. **Off unless a test asks for it.** `LoneTruck` then opens it while a cable holds the truck and closes it when the cable is
   loose, as the trailer's; that somebody beside it does so is judgement.
 - **`LoneTruck`:** lets it sleep and wakes it, and gives it three hooks: the two at the front, where the model draws them, and the coupling at the back.
+- **Whoever takes it over finds it awake** (since 31 December 2026), also when it slept until then or was taken out of the world asleep. Before, it could be moved without its springs, dropped and was thrown up as it woke.
 - **Asleep** its own steps stop and its body sleeps in Unity's physics. It falls asleep when the player is more than 80 m away and it has stood still for 2 s, slower than 2 cm/s;
   the 2 s count at any distance.
 - **It wakes** when the player is nearer than 60 m, or when something touches or pulls it: Unity wakes the body then, with the right push, and the springs follow a step later, going on from where they stopped.
