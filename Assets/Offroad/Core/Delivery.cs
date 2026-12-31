@@ -72,6 +72,8 @@ namespace Offroad.Core
         private const float West = -62f, East = 62f, South = -38f, North = 192f;
         /// <summary>So far behind, m, one backs up instead of driving round; and so near on the field one drives straight to something. Set by judgement.</summary>
         private const float Back = 25f, Straight = 60f;
+        /// <summary>For the way shown to a truck without a trailer: so many times as long a way counts on which it has to back up. By judgement: at a walk, against <see cref="Pace"/>.</summary>
+        public const float Backwards = 3f;
 
         public readonly Land Land;
         public readonly Stop[] Stops;
@@ -131,10 +133,13 @@ namespace Offroad.Core
 
         /// <summary>The same into a list that is used again and again: makes no garbage once the lists are long enough. One thread at a time.</summary>
         /// <param name="ahead">For who cannot turn round on a road: 1 leaves it only at its end, -1 only at its beginning, 0 where it is shorter.</param>
-        public void Path(float x, float z, int route, float along, Stop to, List<Way> into, int ahead = 0)
+        /// <param name="backing">For who can still back up on it: how many times as long that part of the way counts. 0: nobody backs up further than a little.</param>
+        public void Path(float x, float z, int route, float along, Stop to, List<Way> into, int ahead = 0, float backing = 0f)
         {
             into.Clear();
-            if (route >= 0 && route == to.Route && (to.Along - along) * ahead > -Back) { Follow(into, route, along, to.Along); return; }
+            bool same = route >= 0 && route == to.Route;
+            float behind = (along - to.Along) * ahead;
+            if (same && behind < Back) { Follow(into, route, along, to.Along); return; }
             if (to.Alone && route < 0 && to.Route < 0 && (to.X - x) * (to.X - x) + (to.Z - z) * (to.Z - z) < Straight * Straight)
             {
                 into.Add(new Way { X = x, Z = z, Route = -1 });
@@ -142,7 +147,14 @@ namespace Offroad.Core
                 return;
             }
             float shortest = float.MaxValue;
-            for (int a = route >= 0 && ahead > 0 ? 1 : 0; a < (route < 0 || ahead < 0 ? 1 : 2); a++)
+            if (same && backing > 0f)
+            {
+                _best.Clear();
+                Follow(_best, route, along, to.Along);
+                shortest = behind * backing;
+            }
+            int only = backing > 0f ? 0 : ahead;
+            for (int a = route >= 0 && only > 0 ? 1 : 0; a < (route < 0 || only < 0 ? 1 : 2); a++)
             for (int b = 0; b < (to.Route < 0 ? 1 : 2); b++)
             for (int turn = -1; turn <= 1; turn += 2)
             {
@@ -156,6 +168,7 @@ namespace Offroad.Core
                 Round(_way, last.X, last.Z, _end[0].X, _end[0].Z, turn);
                 foreach (Way point in _end) _way.Add(point);
                 float length = Length(_way);
+                if (route >= 0 && backing > 0f && (a == 0 ? ahead > 0 : ahead < 0)) length += (backing - 1f) * (a == 0 ? along : Land.Routes[route].Length - along);
                 if (length >= shortest) continue;
                 shortest = length;
                 (_way, _best) = (_best, _way);

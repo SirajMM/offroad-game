@@ -123,7 +123,7 @@ namespace Offroad
         {
             if (winch.Hooked)
             {
-                string state = winch.Stalled ? "stalled" : winch.Tension < 500f ? "cable loose" : $"pulling {winch.Tension / 9810f:0.0} t";
+                string state = winch.Cable == CableState.Stalled ? "stalled" : winch.Cable == CableState.Loose ? "cable loose" : winch.Cable == CableState.NoPull ? "tight, no pull" : $"pulling {winch.ShownPull / 9810f:0.0} t";
                 GUI.Label(new Rect(Screen.width - Unit * 8.8f, UnhookRect.y, Unit * 5.6f, Unit * 1.1f), $"Winch {winch.Length:0} m\n{state}", _label);
                 GUI.Box(ReelRect, "Reel in", _button);
                 GUI.Box(LetOutRect, "Let out", _button);

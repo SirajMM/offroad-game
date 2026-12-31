@@ -66,13 +66,20 @@ A test drove, not a person; how it feels in the hand is open.
 | What disturbs | Whose it is |
 |---|---|
 | The strip in the cab, the words on the way, WINCH and RECOVER at speed | Interface: cured in the calm display |
-| UNLOAD and LOAD lie over the rear of the truck (`calm-04`, `calm-12`), just when one wants to see how it stands. As today | Interface: open, it is a question of the look |
-| Out of the hole the way on the map leads back through it, because that is shorter, and the track has no room to turn round (`calm-11`) | Gameplay: the guide knows no direction |
-| The cable cannot be made out from behind, neither loose nor pulling (`calm-09`, `calm-10`). While the truck helps with its own wheels the panel says "Cable loose" | Winch and picture: to be looked at |
-| Late after one recovery, so no bonus. The time for the bonus does not know that somebody got stuck; the test drives slowly, so this is no measure for players | Gameplay, the owner's |
+| UNLOAD and LOAD lie over the rear of the truck (`calm-04`, `calm-12`), just when one wants to see how it stands | Interface: in the calm display they now stand in the place of the strip, which says nothing while the truck stands. Today's is as it was |
+| Out of the hole the way on the map leads back through it, because that is shorter, and the track has no room to turn round (`calm-11`) | Gameplay: cured, [it asks where the truck looks](../architecture-decisions.md#61-the-way-shown-asks-where-the-truck-looks) |
+| The cable cannot be made out from behind, neither loose nor pulling (`calm-09`, `calm-10`). While the truck helps with its own wheels the panel says "Cable loose" | Cured. It was not true: see below. In the calm display a sign stands where it is hooked |
+| Late after one recovery, so no bonus. The time for the bonus does not know that somebody got stuck; the test drives slowly, so this is no measure for players | Gameplay, [the owner's](open-decisions.md#72-time-and-pay-of-the-logs) |
 | At the depot the shed fills the lower left quarter (`calm-12`) | Camera and world |
-| In free driving the truck carries logs already, at the camp the bed is empty and they are loaded again (`calm-03`, `calm-04`) | Gameplay |
+| In free driving the truck carries logs already, at the camp the bed is empty and they are loaded again (`calm-03`, `calm-04`) | These are the logs for practice, taken off with the job. Now a line says so; whether they shall be there is [the owner's](open-decisions.md#73-logs-on-the-truck-at-a-new-game) |
+| The pin of the goal stands beside the switches and points at nothing: the goal is outside the picture, and its sign was held at the edge | Interface: in the calm display it is shown only where the goal is; the map has it at its edge |
 | Once the driver of the test put the truck on its side in the first bend after the camp, and the cargo was lost | Not looked into; the display had no part in it |
+
+**What the cable really did** (**measured** without Unity, 28 drives with 2.9 t, pedal 0 to full, level to 20 degrees, drum turning). In 16 it pulled, 8 to 44 kN; but the motor answers the pull of the step before, so the pull was there in one step and gone in the next, and a panel that reads single steps says "loose" half of the
+time. In the other 12 the truck drove as fast as the drum: no pull, and at most 1.4 cm of loose cable, because the drum takes it up at 3 m/s. So "Cable loose" was wrong in both. The panel now says the mean pull, "Tight, no pull", or "Cable loose" from 10 cm on, as just after hooking.
+
+**Played again on 1 January 2027** with `interface-slice-calm`, on a computer: stuck at the same place, 1.4 t of pull where the panel had said "Cable loose", out after 13 s, 336 m on round the field, receipt 367, late. Today's display gives the same pictures point by point as before, but for the parts that move by themselves.
+A person has not driven it yet, and no phone.
 
 ## Ways compared
 

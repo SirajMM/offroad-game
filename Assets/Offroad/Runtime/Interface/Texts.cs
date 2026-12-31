@@ -48,7 +48,8 @@ namespace Offroad
         public const string AtTruck = "Too heavy for the trailer: loads the truck", TooSteepUp = "Too steep for the trailer: loads the truck";
         public const string Free = "FREE DRIVING", FreeNote = "Tap for jobs", OnRoute = "{0:0} of {1:0} m", RouteDone = "Driven to the end";
         public const string Metres = "{0} m", Percent = "{0} %", Centimetres = "cm", SomeCentimetres = "{0} cm", Tonnes = "{0:0.0} t", Time = "{0}:{1:00}";
-        public const string Cable = "CABLE {0} m", Pull = "{0:1} t pull", Loose = "Cable loose", Stalled = "Too heavy, stalled", PullIn = "PULL IN", LetOut = "LET OUT", Unhook = "UNHOOK";
+        public const string Cable = "CABLE {0} m", Pull = "{0:1} t pull", Loose = "Cable loose", NoPull = "Tight, no pull", Stalled = "Too heavy, stalled", PullIn = "PULL IN", LetOut = "LET OUT", Unhook = "UNHOOK";
+        public const string LogsLeft = "The practice logs were taken off the truck. The cargo of the job waits at the {0}.";
         public const string NothingToHook = "Nothing in reach for the winch. Stand still and point the front at a tree, a rock or a post.";
         public const string UseWinch = "WINCH", Recover = "RECOVER", HoldToRecover = "Hold the button to have the truck put back on its wheels. With cargo that costs a part of the pay.";
         public const string FramesPerSecond = "{0} FPS";

@@ -56,9 +56,11 @@ namespace Offroad
             yield return Moment("winch-choose");
             _screens.input.winch.HookBest();
             Report("moments: stuck in the mud the winch finds something", _screens.input.winch.Hooked, $"{_screens.truck.Speed:0.0} m/s");
+            yield return Drive(0.5f); // the panel comes with the next picture; a finger before that meets nothing
             var pull = new MadeUpFinger(3).Down(At(_screens.Display.Cable.PullIn.Rect));
             yield return Drive(5f, 2f);
             yield return Drive(0.5f);
+            Report("moments: the winch pulls while the button is held", _screens.input.winch.Cable == CableState.Pulls, $"{_screens.input.winch.Cable}, {_screens.input.winch.ShownPull / 1000f:0.0} kN");
             yield return Moment("winch");
             yield return FromCab("winch-cab", false);
             pull.Up();

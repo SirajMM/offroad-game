@@ -70,7 +70,7 @@ namespace Offroad.Trial
                 _nose = Mathf.RoundToInt(Mathf.Asin(Mathf.Clamp(t.forward.y, -1f, 1f)) * Mathf.Rad2Deg);
                 _lean = Mathf.RoundToInt(Mathf.Atan2(-t.right.y, t.up.y) * Mathf.Rad2Deg);
             }
-            int pull = hooked ? Mathf.RoundToInt(winch.Tension * 0.001f) | Mathf.RoundToInt(winch.Length) << 12 : _fuel;
+            int pull = hooked ? Mathf.RoundToInt(winch.ShownPull * 0.001f) | Mathf.RoundToInt(winch.Length) << 12 : _fuel;
             int air = Mathf.Clamp(Mathf.RoundToInt(truck.tyre.Pressure * 10f), 0, 99), load = Mathf.Clamp(Mathf.RoundToInt(truck.State.Load * 0.01f), 0, 999); // tenths of a bar and of a tonne
             int stand = air | load << 7 | (_nose + 180 & 511) << 17 | (_lean + 180 >> 3) << 26;
             int left = tank == null ? -1 : Mathf.Clamp(Mathf.CeilToInt(tank.Left / tank.Capacity * GaugeParts), 0, GaugeParts); // empty only when it is

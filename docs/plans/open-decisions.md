@@ -19,6 +19,7 @@ stand. They are in the order of what they hold up: the first ones first. A decis
 | 42 to 47 | [Release and phones](#release-and-phones) | The first real release | App ID early: it can never be changed |
 | 48 to 59 | [New on 31 December](#new-on-31-december) | Soils, recovery, two faults of today's game | 48, 51 and 56 are quick |
 | 70, 71 | [The same day](#70-which-driving-display) | Which driving display, tyre pressure beside the wheels | 70 after both were driven on a phone |
+| 72, 73, 80 | [New on 1 January 2027](#72-time-and-pay-of-the-logs) | The way and the pay of the first delivery, the bed at a new game, where fuel is had | 72 before the guide goes into `main` |
 
 ## First
 
@@ -323,6 +324,19 @@ standing, (d) no strip in the cab, (e) the sign over the road without name and d
 ### 71. Tyre pressure while driving
 
 It decides in sand and is seen only in the truck setup, two taps away, and in the new cab. *Leave it there,* or *show it beside the wheels while they sink, and a tap there opens the setup*. The second is a new way through the pages, so nothing of it is built. **Recommended:** the second, once 70 is decided.
+
+### 72. Time and pay of the logs
+
+"Logs for the depot" pays 370 and 90 for being on time, within 90 s. Both are worked out for the shortest way: 240 m, back through the first mud hole. A truck that came from the depot looks the other way and cannot turn at the camp. On, it is 397 m through the deep hole; by the same sums that would be 120 s.
+The test driver was in the deep mud 32 s after loading and needed about 85 s from behind it to the depot, so with one use of the winch it was late: 367 paid, no bonus. It drives slowly; how long a person takes was not measured. The [plan](vertical-slice.md#what-it-is) speaks of 240 m *and* two mud holes, which is no way there is.
+*Leave it:* the bonus is for whoever backs out. *Work both out for the way on*, for all jobs that start on a road. *More time, the same pay.* *A place to turn at the camp*, as in [the question about trailers](trailer-delivery.md#where-there-is-room); that changes the land. **Recommended:** the second, once a person has
+driven it with a clock.
+Until it is decided this weighs more than before: [the way shown](../architecture-decisions.md#61-the-way-shown-asks-where-the-truck-looks) now leads a truck that came from the depot on, through the deep hole, where most will need the winch, instead of back through the shallow one.
+
+### 73. Logs on the truck at a new game
+
+A new game starts with 2.9 t of practice logs on the bed. Whoever takes the job to fetch logs loses them and loads the same again; since 1 January a line says so. *Leave it at the line,* or *start with an empty bed*; the logs stay in the truck setup. The second changes how the first minutes drive and nothing in saved games.
+**Recommended:** the empty bed.
 
 ### 80. Out of fuel
 

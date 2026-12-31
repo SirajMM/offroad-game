@@ -33,6 +33,8 @@ namespace Offroad
         public event Action Back;
         /// <summary>The truck has something to do now: a job was taken, or it stands at the start of a route.</summary>
         public event Action Drive;
+        /// <summary>Something the player should know on the way.</summary>
+        public event Action<string> Tell;
 
         public MapPage(ScreenArea screen, RouteMap map, DeliveryRun run, RouteGuide guide) : base(screen, "Map", 30)
         {
@@ -252,9 +254,11 @@ namespace Offroad
         private void Take()
         {
             Job job = _run.jobs.All[_job];
+            bool logs = _run.bed.setup.Logs > 0;
             _run.Take(job);
-            if (_run.Delivery.Job == job) Drive?.Invoke();
-            else Fill();
+            if (_run.Delivery.Job != job) { Fill(); return; }
+            Drive?.Invoke();
+            if (logs) Tell?.Invoke(Say.With(Texts.LogsLeft, job.From.Name)); // else logs vanish, and at the camp the same ones seem to be loaded again
         }
 
         private void AskToGiveUp()
