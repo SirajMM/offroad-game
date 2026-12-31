@@ -153,12 +153,14 @@ namespace Offroad
         public const string Letters = "Text size", LettersNote = "On every page and while driving";
         public const string Movement = "Movement", MovementNote = "The slow camera in the menu, and pages that fade";
         public const string Clear = "Trees in the way", ClearNote = "On trial. Give way: they fade where they would hide the truck";
+        public const string Calm = "Driving display", CalmNote = "On trial. Shows what matters just now";
         public const string Units = "Speed", UnitsNote = "On the driving display";
         public const string Interface = "Interface", InterfaceNote = "Development only. Back key in the old one: this one again";
         public static readonly string[] SteeringChoices = { "BUTTONS", "SLIDER", "WHEEL" }, HandChoices = { "LEFT", "RIGHT" }, SizeChoices = { "SMALL", "NORMAL", "LARGE" }, OffOn = { "OFF", "ON" },
             LetterChoices = { "NORMAL", "LARGE", "LARGEST" }, MovementChoices = { "FULL", "LESS" }, UnitChoices = { "KM/H", "MPH" }, InterfaceChoices = { "OLD", "NEW" }, TyreChoices = { "TODAY", "NEW", "NEW + AXLES" },
             LevelChoices = { "SAVING", "USUAL", "FINE" },
             ViewChoices = { "BEHIND", "WHEEL", "CAB" },
+            CalmChoices = { "TODAY", "CALM" },
             ClearChoices = { "STAY", "GIVE WAY" }, KeepChoices = { "GONE", "KEPT" }, SoundChoices = { "OFF", "LOW", "FULL" }, PlacesChoices = { "USUAL", "MOVE" }, GroupNames = { "STEERING", "PEDALS", "SWITCHES", "WINCH" }, MapChoices = { "USUAL", "LARGE" },
             TrailerChoices = { "OFF", "EMPTY", "FOR JOBS" },
             DifferentialChoices = { "TODAY", "PLATES", "SENSING" },

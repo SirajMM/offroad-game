@@ -16,6 +16,7 @@ namespace Offroad
         private readonly Image _plateImage;
         private readonly TMP_Text _name;
         private float _shown = -1f;
+        private Fader _soft;
 
         public Pedal(Transform parent, string name, Sprite picture, string text)
         {
@@ -51,6 +52,9 @@ namespace Offroad
             _name.fontSize = Look.Small * Mathf.Min(text, 1.15f);
             _shown = -1f;
         }
+
+        /// <summary>Whether its word is there. For the calm display.</summary>
+        public void Worded(bool on, float seconds) => (_soft ??= new Fader(_name.rectTransform)).Show(on, seconds);
 
         /// <summary>Draws it pressed this far, by a thumb or a key.</summary>
         public void Show(float pressed)

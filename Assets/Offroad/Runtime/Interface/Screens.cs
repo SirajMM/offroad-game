@@ -247,7 +247,8 @@ namespace Offroad
             _setupPage.Show(next == Shown.Setup);
             _receiptPage.Show(next == Shown.Receipt);
             if (_garagePage != null) _garagePage.Show(next == Shown.Workshop);
-            _drive.Open = drives || next == Shown.Places;
+            _drive.Whole = next == Shown.Places;
+            _drive.Open = drives || _drive.Whole;
             _places.Show(next == Shown.Places);
             input.Asleep = !drives && next != Shown.Map; // the keys of the map work on it as well
             if (!drives) input.LetGo(); // time stops with the last command still in the truck
@@ -460,6 +461,7 @@ namespace Offroad
             foreach (Page page in _pages) page.Step(seconds);
             _aside.Wanted = _now == Shown.Receipt ? (1f - _receiptPage.Free) * 0.5f : 0f; // the truck in the middle of what is free
             _aside.Step(seconds);
+            _drive.InCab = _follow.Now == View.Cab ? _follow.transform : null;
             _drive.Show(_top.LowerEdge);
             if (_tell != null && Time.unscaledTime > _tellUntil) _tell = null;
             _top.Show(_now == Shown.Loading || _now == Shown.Map || _now == Shown.Setup || _now == Shown.Receipt || _now == Shown.Workshop || _now == Shown.Places ? null : _tell ?? Notice.Now, TopLine.RateOn && (_now == Shown.Driving || _now == Shown.Menu));

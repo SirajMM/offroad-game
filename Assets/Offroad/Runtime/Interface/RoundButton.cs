@@ -11,6 +11,7 @@ namespace Offroad
 
         private readonly Image _icon, _plate;
         private readonly TMP_Text _word;
+        private Fader _soft;
 
         public readonly Press Press;
 
@@ -47,6 +48,9 @@ namespace Offroad
             _word.text = word;
             Arrange(Press.Rect.anchoredPosition.x, -Press.Rect.anchoredPosition.y, Press.Rect.sizeDelta.x, text);
         }
+
+        /// <summary>Whether its word is there; the sign alone is enough for who knows it. For the calm display.</summary>
+        public void Worded(bool on, float seconds) => (_soft ??= new Fader(_plate.rectTransform)).Show(on, seconds);
 
         public void Draw(Shape shape) => _icon.sprite = Look.Of(shape);
 

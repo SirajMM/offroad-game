@@ -9,7 +9,7 @@ namespace Offroad
 {
     /// <summary>
     /// "interface-moments": pictures of the driving display in the moments of a delivery, for a person to look at: standing, on the road, in mud, at the winch, with the trailer, from behind and from the cab,
-    /// with the three ways to steer, on a phone and on a tablet. The simulation stands still for every picture, so that two of them show the same moment.
+    /// with the three ways to steer, on a phone and on a tablet, each with the display of today and the calm one. The simulation stands still for every picture, so that two of them show the same moment.
     /// </summary>
     internal partial class InterfaceCheck
     {
@@ -17,7 +17,11 @@ namespace Offroad
 
         private IEnumerator Moments()
         {
+            (bool tyres, bool ruts) = (TyreTrial.Wanted, RouteRuts.Wanted);
+            TyreTrial.Wanted = RouteRuts.Wanted = true;
+            PlayerPrefs.DeleteKey(TyreTrial.Starting); // left by a run that was cut off
             NewLooks.Set(true); // the cab belongs to the new truck
+            Options.Set(Option.CalmDisplay, 1);
             yield return Again(Texts.NewGame);
             yield return Drive(1f);
             Job job = Work.jobs.All.First(j => j.Id == "logs-depot");
@@ -77,10 +81,12 @@ namespace Offroad
             yield return Moment("trailer");
             gas.Up();
             Options.Set(Option.Trailer, 0);
+            Options.Set(Option.CalmDisplay, 0);
             NewLooks.Set(false);
+            (TyreTrial.Wanted, RouteRuts.Wanted) = (tyres, ruts);
         }
 
-        /// <summary>The same moment on phone and tablet.</summary>
+        /// <summary>The same moment with the display of today and the calm one, on phone and tablet.</summary>
         private IEnumerator Moment(string name)
         {
             float time = Time.timeScale;
@@ -88,8 +94,13 @@ namespace Offroad
             foreach ((int w, int h, int edge) in PhoneAndTablet)
             {
                 yield return Use(w, h, edge);
-                yield return Shot("moment-" + name);
-                GC.Collect(); // the pictures are large
+                foreach (int calm in new[] { 0, 1 }) // ends as it goes on
+                {
+                    Options.Set(Option.CalmDisplay, calm);
+                    yield return null;
+                    yield return Shot($"moment-{name}-{(calm == 0 ? "today" : "calm")}");
+                    GC.Collect(); // the pictures are large
+                }
             }
             yield return Use(_width, _height, _edge);
             Time.timeScale = time;

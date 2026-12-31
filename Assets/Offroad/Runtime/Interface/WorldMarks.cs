@@ -100,12 +100,13 @@ namespace Offroad
                 _name.text = goal.Name;
                 float size = _name.fontSize, wide = _name.GetPreferredValues(goal.Name).x, far = size * 3.6f, high = size + 13f;
                 // Where there is no room for the name, how far it is; the job card has the name too.
-                bool named = 28f + wide + 8f + far + 10f <= _room.width;
+                bool bare = WhatMatters.On, named = !bare && 28f + wide + 8f + far + 10f <= _room.width;
                 _name.enabled = named;
+                _far.enabled = !bare; // the job card has it, and here it would lie before the road
                 if (!named) wide = -4f;
-                _goalWide = 28f + wide + 8f + far + 10f;
+                _goalWide = bare ? high : 28f + wide + 8f + far + 10f;
                 _goal.sizeDelta = new Vector2(_goalWide, high);
-                Ui.At(_pin, 7f, (high - 16f) * 0.5f, 16f, 16f);
+                Ui.At(_pin, bare ? (high - 16f) * 0.5f : 7f, (high - 16f) * 0.5f, 16f, 16f);
                 Ui.At(_name, 28f, 0f, wide, high);
                 Ui.At(_far, 28f + wide + 8f, 0f, far, high);
             }
