@@ -111,6 +111,27 @@ namespace Offroad
             var trip = new Trip();
             RouteRuts ruts = Open();
             yield return Follow(truck, clock, forest, ruts.Store, trip);
+            ruts.Save(false);
+            int pictures = 0;
+            for (float until = Time.realtimeSinceStartup + 5f; ruts.LastSave.Letters == 0 && Time.realtimeSinceStartup < until; pictures++) yield return null;
+            double held = ruts.LastSave.Took;
+            // The first copy of a session also has the editor translate the code. What the copying costs shows in a store with as many open pieces as there may be.
+            var full = new RutStore(1);
+            for (int lane = 0; full.Open < RutStore.Usual && lane < 40; lane++) for (float z = 0f; z < 100f; z += 0.05f) full.Roll(lane * 2f, z, lane * 2f, z + 0.05f, 0f, 1f, 0.12f, 0.55f, 0.4f, false);
+            var copy = new RutStore.Copy();
+            var watch = new System.Diagnostics.Stopwatch();
+            double[] slowest = new double[2], whole = new double[2]; // the first time it also makes the room
+            for (int time = 0; time < 2; time++)
+            {
+                for (int from = 0; from >= 0;)
+                {
+                    watch.Restart();
+                    from = full.Take(copy, from, RouteRuts.AtOnce);
+                    slowest[time] = System.Math.Max(slowest[time], watch.Elapsed.TotalMilliseconds);
+                }
+            }
+            for (int time = 0; time < 2; time++) { if (time == 0) copy = new RutStore.Copy(); watch.Restart(); full.Take(copy); whole[time] = watch.Elapsed.TotalMilliseconds; }
+            check.Report("saving ruts does not hold up the game", slowest[0] < 1.0 && slowest[1] < 1.0 && ruts.LastSave.Letters > 0, $"{full.Open} pieces open: a picture waits {slowest[0]:0.000} ms at most, the next time {slowest[1]:0.000}; all at once {whole[0]:0.000} and {whole[1]:0.000}; the first save of this session {held:0.000} ms in one of {pictures} pictures, packed on another thread in {ruts.LastSave.Packed:0.00} ms, {ruts.LastSave.Letters} letters, {ruts.Store.Count} pieces");
             ruts.Save(true);
             byte[] first = ruts.Store.Write();
             ruts.Store.Roll(500f, 0f, 500f, 3f, 0f, 1f, 0.1f, truck.tyre.Radius, truck.tyre.Width);
@@ -119,7 +140,6 @@ namespace Offroad
             ruts = Open();
             check.Report("after a restart the ruts are there again, to the bit", Same(ruts.Store.Write(), second) && !Same(first, second), $"{ruts.Store.Count} pieces, {second.Length} bytes");
             ruts.Save(true);
-            Debug.Log($"DRIVECHECK ruts: saving holds up the game for {ruts.LastSave.Took:0.00} ms, {ruts.LastSave.Letters} letters");
             Shut(ruts);
             string main = Path.Combine(own, "ruts.save");
             byte[] bad = File.ReadAllBytes(main);

@@ -130,6 +130,7 @@ namespace Offroad
             if (parts.StartsWith("interface")) { yield return new InterfaceCheck(this, _folder).Run(parts.Substring(9).TrimStart('-')); Finish(); yield break; }
             if (parts == "big-map" || parts == "big-map-garbage" || parts == "garage") { yield return new InterfaceCheck(this, _folder).Run(parts); Finish(); yield break; }
             if (parts == "air") { yield return AirCheck.Run(this); Finish(); yield break; }
+            if (parts == "vibration") { yield return VibrationCheck.Run(this); Finish(); yield break; }
             if (parts == "hearing") { yield return HearingCheck.Run(this); Finish(); yield break; }
             if (parts == "keep") { yield return new SaveCheck(this, _folder).Keep(); yield break; }
             if (parts == "kept") { yield return new SaveCheck(this, _folder).Kept(); Finish(); yield break; }

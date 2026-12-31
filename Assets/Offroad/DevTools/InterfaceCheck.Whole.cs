@@ -12,7 +12,7 @@ namespace Offroad
     /// </summary>
     internal partial class InterfaceCheck
     {
-        private static readonly (Option Which, int Value)[] OnTrial = { (Option.NewTyres, 2), (Option.NewTruck, 1), (Option.NewForest, 1), (Option.Ruts, 2), (Option.Trailer, 1), (Option.LooseCargo, 1), (Option.BentCable, 1), (Option.ClearView, 1) };
+        private static readonly (Option Which, int Value)[] OnTrial = { (Option.NewTyres, 2), (Option.NewTruck, 1), (Option.NewForest, 1), (Option.Ruts, 2), (Option.KeepMud, 1), (Option.Trailer, 1), (Option.LooseCargo, 1), (Option.BentCable, 1), (Option.ClearView, 1) };
 
         private IEnumerator Whole()
         {
@@ -120,6 +120,9 @@ namespace Offroad
             float time = Time.timeScale;
             Time.timeScale = 0f;
             yield return Wait(0.5f);
+            // Trees, plants and stones on trial are there only for the picture they are ordered for.
+            Trial.GroundLook ground = Find<Trial.GroundLook>();
+            if (ground != null) ground.Draw();
             _screen.Snap(name);
             Time.timeScale = time;
         }

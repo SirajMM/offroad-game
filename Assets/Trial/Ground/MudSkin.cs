@@ -206,7 +206,7 @@ namespace Offroad.Trial
                 int inside = Mathf.Min(Mathf.Min(x, _nx - 1 - x), Mathf.Min(z, _nz - 1 - z));
                 _values[i] = new Vector4(shown[i], water, Mathf.Clamp01(heights[i] / 0.10f), Amount(x, z, inside * _mud.Field.Cell, _pressed[i]));
             }
-            _shape.SetPixelData(Halves(), 0);
+            _shape.GetPixelData<ushort>(0).CopyFrom(Halves()); // SetPixelData makes garbage with each call
             _shape.Apply(false);
             Newest = new CellRange { MinX = x0, MinZ = z0, MaxX = x1, MaxZ = z1 };
             Version++;

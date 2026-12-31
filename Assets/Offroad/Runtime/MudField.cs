@@ -86,6 +86,9 @@ namespace Offroad
             if (!changed.Empty) Refresh(changed);
         }
 
+        /// <summary>Heights were given back from an earlier session: shows them.</summary>
+        internal void Laid(CellRange changed) => Refresh(changed);
+
         private void Build(float width, float length, Material material)
         {
             _field = new RutField(width, length, Cell);

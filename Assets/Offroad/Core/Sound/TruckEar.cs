@@ -202,6 +202,14 @@ namespace Offroad.Core
             _sinceCargo = 0f;
         }
 
+        /// <summary>A piece of cargo was put onto the bed or taken off it, kg. Heard with <see cref="Place"/> only.</summary>
+        public void Handled(float mass)
+        {
+            if (!Place || !(mass > 1f)) return;
+            _cargo.Strike(0.3f + MathF.Min(0.4f, mass / 2500f)); // by judgement
+            _sinceCargo = 0f;
+        }
+
         public TruckSound End()
         {
             _teeth.Hear(_truck, ref _s, _dt);

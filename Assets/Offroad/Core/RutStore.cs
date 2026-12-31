@@ -23,7 +23,8 @@ namespace Offroad.Core
             public byte[] Passes;
             public byte[] Packed;                   // null once it has changed
             public long Used;
-            public int Stamp;                       // goes up with every change
+            public int Stamp;                       // goes up when it gets deeper
+            public int Changes;                     // and with every pass too
         }
 
         public readonly float Cell;
@@ -39,6 +40,8 @@ namespace Offroad.Core
         private Piece _last;
 
         public int Count => _pieces.Count;
+        /// <summary>Goes up with every change; 0 in a store that is as it was read. For whoever saves it.</summary>
+        public int Changes { get; private set; }
         public int Open { get; private set; }
         public int PutAway { get; private set; }
         public int Bytes { get { int n = Open * PieceBytes; foreach (Piece p in _pieces.Values) if (p.Packed != null) n += p.Packed.Length; return n; } }
@@ -115,10 +118,15 @@ namespace Offroad.Core
         private static void PackUp(Piece p)
         {
             if (p.Packed != null) return;
+            p.Packed = Pack(p.Depth, p.Passes);
+        }
+
+        private static byte[] Pack(short[] depth, byte[] passes)
+        {
             var one = new List<byte>(400);
-            Pack(one, i => p.Depth[i]);
-            Pack(one, i => p.Passes[i]);
-            p.Packed = one.ToArray();
+            Pack(one, i => depth[i]);
+            Pack(one, i => passes[i]);
+            return one.ToArray();
         }
 
         /// <summary>Goes up whenever a piece gets deeper; 0 where no wheel has been. For whoever shows the ruts.</summary>
@@ -202,8 +210,8 @@ namespace Offroad.Core
                         p.Used = ++_clock;
                     }
                     int i = (gz & 31) * Side + (gx & 31);
-                    if (depth > p.Depth[i]) { p.Depth[i] = (short)depth; p.Packed = null; p.Stamp++; }
-                    if (passed && p.Passes[i] < 255) { p.Passes[i]++; p.Packed = null; }
+                    if (depth > p.Depth[i]) { p.Depth[i] = (short)depth; p.Packed = null; p.Stamp++; p.Changes++; Changes++; }
+                    if (passed && p.Passes[i] < 255) { p.Passes[i]++; p.Packed = null; p.Changes++; Changes++; }
                 }
             }
         }
@@ -223,20 +231,108 @@ namespace Offroad.Core
         /// <summary>The same ruts always give the same bytes, in whatever order they were made. Only pieces that changed since the last time are packed again.</summary>
         public byte[] Write()
         {
-            var keys = new List<long>(_pieces.Keys);
-            keys.Sort();
-            var o = new List<byte>(64 + keys.Count * 200);
-            Head(o, Newest, Land, Cell, keys.Count);
-            foreach (long key in keys)
+            var now = new Copy();
+            Take(now);
+            byte[] all = Write(now, int.MaxValue);
+            Give(now);
+            return all;
+        }
+
+        /// <summary>What there is to write, taken in one go between two steps, so that another thread can pack it while wheels go on pressing. Used again, it asks for no new memory.</summary>
+        public class Copy
+        {
+            internal struct Entry { public long Key, Used; public int Changes, Room; public byte[] Packed; }
+            internal readonly List<Entry> Entries = new List<Entry>();
+            internal readonly List<(short[] Depth, byte[] Passes)> Rooms = new List<(short[], byte[])>(); // for pieces that changed
+            internal int Land, Used;
+            internal float Cell;
+            /// <summary>The pieces that did not fit into the last bytes.</summary>
+            public int LeftOut { get; internal set; }
+        }
+
+        /// <summary>Copies the pieces that changed since they were last packed, and takes the others as they are.</summary>
+        public void Take(Copy into) => Take(into, 0, int.MaxValue);
+
+        /// <summary>
+        /// The same in several goes, so that no picture waits for thousands of pieces. Wheels may press between two goes: each piece is whole and of the moment it was copied,
+        /// and one that changes after that is known by <see cref="Changes"/> and saved the next time.
+        /// </summary>
+        /// <param name="from">0 to begin, then what the last go gave back.</param>
+        /// <param name="most">Pieces that are copied in this go.</param>
+        /// <returns>Where to go on, or -1: all is there.</returns>
+        public int Take(Copy into, int from, int most)
+        {
+            if (from <= 0)
             {
-                Piece p = _pieces[key];
-                PackUp(p);
-                Number(o, Fold((int)(key >> 32)));
-                Number(o, Fold((int)key));
-                Number(o, (uint)p.Packed.Length);
-                o.AddRange(p.Packed);
+                from = 0;
+                into.Entries.Clear();
+                (into.Land, into.Cell, into.Used) = (Land, Cell, 0);
+                foreach (long key in _pieces.Keys) into.Entries.Add(new Copy.Entry { Key = key });
+            }
+            for (; from < into.Entries.Count; from++)
+            {
+                Copy.Entry e = into.Entries[from];
+                Piece p = _pieces[e.Key]; // none is ever taken out
+                (e.Used, e.Changes, e.Packed) = (p.Used, p.Changes, p.Packed);
+                if (p.Packed == null)
+                {
+                    if (most-- <= 0) return from;
+                    if (into.Used == into.Rooms.Count) into.Rooms.Add((new short[Side * Side], new byte[Side * Side]));
+                    e.Room = into.Used++;
+                    Array.Copy(p.Depth, into.Rooms[e.Room].Depth, p.Depth.Length);
+                    Array.Copy(p.Passes, into.Rooms[e.Room].Passes, p.Passes.Length);
+                }
+                into.Entries[from] = e;
+            }
+            return -1;
+        }
+
+        /// <summary>Packs what was taken. It knows no store, so any thread may do it.</summary>
+        /// <param name="most">Bytes there may be. Beyond them the pieces are left out that no wheel has used for longest; of those from an earlier session, which all count the same, the furthest from (x, z).</param>
+        public static byte[] Write(Copy from, int most, float x = 0f, float z = 0f)
+        {
+            List<Copy.Entry> all = from.Entries;
+            long size = 32;
+            for (int i = 0; i < all.Count; i++)
+            {
+                Copy.Entry e = all[i];
+                if (e.Packed == null) { e.Packed = Pack(from.Rooms[e.Room].Depth, from.Rooms[e.Room].Passes); all[i] = e; }
+                size += e.Packed.Length + PieceHead;
+            }
+            var kept = new List<Copy.Entry>(all);
+            if (size > most)
+            {
+                float side = Side * from.Cell;
+                double Away(long key) { double dx = ((int)(key >> 32) + 0.5) * side - x, dz = ((int)key + 0.5) * side - z; return dx * dx + dz * dz; }
+                kept.Sort((a, b) => a.Used != b.Used ? b.Used.CompareTo(a.Used) : Away(a.Key) != Away(b.Key) ? Away(a.Key).CompareTo(Away(b.Key)) : a.Key.CompareTo(b.Key));
+                while (kept.Count > 0 && size > most)
+                {
+                    size -= kept[kept.Count - 1].Packed.Length + PieceHead;
+                    kept.RemoveAt(kept.Count - 1);
+                }
+            }
+            from.LeftOut = all.Count - kept.Count;
+            kept.Sort((a, b) => a.Key.CompareTo(b.Key));
+            var o = new List<byte>((int)Math.Max(64, size));
+            Head(o, Newest, from.Land, from.Cell, kept.Count);
+            foreach (Copy.Entry e in kept)
+            {
+                Number(o, Fold((int)(e.Key >> 32)));
+                Number(o, Fold((int)e.Key));
+                Number(o, (uint)e.Packed.Length);
+                o.AddRange(e.Packed);
             }
             return o.ToArray();
+        }
+
+        private const int PieceHead = 13; // at most: two places and a length
+
+        /// <summary>Gives back what was packed, for pieces that no wheel has pressed meanwhile, so that they need not be packed again.</summary>
+        public void Give(Copy packed)
+        {
+            foreach (Copy.Entry e in packed.Entries)
+                if (_pieces.TryGetValue(e.Key, out Piece p) && p.Packed == null && p.Changes == e.Changes) p.Packed = e.Packed;
+            packed.Entries.Clear();
         }
 
         public static void Head(List<byte> o, byte version, int land, float cell, int count)
@@ -327,12 +423,15 @@ namespace Offroad.Core
             if (i == 0) return 0;
             if (i < Side) return value(i - 1);
             if (x == 0) return value(i - Side);
-            int left = value(i - 1), under = value(i - Side), across = value(i - Side - 1);
-            return across >= Math.Max(left, under) ? Math.Min(left, under) : across <= Math.Min(left, under) ? Math.Max(left, under) : left + under - across;
+            return Guess(value(i - 1), value(i - Side), value(i - Side - 1));
         }
 
-        private static uint Fold(int v) => (uint)((v << 1) ^ (v >> 31));
-        private static int Unfold(uint v) => (int)(v >> 1) ^ -(int)(v & 1);
+        /// <summary>From the neighbours at the left, below, and below at the left: along an edge the one that goes with it, else as steep as there.</summary>
+        internal static int Guess(int left, int under, int across) =>
+            across >= Math.Max(left, under) ? Math.Min(left, under) : across <= Math.Min(left, under) ? Math.Max(left, under) : left + under - across;
+
+        internal static uint Fold(int v) => (uint)((v << 1) ^ (v >> 31));
+        internal static int Unfold(uint v) => (int)(v >> 1) ^ -(int)(v & 1);
 
         public static void Number(List<byte> o, uint v)
         {
@@ -340,7 +439,7 @@ namespace Offroad.Core
             o.Add((byte)v);
         }
 
-        private static bool Take(byte[] data, ref int at, out uint v)
+        internal static bool Take(byte[] data, ref int at, out uint v)
         {
             v = 0;
             for (int shift = 0; shift < 35; shift += 7)

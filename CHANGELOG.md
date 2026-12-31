@@ -13,6 +13,20 @@ Newest first. Tags in brackets.
 - **Fixed, on trial: a trailer that is switched on in the settings while the truck rolls** rolls along on its hook. It was locked to the truck standing still, which was a blow for both.
 - **Several kinds of differential, on trial and switched off** (A11): open, locked, with friction plates, torque sensing, and a transfer case with a middle differential, as data of the truck. No truck has them; the usual one
   drives as before. [What each does](docs/plans/differentials.md).
+- **Buttons that can be moved, on trial:** steering, pedals, switches and winch are dragged to where the thumbs are, for either hand, phones and tablets apart. None can be put over another one or off the screen. [How](docs/plans/movable-buttons.md).
+- **One line for all new looks, on trial:** truck, forest, trees that give way and echo together. It changes nothing of how the truck drives.
+- **Vibration that follows the truck, on trial and switched off:** hard blows, the winch at its limit, wheels that spin on the spot; seldom, and without a permission. Not felt on a phone yet. [What and when](docs/plans/vibration.md).
+- **A page for sound in the settings, on trial with the sound itself:** all of it, truck, surroundings, and a tick for buttons that is off until somebody wants it. As loud as before for whoever changes nothing.
+  The sound goes on when headphones come or go. [What Unity does at a call or with music](docs/plans/sound-and-environment.md#the-page-for-sound).
+- **Ruts in the mud stay, on trial and switched off:** closed and opened again, the truck stands in the ruts it made. They lie in a file of their own, so nothing about them can harm the progress.
+  [The ways compared](docs/architecture-decisions.md#50-ruts-are-kept-in-a-file-beside-the-progress-copied-in-the-frame-and-packed-outside-it).
+- **Ruts along the routes, on trial, are copied a few at a time and packed and written on another thread,** instead of holding up the picture every 30 s.
+- **Settings with more lines than fit can be moved with a finger.**
+- **Fixed, trials that do not go together are refused with a word:** the tyres that give way on the large map, from either side, and switching the trailer off there while the cargo of a job lies on it on the usual map.
+- **Less memory for the land:** a second copy of its heights, for the tyres on trial only, is made where such a tyre comes, not for all of the land in every build.
+- **Fixed, on trial: the haze of the new forest, of the evening and of rain does not stay behind** when the game goes on in another place, such as the large map.
+- **Fixed: what is on trial cannot act in a release,** also when an earlier development build stored the choice. Loose cargo and the bent winch cable would have. An option counts as on trial until it is written down as released.
+- **Fixed, garage on trial: switching it on or off with a full storage loses nothing.** The place was built anew from the last save that had worked. Now it stays as it is, and the player reads why.
 - **New ground, on trial: roads begin on the field without a line.** The last metres of the field are painted as the land behind it. [What made the line](docs/results/2026-12-31-road-ends-places-and-cab.md).
 - **New ground, on trial: huts, logs, drums, crates and boards of the loading places** in a design of our own, with a lamp and a lit window in the evening. They stand where they stood, and what one bumps into is the same.
 - **The truck on trial:** a fuel gauge while the tank on trial is switched on, light in the cab that comes in through the panes, and far steps that begin where they are not seen to change.

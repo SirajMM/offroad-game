@@ -519,6 +519,7 @@ internal static partial class Program
         TyreContactTests();
         SolidAxleTests();
         RutStoreTests();
+        MudTracksTests();
         LandTests();
         JobTests();
         ContentTests();
@@ -557,6 +558,7 @@ internal static partial class Program
         TrailerSoundTests.Run(Check);
         PlaceSoundTests.Run(Check);
         SoundCost.Run(Check);
+        TouchTests.Run(Check);
         RainTests.Run(Check);
         GearsByHand(Check);
         Differentials(Check);

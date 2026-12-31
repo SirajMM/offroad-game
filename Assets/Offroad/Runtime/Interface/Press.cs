@@ -37,6 +37,8 @@ namespace Offroad
         private bool _lit, _held, _shut;
 
         public event Action Pressed;
+        /// <summary>Some button was pressed, for whoever makes it heard.</summary>
+        public static event Action Any;
 
         public RectTransform Rect => (RectTransform)transform;
         public Image Face => _face;
@@ -97,7 +99,9 @@ namespace Offroad
 
         public void OnPointerClick(PointerEventData e)
         {
-            if (e.button == PointerEventData.InputButton.Left && !_shut) Pressed?.Invoke();
+            if (e.button != PointerEventData.InputButton.Left || _shut) return;
+            Any?.Invoke();
+            Pressed?.Invoke();
         }
 
         private void Hold(bool held)

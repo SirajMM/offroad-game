@@ -14,12 +14,12 @@ namespace Offroad
         public readonly Pedal Drive, Brake;
         public HoldArea PullIn, LetOut;
 
-        public DrivingControls(ScreenArea screen, Transform parent)
+        public DrivingControls(ScreenArea screen, Transform steering, Transform pedals)
         {
             _screen = screen;
-            Steering = new SteeringField(parent);
-            Brake = new Pedal(parent, "Brake", Look.BrakePedal, Texts.Brake);
-            Drive = new Pedal(parent, "Drive", Look.DrivePedal, Texts.Drive);
+            Steering = new SteeringField(steering);
+            Brake = new Pedal(pedals, "Brake", Look.BrakePedal, Texts.Brake);
+            Drive = new Pedal(pedals, "Drive", Look.DrivePedal, Texts.Drive);
             _holds.AddRange(new[] { Steering.Left, Steering.Right, Steering.Slide, Brake.Area, Drive.Area });
         }
 

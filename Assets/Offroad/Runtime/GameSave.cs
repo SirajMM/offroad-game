@@ -173,14 +173,29 @@ namespace Offroad
         /// <param name="land">Each has progress of its own, so also a truck of its own.</param>
         public static string[] ReadParts(string type, Land land)
         {
-            if (!SavedProgress.On) return Array.Empty<string>();
-            string text = new SaveFile(SavedProgress.Folder ?? Application.persistentDataPath, SavedProgress.File("progress", land)).Newest(t => SaveUpgrade.Judge(Parse(t)));
-            if (text == null) return Array.Empty<string>();
+            VehicleSave v = Peek(land)?.Vehicle(Truck);
+            return v != null && v.Type == type ? v.Parts : Array.Empty<string>();
+        }
+
+        /// <summary>In the progress of the usual map, the cargo of a job lies on the trailer. For the other map, where that progress is not open. Reads only.</summary>
+        public static bool CargoOnUsualTrailer()
+        {
+            JobSave job = Peek(null)?.Job;
+            return job != null && job.Id != "" && job.Loaded && job.OnTrailer;
+        }
+
+        /// <summary>The newest progress of a map as it would be opened, or null. Changes nothing on the disk.</summary>
+        /// <param name="land">Null for the usual one.</param>
+        private static SaveData Peek(Land land)
+        {
+            if (!SavedProgress.On) return null;
+            string name = land == null ? "progress" : SavedProgress.File("progress", land);
+            string text = new SaveFile(SavedProgress.Folder ?? Application.persistentDataPath, name).Newest(t => SaveUpgrade.Judge(Parse(t)));
+            if (text == null) return null;
             SaveData data = Parse(text);
             SaveUpgrade.Run(data);
             SaveRepair.Run(data);
-            VehicleSave v = data.Vehicle(Truck);
-            return v != null && v.Type == type ? v.Parts : Array.Empty<string>();
+            return data;
         }
 
         /// <summary>Saves everything as it is now, with other parts on the truck. They are on it once the scene is built again.</summary>

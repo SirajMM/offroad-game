@@ -68,7 +68,7 @@ Nothing here may be cut or made simpler: [vision](vision.md#the-simulation-is-ne
 | A15 | One snow formula for grip and picture | Open | D |
 | A16 | **(N)** Water that resists and lifts, and an engine that takes it in | Open; a first trial in a test, no water in the game ([plan](plans/water.md)) | D3 |
 | A17 | **(V)** Physics that stays exact far from the middle of the map | Open; a trial on a computer says 2 by 2 km need nothing for it ([plan](plans/large-map.md)) | D6 |
-| A18 | **(N)** The world stays as it was left: ruts, moved things, water | Open | D2 |
+| A18 | **(N)** The world stays as it was left: ruts, moved things, water | [Ruts on trial](plans/route-ruts.md#ruts-in-the-mud-kept); moved things and water open | D2 |
 
 ## 2. The workstreams
 
@@ -102,14 +102,14 @@ fixes: simpler far trees and mud, resolution that adapts, buttons for several fi
 | | Milestone | State | Needs |
 |---|---|---|---|
 | B1 | Main menu and a proper touch interface | First step on `feature/interface-base`; the phone is open | B4 |
-| B2 | **(V)** Several languages, controllers, buttons that can be moved, help for players with limited sight or movement | Open | B4, T2 |
+| B2 | **(V)** Several languages, controllers, buttons that can be moved, help for players with limited sight or movement | [Buttons that can be moved on trial](plans/movable-buttons.md) | B4, T2 |
 | B3 | **(N)** The look, agreed in a preview | Agreed by the owner on 29 December 2026 | - |
 | B4 | **(N)** Base: colours, type, buttons, changing screens, phone and tablet | Built, phone open | B3, T1 |
 | B5 | **(N)** Driving display and controls | Built, phone open | B4, 0.12 |
 | B6 | **(N)** Map, choice of jobs, receipt, truck setup as it is today | Built, phone open | B4 |
 | B7 | **(N)** Garage: choose, look at and change a truck | On trial, off: [look at it and change three places](plans/truck-parts.md#the-garage-on-trial). No choice of trucks | B4, F3 |
 | B8 | **(N)** Continue and new game, loading, pause, settings, messages | Built, phone open | B4 |
-| B9 | **(N)** Vibration that follows the simulation | Open | 0.12 |
+| B9 | **(N)** Vibration that follows the simulation | [On trial, not felt yet](plans/vibration.md) | 0.12 |
 
 ### C. Graphics
 
@@ -132,7 +132,7 @@ fixes: simpler far trees and mud, resolution that adapts, buttons for several fi
 | | Milestone | State | Needs |
 |---|---|---|---|
 | D1 | Ruts in snow, sand and wet earth | [First step on trial](plans/route-ruts.md) | T8 |
-| D2 | **(V)** Soft ground everywhere on the map, not in four patches: cells that are loaded and saved near the truck | [Storage in the game, on trial](plans/route-ruts.md); saving open | T8, A14 |
+| D2 | **(V)** Soft ground everywhere on the map, not in four patches: cells that are loaded and saved near the truck | [Storage and saving in the game, on trial](plans/route-ruts.md); cells for the whole map open | T8, A14 |
 | D3 | Water: depth, current, flooding | Open; a brook to look at in a test ([plan](plans/water.md)) | T11 |
 | D4 | Grass, bushes and dead wood | Open | C3, C4 |
 | D5 | Weather, day and night | On trial, off: [three times of day, rain](plans/daylight-and-rain.md); time does not pass | C9 |
@@ -148,7 +148,7 @@ fixes: simpler far trees and mud, resolution that adapts, buttons for several fi
 | E2 | **(V)** Sound that follows the simulation: engine load and speed, each surface, echo, inside and outside the cab | Open | E1 |
 | E3 | **(N)** Gearbox, differentials, springs, cargo, winch | Open | E1, A10 |
 | E4 | **(N)** Mud, water, wind, weather, places | On trial: wind, forest; rain, off | E1, D3, D5 |
-| E5 | **(N)** Volumes, calls and other apps' music, a budget for voices and memory | Open | E1 |
+| E5 | **(N)** Volumes, calls and other apps' music, a budget for voices and memory | [Volumes on trial](plans/sound-and-environment.md#the-page-for-sound); budget open | E1 |
 
 ### F. Gameplay and content
 
@@ -286,7 +286,7 @@ Ultra.
 | S1 | Grey but right: tyres, axles, ruts along the route, driving display, first engine sound | A, D, B, E |
 | S2 | The truck: outside, cab, dirt, all its sounds | C, E |
 | S3 | The place: ground, plants, stones, haze, sounds | D, C, E |
-| S4 | The whole delivery: menu to receipt, saving with ruts, mid-range settings | B, F, G |
+| S4 | The whole delivery: menu to receipt, saving with ruts, mid-range settings. **On trial since 31 December 2026:** one line switches all looks on, the job "Logs for the depot" is driven from menu to receipt by `interface-slice`, ruts are kept. Open: a phone, mid-range settings, unloaded logs that lie somewhere | B, F, G |
 | S5 | Proof: 20 minutes, full tests, comparison, the owner's yes | All |
 
 ## 11. Putting it together and testing

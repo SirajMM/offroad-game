@@ -23,6 +23,7 @@ namespace Offroad
         private Vector3 _was;
         private float _speed, _trees, _look;
         private volatile bool _runs;
+        private volatile float _gain;
 
         /// <summary>What it hears now, for the tests.</summary>
         public AirSound Now { get; private set; }
@@ -34,27 +35,35 @@ namespace Offroad
             return holder.AddComponent<AirSoundSource>();
         }
 
-        private void Awake()
+        private void OnEnable() => AudioSettings.OnAudioConfigurationChanged += Anew;
+        private void OnDisable() => AudioSettings.OnAudioConfigurationChanged -= Anew;
+
+        private void Start()
         {
+            _was = transform.position;
+            Anew(false);
+        }
+
+        // Also when headphones or a loudspeaker come or go, as in TruckSoundSource.
+        private void Anew(bool newDevice)
+        {
+            _gain = volume * Loudness.Around;
+            _voice = new AirVoice(AudioSettings.outputSampleRate);
             var source = GetComponent<AudioSource>();
+            if (source.clip != null) Destroy(source.clip);
             var nothing = AudioClip.Create("Air", 1024, 2, AudioSettings.outputSampleRate, false);
             source.clip = nothing;
             source.loop = true;
             source.spatialBlend = 0f;
             source.playOnAwake = false;
             source.priority = 200;
-        }
-
-        private void Start()
-        {
-            _voice = new AirVoice(AudioSettings.outputSampleRate);
-            _was = transform.position;
-            GetComponent<AudioSource>().Play();
+            source.Play();
         }
 
         private void LateUpdate()
         {
             _runs = Time.timeScale == 1f;
+            _gain = volume * Loudness.Around;
             if (!_runs || Time.deltaTime <= 0f) { _was = transform.position; return; }
             Vector3 at = transform.position;
             float speed = (at - _was).magnitude / Time.deltaTime;
@@ -77,15 +86,16 @@ namespace Offroad
         private void OnAudioFilterRead(float[] data, int channels)
         {
             AirVoice voice = _voice;
-            if (voice == null) return;
+            float gain = _gain;
+            if (voice == null || gain == 0f) return;
             bool runs = _runs;
             ref readonly AirSound air = ref _steps.Take();
             for (int i = 0; i < data.Length; i += channels)
             {
                 voice.Next(air, runs, out float left, out float right);
-                if (channels == 1) { data[i] += (left + right) * 0.5f * volume; continue; }
-                data[i] += left * volume;
-                data[i + 1] += right * volume;
+                if (channels == 1) { data[i] += (left + right) * 0.5f * gain; continue; }
+                data[i] += left * gain;
+                data[i + 1] += right * gain;
             }
         }
     }

@@ -17,7 +17,7 @@ How deep a wheel sinks has **not** changed: 3 cm in wet earth and grass, 4 in sn
 A rolling wheel presses only the cells below its middle, a standing one its whole hollow. The rut is the same, for a fifth of the work.
 
 **Saved** in `ruts.save`, a file of its own beside the progress with the same protection: written beside the old one, read back, the one before kept. The format of the saved game has not changed.
-Every 30 s, when the app is left and when it ends. A wheel keeps for itself how deep it stands, so ruts that are lost or half a minute older than the truck only change what the ground looks like and
+Every 30 s, on another thread since 31 December 2026, copied 32 pieces a picture: with the 1365 that may lie open a picture waits 0.10 ms at most, all at once 1.2 to 1.9 ms (measured in the editor, where the very first save of a session takes 1.2 ms however few there are); when the app is left and when it ends. A wheel keeps for itself how deep it stands, so ruts that are lost or half a minute older than the truck only change what the ground looks like and
 how easily it rolls on. Damaged, the ones before are used; from a newer game, they are left alone and the ground is whole. A new game puts them aside as a copy. When ruts get walls that hold a wheel,
 truck and ruts have to be saved together; tried on the branch `trial/rut-storage`.
 
@@ -36,6 +36,30 @@ truck and ruts have to be saved together; tried on the branch `trial/rut-storage
 Without Unity: three passes count as three at any speed, a wheel fits its own rut within 2 mm, saved and read again it is the same to the bit, and 5,000 damaged saves stop nothing.
 
 **Not measured:** a phone, neither the step nor the picture (one more picture read on the land, six within 23 m of the truck).
+
+## Ruts in the mud, kept
+
+31 December 2026, for A18 and debt D23. On trial and off: Settings, PLACE, "Ruts in mud". It works without ruts along the routes, and does not change how mud is pressed. [The ways compared](../architecture-decisions.md#50-ruts-are-kept-in-a-file-beside-the-progress-copied-in-the-frame-and-packed-outside-it).
+
+| Part | Does |
+|---|---|
+| `MudTracks` (Core) | Copies the patches that changed and packs their heights in whole mm |
+| `MudRuts` | Every 30 s, half way between the saves of the progress, and when the app is left. Off: reads and writes nothing |
+| `GroundFile` | For both kinds of ruts: copied between two steps, packed and written by another thread, read back, the one before kept. When the disk refuses, it is tried again with the next save |
+
+| Measured on a computer | |
+|---|---|
+| Truck stuck 44 cm deep, saved and opened | 0.05 mm away, wheel load 8 N different, no jolt |
+| Mud before and after | 0.44 mm apart at most |
+| Copying, in the frame | 0.02 ms, at most 0.04; 1 KB of garbage for starting the thread, every 30 s |
+| Packing, on another thread | 0.6 ms |
+| Waited for when the app is left | 3.3 ms |
+| File after digging in once | 1.5 KB. A patch of 12 by 40 m driven through once 11 KB, eight times 20 KB before it is text; the worst there can be 73 KB a patch |
+| Progress with it and without | The same to the byte |
+
+Damaged, empty, missing or cut in half: smooth mud, the progress as always. Each map has a file of its own; a new game puts it aside. The file of the routes holds 1.5 MB at most, then the ruts go that no wheel has used for longest.
+
+**Not measured:** a phone, neither the copying nor its storage.
 
 ## What is missing
 

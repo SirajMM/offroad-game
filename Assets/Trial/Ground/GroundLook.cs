@@ -435,7 +435,8 @@ namespace Offroad.Trial
                     CellRange r = mud.Newest;
                     float cell = mud.Mud.Field.Cell;
                     var area = new Bounds(mud.Mud.transform.TransformPoint(mud.Mud.Corner.x + r.MinX * cell, 0f, mud.Mud.Corner.y + r.MinZ * cell), Vector3.zero);
-                    foreach (int x in new[] { r.MinX, r.MaxX }) foreach (int z in new[] { r.MinZ, r.MaxZ }) area.Encapsulate(mud.Mud.transform.TransformPoint(mud.Mud.Corner.x + x * cell, 0f, mud.Mud.Corner.y + z * cell));
+                    // The other three corners. No list of them: this runs in every picture while driving in mud.
+                    for (int k = 1; k < 4; k++) area.Encapsulate(mud.Mud.transform.TransformPoint(mud.Mud.Corner.x + ((k & 1) != 0 ? r.MaxX : r.MinX) * cell, 0f, mud.Mud.Corner.y + ((k & 2) != 0 ? r.MaxZ : r.MinZ) * cell));
                     _clods?.Renew(area);
                 }
                 Put(_clods, time);
@@ -486,6 +487,8 @@ namespace Offroad.Trial
 
         private void OnDestroy()
         {
+            // What every shader reads outlives the scene, and the next one may be another map or without the new forest.
+            foreach (int id in new[] { AirId, ForestId, MistId }) Shader.SetGlobalVector(id, Vector4.zero);
             _clods?.Dispose();
             _rocks?.Debris.Dispose();
             _floor?.Floor.Dispose();

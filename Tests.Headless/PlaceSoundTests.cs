@@ -51,8 +51,24 @@ internal static class PlaceSoundTests
         return sound;
     }
 
+    /// <summary>Knocks heard while seven logs of 500 kg come onto the bed, and one more step with nothing.</summary>
+    private static int Loading(bool place)
+    {
+        var ear = new TruckEar(VehicleTests.Heavy.Powertrain, 1f) { Place = place };
+        int first = 0, last = 0;
+        for (int i = 0; i <= 400; i++)
+        {
+            ear.Begin(new TruckState { EngineRpm = 700f, EngineMaxRpm = 2400f }, 6, 0.01f);
+            ear.Handled(i > 0 && i % 57 == 0 ? 500f : 0f);
+            last = ear.End().Driving.Cargo.Count;
+            if (i == 0) first = last;
+        }
+        return last - first;
+    }
+
     public static void Run(Action<string, bool, string> check)
     {
+        check("each piece that is loaded knocks once, on trial only", Loading(true) == 7 && Loading(false) == 0, $"{Loading(true)} for 7 pieces, {Loading(false)} without the trial");
         // Times: a wall answers after the way there and back.
         float[] far = Click(new Surroundings { Near = 34f, NearAnswers = 1f }), near = Click(new Surroundings { Near = 8f, NearAnswers = 1f });
         int late = Peak(far, Rate, 2 * Rate), soon = Peak(near, Rate, 2 * Rate);

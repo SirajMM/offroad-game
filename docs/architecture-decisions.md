@@ -461,3 +461,21 @@ The rules know no Unity; `TruckDamage` only hands them the blows. Left aside: on
 
 **31 December 2026, on trial.** The force is worked out from the speed gained since the last step. That stays calm because this water weighs less than the truck, 15 % of it in a depth of 1.2 m; for something lighter than the water it
 carries it would swing. Changing the mass of the body instead would also change its weight and every other force. [Plan](plans/water.md).
+
+## 50. Ruts are kept in a file beside the progress, copied in the frame and packed outside it
+
+**On trial, switched off.** 31 December 2026, for D2, A18 and D23. [Figures](plans/route-ruts.md#ruts-in-the-mud-kept).
+
+| Way | Judgement |
+|---|---|
+| **A file of its own for each map and kind of ground: only heights that changed, in whole mm, packed on another thread** | **Chosen.** A damaged one costs ruts and never progress. Without the trial there is no file and the progress is the same to the byte. The game only waits for the copy; ruts along the routes can be many, so they are copied over several pictures |
+| Fields in the progress | One moment for truck and ruts. But the progress, a few KB today, would carry the ruts with every save, a fault in them could cost it, and it would change for everybody |
+| All heights as they are, 4 bytes each | Simplest and exact. 114,000 cells make about 450 KB before it is text, most of it smooth mud |
+| Pressing the ruts again from the way the truck took | Smallest. It has to run the pressing again at each start, and any change to a tyre would change ruts of long ago |
+| Packing in slices over several frames | No other thread, but the ground changes between two slices, so it needs the copy as well |
+
+Price: ruts can be up to 30 s older than the truck after a crash. A wheel remembers itself how deep it stands, so the truck does not jump.
+
+## 51. The phone vibrates by what its system has for buttons, not by a motor of our own timing
+
+**On trial, switched off.** 31 December 2026, for B9. No permission, the player's setting for the whole phone counts, and three strengths are enough to tell a stone from a rock. [The ways compared](plans/vibration.md#ways-compared).

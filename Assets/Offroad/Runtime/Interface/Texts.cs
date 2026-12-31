@@ -104,10 +104,10 @@ namespace Offroad
         /// <summary>In the order of <see cref="Core.TruckFigure"/>, with the unit of each value.</summary>
         public static readonly string[] FigureNames = { "Truck, empty", "Most torque", "Clutch carries", "Highest speed", "Axle ratio", "Low range", "Diameter", "Width", "Wheel inertia", "Pulls", "Brake holds", "Free speed", "Cable" },
             FigureUnits = { "{0:0} kg", "{0:0} N m", "{0:0} N m", "{0:0} rpm", "{0:0.00} : 1", "{0:0.00} : 1", "{0:0.00} m", "{0:0.00} m", "{0:0} kg m²", "{0:0} kN", "{0:0} kN", "{0:0.00} m/s", "{0:0} m" };
-        public const string GarageOld = "The truck does not have its saved parts yet. Open the garage again.", GarageNo = "Not possible: {0}.";
+        public const string GarageOld = "The truck does not have its saved parts yet. Open the garage again.", GarageNo = "Not possible: {0}.", GarageStays = "Your progress could not be saved, so the truck stays as it is. Is the storage full?";
 
         // Settings
-        public const string Controls = "CONTROLS", Picture = "PICTURE", Reading = "READING", TrialTruck = "TRUCK", TrialPlace = "PLACE", TrialLoad = "LOADS";
+        public const string Controls = "CONTROLS", Picture = "PICTURE", Reading = "READING", TrialTruck = "TRUCK", TrialPlace = "PLACE", TrialLoad = "LOADS", TrialSound = "SOUND";
         public const string Steering = "Steering", SteeringNote = "What your steering thumb does";
         public const string Hand = "Steer with", HandNote = "The pedals go to the other side";
         public const string Gears = "Gears", GearsNote = "On trial. By hand: buttons, or 1 and 2",  GearUp = "GEAR +", GearDown = "GEAR -";
@@ -118,7 +118,7 @@ namespace Offroad
         public const string TrailerFull = "Not now: the cargo of your job lies on it";
         public const string LooseCargo = "Loose cargo", LooseCargoNote = "On trial. Slides, from the next loading";
         public const string BentCable = "Winch cable", BentCableNote = "On trial. Bends, from the next hooking";
-        public const string PlaceSound = "Echo", PlaceSoundNote = "On trial. Rock, forest, water, mud";
+        public const string PlaceSound = "Echo", PlaceSoundNote = "On trial. Rock, water, mud, loading";
         public const string LoadGrip = "Tyre grip", LoadGripNote = "On trial. Less for each kilo when heavy";
         public const string Tank = "Fuel tank", TankNote = "On trial. It counts, nothing stops", TankLeft = "On trial. {0:0.0} of {1:0} l left";
         public const string SteadySinking = "Soft ground", SteadySinkingNote = "On trial. Wheels press evenly in mud";
@@ -136,8 +136,16 @@ namespace Offroad
         public const string DayTime = "Time of day", DayTimeNote = "On trial. With headlights";
         public const string ForestLook = "Forest and ground", ForestNote = "On trial. New: plants, trees, wet roads. May run slowly";
         public const string Ruts = "Ruts", RutsNote = "On trial. On soft ground everywhere";
+        public const string NewLooks = "All new looks", NewLooksNote = "On trial. Truck, forest, echo. Drives the same";
+        public const string Places = "Places of the buttons", PlacesNote = "On trial. Drag them to your thumbs", MoveHow = "DRAG A GROUP TO WHERE YOUR THUMB IS", NoRoom = "NO ROOM THERE, IT GOES BACK", UsualPlaces = "USUAL", Done = "DONE";
+        public const string Vibration = "Vibration", VibrationNote = "On trial, phones. Blows, winch, spinning";
+        public const string SoundWhole = "All sound", SoundWholeNote = "On trial. Everything in the game";
+        public const string SoundTruck = "Truck", SoundTruckNote = "Engine, gears, tyres, winch, trailer";
+        public const string SoundAround = "Surroundings", SoundAroundNote = "Wind, forest, rain";
+        public const string SoundButtons = "Buttons", SoundButtonsNote = "A tick in menus when you press";
+        public const string KeepMud = "Ruts in mud", KeepMudNote = "On trial. After closing the game";
         public const string LargeMap = "Map", LargeMapNote = "On trial. 2 by 2 km, own progress";
-        public const string MapStays = "Not now: your progress could not be saved", OnUsualMap = "On the usual map only";
+        public const string MapStays = "Not now: your progress could not be saved", OnUsualMap = "On the usual map only", NotWithTyres = "Not with the new tyres: today's first", TrailerFullThere = "Not now: loaded, on the usual map";
         public const string Letters = "Text size", LettersNote = "On every page and while driving";
         public const string Movement = "Movement", MovementNote = "The slow camera in the menu, and pages that fade";
         public const string Clear = "Trees in the way", ClearNote = "On trial. Give way: they fade where they would hide the truck";
@@ -147,7 +155,7 @@ namespace Offroad
             LetterChoices = { "NORMAL", "LARGE", "LARGEST" }, MovementChoices = { "FULL", "LESS" }, UnitChoices = { "KM/H", "MPH" }, InterfaceChoices = { "OLD", "NEW" }, TyreChoices = { "TODAY", "NEW", "NEW + AXLES" },
             LevelChoices = { "SAVING", "USUAL", "FINE" },
             ViewChoices = { "BEHIND", "WHEEL", "CAB" },
-            ClearChoices = { "STAY", "GIVE WAY" }, MapChoices = { "USUAL", "LARGE" },
+            ClearChoices = { "STAY", "GIVE WAY" }, KeepChoices = { "GONE", "KEPT" }, SoundChoices = { "OFF", "LOW", "FULL" }, PlacesChoices = { "USUAL", "MOVE" }, GroupNames = { "STEERING", "PEDALS", "SWITCHES", "WINCH" }, MapChoices = { "USUAL", "LARGE" },
             TrailerChoices = { "OFF", "EMPTY", "FOR JOBS" },
             DifferentialChoices = { "TODAY", "PLATES", "SENSING" },
             GearChoices = { "TRUCK", "BY HAND", "CAN STALL" }, TimeChoices = { "DAY", "EVENING", "NIGHT" },

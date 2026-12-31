@@ -74,9 +74,16 @@ Shader "Offroad/Ground"
                 float3 p = i.positionWS;
                 float3 a = abs(n);
                 #if defined(_LAND)
-                half2 rutSlope;
-                half2 crumble = SAMPLE_TEXTURE2D(_AlbedoA, sampler_AlbedoA, p.xz * 0.9).rg + SAMPLE_TEXTURE2D(_AlbedoB, sampler_AlbedoA, p.xz * 0.23).rg - 0.45;
-                half rut = Rut(p, crumble, rutSlope);
+                half2 rutSlope = 0;
+                half rut = 0;
+                // The same for every pixel, so that pictures may be read inside: without ruts these two are not. Given derivatives would allow a branch for each pixel,
+                // but they change single pixels, also without ruts.
+                UNITY_BRANCH
+                if (_RutPlace.w > 0)
+                {
+                    half2 crumble = SAMPLE_TEXTURE2D(_AlbedoA, sampler_AlbedoA, p.xz * 0.9).rg + SAMPLE_TEXTURE2D(_AlbedoB, sampler_AlbedoA, p.xz * 0.23).rg - 0.45;
+                    rut = Rut(p, crumble, rutSlope);
+                }
                 #endif
 
             #if defined(_TRIPLANAR)

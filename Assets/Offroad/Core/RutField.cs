@@ -25,6 +25,8 @@ namespace Offroad.Core
         public readonly int CountX, CountZ;      // grid points, not squares
         /// <summary>Height against the untouched surface, m. Negative is a rut, positive a bank.</summary>
         public readonly float[] Heights;
+        /// <summary>Goes up whenever a height changes; 0 in ground no wheel has touched. For whoever writes them down.</summary>
+        public int Changes { get; private set; }
 
         public RutField(float width, float length, float cell)
         {
@@ -86,6 +88,8 @@ namespace Offroad.Core
                 Heights[i] = target;
             }
 
+            if (moved > 0f) Changes++;
+
             // Mud squeezed out to both sides.
             if (moved > 0f && bankWeight > 0f)
             {
@@ -106,6 +110,21 @@ namespace Offroad.Core
 
             Slump(box);
             return box;
+        }
+
+        /// <summary>Gives ground that no wheel has touched the heights of an earlier session, mm. Returns the cells that are not flat.</summary>
+        public CellRange Lay(short[] heights)
+        {
+            var laid = new CellRange { MinX = CountX, MinZ = CountZ, MaxX = -1, MaxZ = -1 };
+            for (int z = 0, i = 0; z < CountZ; z++)
+            for (int x = 0; x < CountX; x++, i++)
+            {
+                Heights[i] = heights[i] * 0.001f;
+                if (heights[i] == 0) continue;
+                laid.MinX = Math.Min(laid.MinX, x); laid.MaxX = Math.Max(laid.MaxX, x);
+                laid.MinZ = Math.Min(laid.MinZ, z); laid.MaxZ = z;
+            }
+            return laid;
         }
 
         private static float BankWeight(float beyond)
@@ -146,6 +165,7 @@ namespace Offroad.Core
             float move = 0.25f * excess * MathF.Sign(difference);
             Heights[a] -= move;
             Heights[b] += move;
+            Changes++;
         }
     }
 }

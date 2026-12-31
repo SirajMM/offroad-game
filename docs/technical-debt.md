@@ -35,7 +35,7 @@ solved, and name it in the changelog. Numbers are not used again.
 | D20 | The search for something to winch to makes garbage, not every frame | code | `Winch.Search` |
 | D21 | Any Unity error counts as a failed driving test | measured | `DriveCheck.StopOnError` |
 | D22 | "Create Test Scene" gives the scene new IDs each time | measured | `Editor/OffroadMenu.cs` |
-| D23 | A restored truck stands in smooth mud: its ruts are not saved, only the depth of its wheels | measured | `Runtime/GameSave.cs`, `MudField` |
+| D23 | A restored truck stands in smooth mud: its ruts are not saved, only the depth of its wheels. On trial, off: [they are kept](plans/route-ruts.md#ruts-in-the-mud-kept) | measured | `Runtime/GameSave.cs`, `MudField` |
 | D24 | Trees, rocks and posts have no IDs; a saved winch finds its anchor by place. Enough while nothing moves | code | `Runtime/Winch.cs` |
 | D25 | Speed is not saved: ending the game stops a truck that runs away or tips over ([details](save-system.md#when-truck-or-ground-have-changed)) | code | `Runtime/GameSave.cs` |
 | D26 | `TruckSetup.Use` writes springs and dampers into the truck without checking them. Only the three built-in settings reach it today | code | `TruckSetup`; with the workshop (F3) |

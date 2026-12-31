@@ -14,7 +14,7 @@ namespace Offroad
     /// <summary>
     /// The new interface: opens every page, presses its buttons with made-up fingers and looks whether what they say comes true. All on
     /// a saved game and on settings of its own. "interface-pages" is about map, jobs, routes, truck setup and receipt; "interface-look" only takes the pictures
-    /// ("interface-look-pages" those of these pages alone); "interface-whole" is one delivery from the menu to the receipt; "interface-cost" measures on the real screen, for
+    /// ("interface-look-pages" those of these pages alone); "interface-release" that no trial acts in a release; "interface-trials" what trials leave behind, hold and refuse; "interface-whole" is one delivery from the menu to the receipt; "interface-cost" measures on the real screen, for
     /// a development build.
     /// </summary>
     internal partial class InterfaceCheck
@@ -54,6 +54,10 @@ namespace Offroad
             }
             else if (part == "pages") yield return NewPages();
             else if (part == "whole") yield return Whole();
+            else if (part == "places") yield return PlacesOfButtons();
+            else if (part == "slice") yield return Slice();
+            else if (part == "release") yield return AsReleased();
+            else if (part == "trials") yield return TrialsLeaveNothing();
             else if (part == "steer") yield return ThreeWaysToSteer();
             else if (part.StartsWith("view")) yield return MenuViews(part);
             else if (part == "big-map") yield return BigMap();
@@ -165,6 +169,8 @@ namespace Offroad
         {
             Press press = Button(name);
             if (press == null) { _check.Report("there is a button " + name, false, ""); yield break; }
+            if (_screens != null && _screens.Now == Shown.Settings) // a line or a group further down
+                foreach (ScrollList list in new[] { _screens.SettingsPage.List, _screens.SettingsPage.Names }) if (press.transform.IsChildOf(list.View)) yield return Reach(list, press.Rect);
             yield return Tap(press.Rect);
         }
 
