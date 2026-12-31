@@ -101,6 +101,13 @@ namespace Offroad
             if (game.TryGetComponent(out TrailerUse trailer)) trailer.tyre = garage.Factory.Tyre; // parts for the truck are not for the trailer
         }
 
+        /// <summary>The truck to pull out, on trial, for development builds. The maps show it.</summary>
+        public static void Add(StuckTruck stuck, GameObject game)
+        {
+            game.GetComponent<RouteMap>().stuck = stuck;
+            if (game.TryGetComponent(out Screens screens)) screens.stuck = stuck;
+        }
+
         private static void View(TruckController truck, TruckInput input, Land land, TrackLook look)
         {
             Camera view = Camera.main;

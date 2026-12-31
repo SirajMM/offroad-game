@@ -237,6 +237,32 @@ namespace Offroad
             yield return null;
         }
 
+        /// <summary>
+        /// m. The drum stops with <c>All</c> of cable left, the shortest its winch allows, and slows down for the last 2 m. What it pulls runs ahead of it there, with open brakes for as long as no more
+        /// than 0.35 hang loose and it comes no faster than 1.8 m/s (CableBetween). Then the parking brake closes: on two of three axles, on gravel, that takes 1.8 * 1.8 / (2 * 3.5) = 0.46 m. So it
+        /// may stop nearer than <c>All</c> by both together. Seen: 0.17 m loose, 0.05 to stop from 0.55 m/s, 2.31 left.
+        /// </summary>
+        private const float All = 2.5f, Stops = 0.35f + 0.46f;
+
+        /// <summary>m that has to stay between the two bodies at any time, also without a brake: the hooks and what is drawn in front of the bumpers need some of it. Judgement.</summary>
+        private const float Apart = 0.5f;
+
+        /// <summary>From the boxes of one to those of the other, m: from each corner to the nearest place of the other's boxes.</summary>
+        private static float Between(TruckController a, TruckController b) => Mathf.Min(Corners(a, b), Corners(b, a));
+
+        private static float Corners(TruckController from, TruckController to)
+        {
+            float least = float.MaxValue;
+            BoxCollider[] others = to.GetComponents<BoxCollider>();
+            foreach (BoxCollider box in from.GetComponents<BoxCollider>())
+                for (int i = 0; i < 8; i++)
+                {
+                    Vector3 corner = box.transform.TransformPoint(box.center + Vector3.Scale(box.size * 0.5f, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1)));
+                    foreach (BoxCollider other in others) least = Mathf.Min(least, Vector3.Distance(corner, other.ClosestPoint(corner)));
+                }
+            return least;
+        }
+
         /// <summary>Out of deep mud, by a truck of the same weight.</summary>
         private static IEnumerator IsPulled(bool parks)
         {
@@ -253,18 +279,21 @@ namespace Offroad
             foreach (WinchAnchor anchor in _winch.InReach) if (anchor.carrier == _body) offered += $"{anchor.transform.localPosition.x:0.00} {anchor.transform.localPosition.z:0.0}, ";
             Vector3 mine = _truck.transform.position, its = _body.position;
             bool hooked = Hook();
-            float most = 0f, tilt = 0f;
+            float most = 0f, tilt = 0f, gap = float.MaxValue, came = 0f, end = -1f;
             for (int i = 0; i < 3000; i++)
             {
                 yield return Drive(1f, 0.01f);
                 most = Mathf.Max(most, _winch.Tension);
                 tilt = Mathf.Max(tilt, Vector3.Angle(_other.transform.up, Vector3.up));
+                gap = Mathf.Min(gap, Between(_truck, _other));
+                if (end < 0f && _winch.Length <= All) end = Vector3.Dot(_body.linearVelocity, (_winch.PullPoint - _winch.HookPoint).normalized);
                 if (i == 600 && !parks) { _winch.DrawCable(); _check.TakePicture("lone-1-out-of-the-mud", new Vector3(X - 11f, 4f, 13f), new Vector3(X, 1f, 14f)); }
             }
-            float came = its.z - _body.position.z, slid = Vector3.Distance(mine, _truck.transform.position), left = Vector3.Distance(_winch.PullPoint, _winch.HookPoint);
+            came = its.z - _body.position.z;
+            float slid = Vector3.Distance(mine, _truck.transform.position), left = Vector3.Distance(_winch.PullPoint, _winch.HookPoint);
             _winch.Unhook();
             yield return Drive(0f, 0.1f); // the brake closes in the step after that
-            _check.Report(parks ? "and with its parking brake it comes as well, and stops in front of the winch" : "the winch pulls it out of deep mud", offered.Length > 0 && hooked && came > 10f && tilt < 15f && (!parks || left > 2.3f && _other.State.Handbrake), $"came {came:0.0} m, own truck {slid * 100f:0} cm, up to {most / 1000f:0} kN, leaned up to {tilt:0.0} degrees, {left:0.0} m left; hooks offered: {offered}");
+            _check.Report(parks ? "and with its parking brake it comes as well, and stops in front of the winch" : "the winch pulls it out of deep mud", offered.Length > 0 && hooked && came > 10f && tilt < 15f && gap > Apart && (!parks || left > All - Stops && _other.State.Handbrake), $"came {came:0.0} m, own truck {slid * 100f:0} cm, up to {most / 1000f:0} kN, leaned up to {tilt:0.0} degrees, {left:0.00} m left; {end:0.00} m/s when the cable was all in, never nearer than {gap:0.00} m body to body; hooks offered: {offered}");
             Clear();
         }
 

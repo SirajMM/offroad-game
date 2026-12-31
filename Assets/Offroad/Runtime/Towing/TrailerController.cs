@@ -31,7 +31,7 @@ namespace Offroad
         private float[] _compression, _spring, _spin;
         private float[] _pushed; // how far each spring is pushed in, with what the rocker does to it, m
         private float[] _still, _answer, _sank; // what would press on a wheel that sank no further, how much less for each metre it does, and how far it did last, m
-        private BoxCollider _leg;
+        private JockeyWheel _jockey;
         private ConfigurableJoint _joint;
         private TruckController _truck;
         private Vector3 _hitch; // in the truck's axes
@@ -51,6 +51,10 @@ namespace Offroad
         public bool Coupled => _joint != null;
         /// <summary>The ring lies in the hook and cannot come out.</summary>
         public bool Locked => Coupled && _gap <= 0f;
+        /// <summary>It stands on the small wheel under its drawbar. Else the hook carries that.</summary>
+        public bool OnJockey => _jockey.Down;
+        /// <summary>The share of what presses on that wheel that it takes to roll it, on the ground it is on.</summary>
+        public float JockeyResistance => _jockey.Resistance;
         /// <summary>How far the ring is from the hook, m.</summary>
         public float Gap => _truck == null ? float.MaxValue : Vector3.Distance(Eye, _truck.transform.TransformPoint(_hitch));
         public Vector3 Eye => transform.TransformPoint(Vector(spec.Eye));
@@ -66,7 +70,7 @@ namespace Offroad
             _body.angularDamping = 0.05f;
             _body.interpolation = RigidbodyInterpolation.Interpolate;
             foreach (BoxSpec part in spec.Boxes) Box(part);
-            _leg = Box(spec.Leg);
+            _jockey = new JockeyWheel(gameObject, spec.Leg);
             int count = spec.Axles.Length * 2;
             _wheels = new Wheel[count];
             for (int i = 0; i < count; i++) _wheels[i] = new Wheel();
@@ -82,12 +86,11 @@ namespace Offroad
             SetLoad(0f);
         }
 
-        private BoxCollider Box(BoxSpec part)
+        private void Box(BoxSpec part)
         {
             var box = gameObject.AddComponent<BoxCollider>();
             box.center = Vector(part.Centre);
             box.size = Vector(part.Size);
-            return box;
         }
 
         /// <param name="at">Its middle; where the description says when it is not given.</param>
@@ -187,7 +190,7 @@ namespace Offroad
             _joint.angularZLimit = new SoftJointLimit { limit = spec.MostPitch };
         }
 
-        /// <summary>Sets it down on its leg. Without air from the truck its brakes stay on.</summary>
+        /// <summary>Sets it down on its small wheel. Without air from the truck its brakes stay on.</summary>
         public void Uncouple()
         {
             if (_joint != null)
@@ -199,7 +202,7 @@ namespace Offroad
             }
             _joint = null;
             _truck = null;
-            _leg.enabled = true;
+            _jockey.Down = true;
             foreach (WinchAnchor hook in _hooks) hook.enabled = true;
         }
 
@@ -240,7 +243,7 @@ namespace Offroad
         {
             _gap = 0f;
             _joint.xMotion = _joint.yMotion = _joint.zMotion = ConfigurableJointMotion.Locked;
-            _leg.enabled = false; // only now the hook carries the drawbar
+            _jockey.Down = false; // only now the hook carries the drawbar
         }
 
         /// <summary>Where the wheels leave ruts on the land, the same as for the truck, or null.</summary>
@@ -277,10 +280,10 @@ namespace Offroad
         }
 
         /// <summary>
-        /// It fell back onto its tail: nothing holds its ring, and its leg hangs more than 0.4 m above the ground, or its nose is up further than it could stand. With the
+        /// It fell back onto its tail: nothing holds its ring, and its small wheel hangs more than 0.4 m above the ground, or its nose is up further than it could stand. With the
         /// end of its rocker it lies back less far than that much, and still nobody could reach its ring.
         /// </summary>
-        public bool OnItsTail => !Coupled && (NoseUp > TipsAt || !Physics.Raycast(_leg.transform.TransformPoint(_leg.center - Vector3.up * (_leg.size.y * 0.5f - 0.3f)), Vector3.down, 0.7f, groundMask, QueryTriggerInteraction.Ignore));
+        public bool OnItsTail => !Coupled && (NoseUp > TipsAt || !Physics.Raycast(transform.TransformPoint(_jockey.Foot + Vector3.up * 0.3f), Vector3.down, 0.7f, groundMask, QueryTriggerInteraction.Ignore));
 
         /// <summary>What it does to the truck at the hook in the last step, N, in the axes of the world.</summary>
         public Vector3 PullOnTruck => -CouplingForce;
@@ -354,9 +357,8 @@ namespace Offroad
         /// <param name="tow">What it hung on before does not count, or null.</param>
         private bool Blocked(Rigidbody tow)
         {
-            foreach (BoxCollider part in GetComponents<BoxCollider>())
+            foreach (BoxCollider part in GetComponents<BoxCollider>()) // not the small wheel: it stands on the ground
             {
-                if (part == _leg) continue; // it stands on the ground
                 foreach (Collider other in Physics.OverlapBox(transform.TransformPoint(part.center), part.size * 0.5f, transform.rotation, groundMask, QueryTriggerInteraction.Ignore))
                     if (other.attachedRigidbody != _body && (tow == null || other.attachedRigidbody != tow) && Physics.ComputePenetration(part, transform.position, transform.rotation, other, other.transform.position, other.transform.rotation, out _, out float depth) && depth > 0.1f)
                         return true;
@@ -368,6 +370,7 @@ namespace Offroad
         {
             float dt = Time.fixedDeltaTime, sprung = spec.DesignMass / _wheels.Length;
             if (Coupled) Close(dt);
+            _jockey.Roll(transform, _ground, groundMask, defaultSurface, spec.Tyre.Radius);
             for (int i = 0; i < _wheels.Length; i++) Probe(i);
             for (int side = 0; side < 2; side++) Push(side, sprung, dt);
             _fresh = false;
@@ -437,6 +440,8 @@ namespace Offroad
             _still[i] = _wheels[i].Grounded ? SuspensionModel.Force(spec.Suspension, sprung, _pushed[i], own) : 0f;
             _answer[i] = SuspensionModel.Answer(spec.Suspension, sprung, _pushed[i], own, dt);
         }
+
+        private void OnDestroy() => _jockey?.Destroy();
 
         private void Update()
         {

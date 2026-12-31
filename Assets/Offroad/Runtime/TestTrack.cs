@@ -140,6 +140,7 @@ namespace Offroad
             // Together with the truck, so that all of them start in the same picture, in their order.
             GameParts.Build(gameObject, truck, _land, jobs, look, _loading, stream);
             if (garage != null) GameParts.Add(garage, gameObject, truck);
+            if (NewInterface.CanChange) GameParts.Add(StuckTruck.Add(gameObject, truck, vehicle, look, _land, stream), gameObject);
         }
 
         /// <summary>Reflections from the sky picture.</summary>

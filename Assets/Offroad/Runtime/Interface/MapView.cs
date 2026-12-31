@@ -42,9 +42,9 @@ namespace Offroad
         private readonly Vector2[][] _roads;
         private readonly Vector2 _low, _high; // of all roads and places, m
         private readonly RectTransform _truck, _arrow;
-        private readonly TrailerSign _trailer;
-        private readonly Image _trailerPlate;
-        private readonly TMP_Text _trailerName;
+        private readonly TrailerSign _trailer, _stuck;
+        private readonly Image _trailerPlate, _stuckPlate;
+        private readonly TMP_Text _trailerName, _stuckName;
         private readonly Image _legend;
         private readonly TMP_Text _legendText;
         private readonly Press _larger, _smaller;
@@ -118,10 +118,10 @@ namespace Offroad
                 m.Ring = Ui.Draw(m.Sign.transform, Shape.Ring, Look.Signal);
                 m.Icon = Ui.Draw(m.Sign.transform, Shape.Box, Look.Signal);
             }
-            _trailerPlate = Ui.Draw(_all, Shape.Panel, Look.Panel, "Trailer plate");
-            _trailerName = Ui.Head(_trailerPlate.transform, "", 13f, Look.Text, TextAlignmentOptions.Capline);
-            _trailerName.characterSpacing = 2f;
-            _trailer = new TrailerSign(run, _all, Sign);
+            _stuckName = Plate("Stuck truck plate", out _stuckPlate);
+            _stuck = TrailerSign.OfStuck(map, _all, Sign);
+            _trailerName = Plate("Trailer plate", out _trailerPlate);
+            _trailer = TrailerSign.OfTrailer(run, _all, Sign);
             Image under = Ui.Draw(_all, Shape.Disc, Look.Ground, "Truck");
             Ui.Draw(under.transform, Shape.Ring, Look.Text);
             _truck = under.rectTransform;
@@ -131,6 +131,14 @@ namespace Offroad
             _smaller = Zoom(Texts.Smaller, 1, 1f / Step, out _minus);
             _legend = Ui.Draw(_touch, Shape.Panel, new Color(Look.Panel.r, Look.Panel.g, Look.Panel.b, 1f), "Legend");
             _legendText = Ui.Write(_legend.transform, Texts.MapLegend, 11f, Look.Quiet, TextAlignmentOptions.Center);
+        }
+
+        private TMP_Text Plate(string name, out Image plate)
+        {
+            plate = Ui.Draw(_all, Shape.Panel, Look.Panel, name);
+            TMP_Text text = Ui.Head(plate.transform, "", 13f, Look.Text, TextAlignmentOptions.Capline);
+            text.characterSpacing = 2f;
+            return text;
         }
 
         /// <param name="bars">One for a minus, two for a plus.</param>
@@ -158,6 +166,7 @@ namespace Offroad
         public bool ShowsWay => _way != null;
         public Vector2 WayEnds => _way[_way.Length - 1];
         public TrailerSign Trailer => _trailer;
+        public TrailerSign Stuck => _stuck;
         public RectTransform TrailerPlate => _trailerPlate.rectTransform;
         /// <summary>A place on the land, m, as a share of the piece fingers touch, from its lower left.</summary>
         public Vector2 Share(Vector2 metres) => new Vector2(0.5f, 0.5f) + (metres - _middle) * _scale / _size;
@@ -330,22 +339,24 @@ namespace Offroad
                 Ui.Middle(m.Icon.rectTransform, Sign * 0.5f, Sign * 0.5f, 16f, 16f);
                 _taken.Add(Square(m.At - new Vector2(0f, Post), Sign));
             }
-            ShowTrailer();
+            _trailer.Changed();
+            _stuck.Changed();
+            Show(_trailer, _trailerPlate, _trailerName, _trailer.Loaded ? Texts.TrailerWithCargo : Texts.Trailer);
+            Show(_stuck, _stuckPlate, _stuckName, Texts.Stuck);
             foreach (Mark m in _marks) Name(m);
         }
 
-        /// <summary>Where the trailer stands when it is not on the hook. Its name comes before those of the places: it is what the player looks for.</summary>
-        private void ShowTrailer()
+        /// <summary>Where the trailer stands when it is not on the hook, and the truck to pull out. Their names come before those of the places: they are what the player looks for.</summary>
+        private void Show(TrailerSign sign, Image plate, TMP_Text name, string text)
         {
-            _trailer.Changed();
-            _trailerPlate.gameObject.SetActive(_trailer.Shown);
-            if (!_trailer.Shown) return;
-            Vector2 at = On(_trailer.At);
-            _trailer.Put(at);
+            plate.gameObject.SetActive(sign.Shown);
+            if (!sign.Shown) return;
+            Vector2 at = On(sign.At);
+            sign.Put(at);
             _taken.Add(Square(at, Sign));
-            _trailerName.text = _trailer.Loaded ? Texts.TrailerWithCargo : Texts.Trailer;
-            _trailerName.fontSize = 13f * _text;
-            float wide = _trailerName.GetPreferredValues(_trailerName.text).x + 12f, high = 19f * _text, side = Sign * 0.5f + 3f;
+            name.text = text;
+            name.fontSize = 13f * _text;
+            float wide = name.GetPreferredValues(text).x + 12f, high = 19f * _text, side = Sign * 0.5f + 3f;
             Rect spot = default;
             for (int i = 0; i < 4; i++) // right, left, below, above
             {
@@ -356,8 +367,8 @@ namespace Offroad
                 break;
             }
             _taken.Add(spot);
-            Ui.At(_trailerPlate, spot.x, spot.y, wide, high);
-            Ui.At(_trailerName, 0f, 0f, wide, high);
+            Ui.At(plate, spot.x, spot.y, wide, high);
+            Ui.At(name, 0f, 0f, wide, high);
         }
 
         private static Rect Square(Vector2 middle, float size) => new Rect(middle.x - size * 0.5f, middle.y - size * 0.5f, size, size);

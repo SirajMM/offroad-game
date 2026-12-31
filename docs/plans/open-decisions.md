@@ -17,12 +17,13 @@ stand. They are in the order of what they hold up: the first ones first. A decis
 | 29 to 38 | [Picture and interface](#picture-and-interface) | What players see | By eye, on the phone |
 | 39 to 41 | [Sound](#sound) | Sound in releases | By ear, on the phone |
 | 42 to 47 | [Release and phones](#release-and-phones) | The first real release | App ID early: it can never be changed |
+| 48 to 57 | [New on 31 December](#new-on-31-december) | Soils, recovery, two faults of today's game | 48, 51 and 56 are quick |
 
 ## First
 
 ### 1. What of the collected trials goes into `main`?
 
-`trial/joined-24` is 438 commits ahead of `main` (counted). All of it is switched off by default, so the scripted drive is the same. The longer it stands beside `main`, the more dangerous the day on which it goes in.
+`trial/joined-26` is 615 commits ahead of `main` (counted at midday on 31 December). All of it is switched off by default, so the scripted drive is the same. The longer it stands beside `main`, the more dangerous the day on which it goes in.
 
 - *All at once, everything off:* one full round of tests, one decision. A large change that nobody can read as a whole.
 - *Piece by piece from `main`:* each can be read. But the pieces stand on each other, so each has to be taken apart and tested anew.
@@ -254,3 +255,50 @@ Each needs a yes of its own. *Input System:* wanted for controllers. *Addressabl
 ### 47. iPhone
 
 Needs a Mac, a developer account and a device. *Now,* or *after Android*. **Recommended:** after the slice; until then nothing is chosen that only runs on Android.
+
+## New on 31 December
+
+What came up while the trials were joined. 48, 52 and 56 are about today's game; the others about things on trial.
+
+### 48. Pale dots along the edges of the truck
+
+Edges thinner than a point of the screen shine as dotted lines. Two steps are ready on `fix/pale-edges`, not joined: points that are too bright in 12 pictures go from 4,739 to 987 with the first, to 393 with both. *Both,* *the first alone,* or *neither*. It changes the picture a little and was not measured on a phone.
+**Recommended:** both.
+
+### 49. Mud in which less air hardly helps
+
+Our clays give way at about 95 to 100 kPa, and the tyre presses with more than that even at 1 bar. So less air saves time in sand and next to none in mud. *Leave it,* *a firmer clay in the shallow mud,* or *firmer everywhere*. The one firmer clay with published values gives ruts of 5 to 6 cm, which is hardly mud.
+**Recommended:** drive it by hand first; then the firmer clay in the shallow mud only. [Figures](soil-pressure.md).
+
+### 50. What rolling costs in measured soils
+
+Probably counted twice: once in the set value for the ground, once in the work of pressing it. In wet earth the truck is held back by 0.106 of its weight, published are 0.04 to 0.08 (D42). With the tyre's own loss alone wet earth fits, but sand is too easy. *Leave it as a known fault,* or *count the tyre alone*.
+**Recommended:** leave it until a value is found with which both fit.
+
+### 51. Out of fresh deep mud
+
+With measured soils a truck that has dug itself in does not get out backwards, with all axles driven and locked either. One check of `soil-drive` fails for that reason and is left so. *That is what the winch is for,* or *it shall get out*. **Recommended:** the winch; the check is then turned round.
+
+### 52. Snow where the wheels have it
+
+On 28 % of the snowy road today's ground shows something else than the wheels feel. The ground on trial is cured. *The same for today's ground,* or *leave it until the new ground comes*. **Recommended:** the same now, if the new ground does not go into releases soon. [How](snow.md#for-the-owner-the-same-in-todays-ground).
+
+### 53. The truck to pull out
+
+A first one stands beside the Forest Track, off by default. Four things are stand-ins: *why* it stands there (a dead engine, only told), *where*, *how it looks* (ours in olive green, empty), and that *its brake is on*. **Recommended:** the reason and the brake as they are; place and look by eye. [List](stuck-truck.md#for-the-owner-to-decide).
+
+### 54. A drum that starts softly (D37)
+
+The drum has its full speed at once. A trailer that is let down is caught with 80 to 120 kN. A soft start would cure that, and would change every pull at a tree. *For everything,* *for what moves only,* or *no*. **Recommended:** together with 5, so that the winch changes once.
+
+### 55. The usual map from a file (D47)
+
+It is worked out at every start, and a phone may get slightly other hills than the computer on which everything is tested. The large map has a file. *A file too,* or *leave it*. **Recommended:** ask a phone first; the part `land-file` does that in the next session.
+
+### 56. Losses while the engine brakes (D36)
+
+They count the wrong way round: the wheels lose 10 % less than the engine takes up. A real truck brakes harder by its losses. Small, and a change of the driving. *Yes,* or *no*. **Recommended:** yes, together with 5 or 6.
+
+### 57. Real strengths of vibration
+
+As built it uses what the phone has for buttons and needs no permission. Own strengths and lengths would need `VIBRATE`: players are not asked, but it is listed in the store. *Ask for it,* or *stay with the buttons' own*. **Recommended:** feel it in the hand first, and stay without if that is good enough. [How it is built](vibration.md).

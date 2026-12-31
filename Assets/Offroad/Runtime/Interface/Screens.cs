@@ -33,6 +33,8 @@ namespace Offroad
         public GameSave save;
         /// <summary>On trial; null in releases.</summary>
         [NonSerialized] public Garage garage;
+        /// <summary>On trial, or null.</summary>
+        [NonSerialized] public StuckTruck stuck;
         [NonSerialized] public LoadingPage loading;
 
         /// <summary>A new game was asked for: after loading the player is in the truck and not in the menu.</summary>
@@ -170,6 +172,7 @@ namespace Offroad
             _drive.Jobs += map.OpenJobs;
             _drive.Tell += Tell;
             if (input.trailer != null) input.trailer.Tell += Tell;
+            if (stuck != null) stuck.Tell += Tell;
             _mapPage.Back += map.Toggle;
             _mapPage.Drive += () => { _back = Shown.Driving; map.Toggle(); };
             _setupPage.Back += setup.Toggle;

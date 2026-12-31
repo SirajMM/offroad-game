@@ -114,7 +114,7 @@ namespace Offroad
             if (view != null && shown == (view.Eyes == null)) view.Eyes = shown ? new Vector3(-0.52f, 1.80f, 0.84f) : (Vector3?)null; // the seat of the new truck; today's has none
             if (_clear != null) _clear.Show(false); // before the forest changes what the firs wear
             bool forest = Options.Is(Option.NewForest) && _whole;
-            var effects = FindFirstObjectByType<WheelEffects>();
+            var effects = truck.GetComponent<WheelEffects>(); // its own: there may be a second truck
             if (effects != null) effects.ByGround = forest ? effects.ByGround ?? new GroundSpray(FindFirstObjectByType<RouteMap>().land.Grounds) : null;
             if (forest && _ground == null)
             {

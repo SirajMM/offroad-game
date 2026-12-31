@@ -12,6 +12,8 @@ namespace Offroad
         public RouteGuide guide;
         public Land land;
         public DeliveryRun run;
+        /// <summary>On trial, or null.</summary>
+        public StuckTruck stuck;
 
         private MapPicture _picture;
         private MapLists _lists;
