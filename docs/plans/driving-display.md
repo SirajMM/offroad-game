@@ -78,6 +78,9 @@ A test drove, not a person; how it feels in the hand is open.
 **What the cable really did** (**measured** without Unity, 28 drives with 2.9 t, pedal 0 to full, level to 20 degrees, drum turning). In 16 it pulled, 8 to 44 kN; but the motor answers the pull of the step before, so the pull was there in one step and gone in the next, and a panel that reads single steps says "loose" half of the
 time. In the other 12 the truck drove as fast as the drum: no pull, and at most 1.4 cm of loose cable, because the drum takes it up at 3 m/s. So "Cable loose" was wrong in both. The panel now says the mean pull, "Tight, no pull", or "Cable loose" from 10 cm on, as just after hooking.
 
+**Played again on 1 January 2027** with `interface-slice-calm`, on a computer: stuck at the same place, 1.4 t of pull where the panel had said "Cable loose", out after 13 s, 336 m on round the field, receipt 367, late. Today's display gives the same pictures point by point as before, but for the parts that move by themselves.
+A person has not driven it yet, and no phone.
+
 ## Ways compared
 
 | Way | Judgement |
