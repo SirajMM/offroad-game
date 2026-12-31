@@ -377,7 +377,7 @@ MB, **measured in the editor on a computer, 31 December 2026**, the fullest of t
 
 - **"Nobody knows" is there on purpose:** something new with a name the test has not heard of lands there and is soon too much.
 - The new truck takes 46 MB in the editor, and the picture on the screen, the pages and the sky are counted but have no limit here: they are not part of the world.
-- **The large map would be a little above its share on a phone** for heights, roads and picture: about 11 of 10 MB (worked out: 5.8 for the picture, 5.6 for heights and the index of roads). [What can be done](technical-debt.md), D46.
+- **The large map keeps to its share on a phone** for heights, roads and picture: about 7.4 of 10 MB (worked out: 5.8 for the picture; measured on a computer: 1.6 for heights and the index of roads, 5.8 before 31 December). The picture is still [not packed](technical-debt.md), D46.
 - Kinds are only known in development builds. A release is watched as a whole, with `tools/phone-check.sh memory` and `grow`.
 
 ### Where the growth comes from

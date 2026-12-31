@@ -550,6 +550,7 @@ internal static partial class Program
         WaterTests.Run(Check);
         RouteTests.Run(Check);
         LandFileTests.Run(Check);
+        RoadIndexTests.Run(Check);
         CircleTests.Run(Check);
         BorderTests.Run(Check);
         SoundTests.Run(Check);

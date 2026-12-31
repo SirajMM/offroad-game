@@ -39,7 +39,9 @@ namespace Offroad.Core
 
         private readonly int _nx, _nz, _bx, _bz, _drops;
         private readonly float[] _height;
-        private readonly int[][] _near; // route * 65536 + point, per bucket
+        // The stretches of road near a square of 8 m: those of square b are _near[_first[b]] to _near[_first[b + 1] - 1].
+        private readonly int[] _first;
+        private readonly Stretch[] _near;
 
         /// <summary>The heights came from a file, <see cref="LandFile"/>, and were not worked out.</summary>
         public bool FromFile { get; }
@@ -68,7 +70,7 @@ namespace Offroad.Core
             foreach (Route route in routes) route.Grade(Natural, Snow);
             _bx = (int)MathF.Ceiling((MaxX - MinX) / Bucket);
             _bz = (int)MathF.Ceiling((MaxZ - MinZ) / Bucket);
-            _near = Index();
+            (_first, _near) = Index();
         }
 
         /// <summary>The routes and hills of the test track.</summary>
@@ -281,21 +283,40 @@ namespace Offroad.Core
 
         // Routes.
 
-        private int[][] Index()
+        /// <summary>Points of a road that follow each other, both ends counted, as route * 65536 + point.</summary>
+        private struct Stretch { public int From, To; }
+
+        /// <summary>A road goes past a square in one to five stretches of about forty points each, so only where they begin and end is kept.</summary>
+        private (int[], Stretch[]) Index()
         {
-            var lists = new List<int>[_bx * _bz];
+            var found = new List<(int Square, Stretch Points)>();
+            var last = new int[_bx * _bz]; // of each square the place in the list + 1
+            var first = new int[last.Length + 1];
             int reach = (int)MathF.Ceiling(Reach / Bucket) + 1;
             for (int r = 0; r < Routes.Length; r++)
             for (int p = 0; p < Routes[r].Count - 1; p++)
             {
-                int cx = (int)((Routes[r].X[p] - MinX) / Bucket), cz = (int)((Routes[r].Z[p] - MinZ) / Bucket);
+                int id = r * 65536 + p, cx = (int)((Routes[r].X[p] - MinX) / Bucket), cz = (int)((Routes[r].Z[p] - MinZ) / Bucket);
                 for (int z = Math.Max(0, cz - reach); z <= Math.Min(_bz - 1, cz + reach); z++)
                 for (int x = Math.Max(0, cx - reach); x <= Math.Min(_bx - 1, cx + reach); x++)
-                    (lists[z * _bx + x] ??= new List<int>()).Add(r * 65536 + p);
+                {
+                    int square = z * _bx + x, at = last[square] - 1;
+                    if (at >= 0 && found[at].Points.To == id - 1)
+                    {
+                        found[at] = (square, new Stretch { From = found[at].Points.From, To = id });
+                        continue;
+                    }
+                    found.Add((square, new Stretch { From = id, To = id }));
+                    last[square] = found.Count;
+                    first[square + 1]++;
+                }
             }
-            var result = new int[lists.Length][];
-            for (int i = 0; i < lists.Length; i++) result[i] = lists[i]?.ToArray();
-            return result;
+            for (int i = 1; i < first.Length; i++) first[i] += first[i - 1];
+            // Square by square, and in each in the order of the roads, as they were found.
+            var near = new Stretch[found.Count];
+            var next = (int[])first.Clone();
+            foreach ((int square, Stretch points) in found) near[next[square]++] = points;
+            return (first, near);
         }
 
         private struct Leg { public int Route; public float Distance, Offset, Along, Height; }
@@ -342,30 +363,26 @@ namespace Offroad.Core
         private int Passing(float x, float z)
         {
             int bx = (int)((x - MinX) / Bucket), bz = (int)((z - MinZ) / Bucket);
-            int[] near = bx >= 0 && bz >= 0 && bx < _bx && bz < _bz ? _near[bz * _bx + bx] : null;
-            if (near == null) return 0;
-            _legs ??= new Leg[8];
-            int count = 0, last = -2;
-            float previous = float.MaxValue;
-            bool falling = false;
-            Leg best = default;
-            for (int n = 0; n <= near.Length; n++)
+            if (bx < 0 || bz < 0 || bx >= _bx || bz >= _bz) return 0;
+            int count = 0, end = _first[bz * _bx + bx + 1];
+            for (int n = _first[bz * _bx + bx]; n < end; n++)
             {
-                Leg leg = default;
-                bool joined = n < near.Length && near[n] == last + 1;
-                if (n < near.Length)
+                Stretch points = _near[n];
+                Leg best = Closest(points.From, x, z);
+                float previous = best.Distance;
+                bool falling = true;
+                for (int id = points.From + 1; id <= points.To; id++)
                 {
-                    leg = Closest(near[n], x, z);
-                    last = near[n];
+                    Leg leg = Closest(id, x, z);
+                    if (leg.Distance > previous && falling)
+                    {
+                        Keep(best, ref count);
+                        falling = false;
+                    }
+                    if (leg.Distance < previous) { best = leg; falling = true; }
+                    previous = leg.Distance;
                 }
-                if ((!joined || leg.Distance > previous) && falling)
-                {
-                    Keep(best, ref count);
-                    falling = false;
-                }
-                if (n == near.Length) break;
-                if (!joined || leg.Distance < previous) { best = leg; falling = true; }
-                previous = leg.Distance;
+                if (falling) Keep(best, ref count);
             }
             return count;
         }
@@ -373,6 +390,7 @@ namespace Offroad.Core
         private void Keep(Leg leg, ref int count)
         {
             if (leg.Distance > Reach) return;
+            _legs ??= new Leg[8];
             if (count == _legs.Length)
             {
                 if (_legs[count - 1].Distance <= leg.Distance) return;

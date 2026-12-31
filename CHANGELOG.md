@@ -4,6 +4,8 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **The land takes less memory:** 4.2 MB less on the large map on trial and 0.9 MB less on the usual one. Heights and grounds are the same to the bit, and finding the ground under the wheels is a little cheaper.
+  [Figures](docs/plans/step-cost.md#what-was-taken-out).
 - **On trial: tyres in measured soils lie as flat as printed footprints say.** They sink deeper than before, most of all in mud, and letting air out helps in sand and wet earth but hardly in mud. The truck still gets over all roads that were tried. Whether mud
   shall be like that is open. Today's driving is the same to the bit. [Figures](docs/plans/soil-pressure.md#changed-on-31-december-the-printed-footprint).
 - **On trial: the new ground shows snow where the truck really slides as on snow.** Before, it showed snow on 319 m² of road that grips as gravel. Today's ground is as it was; how it could follow is [described](docs/plans/snow.md).

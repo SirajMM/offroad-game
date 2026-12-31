@@ -56,6 +56,8 @@ Each a commit of its own, so each can be taken back alone. Measured one after th
 | 4 | Finding the ground on the field: sine and cosine of five fixed angles | 21.2 | 17.6 |
 
 - **Saving 2 costs memory:** one number for each cell to know what was shown last, 190 KB for a patch of 12 by 40 m.
+- **Later the same day: which road is near a place** is kept as stretches, from one point to another, and no longer point by point. The same heights and grounds to the bit at 2.4 million places, and the ground under six
+  wheels takes 3.5 to 5.3 µs instead of 4.4 to 5.6 on the four routes of the usual map (without the game, .NET 10, fully compiled, both measured alike). It was done for the memory: 0.4 instead of 4.6 MB on the large map, 0.1 instead of 0.9 on the usual one.
 - Saving 4 is small and partly a matter of the editor's compiler. On a phone it may be nothing.
 - Pressing when all six wheels press is the worst case. The truck in the mud of the first table did not press with all of them.
 
