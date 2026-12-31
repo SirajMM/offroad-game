@@ -170,11 +170,10 @@ namespace Offroad
             yield return Line("Cross humps", -20f, 72f, 114f, 2, 2.6f);
         }
 
-        /// <summary>The truck with these parts, built once, alone on the land.</summary>
-        private static IEnumerator Take(PartRig with, RoadLine way, Action<TruckController> built)
+        /// <summary>The truck with these parts, built once, alone on the land and at the start of the way.</summary>
+        private static IEnumerator Take(PartRig with, RoadLine way, float from, Action<TruckController> built)
         {
             string key = string.Join("+", with.Parts);
-            foreach (KeyValuePair<string, TruckController> other in Trucks) if (other.Key != key) other.Value.gameObject.SetActive(false);
             if (!Trucks.TryGetValue(key, out TruckController truck))
             {
                 var shop = new Workshop(_track.parts.Copy(), _track.vehicle.Copy(), true);
@@ -188,6 +187,8 @@ namespace Offroad
                 truck.GetComponent<WheelEffects>().enabled = false;
             }
             truck.gameObject.SetActive(true);
+            Vector3 start = way.At(from), next = way.At(from + 2f);
+            truck.MoveTo(start, Mathf.Atan2(next.x - start.x, next.z - start.z) * Mathf.Rad2Deg);
             truck.SolidAxles = with.Tyres == 2;
             truck.GivingTyres = with.Tyres > 0;
             truck.SoilGrounds = with.Soils ? _land.Grounds : null;
@@ -201,6 +202,8 @@ namespace Offroad
         /// <summary>Mud keeps ruts, so the next one would drive in those of the last. Every patch is laid anew in its place.</summary>
         private static IEnumerator Smooth()
         {
+            foreach (TruckController truck in Trucks.Values) truck.gameObject.SetActive(false); // the last one may stand in mud, and would press the first rut
+            yield return null;
             foreach (MudField old in Object.FindObjectsByType<MudField>(FindObjectsSortMode.None))
             {
                 Vector3 size = old.GetComponent<BoxCollider>().size;
@@ -217,10 +220,8 @@ namespace Offroad
         {
             yield return Smooth();
             TruckController truck = null;
-            yield return Take(with, way, t => truck = t);
+            yield return Take(with, way, 6f, t => truck = t);
             Transform t = truck.transform;
-            Vector3 start = way.At(6f), next = way.At(8f);
-            truck.MoveTo(start, Mathf.Atan2(next.x - start.x, next.z - start.z) * Mathf.Rad2Deg);
             truck.SteerInput = 0f;
             for (int i = 0; i < 400; i++) { truck.Input = new DriverInput { Handbrake = true }; yield return Next; }
 
@@ -302,10 +303,10 @@ namespace Offroad
                 foreach (float load in new[] { 2905f, 4600f })
                 {
                     TruckController truck = null;
-                    yield return Take(new PartRig { Parts = parts, Load = load }, way, t => truck = t);
+                    yield return Smooth();
+                    yield return Take(new PartRig { Parts = parts, Load = load }, way, 5f, t => truck = t);
                     var winch = truck.GetComponent<Winch>();
                     winch.enabled = true;
-                    truck.MoveTo(way.At(5f), 0f);
                     truck.SteerInput = 0f;
                     for (int i = 0; i < 400; i++) { truck.Input = new DriverInput { Handbrake = true }; yield return Next; }
                     bool hooked = winch.Hook(top);
