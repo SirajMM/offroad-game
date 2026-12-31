@@ -30,7 +30,7 @@ namespace Offroad
         private Piece[] _pieces;
         private readonly Dictionary<(int, int, int), int[]> _triangles = new Dictionary<(int, int, int), int[]>();
         private int _piecesX;
-        private float[] _lumps, _shown;
+        private float[] _lumps, _shown, _seen; // _seen: the heights as they were when they were last shown
         private Texture2D _look;
         private Color32[] _pixels;
         private Vector2 _corner;
@@ -96,6 +96,8 @@ namespace Offroad
             int nx = _field.CountX, nz = _field.CountZ;
             _shown = new float[nx * nz];
             _lumps = new float[nx * nz];
+            _seen = new float[nx * nz];
+            System.Array.Fill(_seen, float.NaN);
             float seed = transform.position.z * 0.37f + 100f;
             for (int z = 0; z < nz; z++)
             for (int x = 0; x < nx; x++)
@@ -199,15 +201,21 @@ namespace Offroad
         private void Refresh(CellRange r)
         {
             int nx = _field.CountX, nz = _field.CountZ;
+            bool any = false;
             for (int z = r.MinZ; z <= r.MaxZ; z++)
             for (int x = r.MinX; x <= r.MaxX; x++)
             {
                 int i = z * nx + x;
                 float height = _field.Heights[i];
+                // What is shown follows from the height alone, and a wheel that rolls on moves few of the cells around it.
+                if (height == _seen[i]) continue;
+                _seen[i] = height;
+                any = true;
                 float pressed = Mathf.Clamp01(-height / 0.08f);
                 _shown[i] = height + (SurfaceHeight + _lumps[i] * (1f - 0.8f * pressed)) * _field.EdgeFade(x, z);
                 if (x < nx - 1 && z < nz - 1) _pixels[z * (nx - 1) + x] = Look(x, z, height, pressed);
             }
+            if (!any) return;
             _lookDirty = true;
             _changed = _changed.Empty ? r : new CellRange { MinX = Mathf.Min(_changed.MinX, r.MinX), MinZ = Mathf.Min(_changed.MinZ, r.MinZ), MaxX = Mathf.Max(_changed.MaxX, r.MaxX), MaxZ = Mathf.Max(_changed.MaxZ, r.MaxZ) };
 
