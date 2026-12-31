@@ -609,3 +609,20 @@ A choice of its own, `RearPair`, and not a fourth one of the tyres: four plates 
 **Chosen: the second entry.** What it cannot say is not needed: it is written only once the player was told, and whether it is free shows from how it stands. The version of the file stays 1.
 
 **Its cable** has no field either. The foot of an anchor that moves is written as the hook itself. A tree, post or rock has its foot on the ground and the hook on its bark, so the two are never the same.
+
+## 60. The calm driving display is a rule over the same pieces, not a second display
+
+31 December 2026, on trial with [the calm display](plans/driving-display.md).
+
+| | A rule that hides pieces of today's display | A second display beside it | A layout file for each kind |
+|---|---|---|---|
+| Places, sizes, left hand, moved buttons, three ways to steer | Shared, so both stay right together | All of it twice, 460 shapes to keep right in both | Needs a reader and an editor; the sums for narrow screens stay |
+| Today's display untouched | Has to be tested: off, on, off is the same piece by piece | By itself | By itself |
+| If the owner says no | Two classes and some lines go | One class goes | - |
+
+**Chosen: the rule.** `WhatMatters` reads the state of the truck and knows no piece of the page; `DrivingDisplay` asks it.
+
+**Coming and going** is done with Unity's [Canvas Group](https://docs.unity3d.com/Packages/com.unity.ugui@2.0/manual/class-CanvasGroup.html), which is made for that: one opacity for all pieces under it, and `blocksRaycasts` off while they go, so that the camera has
+the place at once. What is gone is switched off and is not drawn. The groups are made only once the calm display is chosen.
+
+**By the time of the game,** not of the clock: while a page is open nothing comes or goes behind it.

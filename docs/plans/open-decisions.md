@@ -307,3 +307,12 @@ As built it uses what the phone has for buttons and needs no permission. Own str
 
 With the [rear axles as a pair](rear-axles.md), on trial, one of them hangs once they stand 18 cm apart in height with a load. Makers give 38 to 43 cm for real pairs; how they measure it is not said. *Leave it:* today's springs and travel. *Longer droop for the pair:* nearer to real trucks in deep
 cross ruts, but new values that need a source, and another travel than the one the player sets. **Recommended:** leave it for the trial, and decide together with the choice of the axles (5 to 13). [What the pair brings](rear-axles.md#in-the-game).
+
+### 70. Which driving display
+
+Both are in the settings of test builds, READING, "Driving display". *Today's,* *the calm one,* or *the calm one without a part of it*: (a) winch and way back onto the wheels only while the truck stands or crawls, (b) wheels only while one sinks or spins, (c) words under the switches only while
+standing, (d) no strip in the cab, (e) the sign over the road without name and distance, (f) the job card without the job's name. **Recommended:** the calm one, after both were driven on a phone; if one part is left out, then (c), because new players learn the signs by their words. [What it does](driving-display.md).
+
+### 71. Tyre pressure while driving
+
+It decides in sand and is seen only in the truck setup, three taps away, and in the new cab. *Leave it there,* or *show it beside the wheels while they sink, and a tap there opens the setup*. The second is a new way through the pages, so nothing of it is built. **Recommended:** the second, once 70 is decided.
