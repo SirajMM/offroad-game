@@ -22,12 +22,15 @@ namespace Offroad
         private Transform _player;
         private Behaviour[] _others = Array.Empty<Behaviour>();
         private float _rests;
+        private bool _parks;
+        private WinchAnchor[] _hooks;
 
         public bool Asleep { get; private set; }
 
         /// <summary>From now on nobody sits in this truck.</summary>
         /// <param name="player">Whoever may come near.</param>
-        public static LoneTruck Leave(TruckController truck, Transform player)
+        /// <param name="parks">Its parking brake is on whenever no cable has it, as with the trailer: what somebody beside it would do. Without it, it rolls wherever the ground lets it.</param>
+        public static LoneTruck Leave(TruckController truck, Transform player, bool parks = false)
         {
             var alone = truck.gameObject.AddComponent<LoneTruck>();
             alone._truck = truck;
@@ -36,8 +39,8 @@ namespace Offroad
             truck.Driverless = true;
             if (truck.TryGetComponent(out Winch winch)) winch.enabled = false; // it looks for trees all the time otherwise
             alone._others = truck.TryGetComponent(out WheelEffects effects) ? new Behaviour[] { effects } : Array.Empty<Behaviour>();
-            foreach (Vector3 hook in new[] { Left, Right }) WinchAnchor.On(alone._body, hook, Vector3.forward);
-            WinchAnchor.On(alone._body, TrailerBuilder.Hitch, Vector3.back);
+            alone._hooks = new[] { WinchAnchor.On(alone._body, Left, Vector3.forward), WinchAnchor.On(alone._body, Right, Vector3.forward), WinchAnchor.On(alone._body, TrailerBuilder.Hitch, Vector3.back) };
+            alone._parks = truck.Parked = parks;
             return alone;
         }
 
@@ -50,11 +53,18 @@ namespace Offroad
                 return;
             }
             bool rests = _body.linearVelocity.sqrMagnitude < Still * Still && _body.angularVelocity.sqrMagnitude < Still * Still;
+            _truck.Parked = _parks && !OnCable();
             _rests = rests ? _rests + Time.fixedDeltaTime : 0f;
             if (_rests < For || away < Sleeps * Sleeps) return; // at once when the player leaves: on the large map the ground goes soon after
             Asleep = true;
             _truck.FallAsleep();
             foreach (Behaviour other in _others) other.enabled = false;
+        }
+
+        private bool OnCable()
+        {
+            foreach (WinchAnchor hook in _hooks) if (hook.Pulled) return true;
+            return false;
         }
 
         /// <summary>Told right after the step in which something ran into it, so that its springs miss no step after that.</summary>

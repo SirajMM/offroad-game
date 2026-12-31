@@ -19,12 +19,15 @@ namespace Offroad.Core
             Model = new WinchModel(_felt) { Even = true };
         }
 
-        /// <summary>m of loose cable up to which a trailer that is being let down keeps its brakes open. Judgement: it needs 1 / (2 a) m to get as fast as the drum, 0.2 m on 20 degrees, 0.8 m on 5.</summary>
-        private const float Trails = 1f;
+        /// <summary>
+        /// m. While it lets something down the drum waits as soon as more than this hangs loose, as somebody who watches the cable would: what hangs on it needs a while to get as fast as the drum, and
+        /// on a gentle slope a long one. Judgement; from 0.1 to 0.5 it makes next to no difference.
+        /// </summary>
+        private const float Loose = 0.3f;
 
         /// <summary>
-        /// The cable has the trailer, so its brakes are let go. They open only on a tight cable: on a slope it would roll off into a loose one first, and tear at both. While the drum lets out they
-        /// stay open, though the cable hangs a little: the trailer has to get as fast as the drum, and with its brakes on it would never follow.
+        /// The cable has the trailer, so its brakes are let go: on a tight cable, and while the drum lets out with no more than <see cref="Loose"/> hanging. Not on a looser one: on a slope the trailer
+        /// would roll off into it, and tear at both.
         /// </summary>
         public bool Holds { get; private set; }
 
@@ -49,8 +52,9 @@ namespace Offroad.Core
             (_felt.MaxPull, _felt.MaxHold, _felt.LineSpeed, _felt.SlackSpeed) = (_motor.MaxPull, _motor.MaxHold, _motor.LineSpeed, _motor.SlackSpeed); // another winch may have been fitted
             (_felt.LetOutSpeed, _felt.MaxLength, _felt.MinLength) = (_motor.LetOutSpeed, _motor.MaxLength, _motor.MinLength);
             (_felt.Stiffness, _felt.Damping) = (_motor.Stiffness * share, _motor.Damping * share);
-            Model.Step(distance, separation, reel, dt);
-            Holds = Model.Tension > 0f || Holds && reel < 0f && Model.Length - distance < Trails;
+            bool lowers = reel < 0f;
+            Model.Step(distance, separation, lowers && Model.Length - distance > Loose ? 0f : reel, dt);
+            Holds = Model.Tension > 0f || lowers && Model.Length - distance < Loose + 0.05f; // a little more than where the drum waits, or the brakes would drag there
         }
 
         /// <summary>

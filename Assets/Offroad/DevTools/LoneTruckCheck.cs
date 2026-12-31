@@ -64,9 +64,11 @@ namespace Offroad
             _other.GetComponent<TruckSetup>().SetLogs(0);
             yield return Stands();
             yield return Rolls();
+            yield return Parks();
             yield return Sinks();
             yield return Sleeps();
-            yield return IsPulled();
+            yield return IsPulled(false);
+            yield return IsPulled(true);
             yield return Costs();
             Object.Destroy(_other.gameObject);
             Object.Destroy(_nobody.gameObject);
@@ -109,6 +111,32 @@ namespace Offroad
             float speed = _other.Speed, air = 0.5f * 1.2f * _other.dragArea * speed * speed / 3f; // mean over a speed that grows evenly from about nothing
             float worked = (_body.mass * Mathx.Gravity * (Mathf.Sin(steep) - rolling * Mathf.Cos(steep)) - air) / (_body.mass + turning);
             _check.Report("it rolls down a slope by itself, as fast as worked out", problem == null && Mathf.Abs(gained / worked - 1f) < 0.05f && before > 0.3f, $"{gained:0.000} m/s² on {slope:0} degrees, worked out {worked:0.000}; {speed * 3.6f:0} km/h after 4 s{(problem == null ? "" : ", " + problem)}");
+            Clear();
+        }
+
+        /// <summary>The parking brake is a choice of the test, and off without it. It holds with four of six wheels.</summary>
+        private static IEnumerator Parks()
+        {
+            const float slope = 8f, length = 50f;
+            Quaternion down = Quaternion.Euler(slope, 0f, 0f);
+            Vector3 low = new Vector3(X, 0f, 60f), along = down * Vector3.forward, up = down * Vector3.up;
+            Block(low - along * (length * 0.5f) - up * 0.5f, new Vector3(8f, 1f, length), down, "asphalt");
+            bool off = !_other.Parked;
+            _other.Restore(low - along * 42f + up * 1.0f, down, new float[0]);
+            string problem = _other.SetDown(low - along * 42f, down);
+            _other.Parked = true;
+            Object.Destroy(_alone); // it would take the brake off again: this one was left without
+            yield return Drive(0f, 1f);
+            Vector3 at = _body.position;
+            yield return Drive(0f, 10f);
+            float moved = Vector3.Distance(at, _body.position);
+            _other.Parked = false;
+            yield return Drive(0f, 3f);
+            float rolled = Vector3.Distance(at, _body.position);
+            foreach (WinchAnchor hook in _other.GetComponentsInChildren<WinchAnchor>()) Object.Destroy(hook.gameObject);
+            yield return null;
+            _alone = LoneTruck.Leave(_other, _truck.transform);
+            _check.Report("with its parking brake it stands on that slope, and without it it rolls", off && problem == null && moved < 0.01f && rolled > 2f, $"{moved * 1000f:0.0} mm in 10 s, then {rolled:0.0} m in 3 s{(problem == null ? "" : ", " + problem)}");
             Clear();
         }
 
@@ -210,13 +238,13 @@ namespace Offroad
         }
 
         /// <summary>Out of deep mud, by a truck of the same weight.</summary>
-        private static IEnumerator IsPulled()
+        private static IEnumerator IsPulled(bool parks)
         {
             Object.Destroy(_alone);
             foreach (WinchAnchor hook in _other.GetComponentsInChildren<WinchAnchor>()) Object.Destroy(hook.gameObject);
             yield return null;
             _other.WakeUp();
-            _alone = LoneTruck.Leave(_other, _truck.transform);
+            _alone = LoneTruck.Leave(_other, _truck.transform, parks);
             Block(new Vector3(X, -0.4f, 30f), new Vector3(10f, 1f, 16f), Quaternion.identity, "deep-mud");
             _truck.MoveTo(new Vector3(X, 0.3f, 0f), 0f);
             yield return Put(new Vector3(X, 0.4f, 30f), 180f, 8f);
@@ -231,11 +259,12 @@ namespace Offroad
                 yield return Drive(1f, 0.01f);
                 most = Mathf.Max(most, _winch.Tension);
                 tilt = Mathf.Max(tilt, Vector3.Angle(_other.transform.up, Vector3.up));
-                if (i == 600) { _winch.DrawCable(); _check.TakePicture("lone-1-out-of-the-mud", new Vector3(X - 11f, 4f, 13f), new Vector3(X, 1f, 14f)); }
+                if (i == 600 && !parks) { _winch.DrawCable(); _check.TakePicture("lone-1-out-of-the-mud", new Vector3(X - 11f, 4f, 13f), new Vector3(X, 1f, 14f)); }
             }
             float came = its.z - _body.position.z, slid = Vector3.Distance(mine, _truck.transform.position), left = Vector3.Distance(_winch.PullPoint, _winch.HookPoint);
             _winch.Unhook();
-            _check.Report("the winch pulls it out of deep mud", offered.Length > 0 && hooked && came > 10f && tilt < 15f, $"came {came:0.0} m, own truck {slid * 100f:0} cm, up to {most / 1000f:0} kN, leaned up to {tilt:0.0} degrees, {left:0.0} m left; hooks offered: {offered}");
+            yield return Drive(0f, 0.1f); // the brake closes in the step after that
+            _check.Report(parks ? "and with its parking brake it comes as well, and stops in front of the winch" : "the winch pulls it out of deep mud", offered.Length > 0 && hooked && came > 10f && tilt < 15f && (!parks || left > 2.3f && _other.State.Handbrake), $"came {came:0.0} m, own truck {slid * 100f:0} cm, up to {most / 1000f:0} kN, leaned up to {tilt:0.0} degrees, {left:0.0} m left; hooks offered: {offered}");
             Clear();
         }
 
