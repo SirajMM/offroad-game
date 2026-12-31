@@ -54,9 +54,13 @@ namespace Offroad
         };
 
         // "pair": what the rear axles gain by sharing their load, with the loads that matter for tipping.
-        private static readonly PartRig[] Pairs = new[] { 2905f, 0f, 4600f }.SelectMany(load => new[] { 0, 2, 3 }.Select(tyres => new PartRig
+        private static readonly PartRig[] Pairs = OnTyres(new[] { 0, 2, 3 }, 2905f, 0f, 4600f);
+        // "peaks": where on the routes a single wheel is pressed hardest, and which step brought it.
+        private static readonly PartRig[] Peaks = OnTyres(new[] { 0, 1, 2, 3 }, 2905f, 0f);
+
+        private static PartRig[] OnTyres(int[] all, params float[] loads) => loads.SelectMany(load => all.Select(tyres => new PartRig
         {
-            Name = $"{(tyres == 0 ? "today" : tyres == 2 ? "solid axles" : "rear pair")} {(load / 1000f).ToString("0.0", CultureInfo.InvariantCulture)} t", Load = load, Tyres = tyres,
+            Name = $"{new[] { "today", "giving tyres", "solid axles", "rear pair" }[tyres]} {(load / 1000f).ToString("0.0", CultureInfo.InvariantCulture)} t", Load = load, Tyres = tyres,
         })).ToArray();
 
         // "soils": what letting air out is worth in measured soils, for today's tyre and the large one.
@@ -85,6 +89,8 @@ namespace Offroad
             public float Along, Time, Fuel, Slip, Sink, Mean, Tilt, Slowest, SlowestAt;
             // Of the four rear wheels: time in the air, how far the loads of both axles are apart on average, the largest load, and how the axles twist against each other.
             public float Air, Apart, Most, Twist, MostTwist;
+            public string Peak; // where and how the most was
+            public int Over; // steps in which a rear wheel carried more than any printed footprint, 106 kN
             public string End;
         }
 
@@ -115,9 +121,9 @@ namespace Offroad
             Time.timeScale = 50f;
 
             var ways = new List<RoadLine>();
-            PartRig[] tries = which == "soils" ? Airs : which == "pair" ? Pairs : Tries;
+            PartRig[] tries = which == "soils" ? Airs : which == "pair" ? Pairs : which == "peaks" ? Peaks : Tries;
             if (which == "field") ways.AddRange(Field());
-            else if (which == "pair") { ways.AddRange(Field().Where(w => w.Name == "Logs" || w.Name == "Rocks" || w.Name.StartsWith("Cross"))); foreach (int road in new[] { 0, 1 }) foreach (bool back in new[] { false, true }) ways.Add(Road(_land.Routes[road], back)); }
+            else if (which == "pair" || which == "peaks") { if (which == "pair") ways.AddRange(Field().Where(w => w.Name == "Logs" || w.Name == "Rocks" || w.Name.StartsWith("Cross"))); foreach (int road in new[] { 0, 1 }) foreach (bool back in new[] { false, true }) ways.Add(Road(_land.Routes[road], back)); }
             else if (which == "soils") { ways.AddRange(Field().Take(2)); ways.Add(Road(_land.Routes[0], false)); ways.Add(Road(_land.Routes[3], false)); }
             else
             {
@@ -158,7 +164,7 @@ namespace Offroad
         private static void Write(RoadLine way, string truck, RoadRide d)
         {
             _rows.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0},{1},{2},{3:0.0},{4:0.0},{5:0.0},{6:0.000},{7:0.0},{8:0.0},{9:0.0},{10:0},{11:0.00},{12:0},{13:0.0},{14:0.0},{15:0.0},{16:0.00},{17:0.0},{18}", way.Name, truck, d.Through ? 1 : 0, d.Along, way.Length, d.Time, d.Fuel, d.Slip * 100f, d.Sink * 100f, d.Mean * 100f, d.Tilt, d.Slowest, d.SlowestAt, d.Air * 100f, d.Apart / 1000f, d.Most / 1000f, d.Twist, d.MostTwist, d.End));
-            Debug.Log($"DRIVECHECK ROAD {way.Name} | {truck} | {(d.Through ? "through" : $"STOPS at {d.Along:0} of {way.Length:0} m")} | {d.Time:0} s, {d.Fuel:0.00} l, slip {d.Slip * 100f:0} %, sunk {d.Sink * 100f:0} cm, on average {d.Mean * 100f:0.0}, tilt {d.Tilt:0}, slowest {d.Slowest:0.0} m/s at {d.SlowestAt:0} m{(d.Through ? "" : ": " + d.End)}");
+            Debug.Log($"DRIVECHECK ROAD {way.Name} | {truck} | {(d.Through ? "through" : $"STOPS at {d.Along:0} of {way.Length:0} m")} | {d.Time:0} s, {d.Fuel:0.00} l, slip {d.Slip * 100f:0} %, sunk {d.Sink * 100f:0} cm, on average {d.Mean * 100f:0.0}, tilt {d.Tilt:0}, slowest {d.Slowest:0.0} m/s at {d.SlowestAt:0} m{(d.Through ? "" : ": " + d.End)}; a rear wheel up to {d.Most / 1000f:0} kN ({d.Peak}), {d.Over} steps above 106");
         }
 
         private static RoadLine Road(Route route, bool back)
@@ -321,7 +327,11 @@ namespace Offroad
                 for (int i = first; i < truck.WheelCount; i++)
                 {
                     if (!truck.WheelState(i).Grounded) drive.Air += 0.25f * Dt;
-                    drive.Most = Mathf.Max(drive.Most, truck.WheelState(i).Load);
+                    WheelState w = truck.WheelState(i);
+                    if (w.Load > 106000f) drive.Over++;
+                    if (w.Load <= drive.Most) continue;
+                    drive.Most = w.Load;
+                    if (w.Load > 60000f) drive.Peak = $"wheel {i} at {along:0} m, {truck.Speed:0.0} m/s, {w.Ground.SinkDepth * 100f:0} cm ground, sunk {w.Sink * 100f:0}, spring in by {w.Compression * 100f:0} %{(w.InMud ? ", in mud" : "")}";
                 }
                 float twist = Mathf.Abs(RearLean(0) - RearLean(1));
                 drive.Apart += Mathf.Abs(RearLoad(0) - RearLoad(1)) * Dt;
