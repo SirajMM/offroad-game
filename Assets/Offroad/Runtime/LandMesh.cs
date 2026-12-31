@@ -154,8 +154,7 @@ namespace Offroad
             Shape shape = Make(land, solid, x0, z0, Tile, fine ? Fine : Coarse, west, east, south, north);
             if (shape.Triangles.Count == 0) return;
 
-            int[] corners = shape.Triangles.ToArray();
-            var mesh = new Mesh { name = "Land", vertices = shape.Vertices, normals = shape.Normals, colors = shape.Colors, triangles = corners };
+            var mesh = new Mesh { name = "Land", vertices = shape.Vertices, normals = shape.Normals, colors = shape.Colors, triangles = shape.Triangles.ToArray() };
             mesh.RecalculateBounds();
             var piece = new GameObject(fine ? "Land, fine" : "Land", typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));
             piece.transform.SetParent(root, false);
@@ -163,7 +162,7 @@ namespace Offroad
             piece.GetComponent<MeshFilter>().sharedMesh = mesh;
             piece.GetComponent<MeshRenderer>().sharedMaterial = material;
             piece.GetComponent<MeshCollider>().sharedMesh = mesh;
-            piece.AddComponent<LandPiece>().Keep(shape.Vertices, corners, Mathf.RoundToInt(Tile / (fine ? Fine : Coarse)), fine ? Fine : Coarse);
+            if (NewInterface.CanChange) piece.AddComponent<LandPiece>().Of(mesh, Mathf.RoundToInt(Tile / (fine ? Fine : Coarse)), fine ? Fine : Coarse); // for the tyres on trial
         }
     }
 }

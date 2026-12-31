@@ -4,6 +4,7 @@ using System.Linq;
 using Offroad.Core;
 using Unity.Profiling;
 using UnityEngine;
+using UnityEngine.Profiling;
 
 namespace Offroad
 {
@@ -43,6 +44,36 @@ namespace Offroad
             Report("mud under a wheel and rain are drawn without garbage", seen > 0 && pressed == 0 && still == 0 && wet == 0, $"at most {pressed} bytes with changed mud, {all / 30} on average, {still} without a change, {wet} for the rain; a list of two numbers counts as {seen}");
         }
 
+        /// <summary>The heights that only the tyres on trial ask for: not in memory before, and then the same as a ray finds on the same ground.</summary>
+        private void HeightsOfLand()
+        {
+            LandPiece[] pieces = Object.FindObjectsByType<LandPiece>(FindObjectsSortMode.None);
+            int before = pieces.Sum(p => p.Held), asked = 0, holes = 0, wrong = 0;
+            float apart = 0f;
+            System.GC.Collect();
+            long free = Profiler.GetMonoUsedSizeLong();
+            var dice = new System.Random(3);
+            foreach (LandPiece piece in pieces)
+            {
+                var ground = piece.GetComponent<MeshCollider>();
+                Bounds b = ground.bounds;
+                for (int i = 0; i < 40; i++)
+                {
+                    float x = Mathf.Lerp(b.min.x, b.max.x, (float)dice.NextDouble()), z = Mathf.Lerp(b.min.z, b.max.z, (float)dice.NextDouble());
+                    bool there = piece.Height(x, z, out float height), hit = ground.Raycast(new Ray(new Vector3(x, b.max.y + 1f, z), Vector3.down), out RaycastHit at, b.size.y + 2f);
+                    asked++;
+                    if (there != hit) wrong++;
+                    else if (!there) holes++;
+                    else apart = Mathf.Max(apart, Mathf.Abs(at.point.y - height));
+                }
+            }
+            long points = pieces.Sum(p => (long)p.GetComponent<MeshFilter>().sharedMesh.vertexCount), corners = pieces.Sum(p => (long)p.GetComponent<MeshFilter>().sharedMesh.GetIndexCount(0));
+            System.GC.Collect();
+            long held = pieces.Sum(p => (long)p.Held), taken = Profiler.GetMonoUsedSizeLong() - free;
+            Report("the land keeps no second copy of its heights until a tyre on trial asks", pieces.Length > 50 && before == 0, $"{pieces.Length} pieces, {before} bytes; all of them asked take {held / 1024} KB ({taken / 1024} KB measured); as they were kept before, {(points * 12 + corners * 4) / 1024} KB and a list of squares");
+            Report("then it gives the height a ray finds", wrong <= asked / 500 && apart < 0.002f, $"{asked} places, {holes} in holes, {wrong} on an edge that one of them missed, {apart * 1000f:0.00} mm apart at most");
+        }
+
         private static string StillSet() => string.Join(" ", ReadEverywhere.Where(n => Shader.GetGlobalVector(n) != Vector4.zero || Shader.GetGlobalFloat(n) != 0f));
 
         private IEnumerator TrialsLeaveNothing()
@@ -59,6 +90,7 @@ namespace Offroad
             string during = StillSet();
             bool there = new[] { "_TrialAir", "_TrialForest", "_TrialMist", "_TrialDayHaze", "_TrialRain" }.All(during.Split(' ').Contains);
             yield return MudWithoutGarbage();
+            HeightsOfLand();
             yield return Tap("Pause");
             yield return Tap(Texts.Leave);
 
