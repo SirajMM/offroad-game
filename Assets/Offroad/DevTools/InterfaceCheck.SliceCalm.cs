@@ -52,7 +52,12 @@ namespace Offroad
             yield return Drive(6f);
             Report("calm slice: loaded", Work.Delivery.Stage == Stage.Carrying, $"{Work.Delivery.Stage}");
             if (Work.Delivery.State == null) yield break; // said above
-            yield return Rolling(job.To, 0.15f);
+            // On ahead, as the truck stands: that way out of the forest is shorter to begin, and goes through the deep hole.
+            Route route = Work.land.Routes[job.From.Route];
+            MudHole hole = route.Mud.First(m => m.Deep);
+            route.Sample(hole.At, out float holeX, out _, out float holeZ, out _, out _);
+            var mud = new Stop("Deep mud", holeX, holeZ, Work.land);
+            yield return Rolling(mud, 0.2f);
             yield return Shot("calm-05-road");
             Options.Set(Option.View, (int)View.Cab);
             yield return Drive(0.5f);
@@ -61,10 +66,8 @@ namespace Offroad
             Options.Set(Option.View, 0);
             _screens.input.enabled = true;
 
-            // Into the first hole on the way, there off the pedal, and on again with the rear axles alone.
-            Place at = Work.land.At(_screens.truck.transform.position.x, _screens.truck.transform.position.z);
-            Route route = Work.land.Routes[at.Route];
-            yield return IntoMud(job.To, route);
+            // Off the pedal in the middle of the hole, and on again with the rear axles alone.
+            yield return IntoMud(mud);
             TruckController truck = _screens.truck;
             var gas = new MadeUpFinger(1).Down(At(Controls.Drive.Area.Rect, 0.5f, 0.95f));
             for (float t = 0f; t < 40f && !(t > 6f && Mathf.Abs(truck.Speed) < 0.05f); t += Time.deltaTime) { Time.timeScale = 3f; yield return null; }
@@ -130,8 +133,8 @@ namespace Offroad
             return route.Mud.Min(hole => Mathf.Abs(on.Along - hole.At) - hole.Length * 0.5f - half);
         }
 
-        /// <summary>Drives on until the middle of the truck is over the middle of a hole, and stops there.</summary>
-        private IEnumerator IntoMud(Stop to, Route route)
+        /// <summary>Drives on until the middle of the truck is over the middle of the hole, and stops there.</summary>
+        private IEnumerator IntoMud(Stop to)
         {
             TruckController truck = _screens.truck;
             Vector3 p = truck.transform.position;
@@ -140,13 +143,13 @@ namespace Offroad
             _screens.input.enabled = false;
             var step = new WaitForFixedUpdate();
             Time.timeScale = 8f;
-            float Middle() { Vector3 now = truck.transform.position; float along = Work.land.At(now.x, now.z).Along; return route.Mud.Min(hole => Mathf.Abs(along - hole.At)); }
-            while (!pilot.There && Middle() > 1.5f && pilot.Clock < 300f && pilot.Stuck < 25f) { pilot.Steer(); yield return step; }
+            float Middle() => new Vector2(truck.transform.position.x - to.X, truck.transform.position.z - to.Z).magnitude;
+            while (Middle() > 1.5f && pilot.Clock < 300f && pilot.Stuck < 25f) { pilot.Steer(); yield return step; }
             for (float t = 0f; t < 4f && Mathf.Abs(truck.Speed) > 0.05f; t += Time.fixedDeltaTime) { truck.SteerInput = 0f; truck.Input = new DriverInput { Handbrake = true }; yield return step; }
             Time.timeScale = 1f;
             _screens.input.enabled = true;
             yield return Drive(0.5f);
-            Report("calm slice: in a hole of mud on the way", Middle() < 6f, $"{Middle():0.0} m from its middle");
+            Report("calm slice: in the deep hole on the way", Middle() < 5f, $"{Middle():0.0} m from its middle");
         }
     }
 }

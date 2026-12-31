@@ -210,8 +210,8 @@ namespace Offroad
         private static float Lamps(float text, bool words) => LampWide(text, words) * 3f;
         private float WheelsWide(float text) => _wheels.Wide(text);
 
-        /// <summary>The narrowest it can be: in two rows and without words at the lamps.</summary>
-        public float Least(float text) => WhatMatters.On ? Mathf.Max(First(text) + (_truck.Damage != null ? HarmWide * text : 0f), WheelsWide(text) + Pad * 2f) : Mathf.Max(First(text), Lamps(text, false) + WheelsWide(text) + Pad * 3f);
+        /// <summary>The narrowest it can be: in two rows and without words at the lamps. The calm one is never wider and asks for the same, so that the buttons beside it are as large with either.</summary>
+        public float Least(float text) => Mathf.Max(First(text), Lamps(text, false) + WheelsWide(text) + Pad * 3f);
         /// <summary>The calm strip: without lamps, because the switches themselves are lit, and with a sign once something is broken.</summary>
         public float Calm(float text) => First(text) + (Harmed ? HarmWide * text : 0f);
         /// <summary>The calm strip has a place for what is broken. Changed only right before it is arranged anew.</summary>

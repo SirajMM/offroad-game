@@ -31,13 +31,16 @@ namespace Offroad
             yield return Drive(3f, 3f);
             Report("calm display: off until somebody chooses it", !WhatMatters.On, "");
 
+            Time.timeScale = 0f; // no number changes meanwhile
+            yield return Wait(0.5f);
             List<string> before = Everything();
             Options.Set(Option.CalmDisplay, 1);
-            yield return Drive(1f);
+            yield return Wait(0.6f);
             List<string> calm = Everything();
             Options.Set(Option.CalmDisplay, 0);
             for (int i = 0; i < 3; i++) yield return null;
             List<string> after = Everything();
+            Time.timeScale = 1f;
             string other = string.Join(" | ", before.Except(after).Concat(after.Except(before)).Take(4));
             Report("calm display: switched off again, today's is there as it was", other == "" && before.Count == after.Count && !before.SequenceEqual(calm), $"{before.Count} pieces, {before.Except(calm).Count()} others in the calm one; {other}");
 
@@ -240,16 +243,17 @@ namespace Offroad
             TruckController truck = _screens.truck;
             string sign = "34 %";
             float narrow = Display.Dash.Plate.rect.width;
-            bool whole = !Reads(sign);
+            bool Told() => Object.FindObjectsByType<TMP_Text>(FindObjectsSortMode.None).Any(t => t.isActiveAndEnabled && t.text == sign);
+            bool whole = !Told();
             Vector2 steering = At(Controls.Steering.Left.Rect);
             TruckHarm harm = truck.Damage.Harm;
             harm.Engine = 0.34f;
             truck.Damage.Harm = harm;
             yield return Drive(0.5f);
-            bool told = Reads(sign) && Display.Dash.Plate.rect.width > narrow, still = At(Controls.Steering.Left.Rect) == steering;
+            bool told = Told() && Display.Dash.Plate.rect.width > narrow, still = At(Controls.Steering.Left.Rect) == steering;
             truck.Damage.Repair();
             yield return Drive(0.5f);
-            Report("calm display: what is broken is told as long as it is", whole && told && still && !Reads(sign) && Display.Dash.Plate.rect.width == narrow, $"nothing broken {whole}, told {told}, steering stays {still}");
+            Report("calm display: what is broken is told as long as it is", whole && told && still && !Told() && Display.Dash.Plate.rect.width == narrow, $"nothing broken {whole}, told {told}, steering stays {still}, after the repair told {Told()}");
             Options.Set(Option.Damage, 0);
             yield return Drive(0.5f);
         }
