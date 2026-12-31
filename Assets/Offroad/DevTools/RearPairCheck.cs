@@ -188,7 +188,7 @@ namespace Offroad
                 Block(High + new Vector3(0f, 0f, 10f - 1.65f), new Vector3(20f, 1f, 20f), Quaternion.identity, "asphalt");
                 Physics.SyncTransforms();
                 _truck.MoveTo(High + Vector3.up * 0.5f, 0f);
-                _body.position = _truck.transform.position = High + Vector3.up * 0.55f; // no fall, or it hops forward until the last wheels lean on the edge
+                _body.position = _truck.transform.position = High + Vector3.up * 1.4f; // about as high as it stands, 0.83 m above the block: after a fall it hops forward until the last wheels lean on the edge
                 Physics.SyncTransforms();
                 yield return Wait(8f);
                 shifted = Mathf.Max(shifted, Mathf.Abs(_body.position.z - High.z));
