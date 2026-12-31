@@ -102,7 +102,7 @@ fixes: simpler far trees and mud, resolution that adapts, buttons for several fi
 | | Milestone | State | Needs |
 |---|---|---|---|
 | B1 | Main menu and a proper touch interface | First step on `feature/interface-base`; the phone is open | B4 |
-| B2 | **(V)** Several languages, controllers, buttons that can be moved, help for players with limited sight or movement | Open | B4, T2 |
+| B2 | **(V)** Several languages, controllers, buttons that can be moved, help for players with limited sight or movement | Open; [plan for buttons that can be moved](plans/movable-buttons.md) | B4, T2 |
 | B3 | **(N)** The look, agreed in a preview | Agreed by the owner on 29 December 2026 | - |
 | B4 | **(N)** Base: colours, type, buttons, changing screens, phone and tablet | Built, phone open | B3, T1 |
 | B5 | **(N)** Driving display and controls | Built, phone open | B4, 0.12 |
