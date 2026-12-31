@@ -4,6 +4,8 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **A drive recorded on a phone is held against the limits by a script:** frame rate, graphics chip, main thread, physics step, worst frame, memory and its growth, heat, and the last five minutes against the first. Each is kept, broken or not
+  measured ([how](docs/testing.md#the-session-for-picture-and-heat)). Tried on two drives of 30 December; the drive of 20 minutes without a cable has not been done yet.
 - **The two rear axles share their load, on trial and switched off:** Settings, "Rear axles as a pair", only together with the solid axles. Over a bump both carry alike, and over logs and humps wheels are in the air for less time, except with the heaviest load. No road is driven faster. Setting the truck down
   takes longer than it should. [Sources, figures and what is open](docs/plans/rear-axles.md).
 - **Fixed, on trial: with the hardest setup an empty truck trembled while it stood,** on solid axles by 1 to 2 mm and on tyres that give way by 3. Both stand still now. Today's wheels were not concerned.

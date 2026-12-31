@@ -386,6 +386,10 @@ that the script does what it says, not that a phone answers.
 | 6 | `tools/phone-check.sh unplugged 20`, pull out the cable when it says so, then `collect` | 25 min. A loop on the phone writes heat, clock, battery and memory every 5 s; it needs no cable and no Wi-Fi |
 | 7 | `tools/phone-check.sh memory`, then `grow 60` | 5 min, then an hour that somebody drives and stands |
 
+**After step 6 every [limit](performance.md#targets) gets an answer:** `collect` ends with `tools/phone_verdict.py`, which says kept, broken or not measured, and why. Not measured is never a pass: heat, growth of memory and the last five
+minutes need 20 minutes that were watched, heat without the cable. It reads any recorded drive again without a phone: `tools/phone_verdict.py <drive>.log <drive>.watch`, with `--class mid` or `entry` for other phones. Tested by
+`python3 tools/phone_verdict_test.py`, also that its limits are those of the table.
+
 **Settings go with the start,** never with what the player has chosen: `SET="NewTyres=2,Rain=1"` by the names in `Options.cs`, `SET=usual` when nothing is said, `SET=own` for the player's. `SCALE=0.75` keeps the resolution. Nothing of it is stored on the phone, and every
 run says both in its first lines. On a computer the same two are called `OFFROAD_SETTINGS` and `OFFROAD_SCALE`. For `blind` with the slider for steering `SET=SteerBySlider=1`, with the wheel `SteerBySlider=2`.
 

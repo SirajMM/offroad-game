@@ -322,6 +322,7 @@ collect)
         END { printf "%d minutes watched, longest gap %d s, plugged in for %d %% of it. Battery %s to %s %%. Skin %s to at most %s C, worst thermal status %d.\n", (to - from) / 60, gap, cable * 100 / n, first, last, cold, hot, worst
               if (to - from < minutes * 60) print "SHORTER THAN THE DRIVE: Android ended the loop. Use Wi-Fi instead: docs/testing.md"
               if (cable * 10 > n * 3) print "MOSTLY AT THE CABLE: this is no unplugged drive" }' "$file.watch" | tee "$file.sum"
+    python3 "$HERE/phone_verdict.py" "$file.log" "$file.watch" | tee "$file.verdict" # each limit: kept, broken or not measured
     sh_ am force-stop $P
     sh_ "rm -f $ONPHONE/offroad-watch.sh $ONPHONE/offroad-watch.txt $ONPHONE/offroad-game.log $ONPHONE/offroad-stop"
     rm -f "$OUT/unplugged-now"
