@@ -157,7 +157,7 @@ Nothing was turned and the check was left as it is, so it fails. **For the owner
 
 ### Changed on 31 December: the printed footprint
 
-How much of a tyre lies flat now follows from [172 printed footprints](bending-tyres.md#in-the-soils-on-trial) instead of its round shape. It is a commit of its own and can be taken back alone. No value was turned.
+How much of a tyre lies flat now follows from [172 printed footprints](bending-tyres.md#in-the-soils-on-trial) instead of its round shape. No value was turned. The rule is one commit; whoever takes it back also has to take back the figures that the tests hold since then.
 
 | Depth, cm, 20.3 kN, today's tyre / 395/85 R20 | Air | Before | Now |
 |---|---|---|---|
