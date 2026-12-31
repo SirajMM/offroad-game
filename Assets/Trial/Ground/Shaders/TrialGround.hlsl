@@ -353,7 +353,7 @@ Ground GroundAt(Seen i, Steps steps, float sizeA, float sizeB, half3 tint, float
     if (p.y > _TrialSnowRange.x - 2)
     {
         float from = _TrialSnowRange.x + _TrialSnowRange.y * SAMPLE_TEXTURE2D_LOD(_TrialSnow, sampler_TrialMap, (p.xz - _TrialMapPlace.xy) * _TrialMapPlace.zw, 0).r;
-        snow = smoothstep(-0.6, 0.6, (p.y - from) * lerp(1, 5, road) + (broad.b - 0.42) * 1.2 + (fine.b - 0.42) * 0.8) * smoothstep(0.62, 0.80, n.y + (broad.a - 0.5) * 0.2);
+        snow = smoothstep(-0.6, 0.6, (p.y - from) * lerp(1, 5, road) + (broad.b - 0.42) * 1.2 + (fine.b - 0.42) * lerp(0.8, 3.2, road)) * smoothstep(0.62, 0.80, n.y + (broad.a - 0.5) * 0.2);
     }
     albedo = lerp(albedo, lerp(half3(0.72, 0.76, 0.82), half3(0.40, 0.41, 0.43), wheels), snow * lerp(1, 0.85, wheels));
     normal = lerp(normal, lerp(n, normal, 0.35), snow);
