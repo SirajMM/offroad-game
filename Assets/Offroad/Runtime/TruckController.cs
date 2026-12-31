@@ -606,7 +606,7 @@ namespace Offroad
 
             if (Driverless) RollAlone(dt);
             else _powertrain.Step(_wheels, EngineDead || EngineBroken ? Rolling(Input) : Input, Speed, dt);
-            Damage?.Step(_wheels, _powertrain.Rpm, _powertrain.ClutchSlip, _powertrain.ClutchLoad, dt);
+            Damage?.Step(_wheels, _powertrain.Rpm, _powertrain.ClutchSlip, _powertrain.ClutchLoad, dt, _given != null ? _pressedIn : null);
 
             if (_beams != null) for (int a = 0; a < _beams.Length; a++) PushBeam(a, sprungMass, dt);
             else for (int i = 0; i < _wheels.Length; i++)

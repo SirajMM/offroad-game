@@ -57,6 +57,8 @@ Newest first. Tags in brackets.
 - **A truck without a driver exists in a test:** it rolls, sinks, sleeps far from the player and wakes when somebody comes near, touches or pulls it. [What it is for](docs/plans/driverless-truck.md).
 - **Damage of the truck, on trial and switched off** (A10): blows, falls, an engine turned too fast, a clutch that slips for long and water in the engine break engine, clutch, springs and tyres, and the truck drives accordingly.
   No prices. A line in the settings of development builds; switching it off repairs all. [What breaks when](docs/plans/damage.md).
+- **Tyres that give way can be cut,** on trial with damage: when a stone or the ground presses one in as far as its rim, sooner with little air. It then stands lower and drives as a flat one.
+  Springs do not break there yet. [How](docs/plans/damage.md#tyres-that-give-way).
 - **Water on trial is truer** (A16): rear wheels run in the wake of the front ones, water goes along with the truck, the cab fills, and the place of the air intake is data. There is still no water in the game.
   [What is missing](docs/plans/water.md).
 - **Differentials can be tried** in the settings of development builds: today's, plates, or torque sensing with a middle differential.

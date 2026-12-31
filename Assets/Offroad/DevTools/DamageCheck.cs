@@ -127,36 +127,61 @@ namespace Offroad
             }
             check.Report("without its dampers the truck goes on swinging", swings[1] > 3f * swings[0], told + "between 0.8 and 1.8 s after 10 cm were let go");
 
-            // Tyres that give way, and solid axles: neither knows of broken springs and tyres, so these must do nothing there and not break either.
-            told = "";
-            bool deaf = true;
-            var hurt = new TruckHarm { Springs = One(0), Tyres = One(2) };
+            // Tyres that give way, and solid axles: neither knows of broken springs, so these must do nothing there and not break either. Tyres do break there, by how far they are pressed in.
             foreach (bool beams in new[] { false, true })
             {
-                var places = new Vector3[2];
-                for (int k = 0; k < 2; k++)
+                string wheels = beams ? "solid axles" : "tyres that give way";
+                _truck.Damage.Repair();
+                _truck.GivingTyres = true;
+                _truck.SolidAxles = beams;
+                var places = new Vector3[4];
+                var hubs = new float[4];
+                var hurt = new[] { default(TruckHarm), new TruckHarm { Springs = One(0) }, new TruckHarm { Tyres = One(0) }, new TruckHarm { Tyres = One(1) } };
+                for (int k = 0; k < 4; k++)
                 {
                     _truck.Damage.Repair();
-                    _truck.Damage.Harm = k == 0 ? default : hurt;
-                    _truck.GivingTyres = true;
-                    _truck.SolidAxles = beams;
+                    _truck.Damage.Harm = hurt[k];
                     yield return Place(new Vector3(-50f, 0.3f, -20f));
-                    yield return Go(new DriverInput { Drive = 1f }, 0f, 5f);
+                    hubs[k] = _truck.Hub(k == 3 ? 1 : 0).y;
+                    yield return Go(new DriverInput { Drive = 1f }, 0f, 9f);
                     places[k] = _body.position;
                 }
-                // From 4 m, as above, where today's wheels break.
+                float apart = Vector3.Distance(places[0], places[1]) * 1000f, left = places[2].x - places[0].x, right = places[3].x - places[0].x;
+                float lower = hubs[0] - hubs[2], lowerRight = hubs[0] - hubs[3];
+                check.Report($"{wheels}: a broken spring does nothing", apart < 5f, $"{apart:0.000} mm apart after 9 s");
+                check.Report($"{wheels}: a flat tyre stands lower and pulls to its side", left < -0.1f && right > 0.1f && lower > 0.01f && lowerRight > 0.01f && lower < DamageModel.RimDepth && lowerRight < DamageModel.RimDepth,
+                    $"left {left:0.00} m aside and {lower * 100f:0.0} cm lower, right {right:0.00} m and {lowerRight * 100f:0.0} cm, {(places[0].z - places[2].z):0.0} m less far in 9 s");
+
+                // Over humps as a careful player does it, then one stone, higher than the way to the rim, under the left wheels.
+                told = "";
+                _truck.Damage.Repair();
+                Seen("");
+                for (int i = 0; i < 4; i++) Block(new Vector3(-50f, -0.35f, 20f + i * 7f), new Vector3(6f, 1f, 1.2f), Quaternion.identity, asphalt);
+                yield return Place(new Vector3(-50f, 0.3f, -10f));
+                yield return Reach(3f, 62f);
+                bool careful = _truck.Damage.Harm.Whole;
+                told += Seen("humps of 15 cm at 11 km/h");
+                Clear();
+                Block(new Vector3(-50f - 1.05f, 0f, 10f), new Vector3(0.15f, 0.5f, 0.15f), Quaternion.identity, asphalt);
+                yield return Place(new Vector3(-50f, 0.3f, 0f));
+                yield return Reach(3f, 12f);
+                float stone = _truck.Damage.Tyre(0), other = _truck.Damage.Tyre(1) + _truck.Damage.Tyre(3) + _truck.Damage.Tyre(5);
+                told += Seen("a stone 25 cm high under the left wheels at 11 km/h");
+                Clear();
+                check.Report($"{wheels}: humps cut no tyre, a stone higher than the way to the rim does, on its side only", careful && stone > 0f && other == 0f, told);
+
+                // From 4 m, as above, where today's springs break. What the tyres take is written down and not judged: on level ground they carry far more than the springs.
                 _truck.Damage.Repair();
                 yield return Place(new Vector3(-50f, 0.3f, 25f));
                 _body.position += Vector3.up * 4f;
                 Physics.SyncTransforms();
                 yield return Go(new DriverInput { Handbrake = true }, 0f, 4f);
-                float sum = 0f;
-                for (int i = 0; i < 6; i++) sum += _truck.Damage.Spring(i) + _truck.Damage.Tyre(i);
-                deaf &= Vector3.Distance(places[0], places[1]) < 0.005f && sum == 0f;
-                told += $"{(beams ? "solid axles" : "tyres that give way")}: {Vector3.Distance(places[0], places[1]) * 1000f:0.000} mm apart after 5 s, broken by a fall of 4 m {sum:0.00}; ";
+                float springs = 0f, tyres = 0f;
+                for (int i = 0; i < 6; i++) { springs += _truck.Damage.Spring(i); tyres += _truck.Damage.Tyre(i); }
+                check.Report($"{wheels}: springs do not break in a fall of 4 m", springs == 0f, $"tyres {tyres / 6f * 100f:0} %; " + Seen("fall"));
+                _truck.Damage.Repair();
                 _truck.SolidAxles = _truck.GivingTyres = false;
             }
-            check.Report("with the other wheels on trial, springs and tyres neither break nor do anything", deaf, told);
 
             // Kept and given back, as a saved game would, and repaired.
             var was = new TruckHarm { Engine = 0.25f, Tyres = One(3) };

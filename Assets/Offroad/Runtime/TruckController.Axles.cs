@@ -180,7 +180,7 @@ namespace Offroad
         // Across a rock the grip carries a part too, as far as the tread is stretched already.
         private void StandOnWheel(int i)
         {
-            (float along, float side) = _wheels[i].Grounded ? TyreModel.Standing(tyre, _wheels[i]) : (0f, 0f);
+            (float along, float side) = _wheels[i].Grounded ? TyreModel.Standing(TyreOf(i), _wheels[i]) : (0f, 0f);
             OnWheel(i, along, side);
         }
 
@@ -244,8 +244,8 @@ namespace Offroad
             for (int i = axle * 2; i < axle * 2 + 2; i++)
             {
                 Wheel w = _wheels[i];
-                if (!w.Grounded || w.Sink <= TyreModel.MostSink(tyre, w.Surface)) continue;
-                w.Sink = TyreModel.MostSink(tyre, w.Surface);
+                if (!w.Grounded || w.Sink <= TyreModel.MostSink(TyreOf(i), w.Surface)) continue;
+                w.Sink = TyreModel.MostSink(TyreOf(i), w.Surface);
                 deep = true;
             }
             if (deep) BalanceBeam(axle, sprungMass);

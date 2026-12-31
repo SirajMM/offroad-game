@@ -17,6 +17,7 @@ namespace Offroad
         private WheelGround _under;
         private float[] _stop;
         private Vector3[] _wall;
+        private float[] _pressedIn; // each tyre, towards its hub, m
         private float _treadRate, _ratedFor; // N/m³, and the pressure it was worked out for, bar
         private (float, float) _balanced; // travel and spring rate that the middle of the body was worked out for
 
@@ -32,7 +33,7 @@ namespace Offroad
                 if (_giving == value) return;
                 _giving = value;
                 if (_wheels == null) return;
-                if (Damage != null) Damage.WheelsBreak = !_giving;
+                if (Damage != null) Damage.SpringsBreak = !_giving;
                 foreach (Wheel w in _wheels) w.Own = null; // found anew in the next step
                 MakeGiving();
                 SetLoad(load);
@@ -52,6 +53,7 @@ namespace Offroad
             _under = new WheelGround();
             _stop = new float[_given.Length];
             _wall = new Vector3[_given.Length];
+            _pressedIn = new float[_given.Length];
             _felt = new (float, float)[_given.Length];
             _ratedFor = -1f;
             MakeBeams();
@@ -90,6 +92,7 @@ namespace Offroad
             w.Grounded = false;
             w.Load = 0f;
             _wall[i] = Vector3.zero;
+            _pressedIn[i] = 0f;
             Vector3 up = transform.up, upright = WheelUp(i), heading = Quaternion.AngleAxis(_steerAngle[i], upright) * transform.forward, along = new Vector3(heading.x, 0f, heading.z);
             if (up.y < Lying || along.sqrMagnitude < 0.01f) return;
             along.Normalize();
@@ -102,8 +105,10 @@ namespace Offroad
             _wall[i] = side * carries * (TyreGive.Side(touch.WallLeft, -across) - TyreGive.Side(touch.WallRight, across));
             float closing = touch.SlopeLong * Vector3.Dot(velocity, along) + touch.SlopeLat * across - velocity.y;
             _felt[i] = (touch.Volume, closing);
-            float push = carries * TyreGive.Push(_treadRate, touch.Volume, closing);
+            // One that has lost air has a tread of its own, softer: less air lets it in further, so it is lower and its rim nearer to the ground.
+            float push = carries * TyreGive.Push(w.Own == null ? _treadRate : TyreGive.TreadRate(w.Own, designMass / _given.Length), touch.Volume, closing);
             if (push <= 0f) return;
+            _pressedIn[i] = touch.Pressed;
 
             Vector3 normal = Vector3.up - along * touch.SlopeLong - side * touch.SlopeLat;
             float steep = normal.magnitude;
@@ -226,8 +231,8 @@ namespace Offroad
             {
                 Wheel w = _wheels[i];
                 _compression[i] = Balance(i, sprungMass, _compression[i ^ 1]);
-                if (!w.Grounded || w.Sink <= TyreModel.MostSink(tyre, w.Surface)) continue;
-                w.Sink = TyreModel.MostSink(tyre, w.Surface);
+                if (!w.Grounded || w.Sink <= TyreModel.MostSink(TyreOf(i), w.Surface)) continue;
+                w.Sink = TyreModel.MostSink(TyreOf(i), w.Surface);
                 _compression[i] = Balance(i, sprungMass, _compression[i ^ 1]);
             }
             // The bar joins left and right: again, until neither moves the other.
@@ -264,7 +269,7 @@ namespace Offroad
                 {
                     // Across a rock the grip carries a part too, as far as the tread is stretched already.
                     WheelContact c = _contacts[i];
-                    (float along, float side) = TyreModel.Standing(tyre, _wheels[i]);
+                    (float along, float side) = TyreModel.Standing(TyreOf(i), _wheels[i]);
                     ground = Vector3.Dot(c.Normal * _wheels[i].Load + c.Forward * along + c.Right * side, transform.up);
                 }
                 return ground - Mathf.Max(0f, SuspensionModel.Force(suspension, sprungMass, compression, 0f) + bar) - weight;
