@@ -59,7 +59,7 @@ Ruts are kept as a depth in millimetres, and the file does not say which way of 
 
 ## Cost
 
-One table of 49 numbers for each soil, worked out when the pressure changes. In a step each wheel looks up one depth and takes four powers. No garbage. Not measured on a phone.
+One table of 49 numbers for each soil, worked out when the pressure changes. In a step each wheel looks up a depth a few times, until it [agrees with its spring](#changed-on-31-december-a-wheel-sinks-together-with-its-spring). No garbage. Not measured on a phone.
 
 ## Driven, in the editor on a computer
 
@@ -108,12 +108,50 @@ Driven in the editor on a computer (test `soil-drive,winch`), all 18 checks pass
 | Rear drive alone | gets to z 85 | **z 57, dug in 44 cm** | not past 72 | z 57, 44 cm |
 | Back out, all wheels and lock | only to z 71 | **z 41.5** | before 52 | z 41.8 |
 
-**So the deep mud holds the truck,** and lets it out again with all wheels, as the published clay said by itself. In shallower mud the ruts are 28 cm deep instead of 17, and all wheels get through. The four routes and the
+**So the deep mud holds the truck,** and lets it out again with all wheels, as the published clay said by itself ([only in its own track](#changed-on-31-december-a-wheel-sinks-together-with-its-spring), as came out later). In shallower mud the ruts are 28 cm deep instead of 17, and all wheels get through. The four routes and the
 jobs were not driven anew with it.
 
+### Changed on 31 December: a wheel sinks together with its spring
+
+The [drives over the roads](parts-and-roads.md) showed tyres 395/85 R20 sinking deeper in the deepest mud than today's: 24.9 against 23.3 cm. They press less on the ground, so by the formula they have to sink less.
+
+- **The rule:** in Bekker's formula more width makes the ground carry more and never less, and a higher wheel stands on a longer piece. Published formulas for ground pressure all fall with width and diameter as well (table 1 of a
+  [study of forest machines](https://hrcak.srce.hr/file/300555), read). A measured depth of ruts against width of tyre was not found.
+- **What was not the reason:** the formula, the limit of the load, the passes, wheels that dig. On paper the order was right all along: 14.3 against 14.8 cm at 1 bar.
+- **The reason:** the fault of [D35](../technical-debt.md). The damper answered to the sinking one step late, so the load on a wheel jumped by 37 kN with every step. In clay a third more load is twice the depth. So the blows
+  said how deep a wheel went, not the tyre.
+- **Now** depth and spring are worked out together in each step (`SoilSinking`). It is the same rule: with a spring that does not answer, the same to the bit. No value was turned. Only measured soils have it; today's sinking and the drive are
+  the same to the bit.
+
+| Deep mud, average depth, cm | Before | Now |
+|---|---|---|
+| In the game: today's tyre / 395/85 R20 | 23.3 / 24.9 | **18.1 / 17.7** |
+| Without the game: the same | 23.0 / 24.2 | **18.4 / 17.7** |
+| Without the game: a quarter wider | not kept | **7.3** |
+| Push of all wheels, to and fro with every step, pulled through every soil | up to 138 kN | up to 0.1 kN |
+
+**The gain is small because 395/85 R20 are 7 % higher but 3 % narrower than today's.** The test holds the order over width, height, load and air: on paper in 784 pairs, pulled through its own tracks in 72, and driving.
+
+**One case is left the other way round, and is right:** a wheel that has dug in ends at 0.8 of its radius, as today. There the higher tyre is deeper, 47 against 44 cm.
+
+**Cost:** 5.6 instead of 1.0 µs a step for six wheels, worked out without the game on a computer, because the place where both agree is searched for. That is dear for what it does and wants another look before it leaves the trial.
+
+**Backing out of deep mud depends on the truck's own track.** The test `soil-drive,winch` fails in one of its 18 checks since then: dug in at z 57, the truck does not back out any more (z 56.9; asked for 52). The correction is not
+what holds it:
+
+| Dug in 44 cm, then 12 s back, all wheels and lock, 0 and 2.9 t; worked out without the game | Before | Now |
+|---|---|---|
+| Fresh mud behind the truck, or a track that ends 4 m or more behind its middle | stays, 0.1 m | stays, 0.1 m |
+| A track of 22 or 28 cm up to 2 m behind its middle, or further | 14 to 16 m back | 14 to 16 m back |
+
+In the game too it stayed at five places in fresh mud, empty and loaded, before and after the correction. The test crosses the mud first: on 31 December, when it passed, that drive ended at z 57.4 and left a track right to the place; now it ends at
+48.9, and behind the truck lies fresh mud. **So the check passed by luck,** and what stands above, "lets it out again with all wheels", is only true in a track. Today's sinking lets the truck out of fresh mud too, 14 to 15 m.
+
+Nothing was turned and the check was left as it is, so it fails. **For the owner:** shall a truck that has dug itself into fresh deep mud get out backwards by itself, or is that what the winch is for? The winch gets it out (z 57 to 94).
 ## Open
 
-- **Deep mud** holds the truck now. Still without a source: which soil it is, how deep it is, what lies below, and what spinning wheels dig out of it.
+- **Deep mud** holds the truck now, in fresh mud backwards as well. The owner's word is asked for.
+- **Deep mud** is still without a source: which soil it is, how deep it is, what lies below, and what spinning wheels dig out of it.
 - Drive by the owner. Phone.
 - `Softness` still gives 12 % more grip on soft ground at low pressure, by hand, and still makes the soft layer thinner.
 - Earth pushed aside in front of the wheel, moisture, slip that digs by the soil's strength.
