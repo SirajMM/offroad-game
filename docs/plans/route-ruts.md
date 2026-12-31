@@ -30,12 +30,44 @@ truck and ruts have to be saved together; tried on the branch `trial/rut-storage
 | Gravel | Keeps none |
 | Switched off again | The same drive; the scripted drive keeps its checksum |
 | A physics step in the editor | 82 µs without, 117 to 123 µs with ruts |
-| Garbage | None in known ruts; new pieces are made while there are fewer than 1365 |
+| Garbage | None, in known ruts and in new ones, since [31 December](#no-garbage-while-driving) |
 | Tracks of another place in the picture | None, driving, set down 51.2 m on, and flying at 25 m/s |
 
 Without Unity: three passes count as three at any speed, a wheel fits its own rut within 2 mm, saved and read again it is the same to the bit, and 5,000 damaged saves stop nothing.
 
 **Not measured:** a phone, neither the step nor the picture (one more picture read on the land, six within 23 m of the truck).
+
+## No garbage while driving
+
+31 December 2026, for D44. Each new piece of ruts asked for 3.2 KB, and once 1365 were open, after about 0.7 km with two tracks, each new one packed an old one away with lists and copies that were thrown away at once.
+
+| Way | For | Against |
+|---|---|---|
+| Lists for packing kept and used again, the rest as it was | Smallest change | A piece still asks for 3.2 KB, and each packed row is an array of its own size that is thrown away when a wheel comes back |
+| A pool of arrays by size | Rows stay whole | The thread that saves reads the same arrays; one given back too early would put wrong ruts in the file |
+| **All room at once, packed rows in links of 64 bytes** (`ByteStock`) | **Chosen.** Nothing is thrown away, and sizes cannot break the room into useless bits. The copy for a save has bytes of its own, so the other thread never reads what is used again | 4.3 MB from the moment ruts are switched on, not after 0.7 km. They were always allowed for |
+
+- **The file is the same to the byte.** 24 made-up drives, with room for 6 to 5,000 open pieces: 72 files written by the old code and by the new are equal; each code read the 24 last files of the other, drove on, and wrote the same again. So saved games with ruts load in both directions.
+- **It drives the same:** the same depths and passes, which the files hold.
+
+Two wheels, two tracks, .NET 10 on a computer, both measured alike:
+
+| | Before | Now |
+|---|---|---|
+| 600 m of fresh ground | 3,608 KB | 0 |
+| The next 1,400 m, where each new piece puts one away | 2,505 KB, part of it garbage | 371 KB, which stay |
+| 300 m of ruts that were put away, pressed deeper | 462 KB | 0 |
+| A step that puts a piece away, 99.9 % | 105 to 121 µs | 32 to 35 µs |
+| The same on ruts that were put away | 192 to 201 µs | 68 µs |
+| Mean of all steps on fresh ground beyond 600 m | 4.3 to 5.2 µs | 2.8 µs |
+| Longest go of copying for a save, after the first | 0.04 to 0.07 ms | 0.04 ms |
+| Packing on the other thread, 3,756 pieces | 28 ms | 7 ms |
+| Reading the file | 72 ms | 26 ms |
+| Making the room, once, when ruts are switched on | - | 4.3 MB in 3.6 ms |
+
+The 371 KB are two times 1365 empty pieces, made together when the last ones are used up, about every 0.7 km, and two blocks of 68 KB for packed rows, here about every 0.5 km, more often in rough ruts, whose rows are longer. None of it is ever thrown away. **Not measured:** a phone.
+
+In the copy for a save a piece that is packed already now counts as an eighth of one, so a long drive with thousands of them is spread over pictures too. Before, all of them were taken in one.
 
 ## Ruts in the mud, kept
 

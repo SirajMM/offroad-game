@@ -4,6 +4,8 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **On trial: ruts on the routes make no garbage any more,** on fresh ground neither, and a step that puts old ruts away takes a third of the time. Saved ruts are the same to the byte and load as before.
+  [Figures](docs/plans/route-ruts.md#no-garbage-while-driving).
 - **The land takes less memory:** 4.2 MB less on the large map on trial and 0.9 MB less on the usual one. Heights and grounds are the same to the bit, and finding the ground under the wheels is a little cheaper.
   [Figures](docs/plans/step-cost.md#what-was-taken-out).
 - **On trial: tyres in measured soils lie as flat as printed footprints say.** They sink deeper than before, most of all in mud, and letting air out helps in sand and wet earth but hardly in mud. The truck still gets over all roads that were tried. Whether mud

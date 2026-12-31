@@ -5,12 +5,13 @@ namespace Offroad.Core
 {
     /// <summary>
     /// Ruts anywhere in the world, kept in square pieces that are made when a wheel presses there. For each cell: how deep it is pressed, in mm, and how often a
-    /// wheel has passed. Tried apart from the game first: docs/plans/route-ruts.md.
+    /// wheel has passed. The room for them is made once, so driving makes no garbage: docs/plans/route-ruts.md.
     /// </summary>
     public class RutStore
     {
         public const int Side = 32;                 // cells along a piece
-        public const int PieceBytes = Side * Side * 3;
+        private const int Cells = Side * Side;
+        public const int PieceBytes = Cells * 3;
         /// <summary>Raise it when the layout changes, and convert the older one in <see cref="Read"/>.</summary>
         public const byte Newest = 1;
         /// <summary>Pieces that lie open: 4 MB.</summary>
@@ -19,9 +20,12 @@ namespace Offroad.Core
 
         private class Piece
         {
-            public short[] Depth;                   // mm. Null while the piece is put away
+            public long Key;
+            public Piece Next, Before;              // of the same row in _rows; the one made before it
+            public short[] Depth;                   // mm, from At on. Null while the piece is put away
             public byte[] Passes;
-            public byte[] Packed;                   // null once it has changed
+            public int At;
+            public int Packed, Length = -1;         // where it lies in _packed, and its bytes; -1 once it has changed
             public long Used;
             public int Stamp;                       // goes up when it gets deeper
             public int Changes;                     // and with every pass too
@@ -35,17 +39,22 @@ namespace Offroad.Core
         /// again when a wheel comes back. Nothing is ever lost by it, so it does not matter which one goes, nor what a restored game knows of it.
         /// </summary>
         public readonly int Most;
-        private readonly Dictionary<long, Piece> _pieces = new Dictionary<long, Piece>();
+        private readonly Piece[] _rows = new Piece[Rows]; // by place, for finding one
+        private const int Rows = 8192;
+        private readonly List<Piece> _open = new List<Piece>(), _spare = new List<Piece>();
+        private readonly ByteStock _packed = new ByteStock();
+        private int _rooms; // there are for open pieces
         private long _clock, _lastKey = long.MinValue;
-        private Piece _last;
+        private Piece _last, _newest;
 
-        public int Count => _pieces.Count;
+        public int Count { get; private set; }
         /// <summary>Goes up with every change; 0 in a store that is as it was read. For whoever saves it.</summary>
         public int Changes { get; private set; }
-        public int Open { get; private set; }
+        public int Open => _open.Count;
         public int PutAway { get; private set; }
-        public int Bytes { get { int n = Open * PieceBytes; foreach (Piece p in _pieces.Values) if (p.Packed != null) n += p.Packed.Length; return n; } }
-        public int Changed { get { int n = 0; foreach (Piece p in _pieces.Values) if (p.Packed == null) n++; return n; } }
+        /// <summary>Memory it holds: the rooms for open pieces, and the blocks with the others.</summary>
+        public int Bytes => _rooms * PieceBytes + _packed.Held;
+        public int Changed { get { int n = 0; for (Piece p = _newest; p != null; p = p.Before) if (p.Length < 0) n++; return n; } }
 
         public RutStore(int land, float cell = 0.05f, int most = Usual)
         {
@@ -60,35 +69,87 @@ namespace Offroad.Core
         {
             long key = Key(px, pz);
             if (key == _lastKey) return _last;
-            _pieces.TryGetValue(key, out Piece found);
+            Piece found = Known(key);
             if (found != null && found.Depth == null) TakeOut(found);
             _lastKey = key;
             _last = found;
             return found;
         }
 
+        private static int Row(long key) => (int)(((ulong)key * 0x9E3779B97F4A7C15UL) >> 51); // 13 bits, for the rows
+
+        private Piece Known(long key)
+        {
+            Piece p = _rows[Row(key)];
+            while (p != null && p.Key != key) p = p.Next;
+            return p;
+        }
+
+        private Piece Add(long key)
+        {
+            if (_spare.Count == 0) MorePieces();
+            Piece p = _spare[_spare.Count - 1];
+            _spare.RemoveAt(_spare.Count - 1);
+            int row = Row(key);
+            (p.Key, p.Next, p.Before) = (key, _rows[row], _newest);
+            _rows[row] = _newest = p;
+            Count++;
+            return p;
+        }
+
         private Piece Make(int px, int pz)
         {
             Piece p = Find(px, pz);
             if (p != null) return p;
-            p = new Piece();
+            p = Add(Key(px, pz));
             Lay(p);
-            _pieces.Add(Key(px, pz), p);
-            _lastKey = Key(px, pz);
+            _lastKey = p.Key;
             _last = p;
             return p;
         }
 
-        private readonly int[] _numbers = new int[Side * Side];
+        /// <summary>
+        /// Makes the room for open pieces, 4 MB, before a wheel needs it. Not for a store that is only read or written. After that driving throws nothing away, and
+        /// asks for more only when 1365 new pieces, or a block of the packed ones, are used up.
+        /// </summary>
+        public void Ready()
+        {
+            if (_rooms > 0) return;
+            MoreRooms();
+            if (_spare.Count < Usual / 2) MorePieces();
+            _packed.More();
+        }
+
+        private void MorePieces()
+        {
+            int more = Math.Min(Most, Usual);
+            _spare.Capacity = Math.Max(_spare.Capacity, _spare.Count + more);
+            for (int i = 0; i < more; i++) _spare.Add(new Piece());
+        }
+
+        private short[] _depths;
+        private byte[] _passes;
+
+        private void MoreRooms()
+        {
+            int more = Math.Min(Most - _rooms, Usual);
+            (_depths, _passes) = (new short[more * Cells], new byte[more * Cells]);
+            _rooms += more;
+            _open.Capacity = _rooms;
+        }
+
+        private readonly int[] _numbers = new int[Cells];
+        private readonly byte[] _bytes = new byte[MostPacked];
 
         private void TakeOut(Piece p)
         {
             Lay(p);
+            _packed.Get(p.Packed, p.Length, _bytes, 0);
             int at = 0;
-            Unpack(p.Packed, ref at, p.Packed.Length, _numbers, (int)(Deepest * 1000f));
-            for (int i = 0; i < _numbers.Length; i++) p.Depth[i] = (short)_numbers[i];
-            Unpack(p.Packed, ref at, p.Packed.Length, _numbers, 255);
-            for (int i = 0; i < _numbers.Length; i++) p.Passes[i] = (byte)_numbers[i];
+            Unpack(_bytes, ref at, p.Length, _numbers, (int)(Deepest * 1000f));
+            for (int i = 0; i < Cells; i++) p.Depth[p.At + i] = (short)_numbers[i];
+            Unpack(_bytes, ref at, p.Length, _numbers, 255);
+            for (int i = 0; i < Cells; i++) p.Passes[p.At + i] = (byte)_numbers[i];
         }
 
         /// <summary>Gives a piece its cells, from the one not used for longest when there are enough. All of them have to be written.</summary>
@@ -97,43 +158,39 @@ namespace Offroad.Core
             p.Used = ++_clock;
             if (Open >= Most)
             {
-                Piece oldest = null;
-                foreach (Piece other in _pieces.Values) if (other.Depth != null && (oldest == null || other.Used < oldest.Used)) oldest = other;
-                PackUp(oldest);
-                p.Depth = oldest.Depth;
-                p.Passes = oldest.Passes;
-                oldest.Depth = null;
-                oldest.Passes = null;
+                int oldest = 0;
+                for (int i = 1; i < _open.Count; i++) if (_open[i].Used < _open[oldest].Used) oldest = i;
+                Piece away = _open[oldest];
+                if (away.Length < 0) Keep(away, _bytes, 0, Pack(away.Depth, away.Passes, away.At, _numbers, _bytes, 0));
+                (p.Depth, p.Passes, p.At) = (away.Depth, away.Passes, away.At);
+                (away.Depth, away.Passes) = (null, null);
+                _open[oldest] = p;
                 PutAway++;
-                if (p.Packed != null) return;
-                Array.Clear(p.Depth, 0, p.Depth.Length);
-                Array.Clear(p.Passes, 0, p.Passes.Length);
+                if (p.Length >= 0) return;
+                Array.Clear(p.Depth, p.At, Cells);
+                Array.Clear(p.Passes, p.At, Cells);
                 return;
             }
-            p.Depth = new short[Side * Side];
-            p.Passes = new byte[Side * Side];
-            Open++;
+            if (Open == _rooms) MoreRooms();
+            (p.Depth, p.Passes, p.At) = (_depths, _passes, Cells * (Open % Usual));
+            _open.Add(p);
         }
 
-        private static void PackUp(Piece p)
-        {
-            if (p.Packed != null) return;
-            p.Packed = Pack(p.Depth, p.Passes);
-        }
+        private void Keep(Piece p, byte[] from, int at, int length) => (p.Packed, p.Length) = (_packed.Keep(from, at, length), length);
 
-        private static byte[] Pack(short[] depth, byte[] passes)
+        /// <summary>It has changed: what was packed of it is no longer true.</summary>
+        private void Forget(Piece p)
         {
-            var one = new List<byte>(400);
-            Pack(one, i => depth[i]);
-            Pack(one, i => passes[i]);
-            return one.ToArray();
+            if (p.Length < 0) return;
+            _packed.GiveBack(p.Packed);
+            p.Length = -1;
         }
 
         /// <summary>Goes up whenever a piece gets deeper; 0 where no wheel has been. For whoever shows the ruts.</summary>
-        public int Stamp(int px, int pz) => _pieces.TryGetValue(Key(px, pz), out Piece p) ? p.Stamp + 1 : 0;
+        public int Stamp(int px, int pz) => Known(Key(px, pz)) is Piece p ? p.Stamp + 1 : 0;
 
         /// <summary>Depth of one cell, mm.</summary>
-        public int At(int x, int z) { Piece p = Find(x >> 5, z >> 5); return p == null ? 0 : p.Depth[(z & 31) * Side + (x & 31)]; }
+        public int At(int x, int z) { Piece p = Find(x >> 5, z >> 5); return p == null ? 0 : p.Depth[p.At + (z & 31) * Side + (x & 31)]; }
 
         /// <summary>How deep the ground is pressed at a point of the world, m.</summary>
         public float Depth(float x, float z)
@@ -145,7 +202,7 @@ namespace Offroad.Core
             {
                 Piece p = Find(ix >> 5, iz >> 5);
                 if (p == null) return 0f;
-                int i = (iz & 31) * Side + (ix & 31);
+                int i = p.At + (iz & 31) * Side + (ix & 31);
                 a = p.Depth[i]; b = p.Depth[i + 1]; c = p.Depth[i + Side]; d = p.Depth[i + Side + 1];
             }
             else { a = At(ix, iz); b = At(ix + 1, iz); c = At(ix, iz + 1); d = At(ix + 1, iz + 1); }
@@ -160,7 +217,7 @@ namespace Offroad.Core
         {
             int ix = (int)MathF.Round(x / Cell), iz = (int)MathF.Round(z / Cell);
             Piece p = Find(ix >> 5, iz >> 5);
-            return p == null ? 0 : p.Passes[(iz & 31) * Side + (ix & 31)];
+            return p == null ? 0 : p.Passes[p.At + (iz & 31) * Side + (ix & 31)];
         }
 
         /// <summary>
@@ -209,9 +266,9 @@ namespace Offroad.Core
                         p = Make(pieceX, pieceZ);
                         p.Used = ++_clock;
                     }
-                    int i = (gz & 31) * Side + (gx & 31);
-                    if (depth > p.Depth[i]) { p.Depth[i] = (short)depth; p.Packed = null; p.Stamp++; p.Changes++; Changes++; }
-                    if (passed && p.Passes[i] < 255) { p.Passes[i]++; p.Packed = null; p.Changes++; Changes++; }
+                    int i = p.At + (gz & 31) * Side + (gx & 31);
+                    if (depth > p.Depth[i]) { p.Depth[i] = (short)depth; Forget(p); p.Stamp++; p.Changes++; Changes++; }
+                    if (passed && p.Passes[i] < 255) { p.Passes[i]++; Forget(p); p.Changes++; Changes++; }
                 }
             }
         }
@@ -241,13 +298,18 @@ namespace Offroad.Core
         /// <summary>What there is to write, taken in one go between two steps, so that another thread can pack it while wheels go on pressing. Used again, it asks for no new memory.</summary>
         public class Copy
         {
-            internal struct Entry { public long Key, Used; public int Changes, Room; public byte[] Packed; }
+            internal struct Entry { public long Key, Used; public int Changes, Room, At, Length; }
             internal readonly List<Entry> Entries = new List<Entry>();
             internal readonly List<(short[] Depth, byte[] Passes)> Rooms = new List<(short[], byte[])>(); // for pieces that changed
-            internal int Land, Used;
+            /// <summary>All that is packed, one after the other. A copy of its own, because the store uses its links again while another thread reads here.</summary>
+            internal byte[] Bytes = new byte[1 << 16];
+            internal readonly int[] Counted = new int[Cells];
+            internal int Land, Used, Filled;
             internal float Cell;
             /// <summary>The pieces that did not fit into the last bytes.</summary>
             public int LeftOut { get; internal set; }
+
+            internal void Room(int bytes) { if (Bytes.Length < Filled + bytes) Array.Resize(ref Bytes, Math.Max(2 * Bytes.Length, Filled + bytes)); }
         }
 
         /// <summary>Copies the pieces that changed since they were last packed, and takes the others as they are.</summary>
@@ -258,7 +320,7 @@ namespace Offroad.Core
         /// and one that changes after that is known by <see cref="Changes"/> and saved the next time.
         /// </summary>
         /// <param name="from">0 to begin, then what the last go gave back.</param>
-        /// <param name="most">Pieces that are copied in this go.</param>
+        /// <param name="most">Pieces that are copied in this go. One that is packed already counts as an eighth: it is that much shorter.</param>
         /// <returns>Where to go on, or -1: all is there.</returns>
         public int Take(Copy into, int from, int most)
         {
@@ -266,21 +328,30 @@ namespace Offroad.Core
             {
                 from = 0;
                 into.Entries.Clear();
-                (into.Land, into.Cell, into.Used) = (Land, Cell, 0);
-                foreach (long key in _pieces.Keys) into.Entries.Add(new Copy.Entry { Key = key });
+                (into.Land, into.Cell, into.Used, into.Filled) = (Land, Cell, 0, 0);
+                for (Piece p = _newest; p != null; p = p.Before) into.Entries.Add(new Copy.Entry { Key = p.Key, Length = -1 });
             }
-            for (; from < into.Entries.Count; from++)
+            for (long left = 8L * most; from < into.Entries.Count; from++)
             {
+                if (left <= 0) return from;
                 Copy.Entry e = into.Entries[from];
-                Piece p = _pieces[e.Key]; // none is ever taken out
-                (e.Used, e.Changes, e.Packed) = (p.Used, p.Changes, p.Packed);
-                if (p.Packed == null)
+                Piece p = Known(e.Key); // none is ever taken out
+                (e.Used, e.Changes, e.Length) = (p.Used, p.Changes, p.Length);
+                if (p.Length < 0)
                 {
-                    if (most-- <= 0) return from;
-                    if (into.Used == into.Rooms.Count) into.Rooms.Add((new short[Side * Side], new byte[Side * Side]));
+                    left -= 8;
+                    if (into.Used == into.Rooms.Count) into.Rooms.Add((new short[Cells], new byte[Cells]));
                     e.Room = into.Used++;
-                    Array.Copy(p.Depth, into.Rooms[e.Room].Depth, p.Depth.Length);
-                    Array.Copy(p.Passes, into.Rooms[e.Room].Passes, p.Passes.Length);
+                    Array.Copy(p.Depth, p.At, into.Rooms[e.Room].Depth, 0, Cells);
+                    Array.Copy(p.Passes, p.At, into.Rooms[e.Room].Passes, 0, Cells);
+                }
+                else
+                {
+                    left--;
+                    into.Room(p.Length);
+                    _packed.Get(p.Packed, p.Length, into.Bytes, into.Filled);
+                    e.At = into.Filled;
+                    into.Filled += p.Length;
                 }
                 into.Entries[from] = e;
             }
@@ -296,8 +367,15 @@ namespace Offroad.Core
             for (int i = 0; i < all.Count; i++)
             {
                 Copy.Entry e = all[i];
-                if (e.Packed == null) { e.Packed = Pack(from.Rooms[e.Room].Depth, from.Rooms[e.Room].Passes); all[i] = e; }
-                size += e.Packed.Length + PieceHead;
+                if (e.Length < 0)
+                {
+                    from.Room(MostPacked);
+                    e.At = from.Filled;
+                    e.Length = Pack(from.Rooms[e.Room].Depth, from.Rooms[e.Room].Passes, 0, from.Counted, from.Bytes, e.At);
+                    from.Filled += e.Length;
+                    all[i] = e;
+                }
+                size += e.Length + PieceHead;
             }
             var kept = new List<Copy.Entry>(all);
             if (size > most)
@@ -307,22 +385,27 @@ namespace Offroad.Core
                 kept.Sort((a, b) => a.Used != b.Used ? b.Used.CompareTo(a.Used) : Away(a.Key) != Away(b.Key) ? Away(a.Key).CompareTo(Away(b.Key)) : a.Key.CompareTo(b.Key));
                 while (kept.Count > 0 && size > most)
                 {
-                    size -= kept[kept.Count - 1].Packed.Length + PieceHead;
+                    size -= kept[kept.Count - 1].Length + PieceHead;
                     kept.RemoveAt(kept.Count - 1);
                 }
             }
             from.LeftOut = all.Count - kept.Count;
             kept.Sort((a, b) => a.Key.CompareTo(b.Key));
-            var o = new List<byte>((int)Math.Max(64, size));
-            Head(o, Newest, from.Land, from.Cell, kept.Count);
+            var head = new List<byte>(32);
+            Head(head, Newest, from.Land, from.Cell, kept.Count);
+            var o = new byte[size];
+            head.CopyTo(o);
+            int at = head.Count;
             foreach (Copy.Entry e in kept)
             {
-                Number(o, Fold((int)(e.Key >> 32)));
-                Number(o, Fold((int)e.Key));
-                Number(o, (uint)e.Packed.Length);
-                o.AddRange(e.Packed);
+                Number(o, ref at, Fold((int)(e.Key >> 32)));
+                Number(o, ref at, Fold((int)e.Key));
+                Number(o, ref at, (uint)e.Length);
+                Buffer.BlockCopy(from.Bytes, e.At, o, at, e.Length);
+                at += e.Length;
             }
-            return o.ToArray();
+            Array.Resize(ref o, at);
+            return o;
         }
 
         private const int PieceHead = 13; // at most: two places and a length
@@ -331,7 +414,7 @@ namespace Offroad.Core
         public void Give(Copy packed)
         {
             foreach (Copy.Entry e in packed.Entries)
-                if (_pieces.TryGetValue(e.Key, out Piece p) && p.Packed == null && p.Changes == e.Changes) p.Packed = e.Packed;
+                if (e.Length >= 0 && Known(e.Key) is Piece p && p.Length < 0 && p.Changes == e.Changes) Keep(p, packed.Bytes, e.At, e.Length);
             packed.Entries.Clear();
         }
 
@@ -358,8 +441,6 @@ namespace Offroad.Core
             if (cell != 50 || !Take(data, ref at, out uint count) || count > 100000) return Found.Damaged;
             if (Unfold(folded) != land) return Found.OtherLand;
             var made = new RutStore(land, 0.05f, most);
-            var depth = new int[Side * Side];
-            var passes = new int[Side * Side];
             long before = long.MinValue;
             for (uint n = 0; n < count; n++)
             {
@@ -369,12 +450,10 @@ namespace Offroad.Core
                 long key = Key(Unfold(fx), Unfold(fz));
                 if (key <= before) return Found.Damaged;
                 before = key;
-                if (!Unpack(data, ref at, end, depth, (int)(Deepest * 1000f))) return Found.Damaged;
-                if (!Unpack(data, ref at, end, passes, 255)) return Found.Damaged;
+                if (!Unpack(data, ref at, end, made._numbers, (int)(Deepest * 1000f))) return Found.Damaged;
+                if (!Unpack(data, ref at, end, made._numbers, 255)) return Found.Damaged;
                 if (at != end) return Found.Damaged;
-                var p = new Piece { Packed = new byte[length] }; // stays packed until a wheel comes near
-                Array.Copy(data, start, p.Packed, 0, (int)length);
-                made._pieces.Add(key, p);
+                made.Keep(made.Add(key), data, start, (int)length); // stays packed until a wheel comes near
             }
             if (at != data.Length) return Found.Damaged;
             store = made;
@@ -383,22 +462,34 @@ namespace Offroad.Core
 
         // Each value is guessed from its three neighbours; only what the guess is off by is written, and rows of right guesses as one number.
 
-        public static void Pack(List<byte> o, Func<int, int> value)
+        private const int MostPacked = 2 * 5 * Cells; // no number is longer than five bytes
+
+        /// <returns>How many bytes it wrote.</returns>
+        private static int Pack(short[] depth, byte[] passes, int from, int[] numbers, byte[] into, int at)
+        {
+            int begin = at;
+            for (int i = 0; i < Cells; i++) numbers[i] = depth[from + i];
+            Pack(numbers, into, ref at);
+            for (int i = 0; i < Cells; i++) numbers[i] = passes[from + i];
+            Pack(numbers, into, ref at);
+            return at - begin;
+        }
+
+        private static void Pack(int[] value, byte[] into, ref int at)
         {
             uint right = 0;
-            for (int i = 0; i < Side * Side; i++)
+            for (int i = 0; i < Cells; i++)
             {
-                int off = value(i) - Guess(value, i);
+                int off = value[i] - Guess(value, i);
                 if (off == 0) { right++; continue; }
-                if (right > 0) { o.Add(0); Number(o, right); right = 0; }
-                Number(o, Fold(off));
+                if (right > 0) { into[at++] = 0; Number(into, ref at, right); right = 0; }
+                Number(into, ref at, Fold(off));
             }
-            if (right > 0) { o.Add(0); Number(o, right); }
+            if (right > 0) { into[at++] = 0; Number(into, ref at, right); }
         }
 
         private static bool Unpack(byte[] data, ref int at, int end, int[] into, int most)
         {
-            Func<int, int> value = i => into[i];
             uint right = 0;
             for (int i = 0; i < into.Length; i++)
             {
@@ -410,20 +501,20 @@ namespace Offroad.Core
                     if (n != 0) off = Unfold(n);
                     else { if (!Take(data, ref at, out right) || at > end || right == 0 || right > into.Length - i) return false; right--; }
                 }
-                long v = (long)Guess(value, i) + off;
+                long v = (long)Guess(into, i) + off;
                 if (v < 0 || v > most) return false;
                 into[i] = (int)v;
             }
             return right == 0;
         }
 
-        private static int Guess(Func<int, int> value, int i)
+        private static int Guess(int[] value, int i)
         {
             int x = i & 31;
             if (i == 0) return 0;
-            if (i < Side) return value(i - 1);
-            if (x == 0) return value(i - Side);
-            return Guess(value(i - 1), value(i - Side), value(i - Side - 1));
+            if (i < Side) return value[i - 1];
+            if (x == 0) return value[i - Side];
+            return Guess(value[i - 1], value[i - Side], value[i - Side - 1]);
         }
 
         /// <summary>From the neighbours at the left, below, and below at the left: along an edge the one that goes with it, else as steep as there.</summary>
@@ -437,6 +528,12 @@ namespace Offroad.Core
         {
             while (v >= 128) { o.Add((byte)(v | 128)); v >>= 7; }
             o.Add((byte)v);
+        }
+
+        private static void Number(byte[] into, ref int at, uint v)
+        {
+            while (v >= 128) { into[at++] = (byte)(v | 128); v >>= 7; }
+            into[at++] = (byte)v;
         }
 
         internal static bool Take(byte[] data, ref int at, out uint v)

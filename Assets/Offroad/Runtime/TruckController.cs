@@ -66,7 +66,8 @@ namespace Offroad
         public float SteerInput { get => _steerInput; set => _steerInput = Driverless ? 0f : Mathx.Command(value); }
 
         /// <summary>Where the wheels leave ruts on the land, or null: then only the patches of mud keep them. Set by <see cref="RouteRuts"/>.</summary>
-        public RutStore Ruts { get; set; }
+        public RutStore Ruts { get => _ruts; set { _ruts = value; value?.Ready(); } } // the room for them is made here, while the game loads or a setting is changed, and not under way
+        private RutStore _ruts;
 
         private readonly WheelOnGround _ground = new WheelOnGround();
         private Rigidbody _body;

@@ -120,5 +120,52 @@ internal static partial class Program
         for (int i = 1; i < 200; i++) first.Roll(33f, i * 0.04f - 0.04f, 33f, i * 0.04f, 0f, 1f, 0.15f, radius, width);
         long made = GC.GetAllocatedBytesForCurrentThread() - before;
         check("pressing known ground makes no garbage", made == 0, $"{made} bytes");
+
+        // Two tracks for 2 km: up to 1365 pieces lie open, then each new one sends an old one away. What is asked for after Ready stays: blocks for a thousand and more pieces, and for what is packed.
+        var far = new RutStore(land);
+        far.Ready();
+        long Ask(float from, float to, float sink)
+        {
+            long was = GC.GetAllocatedBytesForCurrentThread();
+            for (float z = from; z < to; z += 0.05f) for (int side = -1; side <= 1; side += 2) far.Roll(side, z, side, z + 0.05f, 0f, 1f, sink + 0.02f * MathF.Sin(z * 9f), radius, width, false);
+            return GC.GetAllocatedBytesForCurrentThread() - was;
+        }
+        Ask(0f, 5f, 0.1f);
+        long near = Ask(5f, 600f, 0.1f);
+        int put = far.PutAway;
+        long beyond = Ask(600f, 2000f, 0.1f);
+        check("new pieces make nothing while there is room, and hardly anything beyond", near == 0 && put == 0 && far.PutAway > 500 && beyond < 300 * far.PutAway, $"{near} bytes in 600 m; {beyond / 1024} KB that stay in 1400 m more, {far.PutAway} put away");
+        Ask(0f, 5f, 0.12f);
+        put = far.PutAway;
+        long one = Ask(5f, 500f, 0.12f), other = Ask(700f, 1300f, 0.12f);
+        check("ruts that were put away are opened, pressed deeper and put away without garbage", one + other == 0 && far.PutAway > put + 500, $"{one + other} bytes for {far.PutAway - put} pieces");
+
+        // The stock below it, against a plain list of rows.
+        var stock = new ByteStock();
+        var rows = new System.Collections.Generic.List<(int First, byte[] Row)>();
+        var into = new byte[3000];
+        bool good = true;
+        int held = 0;
+        for (int n = 0; n < 40000; n++)
+        {
+            if (rows.Count < 300 || (rows.Count < 600 && random.Next(2) == 0))
+            {
+                var row = new byte[random.Next(12) == 0 ? random.Next(3000) : 64 * random.Next(4) + random.Next(3)];
+                random.NextBytes(row);
+                rows.Add((stock.Keep(row, 0, row.Length), row));
+            }
+            else
+            {
+                int at = random.Next(rows.Count);
+                stock.Get(rows[at].First, rows[at].Row.Length, into, 0);
+                good &= into.AsSpan(0, rows[at].Row.Length).SequenceEqual(rows[at].Row);
+                stock.GiveBack(rows[at].First);
+                rows[at] = rows[rows.Count - 1];
+                rows.RemoveAt(rows.Count - 1);
+            }
+            if (n == 20000) held = stock.Held;
+        }
+        foreach ((int begin, byte[] row) in rows) { stock.Get(begin, row.Length, into, 0); good &= into.AsSpan(0, row.Length).SequenceEqual(row); }
+        check("rows of bytes come back as they were kept, and the room is used again", good && stock.Held <= held + 70000, $"{rows.Count} rows left, {stock.Held / 1024} KB, {held / 1024} half way");
     }
 }
