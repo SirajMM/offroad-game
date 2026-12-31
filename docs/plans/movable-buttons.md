@@ -1,6 +1,7 @@
 # Buttons that can be moved
 
-**31 December 2026,** workstream B, first step of B2. **A plan with a sketch: nothing of it is built.** The look and what may be moved are for the owner to agree.
+**31 December 2026,** workstream B, first step of B2. The sketch came first; the first way below is now built as a **trial**, in development builds only, and nothing moves until somebody moves it. The look and what may be moved are for
+the owner to agree. No thumb has tried it on a phone yet.
 
 ![Sketch: the driving display today and while its groups are moved](movable-buttons.svg)
 
@@ -22,21 +23,22 @@ trailer). Pause, job, map, the strip and the place for messages stay: they are r
 |---|---|
 | Where | `DrivingDisplay.Arrange` works out the usual places as today. After it each group is shifted. Without a shift nothing changes, to the bit |
 | Stored | In PlayerPrefs beside the other settings, not in the saved game: a version and for each group its shift in points, counted towards the middle and upwards, so that it stays right for the left hand. Phones and tablets apart |
+| Classes | `MovedButtons` (what is stored, what is allowed), `PlacesPage` (dragging), `DrivingDisplay.Moves` |
 | Read | Every number is checked. After another size of buttons or text, another way to steer or another screen the shift is made smaller until nothing overlaps; if that is not possible, the usual place |
-| Rules of where it may lie | In a class without Unity's screen, tested alone with thousands of screens and shifts |
+| Not looked at | The place for messages and the marks in the world stay where they are; a group that is moved up there can lie over them. Both are only read, but for the buttons on trees while a hook is chosen |
 
 ## Ways compared
 
 | Way | Judgement |
 |---|---|
-| **Four groups, shifted from their usual places** | Proposed. Little to learn, nothing can be lost, and new buttons come with their group |
+| **Four groups, shifted from their usual places** | **On trial.** Little to learn, nothing can be lost, and new buttons come with their group |
 | Every button by itself, with its size | What shooters offer. Twelve things to place on a phone, and each new button has no place in old arrangements |
 | Three finished arrangements to choose from | Simplest, but the reach of a thumb is not one of three |
 | Only a height for each side | Covers most of it, since thumbs differ mostly in height. The smaller first step, if four groups are too much |
 
 ## Tests
 
-Shifts and screens at random without Unity: never outside, never overlapping, at least 48 points for each button. In the game with made-up fingers: move, keep, restart, left hand, largest text, usual again. Pictures of the shapes of display in `interface`.
+`interface-places`: 4,000 made-up pages and stored texts that cannot be; then with made-up fingers move, keep, steer there, restart, left hand, leave without keeping, usual again; 168 arrangements on seven shapes of display with every size, for both hands and all ways to steer.
 
 ## For the owner
 

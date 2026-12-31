@@ -41,6 +41,10 @@ namespace Offroad
         public Func<Option, string> Figure;
         /// <summary>In the editor and development builds only.</summary>
         public event Action OldInterface;
+        /// <summary>The line for the places of the buttons: 0 the usual ones, 1 to move them.</summary>
+        public event Action<int> Places;
+        /// <summary>Whether they are moved.</summary>
+        public Func<bool> AreMoved;
         /// <summary>For the tests.</summary>
         public ScrollList List => _list;
         public ScrollList Names => _names;
@@ -67,6 +71,7 @@ namespace Offroad
             Add(0, Option.SteerBySlider, Texts.Steering, Texts.SteeringNote, Texts.SteeringChoices);
             Add(0, Option.LeftHanded, Texts.Hand, Texts.HandNote, Texts.HandChoices);
             Add(0, Option.ControlSize, Texts.Size, Texts.SizeNote, Texts.SizeChoices);
+            if (NewInterface.CanChange) Add(0, Option.ControlSize, Texts.Places, Texts.PlacesNote, Texts.PlacesChoices, () => AreMoved != null && AreMoved() ? 1 : 0, choice => Places?.Invoke(choice));
             if (NewInterface.CanChange) Add(0, Option.Vibration, Texts.Vibration, Texts.VibrationNote, Texts.OffOn);
             if (NewInterface.CanChange) Add(3, Option.View, Texts.View, Texts.ViewNote, Texts.ViewChoices);
             if (NewInterface.CanChange) Add(3, Option.GearsByHand, Texts.Gears, Texts.GearsNote, Texts.GearChoices);

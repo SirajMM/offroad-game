@@ -29,6 +29,8 @@ namespace Offroad
         private readonly Image _held;
         private readonly Press _pause, _load;
         private readonly TMP_Text _loadWord;
+        private readonly RectTransform[] _groups = new RectTransform[MovedButtons.Groups];
+        private readonly System.Collections.Generic.List<Taken> _taken = new System.Collections.Generic.List<Taken>();
         private float _text = 1f;
         private bool _open;
         private int _shownLoad = -1, _shownOffer = -1;
@@ -49,21 +51,23 @@ namespace Offroad
             _canvas = screen.Add("Driving", 10, out _inside);
             RectTransform still = Ui.Child("Still", _inside), moving = Ui.Apart("Moving", _inside);
 
-            _controls = new DrivingControls(screen, still);
+            for (int i = 0; i < _groups.Length; i++) _groups[i] = Ui.Child(((ButtonGroup)i).ToString(), still); // what is moved is moved as a whole
+            Transform switches = _groups[(int)ButtonGroup.Switches], cable = _groups[(int)ButtonGroup.Winch];
+            _controls = new DrivingControls(screen, _groups[(int)ButtonGroup.Steering], _groups[(int)ButtonGroup.Pedals]);
             _dash = new Dash(_truck, still, moving);
             _job = new JobCard(_run, guide, still, moving);
             _map = new SmallMap(_truck, map, _run, still, moving);
-            _cable = new WinchPanel(_winch, still, moving);
+            _cable = new WinchPanel(_winch, cable, moving);
             _controls.AddCable(_cable.PullIn, _cable.LetOut);
 
-            _allWheel = new RoundButton(still, Shape.Axles, Texts.AllWheel, Look.Good);
-            _lock = new RoundButton(still, Shape.Lock, Texts.DiffLock, Look.Signal);
-            _mode = new RoundButton(still, Shape.Gear, Texts.Auto, Look.Signal);
-            _park = new RoundButton(still, Shape.Park, Texts.ParkBrake, Look.Signal);
-            _up = new RoundButton(still, Shape.Right, Texts.GearUp, Look.Signal, 90f);
-            _down = new RoundButton(still, Shape.Right, Texts.GearDown, Look.Signal, -90f);
-            _recover = new RoundButton(still, Shape.Upright, Texts.Recover, Look.Signal);
-            _trailer = new RoundButton(still, Shape.HookUp, Texts.HookUp, Look.Good) { Shown = false };
+            _allWheel = new RoundButton(switches, Shape.Axles, Texts.AllWheel, Look.Good);
+            _lock = new RoundButton(switches, Shape.Lock, Texts.DiffLock, Look.Signal);
+            _mode = new RoundButton(switches, Shape.Gear, Texts.Auto, Look.Signal);
+            _park = new RoundButton(switches, Shape.Park, Texts.ParkBrake, Look.Signal);
+            _up = new RoundButton(switches, Shape.Right, Texts.GearUp, Look.Signal, 90f);
+            _down = new RoundButton(switches, Shape.Right, Texts.GearDown, Look.Signal, -90f);
+            _recover = new RoundButton(cable, Shape.Upright, Texts.Recover, Look.Signal);
+            _trailer = new RoundButton(cable, Shape.HookUp, Texts.HookUp, Look.Good) { Shown = false };
             _held = Ui.Draw(_recover.Press.transform, Shape.Ring, Look.Signal, "Held");
             _held.fillMethod = Image.FillMethod.Radial360;
             _held.fillOrigin = (int)Image.Origin360.Top;
@@ -124,6 +128,52 @@ namespace Offroad
             }
         }
 
+
+        /// <summary>How far each group is moved from its usual place, points right and down.</summary>
+        public readonly Vector2[] Moves = new Vector2[MovedButtons.Groups];
+        /// <summary>Nothing is hidden where the groups are now.</summary>
+        public bool Free => MovedButtons.Free(_taken, _screen.Size, Moves);
+
+        /// <summary>Puts the groups where <see cref="Moves"/> says.</summary>
+        public void Place()
+        {
+            for (int i = 0; i < _groups.Length; i++) _groups[i].anchoredPosition = new Vector2(Moves[i].x, -Moves[i].y);
+        }
+
+        /// <summary>All of a group where it is now, points from the top left.</summary>
+        public Rect Bounds(int group)
+        {
+            Rect all = Usual(group);
+            all.position += Moves[group];
+            return all;
+        }
+
+        private Rect Usual(int group)
+        {
+            Rect all = default;
+            bool first = true;
+            foreach (Taken one in _taken)
+            {
+                if (one.Group != group) continue;
+                all = first ? one.Place : Rect.MinMaxRect(Mathf.Min(all.xMin, one.Place.xMin), Mathf.Min(all.yMin, one.Place.yMin), Mathf.Max(all.xMax, one.Place.xMax), Mathf.Max(all.yMax, one.Place.yMax));
+                first = false;
+            }
+            return all;
+        }
+
+        private bool AtRight(int group) => Usual(group).center.x > _screen.Size.x * 0.5f;
+
+        /// <summary>Keeps the places as they are now.</summary>
+        public void Keep()
+        {
+            var shifts = new Vector2[MovedButtons.Groups];
+            for (int i = 0; i < shifts.Length; i++) shifts[i] = MovedButtons.Turn(Moves[i], AtRight(i));
+            MovedButtons.Store(_screen.IsTablet, shifts);
+        }
+
+        private void Take(ButtonGroup group, float x, float y, float wide, float high) => _taken.Add(new Taken { Group = (int)group, Place = new Rect(x, y, wide, high) });
+        private void Stays(RectTransform t) => _taken.Add(new Taken { Group = Taken.Fixed, Place = Lies(t) });
+        private static Rect Lies(RectTransform t) => new Rect(t.anchoredPosition.x, -t.anchoredPosition.y, t.sizeDelta.x, t.sizeDelta.y);
 
         public void LetGo()
         {
@@ -255,6 +305,22 @@ namespace Offroad
             else if (aside) sideLeft = Mathf.Max(sideLeft, second.x);
             _marks.Arrange(Rect.MinMaxRect(edge + sideLeft + 14f, Mathf.Max(cardEnd, topEdge + mapHigh) + 10f, width - edge - sideRight - 14f, _dash.Top - 74f), text);
             _shownLoad = -1;
+
+            _taken.Clear();
+            Take(ButtonGroup.Steering, X(edge, wheel * size), bottom - steer, wheel * size, steer);
+            Take(ButtonGroup.Pedals, X(driveX, driveWide), bottom - driveHigh, driveWide, driveHigh);
+            Take(ButtonGroup.Pedals, X(brakeX, brakeWide), bottom - brakeHigh, brakeWide, brakeHigh);
+            Take(ButtonGroup.Switches, X(x, round * 2f + space), rowOne, round * 2f + space, rowTwo + roundHigh - rowOne);
+            if (gears) Take(ButtonGroup.Switches, X(x - round - space, round), rowOne + lower, round, rowTwo + roundHigh - rowOne);
+            Take(ButtonGroup.Winch, X(edge + 2f, round * 2f + 20f), top - roundHigh, round * 2f + 20f, roundHigh);
+            if (towing) Take(ButtonGroup.Winch, X(third, round), thirdTop, round, roundHigh);
+            _taken.Add(new Taken { Group = (int)ButtonGroup.Winch, Place = Lies(_cable.Rect) });
+            foreach (RectTransform one in new[] { _pause.Rect, _job.Press.Rect, _map.Press.Rect, _load.Rect, _dash.Plate }) Stays(one);
+            if (second.x > 0f) Stays(_dash.WheelPlate);
+            Vector2[] kept = MovedButtons.Stored(_screen.IsTablet);
+            for (int i = 0; i < kept.Length; i++) kept[i] = MovedButtons.Turn(kept[i], AtRight(i));
+            MovedButtons.Fit(_taken, page, kept).CopyTo(Moves, 0);
+            Place();
         }
 
         /// <summary>Once in each frame while driving.</summary>

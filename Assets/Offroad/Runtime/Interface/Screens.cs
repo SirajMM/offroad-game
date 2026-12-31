@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 namespace Offroad
 {
     /// <summary>What the player has in front of them.</summary>
-    public enum Shown { Nothing, Loading, Menu, NewGame, Settings, Pause, Driving, Map, Setup, Receipt, Workshop }
+    public enum Shown { Nothing, Loading, Menu, NewGame, Settings, Pause, Driving, Map, Setup, Receipt, Workshop, Places }
 
     /// <summary>
     /// The new interface as a whole: which page is open, whether time runs, and what each button does. It is the only part that knows
@@ -47,6 +47,7 @@ namespace Offroad
         private NewGamePage _new;
         private SettingsPage _settings;
         private PausePage _pause;
+        private PlacesPage _places;
         private MapPage _mapPage;
         private SetupPage _setupPage;
         private ReceiptPage _receiptPage;
@@ -76,6 +77,7 @@ namespace Offroad
         public NewGamePage NewGame => _new;
         public MenuPage MenuPage => _menu;
         public PausePage PausePage => _pause;
+        public PlacesPage PlacesPage => _places;
         public MapPage MapPage => _mapPage;
         public SetupPage SetupPage => _setupPage;
         public ReceiptPage ReceiptPage => _receiptPage;
@@ -125,14 +127,18 @@ namespace Offroad
             _setupPage = new SetupPage(_screen, setup);
             _receiptPage = new ReceiptPage(_screen, run);
             _receiptPage.Remember();
-            _pages = new Page[] { _menu, _new, _settings, _pause, _mapPage, _setupPage, _receiptPage };
+            _places = new PlacesPage(_screen, _drive);
+            _places.Closed += LeavePlaces;
+            _settings.Places += Places;
+            _settings.AreMoved = () => System.Array.Exists(_drive.Moves, m => m != Vector2.zero);
+            _pages = new Page[] { _menu, _new, _settings, _pause, _mapPage, _setupPage, _receiptPage, _places };
             if (garage != null)
             {
                 _garagePage = new GaragePage(_screen, garage);
                 _garagePage.Back += () => Go(Shown.Menu);
                 _garagePage.Fit += FitParts;
                 _garagePage.Turned += degrees => _menuCamera.Turn(degrees);
-                _pages = new Page[] { _menu, _new, _settings, _pause, _mapPage, _setupPage, _receiptPage, _garagePage };
+                _pages = new Page[] { _menu, _new, _settings, _pause, _mapPage, _setupPage, _receiptPage, _places, _garagePage };
                 _menu.HasGarage = () => Options.Is(Option.FitParts);
                 _menu.Garage += OpenGarage;
             }
@@ -238,12 +244,13 @@ namespace Offroad
             _setupPage.Show(next == Shown.Setup);
             _receiptPage.Show(next == Shown.Receipt);
             if (_garagePage != null) _garagePage.Show(next == Shown.Workshop);
-            _drive.Open = drives;
+            _drive.Open = drives || next == Shown.Places;
+            _places.Show(next == Shown.Places);
             input.Asleep = !drives && next != Shown.Map; // the keys of the map work on it as well
             if (!drives) input.LetGo(); // time stops with the last command still in the truck
             Time.timeScale = drives ? 1f : 0f;
 
-            bool menu = next == Shown.Menu || next == Shown.NewGame || next == Shown.Workshop || (next == Shown.Settings && _back == Shown.Menu), was = before == Shown.Menu || before == Shown.NewGame || before == Shown.Workshop || (before == Shown.Settings && _back == Shown.Menu);
+            bool menu = next == Shown.Menu || next == Shown.NewGame || next == Shown.Workshop || ((next == Shown.Settings || next == Shown.Places) && _back == Shown.Menu), was = before == Shown.Menu || before == Shown.NewGame || before == Shown.Workshop || ((before == Shown.Settings || before == Shown.Places) && _back == Shown.Menu);
             if (next != Shown.Workshop) _menuCamera.Usual();
             if (menu && !was) _menuCamera.Begin();
             if (!menu && was) _menuCamera.End(drives && !Options.Is(Option.LessMovement));
@@ -275,6 +282,21 @@ namespace Offroad
             }
             Go(_back);
             if (why != null) Tell(why);
+        }
+
+        private void Places(int choice)
+        {
+            if (choice == 1) { Go(Shown.Places); return; }
+            System.Array.Clear(_drive.Moves, 0, _drive.Moves.Length);
+            _drive.Keep();
+            _arrange = true;
+        }
+
+        private void LeavePlaces(bool keep)
+        {
+            if (keep) _drive.Keep();
+            _drive.Arrange(); // from what is kept
+            Go(Shown.Settings);
         }
 
         private void OpenGarage()
@@ -355,6 +377,7 @@ namespace Offroad
             if (_now == Shown.Driving) Go(Shown.Pause);
             else if (_now == Shown.Pause) DriveOn();
             else if (_now == Shown.Settings) LeaveSettings();
+            else if (_now == Shown.Places) LeavePlaces(false);
             else if (_now == Shown.NewGame || _now == Shown.Workshop) Go(Shown.Menu);
             else if (_now == Shown.Receipt) DriveOn();
             else if (_now == Shown.Menu && Application.isMobilePlatform) Leave(); // as other apps do on their first page
@@ -436,7 +459,7 @@ namespace Offroad
             _aside.Step(seconds);
             _drive.Show(_top.LowerEdge);
             if (_tell != null && Time.unscaledTime > _tellUntil) _tell = null;
-            _top.Show(_now == Shown.Loading || _now == Shown.Map || _now == Shown.Setup || _now == Shown.Receipt || _now == Shown.Workshop ? null : _tell ?? Notice.Now, TopLine.RateOn && (_now == Shown.Driving || _now == Shown.Menu));
+            _top.Show(_now == Shown.Loading || _now == Shown.Map || _now == Shown.Setup || _now == Shown.Receipt || _now == Shown.Workshop || _now == Shown.Places ? null : _tell ?? Notice.Now, TopLine.RateOn && (_now == Shown.Driving || _now == Shown.Menu));
         }
 
         private void Arrange()

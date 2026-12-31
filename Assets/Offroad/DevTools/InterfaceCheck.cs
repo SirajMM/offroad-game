@@ -54,6 +54,7 @@ namespace Offroad
             }
             else if (part == "pages") yield return NewPages();
             else if (part == "whole") yield return Whole();
+            else if (part == "places") yield return PlacesOfButtons();
             else if (part == "slice") yield return Slice();
             else if (part == "release") yield return AsReleased();
             else if (part == "trials") yield return TrialsLeaveNothing();

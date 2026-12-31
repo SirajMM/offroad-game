@@ -4,6 +4,8 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **Buttons that can be moved, on trial:** steering, pedals, switches and winch are dragged to where the thumbs are, for either hand, phones and tablets apart. None can be put over another one or off the screen. [How](docs/plans/movable-buttons.md).
+- **One line for all new looks, on trial:** truck, forest, trees that give way and echo together. It changes nothing of how the truck drives.
 - **Vibration that follows the truck, on trial and switched off:** hard blows, the winch at its limit, wheels that spin on the spot; seldom, and without a permission. Not felt on a phone yet. [What and when](docs/plans/vibration.md).
 - **A page for sound in the settings, on trial with the sound itself:** all of it, truck, surroundings, and a tick for buttons that is off until somebody wants it. As loud as before for whoever changes nothing.
   The sound goes on when headphones come or go. [What Unity does at a call or with music](docs/plans/sound-and-environment.md#the-page-for-sound).
