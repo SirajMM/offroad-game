@@ -154,6 +154,12 @@ namespace Offroad
             Stand(0f, 57f);
             yield return Drive(3f, 3f);
             Winch winch = _screens.input.winch;
+            // Straight at what it is hooked to: there the truck hides its cable, and the sign is for that. To the side one sees the cable itself.
+            winch.Search();
+            Vector3 to = winch.InReach[0].transform.position - _screens.truck.transform.position;
+            _screens.truck.MoveTo(new Vector3(0f, Work.land.Height(0f, 57f), 57f), Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg);
+            Work.Moved();
+            yield return Drive(3f, 3f);
             winch.HookBest();
             var line = GameObject.Find("Winch cable").GetComponent<LineRenderer>();
             for (int calm = 0; calm < 2; calm++)
