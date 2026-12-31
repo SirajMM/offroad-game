@@ -34,6 +34,7 @@ namespace Offroad
         private Rigidbody _body;
         private float[] _owed;
         private float _clock, _left;
+        private bool _shown;
 
         /// <param name="ground">Height of the ground at a place, m.</param>
         public static WaterPicture Show(Waters water, TruckInWater truck, Func<float, float, float> ground, Shader shader, Material drops)
@@ -177,10 +178,11 @@ namespace Offroad
                 Pushing += pushed - begin;
                 Waved++;
             }
-            if (any)
+            if (any && (_shown || !Ripples.Calm))
             {
                 long begin = Now;
                 Upload();
+                _shown = !Ripples.Calm; // smooth water is sent once
                 Sending += Now - begin;
                 Sent++;
             }
@@ -203,6 +205,8 @@ namespace Offroad
                 Vector3 at = Where(i, first);
                 float under = water.area.Contains(new Vector2(at.x, at.z)) ? Under(part, at) : 0f, radius = Mathf.Clamp(Mathf.Sqrt(part.Size.X * part.Size.Z) * 0.6f, 0.5f, 1.4f);
                 float now = i < first && part.Tight < 0.1f ? 0f : part.Size.X * part.Size.Y * part.Size.Z * part.Tight * under * ShareSeen;
+                // A part that keeps its place, within a millimetre and a tenth of a litre, makes no wave. Counted from where it last gave and took, so that nothing is lost by it.
+                if (Mathf.Abs(now - volume) < 1e-4f && Mathf.Abs(at.x - flowX - x) < 0.001f && Mathf.Abs(at.z - flowZ - z) < 0.001f) continue;
                 if (volume > 0f) Ripples.Give(x, z, radius, volume);
                 if (now > 0f) Ripples.Give(at.x - flowX, at.z - flowZ, radius, -now);
                 _before[i] = (at.x - flowX, at.z - flowZ, now);
