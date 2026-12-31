@@ -49,9 +49,9 @@ namespace Offroad
                 if (away < Wakes * Wakes || !_body.IsSleeping()) Rouse();
                 return;
             }
-            bool rests = away > Sleeps * Sleeps && _body.linearVelocity.sqrMagnitude < Still * Still && _body.angularVelocity.sqrMagnitude < Still * Still;
+            bool rests = _body.linearVelocity.sqrMagnitude < Still * Still && _body.angularVelocity.sqrMagnitude < Still * Still;
             _rests = rests ? _rests + Time.fixedDeltaTime : 0f;
-            if (_rests < For) return;
+            if (_rests < For || away < Sleeps * Sleeps) return; // at once when the player leaves: on the large map the ground goes soon after
             Asleep = true;
             _truck.FallAsleep();
             foreach (Behaviour other in _others) other.enabled = false;

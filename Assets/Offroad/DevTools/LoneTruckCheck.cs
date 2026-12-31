@@ -171,8 +171,11 @@ namespace Offroad
             walker.position = _body.position + Vector3.right * (LoneTruck.Sleeps - 5f);
             yield return Drive(0f, 5f);
             bool between = !_alone.Asleep;
-            _check.Report("far away and at rest it sleeps and does not move at all; when somebody comes near it wakes and stands as it stood", slept && still && notYet && woke && between && jump < 0.02f && moved < 0.003f,
-                $"asleep after {waited:0.0} s, still for 60 s {still}, awake at {LoneTruck.Wakes - 1f:0} m {woke}, then up to {jump * 1000f:0.0} mm/s and {moved * 1000f:0.00} mm; stays awake in between {between}");
+            walker.position = _body.position + Vector3.right * (LoneTruck.Sleeps + 1f);
+            yield return Drive(0f, 0.03f);
+            bool atOnce = _alone.Asleep; // it stood still all the time
+            _check.Report("far away and at rest it sleeps and does not move at all; when somebody comes near it wakes and stands as it stood", slept && still && notYet && woke && between && atOnce && jump < 0.02f && moved < 0.003f,
+                $"asleep after {waited:0.0} s, still for 60 s {still}, awake at {LoneTruck.Wakes - 1f:0} m {woke}, then up to {jump * 1000f:0.0} mm/s and {moved * 1000f:0.00} mm; stays awake in between {between}, asleep at once at {LoneTruck.Sleeps + 1f:0} m {atOnce}");
 
             // Something runs into it: 1 t at 4 m/s.
             walker.position = _nobody.position;
