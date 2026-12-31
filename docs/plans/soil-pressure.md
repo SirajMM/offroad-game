@@ -144,8 +144,8 @@ what holds it:
 | Fresh mud behind the truck, or a track that ends 4 m or more behind its middle | stays, 0.1 m | stays, 0.1 m |
 | A track of 22 or 28 cm up to 2 m behind its middle, or further | 14 to 16 m back | 14 to 16 m back |
 
-In the game too it stayed at five places in fresh mud, empty and loaded, before and after the correction. The test crosses the mud first: on 31 December, when it passed, that drive ended at z 57.4 and left a track right to the place; now it ends at
-48.9, and behind the truck lies fresh mud. **So the check passed by luck,** and what stands above, "lets it out again with all wheels", is only true in a track. Today's sinking lets the truck out of fresh mud too, 14 to 15 m.
+In the game too it stayed at five places in fresh mud, empty and loaded, before and after the correction. The test crosses the mud first: just before the correction (`35ea65b`, run again) that drive ended at z 57.4 and left a track right to the place, and the truck
+backed out to 41.5. Now it ends at 48.9, and behind the truck lies fresh mud. **So the check passed by luck,** and what stands above, "lets it out again with all wheels", is only true in a track. Today's sinking lets the truck out of fresh mud too, 14 to 15 m.
 
 Nothing was turned and the check was left as it is, so it fails. **For the owner:** shall a truck that has dug itself into fresh deep mud get out backwards by itself, or is that what the winch is for? The winch gets it out (z 57 to 94).
 ## Open
