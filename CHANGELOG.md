@@ -4,6 +4,7 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **The trailer can be used on the large map,** both on trial. Wherever it is left, or rolls to, the ground stays under it while the truck is far away. [How](docs/architecture-decisions.md#55-on-the-large-map-every-body-that-may-leave-the-player-keeps-ground-of-its-own).
 - **Releases no longer carry what is on trial.** Its models, textures and shaders went into every build, although nothing of it can be chosen in a release; now only development builds have them. [What a build holds](docs/performance.md#what-a-build-holds), [how](docs/architecture-decisions.md#53-what-is-on-trial-is-packed-through-the-scene-of-a-development-build-not-through-resources).
 - **The large map on trial starts sooner:** its heights come from a file, to the bit the same land, and all cores draw the picture of the map, on the usual map too. [Figures](docs/plans/map-cells.md#m2-measured).
 - **The next session on a phone is prepared:** its script gives each run its settings, reads the clock of the graphics chip and the heat beside the times, and goes on without the cable. Not tried on a phone yet. [Steps](docs/testing.md#the-session-for-picture-and-heat).
