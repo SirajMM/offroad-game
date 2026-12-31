@@ -13,7 +13,7 @@ namespace Offroad.EditorTools
     /// <summary>
     /// What is on trial goes into development builds only. Unity hands over a copy of the scene while it builds: in a development build that copy gets a <see cref="TrialParts"/> which points to all of
     /// it, in a release nothing points to it, and Unity packs only what something points to. No file and no setting of the project is changed, so a build that breaks off leaves nothing behind.
-    /// Raise the version when this changes, or Unity may take an older scene from its store.
+    /// Raise the version when this changes, or Unity may take an older scene from its store. How it is kept from giving the scene of a development build to a release: <see cref="TrialParts"/>.
     /// </summary>
     [BuildCallbackVersion(1)]
     internal class TrialInBuilds : IProcessSceneWithReport, IPostprocessBuildWithReport
@@ -34,7 +34,7 @@ namespace Offroad.EditorTools
         public static string[] Files() => AssetDatabase.FindAssets("", new[] { "Assets/Trial" }).Select(AssetDatabase.GUIDToAssetPath).Distinct()
             .Where(p => p.Contains("/Loaded/") && !AssetDatabase.IsValidFolder(p)).OrderBy(p => p, StringComparer.Ordinal).ToArray();
 
-        /// <summary>Says so when something on trial got into a release after all, by whatever way.</summary>
+        /// <summary>Says so when something on trial got into a release after all, by whatever way. The list is empty when Unity took all from the build before; it was looked at then.</summary>
         public void OnPostprocessBuild(BuildReport report)
         {
             if (Holds(report)) return;

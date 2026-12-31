@@ -24,10 +24,13 @@ namespace Offroad.EditorTools
 
         /// <summary>A release in all but this: the self-driving tests are compiled into it. Shows that a release drives without what is on trial.</summary>
         [MenuItem("Offroad/Build for this computer/Release with the tests in it")]
-        public static void ReleaseWithTests() => Finish(Build("release-tests", BuildOptions.None, "DEVELOPMENT_BUILD"));
+        public static void ReleaseWithTests() => Finish(Build("release-tests", WithTests, "DEVELOPMENT_BUILD"));
+
+        // To Unity its scripts look like those of a development build, whose scene it must not take.
+        private const BuildOptions WithTests = BuildOptions.CleanBuildCache;
 
         /// <summary>One after the other in one project, as at work: a release must hold nothing that the development build before it left in Unity's store.</summary>
-        public static void All() => Finish(Build("development", BuildOptions.Development) && Build("release", BuildOptions.None) && Build("release-tests", BuildOptions.None, "DEVELOPMENT_BUILD"));
+        public static void All() => Finish(Build("development", BuildOptions.Development) && Build("release", BuildOptions.None) && Build("release-tests", WithTests, "DEVELOPMENT_BUILD") && Build("development", BuildOptions.Development));
 
         private static void Finish(bool done)
         {
@@ -74,7 +77,20 @@ namespace Offroad.EditorTools
             Debug.Log($"DRIVECHECK build {name}, MB by place: {Sizes(all.GroupBy(x => Place(x.Key)), 24)}");
             Debug.Log($"DRIVECHECK build {name}, on trial: {Sizes(all.Where(x => x.Key.StartsWith("Assets/Trial")).GroupBy(x => x.Key), 60)}");
             Debug.Log($"DRIVECHECK build {name}, largest: {Sizes(all.GroupBy(x => x.Key), 30)}");
-            return report.summary.result == BuildResult.Succeeded;
+            // Unity says nothing about what it took from the build before, so the files themselves are asked.
+            string data = file + "_Data";
+            long size = 0;
+            string holds = "";
+            foreach (string path in Directory.GetFiles(data).Where(p => !p.EndsWith(".json")))
+            {
+                byte[] bytes = File.ReadAllBytes(path);
+                size += bytes.Length;
+                string text = System.Text.Encoding.GetEncoding(28591).GetString(bytes);
+                foreach (string word in new[] { "Truck prototype", "Trial/Place", "Trial/Land", "Large map" }) if (text.Contains(word)) holds += $" '{word}' in {Path.GetFileName(path)}";
+            }
+            bool right = (holds != "") == ((options & BuildOptions.Development) != 0);
+            Debug.Log($"DRIVECHECK {(right ? "PASS" : "FAIL")} build {name} {(holds == "" ? "holds nothing on trial" : "holds what is on trial")}: {size / 1048576.0:0.0} MB of data{holds}");
+            return report.summary.result == BuildResult.Succeeded && right;
         }
     }
 }

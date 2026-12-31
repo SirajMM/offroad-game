@@ -15,13 +15,18 @@ namespace Offroad.Trial
         [Serializable]
         public struct Part { public string Name; public Object Thing; }
 
-        public Part[] parts;
         private static Part[] _parts;
 
         /// <summary>For the test: as in a release.</summary>
         public static bool Missing;
 
+        // A release does not know this field. That is what makes Unity pack anew when a release follows a development build: it takes what it packed before when no script and no file changed
+        // (measured, 31 December 2026), and "development" alone is no change to it.
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        public Part[] parts;
+
         private void Awake() => _parts = parts;
+#endif
 
         /// <summary>How many there are. None in a release.</summary>
         public static int Count => _parts?.Length ?? 0;
