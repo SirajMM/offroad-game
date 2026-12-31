@@ -16,8 +16,9 @@ namespace Offroad.Trial
 
         public LogEnds(Material sawn) { _sawn = sawn; }
 
-        /// <summary>The ends of all logs there are now, seen or not.</summary>
-        public static IEnumerable<MeshRenderer> All() => Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID).Where(r => r.name == "Ends" && r.transform.parent != null && r.transform.parent.name.StartsWith("Log"));
+        /// <summary>The ends of all logs that are or were carried, seen or not. Those of the piles lie on no body that can move; <see cref="PlaceLook"/> has others for them.</summary>
+        public static IEnumerable<MeshRenderer> All() => Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID)
+            .Where(r => r.name == "Ends" && r.transform.parent != null && r.transform.parent.name.StartsWith("Log") && r.GetComponentInParent<Rigidbody>(true) != null);
 
         public void Show(bool on)
         {
