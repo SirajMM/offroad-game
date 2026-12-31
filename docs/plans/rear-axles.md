@@ -107,7 +107,7 @@ In the editor on a computer, 31 December 2026, commit 5811f66 where nothing else
 
 ### Over a ditch, and what the tyre is sourced for
 
-When the last axle hangs, the middle one carries for both: 92 to 94 kN, 46 to 47 on a wheel. That is so on **every** kind of wheels, today's too (93 kN); the pair only goes there later, and with the nose higher (5 degrees up instead of 2 to 3), because its
+When the last axle hangs, the middle one carries for both: 92 to 93 kN, 46 to 47 on a wheel (`rear-pair-ditch`, commit 45f4bc9). That is so on **every** kind of wheels, today's too (93 kN); the pair only goes there later, and with the nose higher (5 degrees up instead of 2 to 3), because its
 springs give way under both axles' share.
 
 | What the tyre model rests on | Reaches to | 46 kN a wheel |
