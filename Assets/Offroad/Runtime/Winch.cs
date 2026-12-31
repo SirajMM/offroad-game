@@ -142,12 +142,15 @@ namespace Offroad
         /// Call it when the truck stands where it stood.
         /// </summary>
         /// <param name="around">The trunks it lay against, from <see cref="Around"/>. It lies there again also when the trial has been switched off since.</param>
+        /// <param name="moving">Hooks that move and stand where they stood. One of them was saved with its foot in the hook itself, which no tree, post or rock has, so neither is ever taken for
+        /// the other.</param>
         /// <returns>Null, or why it is not hooked.</returns>
-        public string Restore(Vector3 foot, Vector3 hook, float length, float[] around)
+        public string Restore(Vector3 foot, Vector3 hook, float length, float[] around, IReadOnlyList<WinchAnchor> moving = null)
         {
             WinchAnchor anchor = null;
             float nearest = 0.5f;
-            foreach (WinchAnchor other in WinchAnchor.All)
+            bool moves = foot == hook;
+            foreach (WinchAnchor other in moves ? moving ?? Array.Empty<WinchAnchor>() : WinchAnchor.All)
             {
                 float away = Vector3.Distance(other.transform.position, foot);
                 if (away >= nearest) continue;
@@ -155,6 +158,7 @@ namespace Offroad
                 anchor = other;
             }
             if (anchor == null) return "what it was hooked to is not there any more";
+            if (moves) return RestoreMoving(anchor, hook, length);
             float off = anchor.radius > 0f ? Mathf.Abs(Vector3.Distance(hook, anchor.Centre) - anchor.radius) : Vector3.Distance(anchor.solid.ClosestPoint(hook), hook);
             if (off > 0.1f) return "the hook would hang beside what it was hooked to";
             _hookPoint = hook;
@@ -172,6 +176,18 @@ namespace Offroad
             if (around.Length == 0) return null;
             LieOnPosts(anchor);
             _path.Lay(around, _posts);
+            return null;
+        }
+
+        private string RestoreMoving(WinchAnchor anchor, Vector3 hook, float length)
+        {
+            Vector3 way = hook - transform.TransformPoint(fairlead), along = way.normalized;
+            if (Vector3.Distance(hook, anchor.transform.position) > 0.1f) return "the hook would hang beside what it was hooked to";
+            if (!_toMoving.Restore(length, way.magnitude, Gives(_body, hook - way, along) + Gives(anchor.carrier, hook, along), Time.fixedDeltaTime)) return $"{length:0.0} m of cable cannot hold over {way.magnitude:0.0} m";
+            _hookPoint = hook;
+            _model = _toMoving.Model;
+            Attach(anchor);
+            anchor.Pulled = _toMoving.Holds; // before the first step, in which its brakes ask for it
             return null;
         }
 

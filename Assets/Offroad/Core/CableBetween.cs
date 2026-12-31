@@ -53,6 +53,20 @@ namespace Offroad.Core
         }
 
         /// <summary>
+        /// The same cable as in an earlier session, with both ends where they were and still. It pulls as it did, so nothing jerks, and what hangs on it is held by it or by its own brakes from
+        /// the first step on.
+        /// </summary>
+        /// <param name="gives">As in <see cref="Step"/>: a steady pull stretches this cable a little more than the one to a tree.</param>
+        /// <returns>False when it cannot be this long over this distance.</returns>
+        public bool Restore(float length, float distance, float gives, float dt)
+        {
+            Feel(Share(_motor, gives, dt));
+            if (!Model.Restore(length, distance)) return false;
+            Holds = Model.Tension > 0f;
+            return true;
+        }
+
+        /// <summary>
         /// The pull asks: force = stiffness * stretch + damping * speed, with the speed that is left after this force has worked for one step. That makes both smaller by the same share, and
         /// changes nothing about a steady pull, which is what the ground and the slopes ask for.
         /// </summary>
@@ -68,10 +82,9 @@ namespace Offroad.Core
         /// <param name="gives">How easily both ends together give way along the cable: speed for each N s, 1/kg. For two that cannot turn it is 1/mass + 1/mass.</param>
         public void Step(float distance, float separation, float reel, float gives, float dt)
         {
-            float share = Share(_motor, gives, dt);
+            Feel(Share(_motor, gives, dt));
             (_felt.MaxPull, _felt.MaxHold, _felt.LineSpeed, _felt.SlackSpeed) = (_motor.MaxPull, _motor.MaxHold, _motor.LineSpeed, _motor.SlackSpeed); // another winch may have been fitted
             (_felt.LetOutSpeed, _felt.MaxLength, _felt.MinLength) = (_motor.LetOutSpeed, _motor.MaxLength, _motor.MinLength);
-            (_felt.Stiffness, _felt.Damping) = (_motor.Stiffness * share, _motor.Damping * share);
             bool lowers = reel < 0f;
             // Taking up loose cable the drum stops at the hook. A trailer that still rolls towards it is a little nearer after every step, so the cable would stay loose until the trailer has come to
             // rest, and tear it off again. So once it comes slower than the drum turns, the cable is wound to where the hook will be.
@@ -81,6 +94,8 @@ namespace Offroad.Core
             bool winds = reel > 0f && Model.Length > _motor.MinLength && separation > -Runs * _motor.LineSpeed; // at its shortest the drum stands, whatever is asked of it
             Holds = Model.Tension > 0f || !loose && (lowers || winds && Holds);
         }
+
+        private void Feel(float share) => (_felt.Stiffness, _felt.Damping) = (_motor.Stiffness * share, _motor.Damping * share);
 
         /// <summary>
         /// While the drum turns and nobody drives, the truck holds itself with every brake it has. Against a tree its wheels are let go, so that it comes to the tree; here it would come to what it

@@ -566,6 +566,7 @@ internal static partial class Program
         Differentials(Check);
         DamageTests.Run(Check);
         TwoOnACableTests.Run(Check);
+        CableRestoredTests.Run(Check);
         BendingTyreTests.Run(Check);
         Stalling(Check);
         StallSounds(Check);
