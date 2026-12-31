@@ -121,7 +121,7 @@ namespace Offroad
         public SmallMap SmallMap => _map;
         public JobCard Job => _job;
         /// <summary>LOAD or UNLOAD is there.</summary>
-        public bool Loads => _load.gameObject.activeSelf;
+        public bool Loads { get; private set; }
         public WhatMatters Calm => _calm;
 
         /// <summary>Everything is there, whatever matters now: its places are being chosen.</summary>
@@ -211,7 +211,7 @@ namespace Offroad
             }
             bool all = !calm || Whole, usual = Options.Get(Option.TextSize) == 0; // who needs larger letters needs the words, and cannot read the dials
             _waysOut.Show(all || !_calm.Rolling || _putBack.Area.Held || _marks.Choosing, seconds);
-            _dash.Soft(Whole || _shownLoad <= 0 && (all || !_calm.Dials || !usual || Options.Is(Option.Miles) || _calm.Broken > 0f), all || _calm.Trouble, _calm.Broken, seconds);
+            _dash.Soft(Whole || !Loads && (all || !_calm.Dials || !usual || Options.Is(Option.Miles) || _calm.Broken > 0f), all || _calm.Trouble, _calm.Broken, seconds);
             bool words = all || !usual || !_calm.Rolling;
             _allWheel.Worded(words || _allWheel.Press.Lit, seconds);
             _lock.Worded(words || _lock.Press.Lit, seconds);
@@ -414,6 +414,7 @@ namespace Offroad
             bool receipt = _run.Delivery.Last != null;
             _marks.Show(!receipt, notice);
             int load = !_run.CanHandle || receipt || calm && Whole ? 0 : _run.Delivery.Stage == Stage.ToPickup ? 1 : 2;
+            Loads = load > 0;
             if (load == _shownLoad) return;
             _shownLoad = load;
             _load.gameObject.SetActive(load > 0);
