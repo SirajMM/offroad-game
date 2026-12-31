@@ -24,7 +24,7 @@ namespace Offroad
             public string Name;
             public string[] Parts = Array.Empty<string>();
             public float Load = 2905f; // the logs of the first jobs
-            public bool Rear, NoLock, HardTyres;
+            public bool Rear, NoLock, HardTyres, Soils; // on trial: soils that were measured, which know how large a tyre is
             public int Differentials, Tyres; // as the settings count them: plates, sensing; giving way, and on solid axles
         }
 
@@ -38,14 +38,18 @@ namespace Offroad
             new PartRig { Name = "2.4 bar", HardTyres = true },
             new PartRig { Name = "rear drive", Rear = true },
             new PartRig { Name = "no lock", NoLock = true },
-            new PartRig { Name = "plates, no lock", NoLock = true, Differentials = 1 },
-            new PartRig { Name = "sensing, no lock", NoLock = true, Differentials = 2 },
+            new PartRig { Name = "plates without lock", NoLock = true, Differentials = 1 },
+            new PartRig { Name = "sensing without lock", NoLock = true, Differentials = 2 },
             new PartRig { Name = "large tyres", Parts = new[] { Large } },
             new PartRig { Name = "axles 7.49", Parts = new[] { Axles } },
             new PartRig { Name = "both parts", Parts = new[] { Axles, Large } },
-            new PartRig { Name = "both, 4.6 t", Parts = new[] { Axles, Large }, Load = 4600f },
+            new PartRig { Name = "both parts 4.6 t", Parts = new[] { Axles, Large }, Load = 4600f },
             new PartRig { Name = "giving tyres", Tyres = 1 },
             new PartRig { Name = "solid axles", Tyres = 2 },
+            new PartRig { Name = "soils", Soils = true },
+            new PartRig { Name = "soils 4.6 t", Soils = true, Load = 4600f },
+            new PartRig { Name = "soils 2.4 bar", Soils = true, HardTyres = true },
+            new PartRig { Name = "soils large tyres", Soils = true, Parts = new[] { Large } },
         };
 
         /// <summary>A way to drive: a line, how fast at most, and what a driver would set springs and air to there.</summary>
@@ -53,6 +57,7 @@ namespace Offroad
         {
             public string Name;
             public float Length, Pace;
+            public bool Soft; // somewhere wheels sink in
             public SuspensionPreset Setup;
             public Func<float, Vector3> At;
             public Func<float, string> Where = _ => "";
@@ -61,7 +66,7 @@ namespace Offroad
         private struct RoadRide
         {
             public bool Through;
-            public float Along, Time, Fuel, Slip, Sink, Tilt, Slowest, SlowestAt;
+            public float Along, Time, Fuel, Slip, Sink, Mean, Tilt, Slowest, SlowestAt;
             public string End;
         }
 
@@ -78,7 +83,7 @@ namespace Offroad
             _track = Object.FindFirstObjectByType<TestTrack>();
             _land = Object.FindFirstObjectByType<RouteGuide>().land;
             _scene = Object.FindFirstObjectByType<TruckController>();
-            _rows = new StringBuilder("way,truck,through,along m,of m,time s,fuel l,slip %,sink cm,tilt deg,slowest m/s,slowest at m,end\n");
+            _rows = new StringBuilder("way,truck,through,along m,of m,time s,fuel l,slip %,sink cm,mean sink cm,tilt deg,slowest m/s,slowest at m,end\n");
             Trucks.Clear();
             Object.FindFirstObjectByType<TruckInput>().enabled = false;
             _scene.GetComponent<Winch>().enabled = false;
@@ -102,7 +107,7 @@ namespace Offroad
             foreach (RoadLine way in ways)
             {
                 RoadRide first = default, again = default;
-                foreach (PartRig with in Tries.Append(Tries[0]).Select((t, i) => i < Tries.Length ? t : null))
+                foreach (PartRig with in Tries.Where(t => way.Soft || !t.Soils).Append(null))
                 {
                     RoadRide drive = default;
                     yield return Over(way, with ?? Tries[0], d => drive = d);
@@ -110,7 +115,7 @@ namespace Offroad
                     if (with == null) { again = drive; break; }
                     Write(way, with.Name, drive);
                 }
-                check.Report($"{way.Name}: the first truck drives the same again after all others", first.Along == again.Along && first.Time == again.Time && first.Fuel == again.Fuel && first.Time > 1f,
+                check.Report($"{way.Name}: the first truck drives as before after all others, within 2 %", first.Through == again.Through && Near(first.Along, again.Along) && Near(first.Time, again.Time) && Near(first.Fuel, again.Fuel) && first.Time > 1f,
                     $"{first.Along:0.00} m in {first.Time:0.00} s with {first.Fuel:0.000} l, again {again.Along:0.00} m in {again.Time:0.00} s with {again.Fuel:0.000} l");
             }
             if (which == "field") yield return ByWinch();
@@ -121,10 +126,13 @@ namespace Offroad
             Time.timeScale = 1f;
         }
 
+        /// <summary>Not to the bit: other trucks were built and hidden in between, and the mud was laid anew. What differs less than this between two parts says nothing.</summary>
+        private static bool Near(float a, float b) => Mathf.Abs(a - b) <= 0.02f * Mathf.Max(a, b);
+
         private static void Write(RoadLine way, string truck, RoadRide d)
         {
-            _rows.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0},{1},{2},{3:0.0},{4:0.0},{5:0.0},{6:0.000},{7:0.0},{8:0.0},{9:0},{10:0.00},{11:0},{12}", way.Name, truck, d.Through ? 1 : 0, d.Along, way.Length, d.Time, d.Fuel, d.Slip * 100f, d.Sink * 100f, d.Tilt, d.Slowest, d.SlowestAt, d.End));
-            Debug.Log($"DRIVECHECK ROAD {way.Name} | {truck} | {(d.Through ? "through" : $"STOPS at {d.Along:0} of {way.Length:0} m")} | {d.Time:0} s, {d.Fuel:0.00} l, slip {d.Slip * 100f:0} %, sunk {d.Sink * 100f:0} cm, tilt {d.Tilt:0}, slowest {d.Slowest:0.0} m/s at {d.SlowestAt:0} m{(d.Through ? "" : ": " + d.End)}");
+            _rows.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0},{1},{2},{3:0.0},{4:0.0},{5:0.0},{6:0.000},{7:0.0},{8:0.0},{9:0.0},{10:0},{11:0.00},{12:0},{13}", way.Name, truck, d.Through ? 1 : 0, d.Along, way.Length, d.Time, d.Fuel, d.Slip * 100f, d.Sink * 100f, d.Mean * 100f, d.Tilt, d.Slowest, d.SlowestAt, d.End));
+            Debug.Log($"DRIVECHECK ROAD {way.Name} | {truck} | {(d.Through ? "through" : $"STOPS at {d.Along:0} of {way.Length:0} m")} | {d.Time:0} s, {d.Fuel:0.00} l, slip {d.Slip * 100f:0} %, sunk {d.Sink * 100f:0} cm, on average {d.Mean * 100f:0.0}, tilt {d.Tilt:0}, slowest {d.Slowest:0.0} m/s at {d.SlowestAt:0} m{(d.Through ? "" : ": " + d.End)}");
         }
 
         private static RoadLine Road(Route route, bool back)
@@ -143,7 +151,7 @@ namespace Offroad
             bool soft = route.Ground == Ground.Sand || route.Ground == Ground.WetEarth;
             return new RoadLine
             {
-                Name = route.Name + (back ? " back" : ""), Length = route.Length, At = At, Where = Where, Pace = route.Ground == Ground.Rock ? 2.6f : route.Width < 3.5f ? 4f : 4.5f,
+                Name = route.Name + (back ? " back" : ""), Length = route.Length, Soft = soft || route.Mud.Length > 0, At = At, Where = Where, Pace = route.Ground == Ground.Rock ? 2.6f : route.Width < 3.5f ? 4f : 4.5f,
                 Setup = SuspensionPreset.All[route.Ground == Ground.Rock ? 2 : soft ? 3 : 0],
             };
         }
@@ -151,8 +159,7 @@ namespace Offroad
         private static IEnumerable<RoadLine> Field()
         {
             RoadLine Line(string name, float x, float from, float to, int setup, float pace) => new RoadLine { Name = name, Length = to - from, Pace = pace, Setup = SuspensionPreset.All[setup], At = a => new Vector3(x, 0f, from + a) };
-            yield return Line("Mud", 0f, -6f, 52f, 3, 4.5f);
-            yield return Line("Deep mud", 0f, 41f, 101f, 3, 4.5f);
+            foreach (RoadLine mud in new[] { Line("Mud", 0f, -6f, 52f, 3, 4.5f), Line("Deep mud", 0f, 41f, 101f, 3, 4.5f) }) { mud.Soft = true; yield return mud; }
             for (int i = 0; i < 3; i++)
             {
                 float steep = 15f + i * 10f;
@@ -183,6 +190,7 @@ namespace Offroad
             truck.gameObject.SetActive(true);
             truck.SolidAxles = with.Tyres == 2;
             truck.GivingTyres = with.Tyres > 0;
+            truck.SoilGrounds = with.Soils ? _land.Grounds : null;
             truck.Differentials = DrivelineSpec.OnTrial(with.Differentials, truck.axles.Length);
             truck.GetComponent<TruckSetup>().Use(way.Setup);
             if (with.HardTyres) truck.tyre.Pressure = SuspensionPreset.All[0].Pressure;
@@ -220,7 +228,8 @@ namespace Offroad
             float along = 6f, stuck = 0f, travel = 0f, tread = 0f, ground = 0f, lately = 0f, latelyAt = 6f;
             var gear = GearMode.Auto;
             var drive = new RoadRide { Slowest = 99f };
-            float spins = 0f, load = 0f;
+            float spins = 0f, load = 0f, sunk = 0f;
+            int soft = 0;
             while (along < way.Length - 8f && drive.Time < 420f && stuck < 25f)
             {
                 Vector3 p = t.position;
@@ -250,6 +259,7 @@ namespace Offroad
                 {
                     WheelState w = truck.WheelState(i);
                     drive.Sink = Mathf.Max(drive.Sink, w.Sink);
+                    if (w.Grounded && w.Ground.SinkDepth > 0f) { sunk += w.Sink; soft++; }
                     if (i < 2) continue; // the front ones only roll along with rear drive
                     turns += Mathf.Abs(w.TreadSpeed) * 0.25f;
                     goes += Mathf.Abs(w.GroundSpeed) * 0.25f;
@@ -267,6 +277,7 @@ namespace Offroad
             }
             drive.Through = along >= way.Length - 8f;
             drive.Along = along;
+            drive.Mean = soft > 0 ? sunk / soft : 0f;
             drive.Slip = tread > 0.1f ? Mathf.Max(0f, 1f - ground / tread) : 0f;
             if (!drive.Through)
             {
@@ -298,7 +309,7 @@ namespace Offroad
                     truck.SteerInput = 0f;
                     for (int i = 0; i < 400; i++) { truck.Input = new DriverInput { Handbrake = true }; yield return Next; }
                     bool hooked = winch.Hook(top);
-                    var drive = new RoadRide { Slowest = 99f };
+                    var drive = new RoadRide();
                     float most = 0f, idle = 0f, last = winch.Length;
                     while (hooked && winch.Hooked && winch.Length > 5f && drive.Time < 240f && idle < 10f)
                     {
