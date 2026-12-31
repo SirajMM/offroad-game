@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using Offroad.Core;
 using Unity.Profiling;
@@ -26,11 +27,20 @@ namespace Offroad
         private const int Rounds = 2, Stops = 10;
         private const float Growth = 0.02f;
 
+        /// <summary>MB for each kind: PROPOSED. For the phone the flagship column of docs/plans/map-cells.md. For the computer, where textures are not packed as on a phone, what was
+        /// measured there on 31 December 2026 and room for as much again: it notices what is new, and says nothing about a phone.</summary>
+        private static readonly (string Kind, float Computer, float Phone)[] Shares =
+        {
+            (MemoryKinds.Squares, 40f, 25f), (MemoryKinds.Heights, 10f, 10f), (MemoryKinds.Ground, 90f, 90f), (MemoryKinds.Plants, 120f, 120f),
+            (MemoryKinds.Places, 60f, 60f), (MemoryKinds.Ruts, 40f, 25f), (MemoryKinds.Far, 10f, 10f), (MemoryKinds.Unknown, 5f, 5f),
+        };
+
         public static IEnumerator Run(DriveCheck check, string folder)
         {
             Object.DontDestroyOnLoad(check.gameObject);
             var all = new StringBuilder();
             foreach (bool large in new[] { false, true }) yield return Map(check, large, all);
+            Judging(check);
             File.WriteAllText(Path.Combine(folder, "memory.txt"), all.ToString());
         }
 
@@ -52,6 +62,7 @@ namespace Offroad
             float length = ways.Sum(w => w.Length);
             var sums = new float[Rounds];
             MemoryKinds most = null;
+            int behind = 0, nowhere = 0;
             for (int round = 0; round < Rounds; round++)
             {
                 float next = length / Stops * 0.5f, before = 0f;
@@ -72,6 +83,13 @@ namespace Offroad
                             truck.MoveTo(at - Vector3.up * 0.7f, turn.eulerAngles.y);
                             truck.Input = new DriverInput { Drive = 0.5f, AllWheelDrive = true, Mode = GearMode.Low };
                             yield return new WaitForSeconds(4f);
+                            for (float until = Time.time + 10f; stream != null && stream.Open > 0 && Time.time < until;) yield return null;
+                            if (stream != null)
+                            {
+                                (int left, int lost) = Behind(stream);
+                                behind = Mathf.Max(behind, left);
+                                nowhere = Mathf.Max(nowhere, lost);
+                            }
                             MemoryKinds now = MemoryKinds.Now(stream, land);
                             sums[round] += now.World / Stops;
                             if (most == null || now.World > most.World) most = now;
@@ -85,6 +103,49 @@ namespace Offroad
                 if (File.Exists("/proc/self/smaps_rollup")) Line(all, $"{map}, round {round + 1}, system: {System()}");
             }
             foreach (KeyValuePair<string, float> k in most.Sums.OrderByDescending(s => s.Value)) Line(all, $"{map}, most: {k.Key} {k.Value:0.0} MB: {most.Largest(k.Key, 60)}");
+            string over = MemoryKinds.Judge(most, Limits);
+            check.Report($"{map}: no kind is above its share (proposed)", over == "", over == "" ? string.Join(", ", most.Sums.Where(s => !s.Key.StartsWith("-")).Select(s => $"{s.Key} {s.Value:0.0} of {Limits[s.Key]:0}")) : over);
+            check.Report($"{map}: the second round holds no more than the first", sums[1] <= sums[0] * (1f + Growth), $"{sums[0]:0.0} and {sums[1]:0.0} MB in the mean of ten stops, {(sums[1] / sums[0] - 1f) * 100f:+0.0;-0.0} %");
+            if (stream == null) yield break;
+            check.Report($"{map}: squares that were left are gone", behind == 0 && nowhere == 0, $"{behind} still there, {nowhere} shapes in memory that nothing shows");
+            // And would it be noticed? The same way once more, with nothing given back.
+            stream.keep = true;
+            for (float along = 5f; along < 900f; along += 90f * Time.deltaTime)
+            {
+                ways[0].Sample(along, out float x, out float y, out float z, out float dx, out float dz);
+                body.position = truck.transform.position = new Vector3(x, y + 1f, z);
+                yield return null;
+            }
+            for (float until = Time.time + 10f; stream.Open > 0 && Time.time < until;) yield return null;
+            (int kept, _) = Behind(stream);
+            stream.keep = false;
+            check.Report("squares that stay would be noticed", kept > 0, $"{kept} with nothing given back");
+        }
+
+        private static Dictionary<string, float> Limits => Shares.ToDictionary(s => s.Kind, s => Application.isMobilePlatform ? s.Phone : s.Computer);
+
+        /// <summary>Squares nobody wants any more, and shapes of the ground in memory that nothing in the scene shows.</summary>
+        private static (int Left, int Lost) Behind(WorldStream stream)
+        {
+            const BindingFlags hidden = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+            int left = 0;
+            foreach (object cell in ((IDictionary)typeof(WorldStream).GetField("_cells", hidden).GetValue(stream)).Values) if (!(bool)cell.GetType().GetField("Wanted", hidden).GetValue(cell)) left++;
+            var used = new HashSet<Mesh>(Object.FindObjectsByType<MeshFilter>(FindObjectsInactive.Include, FindObjectsSortMode.None).Select(f => f.sharedMesh));
+            return (left, Resources.FindObjectsOfTypeAll<Mesh>().Count(m => m.name == "Land" && !used.Contains(m)));
+        }
+
+        /// <summary>Does the judge see what it is there for? A share that is too small, and something with a name nobody has heard of.</summary>
+        private static void Judging(DriveCheck check)
+        {
+            MemoryKinds now = MemoryKinds.Now(null, Object.FindFirstObjectByType<RouteMap>().land);
+            Dictionary<string, float> small = Limits;
+            small[MemoryKinds.Plants] = now.Sums[MemoryKinds.Plants] - 1f;
+            string said = MemoryKinds.Judge(now, small);
+            check.Report("a kind above its share is named with its three largest things", said.StartsWith(MemoryKinds.Plants) && said.Split(';').Length == 3 && !said.Contains("|"), said);
+            var stranger = new Texture2D(2048, 1024, TextureFormat.RGBA32, false) { name = "Something new" };
+            said = MemoryKinds.Judge(MemoryKinds.Now(null, Object.FindFirstObjectByType<RouteMap>().land), Limits);
+            check.Report("something new that nobody shared out is noticed", said.StartsWith(MemoryKinds.Unknown) && said.Contains("Something new"), said);
+            Object.Destroy(stranger);
         }
 
         private static string Counters()

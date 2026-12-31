@@ -1,6 +1,5 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -38,18 +37,42 @@ namespace Offroad
             if (stream != null)
                 foreach (MeshFilter piece in stream.GetComponentsInChildren<MeshFilter>(true))
                     if (piece.sharedMesh != null && !(piece.TryGetComponent(out MeshCollider ground) && ground.sharedMesh != null)) far.Add(piece.sharedMesh);
-            foreach (Texture t in Resources.FindObjectsOfTypeAll<Texture>()) all.Add(Of(t), t.name == "" ? $"texture without a name, {t.width}x{t.height}" : $"{t.name}, {t.width}x{t.height}", Profiler.GetRuntimeMemorySizeLong(t));
-            foreach (Mesh m in Resources.FindObjectsOfTypeAll<Mesh>()) all.Add(far.Contains(m) ? Far : Of(m), $"{(m.name == "" ? "shape without a name" : m.name)}, {m.vertexCount} points", Profiler.GetRuntimeMemorySizeLong(m));
-            all.Add(Heights, "heights and index of roads", Held(land));
+            HashSet<Object> carried = Carried();
+            foreach (Texture t in Resources.FindObjectsOfTypeAll<Texture>()) all.Add(Of(t, carried), $"{(t.name == "" ? "picture without a name" : t.name)}, {t.width}x{t.height} {t.GetType().Name}", Profiler.GetRuntimeMemorySizeLong(t));
+            foreach (Mesh m in Resources.FindObjectsOfTypeAll<Mesh>()) all.Add(far.Contains(m) ? Far : Of(m, carried), $"{(m.name == "" ? "shape without a name" : m.name)}, {m.vertexCount} points", Profiler.GetRuntimeMemorySizeLong(m));
+            // One list of what was counted for all of them: the land is known to many and counts once.
+            var seen = new HashSet<object>(Same.One);
+            all.Add(Heights, "heights and index of roads", Held(land, seen));
             foreach (MonoBehaviour part in Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 switch (part)
                 {
-                    case WorldStream _: all.Add(Squares, "numbers of squares", Held(part)); break;
-                    case WorldForest _: all.Add(Plants, "places of trees and rocks", Held(part)); break;
-                    case RouteRuts r: all.Add(Ruts, "ruts in memory", Held(r.Store)); break;
-                    case MudField f: all.Add(Ruts, "numbers of a mud hole", Held(f)); break;
-                    default: if (part.GetType().Namespace == "Offroad.Trial") all.Add(part.GetType().Name == "Grove" || part.GetType().Name == "Scatter" || part.GetType().Name == "GroundCover" ? Plants : part.GetType().Name.StartsWith("Place") ? Places : Unknown, "numbers of " + part.GetType().Name, Held(part)); break;
+                    case WorldStream _: all.Add(Squares, "numbers of the squares", Held(part, seen)); break;
+                    case WorldForest _: all.Add(Plants, "numbers of the forest", Held(part, seen)); break;
+                    case RouteRuts r: all.Add(Ruts, "numbers of the ruts", Held(r.Store, seen)); break;
+                    case MudField f: all.Add(Ruts, "numbers of the mud", Held(f, seen)); break;
+                    case Trial.GroundLook look:
+                        foreach (FieldInfo field in AllFields(typeof(Trial.GroundLook)))
+                        {
+                            string kind = field.Name switch { "_places" => Places, "_muds" => Ruts, "_map" => Ground, "_cover" or "_floor" or "_grove" or "_rocks" or "_stands" or "_trees" or "_boulders" or "_clods" => Plants, _ => Unknown };
+                            if (!Plain(field.FieldType)) all.Add(kind, "numbers of GroundLook." + field.Name, Held(field.GetValue(look), seen));
+                        }
+                        break;
                 }
+            return all;
+        }
+
+        /// <summary>Shapes and pictures on the truck, on what it carries and on the trailer.</summary>
+        private static HashSet<Object> Carried()
+        {
+            var all = new HashSet<Object>();
+            foreach (Rigidbody body in Object.FindObjectsByType<Rigidbody>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                foreach (Renderer r in body.GetComponentsInChildren<Renderer>(true))
+                {
+                    if (r.TryGetComponent(out MeshFilter shape)) all.Add(shape.sharedMesh);
+                    foreach (Material look in r.sharedMaterials)
+                        if (look != null) foreach (int name in look.GetTexturePropertyNameIDs()) all.Add(look.GetTexture(name));
+                }
+            all.Remove(null);
             return all;
         }
 
@@ -73,21 +96,53 @@ namespace Offroad
             return string.Join(" | ", over);
         }
 
-        private static bool Has(string name, params string[] words) => words.Any(w => name.IndexOf(w, StringComparison.OrdinalIgnoreCase) >= 0);
-
-        private static string Of(Object thing)
+        // By the names our code and our files give them. A name that ends in "*" stands for all that begin so. The first kind that knows a name has it.
+        private static readonly (string Kind, string[] Names)[] Names =
         {
-            string n = thing.name;
+            (Heights, new[] { "Map" }),
+            (Squares, new[] { "Land", "Land, *", "Water" }),
+            (Ground, new[] { "forest_ground*", "rocky_trail*", "brown_mud*", "rock_boulder*", "Ground map", "Water and shade", "Where roads begin", "Ripples", "Small waves" }),
+            (Plants, new[] { "bark_*", "fir_*", "Trees from their sides", "Rock", "Rock hull", "Rock, *", "Needles", "Needles, *", "Trunk", "Trunk, *", "Far tree", "Young fir", "Bank roots", "Branch", "Bush", "Carpet", "Contact shade", "Dead log",
+                "Fallen needles", "Fern", "Grass", "Litter", "Low plant", "Meadow", "Moss", "Pebbles", "Roots", "Stone", "Stump", "Tall fern" }),
+            (Ruts, new[] { "Mud", "Fine mud", "Mud *", "Print", "Ruts", "Rut piece", "clod", "puff" }),
+            (Places, new[] { "Places", "Light on the ground" }),
+            (Sky, new[] { "kloofendal*", "Sky*", "Rain", "Default-Skybox*" }),
+        };
+
+        // Built from boxes and pipes by Props, RouteBuilder and FieldBuilder, and the new places, whose names end in the step of detail.
+        private static readonly string[] Built = { "Log", "Ends", "Log ends", "Drum", "Bands", "Band", "Crate", "Boards", "Board", "Planks", "Post", "Case", "Edges", "Stone block", "Walls", "Roof", "Door", "Window", "Base", "Mound", "Lattice", "Dish", "Lights", "Cap", "Beams", "Wood", "Paint", "Sides" };
+
+        private static bool Is(string name, string known) => known.EndsWith("*") ? name.StartsWith(known.Substring(0, known.Length - 1), StringComparison.Ordinal) : name == known;
+
+        private static string Of(Object thing, HashSet<Object> carried)
+        {
+#if UNITY_EDITOR
+            string file = UnityEditor.AssetDatabase.GetAssetPath(thing);
+            if (file != "" && !file.StartsWith("Assets/") && !file.StartsWith("Packages/")) return Editor;
+            if (file.StartsWith("Packages/")) return Screen;
+            if (file == "" && (thing.hideFlags & HideFlags.DontSaveInBuild) != 0 && !(thing is RenderTexture)) return Editor;
+#endif
+            foreach ((string kind, string[] names) in Names)
+                foreach (string known in names)
+                    if (Is(thing.name, known)) return kind;
+            if (carried.Contains(thing)) return Truck;
+            if (thing is Mesh)
+            {
+                string n = thing.name;
+                if (Array.IndexOf(Built, n) >= 0 || (n.Length > 2 && n[n.Length - 2] == ' ' && n[n.Length - 1] >= '0' && n[n.Length - 1] <= '2')) return Places;
+            }
+            if (thing is RenderTexture) return Screen;
+            if (thing.name.Contains("Atlas") || thing.name.Contains("SDF")) return Pages;
             return Unknown;
         }
 
         private static readonly Dictionary<Type, FieldInfo[]> Fields = new Dictionary<Type, FieldInfo[]>();
 
         /// <summary>Bytes in arrays and lists that something holds, and what those hold. Stops at things of Unity's, which are counted by themselves, and at what other parts of the game hold.</summary>
-        public static long Held(object root)
+        public static long Held(object root, HashSet<object> seen = null)
         {
             if (root == null) return 0;
-            var seen = new HashSet<object>(Same.One);
+            seen ??= new HashSet<object>(Same.One);
             var open = new Stack<object>();
             open.Push(root);
             long sum = 0;
