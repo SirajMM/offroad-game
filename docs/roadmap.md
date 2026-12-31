@@ -286,7 +286,7 @@ Ultra.
 | S1 | Grey but right: tyres, axles, ruts along the route, driving display, first engine sound | A, D, B, E |
 | S2 | The truck: outside, cab, dirt, all its sounds | C, E |
 | S3 | The place: ground, plants, stones, haze, sounds | D, C, E |
-| S4 | The whole delivery: menu to receipt, saving with ruts, mid-range settings | B, F, G |
+| S4 | The whole delivery: menu to receipt, saving with ruts, mid-range settings. **On trial since 31 December 2026:** one line switches all looks on, the job "Logs for the depot" is driven from menu to receipt by `interface-slice`, ruts are kept. Open: a phone, mid-range settings, unloaded logs that lie somewhere | B, F, G |
 | S5 | Proof: 20 minutes, full tests, comparison, the owner's yes | All |
 
 ## 11. Putting it together and testing

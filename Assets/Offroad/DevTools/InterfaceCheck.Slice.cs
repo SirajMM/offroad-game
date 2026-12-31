@@ -31,6 +31,9 @@ namespace Offroad
             yield return Tap(Texts.Picture);
             yield return Tap(Texts.NewLooks + " " + Texts.OffOn[1]);
             yield return Shot("slice-02-settings");
+            yield return Tap(Texts.TrialSound);
+            yield return Shot("slice-02-sound");
+            yield return Tap(Texts.Picture);
             bool on = NewLooks.On && Button(Texts.NewLooks + " " + Texts.OffOn[1]).Lit;
             yield return Tap("Back");
             yield return Wait(1f);
