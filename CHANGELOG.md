@@ -4,6 +4,12 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **Releases no longer carry what is on trial.** Its models, textures and shaders went into every build, although nothing of it can be chosen in a release; now only development builds have them. [What a build holds](docs/performance.md#what-a-build-holds), [how](docs/architecture-decisions.md#53-what-is-on-trial-is-packed-through-the-scene-of-a-development-build-not-through-resources).
+- **The large map on trial starts sooner:** its heights come from a file, to the bit the same land, and all cores draw the picture of the map, on the usual map too. [Figures](docs/plans/map-cells.md#m2-measured).
+- **The next session on a phone is prepared:** its script gives each run its settings, reads the clock of the graphics chip and the heat beside the times, and goes on without the cable. Not tried on a phone yet. [Steps](docs/testing.md#the-session-for-picture-and-heat).
+- **Each kind of content has a proposed limit for memory,** and a test that names what is above it. [Limits and figures](docs/performance.md#limits-for-each-kind).
+- **New places, on trial: logs on the truck and the trailer have sawn ends with year rings,** as in the pile they come from. They weigh and fall as before.
+- **Fixed, on trial: steady sinking stood on two pages of the settings.**
 - **Damage of the truck, on trial and switched off** (A10): blows, falls, an engine turned too fast, a clutch that slips for long and water in the engine break engine, clutch, springs and tyres, and the truck drives accordingly.
   No prices. A line in the settings of development builds; switching it off repairs all. [What breaks when](docs/plans/damage.md).
 - **Water on trial is truer** (A16): rear wheels run in the wake of the front ones, water goes along with the truck, the cab fills, and the place of the air intake is data. There is still no water in the game.

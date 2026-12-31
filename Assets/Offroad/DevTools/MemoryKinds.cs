@@ -38,7 +38,7 @@ namespace Offroad
                 foreach (MeshFilter piece in stream.GetComponentsInChildren<MeshFilter>(true))
                     if (piece.sharedMesh != null && !(piece.TryGetComponent(out MeshCollider ground) && ground.sharedMesh != null)) far.Add(piece.sharedMesh);
             HashSet<Object> carried = Carried();
-            foreach (Texture t in Resources.FindObjectsOfTypeAll<Texture>()) all.Add(Of(t, carried), $"{(t.name == "" ? "picture without a name" : t.name)}, {t.width}x{t.height} {t.GetType().Name}", Profiler.GetRuntimeMemorySizeLong(t));
+            foreach (Texture t in Resources.FindObjectsOfTypeAll<Texture>()) all.Add(Of(t, carried), $"{(t.name == "" ? $"picture without a name {t.width}x{t.height} {t.graphicsFormat}" : t.name)}, {t.width}x{t.height} {t.GetType().Name}", Profiler.GetRuntimeMemorySizeLong(t));
             foreach (Mesh m in Resources.FindObjectsOfTypeAll<Mesh>()) all.Add(far.Contains(m) ? Far : Of(m, carried), $"{(m.name == "" ? "shape without a name" : m.name)}, {m.vertexCount} points", Profiler.GetRuntimeMemorySizeLong(m));
             // One list of what was counted for all of them: the land is known to many and counts once.
             var seen = new HashSet<object>(Same.One);
@@ -54,7 +54,7 @@ namespace Offroad
                         foreach (FieldInfo field in AllFields(typeof(Trial.GroundLook)))
                         {
                             string kind = field.Name switch { "_places" => Places, "_muds" => Ruts, "_map" => Ground, "_cover" or "_floor" or "_grove" or "_rocks" or "_stands" or "_trees" or "_boulders" or "_clods" => Plants, _ => Unknown };
-                            if (!Plain(field.FieldType)) all.Add(kind, "numbers of GroundLook." + field.Name, Held(field.GetValue(look), seen));
+                            if (!Plain(field.FieldType) && !typeof(Object).IsAssignableFrom(field.FieldType)) all.Add(kind, "numbers of GroundLook." + field.Name, Held(field.GetValue(look), seen));
                         }
                         break;
                 }
@@ -103,14 +103,15 @@ namespace Offroad
             (Squares, new[] { "Land", "Land, *", "Water" }),
             (Ground, new[] { "forest_ground*", "rocky_trail*", "brown_mud*", "rock_boulder*", "Ground map", "Water and shade", "Where roads begin", "Ripples", "Small waves" }),
             (Plants, new[] { "bark_*", "fir_*", "Trees from their sides", "Rock", "Rock hull", "Rock, *", "Needles", "Needles, *", "Trunk", "Trunk, *", "Far tree", "Young fir", "Bank roots", "Branch", "Bush", "Carpet", "Contact shade", "Dead log",
-                "Fallen needles", "Fern", "Grass", "Litter", "Low plant", "Meadow", "Moss", "Pebbles", "Roots", "Stone", "Stump", "Tall fern" }),
+                "Fallen needles", "Fern", "Grass", "Litter", "Low plant", "Meadow", "Moss", "Pebbles", "Roots", "Stone", "Stump", "Tall fern", "Twig", "Fir twig" }),
+            (Truck, new[] { "Gear *", "Winch *" }),
             (Ruts, new[] { "Mud", "Fine mud", "Mud *", "Print", "Ruts", "Rut piece", "clod", "puff" }),
             (Places, new[] { "Places", "Light on the ground" }),
             (Sky, new[] { "kloofendal*", "Sky*", "Rain", "Default-Skybox*" }),
         };
 
         // Built from boxes and pipes by Props, RouteBuilder and FieldBuilder, and the new places, whose names end in the step of detail.
-        private static readonly string[] Built = { "Log", "Ends", "Log ends", "Drum", "Bands", "Band", "Crate", "Boards", "Board", "Planks", "Post", "Case", "Edges", "Stone block", "Walls", "Roof", "Door", "Window", "Base", "Mound", "Lattice", "Dish", "Lights", "Cap", "Beams", "Wood", "Paint", "Sides" };
+        private static readonly string[] Built = { "Log", "Ends", "Log ends", "Drum", "Bands", "Band", "Crate", "Boards", "Board", "Planks", "Post", "Case", "Edges", "Stone block", "Walls", "Roof", "Door", "Window", "Base", "Mound", "Lattice", "Dish", "Lights", "Cap", "Beams", "Wood", "Paint", "Sides", "Frame" };
 
         private static bool Is(string name, string known) => known.EndsWith("*") ? name.StartsWith(known.Substring(0, known.Length - 1), StringComparison.Ordinal) : name == known;
 
