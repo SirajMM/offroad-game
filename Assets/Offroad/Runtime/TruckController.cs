@@ -81,7 +81,17 @@ namespace Offroad
         private float _soilsFor; // bar
 
         /// <summary>First step of milestone A14, for tests and trials only, until the owner agrees to it: with a list of grounds here, wheels sink into measured soils by what they press on them. Null as in every game today.</summary>
-        public Grounds SoilGrounds { get; set; }
+        public Grounds SoilGrounds
+        {
+            get => _soilGrounds;
+            set
+            {
+                if (value != _soilGrounds) _soils = null;
+                _soilGrounds = value;
+                Solves();
+            }
+        }
+        private Grounds _soilGrounds;
 
         private SoilBed SoilUnder(in Surface ground)
         {
@@ -563,10 +573,10 @@ namespace Offroad
             if (Damage != null) FeelDamage();
             if (_given == null)
             {
-                if (SteadySinking) BeforeSinking();
+                if (_solves) BeforeSinking();
                 for (int i = 0; i < _wheels.Length; i++) ProbeGround(i, sprungMass, dt);
                 WheelOnGround.AntiRoll(suspension, sprungMass, _wheels, _compression, _springForce);
-                if (SteadySinking) AskSprings(sprungMass, dt);
+                if (_solves) AskSprings(sprungMass, dt);
             }
             else if (_beams == null)
             {
@@ -584,7 +594,7 @@ namespace Offroad
             {
                 Wheel w = _wheels[i];
                 if (_given == null) w.Load = w.Grounded ? _springForce[i] : 0f;
-                if (SteadySinking && _given == null) SinkSteadily(i, dt);
+                if (_solves && _given == null) SinkSteadily(i, dt);
                 else TyreModel.StepSink(TyreOf(i), w, _kerbMass / _wheels.Length * Mathx.Gravity, dt);
                 if (!w.Grounded) continue;
                 WheelOnGround.Feel(_body, _contacts[i], w, _given != null ? AgainstBody(i) : Vector3.zero);

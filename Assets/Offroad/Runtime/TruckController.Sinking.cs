@@ -10,20 +10,28 @@ namespace Offroad
     public partial class TruckController
     {
         /// <summary>
-        /// Off, the truck drives as it always did, to the bit. Counts for today's wheels only: not with <see cref="GivingTyres"/>, and not in measured soils,
-        /// <see cref="SoilGrounds"/>. May be changed while driving.
+        /// Off, the truck drives as it always did, to the bit. Counts for today's wheels only, not with <see cref="GivingTyres"/>. In measured soils,
+        /// <see cref="SoilGrounds"/>, it is always done, whatever this says. May be changed while driving.
         /// </summary>
         public bool SteadySinking
         {
             get => _steady;
             set
             {
-                if (value && !_steady) ForgetSinking();
                 _steady = value;
+                Solves();
             }
         }
 
-        private bool _steady;
+        private bool _steady, _solves; // asked for; and needed, for that or for a measured soil
+
+        private void Solves()
+        {
+            bool now = _steady || _soilGrounds != null;
+            if (now && !_solves) ForgetSinking();
+            _solves = now;
+        }
+
         private float[] _pushedIn, _still, _answer, _sank; // a step ago, m; what would press if it sank no further, N; how much less for each metre it does, N/m; how far it did last, m
 
         private void MakeSinking(int count)
@@ -57,7 +65,9 @@ namespace Offroad
         {
             Wheel w = _wheels[i];
             float before = w.Sink;
-            TyreModel.StepSink(TyreOf(i), w, _kerbMass / _wheels.Length * Mathx.Gravity, dt, _still[i], _answer[i]);
+            if (w.Soil != null && w.Grounded) SoilSinking.Step(TyreOf(i), w, dt, _still[i], _answer[i]);
+            else if (_steady) TyreModel.StepSink(TyreOf(i), w, _kerbMass / _wheels.Length * Mathx.Gravity, dt, _still[i], _answer[i]);
+            else TyreModel.StepSink(TyreOf(i), w, _kerbMass / _wheels.Length * Mathx.Gravity, dt);
             _sank[i] = w.Sink - before;
         }
     }
