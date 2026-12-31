@@ -133,6 +133,7 @@ namespace Offroad
         public const string DayTime = "Time of day", DayTimeNote = "On trial. With headlights";
         public const string ForestLook = "Forest and ground", ForestNote = "On trial. New: plants, trees, wet roads. May run slowly";
         public const string Ruts = "Ruts", RutsNote = "On trial. On soft ground everywhere";
+        public const string KeepMud = "Ruts in mud", KeepMudNote = "On trial. After closing the game";
         public const string LargeMap = "Map", LargeMapNote = "On trial. 2 by 2 km, own progress";
         public const string MapStays = "Not now: your progress could not be saved", OnUsualMap = "On the usual map only", NotWithTyres = "Not with the new tyres: today's first", TrailerFullThere = "Not now: loaded, on the usual map";
         public const string Letters = "Text size", LettersNote = "On every page and while driving";
@@ -144,7 +145,7 @@ namespace Offroad
             LetterChoices = { "NORMAL", "LARGE", "LARGEST" }, MovementChoices = { "FULL", "LESS" }, UnitChoices = { "KM/H", "MPH" }, InterfaceChoices = { "OLD", "NEW" }, TyreChoices = { "TODAY", "NEW", "NEW + AXLES" },
             LevelChoices = { "SAVING", "USUAL", "FINE" },
             ViewChoices = { "BEHIND", "WHEEL", "CAB" },
-            ClearChoices = { "STAY", "GIVE WAY" }, MapChoices = { "USUAL", "LARGE" },
+            ClearChoices = { "STAY", "GIVE WAY" }, KeepChoices = { "GONE", "KEPT" }, MapChoices = { "USUAL", "LARGE" },
             TrailerChoices = { "OFF", "EMPTY", "FOR JOBS" },
             GearChoices = { "TRUCK", "BY HAND", "CAN STALL" }, TimeChoices = { "DAY", "EVENING", "NIGHT" },
             RutChoices = { "OFF", "ON", "NEW SOIL" };

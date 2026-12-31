@@ -12,7 +12,7 @@ namespace Offroad
     /// </summary>
     internal partial class InterfaceCheck
     {
-        private static readonly (Option Which, int Value)[] OnTrial = { (Option.NewTyres, 2), (Option.NewTruck, 1), (Option.NewForest, 1), (Option.Ruts, 2), (Option.Trailer, 1), (Option.LooseCargo, 1), (Option.BentCable, 1), (Option.ClearView, 1) };
+        private static readonly (Option Which, int Value)[] OnTrial = { (Option.NewTyres, 2), (Option.NewTruck, 1), (Option.NewForest, 1), (Option.Ruts, 2), (Option.KeepMud, 1), (Option.Trailer, 1), (Option.LooseCargo, 1), (Option.BentCable, 1), (Option.ClearView, 1) };
 
         private IEnumerator Whole()
         {
