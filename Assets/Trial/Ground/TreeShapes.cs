@@ -7,6 +7,7 @@ namespace Offroad.Trial
     /// Spruces of several ages, made by code. The boughs are drawn once by a seed and then built twice, fine and plain, so that both have the same
     /// outline. Trunks are as thick as the bodies that trucks touch today, and boughs begin no lower than those of today.
     /// The fine shape also knows where each of its corners lies in the plain one: it bends into that before the two change places, so that no dots are needed.
+    /// The picture of a bough lies turned over on every second one and is cut shorter on two of three, so that no two beside each other are the same.
     /// Colours of needles: how open to the sky (r), how young (g), tone (b), how much wind moves them (a).
     /// Colours of wood: tone (r), light inner wood (g), how open (b).
     /// </summary>
@@ -77,7 +78,7 @@ namespace Offroad.Trial
                 if (!f.Dead)
                 {
                     var green = new TreeShapes();
-                    for (int i = 0; i < boughs.Count; i++) if (!plain || Stays(i)) green.Green(boughs[i], f, plain, Stays(i));
+                    for (int i = 0; i < boughs.Count; i++) if (!plain || Stays(i)) green.Green(boughs[i], f, plain, Stays(i), i);
                     green.Heart(f, plain);
                     green.Tip(f);
                     needles = green.Build("Needles, " + f.Name, f);
@@ -126,12 +127,18 @@ namespace Offroad.Trial
             return Mathf.Clamp01(new Vector2(p.x, p.z).magnitude / reach);
         }
 
+        /// <summary>How much light is left there: next to none at the trunk.</summary>
+        private static float Lit(float open) => 0.12f + 0.88f * open;
+
         /// <summary>
         /// A bough: two sides that hang from its stem like a tent, and below the stem a curtain of twigs, as old spruces have. The curtain keeps the
         /// crown closed when it is seen from the side.
         /// </summary>
-        private void Green(Bough b, Form f, bool plain, bool stays)
+        private void Green(Bough b, Form f, bool plain, bool stays, int number)
         {
+            bool turned = number % 2 == 1;
+            float from = number % 3 == 1 ? 0.22f : number % 3 == 2 ? 0.10f : 0f, hangs = 0.50f * (0.7f + 0.6f * b.Tone);
+            Vector2 On(float across, float t) => new Vector2(turned ? 1f - across : across, Mathf.Lerp(from, 1f, t));
             int steps = plain ? 2 : 3;
             float wide = plain ? PlainWide : 1f;
             Vector3 root = Way(b, 0f), half_ = Way(b, 0.5f), end = Way(b, 1f);
@@ -142,13 +149,13 @@ namespace Offroad.Trial
             for (int s = 0; s <= steps; s++)
             {
                 float t = s / (float)steps;
-                Vector3 p = Way(b, t), half = side * (b.Half * wide), sag = Vector3.down * (b.Half * wide * 0.52f), roll = Vector3.up * (b.Roll * b.Half);
-                float open = Open(f, p);
-                Vector3 round = (out_ * (0.35f + 0.5f * open) + Vector3.up * 0.65f).normalized;
-                int first = Point(p - half + sag - roll, (round - side * 0.45f).normalized, new Vector2(0f, t), 0.25f + 0.70f * open, t * t * 0.8f, b.Tone, t);
-                Point(p, round, new Vector2(0.5f, t), 0.18f + 0.82f * open, t * t, b.Tone, t);
-                Point(p + half + sag + roll, (round + side * 0.45f).normalized, new Vector2(1f, t), 0.25f + 0.70f * open, t * t * 0.8f, b.Tone, t);
-                Vector3 later = Plain(t), beside = side * (b.Half * PlainWide), below = Vector3.down * (b.Half * PlainWide * 0.52f);
+                Vector3 p = Way(b, t), half = side * (b.Half * wide), sag = Vector3.down * (b.Half * wide * hangs), roll = Vector3.up * (b.Roll * b.Half);
+                float far = Open(f, p), open = Lit(far);
+                Vector3 round = (out_ * (0.25f + 0.45f * far) + Vector3.up * 0.65f).normalized;
+                int first = Point(p - half + sag - roll, (round - side * 0.6f).normalized, On(0f, t), 0.10f + 0.90f * open, t * t * 0.9f, b.Tone, t);
+                Point(p, round, On(0.5f, t), open, t * t * 0.8f, b.Tone, t);
+                Point(p + half + sag + roll, (round + side * 0.6f).normalized, On(1f, t), 0.10f + 0.90f * open, t * t * 0.9f, b.Tone, t);
+                Vector3 later = Plain(t), beside = side * (b.Half * PlainWide), below = Vector3.down * (b.Half * PlainWide * hangs);
                 Goes(first, later - beside + below - roll);
                 Goes(first + 1, later);
                 Goes(first + 2, later + beside + below + roll);
@@ -161,10 +168,10 @@ namespace Offroad.Trial
             {
                 float t = 0.12f + s * 0.40f;
                 Vector3 p = Way(b, t);
-                float open = Open(f, p);
+                float open = Lit(Open(f, p));
                 Vector3 n = (out_ * 0.5f + side * (b.Tone < 0.5f ? 0.6f : -0.6f) + Vector3.up * 0.2f).normalized;
-                int first = Point(p, n, new Vector2(0.5f, t), 0.12f + 0.75f * open, 0.1f, b.Tone, t * 0.6f);
-                Point(p + Vector3.down * (b.Half * 0.95f * f.Hang) + out_ * 0.06f, n, new Vector2(0.98f, t), 0.08f + 0.55f * open, 0.3f * open, b.Tone, t);
+                int first = Point(p, n, new Vector2(0.5f, t), 0.55f * open, 0.05f, b.Tone, t * 0.6f);
+                Point(p + Vector3.down * (b.Half * 0.95f * f.Hang) + out_ * 0.06f, n, new Vector2(turned ? 0.02f : 0.98f, t), 0.80f * open, 0.35f * open, b.Tone, t);
                 Goes(first, Plain(t));
                 Goes(first + 1, Plain(t));
                 if (row >= 0) Quad(row, first, first + 1, row + 1);
@@ -183,9 +190,9 @@ namespace Offroad.Trial
                 for (int s = 0; s <= steps; s++)
                 {
                     float t = s / (float)steps, y = Mathf.Lerp(f.Crown + 0.3f, f.Height - 0.9f, t), half = f.Reach * Mathf.Pow(1f - t * 0.9f, f.Narrow + 0.2f) * 0.40f;
-                    int first = Point(side * -half + Vector3.up * (y - half * 0.4f), n, new Vector2(0f, t * 2f), 0.22f, 0f, 0.3f, 0f);
-                    Point(Vector3.up * y, n, new Vector2(0.5f, t * 2f), 0.10f, 0f, 0.3f, 0f);
-                    Point(side * half + Vector3.up * (y - half * 0.4f), n, new Vector2(1f, t * 2f), 0.22f, 0f, 0.3f, 0f);
+                    int first = Point(side * -half + Vector3.up * (y - half * 0.4f), n, new Vector2(0f, t * 2f), 0.10f, 0f, 0.3f, 0f);
+                    Point(Vector3.up * y, n, new Vector2(0.5f, t * 2f), 0.02f, 0f, 0.3f, 0f);
+                    Point(side * half + Vector3.up * (y - half * 0.4f), n, new Vector2(1f, t * 2f), 0.10f, 0f, 0.3f, 0f);
                     if (row >= 0) { Quad(row, first, first + 1, row + 1); Quad(row + 1, first + 1, first + 2, row + 2); }
                     row = first;
                 }
@@ -221,7 +228,7 @@ namespace Offroad.Trial
                     Vector3 o = Out(a);
                     float jag = broken ? 0.35f * Mathf.Abs(Mathf.Sin(a * 2.5f + seed)) : 0f;
                     // Below the crown the trunk is half in the open, inside it dark.
-                    float open = f.Dead ? 0.9f : Mathf.Lerp(0.75f, 0.25f, Mathf.Clamp01((y - f.Crown + 1.2f) / 1.6f));
+                    float open = f.Dead ? 0.9f : Mathf.Lerp(0.75f, 0.12f, Mathf.Clamp01((y - f.Crown + 1.2f) / 1.6f));
                     Point(middle + o * (radius * uneven) + Vector3.up * jag, o, new Vector2(k / (float)sides, y / 1.6f), 0.5f + 0.1f * Mathf.Sin(a * 2f + seed), f.Dead ? 0.65f : broken ? 1f : 0f, open * Mathf.Lerp(0.55f, 1f, Mathf.Clamp01(y / 0.9f)), 0f);
                 }
                 if (row >= 0) for (int k = 0; k < sides; k++) Quad(row + k, row + k + 1, first + k + 1, first + k);
