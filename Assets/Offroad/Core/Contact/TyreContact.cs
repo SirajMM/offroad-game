@@ -44,6 +44,7 @@ namespace Offroad.Core
         private const float Kept = 0.8f;          // share of the difference that has to stay in ever smaller pieces, or it is only a slope
         private const int Halvings = 12;         // until the place of a step is far finer than 0.1 mm: a wheel on its edge trembles by about as much as this is wrong
         private const float LeastWall = 0.05f;   // m, judgement
+        private const float Beyond = 2f;         // judgement: at 1 the ground leaves the tyre half way to the next line, where the width of this one ends; twice that leaves slopes and stones as they were
 
         private struct Piece
         {
@@ -102,7 +103,7 @@ namespace Offroad.Core
             for (int j = 1; j < _lines; j++)
             {
                 edge[j] = 0.5f * (_across[j - 1] + _across[j]);
-                rise[j] = (_lift[j] - _lift[j - 1]) / (_across[j] - _across[j - 1]);
+                rise[j] = Rise(_lift[j - 1], _lift[j]) / (_across[j] - _across[j - 1]);
                 if (MathF.Abs(_lift[j] - _lift[j - 1]) <= Doubtful || !Step(ground, pose, cos, sin, j, ref edge[j], ref touch.Queries)) continue;
                 rise[j] = 0f;
                 // Shorter to push the wheel aside than to lift it out from where it is now: a wall, which carries nothing.
@@ -213,6 +214,16 @@ namespace Offroad.Core
             float slope = p.To > p.From ? (p.Last - p.First) / (p.To - p.From) : 0f, tan = slope / cos, s = Math.Clamp(_radius * tan / MathF.Sqrt(1f + tan * tan), p.From, p.To);
             float up = p.First + slope * (s - p.From) + Below(s) * cos;
             if (up > best) { best = up; at = s; }
+        }
+
+        /// <summary>
+        /// From one line to the next, but not down to where no tread is. Beside a rock the next line hangs a metre above the ground; that drop says nothing about the direction of the force, and taken whole it
+        /// turned all of it sideways for one step, at ten times the load. <see cref="Beyond"/> times as far below the tyre as the other line is pressed in, and no further.
+        /// </summary>
+        private static float Rise(float from, float to)
+        {
+            float least = -Beyond * MathF.Max(from, to);
+            return least >= 0f ? to - from : MathF.Max(to, least) - MathF.Max(from, least);
         }
 
         /// <summary>Whether there is a step between two lines, and where.</summary>
