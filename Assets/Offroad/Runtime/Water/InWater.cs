@@ -12,6 +12,8 @@ namespace Offroad
         /// <summary>N, in the last step: how much the water lifts, and what else it does: holds back, and is set moving.</summary>
         public float Lift { get; private set; }
         public Vector3 Drag { get; private set; }
+        /// <summary>The part of <see cref="Drag"/> that sets water moving, or is given back by it.</summary>
+        public Vector3 Carried { get; private set; }
 
         private Rigidbody _body;
         private Vector3[] _speeds, _at; // of each part a step ago, m/s; its place now, local m
@@ -26,7 +28,7 @@ namespace Offroad
         protected void Push(float dt)
         {
             Lift = 0f;
-            Drag = Vector3.zero;
+            Drag = Carried = Vector3.zero;
             if (_speeds == null || _speeds.Length != parts.Length) { _speeds = new Vector3[parts.Length]; _wet = new float[parts.Length]; _at = new Vector3[parts.Length]; }
             if (Waters.All.Count == 0) { System.Array.Clear(_wet, 0, _wet.Length); return; }
             float share = _body.mass / parts.Length;
@@ -63,7 +65,12 @@ namespace Offroad
                     drag = turn * new Vector3(back.X, back.Y, back.Z);
                     // The water that goes along with it: what the part gained or lost since the last step, that water did too.
                     Vector3 gained = own - _speeds[i];
-                    if (before > 0f && gained.sqrMagnitude < Wading.Jump * Wading.Jump) drag -= gained * (Wading.CarriedMass(part, under) / dt);
+                    if (before > 0f && gained.sqrMagnitude < Wading.Jump * Wading.Jump)
+                    {
+                        Vector3 carried = gained * (-Wading.CarriedMass(part, under) / dt);
+                        drag += carried;
+                        Carried += carried;
+                    }
                 }
                 _speeds[i] = own;
                 _body.AddForceAtPosition(Vector3.up * lift + drag, at);

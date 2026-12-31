@@ -82,10 +82,11 @@ namespace Offroad
             check.Report("dried it runs again", !_truck.EngineDead && _truck.Speed > 2f, $"{_truck.Speed * 3.6f:0} km/h");
 
             // The rear wheels run behind the front ones: the same water, the same speed, with all wheels as if each were alone.
-            yield return Set(0.76f, Vector3.zero);
-            _body.linearVelocity = _truck.transform.forward * 4f;
-            yield return Drive(idle, 0.05f);
-            float real = _wet.Drag.magnitude, v = _truck.Speed, alone = 0f;
+            yield return Set(0f, Vector3.zero);
+            yield return Reach(5f);
+            _pool.level = 0.76f;
+            yield return Drive(idle, 0.3f);
+            float real = -Vector3.Dot(_wet.Drag - _wet.Carried, _truck.transform.forward), v = _truck.Speed, alone = 0f;
             foreach (WetPart part in _wet.parts)
             {
                 bool wheel = part.Name == "Wheel";
@@ -94,14 +95,24 @@ namespace Offroad
             }
             check.Report("in the wake of the front wheels the water holds the truck back less than each part alone", real < 0.85f * alone && real > 0.2f * alone, $"{real / 1000f:0.0} kN at {v:0.0} m/s, each alone {alone / 1000f:0.0}");
 
-            // Set down in water it is not kicked, though its speed changes at once.
-            yield return Set(1.2f, Vector3.zero);
-            _body.linearVelocity = _truck.transform.forward * 8f;
-            yield return Drive(idle, 0.5f);
-            _truck.MoveTo(new Vector3(-50f, 0.3f, -20f), 0f);
-            float fastest = 0f;
-            for (int i = 0; i < 100; i++) { yield return Drive(new DriverInput { Handbrake = true }, 0.01f); fastest = Mathf.Max(fastest, _body.linearVelocity.magnitude); }
-            check.Report("set down in the water from full speed it gets no kick", fastest < 1f, $"at most {fastest:0.00} m/s");
+            // Set down in water it is not kicked, though its speed changes at once. It falls the last bit on land too.
+            var fastest = new float[2];
+            for (int k = 0; k < 2; k++)
+            {
+                yield return Set(k * 1.2f, Vector3.zero);
+                _body.linearVelocity = _truck.transform.forward * 8f;
+                yield return Drive(idle, 0.5f);
+                _truck.MoveTo(new Vector3(-50f, 0.3f, -20f), 0f);
+                string trace = "";
+                for (int i = 0; i < 100; i++)
+                {
+                    yield return Drive(new DriverInput { Handbrake = true }, 0.01f);
+                    fastest[k] = Mathf.Max(fastest[k], _body.linearVelocity.magnitude);
+                    if (i < 6 || i % 10 == 0) trace += $"[{i} v {_body.linearVelocity} y {_body.position.y:0.00} on {On() / 1000f:0} lift {_wet.Lift / 1000f:0} carried {_wet.Carried / 1000f}] ";
+                }
+                Debug.Log($"SETDOWN {k} {trace}");
+            }
+            check.Report("set down in the water from full speed it gets no kick", fastest[1] < fastest[0] + 0.05f, $"at most {fastest[1]:0.00} m/s, on land {fastest[0]:0.00}");
 
             // What it costs: the same truck standing on land and in the water, whole physics steps of the editor.
             var cost = new double[2];
