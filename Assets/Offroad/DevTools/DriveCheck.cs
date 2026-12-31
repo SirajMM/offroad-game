@@ -56,6 +56,7 @@ namespace Offroad
             _truck = FindFirstObjectByType<TruckController>();
             if (CheckMode.Giving) Report("the tyres give way in this run", _truck != null && _truck.GivingTyres, "");
             if (CheckMode.Grip) Report("grip depends on load in this run", _truck != null && _truck.tyre.LoadLoss == TyreModel.PublishedLoss, "");
+            if (CheckMode.Breaking) Report("the truck can break in this run, and is whole", _truck != null && _truck.Damage != null && _truck.Damage.Harm.Whole, "");
             if (CheckMode.Steady) Report("the wheels sink together with their springs in this run", _truck != null && _truck.SteadySinking, "");
             string parts = CheckMode.Parts.Replace(Trial.TruckModelCheck.Word, "");
             if (CheckMode.Solid) Report("the truck stands on solid axles in this run", _truck != null && _truck.SolidAxles, "");

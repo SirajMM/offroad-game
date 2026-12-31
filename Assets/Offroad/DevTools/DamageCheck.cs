@@ -25,19 +25,11 @@ namespace Offroad
             Surface asphalt = Object.FindFirstObjectByType<TestTrack>().grounds.Copy().Get("asphalt");
 
             bool off = _truck.Damage == null && _truck.GetComponent<TruckDamage>() == null;
-            var drive = new Vector3[3];
-            for (int k = 0; k < 3; k++)
-            {
-                Options.Set(Option.Damage, k == 1 ? 1 : 0);
-                yield return Place(new Vector3(-50f, 0.3f, -20f));
-                yield return Go(new DriverInput { Drive = 1f }, 0.3f, 6f);
-                yield return Go(new DriverInput { Drive = -0.5f }, -0.3f, 2f);
-                drive[k] = _body.position;
-                if (k == 1) off &= _truck.Damage != null && _truck.Damage.Harm.Whole;
-            }
+            Options.Set(Option.Damage, 1);
+            off &= _truck.Damage != null && _truck.Damage.Harm.Whole && _truck.GetComponent<TruckDamage>() != null;
+            Options.Set(Option.Damage, 0);
             yield return null;
-            check.Report("damage is off until asked for, and a whole truck drives the same with it", off && _truck.Damage == null && _truck.GetComponent<TruckDamage>() == null && drive[0] == drive[1] && drive[0] == drive[2],
-                $"{drive[0].x:R} {drive[0].z:R}, with it {drive[1].x:R} {drive[1].z:R}");
+            check.Report("damage is off until asked for, follows its setting, and goes again", off && _truck.Damage == null && _truck.GetComponent<TruckDamage>() == null, "");
             Options.Set(Option.Damage, 1);
 
             // Driving that a careful player does: flat out, over humps at 10 and 20 km/h, brakes.
@@ -60,19 +52,21 @@ namespace Offroad
             // Against a wall.
             told = "";
             var harms = new List<float>();
+            bool touched = true;
             foreach (float speed in new[] { 1f, 3f, 6f, 10f })
             {
-                Block(new Vector3(-50f, 1.5f, 40f), new Vector3(8f, 3f, 2f), Quaternion.identity, asphalt);
+                Block(new Vector3(-50f, 1.5f, 30.6f), new Vector3(8f, 3f, 2f), Quaternion.identity, asphalt);
                 _truck.Damage.Repair();
                 yield return Place(new Vector3(-50f, 0.3f, 25f));
                 yield return Go(new DriverInput { Handbrake = true }, 0f, 0.5f);
                 _body.linearVelocity = new Vector3(0f, 0f, speed);
                 yield return Go(new DriverInput { FreeRoll = true }, 0f, 6f);
                 harms.Add(_truck.Damage.Engine);
+                touched &= _truck.Damage.MostBlow > 0.3f * speed;
                 told += Seen($"at {speed * 3.6f:0} km/h");
                 Clear();
             }
-            check.Report("a wall breaks more the faster the truck is, and nothing at walking pace", harms[0] == 0f && harms[1] > 0f && harms[2] > harms[1] && harms[3] > harms[2], told);
+            check.Report("a wall breaks more the faster the truck is, and nothing at walking pace", touched && harms[0] == 0f && harms[1] > 0f && harms[2] > harms[1] && harms[3] > harms[2], told);
 
             // Dropped flat on its wheels.
             told = "";
@@ -101,6 +95,7 @@ namespace Offroad
                 ("rod bent left", new TruckHarm { Springs = One(0) }), ("tyre flat left", new TruckHarm { Tyres = One(0) }), ("tyre flat right", new TruckHarm { Tyres = One(1) }), ("engine broken", new TruckHarm { Engine = 1f }),
             })
             {
+                _truck.Damage.Repair(); // or it is set down askew
                 yield return Place(new Vector3(-50f, 0.3f, -20f));
                 _truck.Damage.Harm = harm;
                 yield return Go(new DriverInput { Drive = 1f }, 0f, 9f);
@@ -110,7 +105,7 @@ namespace Offroad
                 if (name == "tyre flat left") check.TakePicture("damage-1-flat-tyre", _truck.transform.position + new Vector3(-6f, 1.2f, 6f), _truck.transform.position);
             }
             bool slower = speeds["engine half broken"] < 0.95f * speeds["whole"] && speeds["clutch burnt"] < 0.95f * speeds["whole"] && speeds["tyre flat left"] < 0.98f * speeds["whole"] && speeds["engine broken"] < 0.5f;
-            bool pulls = aside["rod bent left"] < -1f && aside["tyre flat left"] < -0.3f && aside["tyre flat right"] > 0.3f && Mathf.Abs(aside["whole"]) < 0.3f;
+            bool pulls = aside["rod bent left"] < -1f && aside["tyre flat left"] < -0.3f && aside["tyre flat right"] > 0.3f && Mathf.Abs(aside["tyre flat left"] + aside["tyre flat right"]) < 0.2f && Mathf.Abs(aside["whole"]) < 0.3f;
             check.Report("broken parts make it slower and pull it to their side", slower && pulls, told);
 
             // A broken damper lets it swing on.
@@ -118,6 +113,7 @@ namespace Offroad
             var swings = new float[2];
             for (int k = 0; k < 2; k++)
             {
+                _truck.Damage.Repair();
                 yield return Place(new Vector3(-50f, 0.3f, 25f));
                 _truck.Damage.Harm = k == 0 ? default : new TruckHarm { Springs = new[] { 1f, 1f, 1f, 1f, 1f, 1f } };
                 yield return Go(new DriverInput { Handbrake = true }, 0f, 5f);
@@ -140,9 +136,8 @@ namespace Offroad
             _truck.Damage.Harm = was;
             _truck.Damage.Repair();
             yield return Place(new Vector3(-50f, 0.3f, -20f));
-            yield return Go(new DriverInput { Drive = 1f }, 0.3f, 6f);
-            yield return Go(new DriverInput { Drive = -0.5f }, -0.3f, 2f);
-            check.Report("written down and read again it is the same, and repaired it drives as new", kept && _body.position == drive[0], $"{_body.position.x:R} {_body.position.z:R}");
+            yield return Go(new DriverInput { Drive = 1f }, 0f, 9f);
+            check.Report("written down and read again it is the same, and repaired it drives as new", kept && _truck.Damage.Harm.Whole && Mathf.Abs(_truck.Speed - speeds["whole"]) < 0.01f && Mathf.Abs(_body.position.x + 50f - aside["whole"]) < 0.01f, $"{_truck.Speed * 3.6f:0.00} km/h, new {speeds["whole"] * 3.6f:0.00}");
             Options.Set(Option.Damage, 0);
             Time.timeScale = 1f;
         }

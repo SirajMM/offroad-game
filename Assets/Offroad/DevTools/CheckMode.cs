@@ -26,6 +26,8 @@ namespace Offroad
         public static bool Grip { get; private set; }
         /// <summary>With "steady-" the wheels of the truck sink together with what their springs answer, <see cref="TruckController.SteadySinking"/>.</summary>
         public static bool Steady { get; private set; }
+        /// <summary>With "breaking-" the truck can take damage, <see cref="DamageModel"/>.</summary>
+        public static bool Breaking { get; private set; }
         /// <summary>With "clear-" before all of that, trees give way in the picture, <see cref="Trial.ClearView"/>.</summary>
         public static bool Clear { get; private set; }
 
@@ -53,6 +55,13 @@ namespace Offroad
                 Parts = Parts.Substring(grip.Length);
                 Options.Set(Option.LoadGrip, 1);
                 Grip = true;
+            }
+            const string breaking = "breaking-";
+            if (Parts.StartsWith(breaking))
+            {
+                Parts = Parts.Substring(breaking.Length);
+                Options.Set(Option.Damage, 1);
+                Breaking = true;
             }
             // With "steady-" after that, the wheels of the truck sink together with their springs: TruckController.SteadySinking.
             const string steady = "steady-";

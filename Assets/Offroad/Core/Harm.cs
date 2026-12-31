@@ -50,8 +50,8 @@ namespace Offroad.Core
         public const float SafeBlow = 1.1f, WorstBlow = 9f;
         /// <summary>s that count as one blow, for it may take several steps. So short that a truck which only lies on something, and is held up by it, stays below <see cref="SafeBlow"/>.</summary>
         public const float BlowTime = 0.05f;
-        /// <summary>Times the load the springs are made for, on one wheel. Judgement.</summary>
-        public const float SafeLoad = 5f, WorstLoad = 20f;
+        /// <summary>Times the load the springs are made for, on one wheel. Judgement, held against drives: humps of 15 cm at 22 km/h give 4.7, a fall of 1 m 4.6, one of 2 m 9.8.</summary>
+        public const float SafeLoad = 6f, WorstLoad = 20f;
         /// <summary>m that a tyre can be pressed in until its rim touches: from our wheel on a rim of 21 inches, less 5 cm of rubber, which is judgement.</summary>
         public const float RimDepth = 0.23f;
         /// <summary>Times the load at which the rim touches, for a tyre that is torn at once. Judgement.</summary>

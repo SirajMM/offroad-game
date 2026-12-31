@@ -180,7 +180,7 @@ Do not add `-quit` or `-nographics`: the test ends Unity itself and takes pictur
 | `trailer-switch` | On trial. The trailer switched off and on in the settings while the truck rolls: it rolls along without a blow. Air let out in the setup reaches its tyres, and it comes back as it stood (2) |
 | `towing` | On trial. Truck and trailer: the circle they need and the room each place has, all four roads both ways, how far they get up the sand, all eight jobs forwards only. About ten minutes. In pieces: `towing-room`, `towing-roads`, `towing-sand`, `towing-jobs`, `towing-road1+job3`. Pictures of each loading place, and of where the trailer is furthest beside a road |
 | `towing-tremble`, `towing-tremblewhy`, `towing-trembletruck` | On trial. The loaded trailer down the sand, every step written to `tremble.csv`: it does not jump to and fro. `why` changes one suspect at a time; `truck` only measures the truck alone ([what was found](results/2026-12-30-computer-trailer-trembling.md)) |
-| `damage` | On trial. [Damage of the truck](plans/damage.md): off and whole it drives the same, ordinary driving breaks nothing, walls and falls do, what each broken part does, repair (8) |
+| `damage` | On trial. [Damage of the truck](plans/damage.md): off and whole it drives the same, ordinary driving breaks nothing, walls and falls do, what each broken part does, repair (7). Switched on and whole it drives to the same bit: `breaking-vehicle` |
 | `differentials` | On trial. [Kinds of differential](plans/differentials.md) beside each other: cross ruts, a slope with ice under one side, a bend on asphalt, standing on a slope (5) |
 | `brakes` | On trial. What each wheel does while the truck stops on gravel, with grip by load and without it, with rear drive and with all-wheel drive |
 | `sinking`, `sinking-climb` | On trial. [Steady sinking](plans/steady-sinking.md) against today's: at steady speeds and flat out over level sand and mud, and the steepest climb there |
@@ -223,6 +223,7 @@ gives the real differences, what the truck does without a restart, and how exact
 | `timing` | Cost of a physics step, and what slow frames and slow steps do, with four limits. It checks that 100 steps are made a second, that no picture has more steps than fit into the limit, and that shorter pictures lose no game time (10). About a minute |
 | `tyres` | The tyres that give way: weight, standing still, garbage, changing them while driving, and what a step costs beside the wheels of today |
 | `giving-` before any name | The same part with these tyres, such as `giving-drive` |
+| `breaking-` before any name | The same part with [damage](plans/damage.md) switched on. `breaking-vehicle` has to end with the bits of `vehicle` |
 | `beams` | The same on solid axles, and one wheel on a block beside wheels that move alone |
 | `axles-` before any name | The same part on solid axles, such as `axles-drive` |
 | `tracks` | Ruts along the routes: depth, rolling in them, none on gravel, none of another place in the picture, saved and damaged files, a new game; with pictures |

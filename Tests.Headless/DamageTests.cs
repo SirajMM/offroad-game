@@ -122,7 +122,7 @@ internal static class DamageTests
             return d.Spring(4);
         }
         float light = Peak(4.9f, TyreConfig.RoadPressure, out float lightTyre), hard = Peak(12f, TyreConfig.RoadPressure, out float hardTyre), soft = Peak(4.9f, 1.2f, out float softTyre);
-        float byHand = (12f * 12f - 25f) / (400f - 25f);
+        float byHand = (12f * 12f - 36f) / (400f - 36f);
         check("damage: a peak of load on a wheel counts once, by its highest value", light == 0f && MathF.Abs(hard - byHand) < 1e-4f, $"12 times the usual load breaks {hard * 100f:0.0} % of a spring, by hand {byHand * 100f:0.0}");
         DamageModel rim = New();
         check("damage: with little air the same bump cuts the tyre on its rim", lightTyre == 0f && softTyre > 0f && soft == 0f,
