@@ -138,7 +138,8 @@ Why it is done like this: [decision 23](architecture-decisions.md#23-jobs-cargo-
 | `RutStore` (Core), `RouteRuts`, `RutPicture` | [Ruts along the routes](plans/route-ruts.md), on trial and off: storage, switch, picture |
 | `Soil`, `SoilBed`, `SoilBeds` (Core) | [Sinking in measured soils](plans/soil-pressure.md), on trial and off |
 | `WinchModel` (Core), `Winch`, `WinchAnchor`; on trial `CableBetween` (Core) | Winch rules; cable and hook; things to hook to; the cable when both ends move |
-| `LoneTruck`, `TruckController.Driverless` | [A truck without a driver](plans/driverless-truck.md), in tests only: rolls, sinks, sleeps and wakes |
+| `LoneTruck`, `TruckController.Driverless` | [A truck without a driver](plans/driverless-truck.md): rolls, sinks, sleeps and wakes |
+| `StuckTruck` | [One such truck to pull out](plans/stuck-truck.md), on trial and off: puts it beside a road, says when it is free, keeps ground under it on the large map. Read by `TrailerSign` on both maps |
 | `Land`, `Route` (Core), `LandMesh`, `SurfaceZone` | Hills and roads; their picture; which ground is where |
 | `CargoList`, `WorkList`, `GroundList` (Core), `CargoTypes`, `Work`, `GroundTypes` | The lists and their checks; the assets that hold them |
 | `Jobs`, `Delivery`, `CargoState` (Core) | Places and jobs; stages and pay; damage to cargo |

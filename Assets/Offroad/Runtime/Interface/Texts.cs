@@ -139,6 +139,8 @@ namespace Offroad
         public const string NewLooks = "All new looks", NewLooksNote = "On trial. Truck, forest, echo. Drives the same";
         public const string Places = "Places of the buttons", PlacesNote = "On trial. Drag them to your thumbs", MoveHow = "DRAG A GROUP TO WHERE YOUR THUMB IS", NoRoom = "NO ROOM THERE, IT GOES BACK", UsualPlaces = "USUAL", Done = "DONE";
         public const string EaseOff = "Cooler phone", EaseOffNote = "On trial. Softer picture before heat";
+        public const string Stuck = "Stuck truck", StuckNote = "On trial. Back there at each start";
+        public const string StuckFound = "A truck with a dead engine stands off the road. Pull it out with the winch. After a new start it is back here.", StuckFree = "It is free: the truck stands on the road.";
         public const string Vibration = "Vibration", VibrationNote = "On trial, phones. Blows, winch, spinning";
         public const string SoundWhole = "All sound", SoundWholeNote = "On trial. Everything in the game";
         public const string SoundTruck = "Truck", SoundTruckNote = "Engine, gears, tyres, winch, trailer";
