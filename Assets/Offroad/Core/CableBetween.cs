@@ -34,9 +34,15 @@ namespace Offroad.Core
         private const float Slower = 0.9f;
 
         /// <summary>
+        /// Times the speed of the empty drum above which what comes towards it on a loose cable is braked: it rolls downhill. The drum takes up loose cable so fast that it would never hang far enough to
+        /// close the brakes. More than the first jerk gives on the flat, 1.3 times. Judgement.
+        /// </summary>
+        private const float Runs = 1.5f;
+
+        /// <summary>
         /// The cable has the trailer, so its brakes are let go: on a tight cable, and while the drum lets out with no more than <see cref="Loose"/> hanging. Winding in with as little hanging keeps them
         /// open but does not open them: a trailer that rolls a little faster than the drum would be stopped by its brakes and torn off again, every other second; but one on a slope would roll off into a
-        /// cable that was not tight yet. On a looser cable they close in any case, and when the drum stands, also because the cable is all in, and the cable is not tight.
+        /// cable that was not tight yet. On a looser cable they close in any case, also when it comes much faster than the drum turns, and when the drum stands, also because the cable is all in, and the cable is not tight.
         /// </summary>
         public bool Holds { get; private set; }
 
@@ -52,6 +58,11 @@ namespace Offroad.Core
         /// </summary>
         public static float Share(WinchConfig motor, float gives, float dt) => 1f / (1f + (motor.Damping + motor.Stiffness * dt) * dt * gives);
 
+        /// <summary>
+        /// One step. The drum turns as the motor of <see cref="WinchModel"/> does: at most at its empty speed on a tight cable, at the speed for loose cable while it takes that up. Winding to where the
+        /// hook will be only says where taking up ends: it is no pull of its own, the cable is just not loose at the end of that step. Behind a hook that comes on by itself the drum then turns as fast
+        /// as the hook comes, which is slower than its empty speed.
+        /// </summary>
         /// <param name="distance">From drum to hook, m.</param>
         /// <param name="separation">How fast it grows, with the motion of both, m/s.</param>
         /// <param name="gives">How easily both ends together give way along the cable: speed for each N s, 1/kg. For two that cannot turn it is 1/mass + 1/mass.</param>
@@ -67,7 +78,7 @@ namespace Offroad.Core
             float ahead = reel > 0f && Model.Length > distance && separation < 0f && separation > -Slower * _motor.LineSpeed * reel ? distance + separation * dt : distance;
             Model.Step(ahead, separation, lowers && Model.Length - distance > Loose ? 0f : reel, dt);
             bool loose = Model.Length - distance >= Loose + 0.05f; // a little more than where the drum waits, or the brakes would drag there
-            bool winds = reel > 0f && Model.Length > _motor.MinLength; // at its shortest the drum stands, whatever is asked of it
+            bool winds = reel > 0f && Model.Length > _motor.MinLength && separation > -Runs * _motor.LineSpeed; // at its shortest the drum stands, whatever is asked of it
             Holds = Model.Tension > 0f || !loose && (lowers || winds && Holds);
         }
 

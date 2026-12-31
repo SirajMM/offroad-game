@@ -19,8 +19,10 @@ have rolled to it.
   brakes then closed and the cable caught it standing, with 32 to 44 kN every 2 s (measured in the game). With the brakes open alone the drum stayed 1 cm behind until the trailer had come to rest, and tore at it with 48 kN after
   7 s. So once the trailer comes slower than 0.9 of the speed of the empty drum, the cable is wound to where the hook will be at the end of the step. Later pulls are 6 kN now (calculated, headless). The 0.9 is judgement, tried
   out: at 0.95 the pull bounces, at 0.8 and 0.5 it is 11 and 25 kN.
-- **All wound in, the brakes close,** also with the button still pressed: the drum stands then. What was pulled rolls on by about 20 cm until they hold, and stops 2.3 m from the winch instead of 2.5 (`recover-trailer`,
-  `lone-truck`, which asks for more than 2.3).
+- **What rolls down towards the winch is braked** once it comes faster than 1.5 times the empty drum, 1.8 m/s. The drum takes up loose cable at up to 3 m/s, so the 0.3 m alone never closed the brakes there: a trailer reached 3.6 m/s
+  down 5 degrees and 4.1 down 12, now 1.8 and 1.9 (calculated, headless). The 1.5 is judgement: on the flat the first jerk alone gives 1.3.
+- **All wound in, the brakes close,** also with the button still pressed: the drum stands then. In the last 2 m the drum slows down and what it pulls runs ahead of it, so it stops nearer than the 2.5 m of cable that are left:
+  at 2.31 m, 0.17 of it loose cable and 0.05 to stop (measured, `lone-truck`). At worst it would be 1.7 m: 0.35 loose and 0.46 to stop from 1.8 m/s. Body to body they never came nearer than 2.22 m, and 1.61 without a brake.
 - **Letting down, the drum waits** while more than 0.3 m hangs loose, as somebody who watches the cable would. Before, it came to rest on its brakes above a metre of loose cable. Down 12 degrees the empty trailer now
   comes 3.8 m in 4 s, measured in the game. Where nothing follows, as on level ground, no more cable comes out until the truck drives away from it.
 - **The pull is worked out for the end of the step** (`Core/CableBetween`), see below.
