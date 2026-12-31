@@ -151,6 +151,10 @@ namespace Offroad.Core
             return true;
         }
 
+        /// <summary>The cells of a row that slope or foam, the first and the last; all others are flat and clear. For whoever draws them. The last is before the first when there are none.</summary>
+        public (int From, int To) Shown(int row) =>
+            (Math.Max(1, Math.Min(_first[row] - 1, Math.Min(_first[row - 1], _first[row + 1]))), Math.Min(Size - 2, Math.Max(_last[row] + 1, Math.Max(_last[row - 1], _last[row + 1]))));
+
         public float Volume()
         {
             float sum = 0f;

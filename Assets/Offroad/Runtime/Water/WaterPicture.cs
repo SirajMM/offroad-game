@@ -274,14 +274,17 @@ namespace Offroad
             const int n = Ripples.Size;
             const float scale = 127.5f / (2f * Ripples.Cell * 0.8f); // slopes up to 0.8
             for (int z = 1; z < n - 1; z++)
-            for (int x = 1; x < n - 1; x++)
             {
-                int i = z * n + x;
-                _pixels[i] = new Color32(Byte(127.5f + (h[i + 1] - h[i - 1]) * scale), Byte(127.5f + (h[i + n] - h[i - n]) * scale), Byte(foam[i] * 255f), 255);
+                (int from, int to) = Ripples.Shown(z);
+                Array.Copy(Flat, 1, _pixels, z * n + 1, n - 2);
+                for (int i = z * n + from; i <= z * n + to; i++)
+                    _pixels[i] = new Color32(Byte(127.5f + (h[i + 1] - h[i - 1]) * scale), Byte(127.5f + (h[i + n] - h[i - n]) * scale), Byte(foam[i] * 255f), 255);
             }
             _ripples.SetPixels32(_pixels);
             _ripples.Apply(false);
         }
+
+        private static readonly Color32[] Flat = Array.ConvertAll(new int[Ripples.Size], _ => new Color32(127, 127, 0, 255)); // a row of smooth water
 
         private static byte Byte(float v) => (byte)(v < 0f ? 0f : v > 255f ? 255f : v);
 

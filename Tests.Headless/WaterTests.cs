@@ -101,7 +101,7 @@ internal static class WaterTests
         check("water nobody touched is calm", quick.Calm, "");
         float worst = 0f, worstFoam = 0f, x = 0f, z = 0f, wasX = 0f, wasZ = 0f;
         int calmAt = -1, busy = 0;
-        bool outside = true;
+        bool outside = true, shown = true;
         for (int step = 0; step < 2500; step++)
         {
             // A curve at up to 4 m/s, a stop, then out of the water.
@@ -138,10 +138,18 @@ internal static class WaterTests
                 worstFoam = MathF.Max(worstFoam, MathF.Abs(foam[i] - quick.Foam[i]));
                 if (quick.Height[i] != 0f) { busy++; int ix = i % size, iz = i / size; outside &= ix > 0 && iz > 0 && ix < size - 1 && iz < size - 1; }
             }
+            for (int row = 1; row < size - 1 && step % 10 == 0; row++)
+            {
+                (int from, int to) = quick.Shown(row);
+                float[] h = quick.Height;
+                for (int i = row * size + 1; i < row * size + size - 1; i++)
+                    if (i - row * size < from || i - row * size > to) shown &= h[i + 1] == h[i - 1] && h[i + size] == h[i - size] && quick.Foam[i] == 0f;
+            }
             if (quick.Calm && calmAt < 0) calmAt = step;
         }
         check("waves worked out only where water moves are those of the whole square", worst < 5e-4f && worstFoam < 1e-3f && outside, $"{worst * 1000f:0.00} mm and {worstFoam:0.0000} of foam apart at most, {100f * busy / 2500 / height.Length:0} % of the cells in the mean");
         check("and once they have run out nothing is worked out any more", calmAt > 600 && calmAt < 1700 && quick.Calm && quick.Height.All(h => h == 0f) && quick.Foam.All(f => f == 0f), $"{(calmAt - 600) * Ripples.Step:0} s after the last push");
+        check("whoever draws them is told every cell that slopes or foams", shown, "");
         long was = GC.GetAllocatedBytesForCurrentThread();
         for (int i = 0; i < 100; i++) { quick.Give(x, z + i * 0.1f, 0.8f, 0.01f); quick.Follow(x, z + i * 0.1f); quick.Advance(); }
         check("waves make no garbage", GC.GetAllocatedBytesForCurrentThread() == was, "");
