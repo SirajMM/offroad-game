@@ -84,6 +84,7 @@ namespace Offroad
             if (parts == "trailer") { yield return TrailerCheck.Run(this); Finish(); yield break; }
             if (parts == "trailer-switch") { yield return TrailerSwitchCheck.Run(this); Finish(); yield break; }
             if (parts == "differentials") { yield return DifferentialCheck.Run(this); Finish(); yield break; }
+            if (parts == "damage") { yield return DamageCheck.Run(this); Finish(); yield break; }
             if (parts == "loose") { yield return LooseCheck.Run(this); Finish(); yield break; }
             if (parts == "ford") { yield return FordCheck.Run(this); Finish(); yield break; }
             if (parts == "water") { yield return WaterCheck.Run(this); Finish(); yield break; }

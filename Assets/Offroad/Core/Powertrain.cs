@@ -139,6 +139,10 @@ namespace Offroad.Core
         /// <summary>The starter turns it.</summary>
         public bool Starting => _starter > 0f;
 
+        /// <summary>Of its torque that a damaged engine still gives, and of what a worn clutch still carries, 0 to 1. Whole today: <see cref="DamageModel"/>.</summary>
+        public float EngineGives { get; set; } = 1f;
+        public float ClutchHolds { get; set; } = 1f;
+
         /// <summary>0-based forward gear.</summary>
         public int Gear { get; private set; }
         public bool Reversing { get; private set; }
@@ -180,7 +184,7 @@ namespace Offroad.Core
             if (rpm >= _c.MaxRpm) return 0f; // limiter
             float t = Mathx.Clamp01(rpm / _c.MaxRpm) * (_c.TorqueCurve.Length - 1);
             int i = Math.Min((int)t, _c.TorqueCurve.Length - 2);
-            return Mathx.Lerp(_c.TorqueCurve[i], _c.TorqueCurve[i + 1], t - i);
+            return Mathx.Lerp(_c.TorqueCurve[i], _c.TorqueCurve[i + 1], t - i) * EngineGives;
         }
 
         /// <summary>Advances everything by <paramref name="dt"/> and leaves the tyre forces in the wheels.</summary>
@@ -352,6 +356,7 @@ namespace Offroad.Core
                 // It no longer slips when it can carry all that keeps both sides in step. How much faster the engine then still turns is no measure: in a low gear and under load it is much.
                 if (_slipping > 0f && Throttle > 0f && !Stalled && engage >= 1f && MathF.Abs(sync) <= capacity) _closed = true;
                 if (_closed) capacity = _c.ClutchTorque;
+                capacity *= ClutchHolds;
                 // In gear with a dead engine its friction holds the truck, as far as it can.
                 if (Stalled) capacity = _c.DragAtMax;
                 clutch = Mathx.Clamp(sync, -capacity, capacity);
@@ -372,14 +377,15 @@ namespace Offroad.Core
             {
                 Wheel w = wheels[i];
                 AxleDrive axle = _axles[i / 2];
-                TyreModel.Step(_tyre, w, h);
+                TyreConfig its = w.Own ?? _tyre;
+                TyreModel.Step(its, w, h);
                 if (Driveline != null) wheelTorque = whole * 0.5f * Driveline.Share(i / 2);
 
                 float torque = (_driven[i / 2] ? wheelTorque : 0f) - w.StepLong * _tyre.Radius;
                 w.AngularSpeed += torque / _tyre.Inertia * h;
 
                 // Brakes and rolling resistance can stop a wheel but never turn it backwards.
-                float resist = Brake * _c.BrakeTorque + TyreModel.RollingTorque(_tyre, w);
+                float resist = Brake * _c.BrakeTorque + TyreModel.RollingTorque(its, w);
                 if (input.Handbrake && axle.Handbrake) resist += _c.HandbrakeTorque;
                 w.AngularSpeed = Mathx.MoveTowards(w.AngularSpeed, 0f, resist / _tyre.Inertia * h);
             }
