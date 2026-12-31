@@ -166,6 +166,7 @@ namespace Offroad
             }
             Time.fixedDeltaTime = step;
             Time.maximumDeltaTime = limit;
+            yield return PutDown(check);
             Time.timeScale = 1f;
             foreach (string key in all[0].Values.Keys)
             {
@@ -176,6 +177,31 @@ namespace Offroad
             bool same = true;
             foreach (string key in all[0].Values.Keys) same &= Mathf.Abs(all[0].Values[key] - all[1].Values[key]) <= Mathf.Max(1e-4f, Mathf.Abs(all[0].Values[key]) * 1e-4f);
             check.Report("the limit and slow frames change no result", same, "same steps, same drive");
+        }
+
+        /// <summary>
+        /// Set down between two steps of the same picture, the truck falls: in the first step no wheel may be found where it stood before. That threw it up,
+        /// or did not, as pictures and steps happened to lie.
+        /// </summary>
+        private IEnumerator PutDown(DriveCheck check)
+        {
+            const int times = 20;
+            int same = 0, thrown = 0;
+            float most = 0f;
+            for (int i = 0; i < times; i++)
+            {
+                _truck.MoveTo(new Vector3(-60f, 0.3f, -40f), 0f);
+                yield return For(2f + i * 0.01f, new DriverInput { Handbrake = true }, false);
+                _truck.Recover();
+                int picture = Time.frameCount;
+                yield return new WaitForFixedUpdate();
+                if (Time.frameCount == picture) same++;
+                float load = 0f;
+                foreach (Wheel wheel in _truck.Wheels) load = Mathf.Max(load, wheel.Load);
+                if (load > 0f) thrown++;
+                most = Mathf.Max(most, load);
+            }
+            check.Report("set down between two steps the truck falls and is not thrown up", thrown == 0 && same >= times / 2, $"{thrown} of {times} thrown, up to {most / 1000f:0.0} kN on a wheel; {same} within one picture");
         }
 
         private IEnumerator For(float seconds, DriverInput input, bool stops, Action each = null, float steer = 0f)
