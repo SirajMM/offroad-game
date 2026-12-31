@@ -103,6 +103,17 @@ namespace Offroad
             for (int i = 0; i < 100; i++) { yield return Drive(new DriverInput { Handbrake = true }, 0.01f); fastest = Mathf.Max(fastest, _body.linearVelocity.magnitude); }
             check.Report("set down in the water from full speed it gets no kick", fastest < 1f, $"at most {fastest:0.00} m/s");
 
+            // What it costs: the same truck standing on land and in the water, whole physics steps of the editor.
+            var cost = new double[2];
+            for (int k = 0; k < 2; k++)
+            {
+                yield return Set(k * 1.2f, Vector3.zero);
+                _wet.Spent = 0;
+                yield return Drive(new DriverInput { Handbrake = true }, 5f);
+                cost[k] = _wet.Spent * 1e6 / System.Diagnostics.Stopwatch.Frequency / 500.0;
+            }
+            check.Report("a step of the water is small beside one of the truck", cost[1] < 100.0, $"{cost[0]:0.0} µs on land, {cost[1]:0.0} in 1.2 m, in the editor on this computer");
+
             // The cab fills.
             yield return Set(1.9f, Vector3.zero);
             float early = _wet.Lift;

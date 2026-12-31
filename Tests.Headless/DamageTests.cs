@@ -31,6 +31,37 @@ internal static class DamageTests
         EngineAndClutch(check);
         Saved(check);
         Does(check);
+        Cost(check);
+    }
+
+    private static void Cost(Action<string, bool, string> check)
+    {
+        DamageModel whole = New(), broken = New();
+        broken.Harm = new TruckHarm { Engine = 0.5f, Gearbox = 0.5f, Springs = new[] { 1f, 1f, 1f, 1f, 1f, 1f }, Tyres = new[] { 1f, 1f, 1f, 1f, 1f, 1f } };
+        Wheel[] wheels = Standing();
+        float sum = 0f;
+        // All that the truck asks for in one step.
+        void All(DamageModel d)
+        {
+            d.Step(wheels, 1500f, 20f, 500f, Dt);
+            for (int i = 0; i < 6; i++) sum += (d.Flat(i)?.Pressure ?? 0f) + (d.Low(i)?.Radius ?? 0f) + d.Suspension(i, Springs).Frequency + d.Bent(i);
+        }
+        double Best(DamageModel d)
+        {
+            double best = double.MaxValue;
+            for (int n = 0; n < 30; n++)
+            {
+                long start = System.Diagnostics.Stopwatch.GetTimestamp();
+                for (int i = 0; i < 2000; i++) All(d);
+                best = Math.Min(best, System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds / 2.0);
+            }
+            return best;
+        }
+        double one = Best(whole), other = Best(broken);
+        long bytes = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < 1000; i++) All(broken);
+        bytes = GC.GetAllocatedBytesForCurrentThread() - bytes;
+        check("damage: it costs next to nothing and makes no garbage", other < 5.0 && bytes == 0 && sum != 0f, $"a step {one:0.00} µs whole, {other:0.00} with everything broken, on this computer");
     }
 
     private static void Whole(Action<string, bool, string> check)

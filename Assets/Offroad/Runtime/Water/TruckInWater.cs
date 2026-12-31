@@ -11,6 +11,8 @@ namespace Offroad
         public Vector3 intake = new Vector3(Wading.UsualIntake.X, Wading.UsualIntake.Y, Wading.UsualIntake.Z);
 
         public readonly DrownedEngine Engine = new DrownedEngine();
+        /// <summary>Ticks of the clock of the processor that the water took, for tests to set to 0 and read.</summary>
+        public long Spent;
         private TruckController _truck;
 
         protected override void Awake()
@@ -25,7 +27,9 @@ namespace Offroad
         private void FixedUpdate()
         {
             float dt = Time.fixedDeltaTime;
+            long start = System.Diagnostics.Stopwatch.GetTimestamp();
             Push(dt);
+            Spent += System.Diagnostics.Stopwatch.GetTimestamp() - start;
             if (Waters.All.Count == 0) return;
             Vector3 mouth = transform.TransformPoint(intake);
             Waters there = Waters.At(mouth);
