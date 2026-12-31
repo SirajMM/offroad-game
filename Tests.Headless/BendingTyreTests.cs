@@ -23,7 +23,7 @@ internal static class BendingTyreTests
             float load = pounds * Pound, k = rate * Pound / Inch, length = Length(0.55f, load / k), area = Filled * 7.48f * Inch * length, real = 0.5f * (one + two) * Inch * Inch;
             worstLength = MathF.Max(worstLength, MathF.Abs(length / (inches * Inch) - 1f));
             worstArea = MathF.Max(worstArea, MathF.Abs(area / real - 1f));
-            float carried = load / ((psi * Psi + TyreGive.Carcass) * 100000f);
+            float carried = load / ((psi * Psi + Carcass) * 100000f);
             worstBalance = MathF.Max(worstBalance, MathF.Abs(carried / real - 1f));
         }
         check("bending tyre: length and area of four measured footprints follow from how far the tyre is pressed in", worstLength < 0.05f && worstArea < 0.08f, $"at most {worstLength * 100f:0.0} and {worstArea * 100f:0.0} % off; load by pressure, as the trial does it, {worstBalance * 100f:0.0} %");
@@ -44,7 +44,7 @@ internal static class BendingTyreTests
         bool grows = true;
         foreach (float bar in new[] { 3.2f, 2.4f, 1f })
         {
-            float into = TyreGive.Flattening(bar), shape = Filled * width * Length(0.55f, into), balance = usual / ((bar + TyreGive.Carcass) * 100000f);
+            float into = TyreGive.Flattening(bar), shape = Filled * width * Length(0.55f, into), balance = usual / ((bar + Carcass) * 100000f);
             grows &= shape > before && balance > 0f;
             before = shape;
             told += $"{bar} bar: {into * 1000f:0} mm in, {shape * 10000f:0} cm² by shape, {balance * 10000f:0} by load and pressure; ";
@@ -73,11 +73,15 @@ internal static class BendingTyreTests
         check("bending tyre: a side that gives way comes to rest at 100 steps a second", grows, told);
     }
 
-    /// <summary>The footprint goes with load to the power of this, and with less stiffness by less air to the power of that. Fitted to the five tyres below; leaving out any one of them moves neither by more than 0.05.</summary>
-    private const float WithLoad = 0.75f, WithAir = 2f / 3f;
+    /// <summary>What touches hard ground against what does at another load and pressure of the same tyre, as the soils on trial take it.</summary>
+    private static float Grown(float load, float usual, float bar, float usualBar)
+    {
+        float Area(float newtons, float air) { TyreConfig c = VehicleTests.Heavy.Tyre.Copy(); c.Pressure = air; return TyreGive.Footprint(c, newtons); }
+        return Area(load, bar) / Area(usual, usualBar);
+    }
 
-    /// <summary>What touches hard ground against what does at another load and pressure of the same tyre. By less than load over pressure would say, and by more than the round shape alone.</summary>
-    private static float Grown(float load, float usual, float bar, float usualBar) => MathF.Pow(load / usual, WithLoad) * MathF.Pow(TyreGive.Flattening(bar) / TyreGive.Flattening(usualBar), WithAir);
+    // What the trial had until 31 December, for the comparison only: load over pressure, with 0.3 bar for the body of the tyre.
+    private const float Carcass = 0.3f;
 
     /// <summary>
     /// Footprints of five truck tyres as straight lines over load and pressure, fitted by those who measured them, and the loads, lb, and pressures, psi, they measured at: report 0-4361-1 of the Texas
@@ -116,12 +120,28 @@ internal static class BendingTyreTests
         }
         var now = Off((load, bar) => Grown(load, 7000f, bar, 7f));
         var shape = Off((load, bar) => MathF.Sqrt(load * TyreGive.Flattening(bar)));
-        var carried = Off((load, bar) => load / (bar + TyreGive.Carcass));
+        var carried = Off((load, bar) => load / (bar + Carcass));
         check("bending tyre: the footprint grows with load and with less air as that of five measured truck tyres", now.Usual < 0.05f && shape.Usual > 1.5f * now.Usual && carried.Usual > 3f * now.Usual,
             $"usually {now.Usual * 100f:0.0} % off and at most {now.Most * 100f:0}; by shape alone {shape.Usual * 100f:0.0} and {shape.Most * 100f:0}, by load over pressure alone {carried.Usual * 100f:0.0} and {carried.Most * 100f:0}");
         float Softer(int tyre) => (Printed[tyre].Fixed + Printed[tyre].EachPound * 6980f + Printed[tyre].EachPsi * 32f) / (Printed[tyre].Fixed + Printed[tyre].EachPound * 6980f + Printed[tyre].EachPsi * 100f);
         float ours = Grown(1f, 1f, 32f * Psi, 100f * Psi);
         check("bending tyre: down to 2.2 bar as well, the lowest pressure that was printed", MathF.Abs(ours / Softer(2) - 1f) < 0.1f && MathF.Abs(ours / Softer(3) - 1f) < 0.1f, $"2.2 instead of 6.9 bar: {ours:0.00} times as large, measured {Softer(2):0.00} and {Softer(3):0.00}");
+
+        // What it does to a rut. A forest tyre 600/55-26.5 in a bin of clay, at 20 and 40 kN with 380 and with 100 kPa: cross-section of the rut, cm², read off figure 1 of McDonald and others, 1996. Our tyre with
+        // that width and an assumed radius of 0.667 m, in clay that is softer than theirs: only how much less it sinks can be compared.
+        string ruts = "";
+        float astray = 0f;
+        foreach ((float load, float hard, float slack) in new[] { (20000f, 154f, 113f), (40000f, 267f, 178f) })
+        {
+            float Deep(Soil soil, float bar) { TyreConfig c = VehicleTests.Heavy.Tyre.Copy(); (c.Radius, c.Width, c.Pressure) = (0.667f, 0.6f, bar); return new SoilBed(soil, c).Sink(load, 0f); }
+            foreach (Soil clay in new[] { Soil.LeanClay, Soil.HeavyClay })
+            {
+                float less = 1f - Deep(clay, 1f) / Deep(clay, 3.8f), measured = 1f - slack / hard;
+                astray = MathF.Max(astray, MathF.Abs(less - measured));
+                ruts += $"{load / 1000f:0} kN {less * 100f:0} %, measured {measured * 100f:0}; ";
+            }
+        }
+        check("bending tyre: letting air out makes a rut in clay as much smaller as was measured", astray < 0.1f, "3.8 to 1 bar: " + ruts);
 
         // How large it is, for the one size whose print, stiffness and line are all published: by its shape at one load and pressure of the first report, against the line of the second.
         float size = 0f, apart = 0f, at = Filled * 7.48f * Inch * Length(0.55f, 6000f * Inch / 4600f) / (Inch * Inch);

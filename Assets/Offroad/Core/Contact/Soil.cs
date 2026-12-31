@@ -21,14 +21,13 @@ namespace Offroad.Core
     }
 
     /// <summary>
-    /// How deep one tyre stands in one soil, for every load, at the pressure it has now. The tyre is flat where the soil pushes hardest and round in front of that. With less air it is flat over a longer
-    /// piece, so the same load presses less on each bit of ground and sinks less: nothing is set by hand for that. Worked out once, when the pressure changes.
+    /// How deep one tyre stands in one soil, for every load, at the pressure it has now. The tyre is flat where the soil pushes hardest and round in front of that. How long the flat piece is follows from
+    /// printed footprints, <see cref="TyreGive.FlatOn"/>: in ground that gives way before the tyre does it is short, and the wheel sinks nearly as a stiff one. Worked out once, when the pressure changes.
     /// </summary>
     public class SoilBed
     {
         /// <summary>How high the lugs of the tyre are, m: a tyre of our size, docs/plans/soil-pressure.md. They hold on to the firm ground below only as far as they are in it.</summary>
         public const float Lugs = 0.025f;
-        private const float Usual = 600f; // kN/m, up and down, at road pressure: docs/plans/tyre-contact.md
         private const float Deepest = 0.6f; // m
         private const int Steps = 48, Parts = 24;
 
@@ -42,13 +41,12 @@ namespace Offroad.Core
             _bend = soil.Bend;
             _width = tyre.Width;
             _hard = soil.Stick / tyre.Width + soil.Rub;
-            float stiff = Usual * TyreGive.AtLoad / TyreGive.Flattening(tyre.Pressure), r = tyre.Radius;
+            float r = tyre.Radius;
             for (int i = 1; i <= Steps; i++)
             {
                 float depth = Depth(i), under = _hard * MathF.Pow(depth, _bend);
-                // What the flat piece carries, under x width x 2 x sqrt(2 r pressed), is what presses the tyre in: pressed = that / stiff.
-                float root = 2f * under * _width * MathF.Sqrt(2f * r) / stiff, pressed = MathF.Min(root * root, 0.25f * r);
-                float flat = HalfChord(r, pressed), end = HalfChord(r, depth + pressed), sum = under * 2f * flat;
+                float flat = MathF.Min(0.5f * TyreGive.FlatOn(tyre, under) / _width, HalfChord(r, 0.25f * r)), pressed = r - MathF.Sqrt(r * r - flat * flat);
+                float end = HalfChord(r, depth + pressed), sum = under * 2f * flat;
                 for (int k = 0; k < Parts; k++)
                 {
                     float x = flat + (end - flat) * (k + 0.5f) / Parts, there = depth + pressed - r + MathF.Sqrt(r * r - x * x);

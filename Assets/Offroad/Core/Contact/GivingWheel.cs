@@ -10,8 +10,13 @@ namespace Offroad.Core
         // Stiffness up and down is close to a straight line over the pressure: 706, 1139 and 1506 kN/m at 4.3, 8.5 and 12.8 bar for a 315/80 R22.5,
         // docs/plans/tyres.md. What is left at 0 bar is the body of the tyre. Only the shares are used; ours is another tyre.
         private const float Body = 314f, EachBar = 94f; // kN/m
-        /// <summary>What the body of the tyre carries besides its air, bar. Judgement.</summary>
-        public const float Carcass = 0.3f;
+        /// <summary>The load that presses it in by <see cref="AtLoad"/>, N.</summary>
+        public const float UsualLoad = 600000f * AtLoad;
+        // Of the straight line that a round wheel pressed in as far cuts out of the ground, how much touches; and of width times length, how much is rubber on the ground. From four printed footprints.
+        private const float LengthShare = 0.66f, Filled = 0.886f;
+        // The area goes with the load to the power of this, and with how far less air lets the tyre in to the power of that. Fitted to 172 printed footprints of five truck tyres, 2.2 to 10 bar:
+        // docs/plans/bending-tyres.md. Below that it is carried on, not measured.
+        private const float WithLoad = 0.75f, WithAir = 2f / 3f;
         /// <summary>N s/m, up and down. Judgement.</summary>
         public const float Damping = 3000f;
         /// <summary>Side of the tyre against a wall, N/m and N s/m. Judgement.</summary>
@@ -29,11 +34,22 @@ namespace Offroad.Core
             return usualLoad * Mathx.Gravity / (c.Width * 4f / 3f * into * MathF.Sqrt(2f * c.Radius * into));
         }
 
+        /// <summary>What touches hard ground under this load, N, in m². Less air gives more, but far less so than load over pressure would say.</summary>
+        public static float Footprint(TyreConfig c, float load) => UsualArea(c) * MathF.Pow(load / UsualLoad, WithLoad);
+
         /// <summary>
-        /// The part of the tread that carries on hard ground, m²: as much as air and body of the tyre need for this load. Never more than <paramref name="touched"/>,
-        /// what the round wheel cuts out of the ground.
+        /// How much of the tyre lies flat on ground that gives back this much and no more, kPa, in m²: as much as it takes until the tyre pushes no harder than the ground. A tyre that pushes harder than
+        /// that under its usual load stays nearly round in soft ground, whatever its pressure.
         /// </summary>
-        public static float Footprint(TyreConfig c, float load, float touched) => MathF.Min(load / ((c.Pressure + Carcass) * 100000f), touched);
+        public static float FlatOn(TyreConfig c, float ground)
+        {
+            // Footprint(load) = load / ground, solved for the load.
+            float share = ground * 1000f * UsualArea(c) / UsualLoad;
+            return share > 0f ? UsualArea(c) * MathF.Pow(share, WithLoad / (1f - WithLoad)) : 0f;
+        }
+
+        private static float UsualArea(TyreConfig c)
+            => Filled * LengthShare * c.Width * 2f * MathF.Sqrt(2f * c.Radius * AtLoad - AtLoad * AtLoad) * MathF.Pow(Flattening(c.Pressure) / AtLoad, WithAir);
 
         /// <summary>
         /// The body in the game weighs as much as the whole truck, because it carries the wheels along and to the side. Up and down they move by themselves. So what

@@ -222,8 +222,8 @@ internal static partial class Program
         float least = 0f;
         foreach ((float bar, float stiff) in new[] { (4.3f, 706f), (8.5f, 1139f), (12.8f, 1506f) }) least = MathF.Max(least, MathF.Abs(TyreGive.Flattening(8.5f) / TyreGive.Flattening(bar) / (stiff / 1139f) - 1f));
         Check("giving tyre: its line meets the three published points", least < 0.05f, $"against each other at most {least * 100f:0.0} % off");
-        float hard = TyreGive.Footprint(tyre, usual, 1f), wide = TyreGive.Footprint(flat, usual, 1f);
-        Check("giving tyre: with less air the same load stands on more ground", wide > 2f * hard && TyreGive.Footprint(flat, usual, 0.01f) == 0.01f, $"{hard * 10000f:0} cm² at {tyre.Pressure:0.0} bar, {wide * 10000f:0} at 1.0");
+        float hard = TyreGive.Footprint(tyre, usual), wide = TyreGive.Footprint(flat, usual);
+        Check("giving tyre: with less air the same load stands on more ground", wide > 1.2f * hard && wide < 1.4f * hard, $"{hard * 10000f:0} cm² at {tyre.Pressure:0.0} bar, {wide * 10000f:0} at 1.0");
         var level = Settle((x, z) => 0f, 0f, 0f, tyre.Radius, 5f);
         Check("giving tyre: standing it carries the weight", level.Rests && MathF.Abs(level.Load / usual - 1f) < 0.002f, $"{level.Load / 1000f:0.00} of {usual / 1000f:0.00} kN");
 
