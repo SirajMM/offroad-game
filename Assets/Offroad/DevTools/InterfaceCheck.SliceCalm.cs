@@ -106,10 +106,14 @@ namespace Offroad
             yield return Drive(1f);
             Report("calm slice: unhooked by a tap", !_screens.input.winch.Hooked, "");
 
-            // On ahead out of the forest: behind it lies the hole, and there is no room to turn round.
+            // On ahead out of the forest: behind it lies the hole, and there is no room to turn round. That is what the way shown says too.
             Vector3 stands = truck.transform.position, nose = truck.transform.forward;
             float Along(float metres) => Work.land.At(stands.x + nose.x * metres, stands.z + nose.z * metres).Along;
-            yield return Go(job.To, 1f, Along(3f) > Along(-3f) ? 1 : -1);
+            int ahead = Along(3f) > Along(-3f) ? 1 : -1;
+            float past = ahead * (Along(0f) - hole.At);
+            bool back = Work.Way.Exists(w => w.Route == job.From.Route && new Vector2(w.X - mud.X, w.Z - mud.Z).magnitude < 2f);
+            Report("calm slice: the way shown leads on, not back through the mud", past > 0f && !back, $"{past:0} m past the middle of the mud, {Work.WayLength:0} m to go");
+            yield return Go(job.To, 1f, ahead);
             yield return Shot("calm-12-depot");
             yield return Tap("Load");
             yield return Drive(1.5f);
