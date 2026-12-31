@@ -33,6 +33,11 @@ namespace Offroad
 
             Time.timeScale = 0f; // no number changes meanwhile
             yield return Wait(0.5f);
+            // The bars of engine and loads move only by a step one can see, and exactly to their place when the page is arranged. So it is arranged before both looks at it.
+            Options.Set(Option.TextSize, 1);
+            yield return null;
+            Options.Set(Option.TextSize, 0);
+            for (int i = 0; i < 3; i++) yield return null;
             List<string> before = Everything();
             Options.Set(Option.CalmDisplay, 1);
             yield return Wait(0.6f);
