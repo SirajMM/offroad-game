@@ -9,11 +9,14 @@ Settings, READING, "Driving display": TODAY or CALM. Development builds only.
 
 From pictures of the game, not from the code: `interface-moments` stops ten moments of a delivery and takes each on a phone (2316 x 1080) and a tablet (2048 x 1536).
 
+**Not looked at yet: the cab, the winch and the trailer.** The first run was cut off after the mud, and its pictures called `-cab` show the truck from outside: the new truck, which has the cab, was off. The part now fails when a picture for the cab is not
+taken from there. Nothing below says how the cab looks.
+
 | | What | Where it is seen | Kind |
 |---|---|---|---|
 | 1 | AWD, LOCK and PARK stand in the strip and again as lit buttons, AUTO under the gear and again on its button | `moment-road`, `moment-mud`, all of them | Twice |
 | 2 | How far it is stands on the job card and again on the sign over the road, with the name of the place both times | `moment-road`, `moment-standing-buttons` | Twice, and it lies before the road |
-| 3 | In the cab speed, engine and gear are on the dash, and the strip lies over the steering wheel with the same three | `moment-road-cab` | Twice |
+| 3 | *The cab: open* | | |
 | 4 | Six wheels with six numbers, also on firm ground, where they say 2 to 4 cm and nobody needs them | `moment-road`, `moment-standing-wheel` | Always there |
 | 5 | WINCH and RECOVER at any speed, though both are used standing | `moment-road` | Always there |
 | 6 | The job's name in capitals, the largest words of the card, the whole way long | all of them | Always there |
@@ -36,7 +39,7 @@ One rule: **on the way there is what one drives with; standing, there is all one
 
 | Always | |
 |---|---|
-| Strip | Speed, engine, gear. No lamps: the switch itself is lit. In the cab it goes, because the dials are there; it comes back when the head is turned away from them, in miles, with larger letters, or with something broken |
+| Strip | Speed, engine, gear. No lamps: the switch itself is lit. In the cab it goes; it comes back when the head is turned to the side, in miles, with larger letters, or with something broken. **How that looks is open** |
 | Wheels | Only while one sinks deeper than 6 cm or spins, and 4 s longer. Where there is room they stand right beside the strip |
 | Damage | A sign with how much of the worst part is broken, from 10 % on, as long as it is so. Only while damage is on trial |
 | Job card | Without the job's name, which map and pause have. It is a third lower, and takes the finger as far down as ever |
@@ -66,5 +69,5 @@ One rule: **on the way there is what one drives with; standing, there is all one
 
 ## Tests
 
-`interface-calm`: off by default; switched on and off again today's display is the same piece by piece; nothing is said twice; on the way, standing, on its side, in mud, in the cab, damaged; no garbage; every shape of the display with
+`interface-today`: pictures of today's display alone, to be compared point by point with those of `main`. `interface-calm`: off by default; switched on and off again today's display is the same piece by piece; nothing is said twice; WINCH and RECOVER are there again after a stop, on its side and stuck with spinning wheels, each time after they were gone; on the way, standing, on its side, in mud, in the cab, damaged; no garbage; every shape of the display with
 everything on it, and beside today's nothing that takes a finger is smaller. `interface-moments` takes the pictures of both. `interface-release`: it cannot come into a release.

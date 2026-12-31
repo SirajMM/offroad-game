@@ -106,11 +106,23 @@ namespace Offroad
             Time.timeScale = time;
         }
 
+        /// <summary>The camera is at the eyes of the driver now, whatever the settings ask for.</summary>
+        private bool SitsInCab
+        {
+            get
+            {
+                TruckCamera view = Camera.main.GetComponent<TruckCamera>();
+                return view.Now == View.Cab && view.Eyes.HasValue && (view.transform.position - _screens.truck.transform.TransformPoint(view.Eyes.Value)).magnitude < 0.3f;
+            }
+        }
+
         private IEnumerator FromCab(string name, bool rolls)
         {
             Options.Set(Option.View, (int)View.Cab);
             yield return Drive(rolls ? 0.6f : 1f);
+            bool sat = SitsInCab;
             yield return Moment(name);
+            Report($"moments: {name} is seen from the cab", sat && SitsInCab, $"before the picture {sat}, after it {SitsInCab}");
             Options.Set(Option.View, 0);
             yield return Drive(rolls ? 0.2f : 1f);
         }

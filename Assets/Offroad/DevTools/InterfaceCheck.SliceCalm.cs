@@ -56,6 +56,7 @@ namespace Offroad
             yield return Shot("calm-05-road");
             Options.Set(Option.View, (int)View.Cab);
             yield return Drive(0.5f);
+            Report("calm slice: the cab is seen from the cab", SitsInCab, "");
             yield return Shot("calm-06-road-cab");
             Options.Set(Option.View, 0);
             _screens.input.enabled = true;

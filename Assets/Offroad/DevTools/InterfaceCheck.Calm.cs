@@ -49,6 +49,7 @@ namespace Offroad
             Report("calm display: nothing stands there twice", !Twice(out twice), twice);
 
             yield return OnTheWay();
+            yield return AlwaysBack();
             yield return InMud();
             yield return AtTheDials();
             yield return Broken();
@@ -116,18 +117,74 @@ namespace Offroad
             yield return null;
             yield return Tap("Back");
             yield return Tap(Texts.DriveOn);
+        }
 
-            // On its side it may still slide.
-            Transform truck = _screens.truck.transform;
-            Rigidbody body = _screens.truck.GetComponent<Rigidbody>();
-            truck.SetPositionAndRotation(truck.position + Vector3.up * 1.2f, Quaternion.Euler(0f, 0f, 88f));
-            body.position = truck.position;
-            body.rotation = truck.rotation;
-            body.linearVelocity = truck.forward * 4f;
+        /// <summary>
+        /// The one thing this display must never do: leave a player without the winch and the way back onto the wheels who needs them. Each time they are gone first, because the truck rolls.
+        /// </summary>
+        private IEnumerator AlwaysBack()
+        {
+            TruckController truck = _screens.truck;
+            string went = "";
+            bool all = true;
+            void Note(string when, bool gone, string more)
+            {
+                bool back = WaysOut && Button(Texts.UseWinch) != null && Touched(Button(Texts.UseWinch)) == Texts.UseWinch && Touched(Button(Texts.Recover)) == Texts.Recover;
+                all &= gone && back;
+                went += $"{when}: gone while it rolled {gone}, both there for a finger {back}, {more}; ";
+            }
+
+            // After a stop.
+            MadeUpFinger pedal = null;
+            IEnumerator Roll(float z, float yaw)
+            {
+                truck.MoveTo(new Vector3(0f, _screens.run.land.Height(0f, z), z), yaw);
+                _screens.run.Moved();
+                if (_screens.input.Switches.Handbrake) _screens.input.SwitchParkBrake();
+                if (_screens.input.Switches.AllWheelDrive) _screens.input.SwitchAllWheel();
+                yield return Drive(2f);
+                pedal = new MadeUpFinger(1).Down(At(Controls.Drive.Area.Rect, 0.5f, 0.95f));
+                for (float t = 0f; t < 15f && WaysOut; t += Time.deltaTime) yield return null;
+            }
+            yield return Roll(150f, 0f);
+            bool rolled = !WaysOut;
+            pedal.Up();
+            pedal = new MadeUpFinger(1).Down(At(Controls.Brake.Area.Rect, 0.5f, 0.8f));
+            for (float t = 0f; t < 15f && truck.Speed > 0.3f; t += Time.deltaTime) yield return null;
+            pedal.Up();
+            _screens.input.SwitchParkBrake();
+            yield return Drive(1.5f);
+            Note("after a stop", rolled, $"{truck.Speed:0.00} m/s");
+
+            // On its side, and it still slides.
+            yield return Roll(150f, 0f);
+            rolled = !WaysOut;
+            pedal.Up();
+            Rigidbody body = truck.GetComponent<Rigidbody>();
+            truck.transform.SetPositionAndRotation(truck.transform.position + Vector3.up * 1.2f, Quaternion.Euler(0f, 0f, 88f));
+            body.position = truck.transform.position;
+            body.rotation = truck.transform.rotation;
+            body.linearVelocity = truck.transform.forward * 4f;
             yield return Drive(0.4f);
-            Report("calm display: on its side they are there at once, also while it slides", WaysOut, $"{_screens.truck.Speed:0.0} m/s, upright {truck.up.y:0.00}");
+            Note("on its side", rolled, $"{truck.Speed:0.0} m/s, upright {truck.transform.up.y:0.00}");
             _screens.input.Recover();
             yield return Drive(3f);
+
+            // Out of the drive into the deep mud, with the pedal down all the time.
+            yield return Roll(122f, 180f);
+            rolled = !WaysOut;
+            for (float t = 0f, still = 0f; t < 90f && still < 2f; t += Time.deltaTime)
+            {
+                Time.timeScale = 2f;
+                still = Mathf.Abs(truck.Speed) < 0.3f ? still + Time.deltaTime : 0f;
+                yield return null;
+            }
+            Time.timeScale = 1f;
+            yield return Drive(0.3f);
+            float spins = Enumerable.Range(0, truck.WheelCount).Max(i => Mathf.Abs(truck.WheelState(i).SlipSpeed));
+            Note("stuck with the pedal down", rolled && spins > 1f && Mathf.Abs(truck.Speed) < 0.5f, $"{truck.Speed:0.00} m/s, a wheel spins with {spins:0.0} m/s");
+            pedal.Up();
+            Report("calm display: whoever needs the winch or the way back onto the wheels has both, stuck with spinning wheels, on its side and after a stop", all, went);
         }
 
         private IEnumerator InMud()
@@ -159,7 +216,7 @@ namespace Offroad
             bool outside = Strip;
             Options.Set(Option.View, (int)View.Cab);
             yield return Drive(1.5f);
-            bool cab = !Strip && Calm.Dials;
+            bool cab = SitsInCab && !Strip && Calm.Dials;
             Options.Set(Option.Miles, 1);
             yield return Drive(0.5f);
             bool miles = Strip;
