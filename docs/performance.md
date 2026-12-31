@@ -305,6 +305,10 @@ The game's own `FixedUpdate` code took 0.17 to 0.18 ms a frame. This says little
 - **Nothing was changed in the game.** Two runs of each way differ by less than 2 %. Clock 295 MHz on the ridge, 220 in the forest; where a way needed a higher clock, its
   cycles look a little dearer than they are.
 
+**Crumbs of ruts, 31 December 2026 (compared on a computer).** The ground shader read two pictures for the crumbs at the edge of a rut for every pixel, in every build. Now it reads them only while ruts are switched on;
+what that saves was not measured on a phone. Six pictures of 1600 x 720 against the shader before: with ruts, on earth and on sand, the same to the bit. Without ruts 6 and 12 of 1,152,000 pixels differ, by 1 or 2 of 255 steps:
+rounding, not to be seen, but not the same to the bit. A branch for each pixel, with given derivatives, would also save the far ground while ruts are on; it changed up to 608 pixels, by up to 128 steps, and was taken out.
+
 ## What fills the memory
 
 29 December 2026, **Galaxy S23 Ultra**, development build of phase 1.4 with the memory check, truck standing, picture 1968 x 918
