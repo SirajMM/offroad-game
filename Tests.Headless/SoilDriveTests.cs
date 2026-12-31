@@ -1,0 +1,184 @@
+using System;
+using System.Linq;
+using Offroad.Core;
+
+/// <summary>
+/// The truck in measured soils, a slice of it without Unity: six wheels under a body free to go up and down, to nod and to roll, driven by its own engine through the tracks of its own front wheels. A tyre that
+/// presses less on each bit of ground has to sink less, while driving too and not only on paper: docs/plans/soil-pressure.md.
+/// </summary>
+internal static class SoilDriveTests
+{
+    /// <summary>Mean depth of all wheels, m; how far the push of all wheels jumps to and fro with every step, N; m driven.</summary>
+    private struct Trip { public float Sink, Jumps, Far; }
+
+    private const float Dt = 0.01f, Cell = 0.05f;
+
+    /// <param name="high">Radius and width of the tyre, as a share of the usual ones.</param>
+    /// <param name="tow">Pulled at this speed, m/s, with wheels that roll free; 0: it drives itself as the script on the roads does.</param>
+    /// <param name="together">As the game does it in measured soils since 31 December; without, as before.</param>
+    private static Trip Go(Surface ground, Soil soil, float high, float wide, float bar, float load, float tow, bool together)
+    {
+        VehicleSpec v = VehicleTests.Heavy;
+        SuspensionConfig s = SuspensionPreset.All[3].Suspension;
+        TyreConfig tyre = v.Tyre.Copy();
+        tyre.Radius *= high;
+        tyre.Width *= wide;
+        tyre.Pressure = bar;
+        var bed = new SoilBed(soil, tyre);
+        float mass = v.KerbMass + load, sprung = v.DesignMass / 6f, usual = v.KerbMass / 6f * Mathx.Gravity;
+        float along = (v.CentreOfMass.Z * v.KerbMass + v.Bed.Load.Z * load) / mass;
+        float overRoll = mass * (2.4f * 2.4f + 1.8f * 1.8f) / 12f, overNod = mass * (7.6f * 7.6f + 1.8f * 1.8f) / 12f; // of a box as large as the truck
+        Wheel[] wheels = Enumerable.Range(0, 6).Select(_ => new Wheel { Surface = ground, Soil = bed }).ToArray();
+        var engine = new Powertrain(v.Powertrain.Copy(), tyre, Array.ConvertAll(v.Axles, a => a.Drive));
+        float[] pushed = new float[6], spring = new float[6], still = new float[6], answer = new float[6], sank = new float[6];
+        float height = s.Travel - v.Axles[0].MountHeight + tyre.Radius - 0.05f, rise = 0f, lean = 0f, rolls = 0f, nod = 0f, nods = 0f, x = 10f, speed = 0f, last = 0f, before = 0f;
+        float[][] track = { new float[2000], new float[2000] };
+        float X(int i) => v.Axles[i / 2].TrackWidth * (i % 2 == 0 ? -0.5f : 0.5f);
+        float Z(int i) => v.Axles[i / 2].Z - along;
+        double depth = 0, jumps = 0;
+        int counted = 0;
+        for (int step = 0; step < 6400 && x < 56f; step++)
+        {
+            bool stands = step < 400;
+            for (int i = 0; i < 6; i++)
+            {
+                Wheel w = wheels[i];
+                float was = pushed[i], drop = height + v.Axles[i / 2].MountHeight + X(i) * lean + Z(i) * nod - tyre.Radius + w.Sink;
+                w.Grounded = drop < s.Travel;
+                pushed[i] = Math.Clamp(s.Travel - drop, 0f, s.Travel * 1.3f);
+                float moves = step == 0 ? 0f : (pushed[i] - was) / Dt, alone = moves + sank[i] / Dt;
+                spring[i] = w.Grounded ? SuspensionModel.Force(s, sprung, pushed[i], moves) : 0f;
+                still[i] = w.Grounded ? SuspensionModel.Force(s, sprung, pushed[i], alone) : 0f;
+                answer[i] = SuspensionModel.Answer(s, sprung, pushed[i], alone, Dt);
+                float at = (x + Z(i) + tyre.Radius + 0.15f) / Cell;
+                w.RutAhead = Mathx.Lerp(track[i % 2][(int)at], track[i % 2][(int)at + 1], at - (int)at);
+            }
+            for (int i = 0; i < 6; i++)
+            {
+                Wheel w = wheels[i];
+                w.Load = w.Grounded ? spring[i] : 0f;
+                float sink = w.Sink;
+                if (together && w.Grounded) SoilSinking.Step(tyre, w, Dt, still[i], answer[i]);
+                else TyreModel.StepSink(tyre, w, usual, Dt);
+                sank[i] = w.Sink - sink;
+                if (tow > 0f) speed = stands ? 0f : tow;
+                w.VelLong = speed;
+            }
+            if (tow > 0f) FreeWheels.Step(tyre, wheels, 0f, Dt, v.Powertrain.Substeps);
+            else engine.Step(wheels, stands ? new DriverInput { Handbrake = true } : new DriverInput { Drive = Mathx.Clamp((4.5f - speed) * 0.9f, speed > 1.5f ? -0.6f : 0f, 1f), AllWheelDrive = true }, speed, Dt);
+            float up = 0f, turns = 0f, dips = 0f, push = 0f;
+            for (int i = 0; i < 6; i++)
+            {
+                Wheel w = wheels[i];
+                up += w.Load;
+                turns += w.Load * X(i);
+                dips += w.Load * Z(i);
+                push += w.ForceLong;
+            }
+            rise += (up / mass - Mathx.Gravity) * Dt;
+            rolls += turns / overRoll * Dt;
+            nods += dips / overNod * Dt;
+            height += rise * Dt;
+            lean += rolls * Dt;
+            nod += nods * Dt;
+            if (!(tow > 0f)) speed += push / mass * Dt;
+            x += speed * Dt;
+            for (int i = 0; i < 6; i++)
+            {
+                if (!wheels[i].Grounded || wheels[i].Sink < 0.002f) continue;
+                float r = tyre.Radius, sink = wheels[i].Sink, half = MathF.Sqrt(2f * r * sink - sink * sink), hub = x + Z(i);
+                for (int k = (int)((hub - half) / Cell) + 1; k * Cell < hub + half; k++)
+                {
+                    float off = k * Cell - hub;
+                    track[i % 2][k] = MathF.Max(track[i % 2][k], sink - (r - MathF.Sqrt(r * r - off * off)));
+                }
+            }
+            float jump = (up - 2f * last + before) * 0.25f;
+            (before, last) = (last, up);
+            if (stands) continue;
+            counted++;
+            jumps += jump * jump;
+            depth += wheels.Average(w => w.Sink);
+        }
+        return new Trip { Sink = (float)(depth / counted), Jumps = (float)Math.Sqrt(jumps / counted), Far = x - 10f };
+    }
+
+    public static void Run(Action<string, bool, string> check)
+    {
+        (string Name, Soil Soil, Surface On)[] all = { ("sand", Soil.Sand, On.Sand), ("wet earth", Soil.SandyLoam, On.WetEarth), ("mud", Soil.LeanClay, On.Mud), ("deep mud", Soil.HeavyClay, On.DeepMud) };
+        float[] wides = { 1f, 1.1f, 1.25f, 1.5f, 2f }, highs = { 0.9f, 1f, 1.07f, 1.2f }, bars = { 1f, 1.4f, 2.4f, 3.2f };
+
+        // The bed alone. Published pressures under a tyre all fall with its width and with its diameter.
+        int wrong = 0, asked = 0;
+        float Bed(Soil soil, float high, float wide, float bar, float load)
+        {
+            TyreConfig t = VehicleTests.Heavy.Tyre.Copy();
+            (t.Radius, t.Width, t.Pressure) = (t.Radius * high, t.Width * wide, bar);
+            return new SoilBed(soil, t).Sink(load, 0f);
+        }
+        foreach (var (_, soil, _) in all)
+            foreach (float bar in bars)
+                for (float load = 5000f; load < 40000f; load += 5000f)
+                {
+                    float[] w = wides.Select(b => Bed(soil, 1f, b, bar, load)).ToArray(), h = highs.Select(r => Bed(soil, r, 1f, bar, load)).ToArray();
+                    for (int i = 1; i < w.Length; i++, asked++) if (!(w[i] < w[i - 1] || w[i - 1] >= 0.6f)) wrong++;
+                    for (int i = 1; i < h.Length; i++, asked++) if (!(h[i] < h[i - 1] || h[i - 1] >= 0.6f)) wrong++;
+                }
+        check("a wider tyre and a higher one sink less in every soil, at every load and pressure", wrong == 0, $"{wrong} of {asked} the wrong way round");
+        check("395/85 R20 is higher and a little narrower than today's, and sinks a little less", Bed(Soil.HeavyClay, 1.0691f, 0.9716f, 1f, 20300f) < Bed(Soil.HeavyClay, 1f, 1f, 1f, 20300f),
+            $"{Bed(Soil.HeavyClay, 1f, 1f, 1f, 20300f) * 100f:0.0} and {Bed(Soil.HeavyClay, 1.0691f, 0.9716f, 1f, 20300f) * 100f:0.0} cm in deep mud at 1 bar");
+
+        // One step: the same rule as before when the spring does not answer, and an end that fits its own load when it does.
+        float apart = 0f, misses = 0f;
+        int loose = 0;
+        TyreConfig usual = VehicleTests.Heavy.Tyre.Copy();
+        usual.Pressure = 1f;
+        foreach (var (_, soil, on) in all)
+            foreach (float sink in new[] { 0f, 0.05f, 0.15f, 0.3f, 0.48f })
+                foreach (float rut in new[] { 0f, 0.1f, 0.3f })
+                    foreach (float speed in new[] { 0f, 1f, 8f })
+                        foreach (float load in new[] { 0f, 8000f, 20000f, 60000f })
+                        {
+                            Wheel Make() => new Wheel { Grounded = true, Surface = on, Soil = new SoilBed(soil, usual), Sink = sink, RutAhead = rut, VelLong = speed, SlipSpeed = 0.5f, Load = load };
+                            Wheel a = Make(), b = Make(), c = Make(), d = Make();
+                            TyreModel.StepSink(usual, a, 20000f, Dt);
+                            SoilSinking.Step(usual, b, Dt, load, 0f);
+                            apart = MathF.Max(apart, MathF.Abs(a.Sink - b.Sink));
+                            const float answers = 3e6f;
+                            SoilSinking.Step(usual, c, Dt, load, answers);
+                            d.Load = load - answers * (c.Sink - sink);
+                            TyreModel.StepSink(usual, d, 20000f, Dt);
+                            // One that sinks until nothing presses it stops there: without a load the rule knows no track, with the least one it follows it.
+                            if (MathF.Abs(d.Load) > 10f) misses = MathF.Max(misses, MathF.Abs(d.Sink - c.Sink));
+                            else loose++;
+                        }
+        check("sinking together with the spring is the same rule, and ends where its own load puts it", apart == 0f && misses < 1e-5f && loose < 200, $"without a spring {apart * 1e6f:0} µm apart, with one {misses * 1e6f:0.0} µm; {loose} of 720 end without a load");
+
+        // Pulled through its own tracks. Before, the damper answered a step late.
+        wrong = asked = 0;
+        float worst = 0f, late = 0f;
+        string told = "";
+        foreach (var (name, soil, on) in all)
+            foreach (float speed in new[] { 1f, 2.5f, 4.5f })
+                foreach (float load in new[] { 0f, 2905f, 4600f })
+                    foreach (float bar in new[] { 1f, 2.4f })
+                    {
+                        Trip Tyre(float high, float wide, float air, float on2) => Go(on, soil, high, wide, air, on2, speed, true);
+                        Trip today = Tyre(1f, 1f, bar, load);
+                        Trip[] less = { Tyre(1.0691f, 0.9716f, bar, load), Tyre(1f, 1.25f, bar, load) };
+                        foreach (Trip t in less.Append(today)) worst = MathF.Max(worst, t.Jumps);
+                        bool right = less.All(t => t.Sink <= today.Sink + 1e-4f) && Tyre(1f, 1f, bar, load + 1000f).Sink >= today.Sink - 1e-4f && (bar > 1f || Tyre(1f, 1f, 2.4f, load).Sink >= today.Sink - 1e-4f);
+                        asked++;
+                        if (!right) { wrong++; told += $"; {name} {speed} m/s {load} kg {bar} bar"; }
+                        late = MathF.Max(late, Go(on, soil, 1f, 1f, bar, load, speed, false).Jumps);
+                    }
+        check("pulled through its own tracks it sinks less with a wider or higher tyre, less load or less air", wrong == 0, $"{wrong} of {asked} the wrong way round{told}");
+        check("no wheel jumps with every step, as they did", worst < 500f && late > 10000f, $"the push of all wheels up to {worst / 1000f:0.00} kN to and fro, before {late / 1000f:0}");
+
+        // The drive that showed it: deep mud, 1 bar, 2.9 t of logs.
+        Trip Drives(float high, float wide, bool together) => Go(On.DeepMud, Soil.HeavyClay, high, wide, 1f, 2905f, 0f, together);
+        Trip was1 = Drives(1f, 1f, false), was2 = Drives(1.0691f, 0.9716f, false), now1 = Drives(1f, 1f, true), now2 = Drives(1.0691f, 0.9716f, true), wide = Drives(1f, 1.25f, true);
+        check("driving through deep mud the order is right as well, and was not", now2.Sink < now1.Sink && wide.Sink < now2.Sink && was2.Sink > was1.Sink && MathF.Min(now1.Far, now2.Far) > 45f,
+            $"today's {was1.Sink * 100f:0.0}, now {now1.Sink * 100f:0.0} cm; 395/85 {was2.Sink * 100f:0.0}, now {now2.Sink * 100f:0.0}; a quarter wider {wide.Sink * 100f:0.0}");
+    }
+}
