@@ -175,6 +175,7 @@ namespace Offroad
             if (stuck != null) stuck.Tell += Tell;
             _mapPage.Back += map.Toggle;
             _mapPage.Drive += () => { _back = Shown.Driving; map.Toggle(); };
+            _mapPage.Tell += Tell;
             _setupPage.Back += setup.Toggle;
             _receiptPage.DriveOn += DriveOn;
             _receiptPage.NextJob += () => { DriveOn(); map.OpenJobs(); };
