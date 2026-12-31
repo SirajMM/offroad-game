@@ -22,15 +22,17 @@ Depth in cm under the usual 20.3 kN, worked out by the headless tests:
 
 | Ground | Soil | Today, 2.4 bar | 3.2 bar | 2.4 | 1.6 | 1.0 | Stiff wheel, published formula |
 |---|---|---|---|---|---|---|---|
-| Sand | Dry sand | 14.8 | 9.7 | 9.3 | 8.8 | 8.4 | 15.6 |
-| Wet earth, grass | Sandy loam | 3.4 | 2.8 | 2.6 | 2.4 | 2.2 | 7.5 |
-| Mud | Lean clay | 16.0 | 18.0 | 16.3 | 14.3 | 12.5 | 35.6 |
-| Deep mud | Heavy clay | 34.2 | 21.4 | 19.4 | 17.0 | 14.8 | 43.9 |
+| Sand | Dry sand | 14.8 | 13.8 | 13.3 | 12.7 | 12.1 | 15.6 |
+| Wet earth, grass | Sandy loam | 3.4 | 5.3 | 4.9 | 4.5 | 4.0 | 7.5 |
+| Mud | Lean clay | 16.0 | 33.8 | 33.1 | 32.1 | 30.9 | 35.6 |
+| Deep mud | Heavy clay | 34.2 | 41.6 | 40.7 | 39.4 | 37.9 | 43.9 |
 
-- In deep mud, sand and wet earth the wheels sink less than today, in mud about as much. Today's depths were set to match a stiff wheel; a real tyre flattens.
+Since the [printed footprint](#changed-on-31-december-the-printed-footprint) of 31 December. What was driven before that, further down, was driven with a tyre that lay flat over too long a piece.
+
+- In sand the wheels sink about as today, in wet earth, mud and deep mud deeper.
 - With so much air that the tyre cannot give way it comes within 2 % of the stiff wheel, which the [reference list](../reference-data.md#soil) works out in another way. That is the check of the formula.
-- Three wheels in one track of sand: 9.3, 11.0, 12.2 cm.
-- Push against a wheel in a fresh track, share of its load at 2.4 bar: sand 0.10, wet earth 0.04, mud 0.26, deep mud 0.31. Rolling resistance comes on top.
+- Three wheels in one track of sand: 13.3, 15.8, 17.5 cm.
+- Push against a wheel in a fresh track, share of its load at 2.4 bar: sand 0.21, wet earth 0.11, mud 0.54, deep mud 0.71. Rolling resistance comes on top. Published are 0.2 to 0.4 in sand and 0.04 to 0.08 in earth.
 
 ## Where the values come from
 
@@ -152,6 +154,49 @@ In the game too it stayed at five places in fresh mud, empty and loaded, before 
 backed out to 41.5. Now it ends at 48.9, and behind the truck lies fresh mud. **So the check passed by luck,** and what stands above, "lets it out again with all wheels", is only true in a track. Today's sinking lets the truck out of fresh mud too, 14 to 15 m.
 
 Nothing was turned and the check was left as it is, so it fails. **For the owner:** shall a truck that has dug itself into fresh deep mud get out backwards by itself, or is that what the winch is for? The winch gets it out (z 57 to 94).
+
+### Changed on 31 December: the printed footprint
+
+How much of a tyre lies flat now follows from [172 printed footprints](bending-tyres.md#in-the-soils-on-trial) instead of its round shape. It is a commit of its own and can be taken back alone. No value was turned.
+
+| Depth, cm, 20.3 kN, today's tyre / 395/85 R20 | Air | Before | Now |
+|---|---|---|---|
+| Sand | 3.2 / 2.4 / 1.0 bar | 9.7 / 9.6, 9.3 / 9.2, 8.4 / 8.4 | 13.8 / 13.7, 13.3 / 13.2, 12.1 / 12.0 |
+| Wet earth | the same | 2.8 / 2.8, 2.6 / 2.6, 2.2 / 2.2 | 5.3 / 5.3, 4.9 / 4.9, 4.0 / 4.0 |
+| Mud | the same | 18.0 / 17.6, 16.3 / 15.9, 12.5 / 12.2 | 33.8 / 32.5, 33.1 / 31.9, 30.9 / 29.8 |
+| Deep mud | the same | 21.4 / 20.7, 19.4 / 18.8, 14.8 / 14.3 | 41.6 / 39.1, 40.7 / 38.4, 37.9 / 36.0 |
+
+Grip of a wheel that has not reached the firm ground stays the same within 0.01: sand 0.56, wet earth 0.57, both clays 0.28. The depths are those of the soil alone. Our mud ends at 35 cm at 3.2 bar, 31 at 2.4 and 23 at 1 bar, so with less air the wheels now stand on the firm ground, 0.57.
+
+Driven in the game, on a computer, 2.9 t of logs, the same driver with low range and lock (`part-roads-soils`):
+
+| Way, today's tyre / 395/85 R20 | Air | Time, s, before | Now | Mean depth, cm, before | Now |
+|---|---|---|---|---|---|
+| Mud, 58 m | 3.2 bar | 12.7 / 12.7 | 13.4 / 13.4 | 21.9 / 21.7 | 34.1 / 34.2 |
+| | 2.4 bar | 12.6 / 12.6 | 13.1 / 13.1 | 19.8 / 19.7 | 29.9 / 30.0 |
+| | 1.0 bar | 12.3 / 12.3 | 12.7 / 12.7 | 15.2 / 15.1 | 22.4 / 22.4 |
+| Deep mud, 60 m | 3.2 bar | 13.9 / 13.9 | **37.1 / 35.5** | 26.2 / 25.5 | 42.9 / 45.7 |
+| | 2.4 bar | 13.8 / 13.7 | **37.2 / 35.5** | 23.8 / 23.2 | 42.9 / 45.5 |
+| | 1.0 bar | 13.4 / 13.4 | **37.2 / 35.3** | 18.2 / 17.7 | 42.8 / 43.7 |
+| Forest Track, 366 m | 3.2 bar | 106 / 107 | 133 / 124 | 4.8 / 4.8 | 8.3 / 8.5 |
+| | 2.4 bar | 106 / 106 | 131 / 129 | 4.4 / 4.4 | 7.8 / 9.3 |
+| | 1.0 bar | 105 / 105 | 127 / 130 | 3.5 / 3.5 | 9.8 / 11.3 |
+| Sand Pit Climb, 320 m | 3.2 bar | 183 / 165 | 222 / 192 | 9.5 / 9.5 | 13.5 / 13.6 |
+| | 2.4 bar | 181 / 167 | 218 / 186 | 9.1 / 9.1 | 13.0 / 13.0 |
+| | 1.0 bar | 179 / 162 | 197 / 179 | 8.3 / 8.3 | 11.8 / 11.8 |
+
+- **The truck still gets through everywhere,** in deep mud nearly three times as slowly.
+- **Letting air out, 1 bar instead of 3.2:** the climb out of the sand pit takes 11 % less time (before 2 %). In wet earth the truck gets 17 % further in 9 s at the same throttle (before 4 %; test `soil`). Over the whole Forest Track, with its mud holes, it saves
+  4 % with today's tyres and costs 5 % with 395/85. Mud 5 % less time. **In deep mud it brings nothing:** the wheels stand on the firm ground at every pressure. That is what comes out of the measured footprint and the published clays. It was not made to look better.
+- **The order holds** wherever the soil decides: on paper in 784 pairs, pulled through its own tracks in the 38 of 72 cases in which today's tyre does not dig down to the firm ground, and driving off in sand, wet earth and mud. Down there it cannot hold: that ground
+  lies at 0.8 of the radius, 47 cm for the higher tyre and 44 for today's.
+- **Driving off out of deep mud from a standstill without the lock** does not work any more, not even at 1 bar (worked out without the game). It did at 1 bar.
+- **The push against a wheel in earth is now above the published range,** 0.11 against 0.04 to 0.08; it was at its lower end. In sand it is inside now and was not. In deep mud 0.71 of the load is more than any figure we have.
+- The test `soil-drive,winch` fails in the same one check as before, by the same figure (z 56.9).
+
+**For the owner:** is mud in which air hardly matters what the game wants? Two honest ways are open, both without turning the tyre: a firmer published clay for our mud, since which soil our mud is was judgement all along, or keeping it as it is and
+leaving deep mud to lock and winch.
+
 ## Open
 
 - **Deep mud** holds the truck now, in fresh mud backwards as well. The owner's word is asked for.

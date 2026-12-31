@@ -182,7 +182,8 @@ internal static class SoilDriveTests
         check("pulled through its own tracks it sinks less with a wider or higher tyre, less load or less air", wrong == 0, $"{wrong} of {asked} the wrong way round{told}; {dug} dug down to the firm ground");
         check("no wheel jumps with every step, as they did", worst < 500f && late > 10000f, $"the push of all wheels up to {worst / 1000f:0.00} kN to and fro, before {late / 1000f:0}");
 
-        // Driving, 1 bar and 2.9 t of logs. The drive that showed the wrong order was the one in deep mud; with the printed footprint nobody gets through there any more: docs/plans/bending-tyres.md.
+        // Driving off from where it stands, 1 bar and 2.9 t of logs, without the lock. The drive that showed the wrong order was the one in deep mud; with the printed footprint the truck does not get away there any
+        // more. In the game, where it arrives rolling and has low range and the lock, it does: docs/plans/soil-pressure.md.
         bool order = true;
         told = "";
         foreach (var (name, soil, on) in all)
@@ -193,6 +194,6 @@ internal static class SoilDriveTests
             else order &= soil == Soil.HeavyClay;
             told += $"{name} {a.Sink * 100f:0.0}, {b.Sink * 100f:0.0} and {c.Sink * 100f:0.0} cm{(through ? "" : $", stuck after {a.Far:0.0} and {b.Far:0.0} m")}; ";
         }
-        check("driving at 1 bar the order is right wherever the truck gets through; in deep mud it does not", order, "today's, 395/85 and a quarter wider: " + told);
+        check("driving off at 1 bar the order is right wherever the truck gets away; in deep mud, without the lock, it does not", order, "today's, 395/85 and a quarter wider: " + told);
     }
 }

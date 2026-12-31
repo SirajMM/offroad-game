@@ -59,7 +59,7 @@ One step of 10 ms, for each wheel:
 - The land is felt as it is drawn, at points 1 m apart. `Land.Height` itself has hidden steps of up to 93 mm in the wheel tracks, where bumps are cut off at mud holes and lay-bys.
 - The wheel rolls with its full radius, although it is pressed in by about 3 cm.
 - Stones smaller than the distance between the points can be missed.
-- Low pressure still changes grip, rolling and sinking by the set shares of today (`Softness`). The footprint is worked out, but the soil does not ask for it before A14.
+- Low pressure still changes grip, rolling and sinking by the set shares of today (`Softness`). The measured soils on trial ask for the [printed footprint](bending-tyres.md#in-the-soils-on-trial); the ground here does not.
 
 ## Cost
 
