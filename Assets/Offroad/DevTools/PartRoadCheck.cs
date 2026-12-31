@@ -174,6 +174,7 @@ namespace Offroad
         private static IEnumerator Take(PartRig with, RoadLine way, float from, Action<TruckController> built)
         {
             string key = string.Join("+", with.Parts);
+            foreach (KeyValuePair<string, TruckController> other in Trucks) if (other.Key != key) other.Value.gameObject.SetActive(false);
             if (!Trucks.TryGetValue(key, out TruckController truck))
             {
                 var shop = new Workshop(_track.parts.Copy(), _track.vehicle.Copy(), true);
@@ -202,8 +203,7 @@ namespace Offroad
         /// <summary>Mud keeps ruts, so the next one would drive in those of the last. Every patch is laid anew in its place.</summary>
         private static IEnumerator Smooth()
         {
-            foreach (TruckController truck in Trucks.Values) truck.gameObject.SetActive(false); // the last one may stand in mud, and would press the first rut
-            yield return null;
+            foreach (TruckController truck in Trucks.Values) if (truck.gameObject.activeSelf) truck.MoveTo(new Vector3(-60f, 0.3f, -20f), 0f); // it may stand in mud, and would press the first rut
             foreach (MudField old in Object.FindObjectsByType<MudField>(FindObjectsSortMode.None))
             {
                 Vector3 size = old.GetComponent<BoxCollider>().size;
