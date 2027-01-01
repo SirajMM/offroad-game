@@ -136,6 +136,8 @@ namespace Offroad
         private static TruckController _scene;
         private static readonly Dictionary<string, TruckController> Trucks = new Dictionary<string, TruckController>();
         private static StringBuilder _rows;
+        // Where the driver changed gear. It does so at a speed, and in a soft place a hair decides whether that is one metre earlier, before the deep mud, and then it takes 18 s longer. Whether the TRUCK is as before is asked with the same gears.
+        private static readonly List<(float At, int Steps, GearMode Gear)> Gears = new List<(float, int, GearMode)>(); // so many steps after it came there
         private static readonly List<GameObject> Ruts = new List<GameObject>();
 
         public static IEnumerator Run(DriveCheck check, string folder, string which)
@@ -175,7 +177,7 @@ namespace Offroad
                 foreach (PartRig with in tries.Where(t => way.Soft || !t.Soils).Append(null))
                 {
                     RoadRide drive = default;
-                    yield return Over(way, with ?? tries[0], d => drive = d);
+                    yield return Over(way, with ?? tries[0], d => drive = d, with == null ? GearsOf.Repeat : with == tries[0] ? GearsOf.Keep : GearsOf.Own);
                     if (with == tries[0]) first = drive;
                     if (with == null) { again = drive; break; }
                     Write(way, with.Name, drive);
@@ -306,7 +308,9 @@ namespace Offroad
             Physics.SyncTransforms();
         }
 
-        private static IEnumerator Over(RoadLine way, PartRig with, Action<RoadRide> found)
+        private enum GearsOf { Own, Keep, Repeat }
+
+        private static IEnumerator Over(RoadLine way, PartRig with, Action<RoadRide> found, GearsOf gears = GearsOf.Own)
         {
             yield return Smooth();
             TruckController truck = null;
@@ -322,6 +326,8 @@ namespace Offroad
             // The driver of the routes in DriveCheck, for everybody: aims ahead, slower in bends, all-wheel drive, and low range with the lock as soon as the truck falls behind.
             float along = 6f, stuck = 0f, travel = 0f, tread = 0f, ground = 0f, lately = 0f, latelyAt = 6f;
             var gear = GearMode.Auto;
+            if (gears == GearsOf.Keep) Gears.Clear();
+            int next = 0, steps = 0;
             var drive = new RoadRide { Slowest = 99f };
             StepTrace trace = _steps != null ? new StepTrace() : null;
             float spins = 0f, load = 0f, sunk = 0f;
@@ -337,11 +343,15 @@ namespace Offroad
                     if (d < nearest) { nearest = d; best = a; }
                 }
                 stuck = best > along + 0.01f ? 0f : stuck + Dt;
+                steps = best > along ? 0 : steps + 1;
                 along = Mathf.Max(along, best);
                 Vector3 to = way.At(along + 5.5f + truck.Speed * 0.7f), rear = t.TransformPoint(0f, 0f, -1.95f), aim = t.InverseTransformDirection(new Vector3(to.x - rear.x, 0f, to.z - rear.z));
                 float angle = Mathf.Atan2(aim.x, aim.z), wanted = Mathf.Atan(2f * 4.65f * Mathf.Sin(angle) / new Vector2(aim.x, aim.z).magnitude) * Mathf.Rad2Deg;
                 float speed = Mathf.Lerp(way.Pace, 2f, Mathf.Abs(wanted) / 25f), gap = speed - truck.Speed;
-                gear = gear == GearMode.Auto && gap > speed * 0.7f && drive.Time > 4f ? GearMode.Low : gear == GearMode.Low && truck.Speed > 1.2f && travel > 6f ? GearMode.Auto : gear;
+                GearMode was = gear;
+                if (gears == GearsOf.Repeat) { if (next < Gears.Count && (along > Gears[next].At || along == Gears[next].At && steps >= Gears[next].Steps)) gear = Gears[next++].Gear; }
+                else gear = gear == GearMode.Auto && gap > speed * 0.7f && drive.Time > 4f ? GearMode.Low : gear == GearMode.Low && truck.Speed > 1.2f && travel > 6f ? GearMode.Auto : gear;
+                if (gears == GearsOf.Keep && gear != was) Gears.Add((along, steps, gear));
                 travel = gear == GearMode.Low ? travel + Dt : 0f;
                 truck.SteerInput = Mathf.Clamp(wanted / 29f, -1f, 1f);
                 truck.Input = new DriverInput { Drive = Mathf.Clamp(gap * 0.9f, truck.Speed > 1.5f ? -0.6f : 0f, 1f), AllWheelDrive = !with.Rear, DiffLock = gear == GearMode.Low && !with.NoLock, Mode = gear };

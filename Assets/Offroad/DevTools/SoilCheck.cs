@@ -21,6 +21,8 @@ namespace Offroad
             Route Of(string id) => System.Array.Find(land.Routes, r => r.Id == id);
             var clock = truck.gameObject.AddComponent<StepStart>();
             truck.gameObject.AddComponent<StepEnd>().start = clock;
+            int counted = clock.Counts(1000);
+            check.Report("the count of garbage sees what a step makes, and not what other threads make", counted == 2, $"{counted} objects, 2 made in two steps and 1000 beside each");
             Time.timeScale = 5f;
             RouteRuts ruts = RouteRuts.Add(new GameObject("Ruts"), truck);
             var drive = new RutCheck.Trip();
