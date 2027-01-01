@@ -52,7 +52,7 @@ namespace Offroad
             public string Text => $"{Clock:0} s, folded up to {Fold:0} degrees, trailer leaning up to {Lean:0} and climbing up to {Nose:0}, its wheels up to {Beside:0.0} m beside the road, those of the truck {Truck:0.0} m, {Slow:0} s slower than walking{(Strain > 0f ? $", cargo strained up to {Strain:0.00} {Worst}" : "")}";
         }
 
-        /// <param name="what">Nothing for all of it; else "room", "roads", "jobs", "sand", "tremble", "tremblewhy", "trembletruck", "road1" to "road4" or "job1" to "job8", several with a plus.</param>
+        /// <param name="what">Nothing for all of it; else "room", "roads", "jobs", "sand", "tremble", "tremblewhy", "trembletruck", "wheels", "road1" to "road4" or "job1" to "job8", several with a plus.</param>
         public static IEnumerator Run(DriveCheck check, string what)
         {
             _check = check;
@@ -77,6 +77,7 @@ namespace Offroad
             if (parts.Contains("sand")) yield return Sand();
             if (parts.Contains("tremble") || parts.Contains("tremblewhy")) yield return Tremble(parts.Contains("tremblewhy"));
             if (parts.Contains("trembletruck")) yield return TrembleOfTruck();
+            if (parts.Contains("wheels")) yield return WheelsInTracks();
             for (int i = 0; i < _run.jobs.All.Length; i++)
                 if (parts.Contains("jobs") || parts.Contains("job" + (i + 1))) yield return Whole(i);
             Time.timeScale = 1f;

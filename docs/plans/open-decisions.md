@@ -358,3 +358,8 @@ tread. Theirs is a larger tyre, so its figures cannot be taken over as they are.
 
 On trial, Settings, SOUND, "Recovery": cable, brake of the drum, logs, play, springs. All loudnesses and pitches are judgement, and nobody has listened. *Leave it off,* *on together with the new looks of the first delivery,* or *other voices, from recordings*. **Recommended:** listen to a winch recovery and to logs over ruts on a
 phone, with its loudspeaker and with headphones, set the loudness by ear, then the second. [What follows what](sound-and-environment.md#recovering-and-carrying).
+
+### 110. The trailer follows the truck's trials
+
+On trial, no switch of its own: with the new tyres or measured soils under the truck, the trailer has them too. Measured in the game: behind the truck, in its track, a full trailer then holds back **half as much** in mud, 6 instead of 12 kN, and in deep mud 8 instead of 21, but there the truck itself sticks. Where its wheels tread untouched ground it holds back much harder. So staying in the track counts more.
+*Keep it joined,* or *a switch of its own*. **Recommended:** joined; a truck and a trailer that stand in different mud cannot be explained to a player. Drive the jobs first. [Figures](../results/2027-01-01-computer-trailer-wheels.md).

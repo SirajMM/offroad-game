@@ -66,6 +66,7 @@ namespace Offroad
                 spec.Tyre.Pressure = truck.tyre.Pressure;
                 GripByLoad.Choose(spec.Tyre);
                 Trailer = TrailerBuilder.Build(spec, look, truck.defaultSurface);
+                Trailer.Match(truck);
                 Trailer.CameOff += Lost;
                 if (NewInterface.CanChange) Trailer.LetWinch(); // docs/plans/winch-moving.md
                 PutBack();
@@ -169,11 +170,7 @@ namespace Offroad
 
         private void LateUpdate()
         {
-            if (Trailer != null)
-            {
-                Trailer.Ruts = truck.Ruts; // the player can switch them at any time
-                Trailer.spec.Tyre.Pressure = truck.tyre.Pressure; // and let air out in the setup
-            }
+            if (Trailer != null) Trailer.Match(truck);
             if (Time.unscaledTime < _settles) return;
             _settles = float.MaxValue;
             Settled?.Invoke();

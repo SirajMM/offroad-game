@@ -714,3 +714,17 @@ It reads `Land` and the trees that are drawn, writes nothing of the simulation, 
 | The truck meanwhile | Nothing to do | Nothing to do | Must not fall, be driven or be saved half set down |
 
 **Chosen: the first.** It is a calculation that ends within one call, so nothing else has to know of it. The last step is always exact, to the limits of before, and a place is refused only when the small steps find no balance there either. Today's wheels keep their small steps, because their places must not change by a bit.
+
+## 67. The trailer's wheels are the truck's, with a rocker between them
+
+**1 January 2027,** on trial. [Plan](plans/trailer-wheels.md), [figures](results/2027-01-01-computer-trailer-wheels.md).
+
+| | The truck's laws, a rocker of our own | Unity's `WheelCollider` | The wheels as bodies with joints |
+|---|---|---|---|
+| Soil and tyre as under the truck | Yes, the same code | No soil, one ray | The tyre yes, the springs no |
+| Load shared through the rocker | To the newton, without a damper between the wheels | Not there | Four bodies more, with joints that give way a little |
+| Steps of 10 ms | Calm in the slice without Unity | | Stiff springs need more of them |
+
+**Chosen: the first.** No new package, no new technology. Load and sinking are solved together, because one after the other they tremble in clay.
+
+For the body two ways were compared. Making the spring forces larger, as the truck does, and adding at the hook what is then missing, is calm. Giving the body the weight of its wheels by its motion one step ago needs nothing at the hook, but the empty trailer rocked on hard ground.

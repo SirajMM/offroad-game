@@ -13,6 +13,7 @@ namespace Offroad
         private static TruckController _truck;
         private static TrailerController _trailer;
         private static float _widestGap, _mostTilt;
+        private static uint _way; // where it was and what its wheels carried in every step, to the bit
 
         public static IEnumerator Run(DriveCheck check)
         {
@@ -20,8 +21,10 @@ namespace Offroad
             UnityEngine.Object.FindFirstObjectByType<TruckInput>().enabled = false;
             var look = UnityEngine.Object.FindFirstObjectByType<TestTrack>().look;
             Time.timeScale = 5f;
+            _way = 2166136261;
             _truck.GetComponent<TruckSetup>().SetLogs(0);
             _trailer = TrailerBuilder.Build(TrailerSpec.Cargo(_truck.tyre), look, _truck.defaultSurface);
+            _trailer.Match(_truck); // with "giving-" or "soil-" before the name its wheels follow
             Transform t = _truck.transform, r = _trailer.transform;
             TrailerSpec spec = _trailer.spec;
 
@@ -132,6 +135,7 @@ namespace Offroad
             float was = t.position.z;
             yield return Drive(new DriverInput { Drive = 1f }, 0f, 5f);
             check.Report("stays where it is set down", !_trailer.Coupled && Vector3.Distance(left, r.position) < 0.03f && t.position.z > was + 5f && Tilt(r) < 6f, $"trailer moved {Vector3.Distance(left, r.position) * 1000f:0} mm, truck {t.position.z - was:0} m, tilt {Tilt(r):0.0}");
+            Debug.Log($"DRIVECHECK the way of the trailer to the bit: {_way:x8}"); // the same before and after a change that must not change it
             Time.timeScale = 1f;
         }
 
@@ -175,7 +179,15 @@ namespace Offroad
                 if (_trailer == null) continue;
                 if (_trailer.Locked) _widestGap = Mathf.Max(_widestGap, _trailer.Gap);
                 _mostTilt = Mathf.Max(_mostTilt, Tilt(_trailer.transform));
+                Count(_trailer.Body.position);
+                Count(_trailer.Body.linearVelocity);
+                foreach (Wheel w in _trailer.Wheels) Count(new Vector3(w.Load, w.Sink, w.AngularSpeed));
             }
+        }
+
+        private static void Count(Vector3 v)
+        {
+            for (int i = 0; i < 3; i++) _way = (_way ^ (uint)BitConverter.SingleToInt32Bits(v[i])) * 16777619;
         }
 
         private static int Down() { int down = 0; foreach (Wheel w in _trailer.Wheels) if (w.Grounded) down++; return down; }

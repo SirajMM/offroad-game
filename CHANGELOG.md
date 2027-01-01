@@ -4,6 +4,8 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **The trailer stands in the same mud as the truck, on trial and switched off:** with measured soils or the new tyres under the truck, the trailer's wheels now sink, roll and give way by the same laws. Behind the truck, in its track, a full trailer holds back half as much in mud as before; where its wheels tread untouched ground, much more. Today's trailer
+  is the same to the bit. Run in Unity on a computer, not on a phone. [Figures](docs/results/2027-01-01-computer-trailer-wheels.md), [how](docs/plans/trailer-wheels.md), [question](docs/plans/open-decisions.md#110-the-trailer-follows-the-trucks-trials).
 - **Recovering and carrying logs can be heard, on trial and switched off:** Settings, SOUND, "Recovery". The cable strikes when it comes tight and falls when it goes loose, the brake of the drum rubs when the truck is let down on it, logs knock against their stakes and creak, the play of the
   drivetrain is taken up when the load comes back, joined axles click, loaded springs rub. Everything follows the simulation; how loud and how high is judgement, and nobody has listened yet. Off, the sound is the same to the bit.
   [What follows what](docs/plans/sound-and-environment.md#recovering-and-carrying), [question](docs/plans/open-decisions.md#90-the-sound-of-recovery).
