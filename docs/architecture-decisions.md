@@ -686,3 +686,15 @@ It reads `Land` and the trees that are drawn, writes nothing of the simulation, 
 **A choice of its own, `BendingTyres`,** not a part of the new tyres: whoever compares those now has to find them as they were, to the bit, and each thing that is new can be judged by itself. It does nothing without them: today's wheel does not stand on its tread but under its middle, and does not know how far it is pressed in.
 
 **Rolling loss by load and the root of the pressure,** not by how far the tyre is pressed in: two measured truck tyres say so, and the rule of the first plan was up to 97 % off.
+
+## 66. Setting the truck down learns from its last steps
+
+**1 January 2027,** on trial, only for tyres that give way. [Figures](results/2027-01-01-computer-quick-rest.md).
+
+| | Steps that learn, wheels rough at first | Small steps, as before | Spread over several pictures |
+|---|---|---|---|
+| Rear pair, average, in the editor | 12 ms | 76 ms | As before, but shared out |
+| Where it stands | Within the same limits, mostly the same place | | The same |
+| The truck meanwhile | Nothing to do | Nothing to do | Must not fall, be driven or be saved half set down |
+
+**Chosen: the first.** It is a calculation that ends within one call, so nothing else has to know of it. The last step is always exact, to the limits of before, and a place is refused only when the small steps find no balance there either. Today's wheels keep their small steps, because their places must not change by a bit.
