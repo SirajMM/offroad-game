@@ -244,8 +244,8 @@ namespace Offroad
             Vector3 at = loadPosition;
             if (Loose != null) at += new Vector3(Loose.X, 0f, Loose.Z);
             _body.centerOfMass = (centreOfMass * _kerbMass - TankPlace * _fuelGone + at * load) / _body.mass;
-            if (_given != null) _body.centerOfMass = WithoutWheels(_body.centerOfMass);
-            _body.ResetInertiaTensor();
+            if (_given != null) Weigh(_body.centerOfMass);
+            else _body.ResetInertiaTensor();
         }
 
         /// <summary>From now on the load slides like this one, or with null not at all.</summary>
@@ -330,7 +330,7 @@ namespace Offroad
             {
                 for (int i = 0; i < _wheels.Length; i++) _wheels[i].Stretch = (stretch[i * 3], stretch[i * 3 + 1], stretch[i * 3 + 2]);
                 if (_given != null) Rest(); // the stretched tread carries along the springs too
-                (Vector3 push, Vector3 turn) = Unrest(InFull(pull), at);
+                (Vector3 push, Vector3 turn) = Unrest(pull, at);
                 if (Mathf.Max(push.magnitude, turn.magnitude) < most) return Blocked();
                 // Hung up on a rock: what the rock carries is not known, but nothing has changed if every wheel carries what it did.
                 bool same = load.Count == _wheels.Length && Mathf.Abs(mass - _body.mass) < 1f && Touches();
@@ -338,7 +338,7 @@ namespace Offroad
                 if (same) return Blocked();
             }
             StretchTyres(pull);
-            float jump = Jump(Unrest(InFull(pull), at));
+            float jump = Jump(Unrest(pull, at));
             return jump < most ? Blocked() : $"it would start with {jump:0.00} g";
         }
 
@@ -466,30 +466,13 @@ namespace Offroad
         {
             Vector3 centre = transform.TransformPoint(_body.centerOfMass);
             Vector3 force = Physics.gravity * _body.mass + pull + Towed.Force, torque = Vector3.Cross(at - centre, pull) + Vector3.Cross(Towed.At - centre, Towed.Force);
-            if (_beams != null)
-                for (int a = 0; a < _beams.Length; a++)
-                {
-                    force += OnBodyAtRest(a, out Vector3 turns);
-                    torque += turns;
-                }
+            if (_given != null) (force, torque) = GivingAtRest(pull, at);
             else for (int i = 0; i < _wheels.Length; i++)
             {
-                if (!_wheels[i].Grounded)
-                {
-                    if (_given == null) continue;
-                    force += SharedAtRest(i, Vector3.zero, Vector3.zero, out Vector3 hangs);
-                    torque += hangs;
-                    continue;
-                }
+                if (!_wheels[i].Grounded) continue;
                 WheelContact c = _contacts[i];
                 (float along, float side) = Standing(i);
                 Vector3 first = c.Normal * _wheels[i].Load + c.Forward * along, second = c.Right * side;
-                if (_given != null)
-                {
-                    force += SharedAtRest(i, first, second, out Vector3 turns);
-                    torque += turns;
-                    continue;
-                }
                 force += first + second;
                 torque += Vector3.Cross(c.Point - centre, first) + Vector3.Cross(c.Point + transform.up * rollAssist - centre, second);
             }
@@ -618,12 +601,14 @@ namespace Offroad
             {
                 FollowSprings();
                 for (int i = 0; i < _wheels.Length; i++) ProbeGiving(i, sprungMass, dt);
+                WeightFollows();
                 BarOfGiving(sprungMass);
             }
             else
             {
                 FollowSprings();
                 for (int a = 0; a < _beams.Length; a++) ProbeBeam(a, dt);
+                WeightFollows();
                 PressSprings(sprungMass);
             }
 
@@ -657,6 +642,7 @@ namespace Offroad
                 _body.AddForceAtPosition(c.Right * w.ForceLat, c.Point + transform.up * rollAssist);
             }
 
+            if (_given != null) GiveWeight();
             for (int i = 0; i < _wheels.Length; i++) LeaveRut(i);
 
             Vector3 v = _body.linearVelocity;

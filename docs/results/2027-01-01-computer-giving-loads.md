@@ -31,8 +31,8 @@ In deep mud single wheels left the ground and came down with up to 66 kN.
 
 - **The cure is no help out of deep mud, it is the opposite:** the jumping wheels stood too high and were held back too little. Where they jumped, the truck now stands up to 19 cm deeper and is held back by up to 0.23 of its weight more. In no drive is it held back less by more than 0.004.
 - **Where nothing jumped,** in 255 of the 288 drives, depth changes by at most 1.1 cm and holding back by at most 0.006.
-- **Wheels that move one by one are cured** (`GivingRocker.Sink`, as under the trailer). **On solid axles and with the rear pair nothing was changed,** although they have the same fault and the same cure works in the slice: their scripted drives are agreed to the bit
-  ([D57](../technical-debt.md)).
+- **Wheels that move one by one are cured** (`GivingRocker.Sink`, as under the trailer). On solid axles and with the rear pair nothing was changed that day, because their scripted drives are agreed to the bit. **Since 2 January 2027 they are cured the same way**
+  ([D57](../technical-debt.md)); the empty truck in the table above, 10 ms, jumped there as well, and with the cure stands as it does with steps of 1 ms (`GivingSinkTests`). Not yet run in the game.
 - **The scripted drive of these tyres gives another number,** in Unity: `c2e3bfcc` for `1794d1e9`. It goes through soft ground, where wheels are 20 cm deep. After 40 s it ends 13 cm from where it ended, after 107.6 instead of 107.3 m. Today's tyres, axles and rear pair: the same to the bit.
 
 ## The winch cable along the springs
@@ -47,9 +47,9 @@ down. How much less, or more, the ground carries, as a share of what the cable p
 | empty trailer, on its small wheel | 0.64 to 0.67 | 1.000 |
 | trailer with 4,536 kg | 0.83 | 1.000 |
 
-With the cable 30 degrees up, the first axle of the empty truck carries 26.4 instead of 32.6 kN; 30 degrees down, 75.3 instead of 69.5.
+With the cable 30 degrees up, the first axle of the empty truck carries 26.4 instead of 32.6 kN; 30 degrees down, 75.7 instead of 69.8.
 
-The cable between two that both move has to know that they give way more easily now. 66 pairs, up to 75 degrees up and down: its pull goes up and at once down again by at most 894 N, as before (886); if it did not know, by 1,545. The limit of the part `recover-trailer` is 1,500.
+The cable between two that both move has to know that they give way more easily now. 66 pairs, up to 75 degrees up and down: its pull goes up and at once down again by at most 889 N, as before (918); if it did not know, by 1,376. The limit of the part `recover-trailer` is 1,500.
 
 ## Two findings in the game, older than this change
 
@@ -71,7 +71,7 @@ How far the middle is off after 3 s, the trailer as high as the truck, 12 m high
 
 - **Cause:** a wheel keeps its speed along the springs as one number (`GivingWheel.Speed`). When the truck nods or leans, that direction turns, and so does the share of its whole speed that lies along it. That share is never added. The wheel lacks a push of 400 kg x speed x rate of turning. Worked out: at 30 km/h
   over a crest with 0.3 rad/s it is 1 kN for each wheel, where about 20 press on it; in a fall at 30 m/s it is far more. Driving straight or round a level bend it is nothing.
-- **It fails, and the limit stays.** Not cured here: it is in every wheel that gives way, so it changes each drive on these tyres, and axles and rear pair have to get it together with new agreed numbers ([D62](../technical-debt.md)). With it the scripted drive ends 2 cm from where it ends now, `fa018e6e` for
+- **It fails, and the limit stays.** [Cured on 2 January 2027](2027-01-02-computer-giving-turn.md), not here: it is in every wheel that gives way, so it changes each drive on these tyres, and axles and rear pair have to get it together with new agreed numbers ([D62](../technical-debt.md)). With it the scripted drive ends 2 cm from where it ends now, `fa018e6e` for
   `c2e3bfcc`.
 - **What the winch adds is not the cause,** but it is a part of what is left: 84 instead of 42 mm in the worst case with the term. That rest stays above 2 mm in any case. The slice has such a rest too, up to 6 cm (both on the local branch `trial/giving-fall`, never to be merged). **Assumed, not proven:** it comes from the body turning round its own middle and not round that of body and wheels together.
 
@@ -87,11 +87,13 @@ Full, let go on 20 degrees, the trailer moved by 3.4 cm in 4 s after it had stoo
 | empty, today's tyres | 0.00 mm/s | 17 mm | 0.17 |
 
 - **The brakes hold.** The check measures the middle of the axles on the body, which moves when it nods. In the same 4 s its rear wheel moved 2.4 mm over the ground.
-- **It nods longer because a tyre gives way under the spring and hardly damps:** of each nod the spring with its damper takes only a part. The same in a slice without Unity: 0.067 of critical full and 0.090 empty, the same with a tenth of the step, and 0.101 and 0.151 on tyres thirty times as stiff. So it is neither the step nor a mistake, and
+- **It nods longer because a tyre gives way under the spring and hardly damps:** of each nod the spring with its damper takes only a part. The same in a slice without Unity: 0.072 of critical full and 0.093 empty, the same with a tenth of the step, and 0.107 and 0.154 on tyres thirty times as stiff. So it is neither the step nor a mistake, and
   nothing is turned for it. The damping of the tyre, 3 kN s/m, is **judgement**.
 - **The check still fails** for the full trailer. Whether it should ask for the wheel instead of the body is for whoever owns the limit.
 - **A parked truck does not move:** 0.03 mm in 12 s on 20 degrees, uphill and downhill, gravel and rock.
 - The full trailer there hangs about 0.43 m over the ground at the small wheel, on today's tyres 0.38. From 0.4 on the game says it fell onto its tail.
+
+**Corrected on 2 January 2027:** the slice without Unity let the springs push along a line that did not go through the wheel when the body nodded. The figures of the slice on this page are those of the corrected one; nothing changed by more than a few per cent, except that the cable that does not know flutters by 1,376 and not 1,545 N.
 
 ## What was run in the game
 

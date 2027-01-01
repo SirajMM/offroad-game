@@ -103,9 +103,9 @@ namespace Offroad
             _body.mass = spec.KerbMass + Load;
             _body.centerOfMass = (Vector(spec.CentreOfMass) * spec.KerbMass + (at ?? Vector(spec.Load)) * Load) / _body.mass;
             _centre = _body.centerOfMass;
-            if (_given != null) _body.centerOfMass = WithoutWheels(_centre);
-            _jockey.Heavier = Heavier;
-            _body.ResetInertiaTensor();
+            if (_given != null) Weigh(_centre);
+            else _body.ResetInertiaTensor();
+            _jockey.Heavier = _given != null ? _weight.Heavier : 1f;
         }
 
         /// <summary>Stands it straight behind the truck, with this much room between ring and hook.</summary>

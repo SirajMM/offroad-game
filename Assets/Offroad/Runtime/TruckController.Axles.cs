@@ -103,6 +103,7 @@ namespace Offroad
         {
             SolidAxle beam = _beams[axle];
             (float along, float lean) = BodyOver(axle);
+            beam.Turn(WheelOnGround.Turned(_body, MiddleOf(axle), transform.up, dt));
             beam.Move(along, lean, MostCompression, dt);
             SetCompression(axle, beam.Compression, beam.Lean);
             for (int side = 0; side < 2; side++)
@@ -159,16 +160,15 @@ namespace Offroad
             float bar = beam.Drive(push, turn, ref _springForce[l], ref _springForce[r], SuspensionModel.DamperRate(suspension, sprungMass, beam.PressingAt(-AxleBeam.HalfSprings)),
                 SuspensionModel.DamperRate(suspension, sprungMass, beam.PressingAt(AxleBeam.HalfSprings)), stiff, AxleBeam.BarDamper(suspension, sprungMass, half), shared, transform.up.y, dt);
             float left = _springForce[l] - beam.StopLeft, right = _springForce[r] - beam.StopRight;
-            _body.AddForce(OnBody(axle, left + right, AxleBeam.HalfSprings * (right - left) + bar - beam.StopLean, out Vector3 torque));
-            _body.AddTorque(torque);
+            OnBody(axle, left + right, AxleBeam.HalfSprings * (right - left) + bar - beam.StopLean);
         }
 
         /// <summary>The same for an axle that stands still: its weight stays on the ground or hangs on the body, and nothing else is left over.</summary>
-        private Vector3 OnBodyAtRest(int axle, out Vector3 torque)
+        private void PushAtRest(int axle)
         {
             for (int i = axle * 2; i < axle * 2 + 2; i++) StandOnWheel(i);
             (float push, float turn) = OnBeam(axle, MiddleOf(axle));
-            return OnBody(axle, push - AxleBeam.Mass * Mathx.Gravity * transform.up.y, turn, out torque);
+            OnBody(axle, push - AxleBeam.Mass * Mathx.Gravity * transform.up.y, turn);
         }
 
         private Vector3 StandsAt(int i) => Carried(i, Bends ? Vector3.Dot(_second[i], _contacts[i].Right) : 0f);
@@ -189,26 +189,23 @@ namespace Offroad
 
         /// <summary>
         /// What comes to the body: through springs and bar what they take, pushes to the side at the height of the axle, and those along the truck at once, as
-        /// without a beam. Why it is made larger: <see cref="Shared"/>.
+        /// without a beam.
         /// </summary>
         /// <param name="push">What the springs give the body, N, and <paramref name="turn"/> how springs and bar turn it, N m.</param>
-        /// <param name="torque">Round the centre of mass, N m.</param>
-        private Vector3 OnBody(int axle, float push, float turn, out Vector3 torque)
+        private void OnBody(int axle, float push, float turn)
         {
-            Vector3 up = transform.up, ahead = transform.forward, right = transform.right, middle = MiddleOf(axle), centre = transform.TransformPoint(_body.centerOfMass);
-            float heavier = TyreGive.WithoutWheels(_body.mass, _wheels.Length);
-            Vector3 force = up * (push * heavier);
-            torque = (Vector3.Cross(middle - centre, up * push) + ahead * turn) * heavier;
+            Vector3 up = transform.up, ahead = transform.forward, right = transform.right, middle = MiddleOf(axle), centre = _body.worldCenterOfMass, force = up * push;
+            Vector3 torque = Vector3.Cross(middle - centre, force) + ahead * turn;
             for (int i = axle * 2; i < axle * 2 + 2; i++)
             {
-                Vector3 hub = HubAt(i, _compression[i]), at = _wheels[i].Grounded ? StandsAt(i) : hub, all = _first[i] + _second[i];
+                Vector3 at = _wheels[i].Grounded ? StandsAt(i) : HubAt(i, _compression[i]), all = _first[i] + _second[i];
                 Vector3 along = ahead * Vector3.Dot(all, ahead), side = right * Vector3.Dot(all, right);
                 force += along + side;
-                torque += Vector3.Cross(at - centre, along * heavier) + Vector3.Cross(hub - centre, along * (1f - heavier)) + Vector3.Cross(at + up * Vector3.Dot(middle - at, up) - centre, side);
+                torque += Vector3.Cross(at - centre, along) + Vector3.Cross(at + up * Vector3.Dot(middle - at, up) - centre, side);
                 // Against a stone the ground pushes ahead of the hub. The axle cannot turn round its own length; its rods hold it on the frame.
-                torque += Vector3.Cross(ahead * Vector3.Dot(at - middle, ahead), up * (Vector3.Dot(all, up) * heavier));
+                torque += Vector3.Cross(ahead * Vector3.Dot(at - middle, ahead), up * Vector3.Dot(all, up));
             }
-            return force;
+            _weight.Push(force, torque);
         }
 
         /// <summary>For tests: how often the two axles of a pair were asked in turns at most, and how far the last turn still moved them at most, m. A test puts it back.</summary>

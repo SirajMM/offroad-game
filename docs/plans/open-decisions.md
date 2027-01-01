@@ -364,10 +364,21 @@ phone, with its loudspeaker and with headphones, set the loudness by ear, then t
 On trial, no switch of its own: with the new tyres or measured soils under the truck, the trailer has them too. Measured in the game: behind the truck, in its track, a full trailer then holds back **half as much** in mud, 6 instead of 12 kN, and in deep mud 8 instead of 21, but there the truck itself sticks. Where its wheels tread untouched ground it holds back much harder. So staying in the track counts more.
 *Keep it joined,* or *a switch of its own*. **Recommended:** joined; a truck and a trailer that stand in different mud cannot be explained to a player. Drive the jobs first. [Figures](../results/2027-01-01-computer-trailer-wheels.md).
 
-### 111. New agreed numbers for the trial tyres on solid axles
+### 111. New agreed numbers for the trial tyres
 
-On trial, off: tyres that give way have two faults left. On solid axles and the rear pair the wheels jump in deep mud and stand too high ([D57](../technical-debt.md)), and no wheel hears that the truck nods or leans ([D62](../technical-debt.md)). Both cures change the scripted drives of these tyres, agreed as `1794d1e9`, `6bd57497` and `48bc89aa`; the first is no longer given by wheels one by one since D57 was cured there.
-*Cure both together and agree to new numbers once,* or *leave them and keep the numbers*. **Recommended:** the first, before anybody drives these tyres on a phone. Today's truck, `d65aef70`, is not touched. [Figures](../results/2027-01-01-computer-giving-loads.md).
+On trial, off: tyres that give way had four faults that change how the truck drives on them. All four are cured now: sinking one step late ([D57](../technical-debt.md)), wheels that did not hear that the truck nods or leans and one middle for two weights ([D62](../technical-debt.md)), and pulls from outside that nodded it too little ([D61](../technical-debt.md), not in these drives).
+So the scripted drives end elsewhere. Today's truck, `d65aef70`, is not touched.
+
+| Scripted drive, 40 s | Agreed | Proposed | Way | End, m |
+|---|---|---|---|---|
+| Wheels one by one, `giving-vehicle` | `1794d1e9`, 107.3 m | `ebc4ac59` | 107.6 m | -6.437 0.771 24.585 |
+| Solid axles, `axles-vehicle` | `6bd57497`, 107.4 m, -6.597 0.771 24.714 | still to run with D57 cured; before it `d59bf276` | 107.2 m | -6.564 0.771 24.658 |
+| Rear pair, `pair-vehicle` | `48bc89aa`, 107.6 m, -6.509 0.769 24.591 | still to run with D57 cured; before it `259a7ca9` | | -6.492 0.766 24.569 |
+
+The figures not yet final were run on `3ad2476`; the later changes to cable, hook and trailer should not move them, and the last run has to show it. What the wheels carry and how deep they stand at the end, for today's truck as well, is printed by these parts since 2 January 2027 and comes into this table with the last run.
+*Agree to the new numbers once, all three together,* or *go back to the agreed ones and keep the faults*. **Recommended:** the first, once the table is full and before anybody drives these tyres on a phone. Figures: [sinking](../results/2027-01-01-computer-giving-loads.md), [turning](../results/2027-01-02-computer-giving-turn.md),
+[the middle](../results/2027-01-02-computer-giving-body.md), [pulls](../results/2027-01-02-computer-giving-pulls.md).
+Once new numbers are agreed, the parts shall compare them: today they only print theirs, and nothing fails when one changes.
 
 ### 112. Saved games from other tyres
 
@@ -379,3 +390,9 @@ On trial, off. A game saved on today's tyres stands about 21 mm lower on tyres t
 
 The part `save-tyres` asks that a wheel stands within 1 cm of where it stood, and measures the **middle** of the wheel. Two figures speak against that. A truck that leans one degree more counts as 9.6 mm, though nothing moved on the ground. And when a whole truck swung up a slope by 15 mm, it saw 10.
 *Leave it,* or *measure the footprint*, where the line of the spring meets the ground, with the same 1 cm. **Recommended:** the second. It is stricter where wheels really move and silent where only the body leans. Nobody has to decide it for the cure. [Figures](../results/2027-01-02-computer-jockey-and-saves.md#4-it-leaned-round-its-middle-instead-of-the-ground).
+
+### 114. How hard the trailer's dampers are
+
+Parked on a slope of 20 degrees on the tyres on trial, the full trailer nods on for more than ten seconds: only 0.07 of critical damping full and 0.09 empty, worked out without Unity. That follows from its springs and dampers (0.30 and 0.45 of critical for a wheel that goes up and down), which are **judged, like its springs and brakes**; in our own documents there is no source for
+what a real trailer of that kind has, and none was looked for. Nothing was changed.
+*Leave them,* *look for a published figure first,* or *try harder ones by feel*. **Recommended:** the second; dampers change how the trailer behaves behind the truck on today's tyres too. [Figures](../results/2027-01-02-computer-giving-pulls.md#what-was-wrong-under-the-trailer).

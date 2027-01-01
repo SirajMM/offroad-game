@@ -126,18 +126,8 @@ namespace Offroad.Core
     public static class GivingHook
     {
         /// <param name="last">What came out a step ago, N; nothing when it was just hooked up.</param>
-        /// <param name="joint">What the joint gave in the last step, N, while (<paramref name="heavier"/> - 1) times <paramref name="last"/> was added.</param>
+        /// <param name="joint">What the joint gave in the last step, N, while what is missing for <paramref name="last"/> was added, <see cref="GivingBody.Pulls"/>: along the springs (<paramref name="heavier"/> - 1) times as much again.</param>
         /// <returns>What the joint gives once it has settled. Between two heavy ends that do not give way it is there after one step, and it never swings round it.</returns>
         public static float Carries(float last, float joint, float heavier) => last + (joint - last) / heavier;
-
-        /// <summary>What has to be added along the springs so that a pull from outside counts in full there, N. For a pull that is known in the step itself, such as that of a winch cable: nothing has to be guessed then.</summary>
-        /// <param name="along">The part of the pull along the springs, N.</param>
-        public static float Missing(float along, float heavier) => (heavier - 1f) * along;
-
-        /// <summary>How easily the end of a cable gives way with <see cref="Missing"/> added, 1/kg: more easily the steeper the cable pulls. <see cref="CableBetween.Step"/> has to know it.</summary>
-        /// <param name="gives">Of Unity's body alone, 1/kg.</param>
-        /// <param name="part">How much of the cable's direction lies along the springs, -1 to 1.</param>
-        /// <param name="lifted">Speed along the cable for each N s along the springs at the same point, 1/kg.</param>
-        public static float Gives(float gives, float part, float lifted, float heavier) => gives + Missing(part, heavier) * lifted;
     }
 }

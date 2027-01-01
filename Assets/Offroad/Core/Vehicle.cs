@@ -10,6 +10,12 @@ namespace Offroad.Core
         public float X, Y, Z;
 
         public Point3(float x, float y, float z) { X = x; Y = y; Z = z; }
+
+        public static Point3 operator +(Point3 a, Point3 b) => new Point3(a.X + b.X, a.Y + b.Y, a.Z + b.Z);
+        public static Point3 operator -(Point3 a, Point3 b) => new Point3(a.X - b.X, a.Y - b.Y, a.Z - b.Z);
+        public static Point3 operator *(Point3 a, float s) => new Point3(a.X * s, a.Y * s, a.Z * s);
+        public static float Dot(Point3 a, Point3 b) => a.X * b.X + a.Y * b.Y + a.Z * b.Z;
+        public static Point3 Cross(Point3 a, Point3 b) => new Point3(a.Y * b.Z - a.Z * b.Y, a.Z * b.X - a.X * b.Z, a.X * b.Y - a.Y * b.X);
     }
 
     /// <summary>

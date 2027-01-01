@@ -139,7 +139,10 @@ namespace Offroad
                 yield return Drive(0f, Lets * 0.01f);
                 bool hooked = !pulls || Hook();
                 Vector3 middle = MiddleWithWheels(), falls = Physics.gravity * (Lets * Time.fixedDeltaTime), part = Vector3.zero;
-                float steep = 0f;
+                float steep = 0f, pulled = 0f;
+                string way = ""; // where it goes wrong, if it does
+                bool ground = false;
+                TouchNote truckTouches = _body.gameObject.AddComponent<TouchNote>(), trailerTouches = Trailer.gameObject.AddComponent<TouchNote>();
                 Begin();
                 for (int i = 0; i < 300; i++)
                 {
@@ -147,24 +150,35 @@ namespace Offroad
                     falls += Physics.gravity * Time.fixedDeltaTime;
                     part += falls * Time.fixedDeltaTime;
                     if (_winch.Tension > 0f) steep = Mathf.Max(steep, Mathf.Abs(Vector3.Dot(_winch.Pull, _body.rotation * Vector3.up)) / 1000f);
+                    pulled += _winch.Tension * Time.fixedDeltaTime;
+                    foreach (Wheel w in _truck.Wheels) ground |= w.Grounded;
+                    foreach (Wheel w in Trailer.Wheels) ground |= w.Grounded;
+                    if (i % 25 != 24) continue;
+                    Vector3 off = (MiddleWithWheels() - middle - part) * 1000f, a = Quaternion.Inverse(_body.rotation) * _body.angularVelocity, b = Quaternion.Inverse(Trailer.Body.rotation) * Trailer.Body.angularVelocity;
+                    way += $" {(i + 1) * 0.01f:0.00} s {off.x:0.00} {off.y:0.00} {off.z:0.00} mm, pulled {pulled:0} N s, truck turns {a.x:0.000} {a.y:0.000} {a.z:0.000}, trailer {b.x:0.000} {b.y:0.000} {b.z:0.000};";
                 }
                 float drift = Vector3.Distance(MiddleWithWheels(), middle + part);
+                if (drift >= 0.002f) way = $", on its way there:{way} the truck touched {truckTouches.What}, the trailer {trailerTouches.What}, a wheel felt ground: {ground}";
+                else way = "";
+                Object.Destroy(truckTouches);
+                Object.Destroy(trailerTouches);
                 good &= hooked && drift < 0.002f && _flutter < 1500f && (_most > 10000f || !pulls);
-                ends.Add(!pulls ? $"{Trailer.Body.mass / 1000f:0.0} t without a cable: {drift * 1000f:0.00} mm" : $"{Trailer.Body.mass / 1000f:0.0} t at {yaw - 180f:0} degrees, {higher:0} m higher: {drift * 1000f:0.00} mm, pull up to {_most / 1000f:0} kN, along the truck's springs {steep:0}, and {_flutter:0} N up and down");
+                ends.Add(!pulls ? $"{Trailer.Body.mass / 1000f:0.0} t without a cable: {drift * 1000f:0.00} mm{way}" : $"{Trailer.Body.mass / 1000f:0.0} t at {yaw - 180f:0} degrees, {higher:0} m higher: {drift * 1000f:0.00} mm, pull up to {_most / 1000f:0} kN, along the truck's springs {steep:0}, and {_flutter:0} N up and down{way}");
                 _winch.Unhook();
                 _truck.dragArea = air;
             }
             _check.Report("in free fall the middle of truck and trailer falls as if there were no cable, and the pull does not flutter", good, string.Join("; ", ends));
         }
 
-        /// <summary>Unity's body moves as if the wheels were fixed to it. Along the springs they are not, so how far they are up from hanging counts with their own weight.</summary>
-        private static Vector3 MiddleWithWheels()
+        /// <summary>What a body bumped into while this was on it.</summary>
+        private class TouchNote : MonoBehaviour
         {
-            float truck = 0f, trailer = 0f;
-            for (int i = 0; i < _truck.Wheels.Count; i++) truck += _truck.Compression(i) * _truck.suspension.Travel;
-            for (int i = 0; i < Trailer.Wheels.Count; i++) trailer += Trailer.Compression(i);
-            return Middle() + (_body.rotation * Vector3.up * truck + Trailer.Body.rotation * Vector3.up * trailer) * (TyreGive.WheelMass / (_body.mass + Trailer.Body.mass));
+            public string What { get; private set; } = "nothing";
+            private void OnCollisionEnter(Collision hit) => What = $"{hit.collider.name} at {Time.fixedTime:0.00} s";
         }
+
+        /// <summary>Of the bodies and of each wheel where it is. Unity's middle is not that, <see cref="GivingBody"/>.</summary>
+        private static Vector3 MiddleWithWheels() => (_truck.Weight.Whole * _body.mass + Trailer.Weight.Whole * Trailer.Body.mass) / (_body.mass + Trailer.Body.mass);
 
         private static Vector3 Middle() => (_body.worldCenterOfMass * _body.mass + Trailer.Body.worldCenterOfMass * Trailer.Body.mass) / (_body.mass + Trailer.Body.mass);
 

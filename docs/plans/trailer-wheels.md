@@ -20,7 +20,7 @@ The truck could stand on [measured soils](soil-pressure.md) and on [tyres that g
 
 ## The hook
 
-Unity's body weighs as much as the whole trailer, and the springs carry only what is above the wheels. The truck solves that by making the forces of its springs larger by as much. What pulls at the body from outside is then too weak along the springs, and a hook that holds both ends together makes up for it: it would carry half as much
+Unity's body weighs as much as the whole trailer, and the springs carry only what is above the wheels. Truck and trailer solve that by making the forces of their springs larger by as much ([one body for two weights](../results/2027-01-02-computer-giving-body.md)). What pulls at the body from outside is then too weak along the springs, and a hook that holds both ends together makes up for it: it would carry half as much
 again under an empty trailer. `GivingHook` adds the missing part, from what the joint gave in the last step. Added at once it would swing round the right value; divided by how much heavier the body is, it does not.
 
 **The truck has the same gap on these tyres:** of what presses on its hook its wheels feel 0.75 when it is empty. The trailer now adds that part to the truck too, only on these tyres. This is the one place where the trailer pushes the truck other than through the joint. The winch had the same gap; since 1 January 2027 it adds its part itself, in the same step, because it knows its own pull ([figures](../results/2027-01-01-computer-giving-loads.md#the-winch-cable-along-the-springs)).

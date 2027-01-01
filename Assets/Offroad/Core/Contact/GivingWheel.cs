@@ -58,6 +58,20 @@ namespace Offroad.Core
         /// <param name="mass">The whole truck, kg.</param>
         public static float WithoutWheels(float mass, int wheels) => mass / (mass - wheels * WheelMass);
 
+        /// <summary>
+        /// A wheel keeps its speed along the springs as one number. When truck or trailer nods or leans, the springs point another way and another share of the wheel's whole speed lies along them. This is how much more, m/s, in the
+        /// step that has just gone by. It remembers nothing: whoever was just put down and stands still gets nothing, wherever it came from.
+        /// </summary>
+        /// <param name="speed">The whole speed of truck or trailer where the wheel is, m/s.</param>
+        /// <param name="spin">How it turns, rad/s, and <paramref name="up"/> where its springs point now, both in the same axes as the speed.</param>
+        public static float Turned(Point3 speed, Point3 spin, Point3 up, float dt)
+        {
+            // Halfway through the step: with where they point at its end, a fall at 30 m/s while nodding with 0.3 rad/s would gain 1 cm/s in each second.
+            float h = 0.5f * dt;
+            float x = up.X - h * (spin.Y * up.Z - spin.Z * up.Y), y = up.Y - h * (spin.Z * up.X - spin.X * up.Z), z = up.Z - h * (spin.X * up.Y - spin.Y * up.X);
+            return dt * (speed.X * (spin.Y * z - spin.Z * y) + speed.Y * (spin.Z * x - spin.X * z) + speed.Z * (spin.X * y - spin.Y * x));
+        }
+
         /// <summary>What the ground gives upwards, N. The tyre cannot stick to it.</summary>
         /// <param name="closing">How fast tyre and ground come together, m/s.</param>
         public static float Push(float treadRate, float volume, float closing) => volume > 0f ? MathF.Max(0f, treadRate * volume + Damping * closing) : 0f;
@@ -68,7 +82,7 @@ namespace Offroad.Core
     }
 
     /// <summary>
-    /// One wheel as a mass between spring and tyre. It moves along the axis of the spring only. Its order in a step: <see cref="Move"/>, then ask the ground
+    /// One wheel as a mass between spring and tyre. It moves along the axis of the spring only. Its order in a step: <see cref="Turn"/>, <see cref="Move"/>, then ask the ground
     /// and work out all forces, then <see cref="Drive"/>.
     /// </summary>
     public class GivingWheel
@@ -87,6 +101,9 @@ namespace Offroad.Core
             Speed = bodySpeed;
             Pressing = 0f;
         }
+
+        /// <summary>The springs point another way than a step ago; by how much faster that makes it along them, m/s, says <see cref="TyreGive.Turned"/>.</summary>
+        public void Turn(float faster) => Speed += faster;
 
         /// <summary>Goes on by one step, after the body did.</summary>
         /// <param name="bodySpeed">Speed of the body along the axis, above the wheel, m/s.</param>

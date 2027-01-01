@@ -728,3 +728,18 @@ It reads `Land` and the trees that are drawn, writes nothing of the simulation, 
 **Chosen: the first.** No new package, no new technology. Load and sinking are solved together, because one after the other they tremble in clay.
 
 For the body two ways were compared. Making the spring forces larger, as the truck does, and adding at the hook what is then missing, is calm. Giving the body the weight of its wheels by its motion one step ago needs nothing at the hook, but the empty trailer rocked on hard ground.
+
+## 68. One body for two weights
+
+**2 January 2027,** on trial, only for tyres that give way. [Figures](results/2027-01-02-computer-giving-body.md).
+
+Across the springs the wheels go with the body, along them they move alone. Unity's body has one weight and one middle.
+
+| | Its middle lies where it is right for both, and it is given what is missing | The missing push, from how the body moved in the last step | Each wheel a body of Unity's with a joint |
+|---|---|---|---|
+| Free fall, limit 2 mm | 0.55 mm | Not tried | Not tried |
+| What it has to remember | Nothing | The motion of the last step, which kicks after every set down | Nothing |
+| How calm | The turning goes into the numbers of the body, nothing swings | Leaning, half of the answer comes back one step late; for the empty trailer more | Stiff joints need more steps |
+| Cost | One sum for the whole truck | The same | Six to ten bodies more |
+
+**Chosen: the first.** No new technology; the middle and the turning of a body are ordinary settings of Unity's. Collisions stay as Unity has them.

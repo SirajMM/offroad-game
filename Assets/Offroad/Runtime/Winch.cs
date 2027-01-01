@@ -265,8 +265,8 @@ namespace Offroad
             _reading.Step(_model.Tension, _model.Length - distance, Reel, config.MaxPull, Time.fixedDeltaTime);
         }
 
-        private float Own => _truck != null ? _truck.Heavier : 1f;
-        private float Other => _otherTruck != null ? _otherTruck.Heavier : _otherTrailer != null ? _otherTrailer.Heavier : 1f;
+        private GivingWeight Own => _truck != null ? _truck.Weight : null;
+        private GivingWeight Other => _otherTruck != null ? _otherTruck.Weight : _otherTrailer != null ? _otherTrailer.Weight : null;
 
         private void FindOther(Rigidbody carrier)
         {
@@ -274,13 +274,11 @@ namespace Offroad
             _otherTrailer = carrier != null ? carrier.GetComponent<TrailerController>() : null;
         }
 
-        /// <summary>The cable pulls here. On tyres that give way Unity's body is heavier along its springs than what they carry, so what is missing there comes on top: <see cref="GivingHook.Missing"/>.</summary>
-        private static void PullAt(Rigidbody body, Vector3 pull, Vector3 at, float heavier)
+        /// <summary>The cable pulls here. On tyres that give way Unity's body is not what the cable really moves, so what is missing comes on top.</summary>
+        private static void PullAt(Rigidbody body, Vector3 pull, Vector3 at, GivingWeight weight)
         {
             body.AddForceAtPosition(pull, at);
-            if (heavier == 1f) return;
-            Vector3 up = body.rotation * Vector3.up;
-            body.AddForceAtPosition(up * GivingHook.Missing(Vector3.Dot(pull, up), heavier), at);
+            weight?.Add(pull, at);
         }
 
         /// <summary>The same pull on both ends, each at its hook. Neither gets anything else.</summary>
@@ -307,17 +305,7 @@ namespace Offroad
             return 1f / body.mass + turn.x * turn.x / inertia.x + turn.y * turn.y / inertia.y + turn.z * turn.z / inertia.z;
         }
 
-        /// <param name="heavier">As in <see cref="PullAt"/>: along its springs it gives way more easily.</param>
-        private static float Gives(Rigidbody body, Vector3 at, Vector3 along, float heavier)
-        {
-            float gives = Gives(body, at, along);
-            if (heavier == 1f) return gives;
-            Vector3 up = body.rotation * Vector3.up;
-            Quaternion back = Quaternion.Inverse(body.rotation * body.inertiaTensorRotation);
-            Vector3 arm = at - body.worldCenterOfMass, turn = back * Vector3.Cross(arm, along), lift = back * Vector3.Cross(arm, up), inertia = body.inertiaTensor;
-            float part = Vector3.Dot(along, up);
-            return GivingHook.Gives(gives, part, part / body.mass + turn.x * lift.x / inertia.x + turn.y * lift.y / inertia.y + turn.z * lift.z / inertia.z, heavier);
-        }
+        private static float Gives(Rigidbody body, Vector3 at, Vector3 along, GivingWeight weight) => weight == null ? Gives(body, at, along) : weight.Gives(at, along);
 
         private void Update()
         {
