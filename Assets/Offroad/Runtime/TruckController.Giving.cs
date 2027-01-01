@@ -152,19 +152,13 @@ namespace Offroad
         }
 
         /// <summary>
-        /// The wheel sinks together with what its tyre lets go while it does, as under the trailer: <see cref="GivingRocker.Sink"/>. One step late, in deep mud the wheels press hard and lightly in turn from 15 to 20 km/h on.
-        /// On solid axles they still do: what those drive is agreed to the bit, docs/technical-debt.md, D57.
+        /// The wheel sinks together with what its tyre lets go while it does, alone or on an axle, as under the trailer: <see cref="GivingRocker.Sink"/>. One step late, in deep mud the wheels press hard and lightly in turn from 15 to 20 km/h on.
         /// </summary>
         private void SinkGiving(int i, float dt)
         {
             Wheel w = _wheels[i];
             TyreConfig own = TyreOf(i);
             float usual = _kerbMass / _wheels.Length * Mathx.Gravity;
-            if (_beams != null)
-            {
-                TyreModel.StepSinkClimbing(own, w, usual, dt);
-                return;
-            }
             float answer = 0f;
             if (w.Grounded)
             {

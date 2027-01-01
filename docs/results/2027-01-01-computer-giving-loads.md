@@ -31,8 +31,8 @@ In deep mud single wheels left the ground and came down with up to 66 kN.
 
 - **The cure is no help out of deep mud, it is the opposite:** the jumping wheels stood too high and were held back too little. Where they jumped, the truck now stands up to 19 cm deeper and is held back by up to 0.23 of its weight more. In no drive is it held back less by more than 0.004.
 - **Where nothing jumped,** in 255 of the 288 drives, depth changes by at most 1.1 cm and holding back by at most 0.006.
-- **Wheels that move one by one are cured** (`GivingRocker.Sink`, as under the trailer). **On solid axles and with the rear pair nothing was changed,** although they have the same fault and the same cure works in the slice: their scripted drives are agreed to the bit
-  ([D57](../technical-debt.md)).
+- **Wheels that move one by one are cured** (`GivingRocker.Sink`, as under the trailer). On solid axles and with the rear pair nothing was changed that day, because their scripted drives are agreed to the bit. **Since 2 January 2027 they are cured the same way**
+  ([D57](../technical-debt.md)); the empty truck in the table above, 10 ms, jumped there as well, and with the cure stands as it does with steps of 1 ms (`GivingSinkTests`). Not yet run in the game.
 - **The scripted drive of these tyres gives another number,** in Unity: `c2e3bfcc` for `1794d1e9`. It goes through soft ground, where wheels are 20 cm deep. After 40 s it ends 13 cm from where it ended, after 107.6 instead of 107.3 m. Today's tyres, axles and rear pair: the same to the bit.
 
 ## The winch cable along the springs

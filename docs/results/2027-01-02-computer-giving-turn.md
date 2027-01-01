@@ -42,7 +42,7 @@ Truck and trailer on one cable in free fall, seen from the side; how far the mid
 
 ## What changes in the game
 
-- Each drive on these tyres changes, also on solid axles and with the rear pair. The numbers of `giving-vehicle`, `axles-vehicle` and `pair-vehicle` will be others. New ones are [for the owner](../plans/open-decisions.md#111-new-agreed-numbers-for-the-trial-tyres-on-solid-axles), once the other faults are cured as well.
+- Each drive on these tyres changes, also on solid axles and with the rear pair. The numbers of `giving-vehicle`, `axles-vehicle` and `pair-vehicle` will be others. New ones are [for the owner](../plans/open-decisions.md#111-new-agreed-numbers-for-the-trial-tyres), once the other faults are cured as well.
 - Today's tyres and today's trailer do not pass through this code.
 
 ## Run in the game
