@@ -17,8 +17,13 @@ namespace Offroad.Trial
         private const float Reach = 70f; // m, for trees
         private static readonly float[] Far = { 2f, 3.5f, 5.5f, 8f, 12f, 18f, 28f, 45f, 75f }; // m
         private static readonly int LandId = Shader.PropertyToID("_MirrorLand"), BackId = Shader.PropertyToID("_MirrorBack");
-        // For each way: how steeply one looks up to the edge of the land and to the tree tops, share of road (below 0: snow), how far away that edge is.
-        private static readonly Vector4[] _seen = new Vector4[Ways * 2];
+        /// <summary>Trees are asked at so many places across a way and its neighbours, 2 degrees from one to the next, and no tree counts as steeper than this: one that stands close is not a tower.</summary>
+        private const int Across = 7;
+        private const float Steepest = 0.6f;
+        // For each way: how steeply one looks up to the edge of the land and to the trees, share of road (below 0: snow), how far away that edge is.
+        // The trees are their mean height with the gaps between them, and evened out between the ways: eight ways cannot tell single trees, and as single points they looked like a curtain.
+        private static readonly Vector4[] _seen = new Vector4[Ways * 2], _shown = new Vector4[Ways * 2];
+        private static readonly float[] _tops = new float[Across];
         private static readonly List<Crown> _trees = new List<Crown>(64);
         private static Vector3 _asked = Vector3.positiveInfinity;
         private static float _until;
@@ -51,7 +56,14 @@ namespace Offroad.Trial
             if (_land == null) { Off(); return; }
             for (int n = 0; n < (_on ? 1 : Ways * 2); n++) { Look(truck, back, _next); _next = (_next + 1) % (Ways * 2); }
             _on = true;
-            Shader.SetGlobalVectorArray(LandId, _seen);
+            for (int n = 0; n < Ways * 2; n++)
+            {
+                int side = n / Ways * Ways;
+                float trees = 0f;
+                for (int k = -2; k <= 2; k++) trees += _seen[side + Mathf.Clamp(n - side + k, 0, Ways - 1)].y * (3 - Mathf.Abs(k)) / 9f;
+                _shown[n] = new Vector4(_seen[n].x, trees, _seen[n].z, _seen[n].w);
+            }
+            Shader.SetGlobalVectorArray(LandId, _shown);
             Shader.SetGlobalVector(BackId, new Vector4(back.x, back.z, 1f, 0f));
         }
 
@@ -59,7 +71,7 @@ namespace Offroad.Trial
         {
             float side = number < Ways ? -1f : 1f, turn = (First + number % Ways * Step) * Mathf.Deg2Rad;
             Vector3 eye = truck.TransformPoint(new Vector3(side * 1.387f, 1.80f, 1.84f)), right = new Vector3(-back.z, 0f, back.x), way = back * Mathf.Cos(turn) + right * (side * Mathf.Sin(turn));
-            float edge = -2f, edgeAt = 1f, road = 0f, tops = -2f;
+            float edge = -2f, edgeAt = 1f, road = 0f;
             foreach (float far in Far)
             {
                 Vector3 p = eye + way * far;
@@ -68,12 +80,19 @@ namespace Offroad.Trial
                 if (up > edge) (edge, edgeAt) = (up, far);
                 if (far == 8f) road = place.Height > Land.SnowFrom(p.x, p.z) ? -1f : place.Road;
             }
+            for (int k = 0; k < Across; k++) _tops[k] = edge;
             foreach (Crown tree in _trees)
             {
-                float x = tree.Foot.x - eye.x, z = tree.Foot.z - eye.z, along = x * way.x + z * way.z, aside = Mathf.Abs(x * way.z - z * way.x);
-                if (along < 1.5f || aside > tree.Radius) continue;
-                tops = Mathf.Max(tops, (tree.Foot.y + tree.High - (tree.High - tree.Low) * aside / tree.Radius - eye.y) / along);
+                float x = tree.Foot.x - eye.x, z = tree.Foot.z - eye.z, along = x * way.x + z * way.z, aside = x * way.z - z * way.x;
+                if (along < 1.5f || Mathf.Abs(aside) > tree.Radius + along * 0.11f) continue;
+                for (int k = 0; k < Across; k++)
+                {
+                    float off = Mathf.Abs(aside - along * 0.035f * (k - Across / 2));
+                    if (off < tree.Radius) _tops[k] = Mathf.Max(_tops[k], Mathf.Min(Steepest, (tree.Foot.y + tree.High - (tree.High - tree.Low) * off / tree.Radius - eye.y) / along));
+                }
             }
+            float tops = 0f;
+            for (int k = 0; k < Across; k++) tops += _tops[k] / Across;
             _seen[number] = new Vector4(edge, tops, road, edgeAt);
         }
     }
