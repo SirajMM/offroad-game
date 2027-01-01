@@ -100,6 +100,7 @@ namespace Offroad
             _check.Report("hook and axles carry the logs as worked out", Mathf.Abs(hitch / wanted - 1f) < 0.10f && Mathf.Abs(all / weight - 1f) < 0.01f && Mathf.Abs((on + hitch) / (_behind.Body.mass * 9.81f) - 1f) < 0.02f,
                 $"hook {hitch:0} N, worked out {wanted:0} N; axles {on:0} N; all wheels carry {all / weight:P1} of the weight");
             Picture("towed-3-depot");
+            yield return TyresInTheMenu();
 
             // Without the hook there is nothing to unload.
             _behind.Uncouple();
@@ -192,6 +193,41 @@ namespace Offroad
             float moved = Vector3.Distance(truck, _body.position), by = Vector3.Distance(trailer, _behind.Body.position);
             _check.Report($"after a new start {where} job, logs, truck and trailer are as they were", same && OnlyTrailer(job) && _behind.Locked && moved < MostMove && by < MostMove && Mathf.Abs(_run.Delivery.State.Condition - whole) < 1e-3f,
                 $"truck moved {moved * 1000f:0.0} mm, trailer {by * 1000f:0.0} mm, {whole * 100f:0.0} and {_run.Delivery.State?.Condition * 100f:0.0} % whole; {Where()}");
+        }
+
+        /// <summary>
+        /// The tyres are changed in the pause menu, there and back. No step follows, so nobody knows what the hook would carry on the new ones, and the game may be saved there: the file holds what it carried before. The truck
+        /// changes first and its trailer at the end of that frame; both moments are looked at.
+        /// </summary>
+        private IEnumerator TyresInTheMenu()
+        {
+            Vector3 Of(TrailerSave s) => new Vector3(s.PullX, s.PullY, s.PullZ);
+            float speed = Time.timeScale;
+            Time.timeScale = 0f;
+            yield return null; // the last steps of this frame are done
+            _save.SaveNow();
+            Vector3 before = Of(_behind.Collect(_truck));
+            float file = Vector3.Distance(Of(OnDisk().Trailer), before); // less than 100 N is no reason to write
+            float most = 0f;
+            string seen = "";
+            void Look(string when)
+            {
+                _save.SaveNow();
+                float off = Vector3.Distance(Of(_behind.Collect(_truck)), before), written = Vector3.Distance(Of(OnDisk().Trailer), before);
+                most = Mathf.Max(most, off, written - file);
+                seen += $"; {when} {off:0.0} N off, in the file {written:0.0}";
+            }
+            for (int i = 0; i < 2; i++)
+            {
+                _truck.GivingTyres = !_truck.GivingTyres;
+                Look(_truck.GivingTyres ? "to tyres that give way" : "to today's");
+                yield return null;
+                yield return null;
+                Look(_behind.GivingTyres == _truck.GivingTyres ? "and the trailer" : "THE TRAILER DID NOT FOLLOW");
+            }
+            _check.Report("the tyres changed while time stands still, the file holds what the hook carried before", _behind.Locked && _behind.GivingTyres == _truck.GivingTyres && before.magnitude > 1000f && most < 1f, $"{before.magnitude:0} N, in the file {file:0.0} N off before{seen}");
+            Time.timeScale = speed;
+            yield return Settle(1f);
         }
 
         /// <summary>The cargo feels the trailer, not the truck; and it falls off when the trailer lies on its side.</summary>

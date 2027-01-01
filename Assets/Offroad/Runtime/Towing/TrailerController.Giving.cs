@@ -17,6 +17,7 @@ namespace Offroad
         private bool[] _free;          // the rocker of each side can turn
         private Vector3[] _wall; // what pushes each tyre from the side, N
         private Vector3 _hung; // what the hook does to the trailer, N, in the world
+        private float _truckWas = 1f; // TruckHeavier when that counted; the tyres of the truck are changed before those of the trailer
         private float _treadRate, _ratedFor; // N/m³, and the pressure it was worked out for, bar
 
         private Grounds _soilGrounds;
@@ -48,6 +49,7 @@ namespace Offroad
             set
             {
                 if (value == (_given != null)) return;
+                _savedPull = PullNow; // in the pause menu no step follows, but the game may be saved
                 if (value) MakeGiving();
                 else _given = null;
                 _fresh = true;
@@ -117,18 +119,20 @@ namespace Offroad
                 float most = Mathf.Max(own, other);
                 _hung = new Vector3(GivingHook.Carries(_hung.x, now.x, most), GivingHook.Carries(_hung.y, now.y, most), GivingHook.Carries(_hung.z, now.z, most));
             }
+            _truckWas = other;
             _weight.Add(_hung, Eye);
             if (other != 1f) _truck.Weight.Add(-_hung, _truck.transform.TransformPoint(_hitch));
         }
 
         /// <summary>What the truck feels of the hook beyond the joint itself, N.</summary>
-        private Vector3 AddedToTruck => _given == null || !Coupled ? Vector3.zero : _truck.transform.up * ((1f - TruckHeavier) * Vector3.Dot(_hung, _truck.transform.up));
+        private Vector3 AddedToTruck => _given == null || !Coupled ? Vector3.zero : _truck.transform.up * ((1f - _truckWas) * Vector3.Dot(_hung, _truck.transform.up));
 
         /// <summary>The same the other way round, for a saved trailer: what the joint gave when the truck felt this, N, in the axes of the world.</summary>
         private void HangAsSaved(Vector3 onTruck)
         {
             Vector3 up = _truck.transform.up;
-            _hung = up * (Vector3.Dot(onTruck, up) * (1f - 1f / TruckHeavier)) - onTruck;
+            _truckWas = TruckHeavier;
+            _hung = up * (Vector3.Dot(onTruck, up) * (1f - 1f / _truckWas)) - onTruck;
         }
 
         private Vector3 HubAt(int i, float up) => transform.TransformPoint(Mount(i)) - transform.up * (spec.Suspension.Travel + Swing - up);

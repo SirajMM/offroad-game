@@ -4,6 +4,7 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **Fixed, on trial: with the trailer hooked, a change of the tyres in the pause menu no longer saves a wrong pull on the hook.** Time stands still there, so the new pull is not known yet; the file held none, or that of the last start. Now it holds what the hook carried before the change.
 - **The trailer's check gives the same number in every run,** so one run now shows whether a change has altered how the trailer drives. Only the check was changed, not the game. [What it was](docs/results/2027-01-01-computer-trailer-wheels.md#todays-trailer-to-the-bit).
 - **Tyres that give way, on trial and switched off: a game saved on today's tyres keeps its winch cable, and the trailer's small wheel holds back less in deep mud.** The truck is let down where it stood instead of being set down anew beside it: its wheels are then up to 6 mm from where they stood, before up to 29, and a truck that hangs on its cable no longer drops 2 cm. The small wheel took 92 % of what presses on it instead of 60; in deep mud the cable now
   pulls 4.0 instead of 5.7 kN. Run in Unity on a computer, not on a phone. [What it was](docs/results/2027-01-02-computer-jockey-and-saves.md).

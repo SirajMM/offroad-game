@@ -342,6 +342,9 @@ namespace Offroad
         /// <summary>What it does to the truck at the hook in the last step, N, in the axes of the world.</summary>
         public Vector3 PullOnTruck => -CouplingForce;
 
+        /// <summary>The same with all that the truck feels of it, in the axes of the truck. Until the first step after it was put somewhere, or its tyres were changed, what was known before.</summary>
+        private Vector3 PullNow => _fresh ? _savedPull : !Coupled ? Vector3.zero : Quaternion.Inverse(_truck.GetComponent<Rigidbody>().rotation) * (PullOnTruck + AddedToTruck);
+
         /// <summary>Everything needed to have it there again. Half coupled counts as uncoupled.</summary>
         public TrailerSave Collect(TruckController truck)
         {
@@ -360,7 +363,7 @@ namespace Offroad
                 Quaternion back = Quaternion.Inverse(tow.rotation);
                 place = back * (place - tow.position);
                 turn = back * turn;
-                Vector3 pull = _fresh ? _savedPull : back * (_given == null ? PullOnTruck : PullOnTruck + AddedToTruck);
+                Vector3 pull = PullNow;
                 (s.PullX, s.PullY, s.PullZ) = (pull.x, pull.y, pull.z);
             }
             (s.X, s.Y, s.Z, s.TurnX, s.TurnY, s.TurnZ, s.TurnW) = (place.x, place.y, place.z, turn.x, turn.y, turn.z, turn.w);
