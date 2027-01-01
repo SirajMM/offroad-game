@@ -57,6 +57,7 @@ namespace Offroad
             // A run that says its settings is measured with those, so that two runs can be compared whatever the player changed between them.
             if (Settings == null && (Parts == "phone" || Parts == "cost" || Parts == "screen" || Parts.StartsWith("play"))) return;
             Options.Keys = "Check.";
+            PlayerPrefs.DeleteKey(TyreTrial.Starting); // left by a run that was cut off, or by one beside this
             Options.Forget();
             TyreTrial.Wanted = false; // a test chooses the tyres itself
             RouteRuts.Wanted = false;

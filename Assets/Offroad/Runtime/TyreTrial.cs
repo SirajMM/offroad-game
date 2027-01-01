@@ -15,7 +15,8 @@ namespace Offroad
 
         public TruckController truck;
         public TrackLook look;
-        public const string Starting = "Trial.ForestStarting";
+        /// <summary>Under this name it is kept that the new forest is being made. A self-driving test has a name of its own, as for its settings: one that is cut off must not take the forest from the player.</summary>
+        public static string Starting => Options.Keys == Options.Players ? "Trial.ForestStarting" : Options.Keys + "ForestStarting";
         private Trial.GroundLook _ground;
         private Trial.Daylight _day;
         private Trial.ClearView _clear;

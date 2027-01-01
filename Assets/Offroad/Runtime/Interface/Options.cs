@@ -46,7 +46,9 @@ namespace Offroad
             new Rule { Name = "SoundHaul", Most = 1, Usual = 0 },
         };
 
-        private static string _keys = "Interface.";
+        /// <summary>What the names begin with that belong to the player.</summary>
+        public const string Players = "Interface.";
+        private static string _keys = Players;
         private static int[] _values;
 
         /// <summary>What the names in PlayerPrefs begin with. Self-driving tests use names of their own.</summary>
