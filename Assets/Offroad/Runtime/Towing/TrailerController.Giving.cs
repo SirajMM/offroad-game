@@ -141,6 +141,7 @@ namespace Offroad
             for (int i = 0; i < _given.Length; i++)
             {
                 GivingWheel g = _given[i];
+                g.Turn(WheelOnGround.Turned(_body, HubAt(i, g.Compression), up, dt));
                 _stop[i] = g.Move(Vector3.Dot(_body.GetPointVelocity(transform.TransformPoint(Mount(i))), up), MostUp, dt);
                 _compression[i] = g.Compression - reach;
                 Vector3 hub = HubAt(i, g.Compression);

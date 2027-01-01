@@ -103,6 +103,7 @@ namespace Offroad
         {
             SolidAxle beam = _beams[axle];
             (float along, float lean) = BodyOver(axle);
+            beam.Turn(WheelOnGround.Turned(_body, MiddleOf(axle), transform.up, dt));
             beam.Move(along, lean, MostCompression, dt);
             SetCompression(axle, beam.Compression, beam.Lean);
             for (int side = 0; side < 2; side++)

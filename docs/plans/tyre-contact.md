@@ -35,7 +35,7 @@ apart from the saved game. Changing it sets the wheels down anew where the truck
 
 One step of 10 ms, for each wheel:
 
-1. The body has moved: the wheel moves by its own speed, against the body.
+1. The body has moved. If it nodded or leaned, the springs point another way, and the wheel gets the share of its whole speed that now lies along them. Then it moves by its own speed, against the body.
 2. Contact: depth, direction, middle of the load, walls. In mud the wheel is asked for as much deeper as it has sunk, as today.
 3. Load = tread stiffness x volume + damping. Spring, damper and anti-roll bar as today, from the travel of the wheel.
 4. Tread, engine and brakes as today (`TyreModel`, `Powertrain`), with this load.

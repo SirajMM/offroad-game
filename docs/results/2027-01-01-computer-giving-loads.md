@@ -71,7 +71,7 @@ How far the middle is off after 3 s, the trailer as high as the truck, 12 m high
 
 - **Cause:** a wheel keeps its speed along the springs as one number (`GivingWheel.Speed`). When the truck nods or leans, that direction turns, and so does the share of its whole speed that lies along it. That share is never added. The wheel lacks a push of 400 kg x speed x rate of turning. Worked out: at 30 km/h
   over a crest with 0.3 rad/s it is 1 kN for each wheel, where about 20 press on it; in a fall at 30 m/s it is far more. Driving straight or round a level bend it is nothing.
-- **It fails, and the limit stays.** Not cured here: it is in every wheel that gives way, so it changes each drive on these tyres, and axles and rear pair have to get it together with new agreed numbers ([D62](../technical-debt.md)). With it the scripted drive ends 2 cm from where it ends now, `fa018e6e` for
+- **It fails, and the limit stays.** [Cured on 2 January 2027](2027-01-02-computer-giving-turn.md), not here: it is in every wheel that gives way, so it changes each drive on these tyres, and axles and rear pair have to get it together with new agreed numbers ([D62](../technical-debt.md)). With it the scripted drive ends 2 cm from where it ends now, `fa018e6e` for
   `c2e3bfcc`.
 - **What the winch adds is not the cause,** but it is a part of what is left: 84 instead of 42 mm in the worst case with the term. That rest stays above 2 mm in any case. The slice has such a rest too, up to 6 cm (both on the local branch `trial/giving-fall`, never to be merged). **Assumed, not proven:** it comes from the body turning round its own middle and not round that of body and wheels together.
 

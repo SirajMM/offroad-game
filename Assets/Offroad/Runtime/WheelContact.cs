@@ -43,6 +43,13 @@ namespace Offroad
             }
         }
 
+        /// <summary><see cref="TyreGive.Turned"/> for a wheel or an axle whose middle is here.</summary>
+        public static float Turned(Rigidbody body, Vector3 middle, Vector3 up, float dt)
+        {
+            Vector3 speed = body.GetPointVelocity(middle), spin = body.angularVelocity;
+            return TyreGive.Turned(new Point3(speed.x, speed.y, speed.z), new Point3(spin.x, spin.y, spin.z), new Point3(up.x, up.y, up.z), dt);
+        }
+
         private readonly Dictionary<Collider, SurfaceZone> _zones = new Dictionary<Collider, SurfaceZone>();
 
         public SurfaceZone ZoneOf(Collider ground)

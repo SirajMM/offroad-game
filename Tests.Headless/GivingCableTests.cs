@@ -33,6 +33,8 @@ internal static class GivingCableTests
 
         /// <summary>s; and how many times as stiff as it is the tyre is.</summary>
         public float Dt = GivingCableTests.Dt, Stiffer = 1f;
+        /// <summary>The wheels hear that it nods, D62. Off, they are as before.</summary>
+        public bool Hears = true;
 
         private Rig(float mass, float design, float atX, float atY, float[] axles, float mountY, Point3 hook, SuspensionConfig s, TyreConfig tyre, float length, BoxSpec leg)
         {
@@ -105,10 +107,12 @@ internal static class GivingCableTests
             {
                 GivingWheel g = _given[a];
                 var mount = Out(_axles[a] - _middleX, _mountY - _middleY);
+                var middle = Out(_axles[a] - _middleX, _mountY - _middleY - _s.Travel + g.Compression);
+                if (Hears) g.Turn(TyreGive.Turned(new Point3(Vx - Spin * middle.Y, Vy + Spin * middle.X, 0f), new Point3(0f, 0f, Spin), new Point3(up.X, up.Y, 0f), Dt));
                 _stop[a] = g.Move((Vx - Spin * mount.Y) * up.X + (Vy + Spin * mount.X) * up.Y, _s.Travel * 1.3f, Dt);
                 var hub = Out(_axles[a] - _middleX, _mountY - _middleY - _s.Travel + g.Compression);
                 _hubX[a] = X + hub.X;
-                TyreTouch touch = _contact.Find(new Level(), new WheelPose { Y = Y + hub.Y, HeadX = 0f, HeadZ = 1f });
+                TyreTouch touch = Y + hub.Y > 3f ? default : _contact.Find(new Level(), new WheelPose { Y = Y + hub.Y, HeadX = 0f, HeadZ = 1f });
                 float vy = Vy + Spin * hub.X + up.Y * g.Pressing, load = TyreGive.Push(_rate * Stiffer, touch.Volume, -vy);
                 _load[a] = load;
                 Wheels += 2f * load;
@@ -148,6 +152,17 @@ internal static class GivingCableTests
                 float sum = 0f, lies = (Mass - 2f * _axles.Length * TyreGive.WheelMass) * X;
                 for (int a = 0; a < _axles.Length; a++) { sum += 2f * _load[a] * _hubX[a]; lies += 2f * TyreGive.WheelMass * _hubX[a]; }
                 return sum - lies * G;
+            }
+        }
+
+        /// <summary>Where the middle of body and wheels is, times the mass, kg m: for what goes along the springs the wheels count where they are, for the rest in the middle of the body, as Unity moves them.</summary>
+        public (float X, float Y) Middle
+        {
+            get
+            {
+                float pressed = 0f;
+                foreach (GivingWheel g in _given) pressed += 2f * TyreGive.WheelMass * g.Compression;
+                return (X * Mass + Up.X * pressed, Y * Mass + Up.Y * pressed);
             }
         }
 

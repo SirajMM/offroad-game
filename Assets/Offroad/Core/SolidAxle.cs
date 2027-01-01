@@ -32,7 +32,7 @@ namespace Offroad.Core
 
     /// <summary>
     /// Two wheels on one beam, a mass between springs and tyres. It has two ways to move: along the springs, and leaning. Lean is positive with the right side
-    /// further up, against the body; angles count as small. Its order in a step: <see cref="Move"/>, then ask the ground and work out all forces, then <see cref="Drive"/>.
+    /// further up, against the body; angles count as small. Its order in a step: <see cref="Turn"/>, <see cref="Move"/>, then ask the ground and work out all forces, then <see cref="Drive"/>.
     /// </summary>
     public class SolidAxle
     {
@@ -60,6 +60,11 @@ namespace Offroad.Core
             (Compression, Lean, Speed, LeanSpeed) = (compression, lean, bodySpeed, bodyLeanSpeed);
             Pressing = Leaning = StopLeft = StopRight = StopLean = 0f;
         }
+
+        /// <summary>
+        /// As <see cref="GivingWheel.Turn"/>, for its middle. Its leaning gains nothing: what it leans round turns with the truck, and a turn never changes its own share along the axis it goes round.
+        /// </summary>
+        public void Turn(float faster) => Speed += faster;
 
         /// <summary>Goes on by one step, after the body did.</summary>
         /// <param name="bodySpeed">Speed of the body along the axis above the middle, m/s, and how fast its right side goes up, rad/s.</param>
