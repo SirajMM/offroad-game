@@ -24,6 +24,7 @@ namespace Offroad
             _way = 2166136261;
             _truck.GetComponent<TruckSetup>().SetLogs(0);
             _trailer = TrailerBuilder.Build(TrailerSpec.Cargo(_truck.tyre), look, _truck.defaultSurface);
+            _trailer.Match(_truck); // with "giving-" or "soil-" before the name its wheels follow
             Transform t = _truck.transform, r = _trailer.transform;
             TrailerSpec spec = _trailer.spec;
 

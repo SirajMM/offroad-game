@@ -46,6 +46,7 @@ namespace Offroad
 
             // Hooked up, the trailer full.
             _trailer = TrailerBuilder.Build(TrailerSpec.Cargo(_truck.tyre), look, _truck.defaultSurface);
+            _trailer.Match(_truck);
             _trailer.Ruts = _truck.Ruts;
             Transform r = _trailer.transform;
             _trailer.SetLoad(_trailer.spec.MostLoad);
