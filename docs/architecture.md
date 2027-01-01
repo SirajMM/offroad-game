@@ -162,7 +162,7 @@ Why it is done like this: [decision 23](architecture-decisions.md#23-jobs-cargo-
 | `TruckCamera`, `WheelEffects` | Camera; mud, dust and dirt |
 | `TruckEar`, `GearTeeth` (Core) | Turn the state after each step into what can be heard: loudness of each ground, teeth a second, blows |
 | `TruckSound`, `DrivingSound`, `Handover` (Core) | What is heard, as plain numbers; hands the newest of them to the sound thread, and neither thread waits |
-| `TruckVoice` with `GearVoice`, `GroundVoice`, `WinchVoice`, `KnockVoice`, `StallVoice` (Core), `TruckSoundSource`; on trial `HaulEar`, `HaulVoice` (cable, logs, play, springs), `TrailerEar`, `TrailerVoice`, `TrailerSoundSource`, `PlaceEar`, `EchoVoice` | The sound worked out from it; plays it where the truck is, silent while time stands still or hurries ([why](architecture-decisions.md#29-the-trucks-sound-is-worked-out-while-playing), [the drive](architecture-decisions.md#30-the-sounds-of-driving-are-worked-out-too)) |
+| `TruckVoice` with `GearVoice`, `GroundVoice`, `WinchVoice`, `KnockVoice`, `StallVoice` (Core), `TruckSoundSource`; on trial `HaulEar`, `HaulVoice` (cable, logs, play, springs), `TrailerEar`, `TrailerVoice`, `TrailerSoundSource`, `PlaceEar`, `EchoVoice` | The sound worked out from it; plays it where the truck is, silent while time stands still or hurries ([why](architecture-decisions.md#29-the-trucks-sound-is-worked-out-while-playing), [the drive](architecture-decisions.md#48-the-sounds-of-driving-are-worked-out-too)) |
 | `TruckModel`, `Scenery`, `Props`, `MeshBuilder` | Shapes made in code |
 | `PhoneQuality`, `WarmUp` | Resolution that adapts; first drawing behind a loading screen |
 | `SaveData`, `SaveUpgrade`, `SaveRepair` (Saving) | What is saved; older layouts; impossible values |
