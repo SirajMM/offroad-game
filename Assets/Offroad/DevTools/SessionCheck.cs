@@ -14,6 +14,8 @@ namespace Offroad
     {
         public static IEnumerator Run(DriveCheck check)
         {
+            // On a phone the two share one list: a test that is cut off in the first seconds must not switch off the forest the player chose.
+            check.Report("the mark of the new forest's start is not the player's", Options.Keys != Options.Players && TyreTrial.Starting != "Trial.ForestStarting" && PlayerPrefs.GetInt(TyreTrial.Starting, 0) == 0, TyreTrial.Starting);
             Wishes(check);
             Heat(check);
             var counts = new int[LevelsCheck.Ways.Length];
