@@ -37,19 +37,21 @@ internal static class GivingBodyTests
         private const float Damping = 0.05f; // as both have it in the game
         private readonly Point3[] _mounts;
         private readonly SuspensionConfig _s;
-        private readonly float _sprung, _half, _pressed;
+        private readonly float _sprung, _half, _pressed, _swing; // m; how far the rocker of the trailer lets a wheel hang below the end of its spring
+        private readonly float[] _spring, _stop;
         private readonly GivingWheel[] _given;
         private readonly SolidAxle[] _beams;
         private readonly int _pair = -1;
         private readonly Inertia _plain;
         private Point3 _middle, _force, _turn, _lifts; // the middle, what acts, and the turn by what acts along the springs, in the axes of the body
 
-        private Thing(float mass, float design, Point3 middle, AxleSpec[] axles, BoxSpec[] boxes, SuspensionConfig s, Point3 hook, On on)
+        private Thing(float mass, float design, Point3 middle, AxleSpec[] axles, BoxSpec[] boxes, SuspensionConfig s, Point3 hook, On on, float swing = 0f)
         {
-            (Mass, _s, Hook, _half) = (mass, s, hook, 0.5f * axles[0].TrackWidth);
+            (Mass, _s, Hook, _half, _swing) = (mass, s, hook, 0.5f * axles[0].TrackWidth, swing);
             _mounts = axles.SelectMany(a => new[] { new Point3(-0.5f * a.TrackWidth, a.MountHeight, a.Z), new Point3(0.5f * a.TrackWidth, a.MountHeight, a.Z) }).ToArray();
             int n = _mounts.Length;
             _sprung = design / n;
+            (_spring, _stop) = (new float[n], new float[n]);
             _pressed = (mass - n * TyreGive.WheelMass) / n * G / SuspensionModel.SpringRate(s, _sprung);
             Point3[] hubs = _mounts.Select(m => m - new Point3(0f, s.Travel - _pressed, 0f)).ToArray();
             Body.Set(mass, middle, hubs);
@@ -81,7 +83,7 @@ internal static class GivingBodyTests
         {
             TrailerSpec t = TrailerSpec.Cargo(VehicleTests.Heavy.Tyre);
             float mass = t.KerbMass + load;
-            return new Thing(mass, t.DesignMass, (t.CentreOfMass * t.KerbMass + t.Load * load) * (1f / mass), t.Axles.Select(z => new AxleSpec { Z = z, TrackWidth = t.TrackWidth, MountHeight = t.MountHeight }).ToArray(), t.Boxes, t.Suspension, t.Eye, On.Wheels);
+            return new Thing(mass, t.DesignMass, (t.CentreOfMass * t.KerbMass + t.Load * load) * (1f / mass), t.Axles.Select(z => new AxleSpec { Z = z, TrackWidth = t.TrackWidth, MountHeight = t.MountHeight }).ToArray(), t.Boxes, t.Suspension, t.Eye, On.Wheels, t.RockerSwing);
         }
 
         /// <summary>As Unity works it out from the boxes.</summary>
@@ -89,7 +91,7 @@ internal static class GivingBodyTests
         private SolidAxle Partner(int a) => _pair < 0 || a < _pair ? null : _beams[2 * _pair + 1 - a];
         private Inertia Turns => Before ? _plain : Body.Turns;
         private float Up(int i) => _given != null ? _given[i].Compression : _beams[i / 2].Compression;
-        private float Higher => Enumerable.Range(0, _mounts.Length).Sum(i => Up(i) - _pressed);
+        private float Higher => Enumerable.Range(0, _mounts.Length).Sum(i => Up(i) - _swing - _pressed);
         private float Pressing => Enumerable.Range(0, _mounts.Length).Sum(i => _given != null ? _given[i].Pressing : _beams[i / 2].Pressing);
 
         public Point3 Out(Point3 v) => Turned(v, Turn, W);
@@ -102,7 +104,7 @@ internal static class GivingBodyTests
             get
             {
                 Point3 sum = At(Body.Alone) * (Mass - _mounts.Length * TyreGive.WheelMass);
-                for (int i = 0; i < _mounts.Length; i++) sum += At(_mounts[i] - new Point3(0f, _s.Travel - Up(i), 0f)) * TyreGive.WheelMass;
+                for (int i = 0; i < _mounts.Length; i++) sum += At(Hub(i, Up(i))) * TyreGive.WheelMass;
                 return sum * (1f / Mass);
             }
         }
@@ -110,13 +112,15 @@ internal static class GivingBodyTests
         /// <summary>Stands it in the air, its wheels hanging; or its springs pressed this far, m, and already going and turning.</summary>
         public void Begin(Point3 origin, float yaw, float pressed = 0f, Point3 speed = default, Point3 spin = default)
         {
+            if (pressed > 0f) pressed += _swing;
             (Turn, W) = (new Point3(0f, MathF.Sin(0.5f * yaw), 0f), MathF.Cos(0.5f * yaw));
-            _middle = Before ? Body.Alone : Body.Middle((pressed - _pressed) * _mounts.Length);
+            _middle = Before ? Body.Alone : Body.Middle((pressed - _swing - _pressed) * _mounts.Length);
             (Place, Speed, Spin) = (origin + Out(_middle), speed, spin);
             for (int i = 0; i < _mounts.Length && _given != null; i++) _given[i].Place(pressed, Along(i));
             for (int a = 0; _beams != null && a < _beams.Length; a++) _beams[a].Place(pressed, 0f, 0.5f * (Along(2 * a) + Along(2 * a + 1)), (Along(2 * a + 1) - Along(2 * a)) / (2f * _half));
         }
 
+        private Point3 Hub(int i, float up) => _mounts[i] - new Point3(0f, _s.Travel + _swing - up, 0f);
         private float Along(int i) => In(SpeedAt(_mounts[i])).Y;
 
         /// <summary>A cable pulls at the hook.</summary>
@@ -129,6 +133,17 @@ internal static class GivingBodyTests
             _lifts += Point3.Cross(at, new Point3(0f, force.Y, 0f));
         }
 
+        /// <summary>What this pull at a place on it makes of the speed there, m/s for each N s: as Unity's own joint does it, or with what <see cref="GivingBody.Pulls"/> says. In the axes of the world.</summary>
+        public Point3 Answers(Point3 pull, Point3 place, bool full)
+        {
+            Point3 at = place - _middle, own = In(pull);
+            (Point3 force, Point3 turn) = full ? Body.Pulls(own, at) : (own, Point3.Cross(at, own));
+            return Out(force * (1f / Mass) + Point3.Cross(Turns.Speeds(turn), at));
+        }
+
+        /// <summary>Stands it anywhere, turned anyhow.</summary>
+        public void Stand(Point3 by, float w) => (Turn, W) = (by, w);
+
         public float Gives(Point3 along)
         {
             Point3 at = Hook - _middle;
@@ -138,6 +153,42 @@ internal static class GivingBodyTests
             return Point3.Dot(force * (1f / Mass) + Point3.Cross(Turns.Speeds(Point3.Cross(at, force)), at), along);
         }
 
+        /// <summary>Springs and bars of wheels that move alone, in the air; under the trailer with the rocker between them, as <see cref="GivingRocker"/> has it.</summary>
+        private void Springs(float upright, float dt)
+        {
+            var pushed = new float[_mounts.Length];
+            var free = new bool[2];
+            for (int i = 0; i < _mounts.Length; i++)
+            {
+                pushed[i] = Up(i) - _swing;
+                _spring[i] = _swing > 0f ? 0f : SuspensionModel.Force(_s, _sprung, pushed[i], _given[i].Pressing);
+            }
+            for (int i = 0; i < 2 && _swing > 0f; i++)
+            {
+                float speed, behind;
+                (pushed[i], pushed[i + 2], speed, behind, free[i]) = GivingRocker.Pushed(_given[i], _given[i + 2], _swing);
+                _spring[i] = SuspensionModel.Force(_s, _sprung, pushed[i], speed);
+                _spring[i + 2] = SuspensionModel.Force(_s, _sprung, pushed[i + 2], behind);
+            }
+            for (int l = 0; l < _mounts.Length; l += 2)
+            {
+                float bar = SuspensionModel.AntiRollForce(_s, _sprung, pushed[l], pushed[l + 1]);
+                (_spring[l], _spring[l + 1]) = (MathF.Max(0f, _spring[l] + bar), MathF.Max(0f, _spring[l + 1] - bar));
+            }
+            float Damps(float speed) => SuspensionModel.DamperRate(_s, _sprung, speed);
+            for (int i = 0; i < 2 && _swing > 0f; i++)
+            {
+                GivingWheel a = _given[i], b = _given[i + 2];
+                float mean = 0.5f * (a.Pressing + b.Pressing);
+                GivingRocker.Drive(a, b, 0f, 0f, ref _spring[i], ref _spring[i + 2], Damps(free[i] ? mean : a.Pressing), Damps(free[i] ? mean : b.Pressing), free[i], upright, dt);
+            }
+            for (int i = 0; i < _mounts.Length; i++)
+            {
+                if (_swing == 0f) _given[i].Drive(0f, ref _spring[i], Damps(_given[i].Pressing), upright, dt);
+                Push(new Point3(0f, _spring[i] - _stop[i], 0f), _mounts[i] - _middle);
+            }
+        }
+
         public void Step(float dt)
         {
             Point3 spin = In(Spin), level = new Point3(0f, 1f, 0f);
@@ -145,13 +196,10 @@ internal static class GivingBodyTests
             float Gains(Point3 hub) => !Hears ? 0f : TyreGive.Turned(In(SpeedAt(hub)), spin, level, dt);
             for (int i = 0; i < _mounts.Length && _given != null; i++)
             {
-                GivingWheel g = _given[i];
-                Point3 hub = _mounts[i] - new Point3(0f, _s.Travel - g.Compression, 0f);
-                g.Turn(Gains(hub));
-                float stop = g.Move(Along(i), most, dt), spring = SuspensionModel.Force(_s, _sprung, g.Compression, g.Pressing);
-                g.Drive(0f, ref spring, SuspensionModel.DamperRate(_s, _sprung, g.Pressing), upright, dt);
-                Push(new Point3(0f, spring - stop, 0f), hub - _middle);
+                _given[i].Turn(Gains(Hub(i, _given[i].Compression)));
+                _stop[i] = _given[i].Move(Along(i), (_s.Travel + _swing) * 1.3f, dt);
             }
+            if (_given != null) Springs(upright, dt);
             for (int a = 0; _beams != null && a < _beams.Length; a++)
             {
                 float left = Along(2 * a), right = Along(2 * a + 1);
@@ -286,6 +334,33 @@ internal static class GivingBodyTests
             turns = MathF.Max(turns, Size(again - torque) / Size(torque));
         }
         check("giving tyres: how hard a body is to turn goes to the three numbers and the turn Unity wants, and back", worst < 1e-5f && turns < 1e-4f, $"off by {worst:0.0000000} of it; a turn by {turns:0.0000000}");
+
+        // The joint of Unity's gives in every step what keeps both ends together, while what is missing is added for the pull known from the steps before. Does that go to where it belongs, from one side, however the two stand to each other?
+        float grows = 0f, past = 0f, after = 0f;
+        var hitch = new Point3(0f, 0.05f, -3.95f); // as TrailerBuilder has it
+        for (int i = 0; i < 400; i++)
+        {
+            Thing a = Thing.Truck(i % 2 * 4600f, On.Wheels), b = Thing.Trailer(i / 2 % 2 * 4536f);
+            a.Begin(default, 0f);
+            b.Begin(default, 0f);
+            foreach (Thing t in new[] { a, b }) { var by = new Point3(Any(0.2f), Any(0.45f), Any(0.2f)); t.Stand(by, MathF.Sqrt(1f - Point3.Dot(by, by))); }
+            Point3 Both(Point3 pull, bool full) => a.Answers(pull, hitch, full) + b.Answers(pull, b.Hook, full);
+            Point3 x = Both(new Point3(1f, 0f, 0f), false), y = Both(new Point3(0f, 1f, 0f), false), z = Both(new Point3(0f, 0f, 1f), false);
+            var gives = new Inertia { XX = x.X, YY = y.Y, ZZ = z.Z, XY = x.Y, XZ = x.Z, YZ = y.Z };
+            Point3 truth = new Point3(Any(20000f), Any(20000f), Any(20000f)), asked = Both(truth, true), known = default;
+            float heavier = MathF.Max(a.Body.Heavier, b.Body.Heavier), before = Size(truth);
+            for (int n = 0; n < 40; n++)
+            {
+                Point3 joint = gives.Speeds(asked - Both(known, true) + Both(known, false)), last = known;
+                known = new Point3(GivingHook.Carries(known.X, joint.X, heavier), GivingHook.Carries(known.Y, joint.Y, heavier), GivingHook.Carries(known.Z, joint.Z, heavier));
+                float left = Size(known - truth);
+                grows = MathF.Max(grows, left / MathF.Max(before, 1f));
+                past = MathF.Max(past, -Point3.Dot(known - truth, last - truth) / Point3.Dot(truth, truth));
+                before = left;
+                if (n == 19) after = MathF.Max(after, left / Size(truth));
+            }
+        }
+        check("giving tyres: what is made up at the hook a step late comes to the pull itself, without swinging round it, however truck and trailer stand", grows < 1.001f && past < 1e-6f && after < 0.01f, $"400 ways to stand: in no step is more left than {grows:0.000} of what was left before, and after 0.2 s {after * 100f:0.000} %");
 
         foreach (On on in new[] { On.Wheels, On.Axles, On.Pair })
         {

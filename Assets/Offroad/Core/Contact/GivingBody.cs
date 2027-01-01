@@ -130,12 +130,7 @@ namespace Offroad.Core
 
         /// <summary>The same for a pull from outside at one place: the cable of a winch, the hook of a trailer.</summary>
         /// <param name="at">From <see cref="Middle"/>, m.</param>
-        public (Point3 Force, Point3 Turn) Pulls(Point3 force, Point3 at)
-        {
-            // What goes across the springs turns it only as if it weighed all of what Unity moves: too little, docs/technical-debt.md, D61.
-            var across = new Point3(force.X, 0f, force.Z);
-            return Feels(force, Point3.Cross(at, force - across) + Point3.Cross(at, across) * (1f / Heavier));
-        }
+        public (Point3 Force, Point3 Turn) Pulls(Point3 force, Point3 at) => Feels(force, Point3.Cross(at, force));
 
         /// <summary>The middle of body and wheels lies before or behind Unity's. When the body turns to the side, it has to be pulled along.</summary>
         private Point3 Given(Point3 force, Point3 turn)
