@@ -255,7 +255,9 @@ namespace Offroad
                 if (w.Grounded) force += c.Normal * w.Load + c.Forward * w.ForceLong + c.Right * w.ForceLat;
                 _along[i] = Vector3.Dot(force, up);
                 force -= up * _along[i];
-                _weight.Push(force, Vector3.Cross((w.Grounded ? c.Point : HubAt(i, _given[i].Compression)) - centre, force));
+                Vector3 hub = HubAt(i, _given[i].Compression), at = w.Grounded ? c.Point : hub;
+                // What goes along the springs reaches the body through them, in the line of the hub. But the ground pushes where the tyre touches, straight below the hub: with its nose up, behind that line. The rods of the axle hold that against the body.
+                _weight.Push(force, Vector3.Cross(at - centre, force) + Vector3.Cross(at - hub, up * _along[i]));
                 pressing += _given[i].Pressing;
             }
             for (int side = 0; side < 2; side++)

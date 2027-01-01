@@ -458,6 +458,7 @@ internal static partial class Program
         if (args.Length == 1 && args[0] == "giving-sink") { GivingSinkTests.Table(); return 0; }
         if (args.Length == 1 && args[0] == "giving-cable") { GivingCableTests.Table(); return 0; }
         if (args.Length == 1 && args[0] == "giving-body") { GivingBodyTests.Table(); return 0; }
+        if (args.Length == 1 && args[0] == "giving-nod") { GivingNodTests.Table(); return 0; }
         if (args.Length == 1 && args[0] == "giving-turn") { GivingTurnTests.Table(); return 0; }
         if (args.Length == 1 && args[0] == "content") { foreach (string line in Content()) Console.WriteLine(line); return 0; }
 

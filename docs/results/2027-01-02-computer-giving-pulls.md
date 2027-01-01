@@ -32,4 +32,23 @@ What the joint did is known one step late, as before. That stays calm: in 400 wa
 
 ## The side view itself
 
-It pushed along the springs at the hub, since 2 January. That left up to 2 kN m over, at any pull. The ground pushes where the tyre touches, straight below the hub, and the rods of the axle hold that against the body. With it the figures above come out to 0.01 kN m.
+It pushed along the springs at the hub, since 2 January. That left up to 2 kN m over, at any pull. The ground pushes where the tyre touches, straight below the hub, and the rods of the axle hold that against the body. With it the figures above come out to 0.01 kN m. The truck in the game does it so; the trailer did not:
+
+## What was wrong under the trailer
+
+In the game the trailer's wheels got what the ground pushes along the springs in the line of the hub, and what it pushes across them where the tyre touches. With the nose 7 degrees above the road, as the full trailer stands on a slope with its rocker at the stop, both places are about 7 cm apart, and a part of what pushes the nose down again was
+missing. Truck, solid axles and rear pair had it right but for the wheel's own weight ([D65](../technical-debt.md)). `TrailerController.PushGiving`, a commit of its own.
+
+The trailer parked on a road of 20 degrees, brakes closed, nose up the hill, seen from the side with its rocker and its small wheel (`dotnet run -c Release -- giving-nod`). It leans back until the rocker is at its stop and nods there:
+
+| Trailer with 4.5 t | Nose above the road | Nods from 1 to 4 s | 4 to 7 s | 7 to 10 s | Frame at 7 s from where it was at 4 s |
+|---|---|---|---|---|---|
+| One middle, as on `399212a` | 7.1 degrees | 12.2 degrees | 7.1 | 3.8 | 4.07 cm |
+| Two weights, as on `3ad2476` | 7.1 | 11.6 | 5.9 | 3.0 | 0.55 |
+| **Two weights, pushed where the tyre touches** | 6.3 | 8.4 | 4.5 | 2.3 | 1.48 |
+| The same with a tenth of the step | 6.3 | 8.3 | 4.5 | 2.4 | 1.48 |
+
+- **The moved middle does not feed the nodding.** With it the trailer nods no more than without, in every stretch of time, and a tenth of the step gives the same.
+- **Why the game seemed to say otherwise:** it compares where the frame is at two moments. With a nod of 2.0 to 2.2 s that depends on where in its nod the trailer is at those two moments. In the slice the same change of the middle turned 4.1 into 0.6 cm, in the game 1.1 into 3.0.
+- **It nods on for long because little stops it:** 0.07 of critical damping full, 0.09 empty, by the spring and damper the trailer has. That is the same with any step. Whether the trailer should have harder dampers is a question of its values, not of this.
+- The slice has the brakes as a stiff spring on firm ground, not the grip of gravel. Centimetres from it are not those of the game.

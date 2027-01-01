@@ -133,7 +133,7 @@ dotnet run -c Release
 
 The last line is `All passed`. Checks marked `REAL` compare the truck with published figures.
 
-`dotnet run -c Release -- giving-sink` and `-- giving-cable` print the tables behind [what presses on the wheels](results/2027-01-01-computer-giving-loads.md) with tyres that give way, `-- giving-turn` those behind [a wheel that hears that the truck turned](results/2027-01-02-computer-giving-turn.md), `-- giving-body` those of [the free fall in all directions](results/2027-01-02-computer-giving-body.md). `-- giving-cable` also prints [what a pull across the springs does](results/2027-01-02-computer-giving-pulls.md).
+`dotnet run -c Release -- giving-sink` and `-- giving-cable` print the tables behind [what presses on the wheels](results/2027-01-01-computer-giving-loads.md) with tyres that give way, `-- giving-turn` those behind [a wheel that hears that the truck turned](results/2027-01-02-computer-giving-turn.md), `-- giving-body` those of [the free fall in all directions](results/2027-01-02-computer-giving-body.md). `-- giving-cable` also prints [what a pull across the springs does](results/2027-01-02-computer-giving-pulls.md), and `-- giving-nod` how the trailer nods parked on a slope.
 
 ## Driving tests
 
