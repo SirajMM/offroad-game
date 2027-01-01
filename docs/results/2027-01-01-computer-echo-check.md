@@ -29,3 +29,11 @@ Eight rounds of 5.6 s each, in turns, `trial/echo-steps`, never merged:
    taken apart by state now, 7 windows each, and the larger middle counts. Without Unity, in and out of the cab while driving, the largest step is 0.095, 0.102 for who stays outside (`CabSoundTests`).
 
 On `d3d8ef9`, with the first two changes, `hearing` passed twice: echo 0.0696 when switched and 0.0738 right after, then 0.0653 and 0.0740; recovery 0.0215 and 0.0237, then 0.0228 and 0.0230.
+
+With all four, on `9d2003d`, `hearing` passed three times out of three. Largest step when switched / right after:
+
+| | First | Second | Third |
+|---|---|---|---|
+| View, limit 1.3 | 0.0233 / 0.0273 | 0.0240 / 0.0297 | 0.0233 / 0.0254 |
+| Echo, limit 1.4 | 0.0658 / 0.0744 | 0.0722 / 0.0749 | 0.0679 / 0.0753 |
+| Recovery, limit 1.4 | 0.0221 / 0.0245 | 0.0224 / 0.0224 | 0.0227 / 0.0233 |
