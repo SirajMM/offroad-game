@@ -294,7 +294,7 @@ Weakness: nobody can arrange a page with the mouse. If a designer joins, this ha
 **The old interface stays** until the new one has passed on a phone and the owner has accepted it: the player can switch in development builds, and both hand in the same commands.
 
 **Typefaces:** Oswald Bold and Liberation Sans, both under the SIL Open Font License, which allows a public repository ([notices](../THIRD_PARTY_NOTICES.md)).
-## 30. The sounds of driving are worked out too
+## 48. The sounds of driving are worked out too
 
 29 December 2026, milestones E1 and E2. **Not yet judged by ear;** in development builds only, like the engine.
 
@@ -310,7 +310,7 @@ Weakness: nobody can arrange a page with the mouse. If a designer joins, this ha
 - **The kind of ground is told from its values,** because a wheel knows grip and depth but no name. A test fails when a ground of the list gets the wrong sound.
   **Cost:** a new ground with unusual values needs a look at `GroundLevels.Kind`. A name in `Surface` would be cleaner, but that belongs to the simulation.
 - **Judgement, all of it:** numbers of teeth (23:41, pairs of 64 together, transfer case 31, axle 6:39; they give the ratios within 3 %), space between lugs, resonances, every loudness.
-## 28. Trial: small things on the ground are one drawing order for each kind
+## 47. Trial: small things on the ground are one drawing order for each kind
 
 29 December 2026, on the branch `trial/ground-look`, never merged. Thousands of tufts, stones and twigs round the camera cannot be objects.
 Read in the documentation of Unity 6000.0:

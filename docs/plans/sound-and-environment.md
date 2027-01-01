@@ -48,7 +48,7 @@ and it now has a check of its own.
 
 ### The sounds of driving
 
-Built on `feature/driving-sounds`, on top of the engine ([decision 30](../architecture-decisions.md#30-the-sounds-of-driving-are-worked-out-too)). Development builds only.
+Built on `feature/driving-sounds`, on top of the engine ([decision 48](../architecture-decisions.md#48-the-sounds-of-driving-are-worked-out-too)). Development builds only.
 
 | Part | Follows | Not in it, because the simulation has none |
 |---|---|---|
