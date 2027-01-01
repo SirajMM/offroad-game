@@ -42,7 +42,7 @@ namespace Offroad
                 yield return Tilt(_truck.Wheels, null, _truck.GetComponent<Rigidbody>());
                 var hand = new WeightByHand(v, _truck.suspension, c?.Mass ?? 0f, c?.Height ?? 0f, _truck.PairedAxles && _truck.SolidAxles);
                 // On solid axles by its own calculation: the one above knows neither their weight nor tyres that give way.
-                var axles = _truck.GivingTyres && _truck.SolidAxles ? new AxlesByHand(v, _truck.suspension, c?.Mass ?? 0f, c?.Height ?? 0f, _truck.PairedAxles) : null;
+                var axles = _truck.GivingTyres && _truck.SolidAxles ? new AxlesByHand(v, _truck.suspension, c?.Mass ?? 0f, c?.Height ?? 0f, _truck.PairedAxles, null, _truck.BendingTyres ? Aside(_truck.tyre.Pressure) : 0.0) : null;
                 Compare("truck", c, axles?.Load ?? hand.Load, axles != null ? (Func<double>)axles.Tips : hand.Tips, ref weights, ref angles, ref told);
             }
             check.Report("every cargo presses on each wheel of the truck as worked out", weights, told);
@@ -68,6 +68,9 @@ namespace Offroad
             bed.slides = null;
             Time.timeScale = 1f;
         }
+
+        // Measured at 3 bar, and with the air as up and down: written out here once more, so that a mistake in the game does not agree with itself.
+        private static double Aside(double bar) => 223100.0 * (314.0 + 94.0 * bar) / (314.0 + 94.0 * 3.0);
 
         private static void Compare(string what, Cargo c, double[] load, Func<double> tipsAt, ref bool weights, ref bool angles, ref string told)
         {

@@ -133,6 +133,9 @@ namespace Offroad.Core
             return w.Surface.Grip * (w.Surface.SinkDepth > 0f ? 1f + 0.12f * c.Softness : 1f);
         }
 
+        /// <summary>Grip at this slip speed, m/s, as <see cref="Step"/> has it: for <see cref="BendingTyre"/>.</summary>
+        internal static float Holds(TyreConfig c, Wheel w, float slip) => Peak(c, w) * Mathx.Lerp(w.Surface.SlideRatio, 1f, MathF.Exp(-slip / c.SlideSpeed)) * LoadFactor(c, w);
+
         public static void Step(TyreConfig c, Wheel w, float dt)
         {
             if (!w.Grounded || w.Load <= 0f)
@@ -177,7 +180,7 @@ namespace Offroad.Core
         /// The bank of soft ground a sunken wheel must push through. It acts on the truck, not on the wheel's
         /// spin, so more engine power does not beat it; only grip does. Works at zero speed like the tread.
         /// </summary>
-        private static float GroundPush(TyreConfig c, Wheel w, float dt)
+        internal static float GroundPush(TyreConfig c, Wheel w, float dt)
         {
             float bank = w.Sink - c.RutRelief * MathF.Min(w.RutAhead, w.Sink);
             float limit = w.Soil != null ? w.Soil.Bank(w.Load, w.Sink, w.RutAhead) : c.SinkResistance * bank / c.Radius * w.Load;

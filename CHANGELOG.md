@@ -4,6 +4,8 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **Tyres that bend to the side, on trial and switched off:** Settings, TRUCK, "Tyres that bend", only together with the new tyres. The side gives as much as that of a measured off-road tyre, and the load moves with it: across a slope the truck leans further and tips about 3 degrees sooner. Less
+  air costs less speed on a road than before, by a measured law. [Figures, sources and what is open](docs/plans/bending-tyres.md), [questions](docs/plans/open-decisions.md#81-tyres-that-bend).
 - **Fuel that weighs and can run out, on trial and switched off:** Settings, LOADS, "Fuel tank", WEIGHS. What is burned no longer presses on the wheels, up to 250 kg, most of it on the right. An empty tank stops the engine as a stall does, and the starter turns it in vain. Nobody can fill it
   yet. COUNTS stays as it was. [Figures](docs/plans/engine-stall.md#fuel-that-weighs), [question](docs/plans/open-decisions.md#80-out-of-fuel).
 - **Consumption is compared with published figures:** 26 l for 100 km at 60 km/h and 38 l with a stop each kilometre, against 24 to 34 and 35.8. Nothing was changed for it. [What it proves](docs/plans/engine-stall.md#consumption).

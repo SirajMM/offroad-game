@@ -155,6 +155,9 @@ namespace Offroad.Core
         /// <summary>The starter turns it.</summary>
         public bool Starting => _starter > 0f;
 
+        /// <summary>On trial, docs/plans/bending-tyres.md: the tyres bend to the side, <see cref="BendingTyre"/>.</summary>
+        public bool TyresBend { get; set; }
+
         /// <summary>Of its torque that a damaged engine still gives, and of what a worn clutch still carries, 0 to 1. Whole today: <see cref="DamageModel"/>.</summary>
         public float EngineGives { get; set; } = 1f;
         public float ClutchHolds { get; set; } = 1f;
@@ -395,14 +398,15 @@ namespace Offroad.Core
                 Wheel w = wheels[i];
                 AxleDrive axle = _axles[i / 2];
                 TyreConfig its = w.Own ?? _tyre;
-                TyreModel.Step(its, w, h);
+                if (TyresBend) BendingTyre.Step(its, w, h);
+                else TyreModel.Step(its, w, h);
                 if (Driveline != null) wheelTorque = whole * 0.5f * Driveline.Share(i / 2);
 
                 float torque = (_driven[i / 2] ? wheelTorque : 0f) - w.StepLong * _tyre.Radius;
                 w.AngularSpeed += torque / _tyre.Inertia * h;
 
                 // Brakes and rolling resistance can stop a wheel but never turn it backwards.
-                float resist = Brake * _c.BrakeTorque + TyreModel.RollingTorque(its, w);
+                float resist = Brake * _c.BrakeTorque + (TyresBend ? BendingTyre.RollingTorque(its, w) : TyreModel.RollingTorque(its, w));
                 if (input.Handbrake && axle.Handbrake) resist += _c.HandbrakeTorque;
                 w.AngularSpeed = Mathx.MoveTowards(w.AngularSpeed, 0f, resist / _tyre.Inertia * h);
             }

@@ -451,7 +451,7 @@ namespace Offroad
                     continue;
                 }
                 WheelContact c = _contacts[i];
-                (float along, float side) = TyreModel.Standing(TyreOf(i), _wheels[i]);
+                (float along, float side) = Standing(i);
                 Vector3 first = c.Normal * _wheels[i].Load + c.Forward * along, second = c.Right * side;
                 if (_given != null)
                 {
@@ -484,7 +484,8 @@ namespace Offroad
                 _wheels[i].Stretch = default;
                 if (!_wheels[i].Grounded || total <= 0f) continue;
                 Vector3 share = rest * (Carries(i) / total);
-                TyreModel.Hold(TyreOf(i), _wheels[i], Vector3.Dot(share, _contacts[i].Forward), Vector3.Dot(share, _contacts[i].Right));
+                if (Bends) BendingTyre.Hold(TyreOf(i), _wheels[i], Vector3.Dot(share, _contacts[i].Forward), Vector3.Dot(share, _contacts[i].Right));
+                else TyreModel.Hold(TyreOf(i), _wheels[i], Vector3.Dot(share, _contacts[i].Forward), Vector3.Dot(share, _contacts[i].Right));
             }
         }
 

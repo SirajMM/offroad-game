@@ -198,6 +198,6 @@ Found, but only as a file to download, behind a payment, or refused to a program
 
 - University of Michigan, truck tyre [braking and cornering measurements](https://deepblue.lib.umich.edu/bitstream/handle/2027.42/867/79336.0001.001.pdf;sequence=2), and the "Factbook" of heavy truck parts, DOT HS 807 125
 - US Department of Transportation, [48 formulas for the grip of six truck tyres](https://rosap.ntl.bts.gov/view/dot/68266) against load, speed and road
-- University of Pretoria, [large off-road tyres](https://repository.up.ac.za/bitstreams/f083a6c7-7e70-4adb-97fa-270d6b3a70fb/download) of the kind our truck has: the best match for stiffness and relaxation length
+- University of Pretoria, [large off-road tyres](https://repository.up.ac.za/bitstreams/f083a6c7-7e70-4adb-97fa-270d6b3a70fb/download) of the kind our truck has: the best match for stiffness and relaxation length. Used since 1 January 2027 for the [tyres that bend](plans/bending-tyres.md#what-the-same-tyre-says-about-the-rest); it also says that our cornering stiffness is less than half of theirs
 - Segel and Ervin, Vehicle System Dynamics 10, 1981: the measurements behind the grip curve above
 - J. Y. Wong, Theory of Ground Vehicles: soil values with moisture

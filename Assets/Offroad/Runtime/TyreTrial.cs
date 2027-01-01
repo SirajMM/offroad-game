@@ -38,6 +38,7 @@ namespace Offroad
             trial.look = look;
             trial._whole = whole;
             truck.PairedAxles = Options.Is(Option.RearPair); // does nothing without the solid axles
+            truck.BendingTyres = Options.Is(Option.BendingTyres); // does nothing without tyres that give way
             truck.SolidAxles = Options.Get(Option.NewTyres) == 2;
             truck.GivingTyres = Options.Is(Option.NewTyres);
             return trial;
@@ -107,6 +108,7 @@ namespace Offroad
         {
             if (truck == null) return;
             truck.PairedAxles = Options.Is(Option.RearPair); // does nothing without the solid axles
+            truck.BendingTyres = Options.Is(Option.BendingTyres); // does nothing without tyres that give way
             truck.SolidAxles = Options.Get(Option.NewTyres) == 2;
             truck.GivingTyres = Options.Is(Option.NewTyres);
             bool shown = Options.Is(Option.NewTruck);

@@ -66,6 +66,7 @@ namespace Offroad
                 Report("this run has the settings it was started with", kept && CheckMode.Scale >= 0f, now + (CheckMode.Scale > 0f ? $", resolution {CheckMode.Scale:0.00}" : CheckMode.Scale < 0f ? ", and the resolution cannot be read" : ""));
                 if (_failed) { Finish(); yield break; }
             }
+            if (CheckMode.Bending) Report("the tyres bend in this run", _truck != null && _truck.BendingTyres && _truck.GivingTyres == CheckMode.Giving, "");
             if (CheckMode.Solid) Report("the truck stands on solid axles in this run", _truck != null && _truck.SolidAxles, "");
             if (_truck == null)
             {
@@ -129,6 +130,7 @@ namespace Offroad
             if (CheckMode.Soil) Report("the wheels stand in measured soils in this run", _truck != null && _truck.SoilGrounds != null, "");
             if (parts == "soil") { yield return SoilCheck.Run(this); Finish(); yield break; }
             if (parts == "tracks") { yield return RutCheck.Run(this, _folder); Finish(); yield break; }
+            if (parts == "tyres-bend") { yield return BendingCheck.Run(this); Finish(); yield break; }
             if (parts.StartsWith("rear-pair")) { yield return RearPairCheck.Run(this, parts.Substring(9).TrimStart('-')); Finish(); yield break; }
             if (parts == "moving-save") { yield return MovingSaveCheck.Run(this); Finish(); yield break; }
             if (parts == "beams") { yield return AxleCheck.Run(this); Finish(); yield break; }

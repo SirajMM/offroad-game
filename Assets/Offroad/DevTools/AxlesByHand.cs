@@ -24,10 +24,11 @@ namespace Offroad
         public double Lean => -_at[1] * 180.0 / Math.PI;
         public double AxleLean => -(_at[1] + _at[4]) * 180.0 / Math.PI;
 
+        /// <param name="aside">Stiffness of one tyre to the side, N/m: the rim moves off the rubber on the ground, towards where the truck is pulled. 0: it does not.</param>
         /// <param name="harder">For trying what it does: tyres this much harder, by the tilt in rad. Null: as they are.</param>
-        public AxlesByHand(VehicleSpec v, SuspensionConfig springs, float load, float height, bool paired = false, Func<double, double> harder = null)
+        public AxlesByHand(VehicleSpec v, SuspensionConfig springs, float load, float height, bool paired = false, Func<double, double> harder = null, double aside = 0.0)
         {
-            (_v, _springs, _paired, _axles, _harder) = (v, springs, paired, v.Axles.Length, harder);
+            (_v, _springs, _paired, _axles, _harder, _aside) = (v, springs, paired, v.Axles.Length, harder, aside);
             double sprung = v.DesignMass / (_axles * 2), mass = v.KerbMass + load, axles = _axles * (double)AxleBeam.Mass;
             _k = SuspensionModel.SpringRate(springs, (float)sprung);
             _rate = TyreGive.TreadRate(v.Tyre, (float)sprung);
@@ -45,6 +46,7 @@ namespace Offroad
         }
 
         private readonly Func<double, double> _harder;
+        private readonly double _aside;
 
         /// <inheritdoc cref="WeightByHand.Tips"/>
         public double Tips()
@@ -140,6 +142,7 @@ namespace Offroad
                 }
             }
             double hold = (_body + _axles * AxleBeam.Mass) * aside; // up the slope, on the ground
+            if (_aside > 0.0 && carried > 0.0) for (int i = 0; i < touch.Length; i++) touch[i] -= hold * Load[i] / carried / _aside;
             for (int a = 0; a < _axles; a++)
             {
                 double pushed = q[3 + 2 * a], lean = q[4 + 2 * a];

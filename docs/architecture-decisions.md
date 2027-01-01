@@ -669,3 +669,20 @@ Mud is not avoided and no way round is made up: from the camp the way back goes 
 
 **Chosen: the outline,** because flat sky beside a bank looks broken, and a wood drawn twice does not fit the [budget](visual-direction/rendering-budgets.md). It is no stand-in for the mirrors as a setting, which are still to come.
 It reads `Land` and the trees that are drawn, writes nothing of the simulation, and asks nothing unless somebody sits in the cab.
+
+## 64. A tyre has one spring to the side, and the load follows it
+
+**1 January 2027,** on trial. [Plan, figures, sources](plans/bending-tyres.md).
+
+| | A second spring behind the tread, as planned | One spring, as stiff as measured, and the load moves with it | A ring on springs, FTire and others |
+|---|---|---|---|
+| Against the one measured off-road truck tyre, 223 kN/m | 120: the side counted twice | 223 | Would have to be fitted; the data is not public |
+| New state in a wheel, in a saved game | None | None | Much |
+| Step | 10 ms | 10 ms | Far below |
+| Tipping | Sooner | Sooner, about 3 degrees | Sooner |
+
+**Chosen: the one spring.** `BendingTyre` has methods of its own beside those of `TyreModel`, because Unity's compiler rounds elsewhere when a line is added to them.
+
+**A choice of its own, `BendingTyres`,** not a part of the new tyres: whoever compares those now has to find them as they were, to the bit, and each thing that is new can be judged by itself. It does nothing without them: today's wheel does not stand on its tread but under its middle, and does not know how far it is pressed in.
+
+**Rolling loss by load and the root of the pressure,** not by how far the tyre is pressed in: two measured truck tyres say so, and the rule of the first plan was up to 97 % off.
