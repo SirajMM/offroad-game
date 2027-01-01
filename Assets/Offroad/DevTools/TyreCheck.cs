@@ -206,9 +206,43 @@ namespace Offroad
 
         private void FixedUpdate()
         {
-            if (!_on) return;
+            if (_on) Begin();
+        }
+
+        private void Begin()
+        {
+            _garbage.FilterToCurrentThread(); // each time: reading the number in End takes the filter off again
             _garbage.enabled = true;
             Clock.Restart();
+        }
+
+        private static object _keep;
+
+        /// <summary>Does it count what a step makes, and only that? In each of two steps one object is made here and many on another thread meanwhile.</summary>
+        public int Counts(int others)
+        {
+            Clear();
+            for (int i = 0; i < 2; i++)
+            {
+                int stage = 0;
+                var other = new System.Threading.Thread(() =>
+                {
+                    while (System.Threading.Volatile.Read(ref stage) == 0) { }
+                    for (int n = 0; n < others; n++) _keep = new byte[64];
+                    System.Threading.Volatile.Write(ref stage, 2);
+                });
+                other.Start();
+                Begin();
+                System.Threading.Volatile.Write(ref stage, 1);
+                while (System.Threading.Volatile.Read(ref stage) != 2) { }
+                _keep = new byte[64];
+                End();
+                other.Join();
+            }
+            int made = Made;
+            Clear();
+            _on = false;
+            return made;
         }
 
         public void End()

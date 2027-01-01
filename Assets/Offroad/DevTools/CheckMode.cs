@@ -24,6 +24,8 @@ namespace Offroad
         public static bool Solid { get; private set; }
         /// <summary>With "pair-" the rear ones share their load on top of that, <see cref="TruckController.PairedAxles"/>.</summary>
         public static bool Paired { get; private set; }
+        /// <summary>With "bending-" before those they bend to the side too, <see cref="TruckController.BendingTyres"/>.</summary>
+        public static bool Bending { get; private set; }
         public static bool Soil { get; private set; }
         /// <summary>With "grip-" the grip of the tyres depends on their load, <see cref="GripByLoad"/>.</summary>
         public static bool Grip { get; private set; }
@@ -31,6 +33,8 @@ namespace Offroad
         public static bool Steady { get; private set; }
         /// <summary>With "breaking-" the truck can take damage, <see cref="DamageModel"/>.</summary>
         public static bool Breaking { get; private set; }
+        /// <summary>With "fuelled-" the truck feels the weight of its fuel, <see cref="TruckController.Fuel"/>.</summary>
+        public static bool Fuelled { get; private set; }
         /// <summary>With "clear-" before all of that, trees give way in the picture, <see cref="Trial.ClearView"/>.</summary>
         public static bool Clear { get; private set; }
 
@@ -77,6 +81,13 @@ namespace Offroad
                 Options.Set(Option.Damage, 1);
                 Breaking = true;
             }
+            const string fuelled = "fuelled-";
+            if (Parts.StartsWith(fuelled))
+            {
+                Parts = Parts.Substring(fuelled.Length);
+                Options.Set(Option.FuelTank, 2);
+                Fuelled = true;
+            }
             // With "steady-" after that, the wheels of the truck sink together with their springs: TruckController.SteadySinking.
             const string steady = "steady-";
             if (Parts.StartsWith(steady))
@@ -106,11 +117,14 @@ namespace Offroad
                     }
                 };
             }
+            const string bending = "bending-";
+            Bending = Parts.StartsWith(bending);
+            if (Bending) Parts = Parts.Substring(bending.Length);
             Paired = Parts.StartsWith(pair);
             Solid = Paired || Parts.StartsWith(solid);
             Giving = Solid || Parts.StartsWith(giving);
-            if (!Giving) return;
-            Parts = Parts.Substring(Paired ? pair.Length : Solid ? solid.Length : giving.Length);
+            if (!Giving && !Bending) return;
+            if (Giving) Parts = Parts.Substring(Paired ? pair.Length : Solid ? solid.Length : giving.Length);
             UnityEngine.SceneManagement.SceneManager.sceneLoaded += (scene, mode) =>
             {
                 foreach (TruckController truck in Object.FindObjectsByType<TruckController>(FindObjectsSortMode.None)) Choose(truck);
@@ -119,9 +133,10 @@ namespace Offroad
 
         private static void Choose(TruckController truck)
         {
+            truck.BendingTyres = Bending;
             truck.PairedAxles = Paired;
             truck.SolidAxles = Solid;
-            truck.GivingTyres = true;
+            truck.GivingTyres = Giving; // else the test chooses them itself
         }
 
         private static void Find()

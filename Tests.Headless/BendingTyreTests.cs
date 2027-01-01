@@ -2,8 +2,7 @@ using System;
 using Offroad.Core;
 
 /// <summary>
-/// A first calculation for tyres that bend (A9), docs/plans/bending-tyres.md: footprint from load and pressure, and a side that gives way. Nothing of it is in the game; it stands here so that
-/// its rules are held against measured tyres before anybody builds on them.
+/// Tyres that bend (A9), docs/plans/bending-tyres.md: how the footprint grows with load and with less air, held against measured tyres. Rolling and the side are in <see cref="BendingSideTests"/>.
 /// </summary>
 internal static class BendingTyreTests
 {
@@ -32,11 +31,6 @@ internal static class BendingTyreTests
         float line = TyreGive.Flattening(95f * Psi) / TyreGive.Flattening(110f * Psi), tyre = 5020f / 4600f, other = 5020f / 4420f;
         check("bending tyre: more air makes it stiffer as in two measured tyres", line > 0.95f * tyre && line < 1.05f * other, $"110 against 95 psi: {line:0.000}, measured {tyre:0.000} and {other:0.000}");
 
-        // Kneading: what is lost grows with how far it is pressed in for each metre of footprint. The share that is lost falls out.
-        float Kneads(float bar) { float into = TyreGive.Flattening(bar); return into / Length(0.55f, into); }
-        float less = Kneads(0.8f * 8f) / Kneads(8f) - 1f, soft = Kneads(1f) / Kneads(TyreConfig.RoadPressure) - 1f;
-        check("bending tyre: a fifth less air makes it roll harder by about what is published", less > 0.04f && less < 0.10f, $"{less * 100f:0.0} %, published about 6; at 1 instead of {TyreConfig.RoadPressure} bar {soft * 100f:0} %");
-
         // Our truck, loaded. Two rules for the area that should agree, and do not at the ends.
         float usual = VehicleTests.Heavy.DesignMass * Mathx.Gravity / 6f, width = VehicleTests.Heavy.Tyre.Width;
         string told = "";
@@ -52,25 +46,6 @@ internal static class BendingTyreTests
         check("bending tyre: with less air our wheel stands on more ground", grows, told);
 
         Grows(check);
-
-        // The side of the tyre as a second spring behind that of the tread. Half as stiff as up and down: judgement, no measurement was found.
-        float tread = VehicleTests.Heavy.Tyre.Stiffness;
-        told = "";
-        foreach (float bar in new[] { 3.2f, 1f })
-        {
-            float side = 0.5f * usual / TyreGive.Flattening(bar), both = tread * side / (tread + side), shift = 0.5f * usual / side;
-            told += $"{bar} bar: {side / 1000f:0} kN/m, with the tread {both / 1000f:0} instead of {tread / 1000f:0}, {shift * 1000f:0} mm aside at half its load; ";
-            // The whole truck held sideways on six of these at 100 steps a second, let go at 50 mm: it has to come to rest and never swing wider.
-            float mass = VehicleTests.Heavy.DesignMass, x = 0.05f, v = 0f, widest = 0f;
-            for (int i = 0; i < 1000; i++)
-            {
-                v += -6f * (both * x + VehicleTests.Heavy.Tyre.Damping * both / tread * v) / mass * 0.01f;
-                x += v * 0.01f;
-                if (i > 100) widest = MathF.Max(widest, MathF.Abs(x));
-            }
-            grows &= widest < 0.05f && MathF.Abs(x) < 0.001f;
-        }
-        check("bending tyre: a side that gives way comes to rest at 100 steps a second", grows, told);
     }
 
     /// <summary>What touches hard ground against what does at another load and pressure of the same tyre, as the soils on trial take it.</summary>

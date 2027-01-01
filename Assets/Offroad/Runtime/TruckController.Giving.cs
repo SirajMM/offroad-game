@@ -17,6 +17,7 @@ namespace Offroad
         private WheelGround _under;
         private float[] _stop;
         private Vector3[] _wall;
+        private float[] _pressedIn; // each tyre, towards its hub, m
         private float _treadRate, _ratedFor; // N/m³, and the pressure it was worked out for, bar
         private (float, float) _balanced; // travel and spring rate that the middle of the body was worked out for
 
@@ -32,7 +33,7 @@ namespace Offroad
                 if (_giving == value) return;
                 _giving = value;
                 if (_wheels == null) return;
-                if (Damage != null) Damage.WheelsBreak = !_giving;
+                if (Damage != null) Damage.SpringsBreak = !_giving;
                 foreach (Wheel w in _wheels) w.Own = null; // found anew in the next step
                 MakeGiving();
                 SetLoad(load);
@@ -45,6 +46,7 @@ namespace Offroad
         {
             _given = null;
             _beams = null;
+            _powertrain.TyresBend = _giving && _bending;
             if (!_giving) return;
             _given = new GivingWheel[_wheels.Length];
             for (int i = 0; i < _given.Length; i++) _given[i] = new GivingWheel();
@@ -52,6 +54,9 @@ namespace Offroad
             _under = new WheelGround();
             _stop = new float[_given.Length];
             _wall = new Vector3[_given.Length];
+            _pressedIn = new float[_given.Length];
+            _answers = new Answer[_given.Length];
+            _felt = new (float, float)[_given.Length];
             _ratedFor = -1f;
             MakeBeams();
         }
@@ -62,6 +67,11 @@ namespace Offroad
 
         private void GatherUnder(Vector3 hub, float more, float sink)
             => _under.Gather(hub, Mathf.Sqrt(tyre.Radius * tyre.Radius + 0.25f * tyre.Width * tyre.Width) + more, hub.y + more + sink, groundMask, _body);
+
+        /// <summary>For tests: how much of the tyre each wheel had pressed in when it last felt the ground, m³, and how fast that closed, m/s. Only with these tyres.</summary>
+        public (float Volume, float Closing) Felt(int i) => _given == null ? default : _felt[i];
+        public Vector3 Hub(int i) => HubAt(i, _compression[i]);
+        private (float Volume, float Closing)[] _felt;
 
         /// <summary>First half of a step: the wheel moves on, feels the ground and presses its spring.</summary>
         private void ProbeGiving(int i, float sprungMass, float dt)
@@ -84,6 +94,7 @@ namespace Offroad
             w.Grounded = false;
             w.Load = 0f;
             _wall[i] = Vector3.zero;
+            _pressedIn[i] = 0f;
             Vector3 up = transform.up, upright = WheelUp(i), heading = Quaternion.AngleAxis(_steerAngle[i], upright) * transform.forward, along = new Vector3(heading.x, 0f, heading.z);
             if (up.y < Lying || along.sqrMagnitude < 0.01f) return;
             along.Normalize();
@@ -94,8 +105,12 @@ namespace Offroad
             TyreTouch touch = _contact.Find(new WheelGround.Heights(_under), pose);
             float across = Vector3.Dot(velocity, side);
             _wall[i] = side * carries * (TyreGive.Side(touch.WallLeft, -across) - TyreGive.Side(touch.WallRight, across));
-            float push = carries * TyreGive.Push(_treadRate, touch.Volume, touch.SlopeLong * Vector3.Dot(velocity, along) + touch.SlopeLat * across - velocity.y);
+            float closing = touch.SlopeLong * Vector3.Dot(velocity, along) + touch.SlopeLat * across - velocity.y;
+            _felt[i] = (touch.Volume, closing);
+            // One that has lost air has a tread of its own, softer: less air lets it in further, so it is lower and its rim nearer to the ground.
+            float push = carries * TyreGive.Push(w.Own == null ? _treadRate : TyreGive.TreadRate(w.Own, designMass / _given.Length), touch.Volume, closing);
             if (push <= 0f) return;
+            _pressedIn[i] = touch.Pressed;
 
             Vector3 normal = Vector3.up - along * touch.SlopeLong - side * touch.SlopeLat;
             float steep = normal.magnitude;
@@ -104,7 +119,9 @@ namespace Offroad
             w.Load = push * steep;
             // On the tread, which leans with the wheel: straight below the hub would hold up a truck that has long lost its balance.
             Vector3 down = -Vector3.ProjectOnPlane(normal, axle).normalized;
-            Vector3 point = hub + axle * touch.Across + down * (tyre.Radius - Mathf.Clamp(touch.Lift, 0f, 0.5f * tyre.Radius)) + up * w.Sink;
+            // How far it is pressed in is measured straight up. Along a wheel that leans with a slope that is less, and the ground is further from the hub.
+            float pressed = touch.Lift / Mathf.Max(0.5f, Mathf.Cos(pose.Tilt) + touch.SlopeLat * Mathf.Sin(pose.Tilt));
+            Vector3 point = hub + axle * touch.Across + down * (tyre.Radius - Mathf.Clamp(pressed, 0f, 0.5f * tyre.Radius)) + up * w.Sink;
             _under.Height(point.x, point.z, out int thing);
             SurfaceZone zone = thing < 0 ? null : _under.ZoneOf(thing);
             Vector3 forward = Vector3.ProjectOnPlane(heading, normal).normalized;
@@ -144,7 +161,7 @@ namespace Offroad
             Wheel w = _wheels[i];
             WheelContact c = _contacts[i];
             GivingWheel g = _given[i];
-            Vector3 up = transform.up, hub = HubAt(i, g.Compression), at = w.Grounded ? c.Point : hub;
+            Vector3 up = transform.up, hub = HubAt(i, g.Compression), at = w.Grounded ? Carried(i, w.ForceLat) : hub;
             Vector3 first = _wall[i], second = Vector3.zero;
             if (w.Grounded)
             {
@@ -182,7 +199,7 @@ namespace Offroad
             Vector3 hub = HubAt(i, _compression[i]);
             first += _wall[i]; // a stone beside the tyre pushes also when nothing moves
             float spring = Vector3.Dot(first + second, transform.up) - TyreGive.WheelMass * Mathx.Gravity * transform.up.y;
-            return Shared(i, first, second, _wheels[i].Grounded ? _contacts[i].Point : hub, hub, spring, out torque);
+            return Shared(i, first, second, _wheels[i].Grounded ? Carried(i, Vector3.Dot(second, _contacts[i].Right)) : hub, hub, spring, out torque);
         }
 
         private (float, float) Sprung() => (suspension.Travel, SuspensionModel.SpringRate(suspension, designMass / _wheels.Length));
@@ -204,9 +221,24 @@ namespace Offroad
             return (centre * mass - wheels) / body;
         }
 
+        // What the ground answered last, for each wheel or axle. Setting down asks for the same place again and again: when only the neighbour has moved, and when the place is found.
+        private struct Answer
+        {
+            public bool Known;
+            public float Compression, Lean, SinkLeft, SinkRight, Up, Turn;
+        }
+
+        private Answer[] _answers;
+
+        /// <summary>For tests: asks the ground anew each time, as before 1 January 2027. The truck must then stand in the same place to the bit.</summary>
+        public bool AsksAnew { get; set; }
+        /// <summary>For tests: how often one wheel felt the ground while the truck was set down, and how often what it had felt last was still true.</summary>
+        public (int Felt, int Kept) Asked { get; set; }
+
         /// <summary>Where every wheel stands still between ground and spring, for the place where the body is now.</summary>
         private void RestGiving(float sprungMass)
         {
+            System.Array.Clear(_answers, 0, _answers.Length); // the body has moved
             if (_beams != null)
             {
                 RestBeams(sprungMass);
@@ -216,8 +248,8 @@ namespace Offroad
             {
                 Wheel w = _wheels[i];
                 _compression[i] = Balance(i, sprungMass, _compression[i ^ 1]);
-                if (!w.Grounded || w.Sink <= TyreModel.MostSink(tyre, w.Surface)) continue;
-                w.Sink = TyreModel.MostSink(tyre, w.Surface);
+                if (!w.Grounded || w.Sink <= TyreModel.MostSink(TyreOf(i), w.Surface)) continue;
+                w.Sink = TyreModel.MostSink(TyreOf(i), w.Surface);
                 _compression[i] = Balance(i, sprungMass, _compression[i ^ 1]);
             }
             // The bar joins left and right: again, until neither moves the other.
@@ -245,34 +277,36 @@ namespace Offroad
         private float Balance(int i, float sprungMass, float other)
         {
             float most = MostCompression, weight = TyreGive.WheelMass * Mathx.Gravity * transform.up.y;
-            GatherUnder(HubAt(i, 0.5f * most), 0.5f * most, _wheels[i].Sink);
+            bool gathered = false;
             float Left(float compression)
             {
+                float bar = SuspensionModel.AntiRollForce(suspension, sprungMass, compression, other);
+                return Ground(compression) - Mathf.Max(0f, SuspensionModel.Force(suspension, sprungMass, compression, 0f) + bar) - weight;
+            }
+            float Ground(float compression)
+            {
+                ref Answer last = ref _answers[i];
+                if (!AsksAnew && last.Known && last.Compression == compression && last.SinkLeft == _wheels[i].Sink)
+                {
+                    Asked = (Asked.Felt, Asked.Kept + 1);
+                    return last.Up;
+                }
+                if (!gathered) GatherUnder(HubAt(i, 0.5f * most), 0.5f * most, _wheels[i].Sink);
+                gathered = true;
+                Asked = (Asked.Felt + 1, Asked.Kept);
                 FeelGround(i, HubAt(i, compression), Vector3.zero);
-                float bar = SuspensionModel.AntiRollForce(suspension, sprungMass, compression, other), ground = 0f;
+                float ground = 0f;
                 if (_wheels[i].Grounded)
                 {
                     // Across a rock the grip carries a part too, as far as the tread is stretched already.
                     WheelContact c = _contacts[i];
-                    (float along, float side) = TyreModel.Standing(tyre, _wheels[i]);
+                    (float along, float side) = Standing(i);
                     ground = Vector3.Dot(c.Normal * _wheels[i].Load + c.Forward * along + c.Right * side, transform.up);
                 }
-                return ground - Mathf.Max(0f, SuspensionModel.Force(suspension, sprungMass, compression, 0f) + bar) - weight;
+                last = new Answer { Known = true, Compression = compression, SinkLeft = _wheels[i].Sink, Up = ground };
+                return ground;
             }
-            float low = 0f, high = most, atLow = Left(low);
-            if (atLow <= 0f) return low;
-            float atHigh = Left(high);
-            if (atHigh >= 0f) return high;
-            // Regula falsi, with the side that stays halved, so that it does not creep.
-            int kept = 0;
-            for (int n = 0; n < 40; n++)
-            {
-                float next = (low * atHigh - high * atLow) / (atHigh - atLow), at = Left(next);
-                if (Mathf.Abs(at) < 0.5f || high - low < 1e-6f) return next;
-                if (at > 0f) { (low, atLow) = (next, at); if (kept == 1) atHigh *= 0.5f; kept = 1; }
-                else { (high, atHigh) = (next, at); if (kept == -1) atLow *= 0.5f; kept = -1; }
-            }
-            return 0.5f * (low + high);
+            return Falling.Root(Left, 0f, most, 0.5f, _compression[i], 0.002f); // from where it was: setting down asks again after every little move
         }
     }
 }

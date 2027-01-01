@@ -234,16 +234,16 @@ namespace Offroad
         public void SetLoad(float kilograms)
         {
             load = kilograms > 0f ? Mathf.Min(kilograms, MostLoad) : 0f; // also when it is not a number
-            _body.mass = _kerbMass + load;
+            _body.mass = _kerbMass - _fuelGone + load;
             Balance();
         }
 
-        /// <summary>The middle of truck and load, with the load where it lies now.</summary>
+        /// <summary>The middle of truck and load, with the load where it lies now and without the fuel that is gone.</summary>
         private void Balance()
         {
             Vector3 at = loadPosition;
             if (Loose != null) at += new Vector3(Loose.X, 0f, Loose.Z);
-            _body.centerOfMass = (centreOfMass * _kerbMass + at * load) / _body.mass;
+            _body.centerOfMass = (centreOfMass * _kerbMass - TankPlace * _fuelGone + at * load) / _body.mass;
             if (_given != null) _body.centerOfMass = WithoutWheels(_body.centerOfMass);
             _body.ResetInertiaTensor();
         }
@@ -451,7 +451,7 @@ namespace Offroad
                     continue;
                 }
                 WheelContact c = _contacts[i];
-                (float along, float side) = TyreModel.Standing(TyreOf(i), _wheels[i]);
+                (float along, float side) = Standing(i);
                 Vector3 first = c.Normal * _wheels[i].Load + c.Forward * along, second = c.Right * side;
                 if (_given != null)
                 {
@@ -484,7 +484,8 @@ namespace Offroad
                 _wheels[i].Stretch = default;
                 if (!_wheels[i].Grounded || total <= 0f) continue;
                 Vector3 share = rest * (Carries(i) / total);
-                TyreModel.Hold(TyreOf(i), _wheels[i], Vector3.Dot(share, _contacts[i].Forward), Vector3.Dot(share, _contacts[i].Right));
+                if (Bends) BendingTyre.Hold(TyreOf(i), _wheels[i], Vector3.Dot(share, _contacts[i].Forward), Vector3.Dot(share, _contacts[i].Right));
+                else TyreModel.Hold(TyreOf(i), _wheels[i], Vector3.Dot(share, _contacts[i].Forward), Vector3.Dot(share, _contacts[i].Right));
             }
         }
 
@@ -552,6 +553,8 @@ namespace Offroad
             _body.angularVelocity = Vector3.zero;
             _body.position += Vector3.up * 1.5f;
             _body.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
+            // The wheels are looked for from the transform. Without this it follows only with the next picture, and a step before that finds them deep in the ground.
+            transform.SetPositionAndRotation(_body.position, _body.rotation);
             foreach (Wheel wheel in _wheels) wheel.Reset();
             Damage?.SetDown();
             Array.Clear(_compression, 0, _compression.Length);
@@ -572,6 +575,7 @@ namespace Offroad
 
             UpdateSteering(dt);
             if (Damage != null) FeelDamage();
+            if (_fuel != null) FeelFuel();
             if (_given == null)
             {
                 if (_solves) BeforeSinking();
@@ -597,6 +601,7 @@ namespace Offroad
                 Wheel w = _wheels[i];
                 if (_given == null) w.Load = w.Grounded ? _springForce[i] : 0f;
                 if (_solves && _given == null) SinkSteadily(i, dt);
+                else if (_given != null) TyreModel.StepSinkClimbing(TyreOf(i), w, _kerbMass / _wheels.Length * Mathx.Gravity, dt);
                 else TyreModel.StepSink(TyreOf(i), w, _kerbMass / _wheels.Length * Mathx.Gravity, dt);
                 if (!w.Grounded) continue;
                 WheelOnGround.Feel(_body, _contacts[i], w, _given != null ? AgainstBody(i) : Vector3.zero);
@@ -604,7 +609,7 @@ namespace Offroad
 
             if (Driverless) RollAlone(dt);
             else _powertrain.Step(_wheels, EngineDead || EngineBroken ? Rolling(Input) : Input, Speed, dt);
-            Damage?.Step(_wheels, _powertrain.Rpm, _powertrain.ClutchSlip, _powertrain.ClutchLoad, dt);
+            Damage?.Step(_wheels, _powertrain.Rpm, _powertrain.ClutchSlip, _powertrain.ClutchLoad, dt, _given != null ? _pressedIn : null);
 
             if (_beams != null) for (int a = 0; a < _beams.Length; a++) PushBeam(a, sprungMass, dt);
             else for (int i = 0; i < _wheels.Length; i++)

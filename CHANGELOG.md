@@ -4,6 +4,29 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **Tyres that bend to the side, on trial and switched off:** Settings, TRUCK, "Tyres that bend", only together with the new tyres. The side gives as much as that of a measured off-road tyre, and the load moves with it: across a slope the truck leans further and tips about 3 degrees sooner. Less
+  air costs less speed on a road than before, by a measured law. [Figures, sources and what is open](docs/plans/bending-tyres.md), [questions](docs/plans/open-decisions.md#81-tyres-that-bend).
+- **Fuel that weighs and can run out, on trial and switched off:** Settings, LOADS, "Fuel tank", WEIGHS. What is burned no longer presses on the wheels, up to 250 kg, most of it on the right. An empty tank stops the engine as a stall does, and the starter turns it in vain. Nobody can fill it
+  yet. COUNTS stays as it was. [Figures](docs/plans/engine-stall.md#fuel-that-weighs), [question](docs/plans/open-decisions.md#80-out-of-fuel).
+- **Consumption is compared with published figures:** 26 l for 100 km at 60 km/h and 38 l with a stop each kilometre, against 24 to 34 and 35.8. Nothing was changed for it. [What it proves](docs/plans/engine-stall.md#consumption).
+- **Fixed: the way shown no longer leads back through the mud one just came out of.** It took the shortest way and did not ask where the truck looks, on roads where none can turn round. Now it goes on the way the truck looks; backing up counts three times as long, so whoever drove past a place by
+  40 m is still led back. Time and pay of the jobs are as they were. [Why so](docs/architecture-decisions.md#61-the-way-shown-asks-where-the-truck-looks).
+- **Fixed: the winch panel no longer calls a cable loose that pulls.** The pull of the simulation comes and goes from step to step, and the panel read single steps: half of the time "Cable loose" while it pulled 1 to 4 t. It now shows the mean, on the panel, in the new cab and in the picture of the
+  cable, which no longer trembles. New word: "Tight, no pull", when the truck drives as fast as the drum turns. The pull itself is the same.
+- **Whoever takes a job is told that the practice logs were taken off the truck.** They vanished without a word, and at the logging camp the same ones seemed to be loaded again.
+- **The calm driving display, on trial:** LOAD and UNLOAD stand in the place of the speed, not over the rear of the truck; the pin over the goal is only shown where the goal is; and a sign shows where the winch cable is hooked, whose far end is drawn thick enough to be seen.
+- **Fixed: a truck that is put down between two physics steps of one picture is no longer thrown up.** For one step its wheels were looked for where it stood before, deep in the ground, and pushed with up to 395 kN each. RECOVER by a player always came after the steps
+  and was never hit (0 of 100 tries at four frame rates); tests were, by chance, and gave different ends for the same drive. Driving is the same to the bit. [What it was](docs/results/2027-01-01-computer-put-down.md).
+- **New ground and truck, on trial: a better picture of the logging route.** Spruces have boughs of many small twigs, dark inside and light at the tips. Steep banks are no longer smeared into streaks. The mirrors of the cab show land and trees
+  behind the truck, as an outline, where they showed empty sky. Same triangles and draw calls; phone not measured. [What changed and what did not get better](docs/results/2027-01-01-logging-route-picture.md).
+- **A drive recorded on a phone is held against the limits by a script:** frame rate, graphics chip, main thread, physics step, worst frame, memory and its growth, heat, and the last five minutes against the first. Each is kept, broken or not
+  measured ([how](docs/testing.md#the-session-for-picture-and-heat)). Tried on two drives of 30 December; the drive of 20 minutes without a cable has not been done yet.
+- **Fixed, on trial: tyres that give way are no longer thrown out of deep mud,** and no longer pushed aside by the drop beside a rock. A rear wheel was pressed with up to 209 kN for a few steps, where its share is 20. Today's wheels are the same to the bit; for them [it is a question](docs/plans/open-decisions.md#59-out-of-deep-mud-with-todays-wheels).
+  [What it was](docs/plans/tyre-contact.md#hits-that-no-ground-gave).
+- **Tipping on solid axles, on trial, is worked out properly:** with axles that do not lean with the body and tyres that give. On a slope to the side these tyres now meet the ground where it is. [Figures](docs/results/2026-12-31-computer-weight-and-tipping.md#on-solid-axles).
+- **Setting the truck down takes less time with the wheels on trial.** [Figures](docs/plans/rear-axles.md#setting-it-down).
+- **A calmer driving display, on trial and switched off:** Settings, READING, "Driving display". On the way there is only what one drives with; standing, stuck or on its side the winch and the way back onto the wheels come as well. The wheels are
+  shown while one sinks or spins, nothing is said twice, and in the cab the strip goes. The display of today stays beside it. [What was seen, and the rule](docs/plans/driving-display.md).
 - **The two rear axles share their load, on trial and switched off:** Settings, "Rear axles as a pair", only together with the solid axles. Over a bump both carry alike, and over logs and humps wheels are in the air for less time, except with the heaviest load. No road is driven faster. Setting the truck down
   takes longer than it should. [Sources, figures and what is open](docs/plans/rear-axles.md).
 - **Fixed, on trial: with the hardest setup an empty truck trembled while it stood,** on solid axles by 1 to 2 mm and on tyres that give way by 3. Both stand still now. Today's wheels were not concerned.
@@ -46,6 +69,9 @@ Newest first. Tags in brackets.
 - **A truck without a driver exists in a test:** it rolls, sinks, sleeps far from the player and wakes when somebody comes near, touches or pulls it. [What it is for](docs/plans/driverless-truck.md).
 - **Damage of the truck, on trial and switched off** (A10): blows, falls, an engine turned too fast, a clutch that slips for long and water in the engine break engine, clutch, springs and tyres, and the truck drives accordingly.
   No prices. A line in the settings of development builds; switching it off repairs all. [What breaks when](docs/plans/damage.md).
+- **Tyres that give way can be cut,** on trial with damage: when a stone or the ground presses one in as far as its rim, sooner with little air. It then stands lower and drives as a flat one.
+  Springs do not break there yet. [How](docs/plans/damage.md#tyres-that-give-way).
+- **Setting the truck down takes a quarter to a third less time** with the tyres and axles on trial, and it stands the same to the bit. In the editor, not on a phone.
 - **Water on trial is truer** (A16): rear wheels run in the wake of the front ones, water goes along with the truck, the cab fills, and the place of the air intake is data. There is still no water in the game.
   [What is missing](docs/plans/water.md).
 - **Differentials can be tried** in the settings of development builds: today's, plates, or torque sensing with a middle differential.

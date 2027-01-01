@@ -94,12 +94,50 @@ namespace Offroad
             public string End;
         }
 
+        /// <summary>The steps round the one in which a rear wheel carried most: what the wheel, the ground under it and its sinking did, one row a step.</summary>
+        private class StepTrace
+        {
+            private const int Before = 12, After = 12;
+            private readonly string[][] _last = new string[4][];
+            private readonly List<string> _kept = new List<string>();
+            private int _step, _follow = -1, _left;
+
+            public StepTrace() { for (int i = 0; i < 4; i++) _last[i] = new string[Before]; }
+
+            /// <param name="most">This wheel carried more in this step than any did before.</param>
+            public void Take(TruckController truck, int first, int wheel, bool most, float along)
+            {
+                int i = first + wheel;
+                WheelState w = truck.WheelState(i);
+                Vector3 hub = truck.Hub(i);
+                (float volume, float closing) = truck.Felt(i);
+                string row = string.Format(CultureInfo.InvariantCulture, "{0},{1:0.00},{2},{3:0.000},{4:0.000},{5:0.0},{6:0.0},{7},{8:0.0},{9:0.0},{10:0.00},{11:0.00}", _step, along, i, hub.y, _land.Height(hub.x, hub.z),
+                    w.Ground.SinkDepth * 100f, w.Sink * 100f, w.InMud ? 1 : 0, w.Load / 1000f, volume * 1000f, closing, w.Compression);
+                if (most)
+                {
+                    _kept.Clear();
+                    for (int n = 0; n < Before; n++) if (_last[wheel][(_step + n) % Before] is string old) _kept.Add(old);
+                    _follow = wheel;
+                    _left = After + 1;
+                }
+                if (wheel == _follow && _left > 0) { _kept.Add(row); _left--; }
+                _last[wheel][_step % Before] = row;
+                if (wheel == 3) _step++;
+            }
+
+            public void Write(string way, string truck, StringBuilder to) { foreach (string row in _kept) to.Append(way).Append(',').Append(truck).Append(',').AppendLine(row); }
+        }
+
+        private static StringBuilder _steps; // of "peaks"
+
         private static DriveCheck _check;
         private static TestTrack _track;
         private static Land _land;
         private static TruckController _scene;
         private static readonly Dictionary<string, TruckController> Trucks = new Dictionary<string, TruckController>();
         private static StringBuilder _rows;
+        // Where the driver changed gear. It does so at a speed, and in a soft place a hair decides whether that is one metre earlier, before the deep mud, and then it takes 18 s longer. Whether the TRUCK is as before is asked with the same gears.
+        private static readonly List<(float At, int Steps, GearMode Gear)> Gears = new List<(float, int, GearMode)>(); // so many steps after it came there
         private static readonly List<GameObject> Ruts = new List<GameObject>();
 
         public static IEnumerator Run(DriveCheck check, string folder, string which)
@@ -109,6 +147,7 @@ namespace Offroad
             _land = Object.FindFirstObjectByType<RouteGuide>().land;
             _scene = Object.FindFirstObjectByType<TruckController>();
             _rows = new StringBuilder("way,truck,through,along m,of m,time s,fuel l,slip %,sink cm,mean sink cm,tilt deg,slowest m/s,slowest at m,rear wheels in the air %,rear axles apart kN,most on a rear wheel kN,mean twist deg,most twist deg,end\n");
+            _steps = which == "peaks" ? new StringBuilder("way,truck,step,along m,wheel,hub m,land m,ground sinks cm,sunk cm,in mud,load kN,pressed in l,closing m/s,spring in\n") : null;
             Trucks.Clear();
             Object.FindFirstObjectByType<TruckInput>().enabled = false;
             _scene.GetComponent<Winch>().enabled = false;
@@ -138,7 +177,7 @@ namespace Offroad
                 foreach (PartRig with in tries.Where(t => way.Soft || !t.Soils).Append(null))
                 {
                     RoadRide drive = default;
-                    yield return Over(way, with ?? tries[0], d => drive = d);
+                    yield return Over(way, with ?? tries[0], d => drive = d, with == null ? GearsOf.Repeat : with == tries[0] ? GearsOf.Keep : GearsOf.Own);
                     if (with == tries[0]) first = drive;
                     if (with == null) { again = drive; break; }
                     Write(way, with.Name, drive);
@@ -150,6 +189,7 @@ namespace Offroad
             }
             if (which == "field") yield return ByWinch();
             File.WriteAllText(Path.Combine(folder, $"part-roads-{which}.csv"), _rows.ToString());
+            if (_steps != null) File.WriteAllText(Path.Combine(folder, "part-roads-peaks-steps.csv"), _steps.ToString());
             foreach (TruckController truck in Trucks.Values) Object.Destroy(truck.gameObject);
             foreach (GameObject block in Ruts) Object.Destroy(block);
             Ruts.Clear();
@@ -268,7 +308,9 @@ namespace Offroad
             Physics.SyncTransforms();
         }
 
-        private static IEnumerator Over(RoadLine way, PartRig with, Action<RoadRide> found)
+        private enum GearsOf { Own, Keep, Repeat }
+
+        private static IEnumerator Over(RoadLine way, PartRig with, Action<RoadRide> found, GearsOf gears = GearsOf.Own)
         {
             yield return Smooth();
             TruckController truck = null;
@@ -284,7 +326,10 @@ namespace Offroad
             // The driver of the routes in DriveCheck, for everybody: aims ahead, slower in bends, all-wheel drive, and low range with the lock as soon as the truck falls behind.
             float along = 6f, stuck = 0f, travel = 0f, tread = 0f, ground = 0f, lately = 0f, latelyAt = 6f;
             var gear = GearMode.Auto;
+            if (gears == GearsOf.Keep) Gears.Clear();
+            int next = 0, steps = 0;
             var drive = new RoadRide { Slowest = 99f };
+            StepTrace trace = _steps != null ? new StepTrace() : null;
             float spins = 0f, load = 0f, sunk = 0f;
             int soft = 0;
             while (along < way.Length - 8f && drive.Time < 420f && stuck < 25f)
@@ -298,11 +343,15 @@ namespace Offroad
                     if (d < nearest) { nearest = d; best = a; }
                 }
                 stuck = best > along + 0.01f ? 0f : stuck + Dt;
+                steps = best > along ? 0 : steps + 1;
                 along = Mathf.Max(along, best);
                 Vector3 to = way.At(along + 5.5f + truck.Speed * 0.7f), rear = t.TransformPoint(0f, 0f, -1.95f), aim = t.InverseTransformDirection(new Vector3(to.x - rear.x, 0f, to.z - rear.z));
                 float angle = Mathf.Atan2(aim.x, aim.z), wanted = Mathf.Atan(2f * 4.65f * Mathf.Sin(angle) / new Vector2(aim.x, aim.z).magnitude) * Mathf.Rad2Deg;
                 float speed = Mathf.Lerp(way.Pace, 2f, Mathf.Abs(wanted) / 25f), gap = speed - truck.Speed;
-                gear = gear == GearMode.Auto && gap > speed * 0.7f && drive.Time > 4f ? GearMode.Low : gear == GearMode.Low && truck.Speed > 1.2f && travel > 6f ? GearMode.Auto : gear;
+                GearMode was = gear;
+                if (gears == GearsOf.Repeat) { if (next < Gears.Count && (along > Gears[next].At || along == Gears[next].At && steps >= Gears[next].Steps)) gear = Gears[next++].Gear; }
+                else gear = gear == GearMode.Auto && gap > speed * 0.7f && drive.Time > 4f ? GearMode.Low : gear == GearMode.Low && truck.Speed > 1.2f && travel > 6f ? GearMode.Auto : gear;
+                if (gears == GearsOf.Keep && gear != was) Gears.Add((along, steps, gear));
                 travel = gear == GearMode.Low ? travel + Dt : 0f;
                 truck.SteerInput = Mathf.Clamp(wanted / 29f, -1f, 1f);
                 truck.Input = new DriverInput { Drive = Mathf.Clamp(gap * 0.9f, truck.Speed > 1.5f ? -0.6f : 0f, 1f), AllWheelDrive = !with.Rear, DiffLock = gear == GearMode.Low && !with.NoLock, Mode = gear };
@@ -329,6 +378,7 @@ namespace Offroad
                     if (!truck.WheelState(i).Grounded) drive.Air += 0.25f * Dt;
                     WheelState w = truck.WheelState(i);
                     if (w.Load > 106000f) drive.Over++;
+                    trace?.Take(truck, first, i - first, w.Load > drive.Most, along);
                     if (w.Load <= drive.Most) continue;
                     drive.Most = w.Load;
                     if (w.Load > 60000f) drive.Peak = $"wheel {i} at {along:0} m, {truck.Speed:0.0} m/s, {w.Ground.SinkDepth * 100f:0} cm ground, sunk {w.Sink * 100f:0}, spring in by {w.Compression * 100f:0} %{(w.InMud ? ", in mud" : "")}";
@@ -348,6 +398,7 @@ namespace Offroad
                     (lately, latelyAt) = (drive.Time, along);
                 }
             }
+            trace?.Write(way.Name, with.Name, _steps);
             drive.Through = along >= way.Length - 8f;
             drive.Along = along;
             drive.Air /= drive.Time; // shares and averages over the whole drive

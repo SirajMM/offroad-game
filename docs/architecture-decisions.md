@@ -609,3 +609,80 @@ A choice of its own, `RearPair`, and not a fourth one of the tyres: four plates 
 **Chosen: the second entry.** What it cannot say is not needed: it is written only once the player was told, and whether it is free shows from how it stands. The version of the file stays 1.
 
 **Its cable** has no field either. The foot of an anchor that moves is written as the hook itself. A tree, post or rock has its foot on the ground and the hook on its bark, so the two are never the same.
+
+## 60. The calm driving display is a rule over the same pieces, not a second display
+
+31 December 2026, on trial with [the calm display](plans/driving-display.md).
+
+| | A rule that hides pieces of today's display | A second display beside it | A layout file for each kind |
+|---|---|---|---|
+| Places, sizes, left hand, moved buttons, three ways to steer | Shared, so both stay right together | All of it twice, 448 shapes to keep right in both | Needs a reader and an editor; the sums for narrow screens stay |
+| Today's display untouched | Has to be tested: off, on, off is the same piece by piece | By itself | By itself |
+| If the owner says no | Two classes and some lines go | One class goes | - |
+
+**Chosen: the rule.** `WhatMatters` reads the state of the truck and knows no piece of the page; `DrivingDisplay` asks it.
+
+**Coming and going** is done with Unity's [Canvas Group](https://docs.unity3d.com/Packages/com.unity.ugui@2.0/manual/class-CanvasGroup.html), which is made for that: one opacity for all pieces under it, and `blocksRaycasts` off while they go, so that the camera has
+the place at once. What is gone is switched off and is not drawn. The groups are made only once the calm display is chosen.
+
+**By the time of the game,** not of the clock: while a page is open nothing comes or goes behind it.
+
+## 61. The way shown asks where the truck looks
+
+1 January 2027. The shortest way led back through the deep mud of the Forest Track, 299 m, to a truck that had just been pulled out of it and looked on, where 338 m lead out without any mud (**measured**, headless tests). Roads are 3.2 to 5 m wide and the truck is 7.9 m long: it cannot turn there. At the
+logging camp there are 6.5 m across beside the buildings and a free circle of 11.7 m ([measured](plans/trailer-delivery.md#where-there-is-room)); at full lock the truck needs more than 20 m.
+
+| | Shortest way, as before | Never back, as with a trailer | Backing up counts as a longer way | Mud counts as a longer way |
+|---|---|---|---|---|
+| Out of the mud, looking on | Back through it | On | On | On |
+| 40 m past the camp | Back, 40 m | Round and in again, 346 m | Back, 40 m | Back |
+| Needs | - | Nothing new | One number by judgement | A number for each kind of mud, wheel and load, which nobody has |
+
+**Chosen: backing up counts three times as long** (`Jobs.Backwards`): at a walk, against the 3.2 m/s a steady driver makes on such roads. By judgement. With a trailer on the hook it stays as it was: on, and round. **Time and pay** of the jobs still come from the shortest way; whether they should is
+[for the owner](plans/open-decisions.md#72-time-and-pay-of-the-logs).
+
+Mud is not avoided and no way round is made up: from the camp the way back goes through one hole and the way on through the deep one, and there is no third.
+
+## 62. Fuel weighs by what is gone from a full tank
+
+**1 January 2027,** on trial. [Plan, figures, sources](plans/engine-stall.md#fuel-that-weighs).
+
+| | What is gone is taken off the weight of today | The truck without fuel, and the fuel on top | A body of its own on the truck |
+|---|---|---|---|
+| A full tank | Today's truck, to the bit | A new weight and middle of the empty truck, without a source | Another drive, and one more joint to solve |
+| Cost | The balance is worked out anew each 0.1 l, every few seconds | The same | In every step |
+| Sloshing | No | No | Possible |
+
+**Chosen: what is gone.** It uses the same way as the load (`SetLoad`), so solid axles and tyres that give way follow by themselves. The steps of 0.1 l are those of the saved game: a truck weighs the same after a restart, and stands as it stood.
+
+**An empty tank is a stall,** not another state: `Powertrain.Dry` takes the fuel away and the engine dies by its own drag. Left aside: `EngineDead`, the way of the water, which leaves the engine turning at idle in the simulation and opens the gears.
+
+## 63. Mirrors show an outline of what is behind, not a second picture
+
+1 January 2027, on trial with the new truck. [What was seen](results/2027-01-01-logging-route-picture.md).
+
+| | Outline of land and trees, worked out in the shader | A second camera for each mirror | A [reflection probe](https://docs.unity3d.com/6000.0/Documentation/Manual/RefProbePerformance.html) that is drawn anew | The sky, as before |
+|---|---|---|---|---|
+| What it shows | That there is a bank, a wood or open sky, and on which side | All of it | All of it, from one place, small | Sky where a bank is |
+| Cost | One direction of 16 in each picture, one read for a point of the glass | The forest drawn again | Six pictures of the forest, spread over 14 frames at best, and a picture that is not compressed | None |
+| Use for reversing | None | Yes | Hardly | None |
+
+**Chosen: the outline,** because flat sky beside a bank looks broken, and a wood drawn twice does not fit the [budget](visual-direction/rendering-budgets.md). It is no stand-in for the mirrors as a setting, which are still to come.
+It reads `Land` and the trees that are drawn, writes nothing of the simulation, and asks nothing unless somebody sits in the cab.
+
+## 64. A tyre has one spring to the side, and the load follows it
+
+**1 January 2027,** on trial. [Plan, figures, sources](plans/bending-tyres.md).
+
+| | A second spring behind the tread, as planned | One spring, as stiff as measured, and the load moves with it | A ring on springs, FTire and others |
+|---|---|---|---|
+| Against the one measured off-road truck tyre, 223 kN/m | 120: the side counted twice | 223 | Would have to be fitted; the data is not public |
+| New state in a wheel, in a saved game | None | None | Much |
+| Step | 10 ms | 10 ms | Far below |
+| Tipping | Sooner | Sooner, about 3 degrees | Sooner |
+
+**Chosen: the one spring.** `BendingTyre` has methods of its own beside those of `TyreModel`, because Unity's compiler rounds elsewhere when a line is added to them.
+
+**A choice of its own, `BendingTyres`,** not a part of the new tyres: whoever compares those now has to find them as they were, to the bit, and each thing that is new can be judged by itself. It does nothing without them: today's wheel does not stand on its tread but under its middle, and does not know how far it is pressed in.
+
+**Rolling loss by load and the root of the pressure,** not by how far the tyre is pressed in: two measured truck tyres say so, and the rule of the first plan was up to 97 % off.

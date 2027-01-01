@@ -181,9 +181,10 @@ namespace Offroad.Core
         /// <param name="most">As far as a spring can be pressed, m.</param>
         /// <param name="weight">Of the axle, along the springs, N.</param>
         /// <param name="other">Where the axle stands that shares its springs, <see cref="AxlePair"/>; null when none does.</param>
-        public static (float Compression, float Lean) Find(SuspensionConfig c, float sprungMass, float halfTrack, float most, float weight, Ground ground, (float Compression, float Lean)? other = null)
+        /// <param name="guess">Where it may be, such as where it was before the body moved a little. Only saves time: any guess leads to the same place.</param>
+        public static (float Compression, float Lean) Find(SuspensionConfig c, float sprungMass, float halfTrack, float most, float weight, Ground ground, (float Compression, float Lean)? other = null, (float Compression, float Lean) guess = default)
         {
-            float bar = other == null ? AxleBeam.Bar(c, sprungMass, halfTrack) : AxlePair.OwnBar(c, sprungMass, halfTrack), at = 0f;
+            float bar = other == null ? AxleBeam.Bar(c, sprungMass, halfTrack) : AxlePair.OwnBar(c, sprungMass, halfTrack), at = guess.Compression;
             float Spring(float side, float compression) => other == null ? SuspensionModel.Force(c, sprungMass, compression, 0f)
                 : AxlePair.Spring(c, sprungMass, compression, other.Value.Compression + side * other.Value.Lean, 0f);
             float Turn(float lean)
@@ -196,34 +197,50 @@ namespace Offroad.Core
                     turn = turns - AxleBeam.HalfSprings * (right - left) - bar * lean - (other == null ? 0f : AxlePair.SharedBar(c, sprungMass, halfTrack, lean, other.Value.Lean));
                     return held = up - left - right - weight;
                 }
-                at = Root(Up, inside, most - inside, 0.5f);
+                at = Falling.Root(Up, inside, most - inside, 0.5f, at, 0.002f);
                 Up(at);
                 // Against a stop, which takes what is left: hanging, the lower side is held up; pushed in, the upper one is held down. Both turn it level.
                 if (MathF.Abs(held) > 5f) turn -= MathF.Abs(held) * AxleBeam.HalfSprings * MathF.Sign(lean);
                 return turn;
             }
-            float best = Root(Turn, -AxleBeam.MostLean, AxleBeam.MostLean, 0.5f);
+            float best = Falling.Root(Turn, -AxleBeam.MostLean, AxleBeam.MostLean, 0.5f, guess.Lean, 0.002f);
             Turn(best);
             return (at, best);
         }
+    }
 
-        /// <summary>Where something that only falls gets to nothing; the bound itself when it does not in between.</summary>
-        private static float Root(Func<float, float> falls, float low, float high, float near)
+    /// <summary>Finds where something that only falls gets to nothing.</summary>
+    public static class Falling
+    {
+        /// <param name="near">So close to nothing is good enough.</param>
+        /// <param name="guess">Where to begin, and <paramref name="step"/> how far away to look first; then further and further, until the place lies in between.</param>
+        /// <returns>The place; the bound itself when it does not lie between the bounds.</returns>
+        public static float Root(Func<float, float> falls, float low, float high, float near, float guess, float step)
         {
-            float atLow = falls(low);
-            if (atLow <= 0f) return low;
-            float atHigh = falls(high);
-            if (atHigh >= 0f) return high;
+            float a = Mathx.Clamp(guess, low, high), atA = falls(a);
+            if (MathF.Abs(atA) < near) return a;
+            bool up = atA > 0f;
+            float b = a, atB = atA;
+            while (atB > 0f == up)
+            {
+                (a, atA) = (b, atB);
+                if (a == (up ? high : low)) return a;
+                b = up ? MathF.Min(high, a + step) : MathF.Max(low, a - step);
+                atB = falls(b);
+                if (MathF.Abs(atB) < near) return b;
+                step *= 4f;
+            }
+            (float under, float atLow, float over, float atHigh) = up ? (a, atA, b, atB) : (b, atB, a, atA);
             // Regula falsi, with the side that stays halved, so that it does not creep.
             int kept = 0;
             for (int n = 0; n < 40; n++)
             {
-                float next = (low * atHigh - high * atLow) / (atHigh - atLow), at = falls(next);
-                if (MathF.Abs(at) < near || high - low < 1e-6f) return next;
-                if (at > 0f) { (low, atLow) = (next, at); if (kept == 1) atHigh *= 0.5f; kept = 1; }
-                else { (high, atHigh) = (next, at); if (kept == -1) atLow *= 0.5f; kept = -1; }
+                float next = (under * atHigh - over * atLow) / (atHigh - atLow), at = falls(next);
+                if (MathF.Abs(at) < near || over - under < 1e-6f) return next;
+                if (at > 0f) { (under, atLow) = (next, at); if (kept == 1) atHigh *= 0.5f; kept = 1; }
+                else { (over, atHigh) = (next, at); if (kept == -1) atLow *= 0.5f; kept = -1; }
             }
-            return 0.5f * (low + high);
+            return 0.5f * (under + over);
         }
     }
 }

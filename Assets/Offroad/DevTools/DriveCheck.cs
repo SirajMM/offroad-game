@@ -57,6 +57,7 @@ namespace Offroad
             if (CheckMode.Giving) Report("the tyres give way in this run", _truck != null && _truck.GivingTyres, "");
             if (CheckMode.Grip) Report("grip depends on load in this run", _truck != null && _truck.tyre.LoadLoss == TyreModel.PublishedLoss, "");
             if (CheckMode.Breaking) Report("the truck can break in this run, and is whole", _truck != null && _truck.Damage != null && _truck.Damage.Harm.Whole, "");
+            if (CheckMode.Fuelled) Report("the truck feels its fuel in this run, and the tank is full", _truck != null && _truck.Fuel != null && _truck.Fuel.Used < 0.1f, "");
             if (CheckMode.Steady) Report("the wheels sink together with their springs in this run", _truck != null && _truck.SteadySinking, "");
             string parts = CheckMode.Parts.Replace(Trial.TruckModelCheck.Word, "");
             if (CheckMode.Settings != null || CheckMode.Scale != 0f)
@@ -65,6 +66,7 @@ namespace Offroad
                 Report("this run has the settings it was started with", kept && CheckMode.Scale >= 0f, now + (CheckMode.Scale > 0f ? $", resolution {CheckMode.Scale:0.00}" : CheckMode.Scale < 0f ? ", and the resolution cannot be read" : ""));
                 if (_failed) { Finish(); yield break; }
             }
+            if (CheckMode.Bending) Report("the tyres bend in this run", _truck != null && _truck.BendingTyres && _truck.GivingTyres == CheckMode.Giving, "");
             if (CheckMode.Solid) Report("the truck stands on solid axles in this run", _truck != null && _truck.SolidAxles, "");
             if (_truck == null)
             {
@@ -92,6 +94,7 @@ namespace Offroad
             if (parts == "trailer") { yield return TrailerCheck.Run(this); Finish(); yield break; }
             if (parts == "trailer-switch") { yield return TrailerSwitchCheck.Run(this); Finish(); yield break; }
             if (parts == "differentials") { yield return DifferentialCheck.Run(this); Finish(); yield break; }
+            if (parts == "fuel") { yield return FuelCheck.Run(this); Finish(); yield break; }
             if (parts == "damage") { yield return DamageCheck.Run(this); Finish(); yield break; }
             if (parts == "loose") { yield return LooseCheck.Run(this); Finish(); yield break; }
             if (parts == "ford") { yield return FordCheck.Run(this); Finish(); yield break; }
@@ -127,10 +130,13 @@ namespace Offroad
             if (CheckMode.Soil) Report("the wheels stand in measured soils in this run", _truck != null && _truck.SoilGrounds != null, "");
             if (parts == "soil") { yield return SoilCheck.Run(this); Finish(); yield break; }
             if (parts == "tracks") { yield return RutCheck.Run(this, _folder); Finish(); yield break; }
+            if (parts == "tyres-bend") { yield return BendingCheck.Run(this); Finish(); yield break; }
             if (parts.StartsWith("rear-pair")) { yield return RearPairCheck.Run(this, parts.Substring(9).TrimStart('-')); Finish(); yield break; }
+            if (parts == "moving-save") { yield return MovingSaveCheck.Run(this); Finish(); yield break; }
             if (parts == "beams") { yield return AxleCheck.Run(this); Finish(); yield break; }
             if (parts == "spray") { yield return SprayCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "levels") { yield return LevelsCheck.Run(this, _folder); Finish(); yield break; }
+            if (parts == "route-pictures") { yield return RoutePictures.Run(this, _folder); Finish(); yield break; }
             if (parts == "memory") { yield return MemoryCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "land-file") { yield return LandFileCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "built") { yield return BuiltCheck.Run(this, _folder); Finish(); yield break; }

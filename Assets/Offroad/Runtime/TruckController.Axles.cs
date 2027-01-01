@@ -138,7 +138,7 @@ namespace Offroad
             float along = 0f, turn = 0f;
             for (int i = axle * 2; i < axle * 2 + 2; i++)
             {
-                Vector3 from = middle - (_wheels[i].Grounded ? _contacts[i].Point : HubAt(i, _compression[i]));
+                Vector3 from = middle - (_wheels[i].Grounded ? StandsAt(i) : HubAt(i, _compression[i]));
                 float push = Vector3.Dot(_first[i] + _second[i], up), below = Vector3.Dot(from, up);
                 along += push;
                 turn += -Vector3.Dot(from, right) * push + Vector3.Dot(_first[i], right) * below + Vector3.Dot(_second[i], right) * (below - rollAssist);
@@ -170,6 +170,8 @@ namespace Offroad
             return OnBody(axle, push - AxleBeam.Mass * Mathx.Gravity * transform.up.y, turn, out torque);
         }
 
+        private Vector3 StandsAt(int i) => Carried(i, Bends ? Vector3.Dot(_second[i], _contacts[i].Right) : 0f);
+
         private void OnWheel(int i, float along, float side)
         {
             WheelContact c = _contacts[i];
@@ -180,7 +182,7 @@ namespace Offroad
         // Across a rock the grip carries a part too, as far as the tread is stretched already.
         private void StandOnWheel(int i)
         {
-            (float along, float side) = _wheels[i].Grounded ? TyreModel.Standing(tyre, _wheels[i]) : (0f, 0f);
+            (float along, float side) = _wheels[i].Grounded ? Standing(i) : (0f, 0f);
             OnWheel(i, along, side);
         }
 
@@ -198,7 +200,7 @@ namespace Offroad
             torque = (Vector3.Cross(middle - centre, up * push) + ahead * turn) * heavier;
             for (int i = axle * 2; i < axle * 2 + 2; i++)
             {
-                Vector3 hub = HubAt(i, _compression[i]), at = _wheels[i].Grounded ? _contacts[i].Point : hub, all = _first[i] + _second[i];
+                Vector3 hub = HubAt(i, _compression[i]), at = _wheels[i].Grounded ? StandsAt(i) : hub, all = _first[i] + _second[i];
                 Vector3 along = ahead * Vector3.Dot(all, ahead), side = right * Vector3.Dot(all, right);
                 force += along + side;
                 torque += Vector3.Cross(at - centre, along * heavier) + Vector3.Cross(hub - centre, along * (1f - heavier)) + Vector3.Cross(at + up * Vector3.Dot(middle - at, up) - centre, side);
@@ -244,8 +246,8 @@ namespace Offroad
             for (int i = axle * 2; i < axle * 2 + 2; i++)
             {
                 Wheel w = _wheels[i];
-                if (!w.Grounded || w.Sink <= TyreModel.MostSink(tyre, w.Surface)) continue;
-                w.Sink = TyreModel.MostSink(tyre, w.Surface);
+                if (!w.Grounded || w.Sink <= TyreModel.MostSink(TyreOf(i), w.Surface)) continue;
+                w.Sink = TyreModel.MostSink(TyreOf(i), w.Surface);
                 deep = true;
             }
             if (deep) BalanceBeam(axle, sprungMass);
@@ -256,13 +258,23 @@ namespace Offroad
             float most = MostCompression, weight = AxleBeam.Mass * Mathx.Gravity * transform.up.y, half = HalfTrack(axle);
             int l = axle * 2;
             SolidAxle beam = _beams[axle], other = Partner(axle);
-            for (int side = 0; side < 2; side++)
-            {
-                _under = _underAxle[side];
-                GatherUnder(HubAt(l + side, 0.5f * most), 0.5f * most + half * AxleBeam.MostLean, _wheels[l + side].Sink);
-            }
+            bool gathered = false;
             (float, float) Feel(float compression, float lean)
             {
+                // Where it stood when it was asked last, wheels, contacts and pushes are still as they were then.
+                ref Answer last = ref _answers[axle];
+                if (!AsksAnew && last.Known && last.Compression == compression && last.Lean == lean && last.SinkLeft == _wheels[l].Sink && last.SinkRight == _wheels[l + 1].Sink)
+                {
+                    Asked = (Asked.Felt, Asked.Kept + 2);
+                    return (last.Up, last.Turn);
+                }
+                for (int side = 0; side < 2 && !gathered; side++)
+                {
+                    _under = _underAxle[side];
+                    GatherUnder(HubAt(l + side, 0.5f * most), 0.5f * most + half * AxleBeam.MostLean, _wheels[l + side].Sink);
+                }
+                gathered = true;
+                Asked = (Asked.Felt + 2, Asked.Kept);
                 beam.Place(compression, lean, 0f, 0f);
                 SetCompression(axle, compression, lean);
                 for (int side = 0; side < 2; side++)
@@ -272,9 +284,11 @@ namespace Offroad
                     FeelGround(i, HubAt(i, _compression[i]), Vector3.zero);
                     StandOnWheel(i);
                 }
-                return OnBeam(axle, MiddleOf(axle));
+                (float up, float turn) = OnBeam(axle, MiddleOf(axle));
+                last = new Answer { Known = true, Compression = compression, Lean = lean, SinkLeft = _wheels[l].Sink, SinkRight = _wheels[l + 1].Sink, Up = up, Turn = turn };
+                return (up, turn);
             }
-            (float at, float leans) = AxleRest.Find(suspension, sprungMass, half, most, weight, Feel, other == null ? ((float, float)?)null : (other.Compression, other.Lean));
+            (float at, float leans) = AxleRest.Find(suspension, sprungMass, half, most, weight, Feel, other == null ? ((float, float)?)null : (other.Compression, other.Lean), (beam.Compression, beam.Lean));
             (float along, float turns) = BodyOver(axle);
             beam.Place(at, leans, along, turns);
         }

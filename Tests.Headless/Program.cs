@@ -570,9 +570,12 @@ internal static partial class Program
         TwoOnACableTests.Run(Check);
         CableRestoredTests.Run(Check);
         BendingTyreTests.Run(Check);
+        BendingSideTests.Run(Check);
         Stalling(Check);
         StallSounds(Check);
         FuelInTank(Check);
+        FuelFelt(Check);
+        CutOnTheRim(Check);
         EasingTests.Run(Check);
         SaveTests.Run(Check);
         TrailerTests.Run(Check);
@@ -584,7 +587,10 @@ internal static partial class Program
         RutBitsTests.Run(Check);
         TrailerRockerTests.Run(Check);
         WeightTests.Run(Check);
+        HardHitTests.Run(Check);
+        AxleTippingTests.Run(Check);
         WayTests.Run(Check, new Jobs(Land.Create(On.List), Cargos, Works));
+        CableWords();
         AssemblyRules.Run(Check);
         SoilByPressure(Check);
         Console.WriteLine(_failed == 0 ? "All passed" : $"{_failed} failed");

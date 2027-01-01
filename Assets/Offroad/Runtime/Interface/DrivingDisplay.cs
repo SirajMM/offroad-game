@@ -33,6 +33,9 @@ namespace Offroad
         private readonly System.Collections.Generic.List<Taken> _taken = new System.Collections.Generic.List<Taken>();
         private float _text = 1f;
         private bool _open;
+        private readonly WhatMatters _calm;
+        private readonly Fader _waysOut;
+        private bool _wasCalm;
         private int _shownLoad = -1, _shownOffer = -1;
 
         public event System.Action Pause, Map, Jobs;
@@ -57,7 +60,9 @@ namespace Offroad
             _dash = new Dash(_truck, still, moving);
             _job = new JobCard(_run, guide, still, moving);
             _map = new SmallMap(_truck, map, _run, still, moving);
-            _cable = new WinchPanel(_winch, cable, moving);
+            _calm = new WhatMatters(_truck);
+            RectTransform ways = Ui.Child("Ways out", cable); // what one uses standing
+            _cable = new WinchPanel(_winch, cable, ways);
             _controls.AddCable(_cable.PullIn, _cable.LetOut);
 
             _allWheel = new RoundButton(switches, Shape.Axles, Texts.AllWheel, Look.Good);
@@ -66,11 +71,12 @@ namespace Offroad
             _park = new RoundButton(switches, Shape.Park, Texts.ParkBrake, Look.Signal);
             _up = new RoundButton(switches, Shape.Right, Texts.GearUp, Look.Signal, 90f);
             _down = new RoundButton(switches, Shape.Right, Texts.GearDown, Look.Signal, -90f);
-            _recover = new RoundButton(cable, Shape.Upright, Texts.Recover, Look.Signal);
-            _trailer = new RoundButton(cable, Shape.HookUp, Texts.HookUp, Look.Good) { Shown = false };
+            _recover = new RoundButton(ways, Shape.Upright, Texts.Recover, Look.Signal);
+            _trailer = new RoundButton(ways, Shape.HookUp, Texts.HookUp, Look.Good) { Shown = false };
             _held = Ui.Draw(_recover.Press.transform, Shape.Ring, Look.Signal, "Held");
             _held.fillMethod = Image.FillMethod.Radial360;
             _held.fillOrigin = (int)Image.Origin360.Top;
+            _waysOut = new Fader(ways);
             _putBack = HoldPress.Make(_recover.Press.Face, _held, 0.6f);
 
             _pause = Press.Make(still, "Pause", PressLook.Plate);
@@ -98,7 +104,7 @@ namespace Offroad
             _trailer.Press.Pressed += () => _input.trailer?.Press();
             _putBack.TooShort += () => Tell?.Invoke(Texts.HoldToRecover);
 
-            foreach (RectTransform other in new[] { _pause.Rect, _job.Press.Rect, _map.Press.Rect, _load.Rect, _allWheel.Press.Rect, _lock.Press.Rect, _mode.Press.Rect, _park.Press.Rect, _up.Press.Rect, _down.Press.Rect,
+            foreach (RectTransform other in new[] { _pause.Rect, _job.Reach, _map.Press.Rect, _load.Rect, _allWheel.Press.Rect, _lock.Press.Rect, _mode.Press.Rect, _park.Press.Rect, _up.Press.Rect, _down.Press.Rect,
                 _recover.Press.Rect, _trailer.Press.Rect, _cable.Stowed.Press.Rect, _cable.Rect, _dash.Plate, _dash.WheelPlate }) _controls.Keep(other);
             for (int i = 0; i < _marks.HookButtons; i++) _controls.Keep(_marks.HookButton(i).Rect);
         }
@@ -114,6 +120,14 @@ namespace Offroad
         public WinchPanel Cable => _cable;
         public SmallMap SmallMap => _map;
         public JobCard Job => _job;
+        /// <summary>LOAD or UNLOAD is there.</summary>
+        public bool Loads { get; private set; }
+        public WhatMatters Calm => _calm;
+
+        /// <summary>Everything is there, whatever matters now: its places are being chosen.</summary>
+        public bool Whole;
+        /// <summary>The camera while it sits in the cab, else null.</summary>
+        public Transform InCab;
 
         /// <summary>Shown or not. Hidden costs nothing.</summary>
         public bool Open
@@ -134,8 +148,8 @@ namespace Offroad
         /// <summary>Nothing is hidden where the groups are now.</summary>
         public bool Free => MovedButtons.Free(_taken, _screen.Size, Moves);
 
-        /// <summary>The place of LOAD: no group can be put there.</summary>
-        public Rect AlwaysFree => Lies(_load.Rect);
+        /// <summary>The usual place of LOAD, above the strip: no group can be put there, with either display.</summary>
+        public Rect AlwaysFree { get; private set; }
 
         /// <summary>Puts the groups where <see cref="Moves"/> says.</summary>
         public void Place()
@@ -184,6 +198,32 @@ namespace Offroad
             _marks.Choosing = false;
         }
 
+        /// <summary>The calm display: only what matters now. Switched off, all is there again at once.</summary>
+        private void Soften(bool calm)
+        {
+            float seconds = calm ? Time.unscaledDeltaTime : 1f;
+            _wasCalm = calm;
+            _calm.See(Time.deltaTime, InCab);
+            if (calm && _calm.Broken > 0f != _dash.Harmed)
+            {
+                _dash.Harmed = !_dash.Harmed;
+                Arrange();
+            }
+            bool all = !calm || Whole, usual = Options.Get(Option.TextSize) == 0; // who needs larger letters needs the words, and cannot read the dials
+            _waysOut.Show(all || !_calm.Rolling || _putBack.Area.Held || _marks.Choosing, seconds);
+            _dash.Soft(Whole || !Loads && (all || !_calm.Dials || !usual || Options.Is(Option.Miles) || _calm.Broken > 0f), all || _calm.Trouble, _calm.Broken, seconds);
+            bool words = all || !usual || !_calm.Rolling;
+            _allWheel.Worded(words || _allWheel.Press.Lit, seconds);
+            _lock.Worded(words || _lock.Press.Lit, seconds);
+            _park.Worded(words || _park.Press.Lit, seconds);
+            _mode.Worded(words || _mode.Press.Lit, seconds);
+            _controls.Drive.Worded(words, seconds);
+            _controls.Brake.Worded(words, seconds);
+            if (!_input.ByHand) return;
+            _up.Worded(words, seconds);
+            _down.Worded(words, seconds);
+        }
+
         private void Choose()
         {
             if (_marks.Choosing) { _marks.Choosing = false; return; }
@@ -230,8 +270,12 @@ namespace Offroad
 
             // The strip between steering and pedals, and what it has no room for.
             float left = edge + wheel * size + 12f, right = brakeX - 12f, room = right - left, middle = (left + right) * 0.5f;
-            if (Mathf.Abs(width * 0.5f - middle) < (room - _dash.Usual(text)) * 0.5f) middle = width * 0.5f; // in the middle of the screen where there is room
+            if (Mathf.Abs(width * 0.5f - middle) < (room - (WhatMatters.On ? _dash.Calm(text) : _dash.Usual(text))) * 0.5f) middle = width * 0.5f; // in the middle of the screen where there is room
             Vector2 second = _dash.Second(room, text);
+            // The calm strip is short: on a wide screen the wheels stand right beside it, towards the pedals.
+            bool next = WhatMatters.On && _dash.Calm(text) * 0.5f + 6f + second.x <= right - middle;
+            float wheelsAt = mirrored ? width - middle - _dash.Calm(text) * 0.5f - 6f - second.x : middle + _dash.Calm(text) * 0.5f + 6f;
+            if (next) second.x = 0f;
             float cardHigh = JobCard.High(text), mapWide = _screen.IsTablet ? 250f : 138f;
             // The job stands at the top for either hand. Only it steps aside where the switches come up to it.
             float beneath = topEdge + cardHigh + 8f, stepped = beneath <= rowOne ? 58f : gears && beneath <= rowOne + lower ? round * 2f + space + 14f : twoWide + 14f;
@@ -269,7 +313,7 @@ namespace Offroad
             float mapHigh = _screen.IsTablet ? 170f : mirrored ? Mathf.Clamp(sideTop - 8f - topEdge, 56f, 96f) : Mathf.Clamp(rowOne - 10f - topEdge, 56f, 96f);
             bool aside = !byJob && second.x > 0f && sideTop >= topEdge + (mirrored ? mapHigh : cardHigh) + 7.5f;
             float card = Card(mirrored && aside && sideTop < topEdge + cardHigh + 4f ? Mathf.Max(second.x, mapWide) : mapWide + 60f * text);
-            _dash.Arrange(mirrored ? width - middle : middle, room, bottom, text, aside ? new Vector2(X(edge, second.x), sideTop) : byJob ? new Vector2(cardX + card + 8f, topEdge) : (Vector2?)null);
+            _dash.Arrange(mirrored ? width - middle : middle, room, bottom, text, next ? new Vector2(wheelsAt, bottom - second.y) : aside ? new Vector2(X(edge, second.x), sideTop) : byJob ? new Vector2(cardX + card + 8f, topEdge) : (Vector2?)null);
             // Where the second plate stands above the strip, the winch goes up as far as it has to.
             RectTransform plate = _dash.WheelPlate;
             bool beside = aside || byJob || second.x <= 0f || (mirrored ? plate.anchoredPosition.x + second.x < width - edge - cable - 6f : plate.anchoredPosition.x > edge + cable + 6f);
@@ -279,7 +323,11 @@ namespace Offroad
             if (!aside && !byJob && second.x > 0f && (mirrored ? plate.anchoredPosition.x + second.x > width - end : plate.anchoredPosition.x < end))
                 thirdTop = Mathf.Min(thirdTop, _dash.Top - 8f - roundHigh - (Mathf.Abs(ends - X(third, round) - round * 0.5f) < 90f + round * 0.5f + 14f * text ? 64f : 0f));
             _trailer.Arrange(X(third, round), thirdTop, round, text);
-            Ui.At(_load.Rect, (mirrored ? width - middle : middle) - 90f, _dash.Top - 10f - 54f, 180f, 54f);
+            AlwaysFree = new Rect((mirrored ? width - middle : middle) - 90f, _dash.Top - 10f - 54f, 180f, 54f);
+            Ui.At(_load.Rect, AlwaysFree.x, AlwaysFree.y, AlwaysFree.width, AlwaysFree.height);
+            // There it covers the rear of the truck, just when one looks how it stands. The truck stands still then, so the calm display gives it the place of the strip.
+            Rect strip = Lies(_dash.Plate);
+            if (WhatMatters.On) Ui.At(_load.Rect, strip.center.x - 90f, strip.center.y - 27f, 180f, 54f);
             _loadWord.fontSize = Look.Word * Mathf.Min(text, 1.15f);
             Ui.At(_loadWord, 0f, 0f, 180f, 54f);
 
@@ -318,8 +366,10 @@ namespace Offroad
             Take(ButtonGroup.Winch, X(edge + 2f, round * 2f + 20f), top - roundHigh, round * 2f + 20f, roundHigh);
             if (towing) Take(ButtonGroup.Winch, X(third, round), thirdTop, round, roundHigh);
             _taken.Add(new Taken { Group = (int)ButtonGroup.Winch, Place = Lies(_cable.Rect) });
-            foreach (RectTransform one in new[] { _pause.Rect, _job.Press.Rect, _map.Press.Rect, _load.Rect, _dash.Plate }) Stays(one);
-            if (second.x > 0f) Stays(_dash.WheelPlate);
+            foreach (RectTransform one in new[] { _pause.Rect, _map.Press.Rect, _dash.Plate }) Stays(one);
+            _taken.Add(new Taken { Group = Taken.Fixed, Place = AlwaysFree });
+            _taken.Add(new Taken { Group = Taken.Fixed, Place = new Rect(cardX, topEdge, card, cardHigh) }); // all that takes the finger
+            if (second.x > 0f || next) Stays(_dash.WheelPlate);
             Vector2[] kept = MovedButtons.Stored(_screen.IsTablet);
             for (int i = 0; i < kept.Length; i++) kept[i] = MovedButtons.Turn(kept[i], AtRight(i));
             MovedButtons.Fit(_taken, page, kept).CopyTo(Moves, 0);
@@ -331,14 +381,18 @@ namespace Offroad
         public void Show(float notice)
         {
             if (!_open) return;
+            bool calm = WhatMatters.On;
+            if (calm || _wasCalm) Soften(calm);
             DriverInput switches = _input.Switches;
             _controls.Steering.Show(_truck.SteerInput);
             float drive = _input.Wanted;
             _controls.Drive.Show(Mathf.Max(0f, drive));
             _controls.Brake.Show(Mathf.Max(0f, -drive));
-            _allWheel.Press.Lit = switches.AllWheelDrive;
-            _lock.Press.Lit = switches.DiffLock;
-            _park.Press.Lit = switches.Handbrake;
+            // The calm display has no lamps, so its buttons say what they said: what the truck has on, also when nobody touched the switch. The winch holds the brake by itself.
+            ref readonly TruckState on = ref _truck.State;
+            _allWheel.Press.Lit = switches.AllWheelDrive || calm && on.AllWheelDrive;
+            _lock.Press.Lit = switches.DiffLock || calm && on.DiffLock;
+            _park.Press.Lit = switches.Handbrake || calm && on.Handbrake;
             _mode.Press.Lit = switches.Mode != GearMode.Auto;
             _mode.Say(Dash.ModeName(switches.Mode), _text);
             _dash.Show();
@@ -359,7 +413,8 @@ namespace Offroad
             }
             bool receipt = _run.Delivery.Last != null;
             _marks.Show(!receipt, notice);
-            int load = !_run.CanHandle || receipt ? 0 : _run.Delivery.Stage == Stage.ToPickup ? 1 : 2;
+            int load = !_run.CanHandle || receipt || calm && Whole ? 0 : _run.Delivery.Stage == Stage.ToPickup ? 1 : 2;
+            Loads = load > 0;
             if (load == _shownLoad) return;
             _shownLoad = load;
             _load.gameObject.SetActive(load > 0);

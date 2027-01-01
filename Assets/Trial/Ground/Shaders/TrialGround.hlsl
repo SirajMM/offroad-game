@@ -64,9 +64,28 @@ Seen See(Corner i)
 // Photos hold little contrast; what lies deep between stones is darker than they show.
 half3 Deepen(half3 c, half middle) { return c * lerp(0.5, 1.18, saturate(c.g / middle * 0.62)); }
 
-// The side of the ground that a photo is laid on, so that none is stretched by more than 1.4: 0 from above, 1 along x, 2 along z.
-float2 OnSide(float3 v, int side) { return side == 0 ? v.xz : side == 1 ? v.zy : v.xy; }
-half3 FromSide(half2 slope, int side) { return side == 0 ? half3(slope.x, 0, slope.y) : side == 1 ? half3(0, slope.y, slope.x) : half3(slope, 0); }
+// The side of the ground that a photo is laid on, by its two edges: from above, or upright along one of four ways, so that none is stretched by more than 1.5.
+struct Side { half3 right, up; };
+float2 OnSide(float3 v, Side side) { return float2(dot(v, side.right), dot(v, side.up)); }
+half3 FromSide(half2 slope, Side side) { return side.right * slope.x + side.up * slope.y; }
+
+// face: the way the surface itself faces, not the smooth one that light goes by. Where a bank turns up within a metre the two are up to 40 degrees apart, and by the smooth one a photo laid from above ran down the bank in streaks.
+Side SideOf(half3 face, half2 uneven)
+{
+    Side side;
+    half level = length(face.xz);
+    side.right = half3(1, 0, 0);
+    side.up = half3(0, 0, 1);
+    // The line between two sides wanders, so that it is not seen as a line.
+    if (face.y + uneven.x < level)
+    {
+        half2 way = abs(face.xz) + half2(uneven.y, 0) * level;
+        half more = max(way.x, way.y), less = min(way.x, way.y);
+        side.up = half3(0, 1, 0);
+        side.right = less > more * 0.414 ? half3(0.7071, 0, face.x * face.z > 0 ? -0.7071 : 0.7071) : way.x > way.y ? half3(0, 0, 1) : half3(1, 0, 0);
+    }
+    return side;
+}
 
 // How fast place and lane change from one point of the picture to the next. A chip works that out from the point beside it, and one that did not take the same branch holds there whatever was left
 // from before: no number, or one far too large, which the glow then makes into a white ball. So it is asked for before any branch that each point takes for itself, AND used there: what is needed in
@@ -100,11 +119,13 @@ Ground GroundAt(Seen i, Steps steps, float sizeA, float sizeB, half3 tint, float
     bool wall_ = abs(n.y) <= 0.5;
     half4 broad = SAMPLE_TEXTURE2D_GRAD(_TrialBroad, sampler_TrialBroad, (wall_ ? float2(p.x + p.z * other, p.y) : p.xz) / 21, (wall_ ? float2(px.x + px.z * other, px.y) : px.xz) / 21, (wall_ ? float2(py.x + py.z * other, py.y) : py.xz) / 21);
     half2 slope = broad.rg * 2 - 1;
-    int side_ = 0;
+    Side side_;
+    side_.right = half3(1, 0, 0);
+    side_.up = half3(0, 0, 1);
     #if defined(_LAND)
-    // The line between two sides wanders, so that it is not seen as a line.
-    half3 facing_ = abs(n) + half3(0, (broad.b - 0.42) * 0.22, (broad.a - 0.45) * 0.22);
-    side_ = facing_.y > max(facing_.x, facing_.z) ? 0 : facing_.x > facing_.z ? 1 : 2;
+    float3 face = cross(py, px);
+    face *= rsqrt(max(dot(face, face), 1e-24)) * (face.y < 0 ? -1 : 1);
+    side_ = SideOf(face, half2(broad.b - 0.42, broad.a - 0.45) * 0.22);
     #endif
     half far = smoothstep(14, 60, away);
     half2 more = 0;
@@ -309,7 +330,11 @@ Ground GroundAt(Seen i, Steps steps, float sizeA, float sizeB, half3 tint, float
     }
     else if (bare > 0.01)
     {
+        #if defined(_LAND)
+        half3 w = abs(face);
+        #else
         half3 w = abs(n);
+        #endif
         w = w * w * w;
         w *= w;
         w /= w.x + w.y + w.z;

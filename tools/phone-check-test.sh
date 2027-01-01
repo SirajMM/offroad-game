@@ -121,6 +121,7 @@ is "blind: what was right is counted right" "$(has "$t" "^$want of 2 right")" "$
 t=$(check unplugged 0); is "unplugged: says when to pull out the cable" "$(has "$t" 'Pull out the cable now')" "$t"
 echo 0 > "$W/plugged"; sleep 10; echo 1 > "$W/plugged"
 t=$(check collect); is "collect: the drive, its clock and its heat are read" "$(has "$t" 'minute 2 .*3.83' | grep -q yes && has "$t" 'Skin 33.4 to at most 33.4 C, worst thermal status 0')" "$t"
+is "collect: each limit gets an answer, and a short drive is no pass" "$(has "$t" 'Heat, unplugged .*needs 20 minutes' | grep -q yes && has "$t" '[0-9]+ kept, [0-9]+ broken, [1-9][0-9]* not measured')" "$t"
 is "collect: nothing of ours stays on the phone" "$([ -z "$(ls "$W/data/local/tmp")" ] && echo yes)" "$(ls "$W/data/local/tmp")"
 t=$(check collect); is "collect: twice says so" "$(has "$t" 'No drive was started')" "$t"
 

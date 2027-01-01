@@ -173,6 +173,10 @@ Shader "Offroad/Trial/Truck"
                     open *= 1 - 0.45 * saturate(-normal.y); // the ground below gives back less than the sky
                 }
                 half4 color = Shaded(i, albedo, normal, saturate(smoothness), saturate(metal), around, open, i.color.rgb * i.stuff.w * _Glow * (1 - mud) + DialLight(i.positionWS, normal, albedo, i.color.rgb, i.stuff.x), 1);
+                // The glass of the mirrors on the arms beside the cab (Mirror in Editor/Cab.cs): chrome that faces back.
+                UNITY_BRANCH
+                if (_MirrorBack.z > 0.5 && i.stuff.x > 0.95 && i.color.a > 0.9 && i.normalOS.z < -0.9 && abs(p.x) > 1.25 && p.y > 1.4)
+                    color.rgb = lerp(MirrorSees(i.positionWS, reflect(-GetWorldSpaceNormalizeViewDir(i.positionWS), normalize(i.normalWS))) * 0.80, color.rgb, saturate(max(mud, film)));
                 color.rgb = MixFog(color.rgb, i.shade.w);
                 return color;
             }

@@ -133,6 +133,9 @@ namespace Offroad.Core
             return w.Surface.Grip * (w.Surface.SinkDepth > 0f ? 1f + 0.12f * c.Softness : 1f);
         }
 
+        /// <summary>Grip at this slip speed, m/s, as <see cref="Step"/> has it: for <see cref="BendingTyre"/>.</summary>
+        internal static float Holds(TyreConfig c, Wheel w, float slip) => Peak(c, w) * Mathx.Lerp(w.Surface.SlideRatio, 1f, MathF.Exp(-slip / c.SlideSpeed)) * LoadFactor(c, w);
+
         public static void Step(TyreConfig c, Wheel w, float dt)
         {
             if (!w.Grounded || w.Load <= 0f)
@@ -177,7 +180,7 @@ namespace Offroad.Core
         /// The bank of soft ground a sunken wheel must push through. It acts on the truck, not on the wheel's
         /// spin, so more engine power does not beat it; only grip does. Works at zero speed like the tread.
         /// </summary>
-        private static float GroundPush(TyreConfig c, Wheel w, float dt)
+        internal static float GroundPush(TyreConfig c, Wheel w, float dt)
         {
             float bank = w.Sink - c.RutRelief * MathF.Min(w.RutAhead, w.Sink);
             float limit = w.Soil != null ? w.Soil.Bank(w.Load, w.Sink, w.RutAhead) : c.SinkResistance * bank / c.Radius * w.Load;
@@ -217,6 +220,19 @@ namespace Offroad.Core
 
         /// <summary>The deepest a wheel can be in this ground, m; the limit <see cref="StepSink"/> keeps.</summary>
         public static float MostSink(TyreConfig c, Surface ground) => MathF.Min(ground.SinkDepth * (1f - 0.35f * c.Softness) * 2.5f, 0.8f * c.Radius);
+
+        /// <summary>
+        /// Out of deep ground onto ground that lets it in less, for tyres that give way: it climbs out while it rolls, as it always did onto hard ground, within about the length of its radius. For today's
+        /// wheels the limit of the new ground counts at once: from one step to the next the ground stands 20 cm higher under the wheel.
+        /// </summary>
+        public static void StepSinkClimbing(TyreConfig c, Wheel w, float referenceLoad, float dt)
+        {
+            float was = w.Sink;
+            StepSink(c, w, referenceLoad, dt);
+            if (!w.Grounded || w.Surface.SinkDepth <= 0f) return;
+            float most = MostSink(c, w.Surface);
+            if (was > most) w.Sink = MathF.Max(w.Sink, was + (most - was) * Mathx.Clamp01(MathF.Abs(w.VelLong) / c.Radius * dt));
+        }
 
         /// <summary>Sinks a wheel into soft ground: by load, deeper while it spins, less on fresh ground.</summary>
         public static void StepSink(TyreConfig c, Wheel w, float referenceLoad, float dt)

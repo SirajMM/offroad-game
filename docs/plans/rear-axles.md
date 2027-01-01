@@ -100,7 +100,7 @@ In the editor on a computer, 31 December 2026, commit 5811f66 where nothing else
 - **It makes the truck no faster on any road,** with no load, 2.9 t or 4.6 t. All kinds get through everywhere but for the cross ruts: there today's truck lies on its side with two loads of three, and solid axles alone get over it as well as the pair. That place [tells little](parts-and-roads.md).
 - **Hanging wheels on a slope,** 25 % with blocks of 25 cm left and right in turn: with 12.4 t only the pair got to the top (18 % of the work slipped away), the others stood with spinning wheels after 6 to 10 m. Empty none did. One drive each: a hint, no proof.
 - **A gap of 1 m:** all get across in 15 to 16 s. The pair slips a little more, 25 % of the work instead of 21, and holds its axles closer, 4 instead of 7 kN apart.
-- **Tipping** (`pair-weights`): 41.9 degrees empty and 37.3 with logs, as solid axles alone within 0.1. The check of 1.5 degrees fails for the empty truck with both ([there](solid-axles.md#results-on-a-computer)).
+- **Tipping** (`pair-weights`): 41.9 degrees empty and 37.3 with logs, as solid axles alone within 0.1. That was before 31 December's repair, and against a calculation without axles ([now](../results/2026-12-31-computer-weight-and-tipping.md#on-solid-axles)).
 - **Round a bend** of 25 m on asphalt at 18, 27 and 32 km/h: steering, lean and load on the inner wheels as on solid axles alone, within 0.1 degrees and 1 % of the load.
 - **The hardest setup:** both stand still, empty and loaded. The tyres that give way without solid axles did not; [D53](../technical-debt.md).
 - **Cost of a step:** 140 µs on gravel and 177 over bumps, solid axles alone 135 and 179, tyres that give way 131 and 174, today 35 and 47. No garbage. Not measured on a phone.
@@ -130,8 +130,8 @@ For single steps a rear wheel is pressed far harder than any footprint was print
 | Rock Canyon, there | 83 / 74 | 44 / 57 | 38 / 39 |
 | Rock Canyon, back | 80 / 70 | 53 / 46 | 83 / **202** |
 
-With 4.6 t of stone on the Forest Track up to 285 as a pair and 247 alone, today 104. So most of it came with the solid axles or the tyres that give way, and the pair adds up to a sixth with a load. **Where it happens and why is not known**; it did not stop or tip a truck. `part-roads-peaks`
-is written to find the place and to tell the tyres from the axles, and has not run yet. [D55](../technical-debt.md).
+With 4.6 t of stone on the Forest Track up to 285 as a pair and 247 alone, today 104. So most of it came with the solid axles or the tyres that give way, and the pair adds up to a sixth with a load. It was neither the axles nor a stone, but two faults of the tyres that give way, at the edge of the deep mud and beside rocks. **Both are repaired:** [what it was, and the
+figures since](tyre-contact.md#hits-that-no-ground-gave), [D55](../technical-debt.md).
 
 ### Setting it down
 
@@ -140,11 +140,15 @@ allowed. If 20 were not enough, the rest would swing out in the first steps; mor
 
 | In the editor | Today | Tyres that give way | Alone | As a pair |
 |---|---|---|---|---|
-| Time on average / at most | 1.5 / 8 ms | 63 / 410 ms | 217 / 1,347 ms | **437 / 2,694 ms** |
-| Places refused, of 60 | 3 | 1 | 0 | 0 |
+| Time on average / at most, until 31 December | 1.5 / 8 ms | 63 / 410 ms | 217 / 1,347 ms | **437 / 2,694 ms** |
+| Since then, commit 632ee74 | 1.3 / 6 ms | 22 / 99 ms | 72 / 408 ms | **110 / 585 ms** |
+| Since 1 January 2027, commit a5f64f3 | 1.3 / 6 ms | 17 / 76 ms | 51 / 277 ms | **72 / 401 ms** |
+| Places refused, of 60 | 3 | 1, since then 0 | 0 | 0 |
 | Moved in the second after, at most | 12 cm | 7 cm | 8 cm | 5 cm |
 
-That is a stop one sees: [D54](../technical-debt.md). Making it cheaper is the next step, before anybody drives with it on a phone.
+It was made cheaper by beginning each search for rest where the last one ended, instead of over the whole travel of the spring: the body moves by millimetres between two tries. Any place to begin leads to the same rest, within a tenth of a millimetre (tested without Unity: the
+ground is asked 70 times instead of 406). The figures are from the whole part `rear-pair`. `rear-pair-down` alone begins
+in another state of the truck and fails its limit of 5 cm in the second after: 5.15 cm, and 5.18 on `main` before this change. The limit stays; what differs is not known. The longest is still a stop one sees: [D54](../technical-debt.md).
 
 ### A second truck
 

@@ -5,7 +5,9 @@ using UnityEngine.UI;
 
 namespace Offroad
 {
-    /// <summary>The job at the top left: what it is, what comes next and how far it is, the cargo and the time for the bonus. Without a job, the route.</summary>
+    /// <summary>
+    /// The job at the top left: what it is, what comes next and how far it is, the cargo and the time for the bonus. Without a job, the route. In the calm display its name is left to the pages for map and pause.
+    /// </summary>
     public class JobCard
     {
         private readonly DeliveryRun _run;
@@ -16,8 +18,11 @@ namespace Offroad
         private Job _job;
         private int _shownStep = -1, _shownFar = -1, _shownWhole = -1, _shownTime = -1;
         private float _shownFill = -1f, _strain, _bar;
+        private bool _calm;
 
         public readonly Press Press;
+        /// <summary>All that takes the finger.</summary>
+        public RectTransform Reach { get; }
 
         public JobCard(DeliveryRun run, RouteGuide guide, Transform still, Transform moving)
         {
@@ -25,6 +30,7 @@ namespace Offroad
             _guide = guide;
             PressLook look = PressLook.Plate;
             Press = Press.Make(still, "Job", look);
+            Reach = Ui.Child("Reach", Press.transform);
             _title = Ui.Fitting(Ui.Head(Press.transform, "", Look.Body, Look.Text));
             _title.fontStyle = FontStyles.UpperCase;
             _row = Ui.Child("Job values", moving);
@@ -41,19 +47,24 @@ namespace Offroad
             Ui.Reserve(_time, "000:00");
         }
 
+        /// <summary>What it takes for a finger. The calm card is not as high, but answers all the same as far down as ever.</summary>
         public static float High(float text) => 24f + 51f * text;
 
         /// <returns>Its lower edge.</returns>
         public float Arrange(float x, float y, float width, float text)
         {
-            float line = 17f * text, high = High(text);
+            _calm = WhatMatters.On;
+            float top = y, line = 17f * text, all = High(text), high = _calm ? Mathf.Max(Look.Touch, 14f + 34f * text) : all;
             Ui.At(Press.Rect, x, y, width, high);
+            Ui.At(Reach, 0f, 0f, width, all);
+            Press.Face.raycastPadding = new Vector4(0f, high - all, 0f, 0f);
             Ui.At(_row, x, y, width, high);
             foreach (TMP_Text t in new[] { _step, _far, _whole, _time }) Ui.Size(t, Look.Small * text);
             Ui.Size(_title, Look.Body * text);
             float inside = width - 24f, far = 52f * text;
             Ui.At(_title, 12f, 9f, inside, line);
-            y = 9f + line + 4f;
+            _title.enabled = !_calm;
+            y = _calm ? (high - line * 2f - 4f) * 0.5f : 9f + line + 4f;
             Ui.At(_step, 12f, y, inside - far - 4f, line);
             Ui.At(_far, 12f + inside - far, y, far, line);
             y += line + 4f;
@@ -67,7 +78,7 @@ namespace Offroad
             Ui.At(_whole, 12f + icon + 6f + _bar + 8f, y, percent, line);
             _shownStep = _shownFar = _shownWhole = _shownTime = -1;
             _shownFill = -1f;
-            return -Press.Rect.anchoredPosition.y + high;
+            return top + all;
         }
 
         public void Show()
@@ -119,7 +130,7 @@ namespace Offroad
             {
                 _shownStep = step;
                 _title.text = route >= 0 ? _guide.land.Routes[route].Name : Texts.Free;
-                _step.text = done ? Texts.RouteDone : Texts.NoJob;
+                _step.text = _calm && !done ? _title.text : done ? Texts.RouteDone : Texts.NoJob;
                 _shownFar = -1;
                 Third(false, route >= 0);
                 _whole.text = route >= 0 ? "" : Texts.FreeNote;

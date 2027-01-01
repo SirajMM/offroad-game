@@ -9,13 +9,14 @@ namespace Offroad
     public class WorldMarks
     {
         private const float Hook = 52f;
+        private const float Aside = 12f; // so far beyond the edge a sign stays that is there already, points
 
         private readonly ScreenArea _screen;
         private readonly DeliveryRun _run;
         private readonly Winch _winch;
         private readonly RectTransform _goal, _inside;
         private readonly TMP_Text _name, _far;
-        private readonly Image _pin;
+        private readonly Image _pin, _tie, _tieSign;
         private readonly Press[] _hooks = new Press[4];
         private readonly Vector2[] _places = new Vector2[4];
         private Rect _free, _room;
@@ -39,6 +40,10 @@ namespace Offroad
             _far = Ui.Write(_goal, "", Look.Small, Look.Signal, TextAlignmentOptions.Right);
             Ui.Reserve(_far, "00000 m");
             _goal.gameObject.SetActive(false);
+            _tie = Ui.Plate(inside, Look.Panel, "Hooked here");
+            _tieSign = Ui.Draw(_tie.transform, Shape.Hook, Look.Text);
+            Ui.At(_tieSign, 6f, 6f, 20f, 20f);
+            _tie.gameObject.SetActive(false);
             for (int i = 0; i < _hooks.Length; i++)
             {
                 int number = i;
@@ -53,6 +58,8 @@ namespace Offroad
         }
 
         public RectTransform Goal => _goal;
+        /// <summary>The sign where the cable is hooked, in the calm display.</summary>
+        public RectTransform Tie => _tie.rectTransform;
         public Press HookButton(int number) => _hooks[number];
         public int HookButtons => _hooks.Length;
 
@@ -84,13 +91,14 @@ namespace Offroad
             if (_view == null) return;
             ShowGoal(open);
             ShowHooks(open);
+            ShowTie(open);
         }
 
         private void ShowGoal(bool open)
         {
             Stop goal = _run.Next;
             Vector3 truck = _run.truck.transform.position;
-            bool on = open && !_tight && goal != null && !_choosing && !goal.Near(truck.x, truck.z);
+            bool on = open && !_tight && goal != null && !_choosing && !goal.Near(truck.x, truck.z) && (!WhatMatters.On || InPicture(Over(goal), _goal.gameObject.activeSelf ? Aside : 0f));
             if (_goal.gameObject.activeSelf != on) _goal.gameObject.SetActive(on);
             if (!on) return;
             if (goal != _shownGoal)
@@ -100,16 +108,17 @@ namespace Offroad
                 _name.text = goal.Name;
                 float size = _name.fontSize, wide = _name.GetPreferredValues(goal.Name).x, far = size * 3.6f, high = size + 13f;
                 // Where there is no room for the name, how far it is; the job card has the name too.
-                bool named = 28f + wide + 8f + far + 10f <= _room.width;
+                bool bare = WhatMatters.On, named = !bare && 28f + wide + 8f + far + 10f <= _room.width;
                 _name.enabled = named;
+                _far.enabled = !bare; // the job card has it, and here it would lie before the road
                 if (!named) wide = -4f;
-                _goalWide = 28f + wide + 8f + far + 10f;
+                _goalWide = bare ? high : 28f + wide + 8f + far + 10f;
                 _goal.sizeDelta = new Vector2(_goalWide, high);
-                Ui.At(_pin, 7f, (high - 16f) * 0.5f, 16f, 16f);
+                Ui.At(_pin, bare ? (high - 16f) * 0.5f : 7f, (high - 16f) * 0.5f, 16f, 16f);
                 Ui.At(_name, 28f, 0f, wide, high);
                 Ui.At(_far, 28f + wide + 8f, 0f, far, high);
             }
-            var at = new Vector3(goal.X, _run.land.Height(goal.X, goal.Z) + 7f, goal.Z);
+            Vector3 at = Over(goal);
             int metres = Mathf.RoundToInt(_run.WayLength); // along the way, as on the job card; through the air it would be another number
             if (metres != _shownFar)
             {
@@ -122,6 +131,32 @@ namespace Offroad
             p.x = Mathf.Clamp(p.x, _free.xMin + half, Mathf.Max(_free.xMin + half, _free.xMax - half));
             p.y = Mathf.Clamp(p.y, _free.yMin, _free.yMin + _free.height * 0.6f);
             Ui.At(_goal, p.x - half, p.y, _goalWide, _goal.sizeDelta.y);
+        }
+
+        private Vector3 Over(Stop goal) => new Vector3(goal.X, _run.land.Height(goal.X, goal.Z) + 7f, goal.Z);
+
+        /// <summary>
+        /// Between the buttons left and right, in front of the camera. In the calm display a sign that lies over a place is only shown where that place is; held at the edge it stood beside the
+        /// switches and pointed at nothing. Where to turn says the map, which keeps its pin at its edge.
+        /// </summary>
+        private bool InPicture(Vector3 world, float more)
+        {
+            Vector3 screen = _view.WorldToScreenPoint(world);
+            if (screen.z <= 0f) return false;
+            float x = _screen.ToPage(screen).x;
+            return x > _free.xMin - more && x < _free.xMax + more;
+        }
+
+        /// <summary>From behind, the truck hides most of its own cable: where it is hooked, in the colour of what it does.</summary>
+        private void ShowTie(bool open)
+        {
+            bool on = open && !_tight && WhatMatters.On && _winch.Hooked && InPicture(_winch.HookPoint, _tie.gameObject.activeSelf ? Aside : 0f);
+            if (_tie.gameObject.activeSelf != on) _tie.gameObject.SetActive(on);
+            if (!on) return;
+            Color now = _winch.Cable == CableState.Stalled ? Look.Danger : _winch.Cable == CableState.Pulls ? Look.Signal : Look.Text;
+            if (_tieSign.color != now) _tieSign.color = now;
+            Vector2 p = OnPage(_winch.HookPoint);
+            Ui.At(_tie, Mathf.Clamp(p.x, _free.xMin + 16f, _free.xMax - 16f) - 16f, Mathf.Clamp(p.y - 40f, _free.yMin, _free.yMax - 32f), 32f, 32f);
         }
 
         private void ShowHooks(bool open)

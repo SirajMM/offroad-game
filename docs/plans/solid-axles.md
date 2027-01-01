@@ -70,8 +70,8 @@ Off, the scripted drive keeps its checksum. On, with the tests of the game, 30 D
 **What the repaired dampers changed** (part `beams`, 31 December, commits ba1c8ab and ee59794): with one wheel on 4 cm the six wheels are now within 0.2 kN of the wheels that move alone, before within 0.6; with 25 cm within 1.0, before 1.0. Weight on the
 wheels, the 24 places on logs, rocks and bumps and the tilt table are the same (42 degrees empty). The older figures for 25 cm, 32.1 and 30.4 kN, were no longer true before that either.
 
-**One check fails:** `axles-weights` wants the truck to tip within 1.5 degrees of the [calculation](../results/2026-12-31-computer-weight-and-tipping.md). Empty it tips at 42.0 instead of 40.4, with cargo 1.1 to 1.4 later. It is as late as in the table above, and commit 1332480, before
-any of the changes of 31 December, gives the same 42.0, so it is not new. Today's wheels tip at 40.4. Why is not known: the calculation knows no beams that lean under the frame. The limit stays as it is.
+**The tilt table** failed until 31 December: 42.0 degrees empty instead of 40.4, with cargo 1.1 to 1.4 later than worked out. Mostly the calculation was the wrong one: it knew neither axles whose weight stays beside the ground nor tyres that give. A
+[calculation of its own](../results/2026-12-31-computer-weight-and-tipping.md#on-solid-axles) says 41.2, and one fault of the contact on slopes was found with it. Now the game is within 0.4 degrees of it, alone 41.6 and as a pair 41.7 against 41.3. The limit of 1.5 degrees is the same.
 
 Against calculation, without Unity: the truck at rest as nine equations say (off by less than 1 N of 20,300), swings of 7.16 and 9.63 Hz (1.6 % off at 10 ms), no energy won in a minute,
 2,000 throws against the ends of the travel without a millimetre too far.

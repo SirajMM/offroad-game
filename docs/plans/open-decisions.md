@@ -17,7 +17,9 @@ stand. They are in the order of what they hold up: the first ones first. A decis
 | 29 to 38 | [Picture and interface](#picture-and-interface) | What players see | By eye, on the phone |
 | 39 to 41 | [Sound](#sound) | Sound in releases | By ear, on the phone |
 | 42 to 47 | [Release and phones](#release-and-phones) | The first real release | App ID early: it can never be changed |
-| 48 to 58 | [New on 31 December](#new-on-31-december) | Soils, recovery, two faults of today's game | 48, 51 and 56 are quick |
+| 48 to 59 | [New on 31 December](#new-on-31-december) | Soils, recovery, two faults of today's game | 48, 51 and 56 are quick |
+| 70, 71 | [The same day](#70-which-driving-display) | Which driving display, tyre pressure beside the wheels | 70 after both were driven on a phone |
+| 72, 73, 80 to 82 | [New on 1 January 2027](#72-time-and-pay-of-the-logs) | The way and the pay of the first delivery, the bed at a new game, where fuel is had | 72 before the guide goes into `main` |
 
 ## First
 
@@ -104,7 +106,7 @@ Speed is not saved. Who ends the game while the truck runs away finds it standin
 ### 13. Stalling and fuel (A10)
 
 The engine can die in too high a gear, and a tank counts what is burned. Open: for whom it stalls, whether pedal or button starts it, what an empty tank does, where fuel is bought, what it costs and whether it weighs something.
-*Always with gears by hand,* or *a choice of its own*. **Recommended:** a choice of its own, started by the pedal; the tank goes on counting only, until there are prices. [Plan](engine-stall.md#for-the-owner-to-decide).
+*Always with gears by hand,* or *a choice of its own*. **Recommended:** a choice of its own, started by the pedal; for the tank see [80](#80-out-of-fuel). [Plan](engine-stall.md#for-the-owner-to-decide).
 
 ## The game
 
@@ -307,3 +309,47 @@ As built it uses what the phone has for buttons and needs no permission. Own str
 
 With the [rear axles as a pair](rear-axles.md), on trial, one of them hangs once they stand 18 cm apart in height with a load. Makers give 38 to 43 cm for real pairs; how they measure it is not said. *Leave it:* today's springs and travel. *Longer droop for the pair:* nearer to real trucks in deep
 cross ruts, but new values that need a source, and another travel than the one the player sets. **Recommended:** leave it for the trial, and decide together with the choice of the axles (5 to 13). [What the pair brings](rear-axles.md#in-the-game).
+
+### 59. Out of deep mud with today's wheels
+
+Where deep mud ends and wet earth begins, the wheels of the game are put 13 to 17 cm higher from one step to the next, because the limit of the new ground counts at once. A rear wheel then carries 74 to 96 kN for a step, about five times its share; on hard ground it climbs out over about its own radius, as it should.
+The tyres on trial do that everywhere since 31 December. *Today's wheels too:* the truck comes out of the mud holes of the Forest Track more softly, but it is a change of the driving, and the scripted drive may get another checksum. *Leave it.* **Recommended:** yes, together with the next change of the driving
+(5 or 6), so that the figures change once. [Where it was found](tyre-contact.md#hits-that-no-ground-gave).
+
+### 70. Which driving display
+
+Both are in the settings of test builds, READING, "Driving display". *Today's,* *the calm one,* or *the calm one without a part of it*: (a) winch and way back onto the wheels only while the truck stands or crawls, (b) wheels only while one sinks or spins, (c) words under the switches only while
+standing, (d) no strip in the cab, (e) the sign over the road without name and distance, (f) the job card without the job's name. **Recommended:** the calm one, after both were driven on a phone; if one part is left out, then (c), because new players learn the signs by their words. [What it does](driving-display.md).
+
+### 71. Tyre pressure while driving
+
+It decides in sand and is seen only in the truck setup, two taps away, and in the new cab. *Leave it there,* or *show it beside the wheels while they sink, and a tap there opens the setup*. The second is a new way through the pages, so nothing of it is built. **Recommended:** the second, once 70 is decided.
+
+### 72. Time and pay of the logs
+
+"Logs for the depot" pays 370 and 90 for being on time, within 90 s. Both are worked out for the shortest way: 240 m, back through the first mud hole. A truck that came from the depot looks the other way and cannot turn at the camp. On, it is 397 m through the deep hole; by the same sums that would be 120 s.
+The test driver was in the deep mud 32 s after loading and needed about 85 s from behind it to the depot, so with one use of the winch it was late: 367 paid, no bonus. It drives slowly; how long a person takes was not measured. The [plan](vertical-slice.md#what-it-is) speaks of 240 m *and* two mud holes, which is no way there is.
+*Leave it:* the bonus is for whoever backs out. *Work both out for the way on*, for all jobs that start on a road. *More time, the same pay.* *A place to turn at the camp*, as in [the question about trailers](trailer-delivery.md#where-there-is-room); that changes the land. **Recommended:** the second, once a person has
+driven it with a clock.
+Until it is decided this weighs more than before: [the way shown](../architecture-decisions.md#61-the-way-shown-asks-where-the-truck-looks) now leads a truck that came from the depot on, through the deep hole, where most will need the winch, instead of back through the shallow one.
+
+### 73. Logs on the truck at a new game
+
+A new game starts with 2.9 t of practice logs on the bed. Whoever takes the job to fetch logs loses them and loads the same again; since 1 January a line says so. *Leave it at the line,* or *start with an empty bed*; the logs stay in the truck setup. The second changes how the first minutes drive and nothing in saved games.
+**Recommended:** the empty bed.
+
+### 80. Out of fuel
+
+On trial there is a tank that only counts and one that weighs and can run empty; then the engine dies, and nothing but the setting brings it back. A tank lasts about 1,000 km, so a player would meet that after many hours. Open: *whether it runs out at all,* and *how one gets on then*: a filling
+station, a can on the truck, being fetched, or RECOVER filling it. None of it is built, and no price is named. **Recommended:** let the weight count for everybody, because it is right and hardly felt; let it run out only once there is a way to fill it, or a player is stuck for good.
+[What it does](engine-stall.md#fuel-that-weighs).
+
+### 81. Tyres that bend
+
+On trial, Settings, TRUCK, "Tyres that bend", only with the new tyres. Across a slope or in a fast bend the truck leans a little further, and it tips about 3 degrees sooner, with logs at 34 instead of 37. With little air it rolls more easily than before: letting it out costs less on a road. Steering is as before.
+*Leave it off,* *part of the new tyres,* or *a choice of its own until the new tyres are agreed*. **Recommended:** drive it on a phone, then make it part of the new tyres, because its stiffness is measured and that of today's side is not. [Figures and sources](bending-tyres.md).
+
+### 82. Tyres nearer to a measured one
+
+The same off-road tyre of the University of Pretoria says that ours gives side force too slowly for its slip, by more than half, and that with 1 bar it is pressed in by 51 mm where theirs is by 67. Nearer to it the truck would answer the wheel faster, and little air would be felt more: lower, softer, more ground under the
+tread. Theirs is a larger tyre, so its figures cannot be taken over as they are. *Leave ours,* or *a trial with both values*. **Recommended:** the trial, after 81. [The figures](bending-tyres.md#what-the-same-tyre-says-about-the-rest).

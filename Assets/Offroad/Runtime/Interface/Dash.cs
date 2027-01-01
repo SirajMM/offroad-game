@@ -14,6 +14,7 @@ namespace Offroad
         private const float High = 64f, Pad = 14f;
         // Turns of the engine near its limit, from where the bar warns. Share of the most it allows itself; by judgement.
         private const float NearLimit = 0.9f;
+        private const float HarmWide = 48f;
 
         private readonly TruckController _truck;
         private readonly Image _plate, _wheelPlate;
@@ -22,6 +23,12 @@ namespace Offroad
         private readonly Image _track, _limit, _engine;
         private readonly Lamp _allWheel, _lock, _park;
         private readonly Wheels _wheels;
+        private readonly Image _harm;
+        private readonly TMP_Text _harmed;
+        private readonly RectTransform[] _strip, _round; // all of the strip and of the wheels, on both canvases
+        private Fader _stripSoft, _roundSoft;
+        private bool _calm;
+        private int _shownHarm = -1;
         private int _shownSpeed = -1;
         private string _shownGear;
         private GearMode _shownMode = (GearMode)(-1);
@@ -46,9 +53,16 @@ namespace Offroad
             public void Arrange(float x, float y, float width, float text, bool words)
             {
                 Ui.At(_icon, x + (width - 24f) * 0.5f, y + (words ? 10f : 20f), 24f, 24f);
+                _icon.gameObject.SetActive(true);
                 _word.gameObject.SetActive(words);
                 _word.fontSize = 11f * text;
                 Ui.At(_word, x - 4f, y + 38f, width + 8f, 16f);
+            }
+
+            public void Hide()
+            {
+                _icon.gameObject.SetActive(false);
+                _word.gameObject.SetActive(false);
             }
 
             public void Show(bool on)
@@ -66,7 +80,6 @@ namespace Offroad
         /// <summary>The wheels seen from above, the front to the right: how much of the weight each carries and how deep it has sunk.</summary>
         private class Wheels
         {
-            private const float Deep = 0.12f, Spins = 1.5f; // m and m/s from where a wheel is in trouble; by judgement
             private readonly TruckController _truck;
             private readonly RectTransform[] _fill;
             private readonly Image[] _fills, _edges;
@@ -135,7 +148,7 @@ namespace Offroad
                         _fill[i].localScale = new Vector3(1f, load, 1f);
                     }
                     int sunk = Mathf.RoundToInt(w.Sink * 100f);
-                    int state = w.Sink > Deep ? 2 : Mathf.Abs(w.SlipSpeed) > Spins && w.Grounded ? 1 : 0;
+                    int state = w.Sink > WhatMatters.Deep ? 2 : WhatMatters.InTrouble(w) ? 1 : 0;
                     if (sunk != _shownSunk[i])
                     {
                         _shownSunk[i] = sunk;
@@ -154,8 +167,13 @@ namespace Offroad
         public Dash(TruckController truck, Transform still, Transform moving)
         {
             _truck = truck;
+            // Both plates below all that lies on them: in today's display the lamps can stand on the plate of the wheels, and the wheels on the one of the strip.
+            RectTransform under = Ui.Child("Wheel plate", still);
+            _strip = new[] { Ui.Child("Strip", still), Ui.Child("Strip values", moving) };
+            _round = new[] { under, Ui.Child("Wheels", still), Ui.Child("Wheel values", moving) };
+            _wheelPlate = Ui.Plate(_round[0], Look.Panel, "Wheels");
+            (still, moving) = (_strip[0], _strip[1]);
             _plate = Ui.Plate(still, Look.Panel, "Dash");
-            _wheelPlate = Ui.Plate(still, Look.Panel, "Wheels");
             for (int i = 0; i < _lines.Length; i++) _lines[i] = Ui.Draw(still, Shape.Fill, Look.Border, "Line");
             _unit = Ui.Head(still, Texts.Km, 12f, Look.Quiet);
             _track = Ui.Draw(still, Shape.Fill, Look.Track, "Engine track");
@@ -169,7 +187,12 @@ namespace Offroad
             _gear = Ui.Head(moving, "", Look.Gear, Look.Signal, TextAlignmentOptions.Capline);
             _gear.characterSpacing = 0f;
             _mode = Ui.Head(moving, "", 11f, Look.Quiet, TextAlignmentOptions.Capline);
-            _wheels = new Wheels(truck, still, moving);
+            _wheels = new Wheels(truck, _round[1], _round[2]);
+            _harm = Ui.Draw(moving, Shape.Warning, Look.Danger, "Harm");
+            _harmed = Ui.Head(moving, "", 12f, Look.Danger, TextAlignmentOptions.Capline);
+            _harmed.characterSpacing = 0f;
+            Ui.Reserve(_harmed, "100 %");
+            _harm.enabled = _harmed.enabled = false;
             Ui.Reserve(_speed, "0000");
             Ui.Reserve(_gear, "00");
             Ui.Reserve(_mode, Texts.Neutral);
@@ -189,14 +212,19 @@ namespace Offroad
         private static float Lamps(float text, bool words) => LampWide(text, words) * 3f;
         private float WheelsWide(float text) => _wheels.Wide(text);
 
-        /// <summary>The narrowest it can be: in two rows and without words at the lamps.</summary>
+        /// <summary>The narrowest it can be: in two rows and without words at the lamps. The calm one is never wider and asks for the same, so that the buttons beside it are as large with either.</summary>
         public float Least(float text) => Mathf.Max(First(text), Lamps(text, false) + WheelsWide(text) + Pad * 3f);
+        /// <summary>The calm strip: without lamps, because the switches themselves are lit, and with a sign once something is broken.</summary>
+        public float Calm(float text) => First(text) + (Harmed ? HarmWide * text : 0f);
+        /// <summary>The calm strip has a place for what is broken. Changed only right before it is arranged anew.</summary>
+        public bool Harmed;
         /// <summary>All of it in one row.</summary>
         public float Usual(float text) => First(text) + Lamps(text, true) + WheelsWide(text) + Pad * 3f;
 
         /// <summary>How wide and high the plate is that takes what the strip has no room for. No width: there is room for all.</summary>
         public Vector2 Second(float room, float text)
         {
+            if (WhatMatters.On) return new Vector2(WheelsWide(text) + Pad * 2f, High);
             if (Usual(text) <= room) return Vector2.zero;
             bool below = First(text) + Lamps(text, true) + Pad <= room, words = below || Lamps(text, true) + WheelsWide(text) + Pad * 3f <= room;
             return new Vector2((below ? 0f : Lamps(text, words) + Pad) + WheelsWide(text) + Pad * 2f, High);
@@ -207,9 +235,10 @@ namespace Offroad
         public void Arrange(float middle, float room, float bottom, float text, Vector2? second)
         {
             // Too narrow for one row: the wheels go onto a second plate, then the lamps with them, then the words of the lamps.
-            bool one = Usual(text) <= room, below = one || First(text) + Lamps(text, true) + Pad <= room;
+            _calm = WhatMatters.On;
+            bool one = !_calm && Usual(text) <= room, below = _calm || one || First(text) + Lamps(text, true) + Pad <= room;
             bool words = below || Lamps(text, true) + WheelsWide(text) + Pad * 3f <= room;
-            float width = one ? Usual(text) : First(text) + (below ? Lamps(text, true) + Pad : 0f), x = middle - width * 0.5f, y = bottom - High;
+            float width = _calm ? Calm(text) : one ? Usual(text) : First(text) + (below ? Lamps(text, true) + Pad : 0f), x = middle - width * 0.5f, y = bottom - High;
             Ui.At(_plate, x, y, width, High);
 
             float at = x + Pad, unit = UnitWide(text), gear = GearWide(text), bar = SpeedWide + 6f + unit - 4f;
@@ -222,12 +251,18 @@ namespace Offroad
             at += SpeedWide + 6f + unit + Pad * 0.5f;
             Line(0, at, y, true);
             at += Pad * 0.5f;
-            Ui.At(_gear, at, y + 8f, gear, 34f);
+            Ui.At(_gear, at, y + (_calm ? 15f : 8f), gear, 34f);
+            _mode.enabled = !_calm; // the button beside the pedals says it
             _mode.fontSize = 11f * text;
             Ui.At(_mode, at - 4f, y + 42f, gear + 8f, 16f);
             at += gear + 5f;
-            Line(1, at, y, below);
+            Line(1, at, y, below && (!_calm || Harmed));
             at += 5f;
+            _harm.enabled = _harmed.enabled = _calm && Harmed;
+            _harmed.fontSize = 12f * text;
+            Ui.At(_harm, at + (HarmWide * text - 5f - 22f) * 0.5f, y + 11f, 22f, 22f);
+            Ui.At(_harmed, at, y + 37f, HarmWide * text - 5f, 18f);
+            _shownHarm = -1;
 
             float other = Second(room, text).x;
             Vector2 corner = second ?? new Vector2(middle - other * 0.5f, y - High - 6f);
@@ -239,11 +274,20 @@ namespace Offroad
                 if (!below) { at = corner.x + Pad; y = corner.y; }
             }
             float lamp = LampWide(text, words);
-            _allWheel.Arrange(at, y, lamp, text, words);
-            _lock.Arrange(at + lamp, y, lamp, text, words);
-            _park.Arrange(at + lamp * 2f, y, lamp, text, words);
+            if (_calm)
+            {
+                _allWheel.Hide();
+                _lock.Hide();
+                _park.Hide();
+            }
+            else
+            {
+                _allWheel.Arrange(at, y, lamp, text, words);
+                _lock.Arrange(at + lamp, y, lamp, text, words);
+                _park.Arrange(at + lamp * 2f, y, lamp, text, words);
+            }
             at += lamp * 3f + Pad * 0.5f;
-            Line(2, at, y, one || !below);
+            Line(2, at, y, !_calm && (one || !below));
             if (one || !below) _wheels.Arrange(at + Pad * 0.5f, y + 6f, text);
             else _wheels.Arrange(corner.x + Pad, corner.y + 6f, text);
 
@@ -293,7 +337,19 @@ namespace Offroad
             _allWheel.Show(now.AllWheelDrive);
             _lock.Show(now.DiffLock);
             _park.Show(now.Handbrake);
-            _wheels.Show();
+            if (_wheelPlate.isActiveAndEnabled || !_calm) _wheels.Show();
+        }
+
+        /// <summary>For the calm display: what of it is there, and how much is broken.</summary>
+        /// <param name="broken">0 to 1.</param>
+        public void Soft(bool strip, bool wheels, float broken, float seconds)
+        {
+            (_stripSoft ??= new Fader(_strip)).Show(strip, seconds);
+            (_roundSoft ??= new Fader(_round)).Show(wheels, seconds);
+            int percent = Mathf.RoundToInt(broken * 100f);
+            if (!_harmed.enabled || percent == _shownHarm) return;
+            _shownHarm = percent;
+            _harmed.SetText(Texts.Percent, percent);
         }
 
         public static string ModeName(GearMode mode) => mode == GearMode.Auto ? Texts.Auto : mode == GearMode.Low ? Texts.Low : mode == GearMode.High ? Texts.High : Texts.Neutral;

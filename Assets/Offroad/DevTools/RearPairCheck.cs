@@ -59,7 +59,7 @@ namespace Offroad
             Time.timeScale = 5f;
             var all = new Dictionary<string, Func<IEnumerator>>
             {
-                ["bumps"] = Bumps, ["trembles"] = Trembles, ["ditch"] = Ditch, ["slope"] = Slope, ["bend"] = Bend, ["down"] = SetsDown, ["second"] = Second, ["cost"] = Cost,
+                ["bumps"] = Bumps, ["trembles"] = Trembles, ["ditch"] = Ditch, ["slope"] = Slope, ["bend"] = Bend, ["down"] = SetsDown, ["again"] = SetsDownAsBefore, ["second"] = Second, ["cost"] = Cost,
             };
             if (only != "" && !all.ContainsKey(only)) check.Report("there is such a part", false, only);
             foreach (KeyValuePair<string, Func<IEnumerator>> one in all) if (only == "" || only == one.Key) yield return one.Value();
@@ -366,10 +366,55 @@ namespace Offroad
                     moved = Mathf.Max(moved, (_body.position - stands).magnitude);
                 }
                 if (way == 3) (moves, most, left) = (moved, _truck.Settled.Turns, _truck.Settled.Moved);
-                line += $"{Names[way]} {sum / 60.0:0.0} ms, at most {longest:0.0}, {refused} of 60 places refused, moved at most {moved * 1000f:0.0} mm in the second after; ";
+                line += $"{Names[way]} {sum / 60.0:0.00} ms, at most {longest:0.0}, {refused} of 60 places refused, moved at most {moved * 1000f:0.0} mm in the second after; ";
             }
             _check.Report("set down anywhere on logs, rocks and bumps the pair is found standing", most < 20 && left < 1e-5f && moves < 0.05f, $"{line}the pair was asked in at most {most} turns, {left * 1000f:0.000} mm left");
         }
+
+        /// <summary>The same places with every question to the ground asked anew, as before 1 January 2027, and with the last answer kept: time, and the same truck to the bit.</summary>
+        private static IEnumerator SetsDownAsBefore()
+        {
+            for (int way = 1; way < 4; way++)
+            {
+                _truck.SetLoad(Logs);
+                Choose(_truck, way);
+                var sum = new double[2];
+                var longest = new double[2];
+                var asked = new (int Felt, int Kept)[2];
+                int same = 0;
+                var random = new System.Random(7);
+                float R(float a, float b) => a + (float)random.NextDouble() * (b - a);
+                for (int n = 0; n < 60; n++)
+                {
+                    float z = n % 3 == 0 ? R(6f, 28f) : n % 3 == 1 ? R(44f, 70f) : R(86f, 98f), yaw = R(0f, 360f);
+                    var at = new Vector3(R(-22f, -18f), 0f, z);
+                    var stands = new string[2];
+                    for (int turn = 0; turn < 2; turn++)
+                    {
+                        int k = (n + turn) % 2; // in turns first, so that neither has the warmer memory
+                        _truck.AsksAnew = k == 0;
+                        _truck.Recover(); // both begin with springs let out: where they were left is where the search begins
+                        _truck.Restore(at + Vector3.up * 1.5f, Quaternion.Euler(0f, yaw, 0f), Array.Empty<float>());
+                        _truck.Asked = default;
+                        var clock = Stopwatch.StartNew();
+                        stands[k] = _truck.SetDown(at, Quaternion.Euler(0f, yaw, 0f)) ?? "";
+                        double ms = clock.Elapsed.TotalMilliseconds;
+                        sum[k] += ms;
+                        longest[k] = Math.Max(longest[k], ms);
+                        asked[k] = (asked[k].Felt + _truck.Asked.Felt, asked[k].Kept + _truck.Asked.Kept);
+                        stands[k] += Bits(_body.position.x) + Bits(_body.position.y) + Bits(_body.position.z) + Bits(_body.rotation.x) + Bits(_body.rotation.y) + Bits(_body.rotation.z) + Bits(_body.rotation.w);
+                        for (int i = 0; i < 6; i++) stands[k] += Bits(_truck.WheelState(i).Load) + Bits(_truck.WheelState(i).Sink) + Bits(_truck.Hub(i).y);
+                    }
+                    if (stands[0] == stands[1]) same++;
+                }
+                _truck.AsksAnew = false;
+                _check.Report($"set down, {Names[way]}: with the last answer of the ground kept it stands the same to the bit", same == 60 && asked[0].Kept == 0 && asked[1].Felt < asked[0].Felt,
+                    $"{same} of 60 places the same; before {sum[0] / 60.0:0.0} ms, at most {longest[0]:0.0}, now {sum[1] / 60.0:0.0} and {longest[1]:0.0}; a wheel felt the ground {asked[0].Felt / 60} times for each place, now {asked[1].Felt / 60}");
+                yield return null;
+            }
+        }
+
+        private static string Bits(float value) => BitConverter.ToString(BitConverter.GetBytes(value));
 
         /// <summary>Another truck, built as the stuck one is, without a driver: it stands, sleeps, wakes and has not moved. The first keeps its own axles.</summary>
         private static IEnumerator Second()

@@ -48,7 +48,8 @@ namespace Offroad
         public const string AtTruck = "Too heavy for the trailer: loads the truck", TooSteepUp = "Too steep for the trailer: loads the truck";
         public const string Free = "FREE DRIVING", FreeNote = "Tap for jobs", OnRoute = "{0:0} of {1:0} m", RouteDone = "Driven to the end";
         public const string Metres = "{0} m", Percent = "{0} %", Centimetres = "cm", SomeCentimetres = "{0} cm", Tonnes = "{0:0.0} t", Time = "{0}:{1:00}";
-        public const string Cable = "CABLE {0} m", Pull = "{0:1} t pull", Loose = "Cable loose", Stalled = "Too heavy, stalled", PullIn = "PULL IN", LetOut = "LET OUT", Unhook = "UNHOOK";
+        public const string Cable = "CABLE {0} m", Pull = "{0:1} t pull", Loose = "Cable loose", NoPull = "Tight, no pull", Stalled = "Too heavy, stalled", PullIn = "PULL IN", LetOut = "LET OUT", Unhook = "UNHOOK";
+        public const string LogsLeft = "The practice logs were taken off the truck. The cargo of the job waits at the {0}.";
         public const string NothingToHook = "Nothing in reach for the winch. Stand still and point the front at a tree, a rock or a post.";
         public const string UseWinch = "WINCH", Recover = "RECOVER", HoldToRecover = "Hold the button to have the truck put back on its wheels. With cargo that costs a part of the pay.";
         public const string FramesPerSecond = "{0} FPS";
@@ -120,7 +121,8 @@ namespace Offroad
         public const string BentCable = "Winch cable", BentCableNote = "On trial. Bends, from the next hooking";
         public const string PlaceSound = "Echo", PlaceSoundNote = "On trial. Rock, water, mud, loading";
         public const string LoadGrip = "Tyre grip", LoadGripNote = "On trial. Less for each kilo when heavy";
-        public const string Tank = "Fuel tank", TankNote = "On trial. It counts, nothing stops", TankLeft = "On trial. {0:0.0} of {1:0} l left";
+        public const string Tank = "Fuel tank", TankNote = "On trial. One that weighs can run empty", TankLeft = "On trial. {0:0.0} of {1:0} l left";
+        public const string TankEmpty = "The tank is empty, the engine has stopped. For now only the setting Fuel tank brings it back.";
         public const string SteadySinking = "Soft ground", SteadySinkingNote = "On trial. Wheels press evenly in mud";
         public const string Differentials = "Differentials", DifferentialsNote = "On trial. In every axle";
         public const string Damage = "Damage", DamageNote = "On trial. Blows break it. Off repairs it";
@@ -142,6 +144,7 @@ namespace Offroad
         public const string Stuck = "Stuck truck", StuckNote = "On trial. Off puts it back there";
         public const string StuckFound = "A truck with a dead engine stands off the road. Pull it out with the winch.", StuckFree = "It is free: the truck stands on the road.";
         public const string RearPair = "Rear axles as a pair", RearPairNote = "On trial. Only with NEW + AXLES";
+        public const string Bending = "Tyres that bend", BendingNote = "On trial. Only with NEW tyres";
         public const string Vibration = "Vibration", VibrationNote = "On trial, phones. Blows, winch, spinning";
         public const string SoundWhole = "All sound", SoundWholeNote = "On trial. Everything in the game";
         public const string SoundTruck = "Truck", SoundTruckNote = "Engine, gears, tyres, winch, trailer";
@@ -153,16 +156,18 @@ namespace Offroad
         public const string Letters = "Text size", LettersNote = "On every page and while driving";
         public const string Movement = "Movement", MovementNote = "The slow camera in the menu, and pages that fade";
         public const string Clear = "Trees in the way", ClearNote = "On trial. Give way: they fade where they would hide the truck";
+        public const string Calm = "Driving display", CalmNote = "On trial. Shows what matters just now";
         public const string Units = "Speed", UnitsNote = "On the driving display";
         public const string Interface = "Interface", InterfaceNote = "Development only. Back key in the old one: this one again";
         public static readonly string[] SteeringChoices = { "BUTTONS", "SLIDER", "WHEEL" }, HandChoices = { "LEFT", "RIGHT" }, SizeChoices = { "SMALL", "NORMAL", "LARGE" }, OffOn = { "OFF", "ON" },
             LetterChoices = { "NORMAL", "LARGE", "LARGEST" }, MovementChoices = { "FULL", "LESS" }, UnitChoices = { "KM/H", "MPH" }, InterfaceChoices = { "OLD", "NEW" }, TyreChoices = { "TODAY", "NEW", "NEW + AXLES" },
             LevelChoices = { "SAVING", "USUAL", "FINE" },
             ViewChoices = { "BEHIND", "WHEEL", "CAB" },
+            CalmChoices = { "TODAY", "CALM" },
             ClearChoices = { "STAY", "GIVE WAY" }, KeepChoices = { "GONE", "KEPT" }, SoundChoices = { "OFF", "LOW", "FULL" }, PlacesChoices = { "USUAL", "MOVE" }, GroupNames = { "STEERING", "PEDALS", "SWITCHES", "WINCH" }, MapChoices = { "USUAL", "LARGE" },
             TrailerChoices = { "OFF", "EMPTY", "FOR JOBS" },
             DifferentialChoices = { "TODAY", "PLATES", "SENSING" },
             GearChoices = { "TRUCK", "BY HAND", "CAN STALL" }, TimeChoices = { "DAY", "EVENING", "NIGHT" },
-            RutChoices = { "OFF", "ON", "NEW SOIL" };
+            TankChoices = { "OFF", "COUNTS", "WEIGHS" }, RutChoices = { "OFF", "ON", "NEW SOIL" };
     }
 }

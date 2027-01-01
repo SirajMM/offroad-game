@@ -39,7 +39,8 @@ namespace Offroad
 
         /// <param name="height">Middle of the load above the origin of the truck, m.</param>
         /// <param name="paired">The last two axles share their springs, docs/plans/rear-axles.md.</param>
-        public WeightByHand(VehicleSpec v, SuspensionConfig springs, float load, float height, bool paired = false) : this(v.Axles.Length * 2, v.Tyre, springs, v.DesignMass / (v.Axles.Length * 2), v.KerbMass + load)
+        /// <param name="gone">Fuel that is burned, kg, taken off where the tank sits, <see cref="FuelTank.Place"/>.</param>
+        public WeightByHand(VehicleSpec v, SuspensionConfig springs, float load, float height, bool paired = false, float gone = 0f) : this(v.Axles.Length * 2, v.Tyre, springs, v.DesignMass / (v.Axles.Length * 2), v.KerbMass + load - gone)
         {
             for (int i = 0; i < _x.Length; i++)
             {
@@ -48,9 +49,9 @@ namespace Offroad
             }
             _assist = v.RollAssist;
             _paired = paired;
-            _cx = (v.CentreOfMass.X * v.KerbMass) / _mass;
-            _cy = (v.CentreOfMass.Y * v.KerbMass + height * load) / _mass;
-            _cz = (v.CentreOfMass.Z * v.KerbMass + v.Bed.Load.Z * load) / _mass;
+            _cx = (v.CentreOfMass.X * v.KerbMass - FuelTank.Place.X * gone) / _mass;
+            _cy = (v.CentreOfMass.Y * v.KerbMass + height * load - FuelTank.Place.Y * gone) / _mass;
+            _cz = (v.CentreOfMass.Z * v.KerbMass + v.Bed.Load.Z * load - FuelTank.Place.Z * gone) / _mass;
             Start();
         }
 

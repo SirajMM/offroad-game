@@ -102,7 +102,11 @@ namespace Offroad.Trial
             foreach (Material m in _wheelMaterials) Destroy(m);
         }
 
-        private void OnDisable() => CabLight.Off();
+        private void OnDisable()
+        {
+            CabLight.Off();
+            MirrorView.Off();
+        }
 
         public void Swap(bool prototype)
         {
@@ -188,6 +192,7 @@ namespace Offroad.Trial
                     if (_trials == null && Time.unscaledTime >= _asked) { _asked = Time.unscaledTime + 2f; _trials = FindFirstObjectByType<DriveTrials>(); }
                     display.Read(_truck, _winch, _trials != null ? _trials.Tank : null);
                 }
+                MirrorView.Follow(transform, near);
                 // From 80 m on there is no cab behind the panes.
                 CabLight.Follow(transform, eye != null && (eye.transform.position - transform.position).sqrMagnitude < 85f * 85f);
             }

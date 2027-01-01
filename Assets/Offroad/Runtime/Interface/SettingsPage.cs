@@ -81,7 +81,7 @@ namespace Offroad
             if (NewInterface.CanChange) Add(5, Option.LooseCargo, Texts.LooseCargo, Texts.LooseCargoNote, Texts.OffOn);
             if (NewInterface.CanChange) Add(5, Option.BentCable, Texts.BentCable, Texts.BentCableNote, Texts.OffOn);
             if (NewInterface.CanChange) Add(5, Option.LoadGrip, Texts.LoadGrip, Texts.LoadGripNote, Texts.OffOn);
-            if (NewInterface.CanChange) Add(5, Option.FuelTank, Texts.Tank, Texts.TankNote, Texts.OffOn);
+            if (NewInterface.CanChange) Add(5, Option.FuelTank, Texts.Tank, Texts.TankNote, Texts.TankChoices);
             if (NewInterface.CanChange) Add(5, Option.Rescue, Texts.Stuck, Texts.StuckNote, Texts.OffOn);
             if (NewInterface.CanChange) Add(1, Option.NewForest, Texts.NewLooks, Texts.NewLooksNote, Texts.OffOn, () => NewLooks.On ? 1 : 0, choice => NewLooks.Set(choice == 1)); // refused where the forest is
             if (Application.isMobilePlatform) Add(1, Option.AutoResolution, Texts.Resolution, Texts.ResolutionNote, Texts.OffOn); // it does nothing on a computer
@@ -98,6 +98,7 @@ namespace Offroad
             }
             if (NewInterface.CanChange) Add(3, Option.NewTyres, Texts.Tyres, Texts.TyresNote, Texts.TyreChoices);
             if (NewInterface.CanChange) Add(3, Option.RearPair, Texts.RearPair, Texts.RearPairNote, Texts.OffOn);
+            if (NewInterface.CanChange) Add(3, Option.BendingTyres, Texts.Bending, Texts.BendingNote, Texts.OffOn);
             if (NewInterface.CanChange) Add(3, Option.NewTruck, Texts.TruckLook, Texts.TruckNote, Texts.InterfaceChoices);
             if (NewInterface.CanChange) Add(3, Option.FitParts, Texts.FitParts, Texts.FitPartsNote, Texts.OffOn);
             if (NewInterface.CanChange) Add(4, Option.NewForest, Texts.ForestLook, Texts.ForestNote, Texts.InterfaceChoices);
@@ -109,6 +110,7 @@ namespace Offroad
             Add(2, Option.TextSize, Texts.Letters, Texts.LettersNote, Texts.LetterChoices);
             Add(2, Option.LessMovement, Texts.Movement, Texts.MovementNote, Texts.MovementChoices);
             Add(2, Option.Miles, Texts.Units, Texts.UnitsNote, Texts.UnitChoices);
+            if (NewInterface.CanChange) Add(2, Option.CalmDisplay, Texts.Calm, Texts.CalmNote, Texts.CalmChoices);
             if (NewInterface.CanChange) Add(2, Option.ClearView, Texts.Clear, Texts.ClearNote, Texts.ClearChoices);
             if (NewInterface.CanChange) Add(2, Option.Damage, Texts.Damage, Texts.DamageNote, Texts.OffOn); // no reading, but there is room
             if (NewInterface.CanChange) Add(1, 0, Texts.Interface, Texts.InterfaceNote, Texts.InterfaceChoices, () => 1, choice => { if (choice == 0) OldInterface?.Invoke(); });
