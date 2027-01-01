@@ -348,10 +348,23 @@ namespace Offroad
             float startYaw = truck.transform.eulerAngles.y;
             truck.Restore(place, turn, v.Sink);
             WinchSave w = v.Winch;
-            string loose = !w.Hooked ? null : winch.Restore(new Vector3(w.AnchorX, w.AnchorY, w.AnchorZ), new Vector3(w.HookX, w.HookY, w.HookZ), w.Length, w.Around, stuck != null ? stuck.Hooks : null);
+            string loose = !w.Hooked ? null : HookAgain(w);
             // While the cable holds, a little unrest is better than letting it go.
             if (trailer != null) truck.Towed = (turn * trailer.Pull, place + turn * TrailerBuilder.Hitch);
-            string problem = truck.Hold(winch.Pull, winch.PullPoint, v.Stretch, loose == null ? v.Load : Array.Empty<float>(), v.Mass, winch.Hooked ? StartOnCable : StartStill);
+            string Stand() => truck.Hold(winch.Pull, winch.PullPoint, v.Stretch, loose == null ? v.Load : Array.Empty<float>(), v.Mass, winch.Hooked ? StartOnCable : StartStill);
+            string problem = Stand();
+            if (problem != null)
+            {
+                if (truck.GivingTyres && LetDown(v, ref loose)) problem = null;
+            }
+            else if (winch.Hooked && truck.CarriedOtherwise(v.Load, winch.Pull, winch.PullPoint, StartStill) && !LetDown(v, ref loose))
+            {
+                // Then a little unrest on the cable is still better than letting it go.
+                truck.Restore(place, turn, v.Sink);
+                winch.Unhook();
+                loose = HookAgain(w);
+                problem = Stand();
+            }
             truck.Towed = default;
             if (problem != null)
             {
@@ -363,6 +376,27 @@ namespace Offroad
                 run.Moved();
             }
             if (loose != null) CableOff(loose, v);
+        }
+
+        private string HookAgain(WinchSave w)
+            => winch.Restore(new Vector3(w.AnchorX, w.AnchorY, w.AnchorZ), new Vector3(w.HookX, w.HookY, w.HookZ), w.Length, w.Around, stuck != null ? stuck.Hooks : null);
+
+        /// <summary>
+        /// A file from tyres that do not give way, opened on tyres that do: the truck stands a little too high, by what these flatten. It comes down where it is, and the cable stays round what it was made fast to, as long as it was.
+        /// </summary>
+        /// <returns>False when it cannot, or when the cable does not fit there. It then stands somewhere near, and the cable may be off.</returns>
+        private bool LetDown(VehicleSave v, ref string loose)
+        {
+            string problem = truck.LetDown(winch.Pull, winch.PullPoint, v.Stretch);
+            if (problem == null && winch.Hooked)
+            {
+                winch.Unhook(); // so that its pull is that of the place where the truck stands now
+                problem = loose = HookAgain(v.Winch);
+            }
+            problem ??= truck.Hold(winch.Pull, winch.PullPoint, truck.Stretched(), Array.Empty<float>(), 0f, winch.Hooked ? StartOnCable : StartStill);
+            if (problem == null) return true;
+            Debug.LogWarning($"Saved progress: the truck cannot be let down where it stood, {problem}.");
+            return false;
         }
 
         /// <summary>The land may have changed since. The test hills stand on it, up to 14 m high.</summary>

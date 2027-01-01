@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Offroad.Core;
 using UnityEngine;
 
@@ -18,6 +19,11 @@ namespace Offroad
         private AxleRest.Answers[] _yields; // how each axle gave way when it was asked last
         private float _near = Exactly;
         private bool _settling;
+        private (Vector3 Force, Vector3 At) _cable; // what else holds it while it is let down, N, and where
+        private IReadOnlyList<float> _stretched; // and how its tyres are stretched meanwhile; null when that is worked out
+
+        private const float SameLoad = 0.02f; // of the whole weight, on one wheel; as in Hold
+        private const float Down = 0.1f; // m; judged: several times what these tyres flatten under the truck. Further away it is not the same place
 
         /// <summary>For tests: looks for its balance by small steps alone and finds every wheel exactly in each, as before 1 January 2027.</summary>
         public bool SettlesAsBefore { get; set; }
@@ -80,6 +86,92 @@ namespace Offroad
             return jump;
         }
 
+        /// <summary>
+        /// Whether a truck that <see cref="Hold"/> has just accepted was saved on tyres that carried it differently, and would drop: there is unrest that springs could take, and the wheels do not carry here what they carried in
+        /// the file. Both have to be so. The same tyres in the same place carry the same, also where a cable was pulling when it was saved, and such a truck comes back exactly as it was. Only on tyres that give way.
+        /// </summary>
+        /// <param name="load">Of each wheel in the file, N. Empty when the truck was moving: then nobody can tell, and it is left as it is.</param>
+        /// <param name="still">Less unrest than this, g, is none.</param>
+        public bool CarriedOtherwise(IReadOnlyList<float> load, Vector3 pull, Vector3 at, float still)
+        {
+            if (_given == null || load.Count != _wheels.Length || Jump(Unrest(InFull(pull), at)) < still) return false;
+            float most = 0f;
+            for (int i = 0; i < _wheels.Length; i++) most = Mathf.Max(most, Mathf.Abs(_wheels[i].Load - load[i]));
+            return most >= SameLoad * _body.mass * Mathx.Gravity;
+        }
+
+        /// <summary>
+        /// Lets the truck down from where it stands until springs, tyres and weight are equal: for one that was saved on tyres that do not give way, which stands too high by what these flatten. Unlike <see cref="SetDown"/>,
+        /// which begins level with the ground and then nods round the middle of the truck, it begins as the truck stood and nods and leans round the ground below its middle: the tyres hold on to the ground, and what gives way is above
+        /// them. Only with these tyres.
+        /// </summary>
+        /// <param name="pull">What else holds it, such as the winch cable, N, and where.</param>
+        /// <param name="stretch">How its tyres were stretched, as for <see cref="Hold"/>. Tried as well as what is worked out from the weight, and what leaves less unrest is taken, sliding and turning counted too. Shared out by load, the
+        /// tyres hold a truck that only its weight pulls at; where a cable pulls at its nose from the side, only the file knows what keeps it from turning.</param>
+        /// <returns>Null, or why it cannot. Then it stands somewhere near, and <see cref="SetDown"/> has to find a place.</returns>
+        public string LetDown(Vector3 pull, Vector3 at, IReadOnlyList<float> stretch)
+        {
+            if (_given == null) return "its tyres do not give way";
+            Vector3 centre = _body.centerOfMass, below = Below(centre), place = transform.position;
+            Quaternion turn = transform.rotation;
+            (float rate, float pitch, float roll) = Rates(centre);
+            _cable = (pull, at);
+            float jump;
+            try
+            {
+                jump = Settle(below, rate * _wheels.Length, pitch, roll);
+                if (stretch.Count == _wheels.Length * 3)
+                {
+                    float unrest = InAll(Pulled());
+                    Vector3 there = transform.position;
+                    Quaternion turned = transform.rotation;
+                    Stand(place, turn);
+                    _stretched = stretch;
+                    jump = Settle(below, rate * _wheels.Length, pitch, roll);
+                    if (InAll(Pulled()) > unrest)
+                    {
+                        _stretched = null;
+                        Stand(there, turned);
+                        jump = Jump(LeftOver());
+                    }
+                }
+            }
+            finally
+            {
+                _cable = default;
+                _stretched = null;
+            }
+            float moved = Mathf.Max(Vector3.Distance(place, transform.position), Quaternion.Angle(turn, transform.rotation) * Mathf.Deg2Rad * Arm);
+            return moved > Down ? $"it would stand {moved * 100f:0} cm away" : Stays(jump);
+        }
+
+        /// <summary>The point of the ground below this one, in the axes of the truck, by where its wheels touch now.</summary>
+        private Vector3 Below(Vector3 centre)
+        {
+            float low = 0f;
+            int touching = 0;
+            for (int i = 0; i < _wheels.Length; i++)
+            {
+                if (!_wheels[i].Grounded) continue;
+                low += transform.InverseTransformPoint(_contacts[i].Point).y;
+                touching++;
+            }
+            return touching > 0 ? new Vector3(centre.x, low / touching, centre.z) : centre;
+        }
+
+        /// <summary>What is left over, sliding and turning included, which <see cref="Jump"/> leaves out, g.</summary>
+        private static float InAll((Vector3 Push, Vector3 Turn) unrest) => Mathf.Max(unrest.Push.magnitude, unrest.Turn.magnitude);
+
+        private (Vector3 Push, Vector3 Turn) Pulled() => Unrest(InFull(_cable.Force), _cable.At);
+
+        /// <summary>How the tyres are stretched now, as <see cref="Hold"/> takes it.</summary>
+        public float[] Stretched()
+        {
+            var now = new float[_wheels.Length * 3];
+            for (int i = 0; i < _wheels.Length; i++) (now[i * 3], now[i * 3 + 1], now[i * 3 + 2]) = _wheels[i].Stretch;
+            return now;
+        }
+
         private int Touching()
         {
             int touching = 0;
@@ -89,9 +181,17 @@ namespace Offroad
 
         private (Vector3 Push, Vector3 Turn) LeftOver()
         {
-            Rest();
-            StretchTyres(Vector3.zero);
-            return Unrest(Vector3.zero, Vector3.zero);
+            if (_stretched != null)
+            {
+                for (int i = 0; i < _wheels.Length; i++) _wheels[i].Stretch = (_stretched[i * 3], _stretched[i * 3 + 1], _stretched[i * 3 + 2]);
+                Rest();
+            }
+            else
+            {
+                Rest();
+                StretchTyres(_cable.Force);
+            }
+            return Pulled();
         }
     }
 }
