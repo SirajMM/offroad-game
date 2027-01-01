@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Offroad.Core;
 using UnityEngine;
 
@@ -20,6 +21,7 @@ namespace Offroad
         private bool _settling;
         private (Vector3 Force, Vector3 At) _cable; // what else holds it while it is let down, N, and where
 
+        private const float SameLoad = 0.02f; // of the whole weight, on one wheel; as in Hold
         private const float Down = 0.1f; // m; judged: several times what these tyres flatten under the truck. Further away it is not the same place
 
         /// <summary>For tests: looks for its balance by small steps alone and finds every wheel exactly in each, as before 1 January 2027.</summary>
@@ -81,6 +83,20 @@ namespace Offroad
                 _near = Exactly;
             }
             return jump;
+        }
+
+        /// <summary>
+        /// Whether a truck that <see cref="Hold"/> has just accepted was saved on tyres that carried it differently, and would drop: there is unrest that springs could take, and the wheels do not carry here what they carried in
+        /// the file. Both have to be so. The same tyres in the same place carry the same, also where a cable was pulling when it was saved, and such a truck comes back exactly as it was. Only on tyres that give way.
+        /// </summary>
+        /// <param name="load">Of each wheel in the file, N. Empty when the truck was moving: then nobody can tell, and it is left as it is.</param>
+        /// <param name="still">Less unrest than this, g, is none.</param>
+        public bool CarriedOtherwise(IReadOnlyList<float> load, Vector3 pull, Vector3 at, float still)
+        {
+            if (_given == null || load.Count != _wheels.Length || Jump(Unrest(InFull(pull), at)) < still) return false;
+            float most = 0f;
+            for (int i = 0; i < _wheels.Length; i++) most = Mathf.Max(most, Mathf.Abs(_wheels[i].Load - load[i]));
+            return most >= SameLoad * _body.mass * Mathx.Gravity;
         }
 
         /// <summary>

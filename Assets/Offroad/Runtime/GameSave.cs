@@ -351,8 +351,20 @@ namespace Offroad
             string loose = !w.Hooked ? null : HookAgain(w);
             // While the cable holds, a little unrest is better than letting it go.
             if (trailer != null) truck.Towed = (turn * trailer.Pull, place + turn * TrailerBuilder.Hitch);
-            string problem = truck.Hold(winch.Pull, winch.PullPoint, v.Stretch, loose == null ? v.Load : Array.Empty<float>(), v.Mass, winch.Hooked ? StartOnCable : StartStill);
-            if (problem != null && truck.GivingTyres && LetDown(w, ref loose)) problem = null;
+            string Stand() => truck.Hold(winch.Pull, winch.PullPoint, v.Stretch, loose == null ? v.Load : Array.Empty<float>(), v.Mass, winch.Hooked ? StartOnCable : StartStill);
+            string problem = Stand();
+            if (problem != null)
+            {
+                if (truck.GivingTyres && LetDown(w, ref loose)) problem = null;
+            }
+            else if (winch.Hooked && truck.CarriedOtherwise(v.Load, winch.Pull, winch.PullPoint, StartStill) && !LetDown(w, ref loose))
+            {
+                // Then a little unrest on the cable is still better than letting it go.
+                truck.Restore(place, turn, v.Sink);
+                winch.Unhook();
+                loose = HookAgain(w);
+                problem = Stand();
+            }
             truck.Towed = default;
             if (problem != null)
             {
@@ -372,14 +384,14 @@ namespace Offroad
         /// <summary>
         /// A file from tyres that do not give way, opened on tyres that do: the truck stands a little too high, by what these flatten. It comes down where it is, and the cable stays round what it was made fast to, as long as it was.
         /// </summary>
-        /// <returns>False when it cannot, and has to be set down anew.</returns>
+        /// <returns>False when it cannot, or when the cable does not fit there. It then stands somewhere near, and the cable may be off.</returns>
         private bool LetDown(WinchSave w, ref string loose)
         {
             string problem = truck.LetDown(winch.Pull, winch.PullPoint);
             if (problem == null && winch.Hooked)
             {
                 winch.Unhook(); // so that its pull is that of the place where the truck stands now
-                loose = HookAgain(w);
+                problem = loose = HookAgain(w);
             }
             problem ??= truck.Hold(winch.Pull, winch.PullPoint, Array.Empty<float>(), Array.Empty<float>(), 0f, winch.Hooked ? StartOnCable : StartStill);
             if (problem == null) return true;
