@@ -406,8 +406,12 @@ The part `save-tyres` asks that a wheel stands within 1 cm of where it stood, an
 ### 114. How hard the trailer's dampers are
 
 Parked on a slope of 20 degrees on the tyres on trial, the full trailer nods on for more than ten seconds: only 0.07 of critical damping full and 0.09 empty, worked out without Unity. That follows from its springs and dampers (0.30 and 0.45 of critical for a wheel that goes up and down), which are **judged, like its springs and brakes**; in our own documents there is no source for
-what a real trailer of that kind has, and none was looked for. Nothing was changed.
-*Leave them,* *look for a published figure first,* or *try harder ones by feel*. **Recommended:** the second; dampers change how the trailer behaves behind the truck on today's tyres too. [Figures](../results/2027-01-02-computer-giving-pulls.md#what-was-wrong-under-the-trailer).
+what a real trailer of that kind has, and nothing was changed.
+
+**Looked up on 2 January 2027:** the one published figure found is in Council Directive [96/53/EC, Annex II](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:31996L0053), points 2.3 to 2.5: loaded and bouncing straight up and down, a suspension counts as equal to air suspension with more than 0.20 of critical damping and at most 2.0 Hz. It is written for driving axles, not for trailers, and says nothing about nodding.
+The trailer's values, 0.30 and 0.45 at 1.9 Hz, lie within it. So this figure gives no reason to call the dampers too soft; that the trailer nods on for long would follow from its axles, only 1.3 m apart under a box of 5.3 m, which gives springs and dampers a short lever (**reasoned from its measures, not tried**). For nodding no published figure was found.
+
+*Leave them,* and let the check at 20 degrees wait longer or ask how far it still nods; or *try harder ones by feel*. **Recommended:** the first; harder dampers change how the trailer behaves behind the truck on today's tyres too, and no source asks for them. [Figures](../results/2027-01-02-computer-giving-pulls.md#what-was-wrong-under-the-trailer).
 
 ### 115. Time for the eighth job when the trials are on
 
