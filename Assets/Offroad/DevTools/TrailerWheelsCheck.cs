@@ -52,7 +52,8 @@ namespace Offroad
             foreach (bool giving in new[] { false, true })
                 foreach ((string id, Soil soil) in new[] { ("sand", Soil.Sand), ("wet-earth", Soil.SandyLoam), ("mud", Soil.LeanClay), ("deep-mud", Soil.HeavyClay) })
                     foreach (float load in new[] { 0f, _trailer.spec.MostLoad })
-                        yield return Through(check, list, grounds, id, soil, load, giving);
+                        foreach (bool keeps in new[] { true, false })
+                            if (keeps || !giving) yield return Through(check, list, grounds, id, soil, load, giving, keeps, track.look.mud);
 
             // Both trials changed in the settings while it rolls.
             _truck.GivingTyres = false;
@@ -81,19 +82,21 @@ namespace Offroad
         }
 
         /// <summary>Only the trailer stands in the soil and the truck on hard ground before it: then the hook feels the trailer's wheels and nothing else.</summary>
-        private static IEnumerator Through(DriveCheck check, GroundList list, Grounds grounds, string id, Soil soil, float load, bool giving)
+        private static IEnumerator Through(DriveCheck check, GroundList list, Grounds grounds, string id, Soil soil, float load, bool giving, bool keeps, Material look)
         {
             _truck.GivingTyres = giving;
             _truck.SoilGrounds = grounds;
             _trailer.Match(_truck);
             float eye = _trailer.spec.Eye.Z;
-            GameObject soft = Block(list, id, -6f, 1.5f), hard = Block(list, "gravel", 1.5f, 40f); // the front axle of the trailer begins at -3.3
+            // Mud in the game is a patch that keeps tracks; what is only a block keeps none, and every wheel treads untouched ground.
+            GameObject soft = keeps ? MudField.Create("Soft", new Vector3(X, High - 0.02f, -2.25f), 10f, 7.5f, look, list.Get(id)).gameObject : Block(list, id, -6f, 1.5f), hard = Block(list, "gravel", 1.5f, 40f); // the front axle of the trailer begins at -3.3
             Physics.SyncTransforms();
             yield return Hitched(eye - 4f - TrailerBuilder.Hitch.z, load, High);
             var bed = new SoilBed(soil, _trailer.spec.Tyre);
             Rigidbody body = _trailer.Body;
             Transform r = _trailer.transform;
-            float pulled = 0f, held = 0f, law = 0f, off = 0f, carried = 0f, deep = 0f, first = 0f, last = 0f;
+            float pulled = 0f, off = 0f, deep = 0f, first = 0f, last = 0f;
+            var feel = new TowCheck.Feel(_trailer.spec.Tyre);
             int steps = 0;
             bool down = true;
             for (int i = 0; i < 1500; i++)
@@ -106,24 +109,23 @@ namespace Offroad
                 if (steps++ == 0) first = speed;
                 last = speed;
                 pulled += Vector3.Dot(_trailer.CouplingForce, r.forward);
+                feel.Add(_trailer, null);
                 foreach (Wheel w in _trailer.Wheels)
                 {
-                    down &= w.Grounded && w.Soil != null;
-                    held -= w.ForceLong;
-                    carried += w.Load;
-                    law += bed.Bank(w.Load, w.Sink, 0f) + TyreModel.RollingTorque(_trailer.spec.Tyre, w) / _trailer.spec.Tyre.Radius;
-                    float wanted = Mathf.Min(bed.Sink(w.Load, 0f), TyreModel.MostSink(_trailer.spec.Tyre, w.Surface));
+                    down &= w.Grounded && w.Soil != null && (keeps || w.RutAhead == 0f);
+                    float wanted = Mathf.Min(bed.Sink(w.Load, w.RutAhead), TyreModel.MostSink(_trailer.spec.Tyre, w.Surface));
                     off += Mathf.Abs(w.Sink - wanted);
                     deep += w.Sink;
                 }
             }
             steps = Mathf.Max(1, steps);
             float faster = body.mass * (last - first) / (steps * Time.fixedDeltaTime);
-            (pulled, held, law, carried) = (pulled / steps, held / steps, law / steps, carried / steps);
+            pulled /= steps;
+            float held = feel.Held;
             (off, deep) = (off / steps / 4f, deep / steps / 4f);
-            check.Report($"the hook pulls the trailer through {id} with what load, tyre and soil say, {(giving ? "tyres that give way" : "today's tyres")}, {load:0} kg",
-                steps > 100 && down && _trailer.Locked && Mathf.Abs(held / law - 1f) < 0.10f && Mathf.Abs((pulled - faster) / held - 1f) < 0.10f && off < 0.1f * deep + 0.002f,
-                $"hook {pulled:0} N, {faster:0} of it to go faster; wheels hold {held:0}, the law says {law:0}, {held / Mathf.Max(1f, carried):0.000} of their load; {deep * 100f:0.0} cm deep, off by {off * 100f:0.0}; {steps} steps");
+            check.Report($"the hook pulls the trailer through {id}{(keeps ? "" : " that keeps no track")} with what load, tyre and soil say, {(giving ? "tyres that give way" : "today's tyres")}, {load:0} kg",
+                steps > 100 && down && _trailer.Locked && feel.OffLaw < 0.10f && Mathf.Abs((pulled - faster) / held - 1f) < 0.10f && off < 0.1f * deep + 0.002f,
+                $"hook {pulled:0} N, {faster:0} of it to go faster; wheels hold {feel}; depth off by {off * 100f:0.0} cm");
             _truck.SoilGrounds = null;
             _trailer.Match(_truck);
             _trailer.StandBehind(_truck, TrailerBuilder.Hitch, 20f);
