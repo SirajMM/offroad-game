@@ -346,7 +346,7 @@ station, a can on the truck, being fetched, or RECOVER filling it. None of it is
 
 ### 81. Tyres that bend
 
-On trial, Settings, TRUCK, "Tyres that bend", only with the new tyres. Across a slope or in a fast bend the truck leans a little further, and it tips 2.5 to 3 degrees sooner, with logs at 34 instead of 37. With little air it rolls more easily than before: letting it out costs less on a road. Steering is as before.
+On trial, Settings, TRUCK, "Tyres that bend", only with the new tyres. Across a slope or in a fast bend the truck leans a little further, and it tips about 3 degrees sooner, with logs at 34 instead of 37. With little air it rolls more easily than before: letting it out costs less on a road. Steering is as before.
 *Leave it off,* *part of the new tyres,* or *a choice of its own until the new tyres are agreed*. **Recommended:** drive it on a phone, then make it part of the new tyres, because its stiffness is measured and that of today's side is not. [Figures and sources](bending-tyres.md).
 
 ### 82. Tyres nearer to a measured one

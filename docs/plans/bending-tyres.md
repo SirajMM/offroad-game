@@ -20,6 +20,32 @@
 | Logs, 2.9 t | 36.7, 0.75 | 34.0, 0.68 |
 | Stone blocks, 4.6 t | 36.1, 0.73 | 33.1, 0.65 |
 
+## In the game
+
+Measured in Unity on the computer, 1 January 2027, with the standard setup, which has 2.4 bar; so the side is softer than in the table above, 202 kN/m. Tipping against the [calculation of its own](../results/2026-12-31-computer-weight-and-tipping.md#on-solid-axles), which takes the values of the truck but solves it in its own way; the limit stayed 1.5 degrees. The truck tips **2.8 to 3.5 degrees sooner.**
+
+| Solid axles, truck tips at | Stiff side, game / by hand | Side that bends, game / by hand |
+|---|---|---|
+| Empty | 41.6 / 41.3 degrees | 38.7 / 38.4 |
+| Radio parts, 0.65 t | 40.1 / 39.9 | 37.3 / 37.0 |
+| Supplies, 1.8 t | 38.2 / 37.9 | 35.4 / 35.0 |
+| Fuel drums, 1.85 t | 38.2 / 37.9 | 35.4 / 34.9 |
+| Logs, 2.9 t | 37.0 / 36.7 | 34.0 / 33.7 |
+| Rock samples, 3.2 t | 36.4 / 36.2 | 33.4 / 33.1 |
+| Stone blocks, 4.6 t | 36.5 / 36.1 | 33.0 / 32.7 |
+
+| With logs | Stiff side | Side that bends |
+|---|---|---|
+| Across 20 degrees: the wheels above carry, solid axles / without | 30.0 / 29.4 kN | 27.6 / 27.1 kN |
+| The same, creeps in five seconds | 0.5 / 0.7 mm | 0.1 / 0.0 mm |
+| Bend of 25 m at 27 km/h, 0.20 g: leans, solid axles / without | 1.00 / 1.31 degrees | 1.04 / 1.40 |
+| The same, front wheels turned | 11.5 degrees | 11.5 |
+
+- Every wheel carries what was worked out, at most 0.1 % off. Given back by a saved game it stays where it stood.
+- **Switched off nothing is left behind:** the same drive of ten seconds gives the same bits before and after, and today's wheels do not notice the setting.
+- The first form of that test failed, and the test was at fault: also without ever bending, the same drive came out differently when the truck was only moved to its start (`MoveTo`), because steering, contacts and the rounding of its place come from the drive before. It is now given back twice with `Restore`, drives twice before the tyres bend, and has to match to the bit each time.
+- **Checksums as before this change:** the scripted drive d65aef70; tyres that give way 1794d1e9, with solid axles 6bd57497, with the rear pair 48bc89aa.
+
 ## What is missing today
 
 Pressure changes grip, rolling and sinking by set shares (`Softness`). The tyre that gives way knows how far it is pressed in, but its load always comes up under the middle of the wheel, and its side is as stiff with little air as with much.

@@ -666,7 +666,7 @@ Mud is not avoided and no way round is made up: from the camp the way back goes 
 | Against the one measured off-road truck tyre, 223 kN/m | 120: the side counted twice | 223 | Would have to be fitted; the data is not public |
 | New state in a wheel, in a saved game | None | None | Much |
 | Step | 10 ms | 10 ms | Far below |
-| Tipping | Sooner | Sooner, 2.5 to 3 degrees | Sooner |
+| Tipping | Sooner | Sooner, about 3 degrees | Sooner |
 
 **Chosen: the one spring.** `BendingTyre` has methods of its own beside those of `TyreModel`, because Unity's compiler rounds elsewhere when a line is added to them.
 
