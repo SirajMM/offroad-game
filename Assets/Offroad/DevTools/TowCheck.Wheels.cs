@@ -14,13 +14,13 @@ namespace Offroad
     internal static partial class TowCheck
     {
         /// <summary>Means over the steps in which all wheels of a trailer roll free on one ground.</summary>
-        internal class Feel
+        internal class DragFeel
         {
             private readonly TyreConfig _tyre;
             private readonly float[] _sink = new float[6], _rut = new float[6], _load = new float[6];
             private double _held, _law, _carried;
             public int Steps { get; private set; }
-            public Feel(TyreConfig tyre) => _tyre = tyre;
+            public DragFeel(TyreConfig tyre) => _tyre = tyre;
 
             public float Share => _carried > 0 ? (float)(_held / _carried) : 0f;
             public float Held => Steps > 0 ? (float)(_held / Steps) : 0f;
@@ -83,7 +83,7 @@ namespace Offroad
                         yield return Stand(-50f, -8f, 0f);
                         Trailer.SetLoad(load);
                         yield return Hold(2f);
-                        var feel = new Feel(Trailer.spec.Tyre);
+                        var feel = new DragFeel(Trailer.spec.Tyre);
                         float clock = 0f, still = 0f;
                         while (clock < 60f && still < 6f && _truck.transform.position.z < 44f)
                         {
@@ -116,7 +116,7 @@ namespace Offroad
                         _truck.Ruts = keeps ? new RutStore(0) : null;
                         yield return Hold(2f);
                         JobPilot pilot = Pilot(_run.jobs.Stops.First(s => s.Route < 0), 1);
-                        var feel = new Feel(Trailer.spec.Tyre);
+                        var feel = new DragFeel(Trailer.spec.Tyre);
                         while (pilot.Clock < 30f && pilot.Stuck < 8f && Trailer.Locked)
                         {
                             pilot.Steer();
@@ -131,7 +131,7 @@ namespace Offroad
         }
 
         /// <param name="keeps">Ruts on the land are on; null in mud, which always keeps them.</param>
-        private static void Say(string where, bool soil, bool gives, bool? keeps, float load, Feel feel, string end)
+        private static void Say(string where, bool soil, bool gives, bool? keeps, float load, DragFeel feel, string end)
         {
             string with = $"{(soil ? "measured soil" : "today's sinking")}{(gives ? ", tyres that give way" : "")}{(keeps == null ? "" : keeps.Value ? ", ruts on" : soil ? ", ruts off, which no setting gives" : ", ruts off")}";
             bool follows = keeps == false ? feel.Rut(3) == 0f && feel.Rut(4) == 0f : feel.Rut(4) > 0.5f * feel.Sink(3);

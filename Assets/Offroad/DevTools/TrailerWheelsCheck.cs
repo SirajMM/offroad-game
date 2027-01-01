@@ -96,7 +96,7 @@ namespace Offroad
             Rigidbody body = _trailer.Body;
             Transform r = _trailer.transform;
             float pulled = 0f, off = 0f, deep = 0f, first = 0f, last = 0f;
-            var feel = new TowCheck.Feel(_trailer.spec.Tyre);
+            var feel = new TowCheck.DragFeel(_trailer.spec.Tyre);
             int steps = 0;
             bool down = true;
             for (int i = 0; i < 1500; i++)

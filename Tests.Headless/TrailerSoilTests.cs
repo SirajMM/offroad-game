@@ -18,8 +18,8 @@ internal static class TrailerSoilTests
         public Way(bool soil, bool giving, bool late = false) { Soil = soil; Giving = giving; Late = late; }
     }
 
-    /// <summary>On average over the way: how deep each wheel stands, m, what it carries, N, what holds the trailer back as a share of what its wheels carry; how far the load of all wheels jumps to and fro with every step, N, the most and the least one wheel carried, and what the hook carries, N.</summary>
-    internal struct Trip { public float[] Sink, Load, Drag; public float Share, Jumps, Most, Least, Hook; }
+    /// <summary>On average over the way: how deep each wheel stands, m, what it carries, N, what holds the trailer back as a share of what its wheels carry; how far the load of all wheels jumps to and fro with every step, N, the most and the least one wheel carried, what the hook carries, N, and how much of that only because it pulls above the ground.</summary>
+    internal struct Trip { public float[] Sink, Load, Drag; public float Share, Jumps, Most, Least, Hook, Pulled; }
 
     private readonly struct Floor : IGround
     {
@@ -29,8 +29,9 @@ internal static class TrailerSoilTests
     }
 
     /// <param name="rut">How deep a truck has pressed the track already, m.</param>
+    /// <param name="tracks">The ground keeps the track of a wheel for the next one. Off, each treads untouched ground, as on the soft roads with ruts switched off.</param>
     /// <param name="bumps">Height of the ground along the way, or null.</param>
-    internal static Trip Tow(Surface ground, Soil soil, float load, float bar, float speed, Way way, float rut = 0f, Func<float, float> bumps = null, float far = 20f, float dt = Dt, float lean = 0.01f)
+    internal static Trip Tow(Surface ground, Soil soil, float load, float bar, float speed, Way way, float rut = 0f, Func<float, float> bumps = null, float far = 20f, float dt = Dt, float lean = 0.01f, bool tracks = true)
     {
         TrailerSpec t = TrailerSpec.Cargo(VehicleTests.Heavy.Tyre);
         t.Tyre.Pressure = bar;
@@ -67,7 +68,7 @@ internal static class TrailerSoilTests
             {
                 Wheel w = wheels[i];
                 float mount = height * Share(i) + (1f - Share(i)) * (s.Travel - t.MountHeight + tyre.Radius - 0.06f) + t.MountHeight + X(i) * lean, ahead = (x + Z(i) + tyre.Radius + 0.15f) / Cell;
-                w.RutAhead = Mathx.Lerp(track[i % 2][(int)ahead], track[i % 2][(int)ahead + 1], ahead - (int)ahead);
+                w.RutAhead = !tracks ? 0f : Mathx.Lerp(track[i % 2][(int)ahead], track[i % 2][(int)ahead + 1], ahead - (int)ahead);
                 if (way.Giving)
                 {
                     stop[i] = given[i].Move(rise * Share(i) + X(i) * rolls, highest, dt);
@@ -144,6 +145,10 @@ internal static class TrailerSoilTests
                 up += gives * (eye - Z(i));
                 turnsOver += gives * X(i);
             }
+            // The hook pulls above the ground that holds the wheels back: that takes weight off the wheels and puts it on the hook.
+            float lifted = up;
+            for (int i = 0; i < 4; i++) up -= wheels[i].ForceLong * (t.Eye.Y - t.MountHeight + s.Travel - at[i] + tyre.Radius - wheels[i].Sink);
+            lifted = (up - lifted) / eye;
             float nods = (up - body * Mathx.Gravity * arm) / overNod;
             rise += nods * dt * eye;
             rolls += turnsOver / overRoll * dt;
@@ -169,6 +174,7 @@ internal static class TrailerSoilTests
             counted++;
             jumps += jump * jump;
             trip.Hook += joint;
+            trip.Pulled += lifted;
             for (int i = 0; i < 4; i++)
             {
                 trip.Sink[i] += wheels[i].Sink;
@@ -181,6 +187,7 @@ internal static class TrailerSoilTests
         trip.Share = trip.Drag.Sum() / trip.Load.Sum();
         for (int i = 0; i < 4; i++) { trip.Sink[i] /= counted; trip.Load[i] /= counted; trip.Drag[i] /= counted; }
         trip.Hook /= counted;
+        trip.Pulled /= counted;
         trip.Jumps = (float)Math.Sqrt(jumps / counted);
         return trip;
     }
@@ -202,16 +209,16 @@ internal static class TrailerSoilTests
     {
         foreach (var (name, soil, on, published) in Soils)
             foreach (float load in new[] { 0f, 2905f, 4536f })
-                foreach (float rut in new[] { 0f, 1f })
+                foreach (float rut in new[] { -1f, 0f, 1f })
                 {
                     float per = (4594f + load) * Mathx.Gravity * (4.4f - 0.32f) / 4.4f / 4f;
                     (float deepNow, _) = TruckWheel(on, null, 20300f, 2.4f, 0f);
                     (float deepSoil, _) = TruckWheel(on, soil, 20300f, 2.4f, 0f);
-                    string line = $"{name,-9} {load,5:0} kg {(rut > 0f ? "in track" : "fresh   ")} {per / 1000f:0.0} kN a wheel; published {published}";
+                    string line = $"{name,-9} {load,5:0} kg {(rut > 0f ? "in track" : rut < 0f ? "no tracks" : "fresh   ")} {per / 1000f:0.0} kN a wheel; published {published}";
                     foreach (Way way in new[] { new Way(false, false), new Way(true, false), new Way(false, true), new Way(true, true), new Way(true, true, true) })
                     {
                         float there = rut > 0f ? (way.Soil ? deepSoil : deepNow) : 0f;
-                        Trip a = Tow(on, soil, load, 2.4f, 1.5f, way, there);
+                        Trip a = Tow(on, soil, load, 2.4f, 1.5f, way, there, tracks: rut >= 0f);
                         line += $" | {(way.Soil ? "soil" : "now")}{(way.Giving ? "+give" : "")}{(way.Late ? " late" : "")} {a.Share:0.000} {a.Sink[0] * 100f:0.0}/{a.Sink[2] * 100f:0.0} cm {a.Load[0] / 1000f:0.0}/{a.Load[2] / 1000f:0.0} j{a.Jumps:0}";
                     }
                     var one = TruckWheel(on, null, per, 2.4f, 0f); var two = TruckWheel(on, soil, per, 2.4f, 0f);
@@ -354,7 +361,8 @@ internal static class TrailerSoilTests
         float worst = 0f;
         foreach (float load in new[] { 0f, 2905f, 4536f })
         {
-            float hook = Tow(On.Gravel, null, load, 2.4f, 1.5f, new Way(true, true)).Hook, wanted = TrailerSpec.Cargo(VehicleTests.Heavy.Tyre).HitchLoad(load);
+            Trip a = Tow(On.Gravel, null, load, 2.4f, 1.5f, new Way(true, true));
+            float hook = a.Hook - a.Pulled, wanted = TrailerSpec.Cargo(VehicleTests.Heavy.Tyre).HitchLoad(load);
             worst = MathF.Max(worst, MathF.Abs(hook / wanted - 1f));
         }
         check("the hook carries its share of a trailer whose wheels move by themselves", worst < 0.005f, $"at most {worst * 100f:0.00}% off what is worked out by hand");
