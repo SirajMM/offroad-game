@@ -257,6 +257,10 @@ namespace Offroad.Core
         public bool Lost { get; private set; }
         /// <summary>0 when lying still, 1 when about to shift.</summary>
         public float Strain { get; private set; }
+        /// <summary>What it feels, in g: pushed to the front, to the right and onto the bed. Evened out over 0.06 s, as it counts here. For whoever shows it or lets it be heard.</summary>
+        public float Ahead => _forward;
+        public float Aside => _side;
+        public float Pressed => _down;
 
         public CargoState(Cargo cargo, float condition = 1f)
         {

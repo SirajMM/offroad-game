@@ -129,6 +129,7 @@ namespace Offroad.Core
             Keep(ref s.Driving.CableWork, 5f);
             Keep(ref s.Driving.Water, 1f);
             Keep(ref s.Driving.Clods, 1f);
+            s.Driving.Haul.Check();
             return s;
         }
 

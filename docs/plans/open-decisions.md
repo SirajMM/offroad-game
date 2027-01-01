@@ -19,7 +19,7 @@ stand. They are in the order of what they hold up: the first ones first. A decis
 | 42 to 47 | [Release and phones](#release-and-phones) | The first real release | App ID early: it can never be changed |
 | 48 to 59 | [New on 31 December](#new-on-31-december) | Soils, recovery, two faults of today's game | 48, 51 and 56 are quick |
 | 70, 71 | [The same day](#70-which-driving-display) | Which driving display, tyre pressure beside the wheels | 70 after both were driven on a phone |
-| 72, 73, 80 to 82 | [New on 1 January 2027](#72-time-and-pay-of-the-logs) | The way and the pay of the first delivery, the bed at a new game, where fuel is had | 72 before the guide goes into `main` |
+| 72, 73, 80 to 82, 90 | [New on 1 January 2027](#72-time-and-pay-of-the-logs) | The way and the pay of the first delivery, the bed at a new game, where fuel is had | 72 before the guide goes into `main` |
 
 ## First
 
@@ -353,3 +353,8 @@ On trial, Settings, TRUCK, "Tyres that bend", only with the new tyres. Across a 
 
 The same off-road tyre of the University of Pretoria says that ours gives side force too slowly for its slip, by more than half, and that with 1 bar it is pressed in by 51 mm where theirs is by 67. Nearer to it the truck would answer the wheel faster, and little air would be felt more: lower, softer, more ground under the
 tread. Theirs is a larger tyre, so its figures cannot be taken over as they are. *Leave ours,* or *a trial with both values*. **Recommended:** the trial, after 81. [The figures](bending-tyres.md#what-the-same-tyre-says-about-the-rest).
+
+### 90. The sound of recovery
+
+On trial, Settings, SOUND, "Recovery": cable, brake of the drum, logs, play, springs. All loudnesses and pitches are judgement, and nobody has listened. *Leave it off,* *on together with the new looks of the first delivery,* or *other voices, from recordings*. **Recommended:** listen to a winch recovery and to logs over ruts on a
+phone, with its loudspeaker and with headphones, set the loudness by ear, then the second. [What follows what](sound-and-environment.md#recovering-and-carrying).

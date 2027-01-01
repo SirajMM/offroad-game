@@ -27,6 +27,7 @@ namespace Offroad
             yield return Loud(check, truck, voice, air);
             yield return Trailer(check, truck, air);
             yield return Place(check, truck, voice);
+            yield return Haul(check, truck, voice);
             check.Report("three places in the world make all sounds", Object.FindObjectsByType<AudioSource>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length == 3, "truck, trailer, air: the number of voices does not grow with what happens");
             Options.Forget();
             Options.Keys = keys;

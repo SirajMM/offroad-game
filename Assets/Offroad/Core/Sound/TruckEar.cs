@@ -48,6 +48,14 @@ namespace Offroad.Core
         /// <summary>On trial: mud is heard flying against the mudguards, and water at the wheels if somebody tells of it by <see cref="Water"/>.</summary>
         public bool Place { get; set; }
 
+        /// <summary>On trial: what belongs to recovering and carrying is heard too, see <see cref="HaulSound"/>.</summary>
+        public bool Haul
+        {
+            get => _haul != null;
+            set { if (value != Haul) _haul = value ? new HaulEar() : null; }
+        }
+        private HaulEar _haul;
+
         /// <summary>First in each step. Then every wheel in its order, winch and cargo if there are any, and <see cref="End"/>.</summary>
         public void Begin(in TruckState truck, int wheels, float dt)
         {
@@ -121,6 +129,7 @@ namespace Offroad.Core
                 }
                 _side = side;
             }
+            _haul?.Begin(truck, torque, _dt);
             if (_began)
             {
                 if (truck.Shifting && !_shifting) _out.Strike(0.4f + 0.6f * MathF.Min(1f, MathF.Abs(_torque)));
@@ -140,6 +149,7 @@ namespace Offroad.Core
             _s.Driving.Tread += MathF.Abs(wheel.TreadSpeed) * _share;
             Press(ref _s.Driving, wheel, _share);
             _springs.Add(wheel, springs, _dt);
+            _haul?.Add(wheel, springs);
             // The tread lets go of its mud by its own speed, and only a wheel that digs brings up enough of it.
             if (Place && wheel.Grounded && GroundLevels.Kind(wheel.Ground) == GroundKind.Mud) _s.Driving.Clods += Mathx.Clamp01((MathF.Abs(wheel.TreadSpeed) - 2f) / 8f) * Mathx.Clamp01(wheel.SlipSpeed / 3f) * _share * 1.5f;
         }
@@ -193,6 +203,19 @@ namespace Offroad.Core
             _s.Driving.WinchReel = speed > 0.001f || _pull > 0.9f ? on : 0f; // all in: the motor stops. Too heavy: it hums and stands
         }
 
+        /// <summary>After <see cref="Winch"/>, heard with <see cref="Haul"/> only.</summary>
+        /// <param name="shown">Pull as it is shown, evened out, N.</param>
+        public void Cable(float length, float shown, float reel) => _haul?.Cable(length, shown / _mostPull, reel);
+
+        /// <summary>Logs on the bed, instead of <see cref="Cargo"/>. Heard with <see cref="Haul"/> only.</summary>
+        /// <param name="loose">How they slide, on trial, or null: they are lashed.</param>
+        public void Logs(CargoState logs, LooseLoad loose)
+        {
+            if (_haul == null) return;
+            _haul.Logs(logs.Aside, logs.Ahead, logs.Pressed, logs.Strain, loose == null);
+            if (loose != null) _haul.Slides(loose.Knock, MathF.Sqrt(loose.SpeedX * loose.SpeedX + loose.SpeedZ * loose.SpeedZ));
+        }
+
         /// <param name="strain">From <see cref="CargoState.Strain"/>: above 1 the load moves in its lashings.</param>
         public void Cargo(float strain)
         {
@@ -224,6 +247,7 @@ namespace Offroad.Core
             _s.Driving.Cargo = _cargo;
             _s.Driving.Halt = _halt;
             _s.Driving.Starter = _starter;
+            if (_haul != null) _s.Driving.Haul = _haul.End();
             if (!_hooked) { _length = -1f; _pull = _cableWork = 0f; } // the next cable starts from new
             return _s.Checked();
         }

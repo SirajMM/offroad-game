@@ -13,17 +13,17 @@ namespace Offroad.Core
         public float PipeTime = 0.0112f, PipeReturn = 0.46f;
         /// <summary>How the engine wanders around its idle speed, as a share.</summary>
         public float Hunting = 0.012f;
-        public float Exhaust = 1f, Knock = 1f, Intake = 1f, Turbo = 1f, Air = 1f, Gears = 1f, Ground = 1f, Winch = 1f, Blows = 1f;
+        public float Exhaust = 1f, Knock = 1f, Intake = 1f, Turbo = 1f, Air = 1f, Gears = 1f, Ground = 1f, Winch = 1f, Blows = 1f, Haul = 1f;
         /// <summary>1 outside, 0 inside the cab: how much of the high tones arrives.</summary>
         public float Open = 1f;
         /// <summary>The room inside the cab, m, across, up and along: it sings with the tones that fit between its walls. The size of the cab that can hit something, less its walls.</summary>
         public float CabWidth = 1.9f, CabHeight = 1.7f, CabLength = 1.4f;
 
         /// <summary>How it is heard from the driver's seat: less of the high tones and of the ground, more of what comes through the frame.</summary>
-        public static VoiceConfig Cab() => new VoiceConfig { Open = 0f, Knock = 0.7f, Gears = 1.6f, Ground = 0.7f, Blows = 1.2f };
+        public static VoiceConfig Cab() => new VoiceConfig { Open = 0f, Knock = 0.7f, Gears = 1.6f, Ground = 0.7f, Blows = 1.2f, Haul = 1.1f };
 
         /// <summary>The engine without anything else, to compare.</summary>
-        public static VoiceConfig EngineOnly() => new VoiceConfig { Air = 0f, Gears = 0f, Ground = 0f, Winch = 0f, Blows = 0f };
+        public static VoiceConfig EngineOnly() => new VoiceConfig { Air = 0f, Gears = 0f, Ground = 0f, Winch = 0f, Blows = 0f, Haul = 0f };
     }
 
     /// <summary>
@@ -54,6 +54,7 @@ namespace Offroad.Core
         private readonly KnockVoice _blows;
         private readonly StallVoice _stall;
         private readonly WetVoice _wet;
+        private readonly HaulVoice _haul;
         private Ring _air1, _suck;
         private int _pipeAt;
         private float _pipeEnd, _knock, _knockNoise, _load, _boost, _turbinePhase, _airLeft, _hiss, _low, _low2, _dc, _wander, _open;
@@ -88,6 +89,7 @@ namespace Offroad.Core
             _blows = new KnockVoice(rate);
             _stall = new StallVoice(rate);
             _wet = new WetVoice(rate);
+            _haul = new HaulVoice(rate);
         }
 
         private float Noise() // -1 to 1
@@ -104,6 +106,7 @@ namespace Offroad.Core
             _heard = Mathx.Clamp01(_heard + (runs ? _dt : -_dt) / FadeTime);
             if (_heard > 0f) return Next(s) * _heard * _heard * (3f - 2f * _heard);
             _blows.Forget();
+            _haul.Forget();
             return 0f;
         }
 
@@ -120,6 +123,7 @@ namespace Offroad.Core
             _still = s.Dead >= 1f && s.EngineRpm < 3f ? _still + _dt : 0f;
             float all = _still < Silent ? Engine(s, noise) : 0f;
             all += _gears.Next(s.Driving) * Heard(_c.Gears, _cab.Gears) + (_ground.Next(s) + _wet.Next(s.Driving)) * Heard(_c.Ground, _cab.Ground) + _winch.Next(s) * _c.Winch + _blows.Next(s.Driving) * Heard(_c.Blows, _cab.Blows);
+            all += _haul.Next(s) * Heard(_c.Haul, _cab.Haul);
 
             if (_braked && !s.Braked) _airLeft = 1f;
             _braked = s.Braked;

@@ -95,6 +95,7 @@ namespace Offroad
                 Add(6, Option.SoundAround, Texts.SoundAround, Texts.SoundAroundNote, Texts.SoundChoices);
                 Add(6, Option.SoundButtons, Texts.SoundButtons, Texts.SoundButtonsNote, Texts.SoundChoices);
                 Add(6, Option.PlaceSound, Texts.PlaceSound, Texts.PlaceSoundNote, Texts.OffOn);
+                Add(6, Option.SoundHaul, Texts.SoundHaul, Texts.SoundHaulNote, Texts.OffOn);
             }
             if (NewInterface.CanChange) Add(3, Option.NewTyres, Texts.Tyres, Texts.TyresNote, Texts.TyreChoices);
             if (NewInterface.CanChange) Add(3, Option.RearPair, Texts.RearPair, Texts.RearPairNote, Texts.OffOn);

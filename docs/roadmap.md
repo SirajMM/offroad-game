@@ -146,7 +146,7 @@ fixes: simpler far trees and mud, resolution that adapts, buttons for several fi
 |---|---|---|---|
 | E1 | Sound: engine, tyres, ground, surroundings | The voice of the truck is built and its direction agreed; wind, forest and the way into the cab built, to be judged by ear; phone cost and volume open | 0.12, recordings |
 | E2 | **(V)** Sound that follows the simulation: engine load and speed, each surface, echo, inside and outside the cab | Open | E1 |
-| E3 | **(N)** Gearbox, differentials, springs, cargo, winch | Open | E1, A10 |
+| E3 | **(N)** Gearbox, differentials, springs, cargo, winch | [On trial](plans/sound-and-environment.md#recovering-and-carrying), off: cable, logs, play, springs; to be judged by ear; phone cost, differentials one by one and other cargo open | E1, A10 |
 | E4 | **(N)** Mud, water, wind, weather, places | On trial: wind, forest; rain, off | E1, D3, D5 |
 | E5 | **(N)** Volumes, calls and other apps' music, a budget for voices and memory | [Volumes on trial](plans/sound-and-environment.md#the-page-for-sound); budget open | E1 |
 

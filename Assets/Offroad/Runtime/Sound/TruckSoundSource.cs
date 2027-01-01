@@ -128,14 +128,23 @@ namespace Offroad
         private void FixedUpdate()
         {
             _ear.CanStall = truck.CanStall;
+            _ear.Haul = Options.Is(Option.SoundHaul);
             _ear.Drowned = truck.EngineDead;
             _ear.Begin(truck.State, truck.WheelCount, Time.fixedDeltaTime);
             _ear.Place = Options.Is(Option.PlaceSound);
             for (int i = 0; i < truck.WheelCount; i++) _ear.Add(truck.WheelState(i), truck.suspension);
             if (_ear.Place && Waters.All.Count > 0) Wade();
-            if (winch != null && winch.Hooked) _ear.Winch(winch.Length, winch.Tension, winch.Reel);
+            if (winch != null && winch.Hooked)
+            {
+                _ear.Winch(winch.Length, winch.Tension, winch.Reel);
+                _ear.Cable(winch.Length, winch.ShownPull, winch.Reel);
+            }
             CargoState cargo = run != null ? run.Delivery.State : null;
-            if (cargo != null && !cargo.Lost) _ear.Cargo(cargo.Strain);
+            if (cargo != null && !cargo.Lost)
+            {
+                if (_ear.Haul && run.Delivery.Job.Cargo.Kind == CargoKind.Logs) _ear.Logs(cargo, run.OnTrailer ? null : truck.Loose);
+                else _ear.Cargo(cargo.Strain);
+            }
             Stage stage = run != null ? run.Delivery.Stage : Stage.Free;
             // Also the last piece, with which the stage ends. Not what a saved game puts there at once.
             if (stage == Stage.Loading || stage == Stage.Unloading || _handling) _ear.Handled(Mathf.Abs(truck.load - _load));

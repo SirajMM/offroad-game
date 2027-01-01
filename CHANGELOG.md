@@ -4,6 +4,9 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **Recovering and carrying logs can be heard, on trial and switched off:** Settings, SOUND, "Recovery". The cable strikes when it comes tight and falls when it goes loose, the brake of the drum rubs when the truck is let down on it, logs knock against their stakes and creak, the play of the
+  drivetrain is taken up when the load comes back, joined axles click, loaded springs rub. Everything follows the simulation; how loud and how high is judgement, and nobody has listened yet. Off, the sound is the same to the bit.
+  [What follows what](docs/plans/sound-and-environment.md#recovering-and-carrying), [question](docs/plans/open-decisions.md#90-the-sound-of-recovery).
 - **Tyres that bend to the side, on trial and switched off:** Settings, TRUCK, "Tyres that bend", only together with the new tyres. The side gives as much as that of a measured off-road tyre, and the load moves with it: across a slope the truck leans further and tips about 3 degrees sooner. Less
   air costs less speed on a road than before, by a measured law. [Figures, sources and what is open](docs/plans/bending-tyres.md), [questions](docs/plans/open-decisions.md#81-tyres-that-bend).
 - **Fuel that weighs and can run out, on trial and switched off:** Settings, LOADS, "Fuel tank", WEIGHS. What is burned no longer presses on the wheels, up to 250 kg, most of it on the right. An empty tank stops the engine as a stall does, and the starter turns it in vain. Nobody can fill it

@@ -146,6 +146,44 @@ known, not whether they squeal.
 | Standing, coupled or not | Exactly 0 |
 | Garbage | None |
 
+### Recovering and carrying
+
+1 January 2027, **on trial, switched off:** the line "Recovery" on the page for sound. Off, nothing of it is worked out and the sound is the same to the bit. `HaulEar`, `HaulVoice` ([decision 65](../architecture-decisions.md#65-what-recovery-sounds-like-is-told-from-changes-of-the-simulation)).
+
+**Heard before, and left as it was:** the motor of the winch (pitch by the speed of the cable, loudness by its pull, a hum when it stalls), creaking while the pull changes, teeth, a gear going out and in, a knock when the load changes its side, springs at their ends, one knock of any cargo when its lashings give way.
+
+**New:**
+
+| Heard | From the simulation | Judgement |
+|---|---|---|
+| The cable comes tight | `Winch.ShownPull`, the mean of `CableReading`: how far it rises within 0.03 s. Once for each time it was loose | Full strength at all the motor can pull; below 4 % none |
+| The cable falls | The mean goes to nothing for 0.1 s, or the cable is taken off tight. Strength by the pull it had | When the motor stops, the truck rolls on and the pull is gone for 0.06 s: that is not a fall |
+| Letting out | `Reel` below 0: the motor runs lighter and lower. The brake of the drum rubs by speed of the cable and pull; also when it slips above its 130 kN | That the brake holds the load then: the simulation has one drum and does not say what holds it |
+| Logs knock | What the cargo feels, in g: it changes to the other side or end (from 0.15 g), they land after less than 0.6 g, the lashings give way (`Strain` above 1); loose, on trial: how fast they meet the board (`LooseLoad.Knock`) | At most five in a second. **Lashed logs do not move in the simulation:** the knock is told from the push alone |
+| Logs creak | How fast what they feel changes, and how far they lean; loose ones by how fast they slide | Sticks and lets go 16 to 46 times a second |
+| Play is taken up | The clutch carries again after 0.25 s without load, from the same side as before: setting off, after each gear | 0.15 to 0.7, below the knock of a load that changes its side |
+| Axles are joined or freed | `DiffLock`, `AllWheelDrive` change | One click |
+| Springs rub | How far a loaded spring moves without turning back, 0.12 s evened out, from 5 cm/s on | That they are leaves that rub |
+
+**Copies handed out for it,** nothing that is calculated: `CargoState.Ahead`, `Aside`, `Pressed`. Winch, bed and truck were not touched.
+
+| `Tests.Headless/HaulSoundTests.cs`, with winch, cargo and drivetrain of the game, on a computer | |
+|---|---|
+| Pulled out of mud that holds 50 kN | One blow, then exactly 0 for 5 s of even pull, while the pull of single steps jumps by 100 kN |
+| Lever at 15 % and full | Strength 0.21 and 0.60, 9 dB |
+| Let down with 38 and with 20 kN | The brake 4.9 dB louder |
+| Logs over ruts of 15 cm at 1.5 and at 3 m/s | 5 and 20 knocks in 12 s, hardest 0.28 and 0.76, 13 dB louder |
+| Standing, level or leaning | Exactly 0 |
+| Three gears under load | The play is taken up four times: setting off, and after each gear |
+| Everything at once | Largest step between two samples 0.06, peak of the whole truck 0.81; silent 0.4 s after |
+| Nonsense for 50 s; garbage | A number each time, then exactly 0; none |
+| Trial off, against `fc6dd4e`, 94 s of driving, outside, engine alone and cab | The same to the bit |
+| Cost | Voice 48 ns a sample with everything at once, 0.37 of the engine, 0.2 % of one core; ear 0.05 µs more in a step, of the 500 of the main thread |
+
+**Beside the engine,** compared in octaves over 0.08 s: a cable that comes tight at full speed and the play after a gear change stand up to 3 dB over the rest, a fall 2 to 8 below, the brake between 3 dB below and 2 above; logs in ruts that are too fast for them come near it, and soft knocks are hidden by an engine that pulls. In the mix they may be too quiet.
+
+**Open:** nobody has listened; the cost on a phone; cargo other than logs keeps its one knock; logs on a trailer are heard from the truck; the practice logs without a job are silent, because the simulation does not work out what they feel; differentials one by one; creaking of the frame.
+
 ### Echo, water and clods
 
 31 December 2026, **on trial, switched off:** the line "Echo" under PICTURE in the settings of development builds. Off, the sound is the same to the bit, and nothing of it is worked out.
@@ -297,6 +335,7 @@ rocks fit and the loose stones are settled.
 | Truck | Engine, gears, tyres, winch, trailer | Full |
 | Surroundings | Wind, forest, rain | Full |
 | Buttons | A tick of 30 ms in menus, worked out in code | **Off:** until now there was none |
+| Recovery | [Cable, logs, play, springs](#recovering-and-carrying), on trial | Off |
 | Echo | As before; it moved here from PICTURE, and what was stored counts. New with it: each piece of cargo that is loaded or unloaded knocks once | Off |
 
 Low is a factor of 0.4, 8 dB less (**judgement**). Full is what it was, to the bit. What is off does no work on the sound thread. Three steps, because every other line has them; a slider would be finer and is **open**.
