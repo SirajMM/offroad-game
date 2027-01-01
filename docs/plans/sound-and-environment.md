@@ -182,6 +182,9 @@ known, not whether they squeal.
 
 **Beside the engine,** compared in octaves over 0.08 s: a cable that comes tight at full speed and the play after a gear change stand up to 3 dB over the rest, a fall 2 to 8 below, the brake between 3 dB below and 2 above; logs in ruts that are too fast for them come near it, and soft knocks are hidden by an engine that pulls. In the mix they may be too quiet.
 
+**In the game** (`hearing`, in the editor): pulled out of the mud the cable strikes once and falls once. With logs on the field, driven, swerved and braked for 9 s: four knocks at up to 0.40 g, the play taken up three times, creaking up to 0.99 and springs up to 0.90 of their most. Whether that
+is too much creaking over a whole drive was not measured. Switched on and off nine times it does not crack. The scripted drive is the same, `d65aef70`.
+
 **Open:** nobody has listened; the cost on a phone; cargo other than logs keeps its one knock; logs on a trailer are heard from the truck; the practice logs without a job are silent, because the simulation does not work out what they feel; differentials one by one; creaking of the frame.
 
 ### Echo, water and clods
