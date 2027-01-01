@@ -1,6 +1,6 @@
 # Tyres that give way: one body for two weights
 
-2 January 2027, computer, **without Unity**. On trial, switched off for players. It cures what was left of the [free fall](2027-01-02-computer-giving-turn.md) after the wheels heard that the truck turns. The new state was not run in the game yet.
+2 January 2027, computer. On trial, switched off for players. It cures what was left of the [free fall](2027-01-02-computer-giving-turn.md) after the wheels heard that the truck turns. The first figures are without Unity; [run in the game](#run-in-the-game) the same day, where one case is still open.
 
 ## What was left, and why
 
@@ -42,6 +42,42 @@ To the side all pushes of the ground now count as much more as Unity's body is h
 
 **At rest nothing changes:** for a truck that stands, old and new way are the same equation. Worked out on paper, not run.
 
+## Run in the game
+
+In the editor, on `3ad2476`, with this cure and not [the next](2027-01-02-computer-giving-pulls.md). Free fall, mm off after 3 s, limit 2; "before" is `399212a`, wheels that move alone:
+
+| | 4.6 t, before | Now: wheels alone | Solid axles | Rear pair | 9.1 t, now: wheels alone | Solid axles | Rear pair |
+|---|---|---|---|---|---|---|---|
+| without a cable | 0.00 | 0.00 | 0.01 | 0.01 | 0.00 | 0.00 | 0.02 |
+| level, turned 0 degrees | 11.22 | 0.01 | 0.01 | 0.02 | 0.01 | 0.04 | 0.01 |
+| level, 70 degrees | 2.72 | 0.20 | 0.20 | 0.19 | 0.14 | 0.13 | 0.16 |
+| 12 m higher, 0 degrees | 84.16 | 0.44 | 0.34 | 0.35 | 0.28 | 0.29 | 0.26 |
+| 12 m lower, 0 degrees | 11.58 | 0.23 | 0.23 | 0.25 | 0.13 | 0.14 | 0.10 |
+| **12 m higher, 70 degrees** | 25.35 | **3.71** | **6.20** | **3.60** | 1.46 | **4.17** | **3.36** |
+| 12 m lower, 70 degrees | 12.81 | 0.03 | 0.04 | 0.04 | 0.15 | 0.14 | 0.15 |
+
+The assumption holds, and 13 of 14 cases are within the limit on wheels that move alone, 12 of 14 on solid axles and with the rear pair. **One case is not explained.** Without Unity it gives at most 0.5 mm. What was tried there, in the slice, each alone:
+
+| Tried | 4.6 t, 12 m higher and 70 degrees | 9.1 t |
+|---|---|---|
+| As it is | 0.16 mm | 0.20 mm |
+| With the twist of a body that turns round two axes at once | 0.53 | 0.80 |
+| 50 m to the side and 80 m higher, for the rounding | 0.05 | 0.23 |
+| The same, and half a second of fall before the cable pulls, springs pressed as on the ground | 0.18 | 0.14 |
+| Rocker of the trailer in the middle | 0.26 | 0.26 |
+
+So it is none of these. The twist would also show 12 m lower, and there the game gives 0.03. Unity's limit on turning, 50 rad/s, is far away: nothing turns faster than 0.4. The truck hardly turns in this case, 0.03 rad/s, and does not lean; the trailer turns with about 0.17 nodding and 0.17 to 0.2 to the side. But 12 m lower
+it does the same with its nose the other way. Since then the part says for a case over the limit where the middle goes, how much the cable has pulled by then, how both turn, and whether anything was touched.
+
+| Scripted drive, 40 s | `399212a` | `3ad2476` | Way | End now |
+|---|---|---|---|---|
+| `vehicle`, today's tyres | `d65aef70` | `d65aef70` | | |
+| `giving-vehicle` | `f5be1cd8` | `ebc4ac59` | 107.6 m | -6.437 0.771 24.585 |
+| `axles-vehicle` | `ef38eeb4` | `d59bf276` | 107.2 m | -6.564 0.771 24.658 |
+| `pair-vehicle` | `89b5aedd` | `259a7ca9` | not noted | -6.492 0.766 24.569 |
+
+The full trailer on 20 degrees still fails: 3.1 cm in the last 4 s, limit 2, the same on all three. Why it nods so long, and what else was wrong there, is on [the next page](2027-01-02-computer-giving-pulls.md#what-was-wrong-under-the-trailer).
+
 ## What Unity's body cannot do
 
 - **What only Unity knows:** collisions, and the friction of the trailer's small wheel. Along the springs they come out as before. Across them they turn the body by 1 / 1.34 (empty truck) of what they should, and nothing makes up for it. The hook of the trailer is made up for one step late, as before.
@@ -50,6 +86,6 @@ To the side all pushes of the ground now count as much more as Unity's body is h
 
 ## What to look at in the game
 
-- That Unity keeps the speed of the middle when the middle is moved is set by the code itself. That it takes the turning values as given is taken from its documentation from memory, not tried. Both show in `giving-recover-trailer`: the free fall has to come under 2 mm.
+- That Unity keeps the speed of the middle when the middle is moved is set by the code itself. That it takes the turning values as given is taken from its documentation from memory, not tried. Both show in `giving-recover-trailer`, and 12 to 13 of 14 cases of it fit.
 - The check itself measures the middle anew: the body and each wheel where they are. Before, it took the wheels across the springs as if they were in the middle of the body, as Unity did. The limit is the same.
 - Each drive on these tyres changes again. Today's tyres do not pass through this.
