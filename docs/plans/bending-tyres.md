@@ -1,11 +1,28 @@
 # Tyres that bend: A9, a plan and a first calculation
 
-**31 December 2026,** for workstream A of the [roadmap](../roadmap.md#a-simulation-engine). **Only the footprint is in the code,** for the measured soils on trial (`TyreGive`, `SoilBed`); all else is worked out only. `BendingTyreTests` holds it against measured tyres. It builds on the
-[tyre that gives way](tyre-contact.md), which is on trial, and goes on from the [first plan](tyres.md#a9-tyres-that-bend).
+**31 December 2026, built on 1 January 2027,** for workstream A of the [roadmap](../roadmap.md#a-simulation-engine). On trial and off: Settings, TRUCK, "Tyres that bend", only together with the
+[tyres that give way](tyre-contact.md). The footprint is used by the measured soils on trial. `BendingTyreTests` and `BendingSideTests` hold it against measured tyres. It goes on from the [first plan](tyres.md#a9-tyres-that-bend).
+
+## What the trial does
+
+| | Without it | With it | From |
+|---|---|---|---|
+| Stiffness of a tyre to the side | 200 kN/m at any pressure | 230 at 3.2 bar, 202 at 2.4, 153 at 1 | **Measured at 3 bar:** 223.1. How it goes with the air: judgement |
+| Where the ground carries the truck that is pushed to the side | Under the middle of the wheel | As far aside as the tyre gives: 2 cm at 0.2 g in a bend with logs, 8 to 11 cm on the lower wheels just before it tips | Force over that stiffness |
+| Rolling resistance added by less air, share of the load | 0.0044 at 2.4 bar, 0.0120 at 1 | 0.0012 and 0.0063 | **Measured law,** on a share that is judgement |
+| Everything along the truck, grip, sinking | As today | The same | |
+
+**What follows, worked out** with [a calculation of its own](../results/2026-12-31-computer-weight-and-tipping.md#on-solid-axles), not with the code of the game, at 3.2 bar: the truck tips **2.5 to 3.0 degrees sooner**.
+
+| | Tips at, stiff side | Tips at, side that bends |
+|---|---|---|
+| Empty | 41.2 degrees, 0.88 g | 38.7, 0.80 |
+| Logs, 2.9 t | 36.7, 0.75 | 34.0, 0.68 |
+| Stone blocks, 4.6 t | 36.1, 0.73 | 33.1, 0.65 |
 
 ## What is missing today
 
-Pressure changes grip, rolling and sinking by set shares (`Softness`). The trial knows how far the tyre is pressed in. The side of the tyre is stiff.
+Pressure changes grip, rolling and sinking by set shares (`Softness`). The tyre that gives way knows how far it is pressed in, but its load always comes up under the middle of the wheel, and its side is as stiff with little air as with much.
 
 **Corrected:** this plan said that the soil on trial takes the area from load over pressure. It never did. That rule stood in the code and only a test asked for it; `SoilBed` took the whole length that the round shape of the tyre cuts.
 
@@ -22,8 +39,22 @@ an assumption: the report does not give the diameter.
 - **Length** = 0.66 of the straight line that a stiff wheel would cut out of the ground when it is pressed in as far. **Area** = 0.886 x width x length. Both shares come from these four measurements.
 - Area as load / (pressure + 0.3 bar), a rule that stood in the code unused, is up to 11.9 % off.
 - 15 % more air made two tyres 9 and 14 % stiffer; the line of the trial says 10.5 %.
-- **Rolling:** what a tyre loses goes with how far it is pressed in for each metre of footprint. A fifth less air gives 8 % more; [published for truck tyres](https://www.continental-tires.com/us/en/products/truck/resources/insights/the-importance-of-rolling-resistance-for-fleets/)
-  is about 6 % (excerpt).
+
+## Rolling: the rule of the first plan was wrong
+
+The first plan took the loss for each kilo from how far the tyre is pressed in for each metre of footprint. That makes a tyre with four times the load lose twice as much **for each kilo.** Measured tyres do not.
+
+[Pillai](https://nopr.niscpr.res.in/bitstream/123456789/9315/1/IJEMS%2011(5)%20406-412.pdf), 2004 (read), ran two radial truck tyres, 11R22.5 and 295/75R22.5, on a drum:
+
+| | Measured | Rule of the trial | Rule of the first plan |
+|---|---|---|---|
+| 17, 33, 200 and 300 % more load, loss more by | 16, 32, 195 and 307 % | at most 1.7 % off | up to 97 % off |
+| Loss against pressure, power of (1 / pressure) | 0.53 and 0.50 | 0.50 | 0.35 at 8 bar, 0.19 from 3.2 to 1 |
+
+- **Chosen:** the loss goes with the load, and with one over the root of the pressure. So it is *not* worked out from how far the tyre is pressed in, as the step was first named. Pillai's own formula has the same shape as the first rule, and finds that its parts cancel out over the load.
+- A fifth less air is 12 % more. A [tyre maker](https://www.continental-tires.com/us/en/products/truck/resources/insights/the-importance-of-rolling-resistance-for-fleets/) speaks of about 6 (excerpt only). The measurement counts more here; the two do not agree.
+- **Carried on, not measured:** the loads were tried at 4.8 to 8.3 bar; over which pressures the power was found stands only in a figure. Two small farm tyres on concrete at 1 to 3 bar ([paper](https://www.mdpi.com/2076-3417/12/4/2251), its table of lines, read by a tool) scatter between powers of about 0.24 and 0.72.
+- **Judgement:** the tyre's own share at road pressure is 0.008, all of what the list of grounds has for dry asphalt. On soft ground nothing is added, as today.
 
 ## Our wheel, worked out
 
@@ -34,8 +65,8 @@ an assumption: the report does not give the diameter.
 | Pressed in | 34 mm | 39 mm | 51 mm |
 | Area, half / the whole / one and a half times the load | 530 / 891 / 1,207 cm² | 578 / 972 / 1,317 cm² | 696 / 1,171 / 1,587 cm² |
 | Load over area, usual load | 228 kPa | 209 kPa | 173 kPa |
-| Side, up to here half as stiff as up and down: **judgement** | 298 kN/m | | 198 kN/m |
-| Moves aside at a sideways force of half its load | 34 mm | | 51 mm |
+| Side: measured at 3 bar, with the air as up and down by judgement | 230 kN/m | 202 kN/m | 153 kN/m |
+| Moves aside at a sideways force of half its load | 44 mm | 50 mm | 66 mm |
 
 ## How the footprint grows with load and with less air
 
@@ -83,19 +114,74 @@ cross-section of the rut read off its figure 1). By how much the rut gets smalle
 - **Not settled:** the soil rises to meet the tyre, so more may carry than touches a hard floor; how much, no source says. And whether Bekker's formula still holds for a wheel in as deep as a third of its height; no source was found that says how
   deep it goes.
 
-## How it would be built
+## The side: one spring, not two
 
-| Step | What | Touches |
+The plan wanted a second spring behind the tread, half as stiff as the tyre up and down. Then a measured one was found, and it speaks against that.
+
+The University of Pretoria pulled a standing trailer on two Michelin 16.00 R20 XZL aside, at 3 bar: **223.1 kN/m** for a tyre ([paper](https://repository.up.ac.za/bitstreams/f083a6c7-7e70-4adb-97fa-270d6b3a70fb/download), read, section 4). It is an off-road truck tyre, the nearest to ours that anybody published, but larger. At how
+much load is not said.
+
+- That is the **whole tyre,** tread and side together. Our one spring, 200 kN/m, was always called that of the tread, but it is as soft as a whole tyre. A second one behind it would count the side twice: 120 kN/m at 3.2 bar, about half of what was measured.
+- So nothing is added to the force. The one spring gets the measured stiffness, and what was missing is the other half: **the rim moves off the rubber, and the load comes up beside its middle.**
+- In a long bend the tyre holds as much at the same slip as before, because that is the tread's doing: a softer tyre only rolls further until its force is there.
+- A figure of 115 to 140 kN/m that a search gives for a 315/80 R22.5 is from a [paper about a car tyre](https://pdfs.semanticscholar.org/582d/8185c182464d556ce2710f863bfee6d10cb5.pdf), 235/55 R19. Not used.
+
+**What is not known: how soft the side gets with little air.** The range at 1 bar, from as soft as that tyre gets up and down (47 %) to no softer at all, with springs and height as at 3.2 bar:
+
+| At 1 bar | 104 kN/m | **153, in the trial** | 223 |
+|---|---|---|---|
+| Empty tips at | 35.9 degrees | **37.5** | 38.7 |
+| 4.6 t of stone tips at | 29.8 degrees | **31.7** | 33.0 |
+| Moves aside at 0.3 g, 4.6 t | 67 mm | **45 mm** | 31 mm |
+
+## What the same tyre says about the rest
+
+The Pretoria group also pressed that tyre on a plate and on glass ([paper](https://repository.up.ac.za/server/api/core/bitstreams/0bd8388d-b0d8-4f09-8ca0-6216661bfafd/content), read, tables 1 and 3). Nothing was changed for it; the trial tyres have to stay as they are while they are compared.
+
+| | Measured, 16.00 R20 | The trial |
 |---|---|---|
-| 1 | Area by the rule above and rolling loss from how far it is pressed in, in `TyreGive`. **The area is in, for the measured soils on trial;** the rolling loss is worked out only | `Core/Contact` |
-| 2 | The side as a second spring behind the tread, in one stiffness: no new state, no smaller step. At 100 steps a second it comes to rest (calculated) | `Core/Wheel`, as a tyre of its own, as damage does it |
-| 3 | The load moves with the side: the truck leans further and tips a little sooner | `TruckController.Giving` |
-| 4 | `Softness` goes, for tyres on trial only | `Core/Wheel` |
+| Pressed in by 20.3 kN at 3 and at 1 bar | 37 and 67 mm | 35 and **51** mm |
+| Rubber on the ground, 1 against 3 bar, mean of five loads | 1.47 times | **1.29** times |
+| Side force for a small slip, 23 kN on the wheel | 272 kN/rad | **107** ([today's too](../reference-data.md)) |
+| Relaxation length: that over the stiffness to the side, worked out there too | 1.2 to 1.6 m | **0.4 to 0.5 m** |
 
-Ways left aside: a ring on springs (FTire and others) is more exact but needs many parts for each wheel and steps far below 10 ms; a tyre of finite elements is no choice for a phone.
+So with little air our tyre is still too stiff up and down, and its tread gives side force far too slowly for the slip. Both are values of the truck, for [the owner](open-decisions.md#82-tyres-nearer-to-a-measured-one).
+
+## What a step costs
+
+Worked out without Unity, .NET on the computer, one tyre in one of the four parts of a step: 13 ns before, 15 ns with it. For six wheels about 0.05 µs a step. Moving the load aside is a few products more for each wheel and was not measured by itself. No new state, no smaller step, nothing more in a saved game. On a phone: open.
+
+## Did the truck of the test driver really tip over?
+
+Once, on 31 December, the driver of `interface-slice-calm` put the truck with 2.9 t on its side in the first bend after the logging camp. **Speed, bend and slope do not do that.** Worked out on the real land with the rules of that driver, both ways out of the camp, 630 starts up to 20 degrees askew
+and up to 4.5 m beside the middle, 75 to 150 m each:
+
+| | Worst | Tips at |
+|---|---|---|
+| Sideways g from the bend | 0.06 | 0.73 |
+| Slope of the ground and bend together, usual start | about 5 degrees | 36 |
+| The same, worst start, with one side on the bank from the beginning | 22 degrees | 36 |
+
+It drives at most 4.5 m/s on a road, and the first bend has a radius of 27 m on the way on and 41 m on the way back. **To tip, the wheels of one side have to be at least 1.5 m beyond the edge of the road, up the bank or down the fill,** and at many places even that is not enough. The driver of the test gets there only when nobody steers: up to 3 s are harmless, at 4 s one drive of 378 tips, at 6 s 60.
+
+**So it was no property of truck or road. What took it off the road is not proven:** the record of that run is gone. The calculation knows no trees, stones or collisions, and no swinging of the body. The test leaves the truck rolling without steering for half a second at a picture, which is too short by itself. From now on the driver of the tests writes
+down where, how fast and how far beside the road it tips over, once.
+
+## How it is built
+
+| Step | What | State |
+|---|---|---|
+| 1 | Area by the rule above; rolling loss by the measured law | Area in the measured soils, loss in `BendingTyre.RollingTorque` |
+| 2 | The side: one stiffness, as measured, no second spring | `BendingTyre.Step`, `Hold`, `Standing` |
+| 3 | The load moves with the side | `TruckController.Bending` |
+| 4 | `Softness` goes, for tyres on trial only | Open: grip and sinking still use it |
+
+Ways left aside: a ring on springs (FTire and others) is more exact but needs many parts for each wheel and steps far below 10 ms; a tyre of finite elements is no choice for a phone. Why it is a choice of its own: [decision 64](../architecture-decisions.md#64-a-tyre-has-one-spring-to-the-side-and-the-load-follows-it).
+
+**Not in it:** the trailer, whose tyres are stiff. Trucks without a driver. The tyre does not turn itself straight (no aligning moment), and does not press harder on one edge.
 
 ## What has to be found or decided
 
-1. A footprint of a 14.00 R20 or a like tyre between 1 and 2.2 bar, best in soil. Above that road tyres are measured now. Without it the area must stay on trial.
-2. A measured stiffness of a truck tyre to the side. Searched for, not found.
-3. **For the owner:** the truck will sway more and sit lower with little air. That is a change of how it feels.
+1. A footprint in soil below 2.2 bar. On glass there is one now, above.
+2. The stiffness to the side at another pressure than 3 bar, and at a known load.
+3. **For the owner:** [does it feel right?](open-decisions.md#81-tyres-that-bend)

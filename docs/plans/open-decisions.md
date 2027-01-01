@@ -343,3 +343,13 @@ A new game starts with 2.9 t of practice logs on the bed. Whoever takes the job 
 On trial there is a tank that only counts and one that weighs and can run empty; then the engine dies, and nothing but the setting brings it back. A tank lasts about 1,000 km, so a player would meet that after many hours. Open: *whether it runs out at all,* and *how one gets on then*: a filling
 station, a can on the truck, being fetched, or RECOVER filling it. None of it is built, and no price is named. **Recommended:** let the weight count for everybody, because it is right and hardly felt; let it run out only once there is a way to fill it, or a player is stuck for good.
 [What it does](engine-stall.md#fuel-that-weighs).
+
+### 81. Tyres that bend
+
+On trial, Settings, TRUCK, "Tyres that bend", only with the new tyres. Across a slope or in a fast bend the truck leans a little further, and it tips 2.5 to 3 degrees sooner, with logs at 34 instead of 37. With little air it rolls more easily than before: letting it out costs less on a road. Steering is as before.
+*Leave it off,* *part of the new tyres,* or *a choice of its own until the new tyres are agreed*. **Recommended:** drive it on a phone, then make it part of the new tyres, because its stiffness is measured and that of today's side is not. [Figures and sources](bending-tyres.md).
+
+### 82. Tyres nearer to a measured one
+
+The same off-road tyre of the University of Pretoria says that ours gives side force too slowly for its slip, by more than half, and that with 1 bar it is pressed in by 51 mm where theirs is by 67. Nearer to it the truck would answer the wheel faster, and little air would be felt more: lower, softer, more ground under the
+tread. Theirs is a larger tyre, so its figures cannot be taken over as they are. *Leave ours,* or *a trial with both values*. **Recommended:** the trial, after 81. [The figures](bending-tyres.md#what-the-same-tyre-says-about-the-rest).
