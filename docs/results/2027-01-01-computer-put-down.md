@@ -11,7 +11,7 @@ all six springs at their end: 395 kN on each wheel for one step, where about 20 
 |---|---|
 | Before | 13 of 29, always from the first step after the truck was put down; one ended somewhere else (52.705 m) |
 | With `Recover` cured | 3 of 29, all at the one place where the test itself lifted the truck in the same way; all ended the same |
-| With that line of the test cured too | TRACE |
+| With that line of the test cured too | **0 of 29,** the same to the bit over all 8,900 steps |
 
 ## Whom it met
 
