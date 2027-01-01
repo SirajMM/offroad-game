@@ -43,25 +43,20 @@ namespace Offroad
             bool outside = !voice.Inside && air.Now.Inside == 0f;
             var watch = voice.gameObject.AddComponent<StepWatch>();
             yield return new WaitForSeconds(3f);
-            float usual = watch.Largest;
             double loud = watch.Level, bright = watch.Steps - watch.Level;
             watch.Forget();
             Options.Set(Option.View, (int)View.Cab);
             yield return new WaitForSeconds(3f);
             bool inside = follow.Now == View.Cab && voice.Inside && air.Now.Inside == 1f;
             double seated = watch.Level, dull = watch.Steps - watch.Level;
-            for (int i = 0; i < 12; i++)
-            {
-                Options.Set(Option.View, i % 2 == 0 ? (int)View.Behind : (int)View.Cab);
-                yield return new WaitForSeconds(0.37f);
-            }
-            float changing = watch.Largest;
+            var steps = new float[2];
+            yield return Switched(watch, Option.View, steps, (int)View.Behind, (int)View.Cab);
             Options.Set(Option.View, 0);
             yield return new WaitForSeconds(0.3f);
             check.Report("the view from the seat is heard from the seat, by engine and air, and left again", outside && inside && !voice.Inside && air.Now.Inside == 0f, $"{outside} {inside}");
             // Idling is mostly low tones, and those come in: duller, but about as loud. As the ear weighs it, it is quieter: CabSoundTests.
             check.Report("it is duller there, and no jump in loudness", dull < bright - 3 && System.Math.Abs(seated - loud) < 4, $"at idle {loud:0.0} dB behind the truck, {seated:0.0} dB on the seat; the steps between samples against that {bright:0.0} dB, then {dull:0.0}");
-            check.Report("changing the view does not crack", changing < usual * 1.3f, $"largest step to the sound card {changing:0.0000} in 13 changes, {usual:0.0000} before; {watch.Seen} samples seen");
+            check.Report("changing the view does not crack", steps[0] < steps[1] * 1.3f, $"largest step to the sound card {steps[0]:0.0000} when changed, {steps[1]:0.0000} right after, in the middle of 14 times; {watch.Seen} samples seen last");
             Object.Destroy(watch);
             Object.Destroy(trial.gameObject);
             Options.Set(Option.NewTruck, 0);
@@ -166,12 +161,12 @@ namespace Offroad
         /// The largest step to the sound card while something is switched, and while it then stays as it is, in turns, the middle of 14 each. An engine that idles makes steps that differ by half without anything being
         /// switched, and wanders slowly: the largest of a few seconds against the largest of a few others is chance. docs/results/2027-01-01-computer-echo-check.md.
         /// </summary>
-        private static IEnumerator Switched(StepWatch watch, Option option, float[] steps)
+        private static IEnumerator Switched(StepWatch watch, Option option, float[] steps, int one = 1, int other = 0)
         {
             var seen = new[] { new float[14], new float[14] };
             for (int i = 0; i < 28; i++)
             {
-                if (i % 2 == 0) Options.Set(option, 1 - Options.Get(option));
+                if (i % 2 == 0) Options.Set(option, Options.Get(option) == one ? other : one);
                 watch.Forget();
                 yield return new WaitForSeconds(0.4f);
                 seen[i % 2][i / 2] = watch.Largest;

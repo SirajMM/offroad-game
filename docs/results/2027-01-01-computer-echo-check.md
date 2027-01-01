@@ -24,4 +24,6 @@ Eight rounds of 5.6 s each, in turns, `trial/echo-steps`, never merged:
    Also for the sounds of recovery. It finds what cracks at most switches, no longer a single one; for the echo that is left to the first check. For the sounds of recovery
    `HaulSoundTests` holds the largest step while everything happens at once, not at the moment of switching.
 
-Not changed: "changing the view does not crack", which compares in the old way (limit 1.3) and has a lot of room.
+3. **"Changing the view does not crack"** compared in the old way too and had passed with little room (0.0307 against 0.0279, limit 1.3 times). It is compared like the others now, with its own limit of 1.3.
+
+On `d3d8ef9`, with the first two changes, `hearing` passed twice: echo 0.0696 when switched and 0.0738 right after, then 0.0653 and 0.0740; recovery 0.0215 and 0.0237, then 0.0228 and 0.0230.
