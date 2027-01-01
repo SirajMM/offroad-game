@@ -659,7 +659,7 @@ Mud is not avoided and no way round is made up: from the camp the way back goes 
 
 ## 63. Mirrors show an outline of what is behind, not a second picture
 
-1 January 2027, on trial with the new truck. Numbers 61 and 62 are taken on other branches. [What was seen](results/2027-01-01-logging-route-picture.md).
+1 January 2027, on trial with the new truck. [What was seen](results/2027-01-01-logging-route-picture.md).
 
 | | Outline of land and trees, worked out in the shader | A second camera for each mirror | A [reflection probe](https://docs.unity3d.com/6000.0/Documentation/Manual/RefProbePerformance.html) that is drawn anew | The sky, as before |
 |---|---|---|---|---|
