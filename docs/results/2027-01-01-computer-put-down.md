@@ -28,4 +28,14 @@ The transform is set with the body. The scripted drive is the same to the bit, `
 
 The values of `steps` after each putting down changed a little, because they came from the throw before: over the logs 52.705 m instead of 51.850 at 10 ms, 53.603 instead of 52.180 at 12.5 ms.
 
+`winch-trees` compares the winch to the bit with a number, and puts the truck down five times, four of them from a physics step. Its number held the throw and had to change. That the winch itself is the same was shown from the other side:
+
+| `winch-trees` | The five sums |
+|---|---|
+| Without the cure, as it was | `e8467164 0a87f33a 8a80b0a3 ac994493 9ad6ba58` |
+| With the cure | `e8467164 9fa59b81 1a9fc7e7 c62bd36e 89326911` |
+| **Without** the cure, but the test sets the transform itself after putting the truck down | `e8467164 9fa59b81 1a9fc7e7 c62bd36e 89326911` |
+
+The first place is put down from a picture, so its sum never changed.
+
 **Left as it is:** `damage`, `save-...`, `tyres` and the whole round lift the truck by its body alone in five places of the tests. Their limits are wide enough for either.

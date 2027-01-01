@@ -11,8 +11,11 @@ namespace Offroad
     /// </summary>
     internal static class WinchTreesCheck
     {
-        /// <summary>Worked out by this test on the state before anything that moves could be hooked, 406f2a4.</summary>
-        private const uint Known = 0x9ad6ba58;
+        /// <summary>
+        /// Worked out by this test. It was 0x9ad6ba58 from 406f2a4 on, before anything that moves could be hooked, until the truck was no longer thrown up when it is put down. The winch code of before gives this
+        /// number too, when the test itself puts the truck down properly: docs/results/2027-01-01-computer-put-down.md.
+        /// </summary>
+        private const uint Known = 0x89326911;
 
         private static uint _sum;
 
