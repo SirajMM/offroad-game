@@ -114,6 +114,8 @@ Without Unity, the truck lifted while its wheels go up and down with up to 20 mm
 | The same count, but wheels do not hear that the truck turns (D62 put back) | 151.8 | 153.6 | 151.2 |
 | The same count, but one middle for two weights (put back) | 17.0 | 17.4 | 17.6 |
 
+In the game the same counter-proof, wheels alone, that do not hear that truck and trailer turn: with the new count 11 of the 12 falls with a cable are off by more than 2 mm, by **41 to 1,695 mm**; the two without a cable stay at 0.00 and 0.01.
+
 So the count does not hide a real loss. It begins when the truck is lifted, so that anything gained or lost in the half second before the cable comes is an error too. The trailer still falls on the truck before those two cases: that is the only time the count has something to do in the game.
 
 | Scripted drive, 40 s | `399212a` | `3ad2476` | Way | End now |
