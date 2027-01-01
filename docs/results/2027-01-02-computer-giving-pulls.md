@@ -59,9 +59,10 @@ In the editor, by the coordinator of the work. `aa44850` has the pulls and the t
 
 | Part | On | Result |
 |---|---|---|
-| `giving-trailer`, `giving-winch`, `giving-winch-path` | `864bb9a` | passed |
+| `giving-trailer`, `giving-winch`, `giving-winch-path`; on today's tyres `winch`, `recover-trailer` | `864bb9a` | passed |
 | `giving-recover-trailer` | `aa44850`, `7f706c2` | fails in two lines: [one case of the free fall](2027-01-02-computer-giving-body.md#run-in-the-game) and the full trailer on 20 degrees |
-| `axles-recover-trailer`, `pair-recover-trailer` | `864bb9a` | fail in the same two lines only |
+| `axles-recover-trailer` | `864bb9a`, `7f706c2` | fails in the 20 degrees only; every free fall is within the limit |
+| `pair-recover-trailer` | `864bb9a` | fails in the same two lines as the wheels alone |
 
 The full trailer on 20 degrees, wheels that move alone, cm in 4 s:
 
@@ -74,4 +75,4 @@ The full trailer on 20 degrees, wheels that move alone, cm in 4 s:
 
 It is better and still too much. The limit stays; the dampers are [question 114](../plans/open-decisions.md).
 
-**Today's trailer is untouched.** Part `trailer` with every step written down, `a691fd7` against `3ad2476`: 35,326 steps of 68 values, the same to the bit in runs that print the same number, `ea9759c3`. That number varies from run to run by itself ([D60](../technical-debt.md)). The commits after `3ad2476` were not compared that way.
+**Today's trailer is untouched.** Part `trailer` with every step written down, `a691fd7` against `3ad2476`: 35,326 steps of 68 values, the same to the bit in runs that print the same number, `ea9759c3`. Other runs print another number, on old and new code alike; that is the check's doing ([D60](../technical-debt.md)). The commits after `3ad2476` were not compared that way.
