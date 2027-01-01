@@ -415,21 +415,11 @@ On trial, off. With the settings a player would try together (new tyres that als
 twice each on the joined versions, and the same with that one change alone: wheels on axles now sink as deep as they should, and that holds the truck back. On today's tyres it takes 194 to 195 s. The time the game gives follows from the length of the way and a pace for each road, judged for today's tyres. The other seven jobs are paid in full. Measured on a computer with a pilot that drives the same each time; a person will rather be slower.
 *Leave it* until it is decided which tyres the game gets, and let `job8` fail with the trials on; or *more time now*, for everybody; or *a pace of its own for the tyres on trial*. **Recommended:** the first, and then set the pace of each road anew from drives, together with [question 72](#72-time-and-pay-of-the-logs). Today's game would only get easier by a change now.
 
-### 116. What the check of a save set down anew should ask
+### 116. Whether today's truck is held in its place too when it is set down
 
-`moving-save` fails at one of the saves of the Forest Track with the rear axles as a pair: set down by small steps and the quick way, the truck stands 13.95 mm apart, limit 5. An earlier state had 6.4 mm there. Run on `c5b63ee`:
-
-| | Small steps | Quick |
-|---|---|---|
-| Apart: up, along the ground, turned | | 0.40 mm, 13.95 mm, 0.00 |
-| Left over there; the search stops below 3 mg | 2.19 mg | 2.50 mg |
-| Begun 1 mm beside, it ends from the first stand of the small steps | 0.97 to 1.01 mm | 9.5 to 17.3 mm |
-| From where it was saved, all directions | 8 mm or more, worked out from the other two | 6 mm at most |
-
-So both are at rest, at the same height and with the same lean: on this patch the treads hold the truck wherever it is put. Nothing pulls it to one place along the ground, and neither way of searching looks at that. The check asks for the same place, and there is none.
-With single wheels the largest gap on that road is 2.07 mm. Over all five routes the quick way ended at most 2.4 cm from the save, today's wheels at most 1.7 cm.
-*Ask for the same place, as now,* and hold the truck along the ground while it is set down; or *ask how far it is from the save, and whether it is at rest:* at most 3 cm and 3 mg, height and lean against the small steps as now. Both numbers are **judged**: 3 cm is a little above the most that was seen, 3 mg is where the search itself
-stops. What is left over was measured at two saves only, and on an edge the search may stop at up to 50 mg. **Recommended:** the second; it is what a player would notice. The limit stays and the check goes on failing until then. Why small steps go further there is being traced. [Figures](../results/2027-01-01-computer-quick-rest.md#two-stands-of-one-save).
+When a saved game no longer fits the ground, the truck is set down anew. The search for its balance turned and lifted it and let it slide aside along the ground, where the tyres hold it anywhere. On tyres that give way it is held in its place now ([figures](../results/2027-01-01-computer-quick-rest.md#two-stands-of-one-save)); the limits of `moving-save` stayed as they were.
+Today's wheels are set down by the same kind of search and were **not changed**. Over the five routes they end at most 1.1 to 1.7 cm from where they were saved, height counted too; how much of it is along the ground was not measured. It does not add up: once the truck stands, the next save fits.
+*Leave it,* or *hold today's truck too:* a few lines, but every place where today's game sets a truck down changes by up to that much, and the tests of saves have to run again. **Recommended:** leave it; nobody notices 1.7 cm after loading, and it is gone when the new tyres become those of the game.
 
 ### 117. How long a truck may rock before it stands still
 

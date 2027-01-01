@@ -39,6 +39,7 @@ namespace Offroad
                 truck.PairedAxles = way == 3;
                 truck.SolidAxles = way == 3;
                 truck.GivingTyres = way > 0;
+                float slid = 0f;
                 string name = way == 0 ? "today's wheels" : way == 1 ? "giving tyres" : "rear pair";
                 foreach (Route route in land.Routes)
                 {
@@ -54,7 +55,7 @@ namespace Offroad
                     check.Report($"{route.Name}, {name}: saved while it stands, it stands as it did", stopped && stands == null, stands ?? "");
 
                     int anew = 0, away = 0, tries = 0, worse = 0;
-                    float apart = 0f, most = 0f, turned = 0f, hardest = 0f;
+                    float apart = 0f, aside = 0f, most = 0f, turned = 0f, hardest = 0f;
                     string why = "";
                     foreach (MadeSave s in saves)
                     {
@@ -68,9 +69,14 @@ namespace Offroad
                         string before = null;
                         if (way > 0)
                         {
+                            truck.SlidesAsBefore = true;
+                            if (truck.SetDown(s.At, s.Turn) == null) slid = Mathf.Max(slid, Aside(body, s.At));
+                            truck.SlidesAsBefore = false;
+                            truck.Restore(s.At, s.Turn, s.Sink);
                             truck.SettlesAsBefore = true;
                             before = truck.SetDown(s.At, s.Turn);
                             slowly = body.position;
+                            if (before == null) aside = Mathf.Max(aside, Aside(body, s.At));
                             truck.SettlesAsBefore = false;
                             truck.Restore(s.At, s.Turn, s.Sink);
                         }
@@ -84,6 +90,7 @@ namespace Offroad
                             apart = Mathf.Max(apart, off);
                         }
                         if (problem != null) { away++; why = problem; continue; }
+                        if (way > 0) aside = Mathf.Max(aside, Aside(body, s.At));
                         most = Mathf.Max(most, (body.position - s.At).magnitude);
                         turned = Mathf.Max(turned, Quaternion.Angle(body.rotation, s.Turn));
                         if (off > 0.001f) Tell(truck, body, s, $"{route.Name}, {name}, save {anew} of those set down anew"); // last: it puts the truck elsewhere
@@ -94,11 +101,18 @@ namespace Offroad
                     // Both limits are judgement: 25 tries and 0.44 mm were seen.
                     if (way > 0) check.Report($"{route.Name}, {name}: it is set down in few tries, where small steps set it down", anew > 0 && worse == 0 && tries <= 40 && apart < 0.005f,
                         $"at most {tries} tries, {apart * 1000f:0.00} mm apart, {worse} refused only now");
+                    if (way > 0) check.Report($"{route.Name}, {name}: set down it stands where it was asked to, along the ground", anew > 0 && aside < MostAside, $"at most {aside * 1000f:0.000} mm aside, by small steps or quickly");
                 }
+                if (way > 0) check.Report($"{name}: not held there it slides aside, and the check sees it", slid > MostAside, $"up to {slid * 1000f:0.00} mm");
             }
             truck.PairedAxles = truck.SolidAxles = truck.GivingTyres = false;
             Time.timeScale = 1f;
         }
+
+        private const float MostAside = 0.0005f; // m; judged: 0.01 mm was seen, most of it rounding, which grows with the distance from the middle of the map; not held, 3.5 to 17
+
+        /// <summary>How far it stands from a place along the ground, m, seen along its own upright.</summary>
+        private static float Aside(Rigidbody body, Vector3 from) => Vector3.ProjectOnPlane(body.position - from, body.rotation * Vector3.up).magnitude;
 
         private struct Stood
         {

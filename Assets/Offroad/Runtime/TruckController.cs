@@ -357,9 +357,15 @@ namespace Offroad
             if (problem == null) problem = OnGround(near - Vector3.ProjectOnPlane(place - near, rotation * Vector3.up), heading, out place, out rotation);
             if (problem != null) return problem;
             ForgetStand();
-            Stand(place, rotation);
+            _held = _given != null && !SlidesAsBefore ? near : (Vector3?)null;
+            try { return Balance(place, rotation); }
+            finally { _held = null; }
+        }
 
-            // Then down and round, a little at a time, until springs and weight are equal.
+        /// <summary>From here down and round, a little at a time, until springs and weight are equal.</summary>
+        private string Balance(Vector3 place, Quaternion rotation)
+        {
+            Stand(place, rotation);
             Vector3 centre = _body.centerOfMass;
             int count = _wheels.Length;
             (float rate, float pitch, float roll) = Rates(centre);
@@ -412,12 +418,14 @@ namespace Offroad
             return Blocked();
         }
 
-        /// <summary>A little up, m, and round, rad, about its middle.</summary>
+        /// <summary>A little up, m, and round, rad, about its middle; along the ground it stays where it is held.</summary>
         private void Move(Vector3 centre, float rise, float nod, float lean)
         {
             Vector3 stays = transform.TransformPoint(centre) + transform.up * rise;
             Quaternion next = transform.rotation * Quaternion.Euler(nod * Mathf.Rad2Deg, 0f, lean * Mathf.Rad2Deg);
-            Stand(stays - next * centre, next);
+            Vector3 to = stays - next * centre;
+            if (_held is Vector3 held) to = held + next * Vector3.up * Vector3.Dot(to - held, next * Vector3.up);
+            Stand(to, next);
         }
 
         /// <summary>Along the ground under all wheels, and so high that the first one just touches.</summary>

@@ -66,7 +66,7 @@ at each change of the wheels that touch cured it, 9.8 tries on that sand instead
 
 There it stands as exactly as before. With the mud setup, empty, the middle is the same, 0.15 to 0.3 mm, but single places are further off both ways: before up to 12.7 mm, now up to 6.3.
 
-**Along the ground** it may stand elsewhere than before, middle 0.15 to 0.3 mm, most 3 to 9 at these 60 places: nothing pulls it to one place there, and where it stops depends on the way.
+**Along the ground** it may stand elsewhere than before, middle 0.15 to 0.3 mm, most 3 to 9 at these 60 places: nothing pulls it to one place there, and where it stops depends on the way. Since 2 January 2027 it is [held there](#two-stands-of-one-save).
 
 **Not every place is the same one.** At the 300 places of each of the six, old way against new: height and lean in the middle 0.3 to 0.4 mm apart, 19 of 20 within 1.5, single ones up to 44; along the ground 19 of 20 within about 4, single ones up to 51. On some rocks there is more than one place to stand, and both are in balance within the same limit.
 In the second after it moves as far as before.
@@ -95,10 +95,22 @@ check compared loads that were not filled in yet, so it held place, turn and whe
 | Left over when put there, mg; the search stops below 3 | 2.19 | 2.50 |
 | Begun 1 mm beside, to four sides: along the ground from the first stand of the small steps | 0.97, 1.01, 0.98, 1.00 mm | 17.27, 13.03, 15.20, 9.53 mm |
 
-Height differs by 0.40 mm, the lean not at all. So there is no one place to stand but a patch of them: the treads hold the truck along the ground wherever it is put. All 20 saves set down the quick way ended within 6 mm of where they were saved, so here the small steps end 8 mm or more away.
+Height differs by 0.40 mm, the lean not at all: there is no one place to stand but a patch of them, where the treads hold the truck wherever it is put.
 
-**Why they can go aside, from the code, not yet traced:** each try moves the truck along its own upright and turns it about its middle. While it leans differently from try to try, going down and up again does not lead back to the same spot. The search looks only at height, nodding and leaning, so neither way notices. The quick one can go aside elsewhere in the same way.
-What the check should ask instead is [a question](../plans/open-decisions.md#116-what-the-check-of-a-save-set-down-anew-should-ask).
+**Why they went aside.** Each try moves the truck along its own upright and turns it about its middle. It leans differently from try to try, so going down and up again does not lead back to the same spot, and the search looks only at height, nodding and leaning. Traced try by try, in the ruts of the same three drives, two saves
+with single wheels, solid axles and rear pair; mm along the ground from the save:
+
+| | Small steps | Quick | Between the two |
+|---|---|---|---|
+| `c5b63ee`, the save above | 17.37 | 3.54 | 13.95 |
+| `c5b63ee`, the other five | 15.8 to 16.5 | 13.7 to 16.2 | 0.25 to 2.09 |
+| `399212a`, before the middle followed the wheels, all six | 25.7 to 28.0 | 24.6 to 27.9 | 0.08 to 2.05 |
+| The same twelve, held in their place | 0.00 | 0.00 to 0.01 | 0.00 to 0.01 |
+
+So it is older than the changes of these days and was larger. Both ways slid alike, and the check, which compared only the two, did not see it. At the save above the quick way rocked up and down more often and came back by chance; held, it needs 17 tries there instead of 28.
+
+**Cured on tyres that give way:** while `SetDown` looks for the balance, the truck goes up and down on its own upright through the place it was asked to stand in. A place tried beside it is held in the same way. Letting a truck down from where it stood (`LetDown`) is not touched: there it shall swing round the ground.
+Today's wheels are as they were, which is [a question](../plans/open-decisions.md#116-whether-todays-truck-is-held-in-its-place-too-when-it-is-set-down). `moving-save` now also asks that it stands within 0.5 mm of the place along the ground, which is **judged**, and sets each save down once without holding it: that has to fail. The figures above are from a trial with the same rule; **the cure itself has not run yet.**
 
 ## Tried and left out
 

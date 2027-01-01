@@ -20,6 +20,7 @@ namespace Offroad
         private float _near = Exactly;
         private bool _settling;
         private (Vector3 Force, Vector3 At) _cable; // what else holds it while it is let down, N, and where
+        private Vector3? _held; // the place it was asked to stand in, while it is set down there: on its own upright it goes up and down, and never aside. Nothing else would bring it back, the treads hold it anywhere
         private IReadOnlyList<float> _stretched; // and how its tyres are stretched meanwhile; null when that is worked out
 
         private const float SameLoad = 0.02f; // of the whole weight, on one wheel; as in Hold
@@ -27,6 +28,8 @@ namespace Offroad
 
         /// <summary>For tests: looks for its balance by small steps alone and finds every wheel exactly in each, as before 1 January 2027.</summary>
         public bool SettlesAsBefore { get; set; }
+        /// <summary>For tests: may end up aside of the place asked for, as before 2 January 2027.</summary>
+        public bool SlidesAsBefore { get; set; }
         /// <summary>For tests: how often the body was tried when the truck was set down last.</summary>
         public int Tries { get; private set; }
 
