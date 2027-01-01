@@ -37,7 +37,6 @@ namespace Offroad
 
             var watch = voice.gameObject.AddComponent<StepWatch>();
             yield return new WaitForSeconds(2f);
-            float usual = watch.Largest;
             Options.Set(Option.SoundHaul, 1);
             winch.HookBest();
             yield return Reels(0f, 1f);
@@ -76,12 +75,9 @@ namespace Offroad
 
             yield return new WaitForSeconds(2f);
             watch.Forget();
-            for (int i = 0; i < 9; i++)
-            {
-                Options.Set(Option.SoundHaul, i % 2);
-                yield return new WaitForSeconds(0.3f);
-            }
-            check.Report("switching it does not crack", watch.Largest < usual * 1.4f, $"largest step to the sound card {watch.Largest:0.0000}, {usual:0.0000} without");
+            var steps = new float[2];
+            yield return Switched(watch, Option.SoundHaul, steps);
+            check.Report("switching it does not crack", steps[0] < steps[1] * 1.4f, $"largest step to the sound card {steps[0]:0.0000} when switched, {steps[1]:0.0000} right after, in the middle of 14 times");
             Object.Destroy(watch);
             Options.Set(Option.SoundHaul, 0);
             run.GiveUp();
