@@ -20,6 +20,7 @@ namespace Offroad
         private float _near = Exactly;
         private bool _settling;
         private (Vector3 Force, Vector3 At) _cable; // what else holds it while it is let down, N, and where
+        private IReadOnlyList<float> _stretched;       // and how its tyres are stretched meanwhile; null when that is worked out
 
         private const float SameLoad = 0.02f; // of the whole weight, on one wheel; as in Hold
         private const float Down = 0.1f; // m; judged: several times what these tyres flatten under the truck. Further away it is not the same place
@@ -104,19 +105,47 @@ namespace Offroad
         /// which begins level with the ground and then nods round the middle of the truck, it begins as the truck stood, so the wheels stay on the ground they stood on. Only with these tyres.
         /// </summary>
         /// <param name="pull">What else holds it, such as the winch cable, N, and where.</param>
+        /// <param name="stretch">How its tyres were stretched, as for <see cref="Hold"/>. The same place, weight and cable ask the same of each wheel, so they stay like that. Worked out from the weight only when it does not fit: that
+        /// gives the right sum, but not what keeps the truck from turning when a cable pulls at its nose from the side.</param>
         /// <returns>Null, or why it cannot. Then it stands somewhere near, and <see cref="SetDown"/> has to find a place.</returns>
-        public string LetDown(Vector3 pull, Vector3 at)
+        public string LetDown(Vector3 pull, Vector3 at, IReadOnlyList<float> stretch)
         {
             if (_given == null) return "its tyres do not give way";
             Vector3 centre = _body.centerOfMass, place = transform.position;
             Quaternion turn = transform.rotation;
             (float rate, float pitch, float roll) = Rates(centre);
             _cable = (pull, at);
+            _stretched = stretch.Count == _wheels.Length * 3 ? stretch : null;
             float jump;
-            try { jump = Settle(centre, rate * _wheels.Length, pitch, roll); }
-            finally { _cable = default; }
+            try
+            {
+                jump = Settle(centre, rate * _wheels.Length, pitch, roll);
+                if (_stretched != null)
+                {
+                    (Vector3 push, Vector3 turns) = Unrest(InFull(pull), at);
+                    if (Mathf.Max(push.magnitude, turns.magnitude) > Bearable) // it would slide or turn: they belong to another place
+                    {
+                        _stretched = null;
+                        Stand(place, turn);
+                        jump = Settle(centre, rate * _wheels.Length, pitch, roll);
+                    }
+                }
+            }
+            finally
+            {
+                _cable = default;
+                _stretched = null;
+            }
             float moved = Mathf.Max(Vector3.Distance(place, transform.position), Quaternion.Angle(turn, transform.rotation) * Mathf.Deg2Rad * Arm);
             return moved > Down ? $"it would stand {moved * 100f:0} cm away" : Stays(jump);
+        }
+
+        /// <summary>How the tyres are stretched now, as <see cref="Hold"/> takes it.</summary>
+        public float[] Stretched()
+        {
+            var now = new float[_wheels.Length * 3];
+            for (int i = 0; i < _wheels.Length; i++) (now[i * 3], now[i * 3 + 1], now[i * 3 + 2]) = _wheels[i].Stretch;
+            return now;
         }
 
         private int Touching()
@@ -128,8 +157,16 @@ namespace Offroad
 
         private (Vector3 Push, Vector3 Turn) LeftOver()
         {
-            Rest();
-            StretchTyres(_cable.Force);
+            if (_stretched != null)
+            {
+                for (int i = 0; i < _wheels.Length; i++) _wheels[i].Stretch = (_stretched[i * 3], _stretched[i * 3 + 1], _stretched[i * 3 + 2]);
+                Rest();
+            }
+            else
+            {
+                Rest();
+                StretchTyres(_cable.Force);
+            }
             return Unrest(InFull(_cable.Force), _cable.At);
         }
     }

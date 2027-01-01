@@ -95,7 +95,7 @@ namespace Offroad
         private string Stood(Vector3 place, Quaternion turn)
         {
             Vector3 away = (_body.position - place) * 1000f, nod = (Quaternion.Inverse(turn) * _body.rotation).eulerAngles;
-            return $"body {away.x:0.0} {away.y:0.0} {away.z:0.0} mm (right, up, ahead on the map), nods {Mathf.DeltaAngle(0f, nod.x):0.00} and leans {Mathf.DeltaAngle(0f, nod.z):0.00} degrees, wheels up to {Farthest(place, turn) * 1000f:0.0} mm over the ground";
+            return $"body {away.x:0.0} {away.y:0.0} {away.z:0.0} mm (right, up, ahead on the map), nods {Mathf.DeltaAngle(0f, nod.x):0.00} and leans {Mathf.DeltaAngle(0f, nod.z):0.00} and turns {Mathf.DeltaAngle(0f, nod.y):0.00} degrees, wheels up to {Farthest(place, turn) * 1000f:0.0} mm over the ground";
         }
 
         private IEnumerator Opened(string what, string file)
