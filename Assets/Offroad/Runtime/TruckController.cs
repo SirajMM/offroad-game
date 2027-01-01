@@ -360,13 +360,8 @@ namespace Offroad
             // Then down and round, a little at a time, until springs and weight are equal.
             Vector3 centre = _body.centerOfMass;
             int count = _wheels.Length;
-            float rate = SuspensionModel.SpringRate(suspension, designMass / count), pitch = 0f, roll = 0f, ease = 0.6f, last = float.MaxValue, jump = 0f;
-            for (int i = 0; i < count; i++)
-            {
-                Vector3 arm = MountPosition(i) - centre;
-                pitch += rate * arm.z * arm.z;
-                roll += rate * arm.x * arm.x;
-            }
+            (float rate, float pitch, float roll) = Rates(centre);
+            float ease = 0.6f, last = float.MaxValue, jump = 0f;
             if (_given != null && !SettlesAsBefore)
             {
                 jump = Settle(centre, rate * count, pitch, roll);
@@ -391,6 +386,19 @@ namespace Offroad
                 Move(centre, rise, nod, lean);
             }
             return Stays(jump);
+        }
+
+        /// <summary>One spring, N/m, and all of them against nodding and leaning round this point, N m/rad.</summary>
+        private (float Rate, float Pitch, float Roll) Rates(Vector3 centre)
+        {
+            float rate = SuspensionModel.SpringRate(suspension, designMass / _wheels.Length), pitch = 0f, roll = 0f;
+            for (int i = 0; i < _wheels.Length; i++)
+            {
+                Vector3 arm = MountPosition(i) - centre;
+                pitch += rate * arm.z * arm.z;
+                roll += rate * arm.x * arm.x;
+            }
+            return (rate, pitch, roll);
         }
 
         /// <returns>Null, or why it cannot stay where it was set down.</returns>

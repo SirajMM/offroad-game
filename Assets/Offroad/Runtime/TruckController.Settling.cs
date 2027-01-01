@@ -18,6 +18,9 @@ namespace Offroad
         private AxleRest.Answers[] _yields; // how each axle gave way when it was asked last
         private float _near = Exactly;
         private bool _settling;
+        private (Vector3 Force, Vector3 At) _cable; // what else holds it while it is let down, N, and where
+
+        private const float Down = 0.1f; // m; judged: several times what these tyres flatten under the truck. Further away it is not the same place
 
         /// <summary>For tests: looks for its balance by small steps alone and finds every wheel exactly in each, as before 1 January 2027.</summary>
         public bool SettlesAsBefore { get; set; }
@@ -80,6 +83,26 @@ namespace Offroad
             return jump;
         }
 
+        /// <summary>
+        /// Lets the truck down from where it stands until springs, tyres and weight are equal: for one that was saved on tyres that do not give way, which stands too high by what these flatten. Unlike <see cref="SetDown"/>,
+        /// which begins level with the ground and then nods round the middle of the truck, it begins as the truck stood, so the wheels stay on the ground they stood on. Only with these tyres.
+        /// </summary>
+        /// <param name="pull">What else holds it, such as the winch cable, N, and where.</param>
+        /// <returns>Null, or why it cannot. Then it stands somewhere near, and <see cref="SetDown"/> has to find a place.</returns>
+        public string LetDown(Vector3 pull, Vector3 at)
+        {
+            if (_given == null) return "its tyres do not give way";
+            Vector3 centre = _body.centerOfMass, place = transform.position;
+            Quaternion turn = transform.rotation;
+            (float rate, float pitch, float roll) = Rates(centre);
+            _cable = (pull, at);
+            float jump;
+            try { jump = Settle(centre, rate * _wheels.Length, pitch, roll); }
+            finally { _cable = default; }
+            float moved = Mathf.Max(Vector3.Distance(place, transform.position), Quaternion.Angle(turn, transform.rotation) * Mathf.Deg2Rad * Arm);
+            return moved > Down ? $"it would stand {moved * 100f:0} cm away" : Stays(jump);
+        }
+
         private int Touching()
         {
             int touching = 0;
@@ -90,8 +113,8 @@ namespace Offroad
         private (Vector3 Push, Vector3 Turn) LeftOver()
         {
             Rest();
-            StretchTyres(Vector3.zero);
-            return Unrest(Vector3.zero, Vector3.zero);
+            StretchTyres(_cable.Force);
+            return Unrest(InFull(_cable.Force), _cable.At);
         }
     }
 }
