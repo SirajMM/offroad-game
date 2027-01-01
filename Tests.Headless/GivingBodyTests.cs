@@ -120,6 +120,30 @@ internal static class GivingBodyTests
             for (int a = 0; _beams != null && a < _beams.Length; a++) _beams[a].Place(pressed, 0f, 0.5f * (Along(2 * a) + Along(2 * a + 1)), (Along(2 * a + 1) - Along(2 * a)) / (2f * _half));
         }
 
+        /// <summary>Of body and wheels together, kg m/s. What a wheel gains because the springs turned with the last step it hears only in the next one; it is counted here.</summary>
+        public Point3 Momentum(float dt)
+        {
+            Point3 spin = In(Spin), level = new Point3(0f, 1f, 0f);
+            float pressing = 0f;
+            for (int i = 0; i < _mounts.Length; i++)
+            {
+                Point3 hub = _given != null ? Hub(i, Up(i)) : (Hub(i / 2 * 2, Up(i)) + Hub(i / 2 * 2 + 1, Up(i))) * 0.5f;
+                pressing += (_given != null ? _given[i].Speed : _beams[i / 2].Speed) + TyreGive.Turned(In(SpeedAt(hub)), spin, level, dt) - In(SpeedAt(hub)).Y;
+            }
+            return (Speed + Out(Point3.Cross(spin, Body.Whole(0f) - Body.Middle(0f)))) * Mass + Out(level) * (pressing * TyreGive.WheelMass);
+        }
+
+        /// <summary>Pushes each wheel up or down by up to so much, m: no truck stands evenly on real ground.</summary>
+        public void Shake(Random dice, float by)
+        {
+            float Any() => by * (2f * (float)dice.NextDouble() - 1f);
+            for (int i = 0; i < _mounts.Length && _given != null; i++) _given[i].Place(MathF.Max(0f, Up(i) + Any()), Along(i));
+            for (int a = 0; _beams != null && a < _beams.Length; a++) _beams[a].Place(MathF.Max(0f, _beams[a].Compression + Any()), Any(), _beams[a].Speed, _beams[a].LeanSpeed);
+            Point3 next = Body.Middle(Higher);
+            Place += Out(next - _middle);
+            _middle = next;
+        }
+
         private Point3 Hub(int i, float up) => _mounts[i] - new Point3(0f, _s.Travel + _swing - up, 0f);
         private float Along(int i) => In(SpeedAt(_mounts[i])).Y;
 
@@ -297,6 +321,42 @@ internal static class GivingBodyTests
         return Size(a.Whole - from - speed - new Point3(0f, drop, 0f));
     }
 
+    /// <summary>
+    /// As the game does it: on springs pressed unevenly they fall for half a second, then the cable pulls. Where the wheels come to their stops, one before the other, nothing may be lost: how much the momentum of one of them changes in a step on
+    /// top of its weight and the pull, at most, N s; and where the middle of both ends, m.
+    /// </summary>
+    internal static (float Lost, float Off) Kept(float load, float yaw, float higher, On on, Random dice)
+    {
+        const float dt = 0.01f;
+        Thing a = Thing.Truck(0f, on), b = Thing.Trailer(load);
+        a.Begin(new Point3(0f, 20f, 0f), 0f, 0.15f);
+        b.Begin(new Point3(0f, 20f + higher, 20f), yaw * MathF.PI / 180f);
+        a.Shake(dice, 0.05f);
+        b.Shake(dice, 0.05f);
+        for (int i = 0; i < 50; i++) { a.Step(dt); b.Step(dt); }
+        var winch = new CableBetween(VehicleTests.Heavy.Winch.Motor);
+        Point3 Middle() => (a.Whole * a.Mass + b.Whole * b.Mass) * (1f / (a.Mass + b.Mass));
+        Point3 from = Middle(), weight = new Point3(0f, -G * dt, 0f);
+        float falls = -G * 50 * dt, drop = 0f, lost = 0f;
+        for (int i = 0; i < 300; i++)
+        {
+            Point3 way = b.At(b.Hook) - a.At(a.Hook);
+            float far = Size(way);
+            way *= 1f / far;
+            if (i == 0) winch.Hook(far);
+            winch.Step(far, Point3.Dot(b.SpeedAt(b.Hook) - a.SpeedAt(a.Hook), way), 1f, a.Gives(way) + b.Gives(way), dt);
+            Point3 pull = way * winch.Model.Tension, first = a.Momentum(dt), second = b.Momentum(dt);
+            a.Pull(pull);
+            b.Pull(pull * -1f);
+            a.Step(dt);
+            b.Step(dt);
+            lost = MathF.Max(lost, MathF.Max(Size(a.Momentum(dt) - first - weight * a.Mass - pull * dt), Size(b.Momentum(dt) - second - weight * b.Mass + pull * dt)));
+            falls -= G * dt;
+            drop += falls * dt;
+        }
+        return (lost, Size(Middle() - from - new Point3(0f, drop, 0f)));
+    }
+
     public static void Table()
     {
         Console.WriteLine("how hard to turn, t m2: nod, to the side, lean, as Unity works it out | with the wheels where they are | Unity's middle lower by, m | the middle of all ahead of it, m");
@@ -376,6 +436,15 @@ internal static class GivingBodyTests
                     (least, most) = (MathF.Min(least, before), MathF.Max(most, before));
                 }
             check($"giving tyres: truck and trailer fall as if there were no cable between them, in all directions, {name}", off < 0.002f && least > 0.002f && deaf > 0.002f, $"at most {off * 1000f:0.00} mm off after 3 s ({at}), limit 2 as in the game; with one middle for two weights {least * 1000f:0} to {most * 1000f:0}, if the wheels did not hear that it turns up to {deaf * 1000f:0}; without a cable {alone * 1000f:0.00}");
+
+            var drops = new Random(3);
+            (float lost, float far) = (0f, 0f);
+            for (int n = 0; n < 40; n++)
+            {
+                var k = Kept(n % 2 * 4536f, n / 2 % 2 == 0 ? 250f : 180f, n / 4 % 2 == 0 ? 12f : -12f, on, drops);
+                (lost, far) = (MathF.Max(lost, k.Lost), MathF.Max(far, k.Off));
+            }
+            check($"giving tyres: no step takes or gives momentum on top of weight and cable, also where wheels come to their stops one before the other, {name}", lost < 1f && far < 0.002f, $"40 falls from uneven springs, at most {lost:0.00} N s in a step; the middle at most {far * 1000f:0.00} mm off");
 
             // Without a cable, but with much more going on: the springs let go from 15 cm and it turns with 1 rad/s in all directions. What is left is the length of the step.
             bool good = true;

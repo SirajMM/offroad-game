@@ -67,7 +67,16 @@ The assumption holds, and 13 of 14 cases are within the limit on wheels that mov
 | Rocker of the trailer in the middle | 0.26 | 0.26 |
 
 So it is none of these. The twist would also show 12 m lower, and there the game gives 0.03. Unity's limit on turning, 50 rad/s, is far away: nothing turns faster than 0.4. The truck hardly turns in this case, 0.03 rad/s, and does not lean; the trailer turns with about 0.17 nodding and 0.17 to 0.2 to the side. But 12 m lower
-it does the same with its nose the other way. Since then the part says for a case over the limit where the middle goes, how much the cable has pulled by then, how both turn, and whether anything was touched.
+it does the same with its nose the other way.
+
+On `aa44850`, with the [pulls](2027-01-02-computer-giving-pulls.md) put right as well, the case is 3.11 and 1.52 mm off and all others at most 0.32. The line of it, 4.6 t:
+
+- **The error goes straight up and grows evenly,** 1.0 mm in a second, from the first quarter of a second on and also while the cable is loose. So it is a speed gained once, about 11 N s, and no force that goes on. Nothing was touched, no wheel felt ground.
+- **The slice follows the game closely:** the cable has pulled 639 N s after a quarter of a second, in the game 644; 712 and 717 after 1.75 s, 922 and 931 at the end. The trailer turns the same to 0.005 rad/s. Only the truck leans the other way, 0.003 rad/s in the slice and -0.004 in the game, and the slice ends 0.15 mm off.
+- **It is not a wheel at its stop, as far as the slice can say.** The front wheels of the truck do come to their lower stop in the first pull, the right one a step before the left. But body and wheels together keep their momentum there: 40 falls from uneven springs on each kind of axle, at most 0.28 N s off in any step, which is rounding (`GivingBodyTests`).
+- Nor is it the order in which the game moves the middle and pushes, nor the 0.05 mm below which the middle is left where it is: with both as in the game the slice gives 0.15 mm.
+
+**What is left is between our code in the game and Unity.** The part now counts the momentum of truck and trailer in each step (`FallTrace`) and says in which step something came on top, what the wheels did, and whether Unity moved the body by what it was given. Not run yet.
 
 | Scripted drive, 40 s | `399212a` | `3ad2476` | Way | End now |
 |---|---|---|---|---|

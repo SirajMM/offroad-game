@@ -136,7 +136,16 @@ namespace Offroad
                 Physics.SyncTransforms();
                 // First the springs let go and the wheels come to hang, which shakes the cable and is not what is asked here.
                 const int Lets = 50;
-                yield return Drive(0f, Lets * 0.01f);
+                FallTrace truckFalls = null, trailerFalls = null;
+                for (int i = 0; i < Lets; i++)
+                {
+                    yield return Drive(0f, 0.01f);
+                    // From the first step on they have their wheels.
+                    if (i == 0) (truckFalls, trailerFalls) = (new FallTrace(_truck, _truck.Weight), new FallTrace(Trailer, Trailer.Weight));
+                    truckFalls.Step(Vector3.zero);
+                    trailerFalls.Step(Vector3.zero);
+                }
+                string stood = $" when hooked the truck {truckFalls.Stands()}; the trailer {trailerFalls.Stands()};";
                 bool hooked = !pulls || Hook();
                 Vector3 middle = MiddleWithWheels(), falls = Physics.gravity * (Lets * Time.fixedDeltaTime), part = Vector3.zero;
                 float steep = 0f, pulled = 0f;
@@ -151,15 +160,19 @@ namespace Offroad
                     part += falls * Time.fixedDeltaTime;
                     if (_winch.Tension > 0f) steep = Mathf.Max(steep, Mathf.Abs(Vector3.Dot(_winch.Pull, _body.rotation * Vector3.up)) / 1000f);
                     pulled += _winch.Tension * Time.fixedDeltaTime;
+                    truckFalls.Step(_winch.Pull);
+                    trailerFalls.Step(-_winch.Pull);
                     foreach (Wheel w in _truck.Wheels) ground |= w.Grounded;
                     foreach (Wheel w in Trailer.Wheels) ground |= w.Grounded;
                     if (i % 25 != 24) continue;
                     Vector3 off = (MiddleWithWheels() - middle - part) * 1000f, a = Quaternion.Inverse(_body.rotation) * _body.angularVelocity, b = Quaternion.Inverse(Trailer.Body.rotation) * Trailer.Body.angularVelocity;
-                    way += $" {(i + 1) * 0.01f:0.00} s {off.x:0.00} {off.y:0.00} {off.z:0.00} mm, pulled {pulled:0} N s, truck turns {a.x:0.000} {a.y:0.000} {a.z:0.000}, trailer {b.x:0.000} {b.y:0.000} {b.z:0.000};";
+                    way += $" {(i + 1) * 0.01f:0.00} s {off.x:0.00} {off.y:0.00} {off.z:0.00} mm, pulled {pulled:0} N s, truck turns {a.x:0.000} {a.y:0.000} {a.z:0.000}, trailer {b.x:0.000} {b.y:0.000} {b.z:0.000}, up gained out of nothing: truck {truckFalls.Left.y:0.0} N s, of it by Unity itself {truckFalls.Unity.y:0.0}, trailer {trailerFalls.Left.y:0.0} and {trailerFalls.Unity.y:0.0};";
                 }
                 float drift = Vector3.Distance(MiddleWithWheels(), middle + part);
-                if (drift >= 0.002f) way = $", on its way there:{way} the truck touched {truckTouches.What}, the trailer {trailerTouches.What}, a wheel felt ground: {ground}";
+                if (drift >= 0.002f) way = $", on its way there:{stood}{way} truck, {truckFalls.Told()}; trailer, {trailerFalls.Told()}; the truck touched {truckTouches.What}, the trailer {trailerTouches.What}, a wheel felt ground: {ground}";
                 else way = "";
+                truckFalls.End();
+                trailerFalls.End();
                 Object.Destroy(truckTouches);
                 Object.Destroy(trailerTouches);
                 good &= hooked && drift < 0.002f && _flutter < 1500f && (_most > 10000f || !pulls);
