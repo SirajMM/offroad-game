@@ -4,6 +4,8 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **New ground and truck, on trial: a better picture of the logging route.** Spruces have boughs of many small twigs, dark inside and light at the tips. Steep banks are no longer smeared into streaks. The mirrors of the cab show land and trees
+  behind the truck, as an outline, where they showed empty sky. Same triangles and draw calls; phone not measured. [What changed and what did not get better](docs/results/2027-01-01-logging-route-picture.md).
 - **A drive recorded on a phone is held against the limits by a script:** frame rate, graphics chip, main thread, physics step, worst frame, memory and its growth, heat, and the last five minutes against the first. Each is kept, broken or not
   measured ([how](docs/testing.md#the-session-for-picture-and-heat)). Tried on two drives of 30 December; the drive of 20 minutes without a cable has not been done yet.
 - **Fixed, on trial: tyres that give way are no longer thrown out of deep mud,** and no longer pushed aside by the drop beside a rock. A rear wheel was pressed with up to 209 kN for a few steps, where its share is 20. Today's wheels are the same to the bit; for them [it is a question](docs/plans/open-decisions.md#59-out-of-deep-mud-with-todays-wheels).
