@@ -60,9 +60,7 @@ In the editor, by the coordinator of the work. `aa44850` has the pulls and the t
 | Part | On | Result |
 |---|---|---|
 | `giving-trailer`, `giving-winch`, `giving-winch-path`; on today's tyres `winch`, `recover-trailer` | `864bb9a` | passed |
-| `giving-recover-trailer` | `aa44850`, `7f706c2` | fails in two lines: [one case of the free fall](2027-01-02-computer-giving-body.md#run-in-the-game) and the full trailer on 20 degrees |
-| `axles-recover-trailer` | `864bb9a`, `7f706c2` | fails in the 20 degrees only; every free fall is within the limit |
-| `pair-recover-trailer` | `864bb9a` | fails in the same two lines as the wheels alone |
+| `giving-`, `axles-`, `pair-recover-trailer` | `d647f23` | fail in the full trailer on 20 degrees only: 2.3, 2.3 and 2.2 cm in 4 s, limit 2. The free fall is right, [the check was not](2027-01-02-computer-giving-body.md#what-it-was) |
 
 The full trailer on 20 degrees, wheels that move alone, cm in 4 s:
 

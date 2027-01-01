@@ -56,7 +56,7 @@ In the editor, on `3ad2476`, with this cure and not [the next](2027-01-02-comput
 | **12 m higher, 70 degrees** | 25.35 | **3.71** | **6.20** | **3.60** | 1.46 | **4.17** | **3.36** |
 | 12 m lower, 70 degrees | 12.81 | 0.03 | 0.04 | 0.04 | 0.15 | 0.14 | 0.15 |
 
-The assumption holds, and 13 of 14 cases are within the limit on wheels that move alone, 12 of 14 on solid axles and with the rear pair. **One case is not explained.** Without Unity it gives at most 0.5 mm. What was tried there, in the slice, each alone:
+The assumption holds, and 13 of 14 cases are within the limit on wheels that move alone, 12 of 14 on solid axles and with the rear pair. **One case was not right,** and the search for it took several runs; [what it was](#what-it-was) comes below. Without Unity it gives at most 0.5 mm. What was tried there, in the slice, each alone:
 
 | Tried | 4.6 t, 12 m higher and 70 degrees | 9.1 t |
 |---|---|---|
@@ -71,14 +71,14 @@ it does the same with its nose the other way.
 
 On `aa44850`, with the [pulls](2027-01-02-computer-giving-pulls.md) put right as well, the case is 3.11 and 1.52 mm off and all others at most 0.32. The line of it, 4.6 t:
 
-- **The error goes straight up and grows evenly,** 1.0 mm in a second, from the first quarter of a second on and also while the cable is loose. So it is a speed it has, about 15 N s, and no force that goes on. Nothing was touched, no wheel felt ground.
+- **The error goes straight up and grows evenly,** 1.0 mm in a second, from the first quarter of a second on and also while the cable is loose. So it is a speed it has, and no force that goes on. Nothing was touched, no wheel felt ground.
 - **The slice follows the game closely:** the cable has pulled 639 N s after a quarter of a second, in the game 644; 712 and 717 after 1.75 s, 922 and 931 at the end. The trailer turns the same to 0.005 rad/s. Only the truck leans the other way, 0.003 rad/s in the slice and -0.004 in the game, and the slice ends 0.15 mm off.
 - **It is not a wheel at its stop, as far as the slice can say.** The front wheels of the truck do come to their lower stop at the end of the first pull; that jolts its nose and is most likely what makes the pull go up and down by 144 N. But body and wheels together keep their momentum there: 40 falls from uneven springs on each kind of axle, at most 0.28 N s off in any step, which is rounding (`GivingBodyTests`).
 - Nor is it the order in which the game moves the middle and pushes, nor the 0.05 mm below which the middle is left where it is: with both as in the game the slice gives 0.15 mm.
 
 **What is left is between our code in the game and Unity.** The part now counts the momentum of truck and trailer in each step (`FallTrace`) and says in which step something came on top, what the wheels did, and whether Unity moved the body by what it was given.
 
-**What its first run says, on `7f706c2`:** the same 3.11 mm, and **nothing came on top while the cable pulled.** In no step truck or trailer got more than 1 N s out of nothing; over all 3 s it is -4.7 N s for the truck and 3.7 for the trailer, and Unity moved both by what it was given to 0.6 N s. So the 15 N s were there
+**What its first run says, on `7f706c2`:** the same 3.11 mm, and **nothing came on top while the cable pulled.** In no step truck or trailer got more than 1 N s out of nothing; over all 3 s it is -4.7 N s for the truck and 3.7 for the trailer, and Unity moved both by what it was given to 0.6 N s. So the speed was there
 before the cable was. The error is not in the winch, nor in what the pull does to body and wheels.
 
 | 12 m higher, 70 degrees, mm | `3ad2476` | `aa44850` | `864bb9a` | `7f706c2` |
@@ -87,8 +87,23 @@ before the cable was. The error is not in the winch, nor in what the pull does t
 | Solid axles | 6.20, 4.17 | | 0.33, 1.37 | 0.33, 1.37 |
 | Rear pair | 3.60, 3.36 | | 4.76, 2.12 | |
 
-**What is left is how the check begins, and that it still has to show in the game.** It lifts the truck off the ground and sets Unity's body to rest, but not the truck's wheels, which have a speed of their own. If they still move at that moment, body and wheels begin with that momentum, and the check counted as if they began with none.
-15 N s are 6 mm/s on each of six wheels. The lean says the same: in the air nothing turns truck and wheels together, so the 3.2 mrad/s it has when the cable comes can only be from wheels that went up on one side and down on the other when it was lifted.
+### What it was
+
+**It was the check, and the truck had been hit.** The trailer of the case before came down from its fall on the truck while that one settled for the next case. The check then lifted the truck and set Unity's body to rest, but not the truck's wheels, which have a speed of their own. So body and wheels began with that momentum, and the check counted
+as if they began with none.
+
+Run on `d647f23`, where the check counts with what the wheels have when the truck is lifted. Only the two cases 12 m higher and 70 degrees, on each kind of axle, were hit, and only there the wheels had any:
+
+| 12 m higher, 70 degrees | The wheels had | Counted from rest | **Counted with it** |
+|---|---|---|---|
+| Wheels alone, 4.6 t | 17.1 N s | 3.10 mm | **0.16 mm** |
+| 9.1 t | 10.5 | 1.52 | **0.08** |
+| Solid axles, 4.6 t | -2.4 | 0.33 | **0.24** |
+| 9.1 t | 9.1 | 1.37 | **0.12** |
+| Rear pair, 4.6 t | 26.4 | 4.77 | **0.15** |
+| 9.1 t | -15.9 | 2.11 | **0.15** |
+
+In the other 36 cases nothing touched the truck, its wheels had 0.0 N s, and the middle is at most 0.38 mm off. **The free fall is right in all 42 cases, limit 2 mm.**
 
 Without Unity, the truck lifted while its wheels go up and down with up to 20 mm/s, 12 m higher and 70 degrees, the larger of both loads, mm:
 
@@ -99,10 +114,7 @@ Without Unity, the truck lifted while its wheels go up and down with up to 20 mm
 | The same count, but wheels do not hear that the truck turns (D62 put back) | 151.8 | 153.6 | 151.2 |
 | The same count, but one middle for two weights (put back) | 17.0 | 17.4 | 17.6 |
 
-So the count does not hide a real loss. The check in the game now counts like that, from the moment the truck is lifted, so that anything gained or lost in the half second before the cable comes is an error too. The limit is the same 2 mm. It prints for all 14 cases what the old count gives, what the wheels had when the truck was lifted, what
-both have when the cable comes, and how the truck moved and what it touched before. **Not run yet.** If the wheels had about 15 N s in this case and about none in the others, it was this; if not, it was not.
-
-**Not known: why the truck still moves after 3 s on the ground, and why before this case only.** The trailer of the case before comes down from its fall in these seconds and may touch it; that is a guess, which the print will settle. It is not the nodding of [question 114](../plans/open-decisions.md), which is the trailer's.
+So the count does not hide a real loss. It begins when the truck is lifted, so that anything gained or lost in the half second before the cable comes is an error too. The trailer still falls on the truck before those two cases: that is the only time the count has something to do in the game.
 
 | Scripted drive, 40 s | `399212a` | `3ad2476` | Way | End now |
 |---|---|---|---|---|
@@ -121,6 +133,6 @@ The full trailer on 20 degrees still fails: 3.1 cm in the last 4 s, limit 2, the
 
 ## What to look at in the game
 
-- That Unity keeps the speed of the middle when the middle is moved is set by the code itself. That it takes the turning values as given is taken from its documentation from memory, not tried. Both show in `giving-recover-trailer`, and 12 to 13 of 14 cases of it fit.
+- That Unity keeps the speed of the middle when the middle is moved is set by the code itself. That it takes the turning values as given is taken from its documentation from memory, not tried. Both show in `giving-recover-trailer`, and all 14 cases of it fit, on each kind of axle.
 - The check itself measures the middle anew: the body and each wheel where they are. Before, it took the wheels across the springs as if they were in the middle of the body, as Unity did. The limit is the same.
 - Each drive on these tyres changes again. Today's tyres do not pass through this.
