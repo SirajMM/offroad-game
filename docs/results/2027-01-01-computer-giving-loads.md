@@ -104,7 +104,7 @@ Short parts in the editor, on the code of this change. **Today's tyres, all pass
 |---|---|---|
 | `giving-recover-trailer` | the middle in free fall; the full trailer let go on 20 degrees | both above |
 | `giving-jockey-wheel` | the cable pulls 4.37 kN more in mud, worked out 2.46, limit 25 % | The check counts at most 0.6 for the friction of the small wheel. On these tyres Unity gets that divided by 1.53 and the body makes up for it, so the whole 0.92 counts. Worked out with that it is 3.9 kN, 13 % off. Read in the code, the check was not changed |
-| `giving-save-recover` | four files of earlier games, saved on today's tyres at a tree, opened on these: the truck moves by 30 mm, limit 10 | Not looked into. A file from other tyres does not fit these to the millimetre |
+| `giving-save-recover` | four files of earlier games, saved on today's tyres at a tree, opened on these: the truck moves by 30 mm, limit 10 | Looked into the same night: no fault of loading. The files were saved on tyres that do not give way. On these the truck comes to rest 21 mm lower and 21 mm further along the slope (height 0.572 instead of 0.593), at once when the file is opened, the same in all four. Files saved on these tyres open at the same place, in the same part, to 0.03 mm for the player's truck. That the flattened tyres make the whole difference is concluded from that, not measured alone. The limit stays, so the part fails until somebody decides what a file from other tyres may do |
 
 `giving-drive` and the drives in mud were not run.
 
