@@ -702,3 +702,15 @@ It reads `Land` and the trees that are drawn, writes nothing of the simulation, 
 **The cable by its evened-out pull** (`CableReading`), not by single steps: those jump between nothing and twice the pull, and a voice that followed them would rattle. Nothing in `WinchModel` was changed for it.
 
 **An option of its own, `SoundHaul`,** not part of "Echo": whoever listens has to be able to judge the one without the other. It is not yet in the line that switches all new looks on, because nobody has listened.
+
+## 66. Setting the truck down learns from its last steps
+
+**1 January 2027,** on trial, only for tyres that give way. [Figures](results/2027-01-01-computer-quick-rest.md).
+
+| | Steps that learn, wheels rough at first | Small steps, as before | Spread over several pictures |
+|---|---|---|---|
+| Rear pair, average, in the editor | 12 ms | 76 ms | As before, but shared out |
+| Where it stands | Within the same limits, mostly the same place | | The same |
+| The truck meanwhile | Nothing to do | Nothing to do | Must not fall, be driven or be saved half set down |
+
+**Chosen: the first.** It is a calculation that ends within one call, so nothing else has to know of it. The last step is always exact, to the limits of before, and a place is refused only when the small steps find no balance there either. Today's wheels keep their small steps, because their places must not change by a bit.

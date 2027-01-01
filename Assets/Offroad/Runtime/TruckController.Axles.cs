@@ -60,6 +60,7 @@ namespace Offroad
             _underAxle = new[] { _under, new WheelGround() };
             _first = new Vector3[_wheels.Length];
             _second = new Vector3[_wheels.Length];
+            _yields = new AxleRest.Answers[_beams.Length];
             if (_paired) _pair = AxlePair.First(System.Array.ConvertAll(axles, a => new AxleSpec { Steer = a.steer }));
         }
 
@@ -231,11 +232,11 @@ namespace Offroad
                     if (Partner(a) != null) moved = Mathf.Max(moved, Mathf.Abs(_beams[a].Compression - at) + HalfTrack(a) * Mathf.Abs(_beams[a].Lean - lean));
                 }
                 turns++;
-                if (moved < 1e-5f) break; // two that share their springs move each other: in turns, until neither does
+                if (moved < 2e-5f * _near) break; // two that share their springs move each other: in turns, until neither does
             }
             // What is left would swing out in the first steps. Not known to happen; if it does, it shall be read somewhere.
-            Settled = (Mathf.Max(Settled.Turns, turns), Mathf.Max(Settled.Moved, moved));
-            if (moved > 0.001f) Debug.LogWarning($"Rear axles: still {moved * 1000f:0.0} mm from standing still after {MostTurns} turns.");
+            if (_near <= Exactly) Settled = (Mathf.Max(Settled.Turns, turns), Mathf.Max(Settled.Moved, moved)); // on the way to its place the truck does not stand yet
+            if (_near <= Exactly && moved > 0.001f) Debug.LogWarning($"Rear axles: still {moved * 1000f:0.0} mm from standing still after {MostTurns} turns.");
             PressSprings(sprungMass);
         }
 
@@ -288,9 +289,12 @@ namespace Offroad
                 last = new Answer { Known = true, Compression = compression, Lean = lean, SinkLeft = _wheels[l].Sink, SinkRight = _wheels[l + 1].Sink, Up = up, Turn = turn };
                 return (up, turn);
             }
-            (float at, float leans) = AxleRest.Find(suspension, sprungMass, half, most, weight, Feel, other == null ? ((float, float)?)null : (other.Compression, other.Lean), (beam.Compression, beam.Lean));
+            (float, float)? partner = other == null ? ((float, float)?)null : (other.Compression, other.Lean);
+            (float Compression, float Lean) at = (beam.Compression, beam.Lean);
+            if (!_settling || !AxleRest.Near(suspension, sprungMass, half, most, weight, Feel, partner, _near, ref at, ref _yields[axle]))
+                at = AxleRest.Find(suspension, sprungMass, half, most, weight, Feel, partner, at, _near);
             (float along, float turns) = BodyOver(axle);
-            beam.Place(at, leans, along, turns);
+            beam.Place(at.Compression, at.Lean, along, turns);
         }
     }
 }

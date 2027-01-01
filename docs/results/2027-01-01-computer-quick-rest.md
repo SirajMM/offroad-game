@@ -1,0 +1,97 @@
+# Setting the truck down in fewer tries
+
+1 January 2027, on a computer, in the editor without a window, beside other work. **Not measured on a phone.** Only tyres that give way, on trial; today's wheels are set down as before. [D54](../technical-debt.md).
+
+## Where the time went
+
+60 places on logs, rocks and bumps, turned any way, 2.9 t of logs, on `fc6dd4e`. Average / most:
+
+| | Tyres that give way | Solid axles | Rear pair |
+|---|---|---|---|
+| Time | 18 / 90 ms | 48 / 178 ms | 76 / 444 ms |
+| Of it, finding what each wheel touches | 16.4 / 80 | 43.8 / 162 | 70.0 / 421 |
+| Tries of the body | 18 / 123 | 16 / 81 | 14 / 48 |
+| A wheel felt the ground | 557 / 2,137 times | 1,537 / 6,580 | 2,349 / 8,664 |
+| Turns between the two axles of the pair | - | - | 45 / 164 |
+
+- **Nine tenths is the ground.** Looking which things are near takes 0.3 ms, pressing into soil nothing that could be seen: the sinking is found once in a try. The springs and axles themselves are the small rest.
+- **Most tries are spent on the last millimetres.** At the slow places each step left the same share over, 80 to 95 %. At the worst one for the pair the truck was within 0.05 g after 9 tries and needed 39 more.
+- **Each try found every wheel to half a newton,** also while the body still hung 10 cm too high. For a solid axle the height was searched anew for each lean.
+- **Many rays went beside the thing they were meant for:** 3 of 10 with tyres that give way, a little more than half with the axles.
+
+## What was changed
+
+1. **The body learns from its last three steps** (`Closing`, Anderson's way, a secant in three directions). When a step makes it worse, or other wheels touch the ground than before, or none does, it forgets them and goes on from the plain step.
+2. **Wheels are found roughly while the body is far off:** to a hundredth of what the body has left over, at most 200 N. Where the truck ends up they are found to half a newton, as before.
+3. **Height and lean of an axle at once** (`AxleRest.Near`), from where it was. Near a stop, or when it does not get there in eight tries, the whole search of before does it.
+4. **It stops after 20 tries without a better one** and takes the best. There the ground has an edge just under a tyre, and before all 150 tries went round and round. **When the best is still above 0.05 g, the small steps of before begin anew:** only they may refuse a place.
+5. **No ray for a thing that lies beside the point.** This one holds in every step while driving too, and changes no bit.
+
+The limits are the same: 0.003 g left over, refused above 0.05 g, half a newton, a hundredth of a millimetre between the axles of the pair.
+
+## What came of it
+
+`rear-pair-quick`, both ways in turn at each place in the same run. "Before" has the fifth change already, so it is quicker than in the table above.
+
+Commit 428dd7a, average / most:
+
+| | Time before | Time now | Tries before | Tries now | A wheel felt the ground before | Now |
+|---|---|---|---|---|---|---|
+| Tyres that give way, 2.9 t of logs | 16.3 / 80 ms | **7.5 / 20** | 17.8 / 123 | 11.4 / 26 | 557 / 2,137 | 265 / 631 |
+| Solid axles, the same | 35.8 / 164 | **8.3 / 23** | 15.7 / 81 | 11.3 / 25 | 1,445 / 6,498 | 330 / 646 |
+| Rear pair, the same | 55.7 / 261 | **10.9 / 27** | 14.0 / 48 | 10.9 / 17 | 2,239 / 8,664 | 451 / 992 |
+| Tyres that give way, mud setup, empty | 18.8 / 106 | **7.0 / 14** | 24.9 / 150 | 11.5 / 25 | 633 / 3,085 | 243 / 475 |
+| Solid axles, the same | 39.9 / 204 | **8.1 / 18** | 20.9 / 150 | 11.6 / 24 | 1,609 / 8,240 | 319 / 784 |
+| Rear pair, the same | 65.3 / 257 | **11.6 / 29** | 18.6 / 56 | 11.9 / 25 | 2,639 / 9,200 | 479 / 1,234 |
+
+- **Against the start, fc6dd4e, same places, rear pair: 76 to about 12 ms on average, 444 to about 30 at most.** None refused.
+- **Goal, one picture at 60 a second, 16.7 ms:** reached on average, in the editor. Not at the worst places, where it is about two: the longest seen is 36 ms, the rear pair with the mud setup within `rear-pair`. On a phone: not measured, and a phone is slower.
+- **On the four routes,** `moving-save`, 198 saves set down both ways: at most 25 tries, at most 0.54 mm apart, none refused.
+- **More places:** 300 for each of the six, before the repair below: at most 53 ms, which was with solid axles; rear pair with the mud setup 65.8 to 13.6 ms on average and 447 to 52 at most. Of 1,800 places one was refused, before 13.
+
+## A fault on the way, found and repaired
+
+The first version passed at all the rough places and still refused one of 45 saves of the rear pair on deep sand, in `moving-save`. The small steps set all of them down. All wheels hung in the air at first; from two steps that changed nothing it learned a slope that was none, went far too low, and gave up after 20 tries without the front axle on the ground. Forgetting
+at each change of the wheels that touch cured it, 9.8 tries on that sand instead of 23.8, and made the other places quicker too. `moving-save` now sets each save down both ways and compares.
+
+## Is it the same place?
+
+**These two comparisons were made before that repair,** with the rules otherwise as they are. Against a search to a fifteenth of the limit, at the same 60 places with logs, height and lean (at 2.5 m), middle and most:
+
+| | Before | Now |
+|---|---|---|
+| Tyres that give way | 0.26 / 1.9 mm | 0.18 / 2.2 |
+| Solid axles | 0.25 / 0.9 | 0.15 / 1.2 |
+| Rear pair | 0.26 / 0.8 | 0.17 / 1.4 |
+
+There it stands as exactly as before. With the mud setup, empty, the middle is the same, 0.15 to 0.3 mm, but single places are further off both ways: before up to 12.7 mm, now up to 6.3.
+
+**Along the ground** it may stand elsewhere than before, middle 0.15 to 0.3 mm, most 3 to 9 at these 60 places: nothing pulls it to one place there, and where it stops depends on the way.
+
+**Not every place is the same one.** At the 300 places of each of the six, old way against new: height and lean in the middle 0.3 to 0.4 mm apart, 19 of 20 within 1.5, single ones up to 44; along the ground 19 of 20 within about 4, single ones up to 51. On some rocks there is more than one place to stand, and both are in balance within the same limit.
+In the second after it moves as far as before.
+
+With the repair, at the 60 places of the table, old way against new, all directions together: middle 0.25 to 0.33 mm, sixth last 0.7 to 1.6, most 2.8 to 21.
+
+## Same bits
+
+Scripted drives, unchanged: today's wheels `d65aef70`, tyres that give way `1794d1e9`, solid axles `6bd57497`, rear pair `48bc89aa`. None of them sets the truck down with `SetDown`. **What does change,** mostly by less than a millimetre, at single rough places by up to 2 cm in the tests above and 5 cm among 1,800 places before the repair, is where `SetDown` leaves a truck on tyres that give way.
+
+## Tried and left out
+
+| | Why not |
+|---|---|
+| Begin lower by what the weight presses the springs in | A fifth quicker on average, but 1 mm aside in the middle, and more places with an edge |
+| Share out the sideways forces twice in each try | One or two tries fewer, each dearer |
+| Keep what was learned although a step made it worse | Runs away: up to 5 of 60 places refused |
+| Smaller steps after each worse one, as before | More tries, up to 150 |
+| Spread over several pictures | Not needed for the average, and a truck that is half set down would have to be kept from falling, driving and being saved |
+
+## What is left
+
+- The worst places: an edge under a tyre, where the force jumps and the whole search is asked several times.
+- RECOVER with the button does not look for balance at all: it drops the truck from 1.5 m (`TruckController.Recover`, from the code). A new start does not either, and a change of tyres finds the wheels once, for the place where the body is. With tyres that give way the search is used when a saved game no longer fits the ground, at up to 13 places in a row until one will do. The stuck truck uses it too, but stays on today's wheels.
+
+## What ran
+
+On 428dd7a in the editor: `vehicle`, `giving-vehicle`, `axles-vehicle`, `pair-vehicle`, `moving-save`, `rear-pair-quick`, `tyres-bend`, `save-changed` passed, and the tests without Unity. `rear-pair-down` alone fails its limit of 5 cm with 51.5 mm, as before this change (51.5 and 51.8). The whole `rear-pair` passed: there the same places with logs took the rear pair 11.5 ms on average and 29.5 at most, tyres that give way 7.2 and 14, solid axles 9.6 and 20. Not run: the other `save-` parts, the stuck truck, a phone.

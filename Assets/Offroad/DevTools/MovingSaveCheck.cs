@@ -51,8 +51,8 @@ namespace Offroad
                     string stands = truck.Hold(Vector3.zero, Vector3.zero, last.Stretch, last.Load, body.mass, StartStill);
                     check.Report($"{route.Name}, {name}: saved while it stands, it stands as it did", stopped && stands == null, stands ?? "");
 
-                    int anew = 0, away = 0;
-                    float most = 0f, turned = 0f, hardest = 0f;
+                    int anew = 0, away = 0, tries = 0, worse = 0;
+                    float apart = 0f, most = 0f, turned = 0f, hardest = 0f;
                     string why = "";
                     foreach (MadeSave s in saves)
                     {
@@ -62,7 +62,20 @@ namespace Offroad
                         anew++;
                         int g = problem.IndexOf(" g", StringComparison.Ordinal);
                         if (problem.StartsWith("it would start with ") && g > 0) hardest = Mathf.Max(hardest, float.Parse(problem.Substring(20, g - 20), System.Globalization.CultureInfo.InvariantCulture));
+                        Vector3 slowly = default;
+                        string before = null;
+                        if (way > 0)
+                        {
+                            truck.SettlesAsBefore = true;
+                            before = truck.SetDown(s.At, s.Turn);
+                            slowly = body.position;
+                            truck.SettlesAsBefore = false;
+                            truck.Restore(s.At, s.Turn, s.Sink);
+                        }
                         problem = truck.SetDown(s.At, s.Turn);
+                        tries = Mathf.Max(tries, truck.Tries);
+                        if (way > 0 && problem != null && before == null) worse++;
+                        if (way > 0 && problem == null && before == null) apart = Mathf.Max(apart, (body.position - slowly).magnitude);
                         if (problem != null) { away++; why = problem; continue; }
                         most = Mathf.Max(most, (body.position - s.At).magnitude);
                         turned = Mathf.Max(turned, Quaternion.Angle(body.rotation, s.Turn));
@@ -70,6 +83,9 @@ namespace Offroad
                     // A car's length is where a player would see it: GameSave then tries 4 m further.
                     check.Report($"{route.Name}, {name}: saved while it drives, it is found close to where it was", saves.Count > 5 && away == 0 && most < 0.5f,
                         $"{saves.Count} saves, {anew} set down anew, unrest at most {hardest:0.00} g, moved at most {most * 100f:0.0} cm and {turned:0.0} degrees; {away} could not stand there{(why != "" ? ", " + why : "")}");
+                    // Both limits are judgement: 25 tries and 0.44 mm were seen.
+                    if (way > 0) check.Report($"{route.Name}, {name}: it is set down in few tries, where small steps set it down", anew > 0 && worse == 0 && tries <= 40 && apart < 0.005f,
+                        $"at most {tries} tries, {apart * 1000f:0.00} mm apart, {worse} refused only now");
                 }
             }
             truck.PairedAxles = truck.SolidAxles = truck.GivingTyres = false;

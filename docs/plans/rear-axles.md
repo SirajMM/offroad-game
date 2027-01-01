@@ -135,20 +135,21 @@ figures since](tyre-contact.md#hits-that-no-ground-gave), [D55](../technical-deb
 
 ### Setting it down
 
-RECOVER, the start, and a change of the tyres look for the place where everything is in balance. Each try asks both axles of the pair in turns until neither moves the other by a hundredth of a millimetre: at 60 places on logs, rocks and bumps at most 10 of the 20 turns that are
-allowed. If 20 were not enough, the rest would swing out in the first steps; more than 1 mm is written to the log since, and has not happened.
+A saved game that no longer fits the ground is set down where everything is in balance. (RECOVER, a new start and a change of the tyres do not look for it, as was written here.) Each try asks both axles of the pair in turns until neither moves the other by a hundredth of a millimetre: at 60 places on logs, rocks and bumps at most 10 of the 20 turns that are
+allowed, and 3 where the truck ends up since it begins there from a place found roughly. If 20 were not enough, the rest would swing out in the first steps; more than 1 mm where the truck ends up is written to the log, and has not happened.
 
 | In the editor | Today | Tyres that give way | Alone | As a pair |
 |---|---|---|---|---|
 | Time on average / at most, until 31 December | 1.5 / 8 ms | 63 / 410 ms | 217 / 1,347 ms | **437 / 2,694 ms** |
 | Since then, commit 632ee74 | 1.3 / 6 ms | 22 / 99 ms | 72 / 408 ms | **110 / 585 ms** |
 | Since 1 January 2027, commit a5f64f3 | 1.3 / 6 ms | 17 / 76 ms | 51 / 277 ms | **72 / 401 ms** |
+| Since 1 January 2027, [fewer tries](../results/2027-01-01-computer-quick-rest.md) | 1.3 / 6 ms | 7 / 14 ms | 10 / 20 ms | **12 / 30 ms** |
 | Places refused, of 60 | 3 | 1, since then 0 | 0 | 0 |
 | Moved in the second after, at most | 12 cm | 7 cm | 8 cm | 5 cm |
 
 It was made cheaper by beginning each search for rest where the last one ended, instead of over the whole travel of the spring: the body moves by millimetres between two tries. Any place to begin leads to the same rest, within a tenth of a millimetre (tested without Unity: the
 ground is asked 70 times instead of 406). The figures are from the whole part `rear-pair`. `rear-pair-down` alone begins
-in another state of the truck and fails its limit of 5 cm in the second after: 5.15 cm, and 5.18 on `main` before this change. The limit stays; what differs is not known. The longest is still a stop one sees: [D54](../technical-debt.md).
+in another state of the truck and fails its limit of 5 cm in the second after: 5.15 cm, and 5.18 on `main` before this change. The limit stays; what differs is not known. The longest is still about two pictures: [D54](../technical-debt.md).
 
 ### A second truck
 

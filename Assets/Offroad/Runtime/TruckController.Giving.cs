@@ -262,7 +262,7 @@ namespace Offroad
                     _compression[i] = Balance(i, sprungMass, _compression[i ^ 1]);
                     moved = Mathf.Max(moved, Mathf.Abs(_compression[i] - before));
                 }
-                if (moved < 1e-5f) break;
+                if (moved < 2e-5f * _near) break;
             }
             for (int i = 0; i < _given.Length; i++)
             {
@@ -306,7 +306,7 @@ namespace Offroad
                 last = new Answer { Known = true, Compression = compression, SinkLeft = _wheels[i].Sink, Up = ground };
                 return ground;
             }
-            return Falling.Root(Left, 0f, most, 0.5f, _compression[i], 0.002f); // from where it was: setting down asks again after every little move
+            return Falling.Root(Left, 0f, most, _near, _compression[i], 0.002f); // from where it was: setting down asks again after every little move
         }
     }
 }
