@@ -102,8 +102,8 @@ In Unity, each on the commit named:
 
 | Commit | Passed |
 |---|---|
-| `9201903`, all cures | `giving-save-tyres`, `giving-save-changed`, `giving-save-old` |
+| `9201903`, all cures | `giving-save-tyres`, `giving-save-changed`, `giving-save-old`, `save-tyres`, `save-winch`, `save-changed`, `recover-save`, `vehicle` with `d65aef70` |
 | `793e390`, before the last cure | `giving-save-winch` |
 | `d56797f`, the small wheel and the first cure | `jockey-wheel`, `giving-jockey-wheel`, `save-tyres`, `vehicle` with `d65aef70` |
 
-**Not run yet on `9201903`:** `giving-save-recover` (the four known lines are expected to fail), `save-tyres`, `save-winch`, `save-changed`, `recover-save`, `vehicle`. The cures do nothing on today's tyres, by the code.
+**Failed on `9201903`:** `giving-save-recover`, in its four known lines and no other: two files of earlier builds, saved on today's tyres ([question 112](../plans/open-decisions.md#112-saved-games-from-other-tyres)). Nothing on a phone.
