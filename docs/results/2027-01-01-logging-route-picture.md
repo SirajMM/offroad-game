@@ -9,7 +9,7 @@ from the same places, in the same light.
 |---|---|---|
 | **Spruces near by looked like flat cards** with hard jagged edges, all of one green, and their trunk ran as a black line up to the top | One twig was drawn out to a bough of 2 to 3 m, so its needles were as long as a hand. Its small copies were filled up twice. All boughs were nearly as bright inside the crown as at its edge | A bough of many small twigs in three layers, put together by `tools/draw_bough.py` from the twig the project has. Dark at the trunk, light at the tips; what is seen from below is in shade; every second bough is turned over and two of three are cut shorter; inside the crown the trunk is as dark as the needles. Trees differ more in colour |
 | **Steep banks were smeared** into long streaks | The side from which a photo is laid on was chosen by the smooth normal that light goes by. Where a bank turns up within a metre the surface is up to 40 degrees steeper, and a photo laid from above was stretched 2.4 to 4 times (**from the code**) | The side is chosen by the surface itself, and there are four upright ways in place of two. At most 1.5 times |
-| **Mirrors showed empty sky** beside a green bank | The picture of the surroundings holds only the sky | Below the sky the outline of land and trees behind the truck, in eight ways on each side, asked from the land and the trees that are drawn. [Why not a camera](../architecture-decisions.md#63-mirrors-show-an-outline-of-what-is-behind-not-a-second-picture) |
+| **Mirrors showed empty sky** beside a green bank | The picture of the surroundings holds only the sky | Below the sky the land behind the truck, and above it one calm line at the mean height of the trees, with small tops. Eight ways on each side, asked from the land and the trees that are drawn. First the highest tree of each way was shown; that looked like a curtain with points. [Why not a camera](../architecture-decisions.md#63-mirrors-show-an-outline-of-what-is-behind-not-a-second-picture) |
 
 The far pictures of the trees are painted from the same shapes with the same colours, so they changed along.
 
@@ -34,6 +34,7 @@ More arithmetic for each point: for needles the way the bough faces, for ground 
 
 - Close to a tree, 7 m and less, its boughs are still folded sheets, and one sees the fold.
 - Banks of about 45 degrees are still drawn out a little: between above and upright there is nothing.
+- Where a wood stands close, its line is high and hides most of the sky in the upper mirror, also where there are gaps between the trees. Close up its dark surface shows a faint pattern of cells.
 - From outside the mirrors show sky as before; only from the seat is the rest worked out.
 - The mirror shows no truck, no road with an edge and no single tree, and its outline is soft. It is no help for reversing. That stays with the [mirrors as a setting](../roadmap.md).
 - Young firs on the forest floor have the old twig and are brighter than the grown ones beside them.
@@ -44,7 +45,7 @@ More arithmetic for each point: for needles the way the bough faces, for ground 
 
 ## What ran
 
-All on a computer. After the parts from `vehicle` to `levels` only the pattern of the ground in the mirrors changed, and a name in the list of `memory`.
+All on a computer. After the parts from `vehicle` to `levels` only what the mirrors show changed, and a name in the list of `memory`.
 
 | Part | Result |
 |---|---|
