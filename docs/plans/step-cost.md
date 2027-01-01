@@ -68,7 +68,7 @@ The rule was: the same results to the bit, or it stays out.
 | Check | Result |
 |---|---|
 | `vehicle`, the scripted drive | `d65aef70`, twice |
-| `winch-trees` | `e8467164 0a87f33a 8a80b0a3 ac994493 9ad6ba58`, as before |
+| `winch-trees` | `e8467164 0a87f33a 8a80b0a3 ac994493 9ad6ba58`, as before. Since 1 January another number, [not because of the winch](../results/2027-01-01-computer-put-down.md) |
 | `step-cost`: heights of the land, grounds, ruts, picture of the mud | `b0b9472b 2a776a09 22a30ced 9580593e` in all six runs above |
 | Without Unity: ground at 826,604 places on the usual land and 397,610 on the large map, asked the old way and the new | None differs |
 | Without Unity: 60,000 presses into the mud, old code against new | None differs. A shorter run of it is kept as a test |
