@@ -133,6 +133,8 @@ dotnet run -c Release
 
 The last line is `All passed`. Checks marked `REAL` compare the truck with published figures.
 
+`dotnet run -c Release -- giving-sink` and `-- giving-cable` print the tables behind [what presses on the wheels](results/2027-01-01-computer-giving-loads.md) with tyres that give way.
+
 ## Driving tests
 
 `DriveCheck` drives the truck in Unity without a window. Unity cannot open a project twice, so close the editor first or

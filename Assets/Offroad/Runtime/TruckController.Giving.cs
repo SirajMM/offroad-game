@@ -152,7 +152,7 @@ namespace Offroad
         }
 
         /// <summary>
-        /// The wheel sinks together with what its tyre lets go while it does, as under the trailer: <see cref="GivingRocker.Sink"/>. One step late, in deep mud the wheels press hard and lightly in turn from about 20 km/h.
+        /// The wheel sinks together with what its tyre lets go while it does, as under the trailer: <see cref="GivingRocker.Sink"/>. One step late, in deep mud the wheels press hard and lightly in turn from 15 to 20 km/h on.
         /// On solid axles they still do: what those drive is agreed to the bit, docs/technical-debt.md, D57.
         /// </summary>
         private void SinkGiving(int i, float dt)
