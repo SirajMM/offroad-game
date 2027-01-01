@@ -589,6 +589,7 @@ internal static partial class Program
         TruckSinkTests.Run(Check);
         GivingSinkTests.Run(Check);
         GivingCableTests.Run(Check);
+        GivingNodTests.Run(Check);
         SoilDriveTests.Run(Check);
         SnowTests.Run(Check);
         GroundUnderWheelTests.Run(Check);

@@ -40,7 +40,8 @@ namespace Offroad
             Options.Set(Option.Trailer, 1);
             yield return null;
             yield return Found(none);
-            yield return Weightless();
+            if (_truck.GivingTyres) yield return Falling();
+            else yield return Weightless();
             foreach (float load in new[] { 0f, Full }) yield return Flat(load);
             foreach (float load in new[] { 0f, Full }) yield return OutOfMud(load);
             yield return Up("gravel", 20f, 0f);
@@ -110,6 +111,55 @@ namespace Offroad
                 _body.useGravity = Trailer.Body.useGravity = true;
             }
             _check.Report("without weight and ground the middle of truck and trailer stays where it is, and the pull does not flutter", good, string.Join("; ", ends));
+        }
+
+        /// <summary>
+        /// The same on tyres that give way. Their wheels have a weight of their own, which no switch of Unity's takes away, so everything falls, without air: the middle of both has to be where the same steps of free fall bring it. Also with a cable that
+        /// pulls far up or down: what the winch adds along the springs is made good by the wheels only, which hang on them.
+        /// </summary>
+        private static IEnumerator Falling()
+        {
+            var ends = new List<string>();
+            bool good = true;
+            float air = _truck.dragArea;
+            foreach (float load in new[] { 0f, Full })
+            foreach ((float yaw, float higher) in new[] { (180f, 0f), (250f, 0f), (180f, 12f), (180f, -12f), (250f, 12f), (250f, -12f) })
+            {
+                yield return Place(0.3f, 0f);
+                _truck.dragArea = 0f;
+                Trailer.SetLoad(load);
+                Trailer.Stand(new Vector3(X, 100f + higher, 20f), Quaternion.Euler(0f, yaw, 0f));
+                _body.position = _truck.transform.position = new Vector3(X, 100f, 0f);
+                _body.rotation = _truck.transform.rotation = Quaternion.identity;
+                _body.linearVelocity = _body.angularVelocity = Vector3.zero;
+                Physics.SyncTransforms();
+                bool hooked = Hook();
+                Vector3 middle = MiddleWithWheels(), falls = Vector3.zero, part = Vector3.zero;
+                float steep = 0f;
+                Begin();
+                for (int i = 0; i < 300; i++)
+                {
+                    yield return Drive(1f, 0.01f);
+                    falls += Physics.gravity * Time.fixedDeltaTime;
+                    part += falls * Time.fixedDeltaTime;
+                    if (_winch.Tension > 0f) steep = Mathf.Max(steep, Mathf.Abs(Vector3.Dot(_winch.Pull, _body.rotation * Vector3.up)) / 1000f);
+                }
+                float drift = Vector3.Distance(MiddleWithWheels(), middle + part);
+                good &= hooked && drift < 0.002f && _flutter < 1500f && _most > 10000f;
+                ends.Add($"{Trailer.Body.mass / 1000f:0.0} t at {yaw - 180f:0} degrees, {higher:0} m higher: {drift * 1000f:0.00} mm, pull up to {_most / 1000f:0} kN, along the truck's springs {steep:0}, and {_flutter:0} N up and down");
+                _winch.Unhook();
+                _truck.dragArea = air;
+            }
+            _check.Report("in free fall the middle of truck and trailer falls as if there were no cable, and the pull does not flutter", good, string.Join("; ", ends));
+        }
+
+        /// <summary>Unity's body moves as if the wheels were fixed to it. Along the springs they are not, so how far they are up from hanging counts with their own weight.</summary>
+        private static Vector3 MiddleWithWheels()
+        {
+            float truck = 0f, trailer = 0f;
+            for (int i = 0; i < _truck.Wheels.Count; i++) truck += _truck.Compression(i) * _truck.suspension.Travel;
+            for (int i = 0; i < Trailer.Wheels.Count; i++) trailer += Trailer.Compression(i);
+            return Middle() + (_body.rotation * Vector3.up * truck + Trailer.Body.rotation * Vector3.up * trailer) * (TyreGive.WheelMass / (_body.mass + Trailer.Body.mass));
         }
 
         private static Vector3 Middle() => (_body.worldCenterOfMass * _body.mass + Trailer.Body.worldCenterOfMass * Trailer.Body.mass) / (_body.mass + Trailer.Body.mass);
@@ -209,10 +259,15 @@ namespace Offroad
             yield return Drive(0f, 2f); // its brakes need 0.3 s to close, and then have to stop it
             float rolled = Vector3.Distance(at, Trailer.Body.position);
             at = Trailer.Body.position;
-            yield return Drive(0f, 4f);
+            float trod = 0f;
+            for (int i = 0; i < 400; i++)
+            {
+                yield return Drive(0f, 0.01f);
+                trod += Trailer.Wheels[2].VelLong * Time.fixedDeltaTime;
+            }
             float brakes = Vector3.Distance(at, Trailer.Body.position);
             _check.Report($"{name}: the truck holds and the trailer comes, is held, let down and left standing", hooked && farthest < 0.1f && came > 1f && before < 0.1f && loose < 0.1f && held < 0.15f && lowered > 1f && lowered < lets * 1.3f && dragged < 0.3f && rolled < 0.6f && brakes < 0.02f && steady < asks + 2000f, // a leg that drags took 6 kN more
-                $"{what}; held {held * 100f:0.0} cm, let down {lowered:0.0} m in {lets:0} s, the truck {dragged * 100f:0.0} cm, {caught}; let go it rolled {rolled * 100f:0.0} cm, then in 4 s {brakes * 100f:0.0} cm");
+                $"{what}; held {held * 100f:0.0} cm, let down {lowered:0.0} m in {lets:0} s, the truck {dragged * 100f:0.0} cm, {caught}; let go it rolled {rolled * 100f:0.0} cm, then in 4 s {brakes * 100f:0.0} cm, on its rear wheel {Mathf.Abs(trod) * 100f:0.00}; its nose is {Trailer.NoseUp:0.0} degrees up");
             Clear();
         }
 

@@ -15,7 +15,7 @@ internal static class GivingCableTests
 
     private readonly struct Level : IGround { public float Height(float x, float z) => 0f; }
 
-    private class Rig
+    internal class Rig
     {
         public readonly float Mass, Heavier, HookX, HookY;
         /// <summary>What the wheels carry, and what the small wheel under the drawbar does, N.</summary>
@@ -30,6 +30,9 @@ internal static class GivingCableTests
         private readonly GivingWheel[] _given;
         private readonly TyreContact _contact;
         private float _fx, _fy, _turn;
+
+        /// <summary>s; and how many times as stiff as it is the tyre is.</summary>
+        public float Dt = GivingCableTests.Dt, Stiffer = 1f;
 
         private Rig(float mass, float design, float atX, float atY, float[] axles, float mountY, Point3 hook, SuspensionConfig s, TyreConfig tyre, float length, BoxSpec leg)
         {
@@ -61,11 +64,11 @@ internal static class GivingCableTests
                 SuspensionPreset.All[0].Suspension, v.Tyre, 7.6f, null);
         }
 
-        public static Rig Trailer(float load)
+        public static Rig Trailer(float load, bool small = true)
         {
             TrailerSpec t = TrailerSpec.Cargo(VehicleTests.Heavy.Tyre);
             float mass = t.KerbMass + load;
-            return new Rig(mass, t.DesignMass, (t.CentreOfMass.Z * t.KerbMass + t.Load.Z * load) / mass, (t.CentreOfMass.Y * t.KerbMass + t.Load.Y * load) / mass, t.Axles, t.MountHeight, t.Eye, t.Suspension, t.Tyre, 5.4f, t.Leg);
+            return new Rig(mass, t.DesignMass, (t.CentreOfMass.Z * t.KerbMass + t.Load.Z * load) / mass, (t.CentreOfMass.Y * t.KerbMass + t.Load.Y * load) / mass, t.Axles, t.MountHeight, t.Eye, t.Suspension, t.Tyre, 5.4f, small ? t.Leg : null);
         }
 
         private (float X, float Y) Out(float x, float y) => (x * MathF.Cos(Nod) - y * MathF.Sin(Nod), x * MathF.Sin(Nod) + y * MathF.Cos(Nod));
@@ -106,7 +109,7 @@ internal static class GivingCableTests
                 var hub = Out(_axles[a] - _middleX, _mountY - _middleY - _s.Travel + g.Compression);
                 _hubX[a] = X + hub.X;
                 TyreTouch touch = _contact.Find(new Level(), new WheelPose { Y = Y + hub.Y, HeadX = 0f, HeadZ = 1f });
-                float vy = Vy + Spin * hub.X + up.Y * g.Pressing, load = TyreGive.Push(_rate, touch.Volume, -vy);
+                float vy = Vy + Spin * hub.X + up.Y * g.Pressing, load = TyreGive.Push(_rate * Stiffer, touch.Volume, -vy);
                 _load[a] = load;
                 Wheels += 2f * load;
                 // The brakes hold it in its place, as far as firm ground can. The stiffness is that of this test: where it stands does not matter.
