@@ -686,3 +686,19 @@ It reads `Land` and the trees that are drawn, writes nothing of the simulation, 
 **A choice of its own, `BendingTyres`,** not a part of the new tyres: whoever compares those now has to find them as they were, to the bit, and each thing that is new can be judged by itself. It does nothing without them: today's wheel does not stand on its tread but under its middle, and does not know how far it is pressed in.
 
 **Rolling loss by load and the root of the pressure,** not by how far the tyre is pressed in: two measured truck tyres say so, and the rule of the first plan was up to 97 % off.
+
+## 65. What recovery sounds like is told from changes of the simulation
+
+**1 January 2027,** on trial. [What follows what](plans/sound-and-environment.md#recovering-and-carrying).
+
+| | Compare each step with the one before, and play it with the voices there are | Recordings of cable, wood and steel | Ask the simulation for more: logs that move, play in the gears |
+|---|---|---|---|
+| Follows the drive | Yes | Only when and how loud | Yes, and truer |
+| Needs | Nothing | Recordings that may be passed on; [none chosen](plans/sound-and-environment.md#proposed) | New state in the drive and in saved games, another checksum |
+| Cost | A third of the engine's voice | Less | More in each step |
+
+**Chosen: the first.** It gives nothing back, needs nothing bought, and off it does not exist for the sound thread. Recordings stay possible: only `HaulVoice` would change, not what it is told.
+
+**The cable by its evened-out pull** (`CableReading`), not by single steps: those jump between nothing and twice the pull, and a voice that followed them would rattle. Nothing in `WinchModel` was changed for it.
+
+**An option of its own, `SoundHaul`,** not part of "Echo": whoever listens has to be able to judge the one without the other. It is not yet in the line that switches all new looks on, because nobody has listened.

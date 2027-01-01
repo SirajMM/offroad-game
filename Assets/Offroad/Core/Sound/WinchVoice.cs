@@ -49,6 +49,13 @@ namespace Offroad.Core
             _left = _block - 1;
             float on = s.Driving.WinchReel, was = _loud.Value;
             float hertz = MathF.Min(Highest, Standing + PerSpeed * s.WinchSpeed), goal = was + (0.055f * on * (0.45f + 0.75f * s.WinchPull) - was) * _soon;
+            float lets = s.Driving.Haul.LetOut;
+            if (lets > 0f)
+            {
+                // Letting out, the load helps the motor instead of holding it back: lighter, and no louder when the cable pulls. What holds the load then is the brake, see HaulVoice.
+                hertz *= 1f - 0.15f * lets;
+                goal = was + (0.055f * on * (0.45f + 0.75f * s.WinchPull * (1f - lets)) - was) * _soon;
+            }
             _hertz = was < 1e-5f ? Standing : on > 0f ? _hertz + (hertz - _hertz) * _soon : _hertz * (1f - 0.5f * _soon); // runs down when switched off
             _rough += (_dice.Next() * 3f - _rough) * MathF.Min(1f, _beat / 0.02f);
             if (goal < 1e-6f) _loud.Stay(0f); else _loud.To(goal, _block);

@@ -86,5 +86,7 @@ namespace Offroad.Core
         public Blow Halt, Starter;
         /// <summary>Only with the sounds of the place, on trial: how much the wheels stir water, and how much mud they fling against the mudguards, 0 to 1.</summary>
         public float Water, Clods;
+        /// <summary>Cable, logs, play and springs, on trial, see <see cref="TruckEar.Haul"/>. Else all 0.</summary>
+        public HaulSound Haul;
     }
 }

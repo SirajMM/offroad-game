@@ -149,6 +149,7 @@ namespace Offroad
         public const string SoundWhole = "All sound", SoundWholeNote = "On trial. Everything in the game";
         public const string SoundTruck = "Truck", SoundTruckNote = "Engine, gears, tyres, winch, trailer";
         public const string SoundAround = "Surroundings", SoundAroundNote = "Wind, forest, rain";
+        public const string SoundHaul = "Recovery", SoundHaulNote = "On trial. Cable, logs, play, springs";
         public const string SoundButtons = "Buttons", SoundButtonsNote = "A tick in menus when you press";
         public const string KeepMud = "Ruts in mud", KeepMudNote = "On trial. After closing the game";
         public const string LargeMap = "Map", LargeMapNote = "On trial. 2 by 2 km, own progress";
