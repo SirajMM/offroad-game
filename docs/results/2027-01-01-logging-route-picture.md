@@ -25,7 +25,8 @@ The far pictures of the trees are painted from the same shapes with the same col
 | Shader variants | | The same: no new keyword |
 | Share of the picture of a bough that is painted | 36 % | 35 % |
 | Memory | | One picture more, 512 x 1024: 0.7 MB at one byte a point, 0.3 MB as ASTC 6x6 (worked out) |
-| Work of the processor for the mirrors, in the editor | | MIRROR_MS ms a picture, only from the seat; no garbage |
+| The same, **measured** in the editor, which counts pictures twice: trees, rocks, plants on the usual map | 44.2 MB | 45.5 of 65 MB |
+| Work of the processor for the mirrors, **measured** in the editor | | 0.07 ms a picture, only from the seat; no garbage |
 
 More arithmetic for each point: for needles the way the bough faces, for ground the choice of the side. What that is on a phone was not measured.
 
@@ -33,11 +34,29 @@ More arithmetic for each point: for needles the way the bough faces, for ground 
 
 - Close to a tree, 7 m and less, its boughs are still folded sheets, and one sees the fold.
 - Banks of about 45 degrees are still drawn out a little: between above and upright there is nothing.
+- From outside the mirrors show sky as before; only from the seat is the rest worked out.
 - The mirror shows no truck, no road with an edge and no single tree, and its outline is soft. It is no help for reversing. That stays with the [mirrors as a setting](../roadmap.md).
 - Young firs on the forest floor have the old twig and are brighter than the grown ones beside them.
 - Tips of far grass are pale and the meadow in the middle distance is blurred, as before.
+- The forest of the large map has other trees and is as it was.
 - Not looked at while moving, only in single pictures.
+- Evening, night and rain were looked at afterwards: trees dark but not black, mirrors not bright at night. There are no pictures of before for them.
 
 ## What ran
 
-CHECKS
+All on a computer. After the parts from `vehicle` to `levels` only the pattern of the ground in the mirrors changed, and a name in the list of `memory`.
+
+| Part | Result |
+|---|---|
+| Compile for development, tests and release; tests without Unity | No warning; all passed |
+| `vehicle`, `ground-vehicle` | Passed, `d65aef70` twice in each |
+| `route-pictures`, last state | Passed |
+| `ground-missing` | Passed: 64 places, no point different |
+| `ground-sheets` | Passed: at most 19 of 625,320 points differ |
+| `glints` | Passed: brightest point 8.0 of 12, no fault in 136 shaders read |
+| `truckmodel-cab`, `clear+new`, `day`, `order` | Passed |
+| `memory`, both maps | Passed, no kind above its share, second round +1.0 % on the large map |
+| `levels` | Passed. Its pictures are of the usual look, so it says only that nothing else changed |
+| `world` | Passed. The large map has none of the changed trees, ground or mirrors in this part; nothing else changed |
+
+**Did not run:** anything on a phone, a whole delivery, `quality`.
