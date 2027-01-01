@@ -119,7 +119,7 @@ internal static class GivingCableTests
                 // As TruckController.Shared: what goes across the springs at the ground, less what the wheel keeps, at its hub.
                 float across = 2f * (grip * up.Y - load * up.X) * Heavier, along = 2f * (_spring[a] - _stop[a]) * Heavier, keeps = across * (1f / Heavier - 1f);
                 Push(up.Y * across, -up.X * across, hub.X, -Y);
-                Push(up.X * along, up.Y * along, hub.X, -Y);
+                Push(up.X * along, up.Y * along, hub.X, hub.Y);
                 Push(up.Y * keeps, -up.X * keeps, hub.X, hub.Y);
             }
             Small = 0f;

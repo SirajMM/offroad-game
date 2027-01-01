@@ -47,9 +47,9 @@ down. How much less, or more, the ground carries, as a share of what the cable p
 | empty trailer, on its small wheel | 0.64 to 0.67 | 1.000 |
 | trailer with 4,536 kg | 0.83 | 1.000 |
 
-With the cable 30 degrees up, the first axle of the empty truck carries 26.4 instead of 32.6 kN; 30 degrees down, 75.3 instead of 69.5.
+With the cable 30 degrees up, the first axle of the empty truck carries 26.4 instead of 32.6 kN; 30 degrees down, 75.7 instead of 69.8.
 
-The cable between two that both move has to know that they give way more easily now. 66 pairs, up to 75 degrees up and down: its pull goes up and at once down again by at most 894 N, as before (886); if it did not know, by 1,545. The limit of the part `recover-trailer` is 1,500.
+The cable between two that both move has to know that they give way more easily now. 66 pairs, up to 75 degrees up and down: its pull goes up and at once down again by at most 889 N, as before (918); if it did not know, by 1,376. The limit of the part `recover-trailer` is 1,500.
 
 ## Two findings in the game, older than this change
 
@@ -87,11 +87,13 @@ Full, let go on 20 degrees, the trailer moved by 3.4 cm in 4 s after it had stoo
 | empty, today's tyres | 0.00 mm/s | 17 mm | 0.17 |
 
 - **The brakes hold.** The check measures the middle of the axles on the body, which moves when it nods. In the same 4 s its rear wheel moved 2.4 mm over the ground.
-- **It nods longer because a tyre gives way under the spring and hardly damps:** of each nod the spring with its damper takes only a part. The same in a slice without Unity: 0.067 of critical full and 0.090 empty, the same with a tenth of the step, and 0.101 and 0.151 on tyres thirty times as stiff. So it is neither the step nor a mistake, and
+- **It nods longer because a tyre gives way under the spring and hardly damps:** of each nod the spring with its damper takes only a part. The same in a slice without Unity: 0.072 of critical full and 0.093 empty, the same with a tenth of the step, and 0.107 and 0.154 on tyres thirty times as stiff. So it is neither the step nor a mistake, and
   nothing is turned for it. The damping of the tyre, 3 kN s/m, is **judgement**.
 - **The check still fails** for the full trailer. Whether it should ask for the wheel instead of the body is for whoever owns the limit.
 - **A parked truck does not move:** 0.03 mm in 12 s on 20 degrees, uphill and downhill, gravel and rock.
 - The full trailer there hangs about 0.43 m over the ground at the small wheel, on today's tyres 0.38. From 0.4 on the game says it fell onto its tail.
+
+**Corrected on 2 January 2027:** the slice without Unity let the springs push along a line that did not go through the wheel when the body nodded. The figures of the slice on this page are those of the corrected one; nothing changed by more than a few per cent, except that the cable that does not know flutters by 1,376 and not 1,545 N.
 
 ## What was run in the game
 

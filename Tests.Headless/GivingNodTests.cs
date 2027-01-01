@@ -14,7 +14,13 @@ internal static class GivingNodTests
     {
         GivingCableTests.Rig rig = GivingCableTests.Rig.Trailer(load, false);
         (rig.Dt, rig.Stiffer) = (dt, stiffer);
-        for (float t = 0f; t < 20f; t += dt) rig.Step();
+        // Let down gently: dropped level, the full trailer swings up so far without its small wheel that it all but falls over its wheels.
+        float slower = MathF.Exp(-dt);
+        for (float t = 0f; t < 20f; t += dt)
+        {
+            rig.Step();
+            if (t < 10f) (rig.Spin, rig.Vx, rig.Vy) = (rig.Spin * slower, rig.Vx * slower, rig.Vy * slower);
+        }
         float rests = rig.Nod;
         rig.Nod += 0.01f;
         rig.Spin = 0f;
