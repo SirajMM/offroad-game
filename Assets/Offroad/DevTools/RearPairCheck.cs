@@ -383,6 +383,7 @@ namespace Offroad
                 var longest = new double[2];
                 var asked = new (int Felt, int Kept)[2];
                 int same = 0;
+                string apart = ""; // the first place where the two do not stand the same
                 var random = new System.Random(7);
                 float R(float a, float b) => a + (float)random.NextDouble() * (b - a);
                 for (int n = 0; n < 60; n++)
@@ -390,6 +391,7 @@ namespace Offroad
                     float z = n % 3 == 0 ? R(6f, 28f) : n % 3 == 1 ? R(44f, 70f) : R(86f, 98f), yaw = R(0f, 360f);
                     var at = new Vector3(R(-22f, -18f), 0f, z);
                     var stands = new string[2];
+                    var told = new string[2];
                     for (int turn = 0; turn < 2; turn++)
                     {
                         int k = (n + turn) % 2; // in turns first, so that neither has the warmer memory
@@ -404,13 +406,16 @@ namespace Offroad
                         longest[k] = Math.Max(longest[k], ms);
                         asked[k] = (asked[k].Felt + _truck.Asked.Felt, asked[k].Kept + _truck.Asked.Kept);
                         stands[k] += Bits(_body.position.x) + Bits(_body.position.y) + Bits(_body.position.z) + Bits(_body.rotation.x) + Bits(_body.rotation.y) + Bits(_body.rotation.z) + Bits(_body.rotation.w);
+                        told[k] = $"height {_body.position.y * 1000f:0.0000} mm, wheels";
+                        for (int i = 0; i < 6; i++) told[k] += $" {_truck.WheelState(i).Load:0.000} N {_truck.WheelState(i).Sink * 1000f:0.0000} mm";
                         for (int i = 0; i < 6; i++) stands[k] += Bits(_truck.WheelState(i).Load) + Bits(_truck.WheelState(i).Sink) + Bits(_truck.Hub(i).y);
                     }
                     if (stands[0] == stands[1]) same++;
+                    else if (apart == "") apart = $"; place {n}, {at.x:0.00} {at.z:0.00}, {yaw:0} degrees: asked anew {told[0]}, kept {told[1]}";
                 }
                 _truck.AsksAnew = false;
                 _check.Report($"set down, {Names[way]}: with the last answer of the ground kept it stands the same to the bit", same == 60 && asked[0].Kept == 0 && asked[1].Felt < asked[0].Felt,
-                    $"{same} of 60 places the same; before {sum[0] / 60.0:0.0} ms, at most {longest[0]:0.0}, now {sum[1] / 60.0:0.0} and {longest[1]:0.0}; a wheel felt the ground {asked[0].Felt / 60} times for each place, now {asked[1].Felt / 60}");
+                    $"{same} of 60 places the same; before {sum[0] / 60.0:0.0} ms, at most {longest[0]:0.0}, now {sum[1] / 60.0:0.0} and {longest[1]:0.0}; a wheel felt the ground {asked[0].Felt / 60} times for each place, now {asked[1].Felt / 60}{apart}");
                 yield return null;
             }
         }
