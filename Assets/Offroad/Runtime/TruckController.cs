@@ -299,6 +299,7 @@ namespace Offroad
         /// <param name="sink">How deep each wheel was, m. Taken over as far as the ground there allows it now.</param>
         public void Restore(Vector3 position, Quaternion rotation, IReadOnlyList<float> sink)
         {
+            ForgetStand();
             Stand(position, rotation);
             _powertrain.Reset();
             _steer = 0f;
@@ -355,6 +356,7 @@ namespace Offroad
             // On a slope the truck leans out over its wheels; they go that much further up, so that it stays where it was.
             if (problem == null) problem = OnGround(near - Vector3.ProjectOnPlane(place - near, rotation * Vector3.up), heading, out place, out rotation);
             if (problem != null) return problem;
+            ForgetStand();
             Stand(place, rotation);
 
             // Then down and round, a little at a time, until springs and weight are equal.
@@ -520,6 +522,7 @@ namespace Offroad
         {
             _body.position = transform.position = position;
             _body.rotation = transform.rotation = rotation;
+            if (_given != null) _body.position = position; // turning it moves it by the last bit, by how much hangs on how it was turned before
             _body.linearVelocity = Vector3.zero;
             _body.angularVelocity = Vector3.zero;
             _wheelsShown = false;

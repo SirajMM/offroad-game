@@ -124,6 +124,12 @@ namespace Offroad
             _body.position = transform.position = place;
             _body.linearVelocity = _body.angularVelocity = Vector3.zero;
             foreach (Wheel w in _wheels) w.Reset();
+            if (_given != null)
+            {
+                // As the truck: nothing of how it stood until now goes along.
+                _weight.Forget();
+                System.Array.Clear(_compression, 0, _compression.Length);
+            }
             _fresh = true;
             _savedPull = Vector3.zero;
             Physics.SyncTransforms();

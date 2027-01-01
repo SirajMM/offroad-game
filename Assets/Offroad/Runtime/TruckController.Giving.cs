@@ -203,7 +203,7 @@ namespace Offroad
         /// <param name="spring">What spring and stops give the body along the axis, N.</param>
         private void PushBody(Vector3 first, Vector3 second, Vector3 at, float spring)
         {
-            Vector3 up = transform.up, arm = at - _body.worldCenterOfMass;
+            Vector3 up = transform.up, arm = at - _weight.Centre;
             first += up * (spring - Vector3.Dot(first, up));
             second -= Vector3.Project(second, up);
             _weight.Push(first + second, Vector3.Cross(arm, first) + Vector3.Cross(arm + up * rollAssist, second));
@@ -226,6 +226,7 @@ namespace Offroad
         /// <summary>Everything that acts on the truck while nothing moves, its weight too, as Unity's body feels it.</summary>
         private (Vector3 Force, Vector3 Turn) GivingAtRest(Vector3 pull, Vector3 at)
         {
+            _weight.Standing = true;
             if (_beams != null) for (int a = 0; a < _beams.Length; a++) PushAtRest(a);
             else for (int i = 0; i < _wheels.Length; i++) PushBodyAtRest(i);
             (Vector3 force, Vector3 turn) = _weight.Felt();
@@ -233,6 +234,7 @@ namespace Offroad
             // A trailer is saved with what Unity's body of the truck was given along its springs.
             Vector3 up = transform.up, tow = Towed.Force + up * (Vector3.Dot(Towed.Force, up) * (1f / _weight.Heavier - 1f));
             (Vector3 hook, Vector3 hookTurns) = _weight.Pulls(tow, Towed.At);
+            _weight.Standing = false;
             return (Physics.gravity * _body.mass + force + cable + hook, turn + cableTurns + hookTurns);
         }
 
@@ -284,6 +286,17 @@ namespace Offroad
         public bool AsksAnew { get; set; }
         /// <summary>For tests: how often one wheel felt the ground while the truck was set down, and how often what it had felt last was still true.</summary>
         public (int Felt, int Kept) Asked { get; set; }
+
+        /// <summary>Before it is set down somewhere: nothing of how it stood until now goes along, or the same place would end a little different each time. How deep the wheels were is for the caller to say.</summary>
+        private void ForgetStand()
+        {
+            if (_given == null) return;
+            _weight.Forget();
+            System.Array.Clear(_compression, 0, _compression.Length);
+            foreach (GivingWheel wheel in _given) wheel.Place(0f, 0f);
+            if (_beams != null) foreach (SolidAxle beam in _beams) beam.Place(0f, 0f, 0f, 0f);
+            foreach (Wheel w in _wheels) w.Stretch = default;
+        }
 
         /// <summary>Where every wheel stands still between ground and spring, for the place where the body is now.</summary>
         private void RestGiving(float sprungMass)

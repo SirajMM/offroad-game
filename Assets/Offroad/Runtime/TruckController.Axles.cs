@@ -194,7 +194,7 @@ namespace Offroad
         /// <param name="push">What the springs give the body, N, and <paramref name="turn"/> how springs and bar turn it, N m.</param>
         private void OnBody(int axle, float push, float turn)
         {
-            Vector3 up = transform.up, ahead = transform.forward, right = transform.right, middle = MiddleOf(axle), centre = _body.worldCenterOfMass, force = up * push;
+            Vector3 up = transform.up, ahead = transform.forward, right = transform.right, middle = MiddleOf(axle), centre = _weight.Centre, force = up * push;
             Vector3 torque = Vector3.Cross(middle - centre, force) + ahead * turn;
             for (int i = axle * 2; i < axle * 2 + 2; i++)
             {
