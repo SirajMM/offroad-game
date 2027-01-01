@@ -98,6 +98,7 @@ namespace Offroad
             }
             if (NewInterface.CanChange) Add(3, Option.NewTyres, Texts.Tyres, Texts.TyresNote, Texts.TyreChoices);
             if (NewInterface.CanChange) Add(3, Option.RearPair, Texts.RearPair, Texts.RearPairNote, Texts.OffOn);
+            if (NewInterface.CanChange) Add(3, Option.BendingTyres, Texts.Bending, Texts.BendingNote, Texts.OffOn);
             if (NewInterface.CanChange) Add(3, Option.NewTruck, Texts.TruckLook, Texts.TruckNote, Texts.InterfaceChoices);
             if (NewInterface.CanChange) Add(3, Option.FitParts, Texts.FitParts, Texts.FitPartsNote, Texts.OffOn);
             if (NewInterface.CanChange) Add(4, Option.NewForest, Texts.ForestLook, Texts.ForestNote, Texts.InterfaceChoices);

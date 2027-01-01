@@ -144,6 +144,7 @@ namespace Offroad
         public const string Stuck = "Stuck truck", StuckNote = "On trial. Off puts it back there";
         public const string StuckFound = "A truck with a dead engine stands off the road. Pull it out with the winch.", StuckFree = "It is free: the truck stands on the road.";
         public const string RearPair = "Rear axles as a pair", RearPairNote = "On trial. Only with NEW + AXLES";
+        public const string Bending = "Tyres that bend", BendingNote = "On trial. Only with NEW tyres";
         public const string Vibration = "Vibration", VibrationNote = "On trial, phones. Blows, winch, spinning";
         public const string SoundWhole = "All sound", SoundWholeNote = "On trial. Everything in the game";
         public const string SoundTruck = "Truck", SoundTruckNote = "Engine, gears, tyres, winch, trailer";

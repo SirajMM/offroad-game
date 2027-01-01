@@ -46,6 +46,7 @@ namespace Offroad
         {
             _given = null;
             _beams = null;
+            _powertrain.TyresBend = _giving && _bending;
             if (!_giving) return;
             _given = new GivingWheel[_wheels.Length];
             for (int i = 0; i < _given.Length; i++) _given[i] = new GivingWheel();
@@ -160,7 +161,7 @@ namespace Offroad
             Wheel w = _wheels[i];
             WheelContact c = _contacts[i];
             GivingWheel g = _given[i];
-            Vector3 up = transform.up, hub = HubAt(i, g.Compression), at = w.Grounded ? c.Point : hub;
+            Vector3 up = transform.up, hub = HubAt(i, g.Compression), at = w.Grounded ? Carried(i, w.ForceLat) : hub;
             Vector3 first = _wall[i], second = Vector3.zero;
             if (w.Grounded)
             {
@@ -198,7 +199,7 @@ namespace Offroad
             Vector3 hub = HubAt(i, _compression[i]);
             first += _wall[i]; // a stone beside the tyre pushes also when nothing moves
             float spring = Vector3.Dot(first + second, transform.up) - TyreGive.WheelMass * Mathx.Gravity * transform.up.y;
-            return Shared(i, first, second, _wheels[i].Grounded ? _contacts[i].Point : hub, hub, spring, out torque);
+            return Shared(i, first, second, _wheels[i].Grounded ? Carried(i, Vector3.Dot(second, _contacts[i].Right)) : hub, hub, spring, out torque);
         }
 
         private (float, float) Sprung() => (suspension.Travel, SuspensionModel.SpringRate(suspension, designMass / _wheels.Length));
@@ -299,7 +300,7 @@ namespace Offroad
                 {
                     // Across a rock the grip carries a part too, as far as the tread is stretched already.
                     WheelContact c = _contacts[i];
-                    (float along, float side) = TyreModel.Standing(TyreOf(i), _wheels[i]);
+                    (float along, float side) = Standing(i);
                     ground = Vector3.Dot(c.Normal * _wheels[i].Load + c.Forward * along + c.Right * side, transform.up);
                 }
                 last = new Answer { Known = true, Compression = compression, SinkLeft = _wheels[i].Sink, Up = ground };

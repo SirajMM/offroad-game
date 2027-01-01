@@ -570,6 +570,7 @@ internal static partial class Program
         TwoOnACableTests.Run(Check);
         CableRestoredTests.Run(Check);
         BendingTyreTests.Run(Check);
+        BendingSideTests.Run(Check);
         Stalling(Check);
         StallSounds(Check);
         FuelInTank(Check);

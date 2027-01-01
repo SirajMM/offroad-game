@@ -138,7 +138,7 @@ namespace Offroad
             float along = 0f, turn = 0f;
             for (int i = axle * 2; i < axle * 2 + 2; i++)
             {
-                Vector3 from = middle - (_wheels[i].Grounded ? _contacts[i].Point : HubAt(i, _compression[i]));
+                Vector3 from = middle - (_wheels[i].Grounded ? StandsAt(i) : HubAt(i, _compression[i]));
                 float push = Vector3.Dot(_first[i] + _second[i], up), below = Vector3.Dot(from, up);
                 along += push;
                 turn += -Vector3.Dot(from, right) * push + Vector3.Dot(_first[i], right) * below + Vector3.Dot(_second[i], right) * (below - rollAssist);
@@ -170,6 +170,8 @@ namespace Offroad
             return OnBody(axle, push - AxleBeam.Mass * Mathx.Gravity * transform.up.y, turn, out torque);
         }
 
+        private Vector3 StandsAt(int i) => Carried(i, Bends ? Vector3.Dot(_second[i], _contacts[i].Right) : 0f);
+
         private void OnWheel(int i, float along, float side)
         {
             WheelContact c = _contacts[i];
@@ -180,7 +182,7 @@ namespace Offroad
         // Across a rock the grip carries a part too, as far as the tread is stretched already.
         private void StandOnWheel(int i)
         {
-            (float along, float side) = _wheels[i].Grounded ? TyreModel.Standing(TyreOf(i), _wheels[i]) : (0f, 0f);
+            (float along, float side) = _wheels[i].Grounded ? Standing(i) : (0f, 0f);
             OnWheel(i, along, side);
         }
 
@@ -198,7 +200,7 @@ namespace Offroad
             torque = (Vector3.Cross(middle - centre, up * push) + ahead * turn) * heavier;
             for (int i = axle * 2; i < axle * 2 + 2; i++)
             {
-                Vector3 hub = HubAt(i, _compression[i]), at = _wheels[i].Grounded ? _contacts[i].Point : hub, all = _first[i] + _second[i];
+                Vector3 hub = HubAt(i, _compression[i]), at = _wheels[i].Grounded ? StandsAt(i) : hub, all = _first[i] + _second[i];
                 Vector3 along = ahead * Vector3.Dot(all, ahead), side = right * Vector3.Dot(all, right);
                 force += along + side;
                 torque += Vector3.Cross(at - centre, along * heavier) + Vector3.Cross(hub - centre, along * (1f - heavier)) + Vector3.Cross(at + up * Vector3.Dot(middle - at, up) - centre, side);
