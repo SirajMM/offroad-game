@@ -122,12 +122,19 @@ namespace Offroad
             Time.timeScale = 10f;
             Pose start = Now();
             var seen = new Watched();
-            yield return Watch(start, seen, 2f);
-            Vector3 before = _body.position;
-            yield return Watch(start, seen, 1f);
-            float last = Vector3.Distance(before, _body.position), after = Farthest(place, turn);
+            float last = 0f, cable = _winch.Length, pull = _winch.Tension;
+            string way = "";
+            for (int i = 0; i < 3; i++)
+            {
+                Vector3 before = _body.position;
+                yield return Watch(start, seen, 1f);
+                last = Vector3.Distance(before, _body.position);
+                way += $" {last * 1000f:0.00}";
+            }
+            float after = Farthest(place, turn);
+            if (_winch.Hooked) way += $", the cable {(_winch.Length - cable) * 1000f:0.000} mm longer and its pull from {pull / 1000f:0.00} to {_winch.Tension / 1000f:0.00} kN";
             _check.Report($"{what}: the wheels stand on the same ground", first < SameGround && after < SameGround, $"when opened: {opened}; 3 s later: {Stood(place, turn)}");
-            _check.Report($"{what}: it is at rest", seen.Move < SameGround && last < AtRest && seen.Push < MostPush, $"{last * 1000f:0.00} mm in the last second; from when it was opened at most {seen}");
+            _check.Report($"{what}: it is at rest", seen.Move < SameGround && last < AtRest && seen.Push < MostPush, $"mm in each second:{way}; from when it was opened at most {seen}");
 
             // From here on it is a file of these tyres.
             string Truck() => JsonUtility.ToJson(OnDisk().Vehicle(old.Driving));
@@ -136,16 +143,21 @@ namespace Offroad
             Time.timeScale = 0f;
             _save.SaveNow();
             string whole = Text;
+            VehicleSave own = OnDisk().Vehicle(old.Driving);
             yield return Restart();
+            float off = Vector3.Distance(_body.position, new Vector3(own.X, own.Y, own.Z)); // on its own tyres it comes back exactly
             _save.SaveNow();
             bool same = Text == whole;
             string differs = same ? "" : Apart(Text, whole);
             Time.timeScale = 10f;
+            Vector3 again = _body.position;
             yield return Settle(3f);
+            float went = Vector3.Distance(again, _body.position);
             _save.SaveNow();
             bool still = Truck() == mine;
             string left = Lost(old, v);
-            _check.Report($"{what}: saved and opened again it is the same to the byte", same && still && left == "", same && still && left == "" ? $"{whole.Length} characters" : $"{differs} {(still ? "" : "3 s later: " + Apart(Truck(), mine))}{left}");
+            _check.Report($"{what}: saved and opened again it is the same to the byte", same && still && left == "" && off < 1e-4f,
+                (same && still && left == "" ? $"{whole.Length} characters" : $"{differs} {(still ? "" : "3 s later: " + Apart(Truck(), mine))}{left}") + $"; put back {off * 1000f:0.000} mm off, {went * 1000f:0.00} mm further 3 s later");
         }
 
         /// <returns>Each thing that is not as the file says, with ", " before it.</returns>
