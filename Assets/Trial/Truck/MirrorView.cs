@@ -6,7 +6,7 @@ namespace Offroad.Trial
 {
     /// <summary>
     /// Trial: what the mirrors of the cab show. No second camera, which is dear and planned as a setting only: the sky that all paint reflects, and below it the outline of what really stands behind the truck,
-    /// land and trees, in eight ways on each side. Coarse, but a bank beside the road is a bank in the mirror (Shaders/TrialMirror.hlsl). Reads the land and the trees that are drawn, two ways in each picture, only
+    /// land and trees, in eight ways on each side. Coarse, but a bank beside the road is a bank in the mirror (Shaders/TrialMirror.hlsl). Reads the land and the trees that are drawn, one way in each picture, only
     /// while somebody sits in the cab.
     /// </summary>
     public static class MirrorView
@@ -49,7 +49,7 @@ namespace Offroad.Trial
                 Crowns.Near(at, Reach, _trees);
             }
             if (_land == null) { Off(); return; }
-            for (int n = 0; n < (_on ? 2 : Ways * 2); n++) { Look(truck, back, _next); _next = (_next + 1) % (Ways * 2); }
+            for (int n = 0; n < (_on ? 1 : Ways * 2); n++) { Look(truck, back, _next); _next = (_next + 1) % (Ways * 2); }
             _on = true;
             Shader.SetGlobalVectorArray(LandId, _seen);
             Shader.SetGlobalVector(BackId, new Vector4(back.x, back.z, 1f, 0f));
