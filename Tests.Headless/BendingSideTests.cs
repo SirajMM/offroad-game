@@ -84,6 +84,15 @@ internal static class BendingSideTests
         check("bending tyre: a standing wheel gives what it is held with, no more than its grip, and nothing in the air", alike && same, "");
         check("bending tyre: in a long bend it holds as much at the same slip as today", longest < 0.01f, $"at most {longest * 100f:0.00} % apart");
 
+        // One that has lost its air, as the trial of damage makes it: no pressure, a softer tread.
+        TyreConfig flat = Tyre(0f);
+        flat.Stiffness *= 0.4f;
+        flat.Kneading = 0.1f;
+        var burst = new Wheel { Grounded = true, Load = Usual, Surface = On.Asphalt, VelLong = 5f, VelLat = 0.5f, AngularSpeed = 5f / flat.Radius };
+        for (int i = 0; i < 4000; i++) BendingTyre.Step(flat, burst, 0.0025f);
+        float drags = BendingTyre.RollingTorque(flat, burst) / flat.Radius / Usual;
+        check("bending tyre: a tyre without air holds and drags by sane amounts", burst.StepLat < 0f && burst.StepLat > -Usual && MathF.Abs(burst.Stretch.Lat) < 0.2f && drags > 0.1f && drags < 0.13f, $"{-burst.StepLat / 1000f:0.0} kN at a slip of 0.1, {-burst.Stretch.Lat * 1000f:0} mm aside, {drags:0.000} of its load to roll it");
+
         // The whole truck held by six of them, 100 steps a second, four parts each: pushed aside it comes to rest, whatever the stiffness in question.
         string told = "";
         bool rests = true;
