@@ -24,6 +24,8 @@ namespace Offroad
             // bits of a speed. With several steps in a picture the number at the end depended on how many the computer happened to put into that one.
             Time.timeScale = 1f;
             Time.captureDeltaTime = Time.fixedDeltaTime;
+            int pictures = Application.targetFrameRate;
+            Application.targetFrameRate = -1; // as many pictures as it can: nobody looks, and each is only 10 ms of driving
             _way = 2166136261;
             _truck.GetComponent<TruckSetup>().SetLogs(0);
             _trailer = TrailerBuilder.Build(TrailerSpec.Cargo(_truck.tyre), look, _truck.defaultSurface);
@@ -139,6 +141,7 @@ namespace Offroad
             yield return Drive(new DriverInput { Drive = 1f }, 0f, 5f);
             check.Report("stays where it is set down", !_trailer.Coupled && Vector3.Distance(left, r.position) < 0.03f && t.position.z > was + 5f && Tilt(r) < 6f, $"trailer moved {Vector3.Distance(left, r.position) * 1000f:0} mm, truck {t.position.z - was:0} m, tilt {Tilt(r):0.0}");
             Time.captureDeltaTime = 0f;
+            Application.targetFrameRate = pictures;
             Debug.Log($"DRIVECHECK the way of the trailer to the bit: {_way:x8}"); // the same before and after a change that must not change it
             Time.timeScale = 1f;
         }
