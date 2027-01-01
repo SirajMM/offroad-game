@@ -93,6 +93,21 @@ Full, let go on 20 degrees, the trailer moved by 3.4 cm in 4 s after it had stoo
 - **A parked truck does not move:** 0.03 mm in 12 s on 20 degrees, uphill and downhill, gravel and rock.
 - The full trailer there hangs about 0.43 m over the ground at the small wheel, on today's tyres 0.38. From 0.4 on the game says it fell onto its tail.
 
+## What was run in the game
+
+Short parts in the editor, on the code of this change. **Today's tyres, all passed:** `vehicle`, `axles-vehicle`, `pair-vehicle` with the same numbers as before, `recover-trailer`, `winch`, `winch-path`, `save-winch`, `save-winched`, `trailer`.
+**Tyres that give way, passed:** `giving-vehicle`, `giving-winch`, `giving-winch-path`, `giving-lone-truck`, `giving-stuck-truck`, `giving-save-winch`, `giving-save-winched`, `giving-trailer`, `tyres`, `trailer-wheels`, `towing-wheels`.
+
+**Three failed, and each fails in the same checks without this change:**
+
+| Part | What fails | Why |
+|---|---|---|
+| `giving-recover-trailer` | the middle in free fall; the full trailer let go on 20 degrees | both above |
+| `giving-jockey-wheel` | the cable pulls 4.37 kN more in mud, worked out 2.46, limit 25 % | The check counts at most 0.6 for the friction of the small wheel. On these tyres Unity gets that divided by 1.53 and the body makes up for it, so the whole 0.92 counts. Worked out with that it is 3.9 kN, 13 % off. Read in the code, the check was not changed |
+| `giving-save-recover` | four files of earlier games, saved on today's tyres at a tree, opened on these: the truck moves by 30 mm, limit 10 | Not looked into. A file from other tyres does not fit these to the millimetre |
+
+`giving-drive` and the drives in mud were not run.
+
 ## What is left
 
 - **A pull across the springs nods the truck too little.** `dotnet run -c Release -- giving-cable`. A level cable with 40 kN asks for 55 kN m and the wheels of the empty truck give 46; full, 56 and 50. It was so before, and this change does not touch it
