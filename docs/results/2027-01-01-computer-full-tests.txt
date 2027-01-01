@@ -1,0 +1,155 @@
+The full tests of the state that was joined on 1 January 2027, on a computer, one part a line.
+State: fc6dd4e; the two corrected tests and all parts that use what was corrected again on edb2087, which differs in those tests only. Unity 6000.0.85f2, in the editor.
+140 parts passed, 2 passed after the test itself was corrected, 1 failed. Not run here: anything on a phone.
+
+Two tests were corrected, no limit was changed:
+- soil counted the garbage of other threads too. The filter for the own thread was set once, and reading the number takes it off again. Now it is set before each step, and the test first shows that it counts one object a step of its own and none of 1000 that another thread makes meanwhile.
+  Before: 2 of 5 runs failed, with 1 and 2 objects.
+- part-roads-soils let the driver choose the gears anew for the second drive. It leaves low gear at 1.2 m/s, and before the second mud hole it reaches that at 218 or at 219 m. Up to 216 m both drives are the same to 4 mm and 0.01 s. Earlier, it falls back into low gear in the deep mud and needs 150.8 instead of 132.6 s,
+  nothing between: 5 of 14 drives in a row on fc6dd4e. On the state before (55e06a3) it was 5 of 14.
+  Now the second drive changes gear where the first did. Times of this road with this driver may still be either of the two; that is the driver, not the truck.
+- Control: with the filter taken out again, and with the second truck driving in the ruts of the others, both tests fail.
+
+vehicle: passed
+recover-trailer: passed
+jockey-wheel: passed
+stuck-truck: passed
+own-truck: passed
+recover-save: passed
+lone-truck: passed
+winch-trees: passed
+winch-path: passed
+trailer: passed
+trailer-switch: passed
+damage: passed
+breaking-vehicle: passed
+differentials: passed
+water: passed
+vibration: passed
+hearing: passed
+air: passed
+interface-settings: passed
+interface-release: passed
+interface-trials: passed
+interface-driving: passed
+interface-places: passed
+interface-slice: passed
+interface-pages: passed
+interface-steer: passed
+interface-view: passed
+interface-view-new: passed
+interface-view-large: passed
+interface-trailer: passed
+interface-trailer-sign: passed
+interface-stuck-sign: passed
+interface-whole: passed
+interface-trailer-job: passed
+interface: passed
+save-ruts: passed
+save-winched: passed
+save-restarts: passed
+save-parked: passed
+save-left: passed
+save-towed: passed
+save-old: passed
+save-changed: passed
+save-job: passed
+save-work: passed
+save-two: passed
+save-again: passed
+save-load: passed
+save-files: passed
+save-session: passed
+save-stand: passed
+save-winch: passed
+save-cost: passed
+land-file: passed
+memory: passed
+session: passed
+levels: passed
+easing: passed
+track: passed
+blind: passed
+log-ends: passed
+truckmodel-cab: passed
+truckmodel-far: passed
+truckmodel: passed
+ground-ends: passed
+ground-places: passed
+ground-vehicle: passed
+ground-missing: passed
+ground-sheets: passed
+ground-snow: passed
+glints: passed
+day: passed
+views: passed
+quality: passed
+spray: passed
+clear: passed
+clear+new: passed
+far: passed
+vehicle+prototype: passed
+soil-drive,winch: FAILED: backs out of the deep mud on measured soils with all wheels driven and locked (on trial, off by default). Known since 30 December
+weights: passed
+sinking: passed
+sinking-climb: passed
+brakes: passed
+tracks: passed. After the correction: 1 of 1 passed
+tyres: passed. After the correction: 1 of 1 passed
+beams: passed
+steps: passed
+loose: passed
+ford: passed
+world: passed
+trials: passed
+route1,route2,route3,route4: passed
+job1,job2,job3,job4,job5,job6,job7,job8: passed
+towing-tremble: passed
+towing-room: passed
+towing-jobs: passed
+towing-road1: passed
+towing-roads: passed
+towing-sand: passed
+forest-stream: passed
+forest-drives: passed
+forest-far: passed
+big-map-garbage: passed
+big-map: passed
+part-roads-forest: passed. After the correction: 1 of 1 passed
+part-roads-canyon: passed. After the correction: 1 of 1 passed
+part-roads-ridge: passed. After the correction: 1 of 1 passed
+part-roads-sand: passed. After the correction: 1 of 1 passed
+part-roads-field: passed. After the correction: 1 of 1 passed
+part-roads-soils: FAILED: the same truck took 150.8 s and then 132.6 s on the Forest Track (measured soils, on trial, off by default), 2 % allowed. Cause in the test, see above. After the correction: 4 of 4 passed
+part-roads-pair: passed. After the correction: 1 of 1 passed
+part-roads-peaks: passed. After the correction: 1 of 1 passed
+rear-pair: passed. After the correction: 1 of 1 passed
+giving-drive: passed
+axles-weights: passed
+pair-weights: passed
+soil: FAILED: 2 objects of garbage in the sand pit (measured soils, on trial, off by default), none allowed. Cause in the test, see above. After the correction: 4 of 4 passed
+step-cost: passed
+garage: passed
+borders: passed
+start: passed
+scene: passed
+newgame: passed
+spill,drive,winch,real: passed
+order: passed
+timing: passed
+interface-calm: passed
+interface-moments: passed
+interface-slice-calm: passed
+interface-today: passed
+moving-save: passed
+interface-logging: passed
+fuel: passed
+fuelled-vehicle: passed
+save-fuel: passed
+rear-pair-again: passed
+giving-vehicle: passed
+axles-vehicle: passed
+pair-vehicle: passed
+tyres-bend: passed
+bending-axles-weights: passed
+route-pictures: passed
