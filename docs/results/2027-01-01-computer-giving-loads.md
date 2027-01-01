@@ -1,6 +1,6 @@
 # Tyres that give way: what presses on the truck's wheels
 
-1 January 2027, on a computer, **without Unity**: two slices of the truck in `Tests.Headless`, stepped 100 times a second as the game does it. Nothing here was driven in the game or on a phone yet.
+1 January 2027, on a computer. The first two parts are **without Unity**: two slices of the truck in `Tests.Headless`, stepped 100 times a second as the game does it. What was run in the game says so. Nothing was measured on a phone.
 On trial and switched off; today's tyres are not touched.
 
 ## Sinking one step late
@@ -33,7 +33,7 @@ In deep mud single wheels left the ground and came down with up to 66 kN.
 - **Where nothing jumped,** in 255 of the 288 drives, depth changes by at most 1.1 cm and holding back by at most 0.006.
 - **Wheels that move one by one are cured** (`GivingRocker.Sink`, as under the trailer). **On solid axles and with the rear pair nothing was changed,** although they have the same fault and the same cure works in the slice: their scripted drives are agreed to the bit
   ([D57](../technical-debt.md)).
-- **The scripted drive of these tyres will give another number than 1794d1e9.** The drive goes through soft ground: in the kept traces of today's wheels and of the rear pair a wheel is 20 and 22 cm deep. By how much the way changes is for Unity to say.
+- **The scripted drive of these tyres gives another number,** in Unity: `c2e3bfcc` for `1794d1e9`. It goes through soft ground, where wheels are 20 cm deep. After 40 s it ends 13 cm from where it ended, after 107.6 instead of 107.3 m. Today's tyres, axles and rear pair: the same to the bit.
 
 ## The winch cable along the springs
 
@@ -51,9 +51,50 @@ With the cable 30 degrees up, the first axle of the empty truck carries 26.4 ins
 
 The cable between two that both move has to know that they give way more easily now. 66 pairs, up to 75 degrees up and down: its pull goes up and at once down again by at most 894 N, as before (886); if it did not know, by 1,545. The limit of the part `recover-trailer` is 1,500.
 
+## Two findings in the game, older than this change
+
+Unity, part `giving-recover-trailer`, which nobody had run before. Both are the same on the code before this change.
+
+### A wheel does not hear that the truck turned
+
+**Truck and trailer on one cable, in free fall.** Nothing but the cable acts, so the middle of both has to fall as if there were none, whatever the winch does. The check of today's tyres switches off Unity's weight; these wheels have a weight of their own, 4 t together, so both fell 8 to 10 m and nothing was
+checked. Now all of it falls, without air, after half a second in which the springs let go and the wheels come to hang. Without a cable it is off by 0.01 mm, and today's tyres by at most 0.2 mm in all twelve cases. The limit is 2 mm.
+
+How far the middle is off after 3 s, the trailer as high as the truck, 12 m higher and 12 m lower at 20 m, turned 0 and 70 degrees, empty and full:
+
+| | Level cable | Steep cable, 18 to 30 kN of it along the springs | Pull up and down between steps |
+|---|---|---|---|
+| tyres that give way, as they are | 24 to 151 mm | 178 to 1,695 mm | 60 N |
+| the same without what the winch adds along the springs | 31 to 144 mm | 131 to 1,326 mm | 82 N |
+| trial: the wheels hear of the turning | 3 to 11 mm | 2 to 84 mm | 44 N |
+| trial: the same without what the winch adds | 2 to 11 mm | 3 to 56 mm | 43 N |
+
+- **Cause:** a wheel keeps its speed along the springs as one number (`GivingWheel.Speed`). When the truck nods or leans, that direction turns, and so does the share of its whole speed that lies along it. That share is never added. The wheel lacks a push of 400 kg x speed x rate of turning. Worked out: at 30 km/h
+  over a crest with 0.3 rad/s it is 1 kN for each wheel, where about 20 press on it; in a fall at 30 m/s it is far more. Driving straight or round a level bend it is nothing.
+- **It fails, and the limit stays.** Not cured here: it is in every wheel that gives way, so it changes each drive on these tyres, and axles and rear pair have to get it together with new agreed numbers ([D62](../technical-debt.md)). With it the scripted drive ends 2 cm from where it ends now, `fa018e6e` for
+  `c2e3bfcc`.
+- **What the winch adds is not the cause,** but it is a part of what is left: 84 instead of 42 mm in the worst case with the term. That rest stays above 2 mm in any case. The slice has such a rest too, up to 6 cm. **Assumed, not proven:** it comes from the body turning round its own middle and not round that of body and wheels together.
+
+### The parked trailer nods, it does not creep
+
+Full, let go on 20 degrees, the trailer moved by 3.4 cm in 4 s after it had stood for 2; the limit is 2. It was watched for 12 s on gravel. Its weight is high and the slope leans it back: its nose comes up by 7 degrees more, the small wheel hangs 0.4 m over the ground, and it nods on its rear wheels.
+
+| After 4 s, until 12 s | Real creep, the nod taken out | Body moves for each degree of nod | Damping, of critical |
+|---|---|---|---|
+| full, tyres that give way | 0.02 mm/s | 15 mm | 0.08 |
+| full, today's tyres | 0.00 mm/s | 16 mm | 0.12 |
+| empty, tyres that give way | 0.00 mm/s | 16 mm | 0.11 |
+| empty, today's tyres | 0.00 mm/s | 17 mm | 0.17 |
+
+- **The brakes hold.** The check measures the middle of the axles on the body, which moves when it nods. In the same 4 s its rear wheel moved 2.4 mm over the ground.
+- **It nods longer because a tyre gives way under the spring and hardly damps:** of each nod the spring with its damper takes only a part. The same in a slice without Unity: 0.067 of critical full and 0.090 empty, the same with a tenth of the step, and 0.101 and 0.151 on tyres thirty times as stiff. So it is neither the step nor a mistake, and
+  nothing is turned for it. The damping of the tyre, 3 kN s/m, is **judgement**.
+- **The check still fails** for the full trailer. Whether it should ask for the wheel instead of the body is for whoever owns the limit.
+- **A parked truck does not move:** 0.03 mm in 12 s on 20 degrees, uphill and downhill, gravel and rock.
+- The full trailer there hangs about 0.43 m over the ground at the small wheel, on today's tyres 0.38. From 0.4 on the game says it fell onto its tail.
+
 ## What is left
 
 - **A pull across the springs nods the truck too little.** `dotnet run -c Release -- giving-cable`. A level cable with 40 kN asks for 55 kN m and the wheels of the empty truck give 46; full, 56 and 50. It was so before, and this change does not touch it
   ([D61](../technical-debt.md)).
 - A truck that was saved on its cable **with these tyres on** was in balance with the weaker pull. If it no longer is, it is set down on the ground as always and the cable comes off. Files with today's tyres are not concerned.
-- Everything in Unity.
