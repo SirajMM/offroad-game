@@ -123,18 +123,22 @@ namespace Offroad
             bool good = true;
             float air = _truck.dragArea;
             foreach (float load in new[] { 0f, Full })
-            foreach ((float yaw, float higher) in new[] { (180f, 0f), (250f, 0f), (180f, 12f), (180f, -12f), (250f, 12f), (250f, -12f) })
+            foreach ((float yaw, float higher) in new[] { (180f, 99f), (180f, 0f), (250f, 0f), (180f, 12f), (180f, -12f), (250f, 12f), (250f, -12f) })
             {
+                bool pulls = higher < 50f; // once without a cable: what the check itself is off by
                 yield return Place(0.3f, 0f);
                 _truck.dragArea = 0f;
                 Trailer.SetLoad(load);
-                Trailer.Stand(new Vector3(X, 100f + higher, 20f), Quaternion.Euler(0f, yaw, 0f));
+                Trailer.Stand(new Vector3(X, 100f + (pulls ? higher : 0f), 20f), Quaternion.Euler(0f, yaw, 0f));
                 _body.position = _truck.transform.position = new Vector3(X, 100f, 0f);
                 _body.rotation = _truck.transform.rotation = Quaternion.identity;
                 _body.linearVelocity = _body.angularVelocity = Vector3.zero;
                 Physics.SyncTransforms();
-                bool hooked = Hook();
-                Vector3 middle = MiddleWithWheels(), falls = Vector3.zero, part = Vector3.zero;
+                // First the springs let go and the wheels come to hang, which shakes the cable and is not what is asked here.
+                const int Lets = 50;
+                yield return Drive(0f, Lets * 0.01f);
+                bool hooked = !pulls || Hook();
+                Vector3 middle = MiddleWithWheels(), falls = Physics.gravity * (Lets * Time.fixedDeltaTime), part = Vector3.zero;
                 float steep = 0f;
                 Begin();
                 for (int i = 0; i < 300; i++)
@@ -145,8 +149,8 @@ namespace Offroad
                     if (_winch.Tension > 0f) steep = Mathf.Max(steep, Mathf.Abs(Vector3.Dot(_winch.Pull, _body.rotation * Vector3.up)) / 1000f);
                 }
                 float drift = Vector3.Distance(MiddleWithWheels(), middle + part);
-                good &= hooked && drift < 0.002f && _flutter < 1500f && _most > 10000f;
-                ends.Add($"{Trailer.Body.mass / 1000f:0.0} t at {yaw - 180f:0} degrees, {higher:0} m higher: {drift * 1000f:0.00} mm, pull up to {_most / 1000f:0} kN, along the truck's springs {steep:0}, and {_flutter:0} N up and down");
+                good &= hooked && drift < 0.002f && _flutter < 1500f && (_most > 10000f || !pulls);
+                ends.Add(!pulls ? $"{Trailer.Body.mass / 1000f:0.0} t without a cable: {drift * 1000f:0.00} mm" : $"{Trailer.Body.mass / 1000f:0.0} t at {yaw - 180f:0} degrees, {higher:0} m higher: {drift * 1000f:0.00} mm, pull up to {_most / 1000f:0} kN, along the truck's springs {steep:0}, and {_flutter:0} N up and down");
                 _winch.Unhook();
                 _truck.dragArea = air;
             }
