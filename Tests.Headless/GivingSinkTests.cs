@@ -163,6 +163,34 @@ internal static class GivingSinkTests
     private static readonly (string Name, Surface On, Soil Soil)[] Grounds =
         { ("mud", On.Mud, Soil.LeanClay), ("deep mud", On.DeepMud, Soil.HeavyClay), ("sand", On.Sand, Soil.Sand), ("wet earth", On.WetEarth, Soil.SandyLoam) };
 
+    public static void Run(Action<string, bool, string> check)
+    {
+        // Without the cure, where it shows most; with steps ten times as short nothing jumps there, so it is the step and not the truck.
+        Ride late = Tow(On.DeepMud, Soil.HeavyClay, 0, 0f, 30f / 3.6f, true), fine = Tow(On.DeepMud, Soil.HeavyClay, 0, 0f, 30f / 3.6f, true, dt: 0.001f), now = Tow(On.DeepMud, Soil.HeavyClay, 0, 0f, 30f / 3.6f, false);
+        check("giving tyres: sinking one step late makes the truck's wheels jump in deep mud, and it is the length of the step", late.One > 5000f && fine.One < 50f, $"{late.One / 1000f:0.0} kN to and fro, with a tenth of the step {fine.One / 1000f:0.00}");
+        check("giving tyres: worked out together the truck stands as deep and is held as hard as with a tenth of the step", MathF.Abs(now.Sink - fine.Sink) < 0.003f && MathF.Abs(now.Holds - fine.Holds) < 0.01f,
+            $"{now.Sink * 100f:0.0} and {fine.Sink * 100f:0.0} cm, late {late.Sink * 100f:0.0}; {now.Holds:0.000} and {fine.Holds:0.000} of its weight, late {late.Holds:0.000}");
+        foreach (Axles axles in new[] { Axles.None, Axles.Solid, Axles.Pair })
+        {
+            float worst = 0f;
+            string where = "";
+            int lost = 0, drives = 0;
+            foreach (var (name, on, soil) in Grounds)
+                foreach (Soil under in new[] { null, soil })
+                    foreach (int preset in new[] { 0, 1, 3 })
+                        foreach (float load in new[] { 0f, 4600f })
+                            foreach (float speed in new[] { 5f, 20f, 40f })
+                            {
+                                Ride r = Tow(on, under, preset, load, speed / 3.6f, false, axles);
+                                drives++;
+                                if (r.Lost) lost++;
+                                if (!(r.One <= worst)) (worst, where) = (r.One, $"{name}{(under == null ? "" : ", measured")}, {SuspensionPreset.All[preset].Name}, {load:0} kg, {speed:0} km/h");
+                            }
+            string what = axles == Axles.None ? "" : axles == Axles.Solid ? ", on solid axles (not in the game yet)" : ", on solid axles with a pair (not in the game yet)";
+            check($"giving tyres: worked out together no wheel of the truck presses hard and lightly in turn{what}", lost == 0 && worst < 200f, $"{drives} drives, at most {worst:0} N to and fro: {where}{(lost > 0 ? $"; {lost} came to nothing" : "")}");
+        }
+    }
+
     public static void Table()
     {
         Console.WriteLine("ground | sinking | axles | setup | load kg | km/h | late: all wheels to and fro kN, worst wheel kN, least..most of a wheel kN, depth cm, held back % | together: the same | late with a tenth of the step: worst wheel kN, depth cm");

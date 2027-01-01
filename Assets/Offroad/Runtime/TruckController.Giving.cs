@@ -145,6 +145,29 @@ namespace Offroad
             WheelOnGround.LookAhead(w, _contacts[i], tyre, Ruts);
         }
 
+        /// <summary>
+        /// The wheel sinks together with what its tyre lets go while it does, as under the trailer: <see cref="GivingRocker.Sink"/>. One step late, in deep mud the wheels press hard and lightly in turn from about 20 km/h.
+        /// On solid axles they still do: what those drive is agreed to the bit, docs/technical-debt.md, D57.
+        /// </summary>
+        private void SinkGiving(int i, float dt)
+        {
+            Wheel w = _wheels[i];
+            TyreConfig own = TyreOf(i);
+            float usual = _kerbMass / _wheels.Length * Mathx.Gravity;
+            if (_beams != null)
+            {
+                TyreModel.StepSinkClimbing(own, w, usual, dt);
+                return;
+            }
+            float answer = 0f;
+            if (w.Grounded)
+            {
+                float rate = w.Own == null ? _treadRate : TyreGive.TreadRate(own, designMass / _given.Length), carries = Mathf.InverseLerp(Lying, Leaning, transform.up.y);
+                answer = carries / _contacts[i].Normal.y * GivingRocker.Answer(rate, own, _felt[i].Volume);
+            }
+            GivingRocker.Sink(own, w, usual, dt, answer);
+        }
+
         private void BarOfGiving(float sprungMass)
         {
             for (int l = 0; l < _given.Length; l += 2)

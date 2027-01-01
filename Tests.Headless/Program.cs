@@ -586,6 +586,7 @@ internal static partial class Program
         TrailerTrembleTests.Run(Check);
         TrailerSoilTests.Run(Check);
         TruckSinkTests.Run(Check);
+        GivingSinkTests.Run(Check);
         SoilDriveTests.Run(Check);
         SnowTests.Run(Check);
         GroundUnderWheelTests.Run(Check);

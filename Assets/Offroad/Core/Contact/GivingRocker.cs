@@ -13,8 +13,8 @@ namespace Offroad.Core
         private const int Rounds = 60;
 
         /// <summary>
-        /// Sinks the wheel in one step, by the same law as under the truck, with <see cref="TyreModel.StepSinkClimbing"/>'s way out of deep ground. But together with what the tyre lets go while it does: one step late, in clay a
-        /// trailer wheel would press hard and lightly in turn from about 4 m/s.
+        /// Sinks the wheel in one step, under truck and trailer, with <see cref="TyreModel.StepSinkClimbing"/>'s way out of deep ground. But together with what the tyre lets go while it does: one step late, in clay a
+        /// trailer wheel would press hard and lightly in turn from about 4 m/s, and one of the empty truck in deep mud from about 6.
         /// </summary>
         /// <param name="usual">The load that <see cref="Surface.SinkDepth"/> counts for, N.</param>
         /// <param name="answer"><see cref="Answer"/>.</param>

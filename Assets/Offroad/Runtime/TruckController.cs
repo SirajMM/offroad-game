@@ -624,7 +624,7 @@ namespace Offroad
                 Wheel w = _wheels[i];
                 if (_given == null) w.Load = w.Grounded ? _springForce[i] : 0f;
                 if (_solves && _given == null) SinkSteadily(i, dt);
-                else if (_given != null) TyreModel.StepSinkClimbing(TyreOf(i), w, _kerbMass / _wheels.Length * Mathx.Gravity, dt);
+                else if (_given != null) SinkGiving(i, dt);
                 else TyreModel.StepSink(TyreOf(i), w, _kerbMass / _wheels.Length * Mathx.Gravity, dt);
                 if (!w.Grounded) continue;
                 WheelOnGround.Feel(_body, _contacts[i], w, _given != null ? AgainstBody(i) : Vector3.zero);
