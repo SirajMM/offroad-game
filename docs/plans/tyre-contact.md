@@ -88,7 +88,7 @@ only used where something lies on it.
 | Stops from 50 km/h on gravel | within 14 to 22 m | 17.7 m |
 | Turning circle at the outer front wheel | 10.8 m | 10.8 m |
 | Weight on the wheels, empty / 9,500 kg | - | 93.3 of 93.2 kN / 187.1 of 186.4 kN |
-| At rest on logs, rocks and bumps | - | 24 of 24 places |
+| At rest on logs, rocks and bumps | - | 24 of 24 places; since 2 January 2027 23, at one it still rocks after 10 s, [as it did before](open-decisions.md#117-how-long-a-truck-may-rock-before-it-stands-still) |
 | Ten restarts on rocks | 0.0 cm | 0.0 cm |
 | Tyres changed while driving | - | The truck moves by at most 0.5 degrees and 0.14 m/s more than without the change |
 | A physics step, on gravel / over bumps, in the editor | 40 to 65 µs / 42 to 67 µs | 135 to 194 µs / 174 to 233 µs |

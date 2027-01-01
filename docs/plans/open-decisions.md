@@ -20,7 +20,7 @@ stand. They are in the order of what they hold up: the first ones first. A decis
 | 48 to 59 | [New on 31 December](#new-on-31-december) | Soils, recovery, two faults of today's game | 48, 51 and 56 are quick |
 | 70, 71 | [The same day](#70-which-driving-display) | Which driving display, tyre pressure beside the wheels | 70 after both were driven on a phone |
 | 72, 73, 80 to 82, 90 | [New on 1 January 2027](#72-time-and-pay-of-the-logs) | The way and the pay of the first delivery, the bed at a new game, where fuel is had | 72 before the guide goes into `main` |
-| 110 to 115 | [New on 1 and 2 January 2027](#110-the-trailer-follows-the-trucks-trials) | The tyres on trial, for truck and trailer | 111 first: without it nobody can say that a later change left them as they were |
+| 110 to 117 | [New on 1 and 2 January 2027](#110-the-trailer-follows-the-trucks-trials) | The tyres on trial, for truck and trailer | 111 first: without it nobody can say that a later change left them as they were |
 
 ## First
 
@@ -414,3 +414,32 @@ what a real trailer of that kind has, and none was looked for. Nothing was chang
 On trial, off. With the settings a player would try together (new tyres that also bend, rear pair, measured soils and the rest) the self-driving test needs 219 of 220 s from the logging camp to the radio station, is paid as late (559 instead of 700) and `job8` fails. Before the cure of [D57](../technical-debt.md) it took 216 s, with it 219,
 twice each on the joined versions, and the same with that one change alone: wheels on axles now sink as deep as they should, and that holds the truck back. On today's tyres it takes 194 to 195 s. The time the game gives follows from the length of the way and a pace for each road, judged for today's tyres. The other seven jobs are paid in full. Measured on a computer with a pilot that drives the same each time; a person will rather be slower.
 *Leave it* until it is decided which tyres the game gets, and let `job8` fail with the trials on; or *more time now*, for everybody; or *a pace of its own for the tyres on trial*. **Recommended:** the first, and then set the pace of each road anew from drives, together with [question 72](#72-time-and-pay-of-the-logs). Today's game would only get easier by a change now.
+
+### 116. What the check of a save set down anew should ask
+
+`moving-save` fails at one of the saves of the Forest Track with the rear axles as a pair: set down by small steps and the quick way, the truck stands 13.95 mm apart, limit 5. An earlier state had 6.4 mm there. Run on `c5b63ee`:
+
+| | Small steps | Quick |
+|---|---|---|
+| Apart: up, along the ground, turned | | 0.40 mm, 13.95 mm, 0.00 |
+| Left over there; the search stops below 3 mg | 2.19 mg | 2.50 mg |
+| Begun 1 mm beside, it ends from the first stand of the small steps | 0.97 to 1.01 mm | 9.5 to 17.3 mm |
+| From where it was saved, all directions | 8 mm or more, worked out from the other two | 6 mm at most |
+
+So both are at rest, at the same height and with the same lean: on this patch the treads hold the truck wherever it is put. Nothing pulls it to one place along the ground, and neither way of searching looks at that. The check asks for the same place, and there is none.
+With single wheels the largest gap on that road is 2.07 mm. Over all five routes the quick way ended at most 2.4 cm from the save, today's wheels at most 1.7 cm.
+*Ask for the same place, as now,* and hold the truck along the ground while it is set down; or *ask how far it is from the save, and whether it is at rest:* at most 3 cm and 3 mg, height and lean against the small steps as now. Both numbers are **judged**: 3 cm is a little above the most that was seen, 3 mg is where the search itself
+stops. What is left over was measured at two saves only, and on an edge the search may stop at up to 50 mg. **Recommended:** the second; it is what a player would notice. The limit stays and the check goes on failing until then. Why small steps go further there is being traced. [Figures](../results/2027-01-01-computer-quick-rest.md#two-stands-of-one-save).
+
+### 117. How long a truck may rock before it stands still
+
+`tyres` drops the truck at 24 places on logs, rocks and bumps, waits 10 s, and asks that the next second ends within 1 mm of where it began. On tyres that give way it now fails at one place, by 2.2 mm. It does not creep: wheels are in the air there, it rocks itself out and then stands. Before the changes of these days it rocked as long, and the check passed because a swing happened
+to end near where it began. Way in each stretch of 1.2 s, mm, in brackets how far its ends are apart:
+
+| Ends after, s | 6.0 | 7.2 | 8.4 | 9.6 | 10.8 | 12.0 | 13.2 | 14.4 | 15.6 | 16.8 | 18.0 | 19.2 | 20.4 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `264672e`, before | 61.5 (11.8) | 33.2 (9.5) | 20.5 (3.5) | 14.5 (1.5) | 7.7 (2.3) | 4.6 (1.1) | 3.3 (0.1) | 1.9 (0.5) | 1.0 (0.3) | 0.8 (0.1) | 0.5 (0.2) | 0.2 | 0.1 |
+| `c5b63ee`, now | 36.1 (12.7) | 27.2 (7.7) | 14.0 (5.7) | 11.1 (2.6) | 5.5 (2.6) | 4.5 (0.8) | 2.2 (1.1) | 1.8 (0.2) | 0.9 (0.4) | 0.8 (0.0) | 0.3 (0.2) | 0.3 | 0.1 |
+
+The way is down to 1 mm after about 16 s and to 0.3 mm after about 19 s, and a second run that wrote down every step says the same.
+*Ask for the way and not for the ends, still after 10 s:* stricter, and both states fail. *Ask for the way, at most 1 mm in a second, after a longer wait,* such as 20 s: the wait is **judged**, and is the word of the owner on how long a truck may rock. *Look for more damping:* that changes the truck. **Recommended:** the second. Limit and time stay, and the check goes on failing until then.

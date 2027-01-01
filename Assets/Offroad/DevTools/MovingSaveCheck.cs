@@ -134,6 +134,8 @@ namespace Offroad
             string line = $"DRIVECHECK TRACE stands {which}";
             Stood small = SetDown(truck, body, s, true, Vector3.zero), quick = SetDown(truck, body, s, false, Vector3.zero);
             Debug.Log($"{line}, {s.At.x:0.00} {s.At.z:0.00}, {s.Speed:0.0} m/s: mm apart {Apart(small, quick)}; tries {small.Tries} and {quick.Tries}; middle {small.Middle * 1000f:0.000} and {quick.Middle * 1000f:0.000} mm");
+            var saved = new Stood { At = s.At, Turn = s.Turn };
+            Debug.Log($"{line}, mm from the save: small steps {Apart(saved, small)}, quick {Apart(saved, quick)}");
             Debug.Log($"{line}, loads kN: small steps{small.Loads}; quick{quick.Loads}");
             Debug.Log($"{line}, left over when put there, mg: small steps {truck.LeftAt(small.At, small.Turn, small.Sink) * 1000f:0.00}, quick {truck.LeftAt(quick.At, quick.Turn, quick.Sink) * 1000f:0.00}");
             foreach (bool slowly in new[] { true, false })
