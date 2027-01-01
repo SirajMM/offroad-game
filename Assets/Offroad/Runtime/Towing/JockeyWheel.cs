@@ -12,6 +12,12 @@ namespace Offroad
         /// <summary>Judged: about what is common for heavy trailers.</summary>
         public const float Radius = 0.2f;
 
+        /// <summary>
+        /// The most it takes, as a share of what presses on it: where rolling would take more it slides, like a leg that drags. Judged: it is the friction Unity gives ground without a material of its own, which has held
+        /// this wheel back since it is there. It counts for what the trailer feels, so it has to be applied before <see cref="Heavier"/>.
+        /// </summary>
+        public const float Drags = 0.6f;
+
         private readonly SphereCollider _ball;
         private readonly PhysicsMaterial _rolls = new PhysicsMaterial("Jockey wheel") { frictionCombine = PhysicsMaterialCombine.Minimum }; // never worse than a leg that drags
 
@@ -31,7 +37,7 @@ namespace Offroad
         /// <summary>It stands on the ground. Else it is cranked up and touches nothing.</summary>
         public bool Down { get => _ball.enabled; set => _ball.enabled = value; }
 
-        /// <summary>The share of what presses on it that it takes to roll it on.</summary>
+        /// <summary>The share of what presses on it that it takes to move it on, rolling or sliding.</summary>
         public float Resistance => _rolls.dynamicFriction * Heavier;
 
         /// <summary>How many times too much presses on it, because Unity's body is heavier along its springs than what they carry: <see cref="TrailerController.GivingTyres"/>. Else 1.</summary>
@@ -48,7 +54,7 @@ namespace Offroad
         {
             if (!Down || !Physics.Raycast(trailer.TransformPoint(_ball.center), Vector3.down, out RaycastHit hit, 2f * Radius, mask, QueryTriggerInteraction.Ignore)) return;
             SurfaceZone zone = grounds.ZoneOf(hit.collider);
-            float now = Resists(zone != null ? zone.At(hit.point) : other, usual) / Heavier;
+            float now = Mathf.Min(Drags, Resists(zone != null ? zone.At(hit.point) : other, usual)) / Heavier;
             if (now != _rolls.dynamicFriction) _rolls.dynamicFriction = _rolls.staticFriction = now;
         }
 
