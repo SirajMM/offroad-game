@@ -396,3 +396,32 @@ Once new numbers are agreed, the parts shall compare them: today they only print
 Parked on a slope of 20 degrees on the tyres on trial, the full trailer nods on for more than ten seconds: only 0.07 of critical damping full and 0.09 empty, worked out without Unity. That follows from its springs and dampers (0.30 and 0.45 of critical for a wheel that goes up and down), which are **judged, like its springs and brakes**; in our own documents there is no source for
 what a real trailer of that kind has, and none was looked for. Nothing was changed.
 *Leave them,* *look for a published figure first,* or *try harder ones by feel*. **Recommended:** the second; dampers change how the trailer behaves behind the truck on today's tyres too. [Figures](../results/2027-01-02-computer-giving-pulls.md#what-was-wrong-under-the-trailer).
+
+### 116. What the check of a save set down anew should ask
+
+`moving-save` fails at one of the saves of the Forest Track with the rear axles as a pair: set down by small steps and the quick way, the truck stands 13.95 mm apart, limit 5. An earlier state had 6.4 mm there. Run on `c5b63ee`:
+
+| | Small steps | Quick |
+|---|---|---|
+| Apart: up, along the ground, turned | | 0.40 mm, 13.95 mm, 0.00 |
+| Left over there; the search stops below 3 mg | 2.19 mg | 2.50 mg |
+| Begun 1 mm beside, it ends from the first stand of the small steps | 0.97 to 1.01 mm | 9.5 to 17.3 mm |
+| From where it was saved, all directions | 8 mm or more, worked out from the other two | 6 mm at most |
+
+So both are at rest, at the same height and with the same lean: on this patch the treads hold the truck wherever it is put. Nothing pulls it to one place along the ground, and neither way of searching looks at that. The check asks for the same place, and there is none.
+With single wheels the largest gap on that road is 2.07 mm. Over all five routes the quick way ended at most 2.4 cm from the save, today's wheels at most 1.7 cm.
+*Ask for the same place, as now,* and hold the truck along the ground while it is set down; or *ask how far it is from the save, and whether it is at rest:* at most 3 cm and 3 mg, height and lean against the small steps as now. Both numbers are **judged**: 3 cm is a little above the most that was seen, 3 mg is where the search itself
+stops. What is left over was measured at two saves only, and on an edge the search may stop at up to 50 mg. **Recommended:** the second; it is what a player would notice. The limit stays and the check goes on failing until then. Why small steps go further there is being traced. [Figures](../results/2027-01-01-computer-quick-rest.md#two-stands-of-one-save).
+
+### 117. How long a truck may rock before it stands still
+
+`tyres` drops the truck at 24 places on logs, rocks and bumps, waits 10 s, and asks that the next second ends within 1 mm of where it began. On tyres that give way it now fails at one place, by 2.2 mm. It does not creep: wheels are in the air there, it rocks itself out and then stands. Before the changes of these days it rocked as long, and the check passed because a swing happened
+to end near where it began. Way in each stretch of 1.2 s, mm, in brackets how far its ends are apart:
+
+| Ends after, s | 6.0 | 7.2 | 8.4 | 9.6 | 10.8 | 12.0 | 13.2 | 14.4 | 15.6 | 16.8 | 18.0 | 19.2 | 20.4 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `264672e`, before | 61.5 (11.8) | 33.2 (9.5) | 20.5 (3.5) | 14.5 (1.5) | 7.7 (2.3) | 4.6 (1.1) | 3.3 (0.1) | 1.9 (0.5) | 1.0 (0.3) | 0.8 (0.1) | 0.5 (0.2) | 0.2 | 0.1 |
+| `c5b63ee`, now | 36.1 (12.7) | 27.2 (7.7) | 14.0 (5.7) | 11.1 (2.6) | 5.5 (2.6) | 4.5 (0.8) | 2.2 (1.1) | 1.8 (0.2) | 0.9 (0.4) | 0.8 (0.0) | 0.3 (0.2) | 0.3 | 0.1 |
+
+The way is down to 1 mm after about 16 s and to 0.3 mm after about 19 s, and a second run that wrote down every step says the same.
+*Ask for the way and not for the ends, still after 10 s:* stricter, and both states fail. *Ask for the way, at most 1 mm in a second, after a longer wait,* such as 20 s: the wait is **judged**, and is the word of the owner on how long a truck may rock. *Look for more damping:* that changes the truck. **Recommended:** the second. Limit and time stay, and the check goes on failing until then.

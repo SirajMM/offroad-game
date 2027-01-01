@@ -81,8 +81,24 @@ Scripted drives, unchanged: today's wheels `d65aef70`, tyres that give way `1794
 body was one last bit higher, with the place asked for, the turn, the middle and the wheels all equal. Something of where the truck stood before went along, and the search then took another way to its end.
 
 A set-down on tyres that give way now begins the same whatever was before: the middle of the body as it stands level, springs let out, treads not stretched; the place is given to Unity last, after the turn; and what is left over is worked out from where the truck was put, not from what Unity rounds it to. How exactly Unity carries
-the bit is not known, only that it did. How deep the wheels were still goes along, on purpose. The trailer on such tyres forgets its middle and springs in the same way; that it carried anything was read from the code, not seen. `rear-pair-again` now also sets the truck down in each place from two other ones. **Not run yet.** Until this day that
+the bit is not known, only that it did. How deep the wheels were still goes along, on purpose. The trailer on such tyres forgets its middle and springs in the same way; that it carried anything was read from the code, not seen. `rear-pair-again` now also sets the truck down in each place from two other ones. **Run on `c5b63ee`: 60 of 60 places for each of the three kinds,** as before and from two other places. Until this day that
 check compared loads that were not filled in yet, so it held place, turn and wheel heights only.
+
+## Two stands of one save
+
+2 January 2027, `moving-save-forest` on `c5b63ee`: one save on the Forest Track, rear axles as a pair, is set down 13.95 mm apart by small steps and the quick way. The check allows 5 and fails.
+
+| | Small steps | Quick |
+|---|---|---|
+| Tries | 16 | 28 |
+| Loads, kN, left and right, from the first axle | 21.20 22.32, 11.12 13.68, 14.10 10.77 | 21.24 22.36, 11.17 13.66, 14.06 10.84 |
+| Left over when put there, mg; the search stops below 3 | 2.19 | 2.50 |
+| Begun 1 mm beside, to four sides: along the ground from the first stand of the small steps | 0.97, 1.01, 0.98, 1.00 mm | 17.27, 13.03, 15.20, 9.53 mm |
+
+Height differs by 0.40 mm, the lean not at all. So there is no one place to stand but a patch of them: the treads hold the truck along the ground wherever it is put. All 20 saves set down the quick way ended within 6 mm of where they were saved, so here the small steps end 8 mm or more away.
+
+**Why they can go aside, from the code, not yet traced:** each try moves the truck along its own upright and turns it about its middle. While it leans differently from try to try, going down and up again does not lead back to the same spot. The search looks only at height, nodding and leaning, so neither way notices. The quick one can go aside elsewhere in the same way.
+What the check should ask instead is [a question](../plans/open-decisions.md#116-what-the-check-of-a-save-set-down-anew-should-ask).
 
 ## Tried and left out
 
