@@ -22,8 +22,7 @@ settings of development builds puts one beside the start. Switched off, the truc
 `Runtime/WheelContact.cs` finds the ground under a wheel, works out the bar between two wheels and presses the rut, for truck and trailer alike. Each keeps its own
 wheels, springs and forces. The truck drives to the same bit as with its own copy (test `vehicle`, `d65aef70`).
 
-The [tyres that give way](https://github.com/SirajMM/offroad-game/tree/feature/tyre-contact) are on a branch of their own that changes the same lines of `TruckController`. Whoever brings the two
-together moves their contact into this class too; then the trailer gets those tyres with it. Until then it does not have them.
+On [tyres that give way and measured soils](trailer-wheels.md), both on trial, the trailer follows the truck. Feeling the ground with those tyres is still written twice.
 
 ## The small wheel
 
@@ -96,4 +95,4 @@ It climbs the 15 degree hill with the full load and is held there, moving 1 mm i
 - The old interface has only the key.
 - A model that looks like a trailer, with its lights, cable and hoses.
 - The cost on a phone: four more wheels, measured there.
-- Measured soils and the new tyres: the trailer still stands on today's.
+- Measured soils and the new tyres: [on trial](trailer-wheels.md), the trailer follows the truck. Not yet run in Unity.
