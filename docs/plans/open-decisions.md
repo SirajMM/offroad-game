@@ -363,3 +363,8 @@ phone, with its loudspeaker and with headphones, set the loudness by ear, then t
 
 On trial, no switch of its own: with the new tyres or measured soils under the truck, the trailer has them too. Measured in the game: behind the truck, in its track, a full trailer then holds back **half as much** in mud, 6 instead of 12 kN, and in deep mud 8 instead of 21, but there the truck itself sticks. Where its wheels tread untouched ground it holds back much harder. So staying in the track counts more.
 *Keep it joined,* or *a switch of its own*. **Recommended:** joined; a truck and a trailer that stand in different mud cannot be explained to a player. Drive the jobs first. [Figures](../results/2027-01-01-computer-trailer-wheels.md).
+
+### 111. New agreed numbers for the trial tyres on solid axles
+
+On trial, off: tyres that give way have two faults left. On solid axles and the rear pair the wheels jump in deep mud and stand too high ([D57](../technical-debt.md)), and no wheel hears that the truck nods or leans ([D62](../technical-debt.md)). Both cures change the scripted drives of these tyres, agreed as `1794d1e9`, `6bd57497` and `48bc89aa`; the first is no longer given by wheels one by one since D57 was cured there.
+*Cure both together and agree to new numbers once,* or *leave them and keep the numbers*. **Recommended:** the first, before anybody drives these tyres on a phone. Today's truck, `d65aef70`, is not touched. [Figures](../results/2027-01-01-computer-giving-loads.md).
