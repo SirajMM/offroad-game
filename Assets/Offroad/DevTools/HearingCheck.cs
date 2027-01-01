@@ -56,7 +56,7 @@ namespace Offroad
             check.Report("the view from the seat is heard from the seat, by engine and air, and left again", outside && inside && !voice.Inside && air.Now.Inside == 0f, $"{outside} {inside}");
             // Idling is mostly low tones, and those come in: duller, but about as loud. As the ear weighs it, it is quieter: CabSoundTests.
             check.Report("it is duller there, and no jump in loudness", dull < bright - 3 && System.Math.Abs(seated - loud) < 4, $"at idle {loud:0.0} dB behind the truck, {seated:0.0} dB on the seat; the steps between samples against that {bright:0.0} dB, then {dull:0.0}");
-            check.Report("changing the view does not crack", steps[0] < steps[1] * 1.3f, $"largest step to the sound card {steps[0]:0.0000} when changed, {steps[1]:0.0000} right after, in the middle of 14 times; {watch.Seen} samples seen last");
+            check.Report("changing the view does not crack", steps[0] < steps[1] * 1.3f, $"largest step to the sound card {steps[0]:0.0000} when changed, {steps[1]:0.0000} right after, in the middle of 14 changes; {watch.Seen} samples seen last");
             Object.Destroy(watch);
             Object.Destroy(trial.gameObject);
             Options.Set(Option.NewTruck, 0);
@@ -138,7 +138,7 @@ namespace Offroad
             var steps = new float[2];
             yield return Switched(watch, Option.PlaceSound, steps);
             check.Report("off there is no echo; on a wall beside a road answers", off && answers > 0f && wall.NearAnswers > 0f, $"at x {best.x:0}, z {best.z:0}: {wall.Near:0} m away, answers {wall.NearAnswers:0.00}; forest {wall.Forest:0.00}");
-            check.Report("switching the echo does not crack", steps[0] < steps[1] * 1.4f, $"largest step to the sound card {steps[0]:0.0000} when switched, {steps[1]:0.0000} right after, in the middle of 14 times");
+            check.Report("switching the echo does not crack", steps[0] < steps[1] * 1.4f, $"largest step to the sound card {steps[0]:0.0000} when switched, {steps[1]:0.0000} right after, in the middle of 14 changes");
             Object.Destroy(watch);
 
             truck.MoveTo(new Vector3(-50f, 0.3f, -20f), 0f);
@@ -158,24 +158,22 @@ namespace Offroad
         }
 
         /// <summary>
-        /// The largest step to the sound card while something is switched, and while it then stays as it is, in turns, the middle of 14 each. An engine that idles makes steps that differ by half without anything being
+        /// The largest step to the sound card while something is switched, and while it then stays as it is, in turns: the middle of 14, and of 7 in the louder of the two. An engine that idles makes steps that differ by half without anything being
         /// switched, and wanders slowly: the largest of a few seconds against the largest of a few others is chance. docs/results/2027-01-01-computer-echo-check.md.
         /// </summary>
         private static IEnumerator Switched(StepWatch watch, Option option, float[] steps, int one = 1, int other = 0)
         {
-            var seen = new[] { new float[14], new float[14] };
+            var seen = new[] { new float[14], new float[7], new float[7] }; // when switched; then staying in the one, in the other
             for (int i = 0; i < 28; i++)
             {
                 if (i % 2 == 0) Options.Set(option, Options.Get(option) == one ? other : one);
                 watch.Forget();
                 yield return new WaitForSeconds(0.4f);
-                seen[i % 2][i / 2] = watch.Largest;
+                if (i % 2 == 0) seen[0][i / 2] = watch.Largest; else seen[1 + i / 2 % 2][i / 4] = watch.Largest;
             }
-            for (int k = 0; k < 2; k++)
-            {
-                System.Array.Sort(seen[k]);
-                steps[k] = 0.5f * (seen[k][6] + seen[k][7]);
-            }
+            foreach (float[] some in seen) System.Array.Sort(some);
+            steps[0] = 0.5f * (seen[0][6] + seen[0][7]);
+            steps[1] = Mathf.Max(seen[1][3], seen[2][3]); // going from one to the other, the louder of the two is still or already heard
         }
 
         private static IEnumerator Silence(DriveCheck check, TruckController truck, TruckSoundSource voice, AirSoundSource air)

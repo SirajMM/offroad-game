@@ -25,5 +25,7 @@ Eight rounds of 5.6 s each, in turns, `trial/echo-steps`, never merged:
    `HaulSoundTests` holds the largest step while everything happens at once, not at the moment of switching.
 
 3. **"Changing the view does not crack"** compared in the old way too and had passed with little room (0.0307 against 0.0279, limit 1.3 times). It is compared like the others now, with its own limit of 1.3.
+4. **Against the louder of the two states.** The first version took the middle of all windows that stay. For the view that failed, 0.0233 against 0.0147: in the cab the steps are smaller, half of those windows are in the cab, and every change still hears some of the outside. Staying is
+   taken apart by state now, 7 windows each, and the larger middle counts. Without Unity, in and out of the cab while driving, the largest step is 0.095, 0.102 for who stays outside (`CabSoundTests`).
 
 On `d3d8ef9`, with the first two changes, `hearing` passed twice: echo 0.0696 when switched and 0.0738 right after, then 0.0653 and 0.0740; recovery 0.0215 and 0.0237, then 0.0228 and 0.0230.

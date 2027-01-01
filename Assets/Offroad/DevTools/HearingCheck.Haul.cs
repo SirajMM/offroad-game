@@ -77,7 +77,7 @@ namespace Offroad
             watch.Forget();
             var steps = new float[2];
             yield return Switched(watch, Option.SoundHaul, steps);
-            check.Report("switching it does not crack", steps[0] < steps[1] * 1.4f, $"largest step to the sound card {steps[0]:0.0000} when switched, {steps[1]:0.0000} right after, in the middle of 14 times");
+            check.Report("switching it does not crack", steps[0] < steps[1] * 1.4f, $"largest step to the sound card {steps[0]:0.0000} when switched, {steps[1]:0.0000} right after, in the middle of 14 changes");
             Object.Destroy(watch);
             Options.Set(Option.SoundHaul, 0);
             run.GiveUp();
