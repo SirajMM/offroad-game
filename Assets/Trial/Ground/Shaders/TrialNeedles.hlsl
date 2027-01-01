@@ -3,7 +3,7 @@
 // What the spruces near by and the pictures of far ones have in common, so that one turns into the other without a change of colour.
 
 // Young needles at the tips are lighter and yellower, and no two boughs have the same green. tip, tone: colours of TreeShapes.
-half3 NeedleTone(half tip, half tone) { return lerp(half3(0.80, 0.88, 0.92), half3(1.42, 1.36, 1.02), tip) * lerp(half3(0.72, 0.78, 0.84), half3(1.24, 1.18, 1.00), tone); }
+half3 NeedleTone(half tip, half tone) { return lerp(half3(0.86, 0.92, 0.95), half3(1.22, 1.28, 1.02), tip) * lerp(half3(0.80, 0.85, 0.90), half3(1.17, 1.15, 1.00), tone); }
 
 // 1 where a bough is seen from below, where neither sun nor sky falls on it; 0 from above. By how the surface runs over the picture; asked for before anything is clipped.
 half FromBelow(float3 p, float3 view)

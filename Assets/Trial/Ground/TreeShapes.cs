@@ -128,7 +128,7 @@ namespace Offroad.Trial
         }
 
         /// <summary>How much light is left there: next to none at the trunk.</summary>
-        private static float Lit(float open) => 0.12f + 0.88f * open;
+        private static float Lit(float open) => 0.20f + 0.80f * open;
 
         /// <summary>
         /// A bough: two sides that hang from its stem like a tent, and below the stem a curtain of twigs, as old spruces have. The curtain keeps the

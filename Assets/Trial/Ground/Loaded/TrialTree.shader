@@ -86,7 +86,7 @@ Shader "Trial/Tree"
                 float away = distance(eye.xz, piece.at.xz) / piece.size;
                 half2 fade = half2(1 - saturate((away - _Steps.x) / max(_Steps.y - _Steps.x, 0.01)), 1 - saturate((away - _Steps.z) / max(_Steps.w - _Steps.z, 0.01)));
                 half tone = frac(piece.look);
-                half3 mood = lerp(half3(0.70, 0.90, 0.98), half3(1.20, 1.06, 0.80), tone) * lerp(0.82, 1.10, frac(tone * 7.3)); // no two trees are quite the same green, nor as dark
+                half3 mood = lerp(half3(0.78, 0.93, 0.98), half3(1.10, 1.05, 0.85), tone) * lerp(0.90, 1.12, frac(tone * 7.3)); // no two trees are quite the same green, nor as dark
                 Seen o;
                 o.uv.zw = half2(_Steps.z > 30 ? saturate((min(_Steps.z, 41) - away) / 9) : 1, 1);
                 #if !defined(_WOOD)
@@ -141,7 +141,7 @@ Shader "Trial/Tree"
                 #if !defined(_FAR)
                 mood *= NeedleTone(tip, i.color.b);
                 #endif
-                o.soft = half4(SoftLight(n, o.positionWS) * mood * lerp(0.55, 1.15, open), fade.x);
+                o.soft = half4(SoftLight(n, o.positionWS) * mood * lerp(0.62, 1.20, open), fade.x);
                 #if defined(_FAR)
                 o.soft.rgb = lerp(o.soft.rgb, SoftLight(other, o.positionWS) * mood * 1.15, across + 0.5);
                 facing = lerp(facing, dot(other, _MainLightPosition.xyz), across + 0.5);
@@ -194,8 +194,8 @@ Shader "Trial/Tree"
                 half3 albedo = picture.rgb * _BaseColor.rgb;
                 albedo = lerp(dot(albedo, half3(0.3, 0.6, 0.1)), albedo, 0.62) * half3(0.94, 1.0, 0.92) * 1.75;
                 half shadow = lerp(i.uv.w, SunAt(i.positionWS), i.uv.z);
-                i.soft.rgb *= 1 - 0.35 * below;
-                i.sun.rgb *= 1 - 0.65 * below;
+                i.soft.rgb *= 1 - 0.25 * below;
+                i.sun.rgb *= 1 - 0.50 * below;
                 #endif
                 half3 result = albedo * (i.soft.rgb + i.sun.rgb * shadow + i.glow.rgb * (0.25 + 0.75 * shadow));
                 return half4(result * i.air.a + i.air.rgb, 1);

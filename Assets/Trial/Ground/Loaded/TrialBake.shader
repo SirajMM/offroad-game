@@ -41,7 +41,7 @@ Shader "Trial/Bake"
                 {
                     clip(picture.a - _Cutoff);
                     albedo = lerp(dot(albedo, half3(0.3, 0.6, 0.1)), albedo, 0.62) * half3(0.94, 1.0, 0.92) * 1.75;
-                    albedo *= NeedleTone(i.color.g, i.color.b) * lerp(0.36, 1.10, i.color.r) * (1 - 0.5 * below);
+                    albedo *= NeedleTone(i.color.g, i.color.b) * lerp(0.44, 1.10, i.color.r) * (1 - 0.38 * below);
                 }
                 return half4(sqrt(albedo), 1);
             }
