@@ -1,7 +1,7 @@
 # The small wheel in mud, and saved games from today's tyres, 2 January 2027
 
 Two parts failed on the [tyres that give way](../plans/tyre-contact.md): `giving-jockey-wheel` and `giving-save-recover` ([where they were found](2027-01-01-computer-giving-loads.md#what-was-run-in-the-game)). Both are on trial and off for players.
-**State:** run in the editor on a computer, not on a phone. The small wheel passes on both kinds of tyres. Of the saved games, all keep everything and stand on the same ground; two that hang on a cable dropped 2 cm. They no longer do, but one of them [turned instead](#it-turned-by-half-a-degree), and the cure for that **has not run in Unity yet**.
+**State:** run in the editor on a computer, not on a phone. The small wheel passes on both kinds of tyres. Of the saved games, all keep everything and stand on the same ground; two that hang on a cable dropped 2 cm. They no longer do. Let down, one of them [turned](#it-turned-by-half-a-degree), which is cured too, and a truck across a slope [went up it](#a-truck-that-leans-more-walked-up-the-slope), for which the cure **has not run in Unity yet**.
 
 ## The small wheel
 
@@ -45,7 +45,7 @@ How far the wheels went over the ground, mm, and the body up, when the file was 
 | logs on 15 degrees | 5.4 | 1.5 | -17.5 |
 | 4.6 t on 15 degrees | 10.6 | 2.6 | -19.8 |
 
-`phase-1.1` is close to the limit of 10: it stands across the slope, leans 0.6 degrees more on the flattened tyres below, and the wheels are measured across the line of springs that lean with it. After being opened all of these move by at most 0.51 mm in 3 s, at most 0.04 mm in the last second.
+`phase-1.1` is close to the limit of 10, [for a reason](#a-truck-that-leans-more-walked-up-the-slope). After being opened all of these move by at most 0.51 mm in 3 s, at most 0.04 mm in the last second.
 
 ### Two that hang on a cable
 
@@ -68,9 +68,32 @@ Let down like that, the truck at 35 degrees then turned by up to 0.46 degrees, a
 - **Worked out from one figure, the other two fit.** The tyres changed their stretch by 24.1 mm. When only a turn does that and the sum of the sideways forces stays, the truck turned by 24.1 mm / 3.1 m, 0.45 degrees, and the point that is saved went 3.1 mm aside (the axles are at 2.7, -1.3 and -2.6 m). Measured: 0.457 degrees and 2.98 mm.
   The cable then turned it with about 47 kN m, which is 12 kN sideways at the nose, a sixth of its pull.
 - **So the other place was not the better one.** Nothing had pushed the truck off its place but the force we had shared out wrongly.
-- **Cure:** it is let down with the stretch from the file. Place, weight and cable are the same, so each wheel has to give the same force, and tyres of both kinds are equally stiff to the side (not those that also [bend](../plans/bending-tyres.md), a further trial; not looked at). Only when the truck would then slide or turn with more than 0.05 g, because the values belong to another place, is it worked out from the weight as before. That is the order `Hold` has always had.
-  It counts for every truck that is let down, not only on a cable. **Not run in Unity yet.**
+- **Cure:** it is let down twice, with the stretch from the file and with the stretch worked out by load, and the one that leaves less unrest is taken, sliding and turning counted too. Neither is right everywhere:
+  - Shared out by load, the tyres hold a truck that only its weight pulls at, because weight pulls where the load is. A cable at the nose does not.
+  - The file knows what held it against the cable. But without one it is the worse of the two: the wheels are loaded a little differently on the new tyres.
+- **Measured with the stretch of the file alone:** at 35 degrees the wheels are 3.8 mm over the ground after 3 s, the truck turned by 0.00 degrees and moved by at most 0.21 mm. `phase-1.1` got worse, from at most 0.03 to 0.77 mm, turned by 0.05 degrees and went from 9.8 to 11.4 mm; logs, load and `phase-1.2` moved by up to 0.39 mm, before 0.23.
+  So taking the better one of both gives each truck the way that was measured as the calmer one.
 - **Left:** a file saved while the truck was moving has no stretch. Hanging on a cable from the side it may still turn like that.
+
+### A truck that leans more walked up the slope
+
+`phase-1.1` stands across 25 degrees. On tyres that flatten it leans 0.57 degrees further down the slope, and its wheels were 9.8 mm beside their place the moment the file was opened.
+
+**Is that only the lean?** Worked out from the file and from how the body stood, mm, the largest of six wheels. The footprint is where the line of its spring meets the ground:
+
+| | Middle of a wheel, as the check measures | Measured | Footprint |
+|---|---|---|---|
+| `phase-1.1` | 9.8 | 9.8 | **15.2** |
+| `phase-1.2` | 1.8 | 1.8 | 2.6 |
+| `public-game` | 2.0 | 2.0 | 3.2 |
+| `phase-1.1`, leaning round the ground, **expected** | 6.0 | | 0.7 |
+| `phase-1.2`, the same | 0.9 | | 0.0 |
+| `public-game`, the same | 1.2 | | 0.2 |
+
+- **The footprints had really moved,** by more than the check saw. The truck was nodded and leaned round its middle, 1.4 m above the ground, so 0.57 degrees swung all wheels up the slope.
+- **Cure:** it nods and leans round the ground below its middle. Tyres hold on to the ground; what gives way is above them. **Not run in Unity yet.**
+- **What the check counts of the lean itself:** the middle of a wheel is 0.55 m above the ground, so each degree of lean is about 9.6 mm, 5.5 here, also when no footprint moves. And it sees too little when a truck swings round its middle. The check was not changed; whether it should look at the footprint is a
+  [question](../plans/open-decisions.md#113-where-a-wheel-stands).
 
 The check also asks now that a file of these tyres, opened again on them, puts the truck back to 0.1 mm.
 
@@ -89,5 +112,5 @@ It also writes down, without judging it, where the truck comes to rest there wit
 
 ## What is open
 
-- `giving-save-tyres` once more in Unity, with the tyres stretched as in the file. The table above was measured without that.
+- `giving-save-tyres` once more in Unity, leaning round the ground and with the better one of both stretches. The table of the files above was measured before either.
 - **The other way round:** a file from tyres that give way, opened on today's. Measured with the three made in the run: logs and the heavy load are set down anew, 2.8 and 5.9 mm over the ground; the one on the cable keeps it and comes up by 12 mm in the first steps. Nothing was lost. A truck like that of `public-game`, which needs more than 0.25 g, would lose its cable; that is **assumed**. Only who tries the trial and switches it off has such a file, and a cure would change how today's saved games are opened. Not done ([D63](../technical-debt.md)).
