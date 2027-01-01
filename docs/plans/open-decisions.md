@@ -373,9 +373,9 @@ On trial, off: tyres that give way have two faults left. On solid axles and the 
 
 On trial, off. A game saved on today's tyres stands about 21 mm lower on tyres that give way, because these flatten. One part of `giving-save-recover` asks that the truck moves by less than 10 mm and that the file, saved again, is the same to the byte. On other tyres neither can be true, and it fails; its limit was not touched.
 *Ask it of the same tyres only* and let the new part `save-tyres` judge files from other tyres: nothing lost, wheels on the same ground within 1 cm, at rest, then the same to the byte; or *leave it failing* until the tyres are agreed; or *write the kind of tyres into the file*, which then also cures the way back ([D63](../technical-debt.md)).
-**Recommended:** the first now, once `giving-save-tyres` has passed; the third together with agreeing to the tyres, because it is a new field in every player's file. [Figures](../results/2027-01-02-computer-jockey-and-saves.md#saved-games-from-todays-tyres).
+**Recommended:** the first now, `giving-save-tyres` has passed; the third together with agreeing to the tyres, because it is a new field in every player's file. [Figures](../results/2027-01-02-computer-jockey-and-saves.md#saved-games-from-todays-tyres).
 
 ### 113. Where a wheel stands
 
 The part `save-tyres` asks that a wheel stands within 1 cm of where it stood, and measures the **middle** of the wheel. Two figures speak against that. A truck that leans one degree more counts as 9.6 mm, though nothing moved on the ground. And when a whole truck swung up a slope by 15 mm, it saw 10.
-*Leave it,* or *measure the footprint*, where the line of the spring meets the ground, with the same 1 cm. **Recommended:** the second. It is stricter where wheels really move and silent where only the body leans. Nobody has to decide it for the cure. [Figures](../results/2027-01-02-computer-jockey-and-saves.md#a-truck-that-leans-more-walked-up-the-slope).
+*Leave it,* or *measure the footprint*, where the line of the spring meets the ground, with the same 1 cm. **Recommended:** the second. It is stricter where wheels really move and silent where only the body leans. Nobody has to decide it for the cure. [Figures](../results/2027-01-02-computer-jockey-and-saves.md#4-it-leaned-round-its-middle-instead-of-the-ground).
