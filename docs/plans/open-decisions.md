@@ -368,3 +368,9 @@ On trial, no switch of its own: with the new tyres or measured soils under the t
 
 On trial, off: tyres that give way have two faults left. On solid axles and the rear pair the wheels jump in deep mud and stand too high ([D57](../technical-debt.md)), and no wheel hears that the truck nods or leans ([D62](../technical-debt.md)). Both cures change the scripted drives of these tyres, agreed as `1794d1e9`, `6bd57497` and `48bc89aa`; the first is no longer given by wheels one by one since D57 was cured there.
 *Cure both together and agree to new numbers once,* or *leave them and keep the numbers*. **Recommended:** the first, before anybody drives these tyres on a phone. Today's truck, `d65aef70`, is not touched. [Figures](../results/2027-01-01-computer-giving-loads.md).
+
+### 112. Saved games from other tyres
+
+On trial, off. A game saved on today's tyres stands about 21 mm lower on tyres that give way, because these flatten. One part of `giving-save-recover` asks that the truck moves by less than 10 mm and that the file, saved again, is the same to the byte. On other tyres neither can be true, and it fails; its limit was not touched.
+*Ask it of the same tyres only* and let the new part `save-tyres` judge files from other tyres: nothing lost, wheels on the same ground within 1 cm, at rest, then the same to the byte; or *leave it failing* until the tyres are agreed; or *write the kind of tyres into the file*, which then also cures the way back ([D63](../technical-debt.md)).
+**Recommended:** the first now, once `giving-save-tyres` has passed; the third together with agreeing to the tyres, because it is a new field in every player's file. [Figures](../results/2027-01-02-computer-jockey-and-saves.md#saved-games-from-todays-tyres).

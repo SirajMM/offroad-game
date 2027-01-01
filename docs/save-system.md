@@ -107,6 +107,7 @@ adds up weight, springs, tyres and cable **before the first physics step**:
 | Everything holds, less than 0.05 g is left over | Leaves the truck exactly as it was |
 | Only the tyre values do not fit, or are missing | Works them out from weight and slope |
 | Springs and weight do not fit | Sets the truck down at the same place, on the ground of today, in balance. No drop |
+| The same, on trial, on [tyres that give way](plans/tyre-contact.md): a file from today's tyres stands too high | Lets it down from where it stood, at most 10 cm, and hooks the cable again with the same length. Where that gives no balance, as in the line above. [Why](results/2027-01-02-computer-jockey-and-saves.md#saved-games-from-todays-tyres) |
 | The truck lies on its side or roof, leaning more than 60 degrees | Leaves it there. A restart is no free recovery |
 | A rock carries part of the truck | Leaves it there when mass and the load on every wheel are what they were |
 | The truck was in the air when it was saved | Stands on its wheels below. Its speed is not saved, so it would only drop |

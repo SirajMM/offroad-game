@@ -34,7 +34,7 @@ the wheel in the physics, `JockeyLook` what is seen of it, a stand-in of plain s
 - **It does not hold the trailer.** It has no brake. The brakes on the four wheels keep a parked trailer where it is.
 - **How hard it rolls:** on hard ground as the list of grounds says for the truck's tyre, times the root of how much smaller it is; in soft ground the depth it sinks to, over its height, on top
   ([both rules](https://en.wikipedia.org/wiki/Rolling_resistance), the second without a source there). That it sinks as deep as the wheels of the truck, and its height of 40 cm, are **judgement**. On gravel that is 4 % of
-  what presses on it, in deep mud 92 %; there it slides instead, which takes 60 %.
+  what presses on it, in deep mud 92 %; there it slides instead, which takes 60 % (`JockeyWheel.Drags`, **judgement**: Unity's friction for ground without a material). The same on tyres that give way, [since 2 January 2027](../results/2027-01-02-computer-jockey-and-saves.md#the-small-wheel).
 - **In mud it does not sink** to be seen: it stands on top, as the leg did.
 
 ## In the game
