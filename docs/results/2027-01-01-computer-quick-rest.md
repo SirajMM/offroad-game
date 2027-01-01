@@ -116,10 +116,39 @@ Today's wheels are as they were, which is [a question](../plans/open-decisions.m
 From where it was saved, height counted too, it is at most 1.2 cm away with single wheels and 0.8 with the rear pair, before 2.4 and 2.2. The five numbers of the scripted drives are the same.
 
 **At one rough place it was refused.** `rear-pair` failed on `ca592d2` in one line: single giving wheels, suspension "Mud", no load, place 48 of 60. Both ways of searching together used 182 tries where 60 are allowed, and refused the place. In a run of an earlier state, without the hold, the place took 12 tries and none was refused. That state also lacked the cure above for
-what goes along from the last stand, so it is not proven that the hold alone did it. Likely there is no balance exactly there, as with a wheel just on an edge, and sliding used to find one close by. Two more places came out differently and are not explained: at 53 the two ways stand 66 mm apart, before 1.8, and at 35 the quick way takes 54 tries, before 24.
+what goes along from the last stand; that the hold did it was shown by the next run only. Two more places came out differently: at 53 the two ways stood 66 mm apart, before 1.8, and at 35 the quick way took 54 tries, before 24.
 
 **The way out:** where the truck cannot stand held, it is let go along the ground and searched for quickly again from the very beginning, and only then by small steps. A little aside is better than refused, since a saved game then tries metres away. Where it stands held, nothing of this is used. `moving-save` and `rear-pair-quick` say which places were let go, why, and
-`rear-pair-quick` how far aside the truck then stands. **Not run yet.**
+`rear-pair-quick` how far aside the truck then stands.
+
+**Run on `99fe847`, this part only:** `rear-pair-quick` passes, and none of the 60 places is refused, with any of the three kinds of wheels and both setups. The other parts that set a truck down, `moving-save` among them, are still running on this state. Let go were two places, both with single wheels, "Mud", no load:
+
+| | By small steps | Quickly |
+|---|---|---|
+| Place 48: left over held, limit 0.05 g | 0.143 g | 0.126 g |
+| then let go it stands aside by | 33.5 mm | 33.4 mm |
+| tries | 169 | 45 |
+| Place 53: left over held | 0.062 g | it stands held |
+| then let go it stands aside by | 40.8 mm | |
+| tries, limit 60 for the quick way | 300 | **57** |
+
+At place 48 both ways refuse while held and both stand once let go, in one run on one code, 0.62 mm apart. So **the hold was the cause of the refusal:** neither search finds a balance exactly there, and there is one 3 cm beside. That a wheel stands on an edge there is still only likely. 57 of 60 tries at place 53 is close to the limit.
+
+**What remains: at one or two of the 60 places the two ways do not stand alike,** all with "Mud" and no load. The check allows it, since it asks for less than 5 mm at the sixth last place, where 0.50 to 0.62 was seen:
+
+| Place | | Apart | Turned against each other | Quick way higher by | Tries, small steps and quick |
+|---|---|---|---|---|---|
+| 53 | Single wheels | 33.83 mm | 0.65 degrees | 0.6 mm | 300 and 57 |
+| 53 | Solid axles | 46.29 mm | 1.06 degrees | 7.0 mm | 150 and 23 |
+| 35 | Solid axles | 13.26 mm | 0.30 degrees | -0.3 mm | 150 and 32 |
+| 35 | Rear pair | 21.90 mm | 0.50 degrees | 0.2 mm | 150 and 22 |
+
+"Apart" is the larger of the way between the two and what the turn moves 2.5 m from the middle. In the last three it is the turn: the truck leans otherwise and does not stand 46 mm elsewhere.
+
+- **From the code:** small steps end early only when less than 3 mg is left over. In these four they used up all their 150 tries, so they stopped by count and not because they had arrived, and were accepted with up to 50 mg left. They also stop where the last step led and not at the best place they met, as the quick way does. What they are compared with was therefore not finished there.
+- **A reading, not shown:** that this is why the two differ. Some places with 150 tries still agree within 0.3 to 2.3 mm, and the quick way too may stop at up to 50 mg; what it had left over there is not printed. Two real balances, one on and one off an edge, would look the same.
+
+**Runs cannot be compared place by place.** `ca592d2` was run with all of `rear-pair`, `99fe847` with `-quick` alone, and already the first place differs a little, before anything was let go: 246 and 240 questions to the ground. What goes along from the parts before is not known. So all of `rear-pair` has not been shown to pass with the way out yet.
 
 ## Tried and left out
 
