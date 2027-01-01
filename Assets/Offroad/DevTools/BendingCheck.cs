@@ -22,7 +22,8 @@ namespace Offroad
         private static TruckController _truck;
         private static Rigidbody _body;
         private static GameObject _block;
-        private static uint _bits;
+        private const int Steps = 1000, Each = 14 + 6 * 5; // values kept after a step: the body, the engine, six wheels
+        private static float[] _track;
 
         public static IEnumerator Run(DriveCheck check)
         {
@@ -57,25 +58,30 @@ namespace Offroad
             foreach (bool solid in new[] { false, true })
             {
                 string kind = solid ? "on solid axles" : "without axles";
+                // Twice before they bend: were those two not the same, the start would be to blame and the third would say nothing about bending.
                 Choose(true, solid, false);
                 yield return Winds();
-                uint before = _bits;
+                float[] before = _track;
+                yield return Winds();
+                string repeats = Apart(before, _track);
                 Choose(true, solid, true);
                 yield return Winds();
-                uint bent = _bits;
+                string bends = Apart(before, _track);
                 Choose(true, solid, false);
                 yield return Winds();
-                check.Report($"{kind}: off again, the same drive gives the same bits as before; on, others", _bits == before && bent != before, $"{before:x8}, bending {bent:x8}, {_bits:x8}");
+                string after = Apart(before, _track);
+                check.Report($"{kind}: the same drive gives the same bits twice, others with bending tyres, and the same again once they are off", repeats == null && bends != null && after == null, $"{Sum(before):x8}; again {repeats ?? "the same"}; bending {bends ?? "the same"}; off again {after ?? "the same"}");
                 yield return Across(solid, kind);
                 yield return Bend(solid, kind);
             }
             // Today's wheels ask nobody whether tyres bend.
             Choose(false, false, false);
             yield return Winds();
-            uint today = _bits;
+            float[] today = _track;
             Choose(false, false, true);
             yield return Winds();
-            check.Report("today's wheels do not bend, whatever is set", _bits == today, $"{today:x8}, {_bits:x8}");
+            string other = Apart(today, _track);
+            check.Report("today's wheels do not bend, whatever is set", other == null, $"{Sum(today):x8}; set {other ?? "the same"}");
             Choose(false, false, false);
             _truck.SetLoad(0f);
             Time.timeScale = 1f;
@@ -98,19 +104,47 @@ namespace Offroad
             Physics.SyncTransforms();
         }
 
-        /// <summary>Eight seconds of curves over the gravel of the field, from the same place, and a checksum over every step.</summary>
+        /// <summary>
+        /// Eight seconds of curves over the gravel of the field, with everything written down after every step. <see cref="TruckController.MoveTo"/> alone keeps where the steering stood and what the wheels
+        /// touched last, so that a drive would depend on the one before it: <see cref="TruckController.Restore"/> forgets that as well.
+        /// </summary>
         private static IEnumerator Winds()
         {
-            _truck.MoveTo(new Vector3(-45f, 0.1f, -20f), 0f);
-            _bits = 2166136261;
-            void Mix(float value) { foreach (byte b in BitConverter.GetBytes(value)) _bits = (_bits ^ b) * 16777619; }
-            for (int i = 0; i < 1000; i++)
+            _truck.Recover();
+            _truck.Restore(new Vector3(-45f, 1.6f, -20f), Quaternion.identity, Array.Empty<float>());
+            _track = new float[Steps * Each];
+            for (int i = 0; i < Steps; i++)
             {
                 _truck.SteerInput = i < 200 ? 0f : Mathf.Sin(i * 0.02f);
                 _truck.Input = i < 200 ? new DriverInput { Handbrake = true } : new DriverInput { Drive = 0.8f };
                 yield return Next;
-                Mix(_body.position.x); Mix(_body.position.y); Mix(_body.position.z); Mix(_body.rotation.x); Mix(_body.rotation.z);
+                int n = i * Each;
+                void Keep(float value) => _track[n++] = value;
+                Vector3 p = _body.position, v = _body.linearVelocity, w = _body.angularVelocity;
+                Quaternion q = _body.rotation;
+                Keep(p.x); Keep(p.y); Keep(p.z); Keep(q.x); Keep(q.y); Keep(q.z); Keep(q.w); Keep(v.x); Keep(v.y); Keep(v.z); Keep(w.x); Keep(w.y); Keep(w.z); Keep(_truck.Powertrain.Rpm);
+                foreach (Wheel wheel in _truck.Wheels) { Keep(wheel.Load); Keep(wheel.Sink); Keep(wheel.AngularSpeed); Keep(wheel.ForceLong); Keep(wheel.ForceLat); }
             }
+        }
+
+        private static uint Sum(float[] track)
+        {
+            uint sum = 2166136261;
+            foreach (float f in track) sum = (sum ^ (uint)BitConverter.SingleToInt32Bits(f)) * 16777619;
+            return sum;
+        }
+
+        /// <summary>Null when two drives are the same to the bit, otherwise where they part.</summary>
+        private static string Apart(float[] one, float[] two)
+        {
+            for (int n = 0; n < one.Length; n++)
+            {
+                if (BitConverter.SingleToInt32Bits(one[n]) == BitConverter.SingleToInt32Bits(two[n])) continue;
+                int last = (Steps - 1) * Each;
+                float far = new Vector3(one[last] - two[last], one[last + 1] - two[last + 1], one[last + 2] - two[last + 2]).magnitude;
+                return $"{Sum(two):x8}, apart from step {n / Each}, value {n % Each}: {one[n]:R} and {two[n]:R}, {far * 1000f:0.###} mm at the end";
+            }
+            return null;
         }
 
         private static IEnumerator Stand(float seconds)
