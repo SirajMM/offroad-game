@@ -52,6 +52,7 @@ namespace Offroad
                 _savedPull = PullNow; // in the pause menu no step follows, but the game may be saved
                 if (value) MakeGiving();
                 else _given = null;
+                _hung = Vector3.zero; // after PullNow, which needs it; what the hook carries on the other tyres shows in the next step
                 _fresh = true;
                 SetLoad(Load, _loadAt);
             }

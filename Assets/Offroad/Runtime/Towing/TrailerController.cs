@@ -256,6 +256,7 @@ namespace Offroad
             }
             _joint = null;
             _truck = null;
+            _hung = Vector3.zero; // else one hooked up again before the next step would begin with the old pull
             _jockey.Down = true;
             foreach (WinchAnchor hook in _hooks) hook.enabled = true;
         }
