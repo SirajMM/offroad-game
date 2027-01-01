@@ -32,7 +32,7 @@ every use, credit not required but gladly given. The files in `Assets/Offroad/Te
 | [rock_boulder_dry](https://polyhaven.com/a/rock_boulder_dry) | Dimitrios Savva, Rico Cilliers | `rock_boulder_dry_*_1k.jpg` | Unchanged |
 | [bark_brown_02](https://polyhaven.com/a/bark_brown_02) | Rob Tuytel | `bark_brown_02_*_1k.jpg` | Unchanged |
 | [kloofendal_48d_partly_cloudy_puresky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) | Greg Zaal, Jarod Guest | `kloofendal_48d_partly_cloudy_puresky_2k.hdr` | Unchanged |
-| [fir_tree_01](https://polyhaven.com/a/fir_tree_01) | Rob Tuytel, Rico Cilliers | `fir_bough.png` | Its twig picture, cut out, recoloured at the edges and made smaller |
+| [fir_tree_01](https://polyhaven.com/a/fir_tree_01) | Rob Tuytel, Rico Cilliers | `fir_bough.png`; from it `Assets/Trial/Ground/Loaded/Spruce bough.png`, by `tools/draw_bough.py` | Its twig picture, cut out, recoloured at the edges and made smaller; a bough put together from it |
 
 "Unchanged" was checked by comparing each file's checksum with the one Poly Haven publishes.
 

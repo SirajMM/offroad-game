@@ -102,7 +102,7 @@ namespace Offroad
             (Heights, new[] { "Map" }),
             (Squares, new[] { "Land", "Land, *", "Water" }),
             (Ground, new[] { "forest_ground*", "rocky_trail*", "brown_mud*", "rock_boulder*", "Ground map", "Water and shade", "Where roads begin", "Ripples", "Small waves" }),
-            (Plants, new[] { "bark_*", "fir_*", "Trees from their sides", "Rock", "Rock hull", "Rock, *", "Needles", "Needles, *", "Trunk", "Trunk, *", "Far tree", "Young fir", "Bank roots", "Branch", "Bush", "Carpet", "Contact shade", "Dead log",
+            (Plants, new[] { "bark_*", "fir_*", "Spruce bough", "Trees from their sides", "Rock", "Rock hull", "Rock, *", "Needles", "Needles, *", "Trunk", "Trunk, *", "Far tree", "Young fir", "Bank roots", "Branch", "Bush", "Carpet", "Contact shade", "Dead log",
                 "Fallen needles", "Fern", "Grass", "Litter", "Low plant", "Meadow", "Moss", "Pebbles", "Roots", "Stone", "Stump", "Tall fern", "Twig", "Fir twig" }),
             (Truck, new[] { "Gear *", "Winch *" }),
             (Ruts, new[] { "Mud", "Fine mud", "Mud *", "Print", "Ruts", "Rut piece", "clod", "puff" }),

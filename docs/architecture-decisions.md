@@ -656,3 +656,16 @@ Mud is not avoided and no way round is made up: from the camp the way back goes 
 **Chosen: what is gone.** It uses the same way as the load (`SetLoad`), so solid axles and tyres that give way follow by themselves. The steps of 0.1 l are those of the saved game: a truck weighs the same after a restart, and stands as it stood.
 
 **An empty tank is a stall,** not another state: `Powertrain.Dry` takes the fuel away and the engine dies by its own drag. Left aside: `EngineDead`, the way of the water, which leaves the engine turning at idle in the simulation and opens the gears.
+
+## 63. Mirrors show an outline of what is behind, not a second picture
+
+1 January 2027, on trial with the new truck. Numbers 61 and 62 are taken on other branches. [What was seen](results/2027-01-01-logging-route-picture.md).
+
+| | Outline of land and trees, worked out in the shader | A second camera for each mirror | A [reflection probe](https://docs.unity3d.com/6000.0/Documentation/Manual/RefProbePerformance.html) that is drawn anew | The sky, as before |
+|---|---|---|---|---|
+| What it shows | That there is a bank, a wood or open sky, and on which side | All of it | All of it, from one place, small | Sky where a bank is |
+| Cost | One direction of 16 in each picture, one read for a point of the glass | The forest drawn again | Six pictures of the forest, spread over 14 frames at best, and a picture that is not compressed | None |
+| Use for reversing | None | Yes | Hardly | None |
+
+**Chosen: the outline,** because flat sky beside a bank looks broken, and a wood drawn twice does not fit the [budget](visual-direction/rendering-budgets.md). It is no stand-in for the mirrors as a setting, which are still to come.
+It reads `Land` and the trees that are drawn, writes nothing of the simulation, and asks nothing unless somebody sits in the cab.

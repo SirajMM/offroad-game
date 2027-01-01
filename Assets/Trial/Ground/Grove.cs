@@ -119,7 +119,7 @@ namespace Offroad.Trial
             _needles = make("TrialTree");
             _wood = make("TrialTree");
             _far = make("TrialTree");
-            _needles.SetTexture("_BaseMap", look.bough.GetTexture("_BaseMap"));
+            _needles.SetTexture("_BaseMap", TrialParts.Find<Texture2D>("Spruce bough")); // tools/draw_bough.py
             _needles.SetColor("_BaseColor", look.bough.GetColor("_BaseColor"));
             _needles.SetFloat("_Cutoff", look.bough.GetFloat("_Cutoff"));
             _wood.EnableKeyword("_WOOD");

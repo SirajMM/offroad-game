@@ -20,6 +20,7 @@ Shader "Trial/Tree"
         HLSLINCLUDE
         #include "../Shaders/TrialLight.hlsl"
         #include "../Shaders/TrialPiece.hlsl"
+        #include "../Shaders/TrialNeedles.hlsl"
         CBUFFER_START(UnityPerMaterial)
         half4 _BaseColor;
         half _Cutoff;
@@ -36,11 +37,14 @@ Shader "Trial/Tree"
         // Where one step ends and the next begins at a point: it goes down the tree, so that never the whole tree is in dots. high: metres above the root / size.
         half Turnover(half high, float2 at) { return 0.001 + 0.80 * saturate(high / 15) + 0.198 * InterleavedGradientNoise(at, 0); }
 
-        // Needles far away fall between the points of the picture; the smaller copies are made a little fuller for it.
+        // Needles far away fall between the points of the picture; the smaller copies are made a little fuller for it. Those that are read near by are not: it would close the gaps between the twigs.
         half Cut(half a, float2 uv)
         {
             float2 x = ddx(uv) * _BaseMap_TexelSize.zw, y = ddy(uv) * _BaseMap_TexelSize.zw;
             half small = max(0, 0.5 * log2(max(dot(x, x), dot(y, y)) + 1e-6));
+            #if !defined(_FAR)
+            small = max(0, small - 1.5);
+            #endif
             return a * (1 + small * 0.22) - _Cutoff;
         }
         ENDHLSL
@@ -82,7 +86,7 @@ Shader "Trial/Tree"
                 float away = distance(eye.xz, piece.at.xz) / piece.size;
                 half2 fade = half2(1 - saturate((away - _Steps.x) / max(_Steps.y - _Steps.x, 0.01)), 1 - saturate((away - _Steps.z) / max(_Steps.w - _Steps.z, 0.01)));
                 half tone = frac(piece.look);
-                half3 mood = lerp(half3(0.80, 0.92, 0.96), half3(1.12, 1.05, 0.90), tone); // no two trees are quite the same green
+                half3 mood = lerp(half3(0.78, 0.93, 0.98), half3(1.10, 1.05, 0.85), tone) * lerp(0.90, 1.12, frac(tone * 7.3)); // no two trees are quite the same green, nor as dark
                 Seen o;
                 o.uv.zw = half2(_Steps.z > 30 ? saturate((min(_Steps.z, 41) - away) / 9) : 1, 1);
                 #if !defined(_WOOD)
@@ -135,15 +139,15 @@ Shader "Trial/Tree"
                 #else
                 half facing = dot(n, _MainLightPosition.xyz), behind = saturate(dot(-view, _MainLightPosition.xyz));
                 #if !defined(_FAR)
-                mood *= lerp(half3(0.86, 0.90, 0.92), half3(1.30, 1.27, 1.02), tip) * lerp(0.86, 1.12, i.color.b);
+                mood *= NeedleTone(tip, i.color.b);
                 #endif
-                o.soft = half4(SoftLight(n, o.positionWS) * mood * lerp(0.60, 1.10, open), fade.x);
+                o.soft = half4(SoftLight(n, o.positionWS) * mood * lerp(0.62, 1.20, open), fade.x);
                 #if defined(_FAR)
-                o.soft.rgb = lerp(o.soft.rgb, SoftLight(other, o.positionWS) * mood * 1.10, across + 0.5);
+                o.soft.rgb = lerp(o.soft.rgb, SoftLight(other, o.positionWS) * mood * 1.15, across + 0.5);
                 facing = lerp(facing, dot(other, _MainLightPosition.xyz), across + 0.5);
                 #endif
-                o.sun = half4(sun * mood * (saturate(facing * 0.75 + 0.25) * lerp(0.35, 1, open)), fade.y);
-                o.glow = half4(sun * mood * half3(1.15, 1.18, 0.60) * ((behind * behind * 0.80 + 0.10) * lerp(0.25, 1, tip) * open), high);
+                o.sun = half4(sun * mood * (saturate(facing * 0.85 + 0.15) * lerp(0.25, 1.1, open)), fade.y);
+                o.glow = half4(sun * mood * half3(1.15, 1.18, 0.60) * ((behind * behind * 0.80 + 0.10) * lerp(0.20, 1, tip) * open), high);
                 #endif
                 return o;
             }
@@ -169,6 +173,7 @@ Shader "Trial/Tree"
                 half moss = saturate((away * low + picture.g * 0.8 - 0.62) * 3) * (1 - i.bark.g * 0.6);
                 albedo = lerp(albedo, half3(0.052, 0.068, 0.018) * (0.5 + 2.2 * picture.g), moss * 0.85);
                 albedo = lerp(albedo, half3(0.17, 0.185, 0.155) * (0.4 + picture.g * 1.6), saturate((away * 0.7 + bump.y * 0.8 + picture.g - 0.72) * 2.2) * 0.35 * (1 - moss));
+                albedo = InCrown(albedo, i.bark.b);
                 half3 light = i.sun.rgb * (SunAt(i.positionWS) * saturate(dot(n, _MainLightPosition.xyz)) * saturate(i.bark.b * 1.4)) + SoftLight(n, i.positionWS) * lerp(0.60, 1, i.bark.b) * (0.60 + 0.9 * picture.g);
                 return half4(albedo * light * i.air.a + i.air.rgb, 1);
                 #else
@@ -178,6 +183,7 @@ Shader "Trial/Tree"
                 half4 picture = SAMPLE_TEXTURE2D_GRAD(_BaseMap, sampler_BaseMap, i.uv.xy + float2((InterleavedGradientNoise(i.positionCS.xy, 0) < i.sides.z ? i.sides.y : i.sides.x) / 8, 0), ddx(i.uv.xy), ddy(i.uv.xy));
                 #else
                 half4 picture = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv.xy);
+                half below = FromBelow(i.positionWS, _WorldSpaceCameraPos - i.positionWS);
                 #endif
                 clip(min(Cut(picture.a, i.uv.xy), min(noise - i.soft.a, i.sun.a - noise)));
                 #if defined(_FAR)
@@ -188,6 +194,8 @@ Shader "Trial/Tree"
                 half3 albedo = picture.rgb * _BaseColor.rgb;
                 albedo = lerp(dot(albedo, half3(0.3, 0.6, 0.1)), albedo, 0.62) * half3(0.94, 1.0, 0.92) * 1.75;
                 half shadow = lerp(i.uv.w, SunAt(i.positionWS), i.uv.z);
+                i.soft.rgb *= 1 - 0.25 * below;
+                i.sun.rgb *= 1 - 0.50 * below;
                 #endif
                 half3 result = albedo * (i.soft.rgb + i.sun.rgb * shadow + i.glow.rgb * (0.25 + 0.75 * shadow));
                 return half4(result * i.air.a + i.air.rgb, 1);
