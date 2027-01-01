@@ -15,10 +15,10 @@ half3 MirrorSees(float3 p, float3 way)
     float4 land = lerp(_MirrorLand[one], _MirrorLand[one + 1], frac(at));
     // How far away the ground is at that slope, as if it rose evenly to its edge; so it runs past while the truck drives.
     float far = clamp(2.6 / max(land.x - up, 0.02), 1.5, max(land.w, 6));
-    half4 patches = SAMPLE_TEXTURE2D_LOD(_TrialBroad, sampler_TrialBroad, (p.xz + flat * far) / 7, saturate(far * 0.06) * 3);
+    half4 patches = SAMPLE_TEXTURE2D_LOD(_TrialBroad, sampler_TrialBroad, (p.xz + flat * far) / 2.6, saturate(far * 0.06) * 4);
     half3 light = SampleSH(half3(0, 1, 0)) + _MainLightColor.rgb * (_MainLightPosition.y * 0.6);
     half3 ground = land.z < 0 ? half3(0.62, 0.66, 0.72) : lerp(half3(0.062, 0.068, 0.030), half3(0.085, 0.063, 0.043), saturate(land.z + patches.g - 0.5));
-    ground *= light * (0.35 + 1.5 * patches.b);
+    ground *= light * (0.68 + 0.75 * patches.b);
     half3 haze = unity_FogColor.rgb;
     ground = lerp(ground, haze, saturate(1 - exp(-0.004 * far)));
     // Tops of spruces stand close beside each other; the outline between two ways is only known roughly.
