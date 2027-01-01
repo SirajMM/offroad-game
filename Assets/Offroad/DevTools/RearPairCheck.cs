@@ -407,8 +407,8 @@ namespace Offroad
                         asked[k] = (asked[k].Felt + _truck.Asked.Felt, asked[k].Kept + _truck.Asked.Kept);
                         stands[k] += Bits(_body.position.x) + Bits(_body.position.y) + Bits(_body.position.z) + Bits(_body.rotation.x) + Bits(_body.rotation.y) + Bits(_body.rotation.z) + Bits(_body.rotation.w);
                         told[k] = $"height {_body.position.y * 1000f:0.0000} mm, wheels";
-                        for (int i = 0; i < 6; i++) told[k] += $" {_truck.WheelState(i).Load:0.000} N {_truck.WheelState(i).Sink * 1000f:0.0000} mm";
-                        for (int i = 0; i < 6; i++) stands[k] += Bits(_truck.WheelState(i).Load) + Bits(_truck.WheelState(i).Sink) + Bits(_truck.Hub(i).y);
+                        for (int i = 0; i < 6; i++) told[k] += $" {_truck.Wheels[i].Load:0.000} N {_truck.Wheels[i].Sink * 1000f:0.0000} mm";
+                        for (int i = 0; i < 6; i++) stands[k] += Bits(_truck.Wheels[i].Load) + Bits(_truck.Wheels[i].Sink) + Bits(_truck.Hub(i).y); // the wheels themselves: what is shown of them is filled in the next step only
                     }
                     if (stands[0] == stands[1]) same++;
                     else if (apart == "") apart = $"; place {n}, {at.x:0.00} {at.z:0.00}, {yaw:0} degrees: asked anew {told[0]}, kept {told[1]}";
