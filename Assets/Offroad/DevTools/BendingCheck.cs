@@ -24,6 +24,7 @@ namespace Offroad
         private static GameObject _block;
         private const int Steps = 1000, Each = 14 + 6 * 5; // values kept after a step: the body, the engine, six wheels
         private static float[] _track;
+        private static string _repeats, _bends, _after, _said; // null: the same bits as the first drive
 
         public static IEnumerator Run(DriveCheck check)
         {
@@ -58,30 +59,14 @@ namespace Offroad
             foreach (bool solid in new[] { false, true })
             {
                 string kind = solid ? "on solid axles" : "without axles";
-                // Twice before they bend: were those two not the same, the start would be to blame and the third would say nothing about bending.
-                Choose(true, solid, false);
-                yield return Winds();
-                float[] before = _track;
-                yield return Winds();
-                string repeats = Apart(before, _track);
-                Choose(true, solid, true);
-                yield return Winds();
-                string bends = Apart(before, _track);
-                Choose(true, solid, false);
-                yield return Winds();
-                string after = Apart(before, _track);
-                check.Report($"{kind}: the same drive gives the same bits twice, others with bending tyres, and the same again once they are off", repeats == null && bends != null && after == null, $"{Sum(before):x8}; again {repeats ?? "the same"}; bending {bends ?? "the same"}; off again {after ?? "the same"}");
+                yield return Same(true, solid);
+                check.Report($"{kind}: the same drive gives the same bits twice, others with bending tyres, and the same again once they are off", _repeats == null && _bends != null && _after == null, _said);
                 yield return Across(solid, kind);
                 yield return Bend(solid, kind);
             }
             // Today's wheels ask nobody whether tyres bend.
-            Choose(false, false, false);
-            yield return Winds();
-            float[] today = _track;
-            Choose(false, false, true);
-            yield return Winds();
-            string other = Apart(today, _track);
-            check.Report("today's wheels do not bend, whatever is set", other == null, $"{Sum(today):x8}; set {other ?? "the same"}");
+            yield return Same(false, false);
+            check.Report("today's wheels do not bend, whatever is set", _repeats == null && _bends == null && _after == null, _said);
             Choose(false, false, false);
             _truck.SetLoad(0f);
             Time.timeScale = 1f;
@@ -105,13 +90,36 @@ namespace Offroad
         }
 
         /// <summary>
+        /// The same drive four times: twice without bending tyres, once with them, once without again. Were the first two not the same, the start would be to blame and the last would say nothing about bending.
+        /// </summary>
+        private static IEnumerator Same(bool giving, bool solid)
+        {
+            Choose(giving, solid, false);
+            yield return Winds();
+            float[] first = _track;
+            yield return Winds();
+            _repeats = Apart(first, _track);
+            Choose(giving, solid, true);
+            yield return Winds();
+            _bends = Apart(first, _track);
+            Choose(giving, solid, false);
+            yield return Winds();
+            _after = Apart(first, _track);
+            _said = $"{Sum(first):x8}; again {_repeats ?? "the same"}; bending set {_bends ?? "the same"}; off again {_after ?? "the same"}";
+        }
+
+        /// <summary>
         /// Eight seconds of curves over the gravel of the field, with everything written down after every step. <see cref="TruckController.MoveTo"/> alone keeps where the steering stood and what the wheels
-        /// touched last, so that a drive would depend on the one before it: <see cref="TruckController.Restore"/> forgets that as well.
+        /// touched last, and the drive then depends on the one before it. <see cref="TruckController.Restore"/> forgets that; twice, because the place the body gets is rounded by how it lay before.
         /// </summary>
         private static IEnumerator Winds()
         {
-            _truck.Recover();
-            _truck.Restore(new Vector3(-45f, 1.6f, -20f), Quaternion.identity, Array.Empty<float>());
+            for (int n = 0; n < 2; n++)
+            {
+                if (n > 0) yield return Next;
+                _truck.Recover();
+                _truck.Restore(new Vector3(-45f, 1.6f, -20f), Quaternion.identity, Array.Empty<float>());
+            }
             _track = new float[Steps * Each];
             for (int i = 0; i < Steps; i++)
             {
