@@ -11,6 +11,7 @@ namespace Offroad
     public class WheelGround
     {
         private const int Most = 16;
+        private const float Beside = 0.01f; // m, more than the bounds of a collider are ever rounded
         private const float Nothing = 10f; // m below the wheel, where there is no ground
 
         // A struct, so that meeting something new makes no garbage.
@@ -27,6 +28,7 @@ namespace Offroad
             public Thing Thing;
             public bool Level;               // a box that lies flat: middle, half its size, its own direction
             public float X, Z, HalfX, HalfZ, Cos, Sin, Top, Bottom;
+            public float Left, Right, Back, Front; // what lies beside these cannot be met by a ray from above
         }
 
         /// <summary>A struct round it, so that the contact is compiled for it and asks without detours.</summary>
@@ -66,6 +68,7 @@ namespace Offroad
                     Bounds bounds = collider.bounds;
                     near.Top = bounds.max.y;
                     near.Bottom = bounds.min.y;
+                    (near.Left, near.Right, near.Back, near.Front) = (bounds.min.x - Beside, bounds.max.x + Beside, bounds.min.z - Beside, bounds.max.z + Beside);
                     if (near.Bottom > highest) continue; // it hangs over the wheel
                     if (thing.Box != null) Flat(thing.Box, ref near);
                 }
@@ -105,6 +108,7 @@ namespace Offroad
                 }
                 else
                 {
+                    if (x < near.Left || x > near.Right || z < near.Back || z > near.Front) continue;
                     if (near.Top <= best || !near.Thing.Collider.Raycast(new Ray(new Vector3(x, near.Top + 0.1f, z), Vector3.down), out RaycastHit hit, near.Top - near.Bottom + 0.2f)) continue;
                     height = hit.point.y;
                 }

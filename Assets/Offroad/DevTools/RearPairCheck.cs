@@ -3,6 +3,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using Offroad.Core;
 using UnityEngine;
 using Debug = UnityEngine.Debug;
@@ -59,7 +60,7 @@ namespace Offroad
             Time.timeScale = 5f;
             var all = new Dictionary<string, Func<IEnumerator>>
             {
-                ["bumps"] = Bumps, ["trembles"] = Trembles, ["ditch"] = Ditch, ["slope"] = Slope, ["bend"] = Bend, ["down"] = SetsDown, ["again"] = SetsDownAsBefore, ["second"] = Second, ["cost"] = Cost,
+                ["bumps"] = Bumps, ["trembles"] = Trembles, ["ditch"] = Ditch, ["slope"] = Slope, ["bend"] = Bend, ["down"] = SetsDown, ["again"] = SetsDownAsBefore, ["quick"] = SetsDownQuickly, ["second"] = Second, ["cost"] = Cost,
             };
             if (only != "" && !all.ContainsKey(only)) check.Report("there is such a part", false, only);
             foreach (KeyValuePair<string, Func<IEnumerator>> one in all) if (only == "" || only == one.Key) yield return one.Value();
@@ -412,6 +413,61 @@ namespace Offroad
                     $"{same} of 60 places the same; before {sum[0] / 60.0:0.0} ms, at most {longest[0]:0.0}, now {sum[1] / 60.0:0.0} and {longest[1]:0.0}; a wheel felt the ground {asked[0].Felt / 60} times for each place, now {asked[1].Felt / 60}");
                 yield return null;
             }
+        }
+
+        /// <summary>The same places by small steps alone, as before, and in few tries: how often the body was tried and the ground felt, how long it took, whether the truck stands in the same place, and whether it stays there.</summary>
+        private static IEnumerator SetsDownQuickly()
+        {
+            foreach ((float load, int preset) in new[] { (Logs, 0), (0f, 3) })
+            {
+                SuspensionPreset setup = SuspensionPreset.All[preset];
+                _truck.GetComponent<TruckSetup>().Use(setup);
+                for (int way = 1; way < 4; way++)
+                {
+                    _truck.SetLoad(load);
+                    Choose(_truck, way);
+                    var took = new[] { new List<double>(), new List<double>() };
+                    var felt = new[] { new List<int>(), new List<int>() };
+                    var tries = new[] { new List<int>(), new List<int>() };
+                    var refused = new int[2];
+                    var moved = new float[2];
+                    var apart = new List<float>();
+                    var random = new System.Random(7);
+                    float R(float a, float b) => a + (float)random.NextDouble() * (b - a);
+                    for (int n = 0; n < 60; n++)
+                    {
+                        float z = n % 3 == 0 ? R(6f, 28f) : n % 3 == 1 ? R(44f, 70f) : R(86f, 98f), yaw = R(0f, 360f);
+                        var at = new Vector3(R(-22f, -18f), 0f, z);
+                        var stands = new Vector3[2];
+                        var turned = new Quaternion[2];
+                        for (int turn = 0; turn < 2; turn++)
+                        {
+                            int k = (n + turn) % 2;
+                            _truck.SettlesAsBefore = k == 0;
+                            _truck.Recover();
+                            _truck.Restore(at + Vector3.up * 1.5f, Quaternion.Euler(0f, yaw, 0f), Array.Empty<float>());
+                            _truck.Asked = default;
+                            var clock = Stopwatch.StartNew();
+                            string problem = _truck.SetDown(at, Quaternion.Euler(0f, yaw, 0f));
+                            took[k].Add(clock.Elapsed.TotalMilliseconds);
+                            felt[k].Add(_truck.Asked.Felt);
+                            tries[k].Add(_truck.Tries);
+                            if (problem != null) refused[k]++;
+                            (stands[k], turned[k]) = (_body.position, _body.rotation);
+                            yield return Wait(1f);
+                            if (problem == null) moved[k] = Mathf.Max(moved[k], (_body.position - stands[k]).magnitude);
+                        }
+                        apart.Add(Mathf.Max((stands[0] - stands[1]).magnitude, Quaternion.Angle(turned[0], turned[1]) * Mathf.Deg2Rad * 2.5f) * 1000f);
+                        Debug.Log($"DRIVECHECK quick {Names[way]} {setup.Name} {n:00}: {took[0][n]:0.0} and {took[1][n]:0.0} ms, tries {tries[0][n]} and {tries[1][n]}, felt {felt[0][n]} and {felt[1][n]}, {apart[n]:0.00} mm apart");
+                    }
+                    _truck.SettlesAsBefore = false;
+                    apart.Sort();
+                    string Line(int k) => $"{took[k].Average():0.0} ms, at most {took[k].Max():0.0}; tries {tries[k].Average():0.0}, {tries[k].Max()}; a wheel felt the ground {felt[k].Average():0} times, {felt[k].Max()}; {refused[k]} refused; moved at most {moved[k] * 1000f:0.0} mm in the second after";
+                    _check.Report($"set down in few tries, {Names[way]}, {setup.Name}, {load:0} kg: it stands in the same places as before", refused[1] <= refused[0] && tries[1].Max() <= 60 && felt[1].Average() < 0.6 * felt[0].Average() && felt[1].Max() < felt[0].Max() && apart[30] < 1f && apart[54] < 5f && moved[1] < moved[0] + 0.01f,
+                        $"before {Line(0)}. Now {Line(1)}. Apart, mm: middle {apart[30]:0.00}, sixth last {apart[54]:0.00}, most {apart[59]:0.00}");
+                }
+            }
+            _truck.GetComponent<TruckSetup>().Use(SuspensionPreset.All[0]);
         }
 
         private static string Bits(float value) => BitConverter.ToString(BitConverter.GetBytes(value));

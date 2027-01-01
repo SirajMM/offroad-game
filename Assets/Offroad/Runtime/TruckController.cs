@@ -367,26 +367,40 @@ namespace Offroad
                 pitch += rate * arm.z * arm.z;
                 roll += rate * arm.x * arm.x;
             }
+            if (_given != null && !SettlesAsBefore) return Settle(centre, rate * count, pitch, roll);
             for (int n = 0; n < 150; n++)
             {
+                Tries = n + 1;
                 Rest();
                 StretchTyres(Vector3.zero);
                 (Vector3 push, Vector3 turn) = Unrest(Vector3.zero, Vector3.zero);
                 jump = Jump((push, turn));
-                if (jump < 0.003f) break;
+                if (jump < Still) break;
                 if (jump > last) ease = Mathf.Max(0.05f, ease * 0.7f);
                 last = jump;
                 float g = Physics.gravity.magnitude;
                 float rise = Mathf.Clamp(push.y * g * _body.mass / (rate * count) * ease, -0.1f, 0.1f);
                 float nod = Mathf.Clamp(turn.x * g / Arm * _body.inertiaTensor.x / pitch * ease, -0.05f, 0.05f), lean = Mathf.Clamp(turn.z * g / Arm * _body.inertiaTensor.z / roll * ease, -0.05f, 0.05f);
-                Vector3 stays = transform.TransformPoint(centre) + transform.up * rise;
-                Quaternion next = transform.rotation * Quaternion.Euler(nod * Mathf.Rad2Deg, 0f, lean * Mathf.Rad2Deg);
-                Stand(stays - next * centre, next);
+                Move(centre, rise, nod, lean);
             }
+            return Stays(jump);
+        }
+
+        /// <returns>Null, or why it cannot stay where it was set down.</returns>
+        private string Stays(float jump)
+        {
             if (jump > 0.05f) return "it finds no balance";
             if (Vector3.Angle(transform.up, Vector3.up) > 45f) return "it is too steep";
-            for (int i = 0; i < count; i++) if (_wheels[i].Grounded && !_contacts[i].IsGround) return $"wheel {i} would stand on something";
+            for (int i = 0; i < _wheels.Length; i++) if (_wheels[i].Grounded && !_contacts[i].IsGround) return $"wheel {i} would stand on something";
             return Blocked();
+        }
+
+        /// <summary>A little up, m, and round, rad, about its middle.</summary>
+        private void Move(Vector3 centre, float rise, float nod, float lean)
+        {
+            Vector3 stays = transform.TransformPoint(centre) + transform.up * rise;
+            Quaternion next = transform.rotation * Quaternion.Euler(nod * Mathf.Rad2Deg, 0f, lean * Mathf.Rad2Deg);
+            Stand(stays - next * centre, next);
         }
 
         /// <summary>Along the ground under all wheels, and so high that the first one just touches.</summary>
@@ -425,6 +439,7 @@ namespace Offroad
         /// <summary>What a trailer does to it at the hook, N, in the axes of the world, and where. Only for setting it down with <see cref="Hold"/>; while driving the coupling itself pushes.</summary>
         public (Vector3 Force, Vector3 At) Towed { get; set; }
 
+        private const float Still = 0.003f; // g; less than this is as good as nothing
         private const float Arm = 2.5f; // m; turning is judged by what it does this far from the middle, about where the axles are
 
         /// <summary>What springs and ground cannot hold, g. Along the ground and round its own axis the truck may slide, that is not a jump.</summary>
