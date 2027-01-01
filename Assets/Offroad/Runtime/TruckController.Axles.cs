@@ -235,8 +235,8 @@ namespace Offroad
                 if (moved < 2e-5f * _near) break; // two that share their springs move each other: in turns, until neither does
             }
             // What is left would swing out in the first steps. Not known to happen; if it does, it shall be read somewhere.
-            Settled = (Mathf.Max(Settled.Turns, turns), Mathf.Max(Settled.Moved, moved));
-            if (moved > 0.001f) Debug.LogWarning($"Rear axles: still {moved * 1000f:0.0} mm from standing still after {MostTurns} turns.");
+            if (_near <= Exactly) Settled = (Mathf.Max(Settled.Turns, turns), Mathf.Max(Settled.Moved, moved)); // on the way to its place the truck does not stand yet
+            if (_near <= Exactly && moved > 0.001f) Debug.LogWarning($"Rear axles: still {moved * 1000f:0.0} mm from standing still after {MostTurns} turns.");
             PressSprings(sprungMass);
         }
 

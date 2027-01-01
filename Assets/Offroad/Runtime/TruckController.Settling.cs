@@ -12,6 +12,8 @@ namespace Offroad
         private const float Share = 0.01f;   // of what the body still has left over: so much may come from its wheels
         private const int Patience = 20;     // tries without a better one. Then the ground has an edge just there, and more of them only go round and round
 
+        private const int Most = 150;
+
         private readonly Closing _closing = new Closing();
         private AxleRest.Answers[] _yields; // how each axle gave way when it was asked last
         private float _near = Exactly;
@@ -38,7 +40,7 @@ namespace Offroad
             _settling = true;
             try
             {
-                for (Tries = 1; Tries <= 150; Tries++)
+                for (Tries = 1; Tries <= Most; Tries++)
                 {
                     _near = jump < Still ? Exactly : Mathf.Clamp(Share * jump * weight, Exactly, Roughly);
                     (Vector3 push, Vector3 turn) = LeftOver();
@@ -48,8 +50,9 @@ namespace Offroad
                         if (_near <= Exactly) break;
                         continue; // once more in the same place, and exactly
                     }
+                    since++;
                     if (jump < least) (least, since, best, turned) = (jump, 0, transform.position, transform.rotation);
-                    else if (++since >= Patience)
+                    if (since >= Patience || Tries == Most)
                     {
                         Stand(best, turned);
                         _near = Exactly;
