@@ -361,5 +361,5 @@ phone, with its loudspeaker and with headphones, set the loudness by ear, then t
 
 ### 110. The trailer follows the truck's trials
 
-On trial, no switch of its own: with the new tyres or measured soils under the truck, the trailer has them too. Beside the truck's track a full trailer then holds back almost twice as hard in mud, 28 instead of 15 kN, and in the track half as much, 6 instead of 12. So where one drives counts more, and some places may become too hard for a trailer.
+On trial, no switch of its own: with the new tyres or measured soils under the truck, the trailer has them too. Measured in the game: behind the truck, in its track, a full trailer then holds back **half as much** in mud, 6 instead of 12 kN, and in deep mud 8 instead of 21, but there the truck itself sticks. Where its wheels tread untouched ground it holds back much harder. So staying in the track counts more.
 *Keep it joined,* or *a switch of its own*. **Recommended:** joined; a truck and a trailer that stand in different mud cannot be explained to a player. Drive the jobs first. [Figures](../results/2027-01-01-computer-trailer-wheels.md).

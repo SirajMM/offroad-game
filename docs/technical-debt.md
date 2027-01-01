@@ -69,6 +69,7 @@ solved, and name it in the changelog. Numbers are not used again.
 | D57 | On trial: on tyres that give way the truck works out its sinking after its load, one step late. For the trailer the same way made the wheels jump by up to 66 kN in mud from about 16 km/h, without Unity. The truck has another weight and other springs and was not measured | worked out for the trailer only | `TruckController`, `TyreModel.StepSinkClimbing`; the cure is `GivingRocker.Sink` |
 | D58 | On trial: on tyres that give way, what pulls at the truck from outside along its springs counts too little, 0.75 of it for the empty truck, because Unity's body is heavier than what the springs carry. For the hook of the trailer it is made up for; for the winch cable, where it pulls up or down, it is not, at truck and trailer | from the code | `TruckController.Giving`, `Shared`; `TrailerController.Giving` |
 | D59 | On trial: feeling the ground with tyres that give way is written twice, for truck and trailer | code | `TruckController.Giving`, `TrailerController.Giving` |
+| D60 | The one number of the part `trailer` is not the same for ever: two runs gave 22c95290, all later ones of the same commit ea9759c3, with equal figures. Cause not found. Compare old and new code one right after the other | measured | `TrailerCheck`; [what was ruled out](results/2027-01-01-computer-trailer-wheels.md#todays-trailer-to-the-bit) |
 
 ## Not known
 

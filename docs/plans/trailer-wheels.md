@@ -1,6 +1,6 @@
 # The trailer's wheels on measured soils and on tyres that give way
 
-Roadmap A12 and A14, 1 January 2027. **On trial, switched off.** It has no switch of its own: the trailer follows the truck's, "New tyres" and ruts in measured soils. With both off nothing of this runs. **Worked out and tested without Unity; not yet run in it.** [Figures](../results/2027-01-01-computer-trailer-wheels.md).
+Roadmap A12 and A14, 1 January 2027. **On trial, switched off.** It has no switch of its own: the trailer follows the truck's, "New tyres" and ruts in measured soils. With both off nothing of this runs. Run in Unity on a computer, not on a phone. [Figures](../results/2027-01-01-computer-trailer-wheels.md).
 
 ## What was missing
 
@@ -24,6 +24,11 @@ Unity's body weighs as much as the whole trailer, and the springs carry only wha
 again under an empty trailer. `GivingHook` adds the missing part, from what the joint gave in the last step. Added at once it would swing round the right value; divided by how much heavier the body is, it does not.
 
 **The truck has the same gap on these tyres:** of what presses on its hook its wheels feel 0.75 when it is empty. The trailer now adds that part to the truck too, only on these tyres. This is the one place where the trailer pushes the truck other than through the joint. The winch has the same gap and it is left ([D58](../technical-debt.md)).
+
+## Which ground the wheels meet
+
+A wheel sinks less, and is held back far less, in a track that is there already. Behind the truck the trailer runs in the track of six wheels, so it is held back by 0.070 of its load in mud, not by the 0.348 or 0.601 of a trailer alone in fresh soil. Mud always keeps tracks; the roads do with ruts on, and measured soils never come without ruts.
+[Each case by itself](../results/2027-01-01-computer-trailer-wheels.md#what-a-player-meets-the-trailer-behind-the-truck-in-the-game).
 
 ## Known to be simplified
 
