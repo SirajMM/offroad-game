@@ -20,7 +20,7 @@ namespace Offroad
         private float _near = Exactly;
         private bool _settling;
         private (Vector3 Force, Vector3 At) _cable; // what else holds it while it is let down, N, and where
-        private IReadOnlyList<float> _stretched;       // and how its tyres are stretched meanwhile; null when that is worked out
+        private IReadOnlyList<float> _stretched; // and how its tyres are stretched meanwhile; null when that is worked out
 
         private const float SameLoad = 0.02f; // of the whole weight, on one wheel; as in Hold
         private const float Down = 0.1f; // m; judged: several times what these tyres flatten under the truck. Further away it is not the same place
@@ -102,32 +102,37 @@ namespace Offroad
 
         /// <summary>
         /// Lets the truck down from where it stands until springs, tyres and weight are equal: for one that was saved on tyres that do not give way, which stands too high by what these flatten. Unlike <see cref="SetDown"/>,
-        /// which begins level with the ground and then nods round the middle of the truck, it begins as the truck stood, so the wheels stay on the ground they stood on. Only with these tyres.
+        /// which begins level with the ground and then nods round the middle of the truck, it begins as the truck stood and nods and leans round the ground below its middle: the tyres hold on to the ground, and what gives way is above
+        /// them. Only with these tyres.
         /// </summary>
         /// <param name="pull">What else holds it, such as the winch cable, N, and where.</param>
-        /// <param name="stretch">How its tyres were stretched, as for <see cref="Hold"/>. The same place, weight and cable ask the same of each wheel, so they stay like that. Worked out from the weight only when it does not fit: that
-        /// gives the right sum, but not what keeps the truck from turning when a cable pulls at its nose from the side.</param>
+        /// <param name="stretch">How its tyres were stretched, as for <see cref="Hold"/>. Tried as well as what is worked out from the weight, and what leaves less unrest is taken, sliding and turning counted too. Shared out by load, the
+        /// tyres hold a truck that only its weight pulls at; where a cable pulls at its nose from the side, only the file knows what keeps it from turning.</param>
         /// <returns>Null, or why it cannot. Then it stands somewhere near, and <see cref="SetDown"/> has to find a place.</returns>
         public string LetDown(Vector3 pull, Vector3 at, IReadOnlyList<float> stretch)
         {
             if (_given == null) return "its tyres do not give way";
-            Vector3 centre = _body.centerOfMass, place = transform.position;
+            Vector3 centre = _body.centerOfMass, below = Below(centre), place = transform.position;
             Quaternion turn = transform.rotation;
             (float rate, float pitch, float roll) = Rates(centre);
             _cable = (pull, at);
-            _stretched = stretch.Count == _wheels.Length * 3 ? stretch : null;
             float jump;
             try
             {
-                jump = Settle(centre, rate * _wheels.Length, pitch, roll);
-                if (_stretched != null)
+                jump = Settle(below, rate * _wheels.Length, pitch, roll);
+                if (stretch.Count == _wheels.Length * 3)
                 {
-                    (Vector3 push, Vector3 turns) = Unrest(InFull(pull), at);
-                    if (Mathf.Max(push.magnitude, turns.magnitude) > Bearable) // it would slide or turn: they belong to another place
+                    float unrest = InAll(Pulled());
+                    Vector3 there = transform.position;
+                    Quaternion turned = transform.rotation;
+                    Stand(place, turn);
+                    _stretched = stretch;
+                    jump = Settle(below, rate * _wheels.Length, pitch, roll);
+                    if (InAll(Pulled()) > unrest)
                     {
                         _stretched = null;
-                        Stand(place, turn);
-                        jump = Settle(centre, rate * _wheels.Length, pitch, roll);
+                        Stand(there, turned);
+                        jump = Jump(LeftOver());
                     }
                 }
             }
@@ -139,6 +144,25 @@ namespace Offroad
             float moved = Mathf.Max(Vector3.Distance(place, transform.position), Quaternion.Angle(turn, transform.rotation) * Mathf.Deg2Rad * Arm);
             return moved > Down ? $"it would stand {moved * 100f:0} cm away" : Stays(jump);
         }
+
+        /// <summary>The point of the ground below this one, in the axes of the truck, by where its wheels touch now.</summary>
+        private Vector3 Below(Vector3 centre)
+        {
+            float low = 0f;
+            int touching = 0;
+            for (int i = 0; i < _wheels.Length; i++)
+            {
+                if (!_wheels[i].Grounded) continue;
+                low += transform.InverseTransformPoint(_contacts[i].Point).y;
+                touching++;
+            }
+            return touching > 0 ? new Vector3(centre.x, low / touching, centre.z) : centre;
+        }
+
+        /// <summary>What is left over, sliding and turning included, which <see cref="Jump"/> leaves out, g.</summary>
+        private static float InAll((Vector3 Push, Vector3 Turn) unrest) => Mathf.Max(unrest.Push.magnitude, unrest.Turn.magnitude);
+
+        private (Vector3 Push, Vector3 Turn) Pulled() => Unrest(InFull(_cable.Force), _cable.At);
 
         /// <summary>How the tyres are stretched now, as <see cref="Hold"/> takes it.</summary>
         public float[] Stretched()
@@ -167,7 +191,7 @@ namespace Offroad
                 Rest();
                 StretchTyres(_cable.Force);
             }
-            return Unrest(InFull(_cable.Force), _cable.At);
+            return Pulled();
         }
     }
 }
