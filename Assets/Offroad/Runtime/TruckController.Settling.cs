@@ -60,7 +60,10 @@ namespace Offroad
                     if (jump < Still)
                     {
                         if (_near <= Exactly) break;
-                        continue; // once more in the same place, and exactly
+                        if (Tries < Most) continue; // once more in the same place, and exactly
+                        _near = Exactly; // that was the last try, and it ends exactly all the same
+                        jump = Jump(LeftOver());
+                        break;
                     }
                     since++;
                     if (jump < least) (least, since, best, turned) = (jump, 0, transform.position, transform.rotation);
