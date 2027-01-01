@@ -157,14 +157,8 @@ namespace Offroad
             _check.Report("in free fall the middle of truck and trailer falls as if there were no cable, and the pull does not flutter", good, string.Join("; ", ends));
         }
 
-        /// <summary>Unity's body moves as if the wheels were fixed to it. Along the springs they are not, so how far they are up from hanging counts with their own weight.</summary>
-        private static Vector3 MiddleWithWheels()
-        {
-            float truck = 0f, trailer = 0f;
-            for (int i = 0; i < _truck.Wheels.Count; i++) truck += _truck.Compression(i) * _truck.suspension.Travel;
-            for (int i = 0; i < Trailer.Wheels.Count; i++) trailer += Trailer.Compression(i);
-            return Middle() + (_body.rotation * Vector3.up * truck + Trailer.Body.rotation * Vector3.up * trailer) * (TyreGive.WheelMass / (_body.mass + Trailer.Body.mass));
-        }
+        /// <summary>Of the bodies and of each wheel where it is. Unity's middle is not that, <see cref="GivingBody"/>.</summary>
+        private static Vector3 MiddleWithWheels() => (_truck.Weight.Whole * _body.mass + Trailer.Weight.Whole * Trailer.Body.mass) / (_body.mass + Trailer.Body.mass);
 
         private static Vector3 Middle() => (_body.worldCenterOfMass * _body.mass + Trailer.Body.worldCenterOfMass * Trailer.Body.mass) / (_body.mass + Trailer.Body.mass);
 

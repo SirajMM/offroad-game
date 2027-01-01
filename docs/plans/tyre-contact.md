@@ -54,8 +54,8 @@ One step of 10 ms, for each wheel:
 
 ## Known to be simplified
 
-- Unity's body weighs as much as the whole truck, because winch, air and collisions move all of it. The pushes of the ground are worked out for the body without its wheels and made larger
-  by as much (`Shared`). What the winch pulls along the springs is made larger in the same way; across them it still nods the truck [a little too little](../results/2027-01-01-computer-giving-loads.md#what-is-left). The turning resistance of the body is still that of the whole truck; the axles (A7) replace this.
+- Unity's body weighs as much as the whole truck, and the wheels move by themselves only along the springs. `GivingBody` puts its middle where it belongs and gives it what acts so that both come out right ([how, and what it cannot do](../results/2027-01-02-computer-giving-body.md)). How hard the body alone is to turn is still
+  what Unity works out from its boxes.
 - The land is felt as it is drawn, at points 1 m apart. `Land.Height` itself has hidden steps of up to 93 mm in the wheel tracks, where bumps are cut off at mud holes and lay-bys.
 - The wheel rolls with its full radius, although it is pressed in by about 3 cm.
 - Stones smaller than the distance between the points can be missed.

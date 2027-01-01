@@ -368,3 +368,4 @@ On trial, no switch of its own: with the new tyres or measured soils under the t
 
 On trial, off: tyres that give way have two faults left. On solid axles and the rear pair the wheels jump in deep mud and stand too high ([D57](../technical-debt.md)), and no wheel hears that the truck nods or leans ([D62](../technical-debt.md)). Both cures change the scripted drives of these tyres, agreed as `1794d1e9`, `6bd57497` and `48bc89aa`; the first is no longer given by wheels one by one since D57 was cured there.
 *Cure both together and agree to new numbers once,* or *leave them and keep the numbers*. **Recommended:** the first, before anybody drives these tyres on a phone. Today's truck, `d65aef70`, is not touched. [Figures](../results/2027-01-01-computer-giving-loads.md).
+Once new numbers are agreed, the parts shall compare them: today they only print theirs, and nothing fails when one changes.

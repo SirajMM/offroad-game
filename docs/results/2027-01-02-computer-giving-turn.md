@@ -1,6 +1,6 @@
 # Tyres that give way: a wheel hears that the truck turned
 
-2 January 2027, computer, **without Unity**. On trial, switched off for players. It cures [D62](../technical-debt.md), found in the [free fall of truck and trailer](2027-01-01-computer-giving-loads.md#a-wheel-does-not-hear-that-the-truck-turned). Nothing on this page was run in the game yet.
+2 January 2027, computer, **without Unity**. On trial, switched off for players. It cures [D62](../technical-debt.md), found in the [free fall of truck and trailer](2027-01-01-computer-giving-loads.md#a-wheel-does-not-hear-that-the-truck-turned). The first figures are without Unity; [run in the game](#run-in-the-game) the same night.
 
 ## What was wrong
 
@@ -38,9 +38,33 @@ Truck and trailer on one cable in free fall, seen from the side; how far the mid
 | full | level | 196 mm | 5 mm |
 | full | 30 degrees up | 845 mm | 9 mm |
 
-**What is left is above the 2 mm** that the part `giving-recover-trailer` allows, so it is expected to fail still. The test without Unity asks only that nine tenths are gone.
+**What is left is above the 2 mm** that the part `giving-recover-trailer` allows. Why, and its cure: [one body for two weights](2027-01-02-computer-giving-body.md). The test that gave this table went with it; the one there asks for the 2 mm, in all directions.
 
 ## What changes in the game
 
 - Each drive on these tyres changes, also on solid axles and with the rear pair. The numbers of `giving-vehicle`, `axles-vehicle` and `pair-vehicle` will be others. New ones are [for the owner](../plans/open-decisions.md#111-new-agreed-numbers-for-the-trial-tyres-on-solid-axles), once the other faults are cured as well.
 - Today's tyres and today's trailer do not pass through this code.
+
+## Run in the game
+
+Short parts in the editor, on `399212a`, with this cure and not the next.
+
+| Free fall, middle off after 3 s, trailer of 4.6 t | Before | Wheels alone | Solid axles | Rear pair |
+|---|---|---|---|---|
+| without a cable | 0.01 mm | 0.01 | 0.01 | 0.02 |
+| level, turned 0 degrees | 121 | 11.22 | 11.22 | 11.21 |
+| level, 70 degrees | 24 | 2.72 | 2.71 | 2.69 |
+| 12 m higher, 0 degrees | 682 | 84.16 | 84.19 | 83.98 |
+| 12 m lower, 0 degrees | 1,695 | 11.58 | 11.58 | 11.51 |
+| 12 m higher, 70 degrees | | 25.35 | 25.72 | 35.03 |
+
+Between steps the pull goes up and down by 44 and 45 N, with the rear pair by 116. The part fails, as expected; the full trailer on 20 degrees moves 3.4 cm in 4 s as before, its rear wheel 0.3 cm.
+
+| Scripted drive, 40 s | Before | With this cure | Way | End before | End now |
+|---|---|---|---|---|---|
+| `vehicle`, today's tyres | `d65aef70` | `d65aef70` | | | |
+| `giving-vehicle` | `c2e3bfcc` | `f5be1cd8` | 107.6 m both | -6.443 0.771 24.625 | -6.459 0.771 24.614 |
+| `axles-vehicle` | `6bd57497` | `ef38eeb4` | 107.4 m both | -6.597 0.771 24.714 | -6.612 0.771 24.730 |
+| `pair-vehicle` | `48bc89aa` | `89b5aedd` | 107.6 m both | -6.509 0.769 24.591 | -6.537 0.769 24.624 |
+
+`recover-trailer`, `giving-trailer` and `giving-save-parked` passed.

@@ -10,6 +10,7 @@ namespace Offroad
         private const float Lying = 0.1f, Leaning = 0.25f; // as for the truck: height of its own up where its tyres no longer carry it, and where they begin to do so less
 
         private GivingWheel[] _given;
+        private GivingWeight _weight;
         private TyreContact _contact;
         private WheelGround _under;
         private float[] _stop, _along; // what the end of the travel did to each wheel, and what the ground gives it along its spring, N
@@ -67,6 +68,7 @@ namespace Offroad
         {
             int count = _wheels.Length;
             _given = new GivingWheel[count];
+            _weight = new GivingWeight(_body, count);
             for (int i = 0; i < count; i++) _given[i] = new GivingWheel();
             _contact = new TyreContact(spec.Tyre.Radius, spec.Tyre.Width, Lines, Points);
             _under = new WheelGround();
@@ -79,20 +81,26 @@ namespace Offroad
 
         private float MostUp => (spec.Suspension.Travel + Swing) * 1.3f; // as the rays allow today, from the lowest a wheel reaches
 
-        /// <summary>
-        /// Unity's body weighs as much as the whole trailer, but up and down its wheels move by themselves. As under the truck, what comes to it along the springs is made larger by this, <see cref="TyreGive.WithoutWheels"/>.
-        /// </summary>
-        public float Heavier => _given == null ? 1f : TyreGive.WithoutWheels(_body.mass, _given.Length);
-        private float TruckHeavier => _truck != null ? _truck.Heavier : 1f;
+        /// <summary>As under the truck, <see cref="TruckController.Weight"/>.</summary>
+        public GivingWeight Weight => _given == null ? null : _weight;
+        private float TruckHeavier => _truck != null && _truck.Weight != null ? _truck.Weight.Heavier : 1f;
 
-        /// <summary>The middle of the trailer without its wheels; the springs carry only that.</summary>
-        private Vector3 WithoutWheels(Vector3 centre)
+        private float _pressedLevel; // how far the springs are pressed when it stands level, m
+
+        /// <param name="centre">The middle of everything.</param>
+        private void Weigh(Vector3 centre)
         {
-            float mass = _body.mass, body = mass - _given.Length * TyreGive.WheelMass, sprung = spec.DesignMass / _given.Length;
-            float pressed = body / _given.Length * Mathx.Gravity / SuspensionModel.SpringRate(spec.Suspension, sprung);
-            Vector3 wheels = Vector3.zero;
-            for (int i = 0; i < _given.Length; i++) wheels += (Mount(i) + Vector3.down * (spec.Suspension.Travel - pressed)) * TyreGive.WheelMass;
-            return (centre * mass - wheels) / body;
+            _pressedLevel = (_body.mass / _given.Length - TyreGive.WheelMass) * Mathx.Gravity / SuspensionModel.SpringRate(spec.Suspension, spec.DesignMass / _given.Length);
+            for (int i = 0; i < _given.Length; i++) _weight.Wheel(i, Mount(i) + Vector3.down * (spec.Suspension.Travel - _pressedLevel));
+            _weight.Set(centre);
+        }
+
+        /// <summary>The wheels have moved, or were put somewhere.</summary>
+        private void WeightFollows()
+        {
+            float higher = 0f;
+            foreach (GivingWheel g in _given) higher += g.Compression - Swing - _pressedLevel;
+            _weight.Follow(higher);
         }
 
         /// <summary>
@@ -101,7 +109,7 @@ namespace Offroad
         /// </summary>
         private void HangGiving()
         {
-            float own = Heavier, other = TruckHeavier;
+            float own = _weight.Heavier, other = TruckHeavier;
             if (!Coupled) { _hung = Vector3.zero; return; }
             if (!_fresh)
             {
@@ -109,9 +117,8 @@ namespace Offroad
                 float most = Mathf.Max(own, other);
                 _hung = new Vector3(GivingHook.Carries(_hung.x, now.x, most), GivingHook.Carries(_hung.y, now.y, most), GivingHook.Carries(_hung.z, now.z, most));
             }
-            Vector3 up = transform.up, its = _truck.transform.up;
-            _body.AddForceAtPosition(up * GivingHook.Missing(Vector3.Dot(_hung, up), own), Eye);
-            if (other != 1f) _joint.connectedBody.AddForceAtPosition(its * ((1f - other) * Vector3.Dot(_hung, its)), _truck.transform.TransformPoint(_hitch));
+            _weight.Add(_hung, Eye);
+            if (other != 1f) _truck.Weight.Add(-_hung, _truck.transform.TransformPoint(_hitch));
         }
 
         /// <summary>What the truck feels of the hook beyond the joint itself, N.</summary>
@@ -148,6 +155,7 @@ namespace Offroad
                 Gather(hub, 0f, _wheels[i].Sink);
                 _answer[i] = FeelGround(i, hub, _body.GetPointVelocity(hub) + up * g.Pressing);
             }
+            WeightFollows();
             for (int side = 0; side < 2; side++)
             {
                 int rear = side + 2;
@@ -233,24 +241,22 @@ namespace Offroad
         }
 
         /// <summary>
-        /// Second half: what goes along the springs goes to the wheels and comes to the body through springs and rocker, everything else at once. Shared out as <see cref="TruckController"/> does it: worked out for the body without
-        /// wheels, which is given only what is left once they are pushed along too, and then made larger by as much as Unity's body is heavier.
+        /// Second half: what goes along the springs goes to the wheels and comes to the body through springs and rocker, everything else at once, as under the truck.
         /// </summary>
         private void PushGiving(float sprung, float dt)
         {
-            Vector3 up = transform.up, centre = transform.TransformPoint(_body.centerOfMass);
-            float heavier = Heavier;
+            Vector3 up = transform.up, centre = _body.worldCenterOfMass;
+            float pressing = 0f;
             for (int i = 0; i < _given.Length; i++)
             {
                 Wheel w = _wheels[i];
                 WheelContact c = _contacts[i];
-                Vector3 hub = HubAt(i, _given[i].Compression), force = _wall[i];
+                Vector3 force = _wall[i];
                 if (w.Grounded) force += c.Normal * w.Load + c.Forward * w.ForceLong + c.Right * w.ForceLat;
                 _along[i] = Vector3.Dot(force, up);
-                force = (force - up * _along[i]) * heavier;
-                Vector3 wheels = force * (1f / heavier - 1f); // what they keep, at their height
-                _body.AddForce(force + wheels);
-                _body.AddTorque(Vector3.Cross((w.Grounded ? c.Point : hub) - centre, force) + Vector3.Cross(hub - centre, wheels));
+                force -= up * _along[i];
+                _weight.Push(force, Vector3.Cross((w.Grounded ? c.Point : HubAt(i, _given[i].Compression)) - centre, force));
+                pressing += _given[i].Pressing;
             }
             for (int side = 0; side < 2; side++)
             {
@@ -266,7 +272,12 @@ namespace Offroad
                 GivingRocker.Drive(a, b, _along[side], _along[rear], ref _spring[side], ref _spring[rear],
                     SuspensionModel.DamperRate(spec.Suspension, sprung, _free[side] ? mean : a.Pressing), SuspensionModel.DamperRate(spec.Suspension, sprung, _free[side] ? mean : b.Pressing), _free[side], up.y, dt);
             }
-            for (int i = 0; i < _given.Length; i++) _body.AddForceAtPosition(up * ((_spring[i] - _stop[i]) * heavier), transform.TransformPoint(Mount(i)));
+            for (int i = 0; i < _given.Length; i++)
+            {
+                Vector3 spring = up * (_spring[i] - _stop[i]);
+                _weight.Push(spring, Vector3.Cross(transform.TransformPoint(Mount(i)) - centre, spring));
+            }
+            _weight.Give(pressing);
         }
 
         /// <summary>Puts every wheel where it stands still between ground and spring, for the place where the body is now.</summary>

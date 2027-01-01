@@ -3,7 +3,7 @@ using Offroad.Core;
 
 /// <summary>
 /// D62: a wheel on tyres that give way keeps its speed along the springs as one number. When truck or trailer nods, the springs point another way, and another share of its whole speed lies along them. Does the wheel hear of it?
-/// Against what can be worked out by hand, without Unity. docs/results/2027-01-02-computer-giving-turn.md.
+/// Against what can be worked out by hand, without Unity. <see cref="GivingBodyTests"/> asks it of truck and trailer in free fall. docs/results/2027-01-02-computer-giving-turn.md.
 /// </summary>
 internal static class GivingTurnTests
 {
@@ -72,44 +72,6 @@ internal static class GivingTurnTests
         return (carries, mass / count * (G - spin * spin * at));
     }
 
-    /// <summary>Truck and trailer on one cable, in free fall: nothing but the cable acts, so the middle of both falls as if there were none. How far it is off after 3 s, m. Only the winch's own pull, in full along the springs.</summary>
-    private static (float Off, float Nods) Fall(float load, float steep, bool hears)
-    {
-        GivingCableTests.Rig a = GivingCableTests.Rig.Truck(0f), b = GivingCableTests.Rig.Trailer(load, false);
-        a.Hears = b.Hears = hears;
-        a.Y += 300f;
-        b.Y += 300f;
-        for (int i = 0; i < 100; i++) { a.Step(); b.Step(); } // the springs let go and the wheels come to hang
-        a.Vx = b.Vx = 0f;
-        b.Vy = a.Vy;
-        a.Spin = b.Spin = 0f;
-        for (int i = 0; i < 50; i++) { a.Step(); b.Step(); }
-        var cable = new CableBetween(VehicleTests.Heavy.Winch.Motor);
-        float far = 17f * MathF.Cos(steep * MathF.PI / 180f), high = 17f * MathF.Sin(steep * MathF.PI / 180f), startY = a.Hook.Y + a.Y - b.Hook.Y - b.Y, apart = far + a.X + b.X + a.Hook.X + b.Hook.X;
-        // The trailer looks back at the truck: its x runs the other way.
-        (float X, float Y) Both() => ((a.Middle.X - b.Middle.X) / (a.Mass + b.Mass), (a.Middle.Y + b.Middle.Y) / (a.Mass + b.Mass));
-        (float X, float Y) from = Both();
-        float drop = 0f, falls = (a.Mass * a.Vy + b.Mass * b.Vy) / (a.Mass + b.Mass);
-        for (int i = 0; i < 300; i++)
-        {
-            (float X, float Y) p = a.Hook, q = b.Hook, v = a.HookSpeed, u = b.HookSpeed;
-            float x = apart - b.X - q.X - a.X - p.X, y = high + startY + b.Y + q.Y - a.Y - p.Y, d = MathF.Sqrt(x * x + y * y);
-            (x, y) = (x / d, y / d);
-            if (i == 0) cable.Hook(d);
-            cable.Step(d, (-u.X - v.X) * x + (u.Y - v.Y) * y, 1f, a.Gives(x, y, true) + b.Gives(x, -y, true), Dt);
-            float t = cable.Model.Tension;
-            a.Cable(t * x, t * y, true);
-            b.Cable(t * x, -t * y, true);
-            a.Step();
-            b.Step();
-            falls -= G * Dt;
-            drop += falls * Dt;
-        }
-        (float X, float Y) to = Both();
-        float offX = to.X - from.X, offY = to.Y - from.Y - drop;
-        return (MathF.Sqrt(offX * offX + offY * offY), MathF.Max(MathF.Abs(a.Nod), MathF.Abs(b.Nod)) * 57.3f);
-    }
-
     /// <summary>A turn worked out with the whole rotation, sine and cosine, against the short way of the game. Any direction.</summary>
     private static float Exactly(Point3 v, Point3 w, Point3 up)
     {
@@ -123,14 +85,6 @@ internal static class GivingTurnTests
 
     public static void Table()
     {
-        Console.WriteLine("free fall, trailer kg | cable up, degrees | off after 3 s, mm, as it was | the wheels hear | nods, degrees");
-        foreach (float load in new[] { 0f, 4536f })
-            foreach (float steep in new[] { -30f, 0f, 30f })
-            {
-                var old = Fall(load, steep, false);
-                var now = Fall(load, steep, true);
-                Console.WriteLine($"{load:0} | {steep:0} | {old.Off * 1000f:0} | {now.Off * 1000f:0} | {now.Nods:0}");
-            }
         Console.WriteLine("crest, km/h | radius, m | axle | carries of one wheel, N, as it was | now | with 1 ms | should");
         foreach (bool axle in new[] { false, true })
             foreach (var (speed, radius) in new[] { (30f, 28f), (50f, 40f), (15f, 12f) })
@@ -183,14 +137,5 @@ internal static class GivingTurnTests
             }
             check($"giving tyres: over a crest {name} presses on the ground less by what keeps it on its round way", good, $"of the weight of one wheel the ground carries{line}");
         }
-
-        foreach (float load in new[] { 0f, 4536f })
-            foreach (float steep in new[] { -30f, 0f, 30f })
-            {
-                var old = Fall(load, steep, false);
-                var now = Fall(load, steep, true);
-                check($"giving tyres: truck and trailer on one cable in free fall, cable {steep:0} degrees up, trailer with {load:0} kg: hearing that they nod takes away at least nine tenths of how far their middle strays", now.Off < 0.1f * old.Off,
-                    $"{now.Off * 1000f:0} mm after 3 s, before {old.Off * 1000f:0}; what is left is above the 2 mm of the check in the game");
-            }
     }
 }

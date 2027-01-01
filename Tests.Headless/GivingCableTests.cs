@@ -4,7 +4,7 @@ using Offroad.Core;
 
 /// <summary>
 /// D58: on tyres that give way the winch cable pulls at a body that Unity moves as heavier than what its springs carry. Does a cable that pulls up or down take as much off the wheels, or press as much on them, as it pulls?
-/// Seen from the side, without Unity: a body that goes forward, up and nods, on wheels with a weight of their own, held on firm ground by its brakes. Stepped as Unity does it: first the speed, then the place.
+/// Seen from the side, without Unity: a body that goes forward, up and nods, on wheels with a weight of their own, held on firm ground by its brakes. Stepped as Unity does it: first the speed, then the place, with what <see cref="GivingBody"/> gives it.
 /// </summary>
 internal static class GivingCableTests
 {
@@ -17,44 +17,44 @@ internal static class GivingCableTests
 
     internal class Rig
     {
-        public readonly float Mass, Heavier, HookX, HookY;
+        public readonly float Mass;
+        public readonly GivingBody Body = new GivingBody();
         /// <summary>What the wheels carry, and what the small wheel under the drawbar does, N.</summary>
         public float Wheels, Small;
         public float X, Y, Nod, Vx, Vy, Spin;
 
-        private readonly float _inertia, _middleX, _middleY, _mountY, _sprung, _rate, _footX, _footY;
+        private readonly float _mountY, _sprung, _rate, _pressed, _hookX, _hookY, _footX, _footY;
+        private float _middleX, _middleY; // Unity's middle on the truck; it goes up and down with the wheels
         private readonly float[] _axles, _spring, _stop, _hubX, _held, _load;
         private readonly bool _small;
         private readonly SuspensionConfig _s;
         private readonly TyreConfig _tyre;
         private readonly GivingWheel[] _given;
         private readonly TyreContact _contact;
-        private float _fx, _fy, _turn;
+        private Point3 _force, _turned, _own, _ownTurn; // what acts in the axes of the truck, and what Unity's body gets as it is
 
         /// <summary>s; and how many times as stiff as it is the tyre is.</summary>
         public float Dt = GivingCableTests.Dt, Stiffer = 1f;
-        /// <summary>The wheels hear that it nods, D62. Off, they are as before.</summary>
-        public bool Hears = true;
 
         private Rig(float mass, float design, float atX, float atY, float[] axles, float mountY, Point3 hook, SuspensionConfig s, TyreConfig tyre, float length, BoxSpec leg)
         {
             int n = axles.Length * 2;
             (Mass, _axles, _mountY, _s, _tyre, _sprung) = (mass, axles, mountY, s, tyre, design / n);
-            float body = mass - n * TyreGive.WheelMass;
-            Heavier = TyreGive.WithoutWheels(mass, n);
             _rate = TyreGive.TreadRate(tyre, _sprung);
             _contact = new TyreContact(tyre.Radius, tyre.Width, 5, 9);
-            float pressed = body / n * G / SuspensionModel.SpringRate(s, _sprung);
-            _middleX = (atX * mass - 2f * TyreGive.WheelMass * axles.Sum()) / body;
-            _middleY = (atY * mass - n * TyreGive.WheelMass * (mountY - s.Travel + pressed)) / body;
-            _inertia = mass * (length * length + 1.8f * 1.8f) / 12f;
-            (HookX, HookY) = (hook.Z - _middleX, hook.Y - _middleY);
+            _pressed = (mass / n - TyreGive.WheelMass) * G / SuspensionModel.SpringRate(s, _sprung);
+            Point3[] hubs = axles.SelectMany(z => new[] { new Point3(-1f, mountY - s.Travel + _pressed, z), new Point3(1f, mountY - s.Travel + _pressed, z) }).ToArray();
+            Body.Set(mass, new Point3(0f, atY, atX), hubs);
+            float inertia = mass * (length * length + 1.8f * 1.8f) / 12f;
+            Body.SetTurning(new Inertia { XX = inertia, YY = inertia, ZZ = inertia }, hubs);
+            (_middleX, _middleY) = (Body.Middle(0f).Z, Body.Middle(0f).Y);
+            (_hookX, _hookY) = (hook.Z, hook.Y);
             _small = leg != null;
-            if (_small) (_footX, _footY) = (leg.Centre.Z - _middleX, leg.Centre.Y - 0.5f * leg.Size.Y - _middleY);
+            if (_small) (_footX, _footY) = (leg.Centre.Z, leg.Centre.Y - 0.5f * leg.Size.Y);
             (_spring, _stop, _hubX, _held, _load) = (new float[axles.Length], new float[axles.Length], new float[axles.Length], new float[axles.Length], new float[axles.Length]);
             _given = axles.Select(_ => new GivingWheel()).ToArray();
-            foreach (GivingWheel g in _given) g.Place(pressed, 0f);
-            Y = tyre.Radius + s.Travel - pressed - mountY + _middleY - 0.02f;
+            foreach (GivingWheel g in _given) g.Place(_pressed, 0f);
+            Y = tyre.Radius + s.Travel - _pressed - mountY + _middleY - 0.02f;
             for (int a = 0; a < axles.Length; a++) _held[a] = axles[a] - _middleX;
         }
 
@@ -76,43 +76,50 @@ internal static class GivingCableTests
         private (float X, float Y) Out(float x, float y) => (x * MathF.Cos(Nod) - y * MathF.Sin(Nod), x * MathF.Sin(Nod) + y * MathF.Cos(Nod));
         private (float X, float Y) Up => (-MathF.Sin(Nod), MathF.Cos(Nod));
         /// <summary>From the middle of the body, m.</summary>
-        public (float X, float Y) Hook => Out(HookX, HookY);
+        public (float X, float Y) Hook => Out(_hookX - _middleX, _hookY - _middleY);
         public (float X, float Y) HookSpeed { get { var h = Hook; return (Vx - Spin * h.Y, Vy + Spin * h.X); } }
 
-        private void Push(float fx, float fy, float x, float y) { _fx += fx; _fy += fy; _turn += x * fy - y * fx; }
+        /// <summary>A push in the axes of the world, in those of the truck: nothing to the side.</summary>
+        private Point3 In(float x, float y) => new Point3(0f, y * MathF.Cos(Nod) - x * MathF.Sin(Nod), x * MathF.Cos(Nod) + y * MathF.Sin(Nod));
 
-        /// <summary>The cable, as Winch.PullAt does it.</summary>
-        public void Cable(float fx, float fy, bool full)
+        private void Push(float fx, float fy, float x, float y)
         {
-            var h = Hook;
-            Push(fx, fy, h.X, h.Y);
-            if (!full) return;
-            float more = GivingHook.Missing(fx * Up.X + fy * Up.Y, Heavier);
-            Push(Up.X * more, Up.Y * more, h.X, h.Y);
+            _force += In(fx, fy);
+            _turned += Point3.Cross(In(x, y), In(fx, fy));
         }
 
-        /// <summary>As Winch.Gives does it, 1/kg.</summary>
+        private void Own(Point3 force, Point3 turn) { _own += force; _ownTurn += turn; }
+
+        /// <summary>The cable, as the winch does it; or only Unity's own pull at the hook.</summary>
+        public void Cable(float fx, float fy, bool full)
+        {
+            Point3 at = In(Hook.X, Hook.Y), pull = In(fx, fy);
+            (Point3 force, Point3 turn) = full ? Body.Pulls(pull, at) : (pull, Point3.Cross(at, pull));
+            Own(force, turn);
+        }
+
+        /// <summary>As the winch asks it, 1/kg; or as if the cable pulled at Unity's body alone.</summary>
         public float Gives(float x, float y, bool known)
         {
-            var h = Hook;
-            float turn = h.X * y - h.Y * x, lift = h.X * Up.Y - h.Y * Up.X, part = x * Up.X + y * Up.Y, gives = 1f / Mass + turn * turn / _inertia;
-            return known ? GivingHook.Gives(gives, part, part / Mass + turn * lift / _inertia, Heavier) : gives;
+            Point3 at = In(Hook.X, Hook.Y), along = In(x, y), turn = Point3.Cross(at, along);
+            return known ? Body.Gives(at, along) : 1f / Mass + Point3.Dot(turn, Body.Turns.Speeds(turn));
         }
 
         public void Step()
         {
             (float X, float Y) up = Up;
             Wheels = 0f;
+            float pressing = 0f, higher = 0f;
             for (int a = 0; a < _axles.Length; a++)
             {
                 GivingWheel g = _given[a];
                 var mount = Out(_axles[a] - _middleX, _mountY - _middleY);
                 var middle = Out(_axles[a] - _middleX, _mountY - _middleY - _s.Travel + g.Compression);
-                if (Hears) g.Turn(TyreGive.Turned(new Point3(Vx - Spin * middle.Y, Vy + Spin * middle.X, 0f), new Point3(0f, 0f, Spin), new Point3(up.X, up.Y, 0f), Dt));
+                g.Turn(TyreGive.Turned(new Point3(Vx - Spin * middle.Y, Vy + Spin * middle.X, 0f), new Point3(0f, 0f, Spin), new Point3(up.X, up.Y, 0f), Dt));
                 _stop[a] = g.Move((Vx - Spin * mount.Y) * up.X + (Vy + Spin * mount.X) * up.Y, _s.Travel * 1.3f, Dt);
                 var hub = Out(_axles[a] - _middleX, _mountY - _middleY - _s.Travel + g.Compression);
                 _hubX[a] = X + hub.X;
-                TyreTouch touch = Y + hub.Y > 3f ? default : _contact.Find(new Level(), new WheelPose { Y = Y + hub.Y, HeadX = 0f, HeadZ = 1f });
+                TyreTouch touch = _contact.Find(new Level(), new WheelPose { Y = Y + hub.Y, HeadX = 0f, HeadZ = 1f });
                 float vy = Vy + Spin * hub.X + up.Y * g.Pressing, load = TyreGive.Push(_rate * Stiffer, touch.Volume, -vy);
                 _load[a] = load;
                 Wheels += 2f * load;
@@ -120,28 +127,35 @@ internal static class GivingCableTests
                 float grip = Math.Clamp(-300000f * (_hubX[a] - _held[a]) - 20000f * (Vx - Spin * (hub.Y - _tyre.Radius)), -0.8f * load, 0.8f * load);
                 _spring[a] = SuspensionModel.Force(_s, _sprung, g.Compression, g.Pressing);
                 g.Drive(load * up.Y + grip * up.X, ref _spring[a], SuspensionModel.DamperRate(_s, _sprung, g.Pressing), up.Y, Dt);
-                // As TruckController.Shared: what goes across the springs at the ground, less what the wheel keeps, at its hub.
-                float across = 2f * (grip * up.Y - load * up.X) * Heavier, along = 2f * (_spring[a] - _stop[a]) * Heavier, keeps = across * (1f / Heavier - 1f);
+                // As TruckController.PushBody: what goes across the springs at the ground, along them what the springs give.
+                float across = 2f * (grip * up.Y - load * up.X), along = 2f * (_spring[a] - _stop[a]);
                 Push(up.Y * across, -up.X * across, hub.X, -Y);
                 Push(up.X * along, up.Y * along, hub.X, hub.Y);
-                Push(up.Y * keeps, -up.X * keeps, hub.X, hub.Y);
+                pressing += 2f * g.Pressing;
+                higher += 2f * (g.Compression - _pressed);
             }
             Small = 0f;
             if (_small)
             {
-                var foot = Out(_footX, _footY);
+                var foot = Out(_footX - _middleX, _footY - _middleY);
                 float low = -(Y + foot.Y);
                 if (low > 0f) Small = MathF.Max(0f, 2e6f * low - 60000f * (Vy + Spin * foot.X));
-                Push(0f, Small, foot.X, foot.Y); // a part of Unity's body: it holds up all of that, see JockeyWheel.Heavier
-                Small /= Heavier;
+                Own(In(0f, Small), Point3.Cross(In(foot.X, foot.Y), In(0f, Small))); // a part of Unity's body: it holds up all of that, see JockeyWheel.Heavier
+                Small /= Body.Heavier;
             }
-            Vx += _fx / Mass * Dt;
-            Vy += (_fy / Mass - G) * Dt;
-            Spin += _turn / _inertia * Dt;
+            (Point3 force, Point3 turn) = Body.Feels(_force, _turned);
+            force += _own + Body.Keeps(new Point3(-Spin, 0f, 0f), 0f, pressing, higher);
+            (float X, float Y) goes = Out(force.Z, force.Y);
+            Vx += goes.X / Mass * Dt;
+            Vy += (goes.Y / Mass - G) * Dt;
+            Spin -= Body.Turns.Speeds(turn + _ownTurn).X * Dt; // x is to the right: round it the nose goes down
             X += Vx * Dt;
             Y += Vy * Dt;
             Nod += Spin * Dt;
-            _fx = _fy = _turn = 0f;
+            _force = _turned = _own = _ownTurn = default;
+            float next = Body.Middle(higher).Y;
+            (float X, float Y) follows = Out(0f, next - _middleY);
+            (X, Y, _middleY) = (X + follows.X, Y + follows.Y, next);
         }
 
         /// <summary>What nods the truck, N m round the place on the ground below its middle: what its wheels carry in front and behind, against its weight where it lies.</summary>
@@ -149,20 +163,9 @@ internal static class GivingCableTests
         {
             get
             {
-                float sum = 0f, lies = (Mass - 2f * _axles.Length * TyreGive.WheelMass) * X;
+                float sum = 0f, lies = (Mass - 2f * _axles.Length * TyreGive.WheelMass) * (X + Out(0f, Body.Alone.Y - _middleY).X);
                 for (int a = 0; a < _axles.Length; a++) { sum += 2f * _load[a] * _hubX[a]; lies += 2f * TyreGive.WheelMass * _hubX[a]; }
                 return sum - lies * G;
-            }
-        }
-
-        /// <summary>Where the middle of body and wheels is, times the mass, kg m: for what goes along the springs the wheels count where they are, for the rest in the middle of the body, as Unity moves them.</summary>
-        public (float X, float Y) Middle
-        {
-            get
-            {
-                float pressed = 0f;
-                foreach (GivingWheel g in _given) pressed += 2f * TyreGive.WheelMass * g.Compression;
-                return (X * Mass + Up.X * pressed, Y * Mass + Up.Y * pressed);
             }
         }
 
@@ -250,7 +253,7 @@ internal static class GivingCableTests
                 still &= now.Still && old.Still;
                 line += $" {steep:0} degrees: {old.Share:0.000} before, {now.Share:0.000} now, first axle {old.Front / 1000f:0.0} and {now.Front / 1000f:0.0} kN;";
             }
-            check($"giving tyres: a cable takes off the ground all that it pulls up, and presses down all that it pulls down: {name}", still && worst < 0.01f && without < 0.95f, $"{1f / make().Heavier:0.000} expected without what is added;{line}");
+            check($"giving tyres: a cable takes off the ground all that it pulls up, and presses down all that it pulls down: {name}", still && worst < 0.01f && without < 0.95f, $"{1f / make().Body.Heavier:0.000} expected without what is added;{line}");
         }
         var worstOf = new float[3];
         var at = new string[3];
