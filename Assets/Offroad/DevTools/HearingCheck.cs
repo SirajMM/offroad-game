@@ -49,14 +49,21 @@ namespace Offroad
             yield return new WaitForSeconds(3f);
             bool inside = follow.Now == View.Cab && voice.Inside && air.Now.Inside == 1f;
             double seated = watch.Level, dull = watch.Steps - watch.Level;
-            var steps = new float[2];
+            var steps = new CrackJudge();
             yield return Switched(watch, Option.View, steps, (int)View.Behind, (int)View.Cab);
+            // The counter-proof: a crack put in only when it goes to the one, never when it goes back.
+            var cracked = new CrackJudge();
+            CrackMaker maker = voice.gameObject.AddComponent<CrackMaker>();
+            yield return new WaitForSeconds(0.5f); // it learns how large the steps are
+            yield return Switched(watch, Option.View, cracked, (int)View.Behind, (int)View.Cab, maker);
+            Object.Destroy(maker);
             Options.Set(Option.View, 0);
             yield return new WaitForSeconds(0.3f);
             check.Report("the view from the seat is heard from the seat, by engine and air, and left again", outside && inside && !voice.Inside && air.Now.Inside == 0f, $"{outside} {inside}");
             // Idling is mostly low tones, and those come in: duller, but about as loud. As the ear weighs it, it is quieter: CabSoundTests.
             check.Report("it is duller there, and no jump in loudness", dull < bright - 3 && System.Math.Abs(seated - loud) < 4, $"at idle {loud:0.0} dB behind the truck, {seated:0.0} dB on the seat; the steps between samples against that {bright:0.0} dB, then {dull:0.0}");
-            check.Report("changing the view does not crack", steps[0] < steps[1] * 1.3f, $"largest step to the sound card {steps[0]:0.0000} when changed, {steps[1]:0.0000} right after, in the middle of 14 changes; {watch.Seen} samples seen last");
+            check.Report("changing the view does not crack", !steps.Cracks(1.3f), $"{steps}; {watch.Seen} samples seen last");
+            check.Report("and a crack in one direction would be found", cracked.Cracks(1.3f), $"with {maker.Made} put in: {cracked}");
             Object.Destroy(watch);
             Object.Destroy(trial.gameObject);
             Options.Set(Option.NewTruck, 0);
@@ -135,10 +142,10 @@ namespace Offroad
             Options.Set(Option.PlaceSound, 1);
             yield return new WaitForSeconds(2f);
             Surroundings wall = voice.Around;
-            var steps = new float[2];
+            var steps = new CrackJudge();
             yield return Switched(watch, Option.PlaceSound, steps);
             check.Report("off there is no echo; on a wall beside a road answers", off && answers > 0f && wall.NearAnswers > 0f, $"at x {best.x:0}, z {best.z:0}: {wall.Near:0} m away, answers {wall.NearAnswers:0.00}; forest {wall.Forest:0.00}");
-            check.Report("switching the echo does not crack", steps[0] < steps[1] * 1.4f, $"largest step to the sound card {steps[0]:0.0000} when switched, {steps[1]:0.0000} right after, in the middle of 14 changes");
+            check.Report("switching the echo does not crack", !steps.Cracks(1.4f), steps.ToString());
             Object.Destroy(watch);
 
             truck.MoveTo(new Vector3(-50f, 0.3f, -20f), 0f);
@@ -157,23 +164,18 @@ namespace Offroad
             yield return new WaitForSeconds(0.5f);
         }
 
-        /// <summary>
-        /// The largest step to the sound card while something is switched, and while it then stays as it is, in turns: the middle of 14, and of 7 in the louder of the two. An engine that idles makes steps that differ by half without anything being
-        /// switched, and wanders slowly: the largest of a few seconds against the largest of a few others is chance. docs/results/2027-01-01-computer-echo-check.md.
-        /// </summary>
-        private static IEnumerator Switched(StepWatch watch, Option option, float[] steps, int one = 1, int other = 0)
+        /// <summary>The largest step to the sound card while something is switched, and while it then stays as it is, in turns. <see cref="CrackJudge"/> says what that means.</summary>
+        /// <param name="maker">Puts a crack in each time it goes to one of the two states, always the same. Null when nothing is put in.</param>
+        private static IEnumerator Switched(StepWatch watch, Option option, CrackJudge judge, int one = 1, int other = 0, CrackMaker maker = null)
         {
-            var seen = new[] { new float[14], new float[7], new float[7] }; // when switched; then staying in the one, in the other
-            for (int i = 0; i < 28; i++)
+            for (int i = 0; i < CrackJudge.Windows; i++)
             {
                 if (i % 2 == 0) Options.Set(option, Options.Get(option) == one ? other : one);
                 watch.Forget();
+                if (i % 4 == 0 && maker != null) maker.Crack();
                 yield return new WaitForSeconds(0.4f);
-                if (i % 2 == 0) seen[0][i / 2] = watch.Largest; else seen[1 + i / 2 % 2][i / 4] = watch.Largest;
+                judge.Add(i, watch.Largest);
             }
-            foreach (float[] some in seen) System.Array.Sort(some);
-            steps[0] = 0.5f * (seen[0][6] + seen[0][7]);
-            steps[1] = Mathf.Max(seen[1][3], seen[2][3]); // going from one to the other, the louder of the two is still or already heard
         }
 
         private static IEnumerator Silence(DriveCheck check, TruckController truck, TruckSoundSource voice, AirSoundSource air)
@@ -197,6 +199,28 @@ namespace Offroad
             check.Report("an engine that stands is silent, and the air around is heard", silent && alone < 1e-5f && around > -75, $"{alone:0.0000000} of the truck, {around:0.0} dB of the air");
             check.Report("and it comes back", !voice.EngineSilent && air.Now.Quiet == 0f, "");
             Object.Destroy(watch);
+        }
+    }
+
+    /// <summary>For the counter-proof: adds to one sample of the voice beside it twice the largest step that voice has made so far.</summary>
+    internal class CrackMaker : MonoBehaviour
+    {
+        /// <summary>How many it has put in.</summary>
+        public int Made => _made;
+        private volatile int _made;
+        private volatile bool _due;
+        private float _largest;
+
+        public void Crack() => _due = true;
+
+        private void OnAudioFilterRead(float[] data, int channels)
+        {
+            for (int i = channels; i < data.Length; i++) _largest = Mathf.Max(_largest, Mathf.Abs(data[i] - data[i - channels]));
+            if (!_due) return;
+            _due = false;
+            _made++;
+            int at = data.Length / channels / 2 * channels;
+            for (int c = 0; c < channels; c++) data[at + c] += 2f * _largest;
         }
     }
 

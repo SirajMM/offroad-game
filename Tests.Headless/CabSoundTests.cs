@@ -19,6 +19,43 @@ internal static class CabSoundTests
         return sound;
     }
 
+    private static Func<float, float> Truck(TruckSound s)
+    {
+        var voice = new TruckVoice(new VoiceConfig(), Rate);
+        return inside => { voice.Inside = inside; return voice.Next(s); };
+    }
+
+    private struct Views { public (float In, float Out) Glides, Cut; public float Stays; }
+
+    /// <summary>
+    /// Three of the same voice, with the same chance in them: one is heard from outside, one from the seat, one changes every 0.4 s. What the view does to the sound is the difference to the first; its largest step within 0.2 s after a change,
+    /// by direction, and for who stays inside. And the same cut over from one to the other without a glide.
+    /// </summary>
+    private static Views Change(Func<Func<float, float>> make)
+    {
+        Func<float, float> outside = make(), inside = make(), moves = make();
+        const int every = (int)(0.4137f * Rate), near = Rate / 5;
+        var v = new Views();
+        float was = 0f, stayed = 0f, hard = 0f;
+        for (int i = 0; i < 29 * every; i++)
+        {
+            bool seated = i / every % 2 == 1;
+            float o = outside(0f), d = inside(1f) - o, now = moves(seated ? 1f : 0f) - o, cut = seated ? d : 0f;
+            float step = MathF.Abs(now - was), jump = MathF.Abs(cut - hard);
+            if (i >= every) // the first one begins from nothing
+            {
+                v.Stays = MathF.Max(v.Stays, MathF.Abs(d - stayed));
+                if (i % every < near)
+                {
+                    if (seated) (v.Glides.In, v.Cut.In) = (MathF.Max(v.Glides.In, step), MathF.Max(v.Cut.In, jump));
+                    else (v.Glides.Out, v.Cut.Out) = (MathF.Max(v.Glides.Out, step), MathF.Max(v.Cut.Out, jump));
+                }
+            }
+            (was, stayed, hard) = (now, d, cut);
+        }
+        return v;
+    }
+
     public static void Run(Action<string, bool, string> check)
     {
         BoxSpec cab = VehicleTests.Heavy.Boxes[3];
@@ -82,5 +119,11 @@ internal static class CabSoundTests
             }
         }
         check("in and out while it drives: no crack", jump <= usual * 1.05f, $"largest step {jump:0.000}, {usual:0.000} for who stays outside");
+
+        // The engine's own steps hide a small crack. So only what the view changes, each direction by itself, and at idle as in the game: while the truck drives, and for the wind, that is noise, in which not even a hard cut stands out.
+        Views v = Change(() => Truck(S(740f, 0.1f, 0f, 0f)));
+        string Say((float In, float Out) a) => $"{a.In:0.0000} in and {a.Out:0.0000} out";
+        check("changing the view makes no crack, and one in either direction would be seen", MathF.Max(v.Glides.In, v.Glides.Out) < 1.1f * v.Stays && MathF.Min(v.Cut.In, v.Cut.Out) > 1.5f * v.Stays,
+            $"largest step of the difference to who stays outside {Say(v.Glides)}, {v.Stays:0.0000} for who stays inside; cut over hard {Say(v.Cut)}");
     }
 }

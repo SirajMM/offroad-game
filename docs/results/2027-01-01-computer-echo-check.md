@@ -37,3 +37,34 @@ With all four, on `9d2003d`, `hearing` passed three times out of three. Largest 
 | View, limit 1.3 | 0.0233 / 0.0273 | 0.0240 / 0.0297 | 0.0233 / 0.0254 |
 | Echo, limit 1.4 | 0.0658 / 0.0744 | 0.0722 / 0.0749 | 0.0679 / 0.0753 |
 | Recovery, limit 1.4 | 0.0221 / 0.0245 | 0.0224 / 0.0224 | 0.0227 / 0.0233 |
+
+## Each direction by itself
+
+2 January 2027. An independent reading found what this check still let through: the middle of all 14 changes throws both directions together. A crack only when the echo goes off, or only on the way into the cab, is averaged with 7 clean changes; one in up to
+6 of 14 passes. The limits of 1.3 and 1.4 are the same as before.
+
+**What was changed,** for view, echo and recovery alike (`CrackJudge`):
+
+1. **Each direction by itself, the worse one counts:** the middle of its 7 changes against the middle of the louder state that stays.
+2. **The second largest too,** against the second largest of the 7 windows that stay. That finds a hard crack that does not come each time.
+3. **A counter-proof in the game:** with the view, one sample is pushed aside by twice the largest step so far, only when it goes one way. The check has to find it. It costs 11 s.
+4. **The view without Unity,** as the echo has it: of three equal voices one stays outside, one stays inside and one changes. What the view adds to the sound makes no larger step while it changes (0.0560 in, 0.0448 out) than when it stays (0.0588), and cut over hard it would
+   (0.1000 in, 0.1645 out). Each direction by itself, at idle, the same every time.
+
+**Is that chance again?** Held against the 24 rounds above, each with each, 576 pairs in which nothing was known to crack (`CrackJudgeTests`, without Unity):
+
+| | Called a crack by chance, limit 1.3 | Crack of 1.5 times the usual step at 4 of 7 | Twice at 2 of 7 |
+|---|---|---|---|
+| Middle of 14, as it was | 0 | not found | not found |
+| Middle of each 7 | 0, at most 1.24 times | always | not found |
+| Second largest against second largest | 0, at most 1.16 times | in 34 of 100 | always |
+| Second largest against the middle, **not taken** | 3 in 100 | always | always |
+
+- Before, even a crack of twice the usual step at 6 of 7 changes in one direction was found in only 8 of 576 pairs.
+- Drawn at random from all windows instead of in their order, the first two together would call about 2 in 1000 by chance at 1.3 and less than 1 in 1000 at 1.4. The rounds were measured with the echo; for the view and for recovery nobody has measured such rounds.
+
+**What it does not find:** a crack at a single change of seven, or a small one that comes only sometimes. A single window says nothing: an idling engine makes steps as large by itself, and whoever calls those a crack is back to chance. That is left to the tests without the engine's own steps, for
+echo and view at idle. Not covered by any: the view while the truck drives, and the wind. What the view changes there is noise, and a hard cut is hardly larger than its own steps (0.162 against 0.143 driving, 0.100 against 0.090 for the wind), so this measure cannot tell. For recovery there is still
+no test at the moment of switching.
+
+The new check has not been run in the game yet.

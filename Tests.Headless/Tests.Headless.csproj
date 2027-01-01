@@ -14,5 +14,6 @@
     <Compile Include="../Assets/Offroad/Runtime/CableReading.cs" />
     <Compile Include="../Assets/Offroad/DevTools/WeightByHand.cs" />
     <Compile Include="../Assets/Offroad/DevTools/AxlesByHand.cs" />
+    <Compile Include="../Assets/Offroad/DevTools/CrackJudge.cs" />
   </ItemGroup>
 </Project>
