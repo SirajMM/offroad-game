@@ -91,11 +91,19 @@ namespace Offroad
             return true;
         }
 
+        private bool _told;
+
         /// <summary>Once before each physics step.</summary>
         public void Steer()
         {
             Transform t = _truck.transform;
             Vector2 p = new Vector2(t.position.x, t.position.z);
+            if (!_told && t.up.y < 0.75f) // once it fell over and nobody had written down where: docs/plans/bending-tyres.md
+            {
+                _told = true;
+                Place at = _run.land.At(p.x, p.y);
+                Debug.Log($"DRIVECHECK the driver of the test tips over at {p.x:0.0} {p.y:0.0}: route {at.Route}, {at.Along:0} m along, {at.Offset:0.0} m beside its middle, {_truck.Speed:0.0} m/s, steering {_truck.SteerInput:0.00}, {Clock:0.0} s after it began");
+            }
             int best = At;
             float nearest = float.MaxValue;
             for (int i = At; i < Mathf.Min(_line.Count, At + 24); i++)
