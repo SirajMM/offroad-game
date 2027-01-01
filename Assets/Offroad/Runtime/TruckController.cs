@@ -367,10 +367,17 @@ namespace Offroad
                 pitch += rate * arm.z * arm.z;
                 roll += rate * arm.x * arm.x;
             }
-            if (_given != null && !SettlesAsBefore) return Settle(centre, rate * count, pitch, roll);
+            if (_given != null && !SettlesAsBefore)
+            {
+                jump = Settle(centre, rate * count, pitch, roll);
+                if (jump <= Bearable) return Stays(jump);
+                // Only the small steps may say that there is no balance to be found.
+                Stand(place, rotation);
+            }
+            int before = _given != null && !SettlesAsBefore ? Tries : 0;
             for (int n = 0; n < 150; n++)
             {
-                Tries = n + 1;
+                Tries = before + n + 1;
                 Rest();
                 StretchTyres(Vector3.zero);
                 (Vector3 push, Vector3 turn) = Unrest(Vector3.zero, Vector3.zero);
@@ -389,7 +396,7 @@ namespace Offroad
         /// <returns>Null, or why it cannot stay where it was set down.</returns>
         private string Stays(float jump)
         {
-            if (jump > 0.05f) return "it finds no balance";
+            if (jump > Bearable) return "it finds no balance";
             if (Vector3.Angle(transform.up, Vector3.up) > 45f) return "it is too steep";
             for (int i = 0; i < _wheels.Length; i++) if (_wheels[i].Grounded && !_contacts[i].IsGround) return $"wheel {i} would stand on something";
             return Blocked();
@@ -439,6 +446,7 @@ namespace Offroad
         /// <summary>What a trailer does to it at the hook, N, in the axes of the world, and where. Only for setting it down with <see cref="Hold"/>; while driving the coupling itself pushes.</summary>
         public (Vector3 Force, Vector3 At) Towed { get; set; }
 
+        private const float Bearable = 0.05f; // g; with more left over it may not stay there
         private const float Still = 0.003f; // g; less than this is as good as nothing
         private const float Arm = 2.5f; // m; turning is judged by what it does this far from the middle, about where the axles are
 

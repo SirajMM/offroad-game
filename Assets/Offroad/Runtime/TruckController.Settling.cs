@@ -29,10 +29,11 @@ namespace Offroad
         /// truck ends up they are found exactly.
         /// </summary>
         /// <param name="rate">All springs together, N/m; <paramref name="pitch"/> and <paramref name="roll"/> round the middle, N m/rad.</param>
-        private string Settle(Vector3 centre, float rate, float pitch, float roll)
+        /// <returns>What is left over there, g.</returns>
+        private float Settle(Vector3 centre, float rate, float pitch, float roll)
         {
             float g = Physics.gravity.magnitude, weight = _body.mass * g, last = float.MaxValue, jump = 1f, least = float.MaxValue;
-            int since = 0;
+            int since = 0, touched = 0;
             Vector3 inertia = _body.inertiaTensor, best = default;
             Quaternion turned = default;
             _closing.Forget();
@@ -59,7 +60,10 @@ namespace Offroad
                         jump = Jump(LeftOver());
                         break;
                     }
-                    if (jump > last) _closing.Forget();
+                    // With other wheels on the ground than before, or none, the last steps say nothing about the next.
+                    int touches = Touching();
+                    if (jump > last || touches != touched || touches == 0) _closing.Forget();
+                    touched = touches;
                     last = jump;
                     // All three as lengths, a turn by what it moves where the axles are.
                     (float rise, float nod, float lean) = _closing.Next((push.y * weight / rate, turn.x * g * inertia.x / pitch, turn.z * g * inertia.z / roll), 0.6f);
@@ -73,7 +77,14 @@ namespace Offroad
                 _settling = false;
                 _near = Exactly;
             }
-            return Stays(jump);
+            return jump;
+        }
+
+        private int Touching()
+        {
+            int touching = 0;
+            for (int i = 0; i < _wheels.Length; i++) if (_wheels[i].Grounded) touching |= 1 << i;
+            return touching;
         }
 
         private (Vector3 Push, Vector3 Turn) LeftOver()
