@@ -237,7 +237,7 @@ namespace Offroad
 
             // Suspension and stability: dropped from 0.3 m.
             yield return Place(-60f, -40f);
-            _body.position += Vector3.up * 0.3f;
+            _truck.transform.position = _body.position += Vector3.up * 0.3f; // both, or a step within this picture still finds the wheels where they stood
             float push = 0f, low = 9f;
             yield return For(3f, hold, stops, () => { for (int i = 0; i < 6; i++) push = Mathf.Max(push, _truck.Compression(i)); low = Mathf.Min(low, _body.position.y); });
             v["drop: most spring used, share"] = push;

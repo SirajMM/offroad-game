@@ -4,6 +4,8 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **Fixed: a truck that is put down between two physics steps of one picture is no longer thrown up.** For one step its wheels were looked for where it stood before, deep in the ground, and pushed with up to 395 kN each. RECOVER by a player always came after the steps
+  and was never hit (0 of 100 tries at four frame rates); tests were, by chance, and gave different ends for the same drive. Driving is the same to the bit. [What it was](docs/results/2027-01-01-computer-put-down.md).
 - **A drive recorded on a phone is held against the limits by a script:** frame rate, graphics chip, main thread, physics step, worst frame, memory and its growth, heat, and the last five minutes against the first. Each is kept, broken or not
   measured ([how](docs/testing.md#the-session-for-picture-and-heat)). Tried on two drives of 30 December; the drive of 20 minutes without a cable has not been done yet.
 - **Fixed, on trial: tyres that give way are no longer thrown out of deep mud,** and no longer pushed aside by the drop beside a rock. A rear wheel was pressed with up to 209 kN for a few steps, where its share is 20. Today's wheels are the same to the bit; for them [it is a question](docs/plans/open-decisions.md#59-out-of-deep-mud-with-todays-wheels).
