@@ -32,7 +32,10 @@ namespace Offroad
         public bool Down { get => _ball.enabled; set => _ball.enabled = value; }
 
         /// <summary>The share of what presses on it that it takes to roll it on.</summary>
-        public float Resistance => _rolls.dynamicFriction;
+        public float Resistance => _rolls.dynamicFriction * Heavier;
+
+        /// <summary>How many times too much presses on it, because Unity's body is heavier along its springs than what they carry: <see cref="TrailerController.GivingTyres"/>. Else 1.</summary>
+        public float Heavier { get; set; } = 1f;
 
         /// <summary>
         /// On hard ground rolling gets harder with the root of how much smaller a wheel is (Dupuit); in soft ground the depth it sinks to, over how high it is, comes on top (both
@@ -45,7 +48,7 @@ namespace Offroad
         {
             if (!Down || !Physics.Raycast(trailer.TransformPoint(_ball.center), Vector3.down, out RaycastHit hit, 2f * Radius, mask, QueryTriggerInteraction.Ignore)) return;
             SurfaceZone zone = grounds.ZoneOf(hit.collider);
-            float now = Resists(zone != null ? zone.At(hit.point) : other, usual);
+            float now = Resists(zone != null ? zone.At(hit.point) : other, usual) / Heavier;
             if (now != _rolls.dynamicFriction) _rolls.dynamicFriction = _rolls.staticFriction = now;
         }
 
