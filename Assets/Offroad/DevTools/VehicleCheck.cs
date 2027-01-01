@@ -55,7 +55,7 @@ namespace Offroad
                     string zones = Zones(out int count, out int bare);
                     File.WriteAllText(Path.Combine(folder, "vehicle-grounds.txt"), zones);
                     check.Report("every surface in the scene says what it is", bare == 0 && count > 200, $"{count} surfaces, {bare} without");
-                    check.Report("the drive covers ground", driver.Way > 60f, $"{driver.Way:0.0} m, last {driver.Last}");
+                    check.Report("the drive covers ground", driver.Way > 60f, $"{driver.Way:0.0} m, last {driver.Last}; {driver.Wheels}");
                 }
                 else check.Report("the same drive gives the same bits again", trace == first, driver.Last);
             }
@@ -190,7 +190,29 @@ namespace Offroad
         public float Way { get; private set; }
         public string Last { get; private set; }
 
+        /// <summary>What the wheels carry and how deep they stand where the drive ends; and over all of it how deep they were, and how far the load of the worst one jumped to and fro between steps (root mean square, as GivingSinkTests counts it). Not part of the checksum.</summary>
+        public string Wheels { get; private set; }
+
+        private string Felt()
+        {
+            var loads = new List<string>();
+            var depths = new List<string>();
+            double worst = 0;
+            for (int i = 0; i < _truck.Wheels.Count; i++)
+            {
+                loads.Add(FormattableString.Invariant($"{_truck.Wheels[i].Load / 1000f:0.0}"));
+                depths.Add(FormattableString.Invariant($"{_truck.Wheels[i].Sink * 100f:0.0}"));
+                worst = Math.Max(worst, _jumps[i]);
+            }
+            return FormattableString.Invariant($"at the end the wheels carry {string.Join(" ", loads)} kN and stand {string.Join(" ", depths)} cm deep; on the way {_sunk / Math.Max(1, _kept) * 100:0.0} cm in the mean and {_deepest * 100f:0.0} at most, the load of the worst wheel to and fro {Math.Sqrt(worst / Math.Max(1, _kept)) / 1000:0.00} kN");
+        }
+
         private const int Steps = 4000;
+        private float[] _load, _loadBefore;
+        private double[] _jumps;
+        private double _sunk;
+        private float _deepest;
+        private int _kept;
         private TruckController _truck;
         private Rigidbody _body;
         private Vector3 _before;
@@ -208,7 +230,7 @@ namespace Offroad
         {
             if (Done) return;
             Keep();
-            if (_step == Steps) { Done = true; return; }
+            if (_step == Steps) { Wheels = Felt(); Done = true; return; }
             float t = _step++ * 0.01f;
             var input = new DriverInput { Mode = GearMode.Auto };
             float steer = 0f;
@@ -222,6 +244,22 @@ namespace Offroad
             _truck.SteerInput = steer;
         }
 
+        private void Feel()
+        {
+            int count = _truck.Wheels.Count;
+            if (_load == null) (_load, _loadBefore, _jumps) = (new float[count], new float[count], new double[count]);
+            for (int i = 0; i < count; i++)
+            {
+                Wheel w = _truck.Wheels[i];
+                float jump = (w.Load - 2f * _load[i] + _loadBefore[i]) * 0.25f;
+                (_loadBefore[i], _load[i]) = (_load[i], w.Load);
+                _sunk += w.Sink / count;
+                _deepest = Mathf.Max(_deepest, w.Sink);
+                if (_kept > 1) _jumps[i] += jump * jump;
+            }
+            _kept++;
+        }
+
         private void Keep()
         {
             Vector3 p = _body.position, v = _body.linearVelocity, w = _body.angularVelocity;
@@ -230,6 +268,7 @@ namespace Offroad
             _before = p;
             var bits = new List<float> { p.x, p.y, p.z, q.x, q.y, q.z, q.w, v.x, v.y, v.z, w.x, w.y, w.z, _truck.Powertrain.Rpm, _body.mass, _body.inertiaTensor.x, _body.inertiaTensor.y, _body.inertiaTensor.z };
             foreach (Wheel wheel in _truck.Wheels) { bits.Add(wheel.Load); bits.Add(wheel.Sink); bits.Add(wheel.AngularSpeed); bits.Add(wheel.ForceLong); bits.Add(wheel.ForceLat); }
+            Feel();
             foreach (float f in bits) _sum = (_sum ^ (uint)BitConverter.SingleToInt32Bits(f)) * 16777619;
             if (_step % 100 != 0) return;
             Last = $"{_step * 0.01f:0} s: {p.x:0.000} {p.y:0.000} {p.z:0.000}, {v.magnitude:0.000} m/s, all steps {_sum:x8}";
