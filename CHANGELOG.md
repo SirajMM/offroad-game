@@ -4,6 +4,7 @@ Newest first. Tags in brackets.
 
 ## Not released
 
+- **The trailer's check gives the same number in every run,** so one run now shows whether a change has altered how the trailer drives. Only the check was changed, not the game. [What it was](docs/results/2027-01-01-computer-trailer-wheels.md#todays-trailer-to-the-bit).
 - **Tyres that give way, on trial and switched off: the wheels of the truck no longer jump in deep mud, and the winch cable presses and lifts as hard as it pulls.** From about 15 to 20 km/h in deep mud a wheel pressed by up to 20 kN harder and lighter in turn, and the truck stood too high. Now it
   stands deeper and is held back more, as it should be. On solid axles this is not changed yet. Worked out without Unity; in the game only short parts were run. [Figures](docs/results/2027-01-01-computer-giving-loads.md).
 - **The trailer stands in the same mud as the truck, on trial and switched off:** with measured soils or the new tyres under the truck, the trailer's wheels now sink, roll and give way by the same laws. Behind the truck, in its track, a full trailer holds back half as much in mud as before; where its wheels tread untouched ground, much more. Today's trailer

@@ -117,7 +117,14 @@ With both trials off, `trailer` was run on the code before (1114a0f) and after (
 
 The one number the check prints for the whole way is **ea9759c3**: in seven runs of the code before (four of it as it was, three with something added to the check: the record, ruts and pressure, a line in the log) and in all five of the new code.
 **Open:** the first two runs of the old code, at 10:05 and 10:07, had printed 22c95290, with the same figures in every line. The same order of runs in the same copy did not bring it back. Ruled out: the change, the ruts and pressure the check now sets, one line more in the check, the change from one commit to the other.
-Whether the trailer steps before or after the truck does change the number (ce39403e before, ea9759c3 after), but gives neither time the old one. So the number may be compared only between runs made one after the other, and a difference has to be repeated on the old code first ([D60](../technical-debt.md)).
+Whether the trailer steps before or after the truck does change the number (ce39403e before, ea9759c3 after), but gives neither time the old one. Until the cause was found a day later, the number could be compared only between runs made one after the other.
+
+**Found on 2 January 2027: it is the check, not the game.** `trailer` was recorded step by step until two runs gave different numbers, ea9759c3 and 22c95290. They are the same to the bit for 34,625 steps and part in the one in which the trailer is unhooked at the end:
+the trailer then falls 0.000001 m/s slower in one than in the other. Unity takes a destroyed joint away only at the end of the picture. Until then `Uncouple` has freed it, so it holds nothing, but Unity still counts with it, and that shows in the last bits.
+How many steps that lasts depended on how many the computer still put into that one picture: five in the first run, none in the other. In play it cannot be noticed, so nothing in the game was changed.
+
+The check now takes one step for each picture, and draws as many pictures as the computer can. **Six runs, one of them held at 60 pictures a second, all give 283afa86**, in about 30 s instead of 90. So from now on one run is enough to compare, and a different number means a different drive. The older numbers of this part, ea9759c3
+and those of its forms on trial, cannot be compared with the new ones ([D60](../technical-debt.md)).
 
 ## Not run
 
