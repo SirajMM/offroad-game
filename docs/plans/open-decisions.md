@@ -20,6 +20,7 @@ stand. They are in the order of what they hold up: the first ones first. A decis
 | 48 to 59 | [New on 31 December](#new-on-31-december) | Soils, recovery, two faults of today's game | 48, 51 and 56 are quick |
 | 70, 71 | [The same day](#70-which-driving-display) | Which driving display, tyre pressure beside the wheels | 70 after both were driven on a phone |
 | 72, 73, 80 to 82, 90 | [New on 1 January 2027](#72-time-and-pay-of-the-logs) | The way and the pay of the first delivery, the bed at a new game, where fuel is had | 72 before the guide goes into `main` |
+| 110 to 115 | [New on 1 and 2 January 2027](#110-the-trailer-follows-the-trucks-trials) | The tyres on trial, for truck and trailer | 111 first: without it nobody can say that a later change left them as they were |
 
 ## First
 
@@ -407,3 +408,9 @@ The part `save-tyres` asks that a wheel stands within 1 cm of where it stood, an
 Parked on a slope of 20 degrees on the tyres on trial, the full trailer nods on for more than ten seconds: only 0.07 of critical damping full and 0.09 empty, worked out without Unity. That follows from its springs and dampers (0.30 and 0.45 of critical for a wheel that goes up and down), which are **judged, like its springs and brakes**; in our own documents there is no source for
 what a real trailer of that kind has, and none was looked for. Nothing was changed.
 *Leave them,* *look for a published figure first,* or *try harder ones by feel*. **Recommended:** the second; dampers change how the trailer behaves behind the truck on today's tyres too. [Figures](../results/2027-01-02-computer-giving-pulls.md#what-was-wrong-under-the-trailer).
+
+### 115. Time for the eighth job when the trials are on
+
+On trial, off. With the settings a player would try together (new tyres that also bend, rear pair, measured soils and the rest) the self-driving test needs 219 of 220 s from the logging camp to the radio station, is paid as late (559 instead of 700) and `job8` fails. Before the cure of [D57](../technical-debt.md) it took 216 s, with it 219,
+twice each on the joined versions, and the same with that one change alone: wheels on axles now sink as deep as they should, and that holds the truck back. On today's tyres it takes 194 to 195 s. The time the game gives follows from the length of the way and a pace for each road, judged for today's tyres. The other seven jobs are paid in full. Measured on a computer with a pilot that drives the same each time; a person will rather be slower.
+*Leave it* until it is decided which tyres the game gets, and let `job8` fail with the trials on; or *more time now*, for everybody; or *a pace of its own for the tyres on trial*. **Recommended:** the first, and then set the pace of each road anew from drives, together with [question 72](#72-time-and-pay-of-the-logs). Today's game would only get easier by a change now.
