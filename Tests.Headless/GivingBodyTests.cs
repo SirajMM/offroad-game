@@ -144,6 +144,14 @@ internal static class GivingBodyTests
             _middle = next;
         }
 
+        /// <summary>Its wheels go up and down by themselves, each with up to so much, m/s, while the body rests: lifted off the ground while it still rocked.</summary>
+        public void Rock(Random dice, float by)
+        {
+            float Any() => by * (2f * (float)dice.NextDouble() - 1f);
+            for (int i = 0; i < _mounts.Length && _given != null; i++) _given[i].Place(Up(i), Any());
+            for (int a = 0; _beams != null && a < _beams.Length; a++) _beams[a].Place(_beams[a].Compression, _beams[a].Lean, Any(), Any());
+        }
+
         private Point3 Hub(int i, float up) => _mounts[i] - new Point3(0f, _s.Travel + _swing - up, 0f);
         private float Along(int i) => In(SpeedAt(_mounts[i])).Y;
 
@@ -325,14 +333,19 @@ internal static class GivingBodyTests
     /// As the game does it: on springs pressed unevenly they fall for half a second, then the cable pulls. Where the wheels come to their stops, one before the other, nothing may be lost: how much the momentum of one of them changes in a step on
     /// top of its weight and the pull, at most, N s; and where the middle of both ends, m.
     /// </summary>
-    internal static (float Lost, float Off) Kept(float load, float yaw, float higher, On on, Random dice)
+    /// <param name="rocks">So fast the wheels of the truck still go when it is lifted off the ground, m/s. "Off" counts with the momentum they have then, "FromRest" as if they had none.</param>
+    internal static (float Lost, float Off, float FromRest) Kept(float load, float yaw, float higher, On on, Random dice, float rocks = 0f, bool before = false, bool hears = true)
     {
         const float dt = 0.01f;
         Thing a = Thing.Truck(0f, on), b = Thing.Trailer(load);
+        a.Before = b.Before = before;
+        a.Hears = b.Hears = hears;
         a.Begin(new Point3(0f, 20f, 0f), 0f, 0.15f);
         b.Begin(new Point3(0f, 20f + higher, 20f), yaw * MathF.PI / 180f);
         a.Shake(dice, 0.05f);
         b.Shake(dice, 0.05f);
+        if (rocks > 0f) a.Rock(dice, rocks);
+        Point3 had = a.Momentum(dt) * (1f / (a.Mass + b.Mass));
         for (int i = 0; i < 50; i++) { a.Step(dt); b.Step(dt); }
         var winch = new CableBetween(VehicleTests.Heavy.Winch.Motor);
         Point3 Middle() => (a.Whole * a.Mass + b.Whole * b.Mass) * (1f / (a.Mass + b.Mass));
@@ -354,7 +367,8 @@ internal static class GivingBodyTests
             falls -= G * dt;
             drop += falls * dt;
         }
-        return (lost, Size(Middle() - from - new Point3(0f, drop, 0f)));
+        Point3 off = Middle() - from - new Point3(0f, drop, 0f);
+        return (lost, Size(off - had * (300 * dt)), Size(off));
     }
 
     public static void Table()
@@ -445,6 +459,18 @@ internal static class GivingBodyTests
                 (lost, far) = (MathF.Max(lost, k.Lost), MathF.Max(far, k.Off));
             }
             check($"giving tyres: no step takes or gives momentum on top of weight and cable, also where wheels come to their stops one before the other, {name}", lost < 1f && far < 0.002f, $"40 falls from uneven springs, at most {lost:0.00} N s in a step; the middle at most {far * 1000f:0.00} mm off");
+
+            // The truck may still rock when it is lifted. What its wheels have then is no error, and counting it does not hide one.
+            (float right, float rest, float still, float one) = (0f, 0f, float.MaxValue, float.MaxValue);
+            foreach (float load in new[] { 0f, 4536f })
+            {
+                (float Off, float FromRest) At(bool before, bool hears) { var k = Kept(load, 250f, 12f, on, new Random(5), 0.02f, before, hears); return (k.Off * 1000f, k.FromRest * 1000f); }
+                var now = At(false, true);
+                (right, rest) = (MathF.Max(right, now.Off), MathF.Max(rest, now.FromRest));
+                (still, one) = (MathF.Min(still, At(false, false).Off), MathF.Min(one, At(true, true).Off));
+            }
+            check($"giving tyres: the free fall counts with what the wheels have when the truck is lifted, and still finds wheels that do not hear a turn and one middle for two weights, {name}", right < 2f && rest > right && still > 2f && one > 2f,
+                $"wheels with up to 20 mm/s, mm off: {right:0.00}, counted from rest {rest:0.00}, wheels that do not hear {still:0.0}, one middle {one:0.0}");
 
             // Without a cable, but with much more going on: the springs let go from 15 cm and it turns with 1 rad/s in all directions. What is left is the length of the step.
             bool good = true;
