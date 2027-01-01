@@ -1,6 +1,6 @@
 # Tyres that give way: what a pull across the springs does
 
-2 January 2027, computer, **without Unity**. On trial, switched off for players. It cures [D61](../technical-debt.md). Not run in the game yet.
+2 January 2027, computer, **without Unity**. On trial, switched off for players. It cures [D61](../technical-debt.md). What the game says is [at the end](#run-in-the-game).
 
 ## Cable
 
@@ -52,3 +52,27 @@ The trailer parked on a road of 20 degrees, brakes closed, nose up the hill, see
 - **Why the game seemed to say otherwise:** it compares where the frame is at two moments. With a nod of 2.0 to 2.2 s that depends on where in its nod the trailer is at those two moments. In the slice the same change of the middle turned 4.1 into 0.6 cm, in the game 1.1 into 3.0.
 - **It nods on for long because little stops it:** 0.07 of critical damping full, 0.09 empty, by the spring and damper the trailer has. That is the same with any step. Whether the trailer should have harder dampers is a question of its values, not of this.
 - The slice has the brakes as a stiff spring on firm ground, not the grip of gravel. Centimetres from it are not those of the game.
+
+## Run in the game
+
+In the editor, by the coordinator of the work. `aa44850` has the pulls and the trailer's tread, `864bb9a` also the [sinking of the axles](../technical-debt.md) (D57).
+
+| Part | On | Result |
+|---|---|---|
+| `giving-trailer`, `giving-winch`, `giving-winch-path`; on today's tyres `winch`, `recover-trailer` | `864bb9a` | passed |
+| `giving-recover-trailer` | `aa44850`, `7f706c2` | fails in two lines: [one case of the free fall](2027-01-02-computer-giving-body.md#run-in-the-game) and the full trailer on 20 degrees |
+| `axles-recover-trailer` | `864bb9a`, `7f706c2` | fails in the 20 degrees only; every free fall is within the limit |
+| `pair-recover-trailer` | `864bb9a` | fails in the same two lines as the wheels alone |
+
+The full trailer on 20 degrees, wheels that move alone, cm in 4 s:
+
+| | `3ad2476` | `aa44850` |
+|---|---|---|
+| **After the winch let go, limit 2** | **3.1** | **2.3** |
+| Before it was hooked | 3.0 | 1.6 |
+| With a loose cable | 2.3 | 1.2 |
+| Rear wheel | 1.23 | 0.42 |
+
+It is better and still too much. The limit stays; the dampers are [question 114](../plans/open-decisions.md).
+
+**Today's trailer is untouched.** Part `trailer` with every step written down, `a691fd7` against `3ad2476`: 35,326 steps of 68 values, the same to the bit in runs that print the same number, `ea9759c3`. Other runs print another number, on old and new code alike; that is the check's doing ([D60](../technical-debt.md)). The commits after `3ad2476` were not compared that way.
