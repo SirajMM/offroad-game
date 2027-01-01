@@ -121,7 +121,7 @@ what goes along from the last stand; that the hold did it was shown by the next 
 **The way out:** where the truck cannot stand held, it is let go along the ground and searched for quickly again from the very beginning, and only then by small steps. A little aside is better than refused, since a saved game then tries metres away. Where it stands held, nothing of this is used. `moving-save` and `rear-pair-quick` say which places were let go, why, and
 `rear-pair-quick` how far aside the truck then stands.
 
-**Run on `99fe847`, this part only:** `rear-pair-quick` passes, and none of the 60 places is refused, with any of the three kinds of wheels and both setups. The other parts that set a truck down, `moving-save` among them, are still running on this state. Let go were two places, both with single wheels, "Mud", no load:
+**Run on `99fe847`:** `rear-pair-quick` passes, and none of the 60 places is refused, with any of the three kinds of wheels and both setups. The other parts that set a truck down pass as well: `rear-pair-again`, `rear-pair-down`, `moving-save` (at most 0.016 mm aside on five routes, no save let go) and the saves parked, changed, with other tyres, towed, on the winch and winched. Let go were two places, both with single wheels, "Mud", no load:
 
 | | By small steps | Quickly |
 |---|---|---|
@@ -148,7 +148,7 @@ At place 48 both ways refuse while held and both stand once let go, in one run o
 - **From the code:** small steps end early only when less than 3 mg is left over. In these four they used up all their 150 tries, so they stopped by count and not because they had arrived, and were accepted with up to 50 mg left. They also stop where the last step led and not at the best place they met, as the quick way does. What they are compared with was therefore not finished there.
 - **A reading, not shown:** that this is why the two differ. Some places with 150 tries still agree within 0.3 to 2.3 mm, and the quick way too may stop at up to 50 mg; what it had left over there is not printed. Two real balances, one on and one off an edge, would look the same.
 
-**Runs cannot be compared place by place.** `ca592d2` was run with all of `rear-pair`, `99fe847` with `-quick` alone, and already the first place differs a little, before anything was let go: 246 and 240 questions to the ground. What goes along from the parts before is not known. So all of `rear-pair` has not been shown to pass with the way out yet.
+**Runs cannot be compared place by place.** `ca592d2` was run with all of `rear-pair`, `99fe847` with `-quick` alone, and already the first place differs a little, before anything was let go: 246 and 240 questions to the ground. What goes along from the parts before is not known. So all of `rear-pair` was run once more on `72d4cf6`, the same code: it passes. No place is refused, one is let go (48, both ways, 33.5 mm aside), and the quick way needs at most 54 tries, at place 35. Place 53 with single wheels stays 66.28 mm apart by this measure, as without the way out: 1.52 degrees of turn and 12.2 mm of height. The same two parts on `ca592d2`, without the way out, both fail at place 48 after 182 tries.
 
 ## Tried and left out
 
