@@ -387,7 +387,7 @@ Run on `864bb9a`, each drive twice and the same to the bit. What the wheels carr
 | Rear pair | 27.6 15.0, 14.0 25.5, 20.2 19.3 | 0 0, 16.5 0, 17.4 16.6 | 9.5 and 24.8 | 0.22 |
 | Rear pair before D57 was cured, `259a7ca9` | 22.9 16.8, 14.3 28.1, 20.0 22.0 | 0 0, 16.2 0, 17.4 17.3 | 9.6 and 25.7 | 0.24 |
 
-The cure of D57 hardly shows in this drive, because its mud is neither fast nor deep enough; that it stops wheels from jumping by 14 kN and more in deep mud is shown without Unity only. One check is still open, a free fall on the winch cable that is up to 6.2 mm off in one direction (D62). Nothing goes wrong while the cable pulls; most likely the check began to count wrongly. Then these numbers stay.
+The cure of D57 hardly shows in this drive, because its mud is neither fast nor deep enough; that it stops wheels from jumping by 14 kN and more in deep mud is shown without Unity only. The free fall on the winch cable that seemed wrong in one direction was a fault of its check (D62), so these numbers stay.
 *Agree to the new numbers once, all three together,* or *go back to the agreed ones and keep the faults*. **Recommended:** the first, once the cause of that last case is known, and before anybody drives these tyres on a phone. Figures: [sinking](../results/2027-01-01-computer-giving-loads.md), [turning](../results/2027-01-02-computer-giving-turn.md),
 [the middle](../results/2027-01-02-computer-giving-body.md), [pulls](../results/2027-01-02-computer-giving-pulls.md).
 Once new numbers are agreed, the parts shall compare them: today they only print theirs, and nothing fails when one changes.

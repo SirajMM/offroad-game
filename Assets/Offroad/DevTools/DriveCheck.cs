@@ -133,7 +133,7 @@ namespace Offroad
             if (parts == "tracks") { yield return RutCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "tyres-bend") { yield return BendingCheck.Run(this); Finish(); yield break; }
             if (parts.StartsWith("rear-pair")) { yield return RearPairCheck.Run(this, parts.Substring(9).TrimStart('-')); Finish(); yield break; }
-            if (parts == "moving-save") { yield return MovingSaveCheck.Run(this); Finish(); yield break; }
+            if (parts == "moving-save" || parts == "moving-save-forest") { yield return MovingSaveCheck.Run(this, parts == "moving-save" ? "" : "Forest Track"); Finish(); yield break; }
             if (parts == "beams") { yield return AxleCheck.Run(this); Finish(); yield break; }
             if (parts == "spray") { yield return SprayCheck.Run(this, _folder); Finish(); yield break; }
             if (parts == "levels") { yield return LevelsCheck.Run(this, _folder); Finish(); yield break; }

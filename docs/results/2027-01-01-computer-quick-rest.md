@@ -77,6 +77,13 @@ With the repair, at the 60 places of the table, old way against new, all directi
 
 Scripted drives, unchanged: today's wheels `d65aef70`, tyres that give way `1794d1e9`, solid axles `6bd57497`, rear pair `48bc89aa`. None of them sets the truck down with `SetDown`. **What does change,** mostly by less than a millimetre, at single rough places by up to 2 cm in the tests above and 5 cm among 1,800 places before the repair, is where `SetDown` leaves a truck on tyres that give way.
 
+**2 January 2027: the same place did not always give the same bits.** `rear-pair-again` failed in 1 of 180 places, by 1.8 micrometres. Traced with every try written down: no kept answer of the ground was wrong, in 10,522 compared. The place set down twice in the same way, asking anew both times, differed just as much: before the first try Unity's
+body was one last bit higher, with the place asked for, the turn, the middle and the wheels all equal. Something of where the truck stood before went along, and the search then took another way to its end.
+
+A set-down on tyres that give way now begins the same whatever was before: the middle of the body as it stands level, springs let out, treads not stretched; the place is given to Unity last, after the turn; and what is left over is worked out from where the truck was put, not from what Unity rounds it to. How exactly Unity carries
+the bit is not known, only that it did. How deep the wheels were still goes along, on purpose. The trailer on such tyres forgets its middle and springs in the same way; that it carried anything was read from the code, not seen. `rear-pair-again` now also sets the truck down in each place from two other ones. **Not run yet.** Until this day that
+check compared loads that were not filled in yet, so it held place, turn and wheel heights only.
+
 ## Tried and left out
 
 | | Why not |

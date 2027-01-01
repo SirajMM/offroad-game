@@ -383,6 +383,7 @@ namespace Offroad
                 var longest = new double[2];
                 var asked = new (int Felt, int Kept)[2];
                 int same = 0;
+                string apart = ""; // the first place where the two do not stand the same
                 var random = new System.Random(7);
                 float R(float a, float b) => a + (float)random.NextDouble() * (b - a);
                 for (int n = 0; n < 60; n++)
@@ -390,6 +391,7 @@ namespace Offroad
                     float z = n % 3 == 0 ? R(6f, 28f) : n % 3 == 1 ? R(44f, 70f) : R(86f, 98f), yaw = R(0f, 360f);
                     var at = new Vector3(R(-22f, -18f), 0f, z);
                     var stands = new string[2];
+                    var told = new string[2];
                     for (int turn = 0; turn < 2; turn++)
                     {
                         int k = (n + turn) % 2; // in turns first, so that neither has the warmer memory
@@ -404,15 +406,56 @@ namespace Offroad
                         longest[k] = Math.Max(longest[k], ms);
                         asked[k] = (asked[k].Felt + _truck.Asked.Felt, asked[k].Kept + _truck.Asked.Kept);
                         stands[k] += Bits(_body.position.x) + Bits(_body.position.y) + Bits(_body.position.z) + Bits(_body.rotation.x) + Bits(_body.rotation.y) + Bits(_body.rotation.z) + Bits(_body.rotation.w);
-                        for (int i = 0; i < 6; i++) stands[k] += Bits(_truck.WheelState(i).Load) + Bits(_truck.WheelState(i).Sink) + Bits(_truck.Hub(i).y);
+                        told[k] = $"height {_body.position.y * 1000f:0.0000} mm, wheels";
+                        for (int i = 0; i < 6; i++) told[k] += $" {_truck.Wheels[i].Load:0.000} N {_truck.Wheels[i].Sink * 1000f:0.0000} mm";
+                        for (int i = 0; i < 6; i++) stands[k] += Bits(_truck.Wheels[i].Load) + Bits(_truck.Wheels[i].Sink) + Bits(_truck.Hub(i).y); // the wheels themselves: what is shown of them is filled in the next step only
                     }
                     if (stands[0] == stands[1]) same++;
+                    else if (apart == "") apart = $"; place {n}, {at.x:0.00} {at.z:0.00}, {yaw:0} degrees: asked anew {told[0]}, kept {told[1]}";
                 }
                 _truck.AsksAnew = false;
+                FromElsewhere(way);
                 _check.Report($"set down, {Names[way]}: with the last answer of the ground kept it stands the same to the bit", same == 60 && asked[0].Kept == 0 && asked[1].Felt < asked[0].Felt,
-                    $"{same} of 60 places the same; before {sum[0] / 60.0:0.0} ms, at most {longest[0]:0.0}, now {sum[1] / 60.0:0.0} and {longest[1]:0.0}; a wheel felt the ground {asked[0].Felt / 60} times for each place, now {asked[1].Felt / 60}");
+                    $"{same} of 60 places the same; before {sum[0] / 60.0:0.0} ms, at most {longest[0]:0.0}, now {sum[1] / 60.0:0.0} and {longest[1]:0.0}; a wheel felt the ground {asked[0].Felt / 60} times for each place, now {asked[1].Felt / 60}{apart}");
                 yield return null;
             }
+        }
+
+        /// <summary>
+        /// Each place twice, and before each time the truck stood somewhere else: it has to stand the same to the bit. The check above comes to the second time from the very place it goes to, and found this in 1 of 180 places only.
+        /// Once it is put there from above, as a truck that is found, and once set down from where it stands, as a truck that is recovered.
+        /// </summary>
+        private static void FromElsewhere(int way)
+        {
+            var random = new System.Random(11);
+            float R(float a, float b) => a + (float)random.NextDouble() * (b - a);
+            (Vector3 At, Quaternion Turn) Anywhere(int n) => (new Vector3(R(-22f, -18f), 0f, n % 3 == 0 ? R(6f, 28f) : n % 3 == 1 ? R(44f, 70f) : R(86f, 98f)), Quaternion.Euler(0f, R(0f, 360f), 0f));
+            var same = new int[2];
+            string apart = "";
+            for (int n = 0; n < 60; n++)
+            {
+                (Vector3 at, Quaternion turn) = Anywhere(n);
+                for (int straight = 0; straight < 2; straight++)
+                {
+                    var stands = new string[2];
+                    var heights = new float[2];
+                    for (int time = 0; time < 2; time++)
+                    {
+                        (Vector3 before, Quaternion turned) = Anywhere(n + 1 + time);
+                        _truck.Restore(before + Vector3.up * 1.5f, turned, Array.Empty<float>());
+                        _truck.SetDown(before, turned);
+                        foreach (Wheel w in _truck.Wheels) w.Sink = 0f; // how deep it stood goes along on purpose, and is not what is asked
+                        if (straight == 0) _truck.Restore(at + Vector3.up * 1.5f, turn, Array.Empty<float>());
+                        stands[time] = _truck.SetDown(at, turn) ?? "";
+                        heights[time] = _body.position.y * 1000f;
+                        stands[time] += Bits(_body.position.x) + Bits(_body.position.y) + Bits(_body.position.z) + Bits(_body.rotation.x) + Bits(_body.rotation.y) + Bits(_body.rotation.z) + Bits(_body.rotation.w) + Bits(_body.centerOfMass.y);
+                        for (int i = 0; i < 6; i++) stands[time] += Bits(_truck.Wheels[i].Load) + Bits(_truck.Wheels[i].Sink) + Bits(_truck.Hub(i).y);
+                    }
+                    if (stands[0] == stands[1]) same[straight]++;
+                    else if (apart == "") apart = $"; place {n}, {(straight == 0 ? "from above" : "from where it stood")}, {at.x:0.00} {at.z:0.00}: height {heights[0]:0.0000} and {heights[1]:0.0000} mm";
+                }
+            }
+            _check.Report($"set down, {Names[way]}: wherever it stood before, in the same place it stands the same to the bit", same[0] == 60 && same[1] == 60, $"{same[0]} of 60 places the same when it is put there from above, {same[1]} when it is set down from where it stood{apart}");
         }
 
         /// <summary>The same places by small steps alone, as before, and in few tries: how often the body was tried and the ground felt, how long it took, whether the truck stands in the same place, and whether it stays there.</summary>

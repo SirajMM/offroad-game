@@ -25,7 +25,8 @@ namespace Offroad
             public float Speed;
         }
 
-        public static IEnumerator Run(DriveCheck check)
+        /// <param name="only">This route alone, or all when empty. All kinds of wheels drive it, each in the ruts of those before.</param>
+        public static IEnumerator Run(DriveCheck check, string only)
         {
             var truck = Object.FindFirstObjectByType<TruckController>();
             var body = truck.GetComponent<Rigidbody>();
@@ -41,6 +42,7 @@ namespace Offroad
                 string name = way == 0 ? "today's wheels" : way == 1 ? "giving tyres" : "rear pair";
                 foreach (Route route in land.Routes)
                 {
+                    if (only != "" && route.Name != only) continue;
                     var saves = new List<MadeSave>();
                     yield return Drive(truck, body, land, route, saves);
                     // Then it stops where it is, and is saved once more.
@@ -73,12 +75,18 @@ namespace Offroad
                             truck.Restore(s.At, s.Turn, s.Sink);
                         }
                         problem = truck.SetDown(s.At, s.Turn);
+                        float off = 0f;
                         tries = Mathf.Max(tries, truck.Tries);
                         if (way > 0 && problem != null && before == null) worse++;
-                        if (way > 0 && problem == null && before == null) apart = Mathf.Max(apart, (body.position - slowly).magnitude);
+                        if (way > 0 && problem == null && before == null)
+                        {
+                            off = (body.position - slowly).magnitude;
+                            apart = Mathf.Max(apart, off);
+                        }
                         if (problem != null) { away++; why = problem; continue; }
                         most = Mathf.Max(most, (body.position - s.At).magnitude);
                         turned = Mathf.Max(turned, Quaternion.Angle(body.rotation, s.Turn));
+                        if (off > 0.001f) Tell(truck, body, s, $"{route.Name}, {name}, save {anew} of those set down anew"); // last: it puts the truck elsewhere
                     }
                     // A car's length is where a player would see it: GameSave then tries 4 m further.
                     check.Report($"{route.Name}, {name}: saved while it drives, it is found close to where it was", saves.Count > 5 && away == 0 && most < 0.5f,
@@ -90,6 +98,53 @@ namespace Offroad
             }
             truck.PairedAxles = truck.SolidAxles = truck.GivingTyres = false;
             Time.timeScale = 1f;
+        }
+
+        private struct Stood
+        {
+            public Vector3 At;
+            public Quaternion Turn;
+            public float[] Sink;
+            public float Middle;
+            public int Tries;
+            public string Loads;
+        }
+
+        private static Stood SetDown(TruckController truck, Rigidbody body, in MadeSave s, bool slowly, Vector3 aside)
+        {
+            truck.Restore(s.At, s.Turn, s.Sink);
+            truck.SettlesAsBefore = slowly;
+            string problem = truck.SetDown(s.At + aside, s.Turn);
+            truck.SettlesAsBefore = false;
+            var stood = new Stood { At = body.position, Turn = body.rotation, Sink = new float[truck.Wheels.Count], Middle = body.centerOfMass.y, Tries = truck.Tries, Loads = problem ?? "" };
+            for (int i = 0; i < stood.Sink.Length; i++) (stood.Sink[i], stood.Loads) = (truck.Wheels[i].Sink, $"{stood.Loads} {truck.Wheels[i].Load / 1000f:0.00}");
+            return stood;
+        }
+
+        /// <summary>How far two stands are apart, mm: up, along the ground, and the turn as what it moves 2.5 m from the middle.</summary>
+        private static string Apart(in Stood a, in Stood b)
+        {
+            Vector3 up = a.Turn * Vector3.up, off = b.At - a.At;
+            return $"up {Vector3.Dot(off, up) * 1000f:0.00} along {Vector3.ProjectOnPlane(off, up).magnitude * 1000f:0.00} turn {Quaternion.Angle(a.Turn, b.Turn) * Mathf.Deg2Rad * 2500f:0.00}";
+        }
+
+        /// <summary>Two ways of setting it down came to two places. Says how they differ, whether it is at rest in both, and whether each way alone comes to several when it begins a millimetre beside. Judges nothing.</summary>
+        private static void Tell(TruckController truck, Rigidbody body, in MadeSave s, string which)
+        {
+            string line = $"DRIVECHECK TRACE stands {which}";
+            Stood small = SetDown(truck, body, s, true, Vector3.zero), quick = SetDown(truck, body, s, false, Vector3.zero);
+            Debug.Log($"{line}, {s.At.x:0.00} {s.At.z:0.00}, {s.Speed:0.0} m/s: mm apart {Apart(small, quick)}; tries {small.Tries} and {quick.Tries}; middle {small.Middle * 1000f:0.000} and {quick.Middle * 1000f:0.000} mm");
+            Debug.Log($"{line}, loads kN: small steps{small.Loads}; quick{quick.Loads}");
+            Debug.Log($"{line}, left over when put there, mg: small steps {truck.LeftAt(small.At, small.Turn, small.Sink) * 1000f:0.00}, quick {truck.LeftAt(quick.At, quick.Turn, quick.Sink) * 1000f:0.00}");
+            foreach (bool slowly in new[] { true, false })
+            {
+                string beside = "";
+                foreach (Vector3 aside in new[] { Vector3.right, Vector3.left, Vector3.forward, Vector3.back }) beside += $" ({Apart(small, SetDown(truck, body, s, slowly, aside * 0.001f))})";
+                Debug.Log($"{line}, begun 1 mm beside, {(slowly ? "small steps" : "quick")}, mm from the small steps:{beside}");
+            }
+            string sink = "";
+            foreach (float deep in s.Sink) sink += $" {deep:R}";
+            Debug.Log($"{line}, the save: {s.At.x:R} {s.At.y:R} {s.At.z:R}, {s.Turn.x:R} {s.Turn.y:R} {s.Turn.z:R} {s.Turn.w:R}, sunk{sink}");
         }
 
         private static MadeSave Keep(TruckController truck, Rigidbody body, bool stands)

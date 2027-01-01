@@ -172,6 +172,15 @@ namespace Offroad
             return now;
         }
 
+        /// <summary>For tests: how much is left over, g, when it stands exactly there and nothing of an earlier stand goes along. It is put there, and not set down.</summary>
+        public float LeftAt(Vector3 place, Quaternion turn, System.Collections.Generic.IReadOnlyList<float> sink)
+        {
+            Restore(place, turn, sink);
+            float jump = 0f;
+            for (int i = 0; i < 5; i++) jump = Jump(LeftOver()); // the treads carry a part along the springs, and are stretched by what the wheels carry
+            return jump;
+        }
+
         private int Touching()
         {
             int touching = 0;

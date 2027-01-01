@@ -45,6 +45,21 @@ namespace Offroad
             _body.linearVelocity = speed;
         }
 
+        /// <summary>
+        /// Somebody works out how it stands, and no step of physics has gone by: then it is where its transform says. Unity keeps the middle and works the place out from it, rounded, and the last bit of that hangs on where it was before.
+        /// </summary>
+        public bool Standing { get; set; }
+
+        /// <summary>The middle of Unity's body, in the world.</summary>
+        public Vector3 Centre => Standing ? _body.transform.TransformPoint(_body.centerOfMass) : _body.worldCenterOfMass;
+
+        /// <summary>It is set down somewhere else: the middle as it is when it stands level, whatever it was before. Otherwise up to <see cref="Near"/> of that would stay.</summary>
+        public void Forget()
+        {
+            _higher = 0f;
+            _body.centerOfMass = V(_core.Middle(0f));
+        }
+
         /// <summary>The wheels have moved: Unity's middle goes up and down with them and keeps its speed.</summary>
         public void Follow(float higher)
         {
@@ -84,7 +99,7 @@ namespace Offroad
         /// <summary>A pull from outside, N, as Unity's body has to be given it.</summary>
         public (Vector3 Force, Vector3 Turn) Pulls(Vector3 pull, Vector3 at)
         {
-            (Point3 force, Point3 turn) = _core.Pulls(In(pull), In(at - _body.worldCenterOfMass));
+            (Point3 force, Point3 turn) = _core.Pulls(In(pull), In(at - Centre));
             return (Out(force), Out(turn));
         }
 
@@ -93,11 +108,11 @@ namespace Offroad
         {
             (Vector3 force, Vector3 turn) = Pulls(pull, at);
             _body.AddForce(force - pull);
-            _body.AddTorque(turn - Vector3.Cross(at - _body.worldCenterOfMass, pull));
+            _body.AddTorque(turn - Vector3.Cross(at - Centre, pull));
         }
 
         /// <summary>How easily that place gives way to a cable, with what <see cref="Add"/> does, 1/kg.</summary>
-        public float Gives(Vector3 at, Vector3 along) => _core.Gives(In(at - _body.worldCenterOfMass), In(along));
+        public float Gives(Vector3 at, Vector3 along) => _core.Gives(In(at - Centre), In(along));
 
         /// <summary>The middle of body and wheels together, in the world.</summary>
         public Vector3 Whole => _body.position + Out(_core.Whole(_higher));
