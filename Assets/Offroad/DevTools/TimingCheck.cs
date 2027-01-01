@@ -166,6 +166,7 @@ namespace Offroad
             }
             Time.fixedDeltaTime = step;
             Time.maximumDeltaTime = limit;
+            yield return PutDown(check);
             Time.timeScale = 1f;
             foreach (string key in all[0].Values.Keys)
             {
@@ -176,6 +177,31 @@ namespace Offroad
             bool same = true;
             foreach (string key in all[0].Values.Keys) same &= Mathf.Abs(all[0].Values[key] - all[1].Values[key]) <= Mathf.Max(1e-4f, Mathf.Abs(all[0].Values[key]) * 1e-4f);
             check.Report("the limit and slow frames change no result", same, "same steps, same drive");
+        }
+
+        /// <summary>
+        /// Set down between two steps of the same picture, the truck falls: in the first step no wheel may be found where it stood before. That threw it up,
+        /// or did not, as pictures and steps happened to lie.
+        /// </summary>
+        private IEnumerator PutDown(DriveCheck check)
+        {
+            const int times = 20;
+            int same = 0, thrown = 0;
+            float most = 0f;
+            for (int i = 0; i < times; i++)
+            {
+                _truck.MoveTo(new Vector3(-60f, 0.3f, -40f), 0f);
+                yield return For(2f + i * 0.01f, new DriverInput { Handbrake = true }, false);
+                _truck.Recover();
+                int picture = Time.frameCount;
+                yield return new WaitForFixedUpdate();
+                if (Time.frameCount == picture) same++;
+                float load = 0f;
+                foreach (Wheel wheel in _truck.Wheels) load = Mathf.Max(load, wheel.Load);
+                if (load > 0f) thrown++;
+                most = Mathf.Max(most, load);
+            }
+            check.Report("set down between two steps the truck falls and is not thrown up", thrown == 0 && same >= times / 2, $"{thrown} of {times} thrown, up to {most / 1000f:0.0} kN on a wheel; {same} within one picture");
         }
 
         private IEnumerator For(float seconds, DriverInput input, bool stops, Action each = null, float steer = 0f)
@@ -211,7 +237,7 @@ namespace Offroad
 
             // Suspension and stability: dropped from 0.3 m.
             yield return Place(-60f, -40f);
-            _body.position += Vector3.up * 0.3f;
+            _truck.transform.position = _body.position += Vector3.up * 0.3f; // both, or a step within this picture still finds the wheels where they stood
             float push = 0f, low = 9f;
             yield return For(3f, hold, stops, () => { for (int i = 0; i < 6; i++) push = Mathf.Max(push, _truck.Compression(i)); low = Mathf.Min(low, _body.position.y); });
             v["drop: most spring used, share"] = push;

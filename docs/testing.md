@@ -263,7 +263,7 @@ gives the real differences, what the truck does without a restart, and how exact
 | `pair-` before any name | The same part with the rear axles as a pair, such as `pair-weights` |
 | `tracks` | Ruts along the routes: depth, rolling in them, none on gravel, none of another place in the picture, saved and damaged files, a new game; with pictures |
 | `ruts-` before any name | The same part with these ruts, such as `ruts-axles-route1` |
-| `steps` | The same drives with steps of different length |
+| `steps` | The same drives with steps of different length; with the same length and slow pictures they end the same. And a truck that is put down between two steps of one picture falls and is not thrown up (20 times) |
 | `resume` | Frames, processor, graphics, steps and resolution before leaving and after coming back, with real saves. Press Home and return while it runs |
 | `resumed` | After `resume` was ended in the background: is everything as it was when the app was left? |
 | `phone` | The benchmark drive: mud and four routes, without saves, about 12 minutes |
