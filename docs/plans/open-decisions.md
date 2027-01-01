@@ -369,18 +369,29 @@ On trial, no switch of its own: with the new tyres or measured soils under the t
 On trial, off: tyres that give way had four faults that change how the truck drives on them. All four are cured now: sinking one step late ([D57](../technical-debt.md)), wheels that did not hear that the truck nods or leans and one middle for two weights ([D62](../technical-debt.md)), and pulls from outside that nodded it too little ([D61](../technical-debt.md), not in these drives).
 So the scripted drives end elsewhere. Today's truck, `d65aef70`, is not touched.
 
-| Scripted drive, 40 s | Agreed | Proposed | Way | End, m |
-|---|---|---|---|---|
-| Wheels one by one, `giving-vehicle` | `1794d1e9`, 107.3 m | `ebc4ac59` | 107.6 m | -6.437 0.771 24.585 |
-| Solid axles, `axles-vehicle` | `6bd57497`, 107.4 m, -6.597 0.771 24.714 | still to run with D57 cured; before it `d59bf276` | 107.2 m | -6.564 0.771 24.658 |
-| Rear pair, `pair-vehicle` | `48bc89aa`, 107.6 m, -6.509 0.769 24.591 | still to run with D57 cured; before it `259a7ca9` | | -6.492 0.766 24.569 |
+| Scripted drive, 40 s | Agreed | Proposed | Way, agreed and proposed | End agreed, m | End proposed, m |
+|---|---|---|---|---|---|
+| Wheels one by one, `giving-vehicle` | `1794d1e9` | `ebc4ac59` | 107.3 and 107.6 m | not noted here | -6.437 0.771 24.585 |
+| Solid axles, `axles-vehicle` | `6bd57497` | `7ad79ec8` | 107.4 and 107.6 m | -6.597 0.771 24.714 | -6.539 0.770 24.691 |
+| Rear pair, `pair-vehicle` | `48bc89aa` | `37dad99e` | 107.6 and 107.9 m | -6.509 0.769 24.591 | -6.418 0.767 24.524 |
 
-The figures not yet final were run on `3ad2476`; the later changes to cable, hook and trailer should not move them, and the last run has to show it. What the wheels carry and how deep they stand at the end, for today's truck as well, is printed by these parts since 2 January 2027 and comes into this table with the last run.
-*Agree to the new numbers once, all three together,* or *go back to the agreed ones and keep the faults*. **Recommended:** the first, once the table is full and before anybody drives these tyres on a phone. Figures: [sinking](../results/2027-01-01-computer-giving-loads.md), [turning](../results/2027-01-02-computer-giving-turn.md),
+Run on `864bb9a`, each drive twice and the same to the bit. What the wheels carry and how deep they stand at the end, left and right, from the first axle to the last; for today's truck too, which takes another way (110.0 m, end -2.494 0.699 16.768) and so stands on other ground. The agreed drives did not print this.
+
+| | Loads, kN | Depth, cm | Depth on the way, mean and most | Worst wheel to and fro |
+|---|---|---|---|---|
+| Today's truck, `d65aef70` | 21.0 21.9, 20.5 20.5, 19.2 18.6 | 18.4 18.4, 16.4 16.8, 16.3 16.9 | 8.6 and 19.6 cm | 5.20 kN |
+| Wheels one by one | 26.1 14.1, 15.6 33.3, 20.5 11.8 | 0 0, 15.2 0, 17.5 16.1 | 9.5 and 22.0 | 0.22 |
+| Solid axles | 26.4 13.9, 15.1 33.9, 20.4 12.1 | 0 0, 15.5 0, 17.8 16.1 | 9.5 and 22.0 | 0.22 |
+| Solid axles before D57 was cured, `d59bf276` | 25.7 14.4, 16.5 33.4, 19.6 12.1 | 0 0, 14.9 0, 17.5 16.4 | 9.5 and 21.9 | 0.24 |
+| Rear pair | 27.6 15.0, 14.0 25.5, 20.2 19.3 | 0 0, 16.5 0, 17.4 16.6 | 9.5 and 24.8 | 0.22 |
+| Rear pair before D57 was cured, `259a7ca9` | 22.9 16.8, 14.3 28.1, 20.0 22.0 | 0 0, 16.2 0, 17.4 17.3 | 9.6 and 25.7 | 0.24 |
+
+The cure of D57 hardly shows in this drive, because its mud is neither fast nor deep enough; that it stops wheels from jumping by 14 kN and more in deep mud is shown without Unity only. One fault is still open, a free fall on the winch cable that is 1.5 to 6.2 mm off in one direction (D62); there is no cable in these drives, but its cause is not known, so the numbers could change once more.
+*Agree to the new numbers once, all three together,* or *go back to the agreed ones and keep the faults*. **Recommended:** the first, once the cause of that last case is known, and before anybody drives these tyres on a phone. Figures: [sinking](../results/2027-01-01-computer-giving-loads.md), [turning](../results/2027-01-02-computer-giving-turn.md),
 [the middle](../results/2027-01-02-computer-giving-body.md), [pulls](../results/2027-01-02-computer-giving-pulls.md).
 Once new numbers are agreed, the parts shall compare them: today they only print theirs, and nothing fails when one changes.
 
-### 113. How hard the trailer's dampers are
+### 114. How hard the trailer's dampers are
 
 Parked on a slope of 20 degrees on the tyres on trial, the full trailer nods on for more than ten seconds: only 0.07 of critical damping full and 0.09 empty, worked out without Unity. That follows from its springs and dampers (0.30 and 0.45 of critical for a wheel that goes up and down), which are **judged, like its springs and brakes**; in our own documents there is no source for
 what a real trailer of that kind has, and none was looked for. Nothing was changed.
