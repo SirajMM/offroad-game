@@ -30,6 +30,8 @@ namespace Offroad
         public bool SettlesAsBefore { get; set; }
         /// <summary>For tests: may end up aside of the place asked for, as before 2 January 2027.</summary>
         public bool SlidesAsBefore { get; set; }
+        /// <summary>Why the truck could not stand exactly where it was set down last, and what was left over there. Then it was let go along the ground and may stand some millimetres or centimetres aside. Null when it could, or was not held.</summary>
+        public string LetGo { get; private set; }
         /// <summary>For tests: how often the body was tried when the truck was set down last.</summary>
         public int Tries { get; private set; }
 
@@ -87,6 +89,29 @@ namespace Offroad
                 _near = Exactly;
             }
             return jump;
+        }
+
+        /// <summary>
+        /// Held in the place it was asked for. Where it cannot stand there, such as with a wheel just on an edge, it is let go along the ground and begins again as if nothing had been tried: a little aside is better than refused,
+        /// for then a saved game tries metres away.
+        /// </summary>
+        private string BalanceHeld(Vector3 near, Vector3 place, Quaternion rotation)
+        {
+            var sunk = new float[_wheels.Length];
+            for (int i = 0; i < sunk.Length; i++) sunk[i] = _wheels[i].Sink;
+            _held = near;
+            string problem;
+            float left;
+            try { problem = Balance(place, rotation, false, out left); }
+            finally { _held = null; }
+            if (problem == null) return null;
+            LetGo = $"{problem}, {left:0.000} g left over";
+            int tried = Tries;
+            for (int i = 0; i < sunk.Length; i++) _wheels[i].Sink = sunk[i];
+            ForgetStand();
+            problem = Balance(place, rotation, true, out _);
+            Tries += tried;
+            return problem;
         }
 
         /// <summary>

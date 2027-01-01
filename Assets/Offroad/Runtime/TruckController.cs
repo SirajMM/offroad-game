@@ -350,6 +350,7 @@ namespace Offroad
         /// <returns>Null, or why it cannot stand there. It is then still there.</returns>
         public string SetDown(Vector3 near, Quaternion rotation)
         {
+            LetGo = null;
             Vector3 ahead = Vector3.ProjectOnPlane(rotation * Vector3.forward, Vector3.up);
             Quaternion heading = ahead.sqrMagnitude > 1e-4f ? Quaternion.LookRotation(ahead) : Quaternion.identity;
             string problem = OnGround(near, heading, out Vector3 place, out rotation);
@@ -357,23 +358,24 @@ namespace Offroad
             if (problem == null) problem = OnGround(near - Vector3.ProjectOnPlane(place - near, rotation * Vector3.up), heading, out place, out rotation);
             if (problem != null) return problem;
             ForgetStand();
-            _held = _given != null && !SlidesAsBefore ? near : (Vector3?)null;
-            try { return Balance(place, rotation); }
-            finally { _held = null; }
+            return _given != null && !SlidesAsBefore ? BalanceHeld(near, place, rotation) : Balance(place, rotation, true, out _);
         }
 
         /// <summary>From here down and round, a little at a time, until springs and weight are equal.</summary>
-        private string Balance(Vector3 place, Quaternion rotation)
+        /// <param name="thoroughly">By small steps too when the quick search finds nothing.</param>
+        /// <param name="jump">What is left over there, g.</param>
+        private string Balance(Vector3 place, Quaternion rotation, bool thoroughly, out float jump)
         {
             Stand(place, rotation);
             Vector3 centre = _body.centerOfMass;
             int count = _wheels.Length;
             (float rate, float pitch, float roll) = Rates(centre);
-            float ease = 0.6f, last = float.MaxValue, jump = 0f;
+            float ease = 0.6f, last = float.MaxValue;
+            jump = 0f;
             if (_given != null && !SettlesAsBefore)
             {
                 jump = Settle(centre, rate * count, pitch, roll);
-                if (jump <= Bearable) return Stays(jump);
+                if (jump <= Bearable || !thoroughly) return Stays(jump);
                 // Only the small steps may say that there is no balance to be found.
                 Stand(place, rotation);
             }

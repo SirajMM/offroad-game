@@ -110,7 +110,16 @@ with single wheels, solid axles and rear pair; mm along the ground from the save
 So it is older than the changes of these days and was larger. Both ways slid alike, and the check, which compared only the two, did not see it. At the save above the quick way rocked up and down more often and came back by chance; held, it needs 17 tries there instead of 28.
 
 **Cured on tyres that give way:** while `SetDown` looks for the balance, the truck goes up and down on its own upright through the place it was asked to stand in. A place tried beside it is held in the same way. Letting a truck down from where it stood (`LetDown`) is not touched: there it shall swing round the ground.
-Today's wheels are as they were, which is [a question](../plans/open-decisions.md#116-whether-todays-truck-is-held-in-its-place-too-when-it-is-set-down). `moving-save` now also asks that it stands within 0.5 mm of the place along the ground, which is **judged**, and sets each save down once without holding it: that has to fail. The figures above are from a trial with the same rule; **the cure itself has not run yet.**
+Today's wheels are as they were, which is [a question](../plans/open-decisions.md#116-whether-todays-truck-is-held-in-its-place-too-when-it-is-set-down). `moving-save` now also asks that it stands within 0.5 mm of the place along the ground, which is **judged**, and sets each save down once without holding it: that has to fail. The figures above are from a trial with the same rule.
+
+**Run on `ca592d2`:** `moving-save`, `giving-moving-save` and `moving-save-forest` pass, all five routes, single wheels and rear pair. Held, the truck stands at most 0.005 mm aside on the Forest Track and 0.016 mm at the worst, on Ridge Ledge; not held it slid up to 20.8 mm with single wheels and 21.4 with the rear pair. On the Forest Track the two ways are 0.40 mm apart at most, before 13.95.
+From where it was saved, height counted too, it is at most 1.2 cm away with single wheels and 0.8 with the rear pair, before 2.4 and 2.2. The five numbers of the scripted drives are the same.
+
+**At one rough place it was refused.** `rear-pair` failed on `ca592d2` in one line: single giving wheels, suspension "Mud", no load, place 48 of 60. Both ways of searching together used 182 tries where 60 are allowed, and refused the place. In a run of an earlier state, without the hold, the place took 12 tries and none was refused. That state also lacked the cure above for
+what goes along from the last stand, so it is not proven that the hold alone did it. Likely there is no balance exactly there, as with a wheel just on an edge, and sliding used to find one close by. Two more places came out differently and are not explained: at 53 the two ways stand 66 mm apart, before 1.8, and at 35 the quick way takes 54 tries, before 24.
+
+**The way out:** where the truck cannot stand held, it is let go along the ground and searched for quickly again from the very beginning, and only then by small steps. A little aside is better than refused, since a saved game then tries metres away. Where it stands held, nothing of this is used. `moving-save` and `rear-pair-quick` say which places were let go, why, and
+`rear-pair-quick` how far aside the truck then stands. **Not run yet.**
 
 ## Tried and left out
 
@@ -125,7 +134,7 @@ Today's wheels are as they were, which is [a question](../plans/open-decisions.m
 ## What is left
 
 - The worst places: an edge under a tyre, where the force jumps and the whole search is asked several times.
-- RECOVER with the button does not look for balance at all: it drops the truck from 1.5 m (`TruckController.Recover`, from the code). A new start does not either, and a change of tyres finds the wheels once, for the place where the body is. With tyres that give way the search is used when a saved game no longer fits the ground, at up to 13 places in a row until one will do. The stuck truck uses it too, but stays on today's wheels.
+- RECOVER with the button does not look for balance at all: it drops the truck from 1.5 m (`TruckController.Recover`, from the code). A new start does not either, and a change of tyres finds the wheels once, for the place where the body is. With tyres that give way the search is used when a saved game no longer fits the ground, at up to 13 places in a row until one will do; a place that is refused is now searched twice, held and let go. The stuck truck uses it too, but stays on today's wheels.
 
 ## What ran
 

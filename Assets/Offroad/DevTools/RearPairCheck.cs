@@ -474,6 +474,7 @@ namespace Offroad
                     var tries = new[] { new List<int>(), new List<int>() };
                     var refused = new int[2];
                     var moved = new float[2];
+                    var loose = new int[2]; // places where it could not stand exactly where it was asked to
                     var apart = new List<float>();
                     var random = new System.Random(7);
                     float R(float a, float b) => a + (float)random.NextDouble() * (b - a);
@@ -483,6 +484,7 @@ namespace Offroad
                         var at = new Vector3(R(-22f, -18f), 0f, z);
                         var stands = new Vector3[2];
                         var turned = new Quaternion[2];
+                        string told = "";
                         for (int turn = 0; turn < 2; turn++)
                         {
                             int k = (n + turn) % 2;
@@ -496,16 +498,21 @@ namespace Offroad
                             felt[k].Add(_truck.Asked.Felt);
                             tries[k].Add(_truck.Tries);
                             if (problem != null) refused[k]++;
+                            if (_truck.LetGo != null) loose[k]++;
+                            string which = k == 0 ? "by small steps" : "quickly";
+                            if (_truck.LetGo != null) told += $"; {which} let go: {_truck.LetGo}, then {Vector3.ProjectOnPlane(_body.position - at, _body.rotation * Vector3.up).magnitude * 1000f:0.0} mm aside";
+                            if (problem != null) told += $"; {which} refused: {problem}";
                             (stands[k], turned[k]) = (_body.position, _body.rotation);
                             yield return Wait(1f);
                             if (problem == null) moved[k] = Mathf.Max(moved[k], (_body.position - stands[k]).magnitude);
                         }
                         apart.Add(Mathf.Max((stands[0] - stands[1]).magnitude, Quaternion.Angle(turned[0], turned[1]) * Mathf.Deg2Rad * 2.5f) * 1000f);
-                        Debug.Log($"DRIVECHECK quick {Names[way]} {setup.Name} {n:00}: {took[0][n]:0.0} and {took[1][n]:0.0} ms, tries {tries[0][n]} and {tries[1][n]}, felt {felt[0][n]} and {felt[1][n]}, {apart[n]:0.00} mm apart");
+                        if (apart[n] > 5f) told += $"; quickly it stands {(stands[1].y - stands[0].y) * 1000f:0.0} mm higher and turned by {Quaternion.Angle(turned[0], turned[1]):0.00} degrees against the small steps";
+                        Debug.Log($"DRIVECHECK quick {Names[way]} {setup.Name} {n:00}: {took[0][n]:0.0} and {took[1][n]:0.0} ms, tries {tries[0][n]} and {tries[1][n]}, felt {felt[0][n]} and {felt[1][n]}, {apart[n]:0.00} mm apart{told}");
                     }
                     _truck.SettlesAsBefore = false;
                     apart.Sort();
-                    string Line(int k) => $"{took[k].Average():0.0} ms, at most {took[k].Max():0.0}; tries {tries[k].Average():0.0}, {tries[k].Max()}; a wheel felt the ground {felt[k].Average():0} times, {felt[k].Max()}; {refused[k]} refused; moved at most {moved[k] * 1000f:0.0} mm in the second after";
+                    string Line(int k) => $"{took[k].Average():0.0} ms, at most {took[k].Max():0.0}; tries {tries[k].Average():0.0}, {tries[k].Max()}; a wheel felt the ground {felt[k].Average():0} times, {felt[k].Max()}; {refused[k]} refused, {loose[k]} let go; moved at most {moved[k] * 1000f:0.0} mm in the second after";
                     _check.Report($"set down in few tries, {Names[way]}, {setup.Name}, {load:0} kg: it stands in the same places as before", refused[1] <= refused[0] && tries[1].Max() <= 60 && felt[1].Average() < 0.6 * felt[0].Average() && felt[1].Max() < felt[0].Max() && apart[30] < 1f && apart[54] < 5f && moved[1] < moved[0] + 0.01f,
                         $"before {Line(0)}. Now {Line(1)}. Apart, mm: middle {apart[30]:0.00}, sixth last {apart[54]:0.00}, most {apart[59]:0.00}");
                 }

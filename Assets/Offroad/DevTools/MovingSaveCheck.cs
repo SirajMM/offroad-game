@@ -56,7 +56,7 @@ namespace Offroad
 
                     int anew = 0, away = 0, tries = 0, worse = 0;
                     float apart = 0f, aside = 0f, most = 0f, turned = 0f, hardest = 0f;
-                    string why = "";
+                    string why = "", loose = "";
                     foreach (MadeSave s in saves)
                     {
                         truck.Restore(s.At, s.Turn, s.Sink);
@@ -77,10 +77,12 @@ namespace Offroad
                             before = truck.SetDown(s.At, s.Turn);
                             slowly = body.position;
                             if (before == null) aside = Mathf.Max(aside, Aside(body, s.At));
+                            if (truck.LetGo != null) loose += $"; save {anew} let go by small steps: {truck.LetGo}";
                             truck.SettlesAsBefore = false;
                             truck.Restore(s.At, s.Turn, s.Sink);
                         }
                         problem = truck.SetDown(s.At, s.Turn);
+                        if (truck.LetGo != null) loose += $"; save {anew} let go: {truck.LetGo}";
                         float off = 0f;
                         tries = Mathf.Max(tries, truck.Tries);
                         if (way > 0 && problem != null && before == null) worse++;
@@ -101,7 +103,7 @@ namespace Offroad
                     // Both limits are judgement: 25 tries and 0.44 mm were seen.
                     if (way > 0) check.Report($"{route.Name}, {name}: it is set down in few tries, where small steps set it down", anew > 0 && worse == 0 && tries <= 40 && apart < 0.005f,
                         $"at most {tries} tries, {apart * 1000f:0.00} mm apart, {worse} refused only now");
-                    if (way > 0) check.Report($"{route.Name}, {name}: set down it stands where it was asked to, along the ground", anew > 0 && aside < MostAside, $"at most {aside * 1000f:0.000} mm aside, by small steps or quickly");
+                    if (way > 0) check.Report($"{route.Name}, {name}: set down it stands where it was asked to, along the ground", anew > 0 && aside < MostAside, $"at most {aside * 1000f:0.000} mm aside, by small steps or quickly{(loose == "" ? "; none had to be let go" : loose)}");
                 }
                 if (way > 0) check.Report($"{name}: not held there it slides aside, and the check sees it", slid > MostAside, $"up to {slid * 1000f:0.00} mm");
             }
@@ -109,7 +111,7 @@ namespace Offroad
             Time.timeScale = 1f;
         }
 
-        private const float MostAside = 0.0005f; // m; judged: 0.01 mm was seen, most of it rounding, which grows with the distance from the middle of the map; not held, 3.5 to 17
+        private const float MostAside = 0.0005f; // m; judged: 0.016 mm was seen, most of it rounding, which grows with the distance from the middle of the map; not held, up to 21
 
         /// <summary>How far it stands from a place along the ground, m, seen along its own upright.</summary>
         private static float Aside(Rigidbody body, Vector3 from) => Vector3.ProjectOnPlane(body.position - from, body.rotation * Vector3.up).magnitude;
