@@ -68,7 +68,7 @@ Let down like that, the truck at 35 degrees then turned by up to 0.46 degrees, a
 - **Worked out from one figure, the other two fit.** The tyres changed their stretch by 24.1 mm. When only a turn does that and the sum of the sideways forces stays, the truck turned by 24.1 mm / 3.1 m, 0.45 degrees, and the point that is saved went 3.1 mm aside (the axles are at 2.7, -1.3 and -2.6 m). Measured: 0.457 degrees and 2.98 mm.
   The cable then turned it with about 47 kN m, which is 12 kN sideways at the nose, a sixth of its pull.
 - **So the other place was not the better one.** Nothing had pushed the truck off its place but the force we had shared out wrongly.
-- **Cure:** it is let down with the stretch from the file. Place, weight and cable are the same, so each wheel has to give the same force, and tyres of both kinds are equally stiff to the side. Only when the truck would then slide or turn with more than 0.05 g, because the values belong to another place, is it worked out from the weight as before. That is the order `Hold` has always had.
+- **Cure:** it is let down with the stretch from the file. Place, weight and cable are the same, so each wheel has to give the same force, and tyres of both kinds are equally stiff to the side (not those that also [bend](../plans/bending-tyres.md), a further trial; not looked at). Only when the truck would then slide or turn with more than 0.05 g, because the values belong to another place, is it worked out from the weight as before. That is the order `Hold` has always had.
   It counts for every truck that is let down, not only on a cable. **Not run in Unity yet.**
 - **Left:** a file saved while the truck was moving has no stretch. Hanging on a cable from the side it may still turn like that.
 
