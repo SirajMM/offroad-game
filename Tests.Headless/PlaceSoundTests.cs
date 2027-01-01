@@ -51,6 +51,17 @@ internal static class PlaceSoundTests
         return sound;
     }
 
+    /// <summary>Only what comes back.</summary>
+    private static float[] Back(Func<int, Surroundings> place, float seconds)
+    {
+        var voice = new TruckVoice(new VoiceConfig(), Rate);
+        var echo = new EchoVoice(Rate);
+        var sound = new float[(int)(seconds * Rate)];
+        var s = new TruckSound { EngineRpm = 1500f, GearboxRpm = 1500f, EngineLoad = 0.6f, Carried = 0.6f };
+        for (int i = 0; i < sound.Length; i++) sound[i] = echo.Next(voice.Next(s), place(i));
+        return sound;
+    }
+
     /// <summary>Knocks heard while seven logs of 500 kg come onto the bed, and one more step with nothing.</summary>
     private static int Loading(bool place)
     {
@@ -93,6 +104,12 @@ internal static class PlaceSoundTests
         };
         float[] past = Drive(Past, 12f);
         check("walls that come and go make no crack", Jump(past) < 1.35f * Jump(dry), $"largest step {Jump(past):0.000}, {Jump(dry):0.000} without echo");
+
+        // The echo alone, without the engine, whose own steps differ by more than a small crack: switched every 0.4 s it makes no larger step than one that stays. Cut off hard it would.
+        var stone = new Surroundings { Near = 5f, NearAnswers = 0.9f, Forest = 1f };
+        bool Sounds(int i) => i / (Rate * 2 / 5) % 2 == 0;
+        float[] stays = Back(i => stone, 8f), switched = Back(i => Sounds(i) ? stone : default, 8f), cut = stays.Select((v, i) => Sounds(i) ? v : 0f).ToArray();
+        check("switching the echo makes no crack, and one would be seen", Jump(switched) < 1.1f * Jump(stays) && Jump(cut) > 1.5f * Jump(stays), $"largest step of the echo alone {Jump(switched):0.0000}, {Jump(stays):0.0000} when it stays, {Jump(cut):0.0000} cut off hard");
 
         var random = new Random(5);
         float R(float most) => random.Next(6) == 0 ? new[] { float.NaN, float.PositiveInfinity, float.NegativeInfinity, 1e30f, -5f }[random.Next(5)] : (float)random.NextDouble() * most;
