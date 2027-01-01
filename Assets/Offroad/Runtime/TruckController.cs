@@ -330,7 +330,7 @@ namespace Offroad
             {
                 for (int i = 0; i < _wheels.Length; i++) _wheels[i].Stretch = (stretch[i * 3], stretch[i * 3 + 1], stretch[i * 3 + 2]);
                 if (_given != null) Rest(); // the stretched tread carries along the springs too
-                (Vector3 push, Vector3 turn) = Unrest(pull, at);
+                (Vector3 push, Vector3 turn) = Unrest(InFull(pull), at);
                 if (Mathf.Max(push.magnitude, turn.magnitude) < most) return Blocked();
                 // Hung up on a rock: what the rock carries is not known, but nothing has changed if every wheel carries what it did.
                 bool same = load.Count == _wheels.Length && Mathf.Abs(mass - _body.mass) < 1f && Touches();
@@ -338,7 +338,7 @@ namespace Offroad
                 if (same) return Blocked();
             }
             StretchTyres(pull);
-            float jump = Jump(Unrest(pull, at));
+            float jump = Jump(Unrest(InFull(pull), at));
             return jump < most ? Blocked() : $"it would start with {jump:0.00} g";
         }
 

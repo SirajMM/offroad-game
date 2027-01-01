@@ -456,6 +456,7 @@ internal static partial class Program
     {
         if (args.Length == 1 && args[0] == "trailer-wheels") { TrailerSoilTests.Table(); return 0; }
         if (args.Length == 1 && args[0] == "giving-sink") { GivingSinkTests.Table(); return 0; }
+        if (args.Length == 1 && args[0] == "giving-cable") { GivingCableTests.Table(); return 0; }
         if (args.Length == 1 && args[0] == "content") { foreach (string line in Content()) Console.WriteLine(line); return 0; }
 
         var idle = new Rig(On.Gravel).Run(5f);
@@ -587,6 +588,7 @@ internal static partial class Program
         TrailerSoilTests.Run(Check);
         TruckSinkTests.Run(Check);
         GivingSinkTests.Run(Check);
+        GivingCableTests.Run(Check);
         SoilDriveTests.Run(Check);
         SnowTests.Run(Check);
         GroundUnderWheelTests.Run(Check);

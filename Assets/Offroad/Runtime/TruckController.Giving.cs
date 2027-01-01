@@ -61,6 +61,12 @@ namespace Offroad
             MakeBeams();
         }
 
+        /// <summary>By how much Unity's body is heavier along the springs than what they carry, <see cref="TyreGive.WithoutWheels"/>; 1 on today's wheels. Whoever pulls at the truck from outside has to add <see cref="GivingHook.Missing"/>.</summary>
+        public float Heavier => _given == null ? 1f : TyreGive.WithoutWheels(_body.mass, _given.Length);
+
+        /// <summary>A pull from outside as the body feels it, N.</summary>
+        private Vector3 InFull(Vector3 pull) => _given == null ? pull : pull + transform.up * GivingHook.Missing(Vector3.Dot(pull, transform.up), Heavier);
+
         private float MostCompression => suspension.Travel * 1.3f; // as today: a little over, so the bump stop can push back
 
         private Vector3 HubAt(int i, float compression) => transform.TransformPoint(MountPosition(i)) - transform.up * (suspension.Travel - compression);

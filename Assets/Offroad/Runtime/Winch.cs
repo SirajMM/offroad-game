@@ -33,6 +33,8 @@ namespace Offroad
         private WinchModel _model, _toStill;
         private CableBetween _toMoving; // docs/plans/winch-moving.md
         private Rigidbody _body;
+        private TruckController _truck, _otherTruck; // on tyres that give way the pull has to be made up along their springs
+        private TrailerController _otherTrailer;
         private LineRenderer _cable;
         private Transform _hook, _strap;
         private Vector3 _hookPoint;
@@ -71,6 +73,7 @@ namespace Offroad
         private void Awake()
         {
             _body = GetComponent<Rigidbody>();
+            _truck = GetComponent<TruckController>();
             _model = _toStill = new WinchModel(config);
             _toMoving = new CableBetween(config);
         }
@@ -190,8 +193,9 @@ namespace Offroad
         private string RestoreMoving(WinchAnchor anchor, Vector3 hook, float length)
         {
             Vector3 way = hook - transform.TransformPoint(fairlead), along = way.normalized;
+            FindOther(anchor.carrier);
             if (Vector3.Distance(hook, anchor.transform.position) > 0.1f) return "the hook would hang beside what it was hooked to";
-            if (!_toMoving.Restore(length, way.magnitude, Gives(_body, hook - way, along) + Gives(anchor.carrier, hook, along), Time.fixedDeltaTime)) return $"{length:0.0} m of cable cannot hold over {way.magnitude:0.0} m";
+            if (!_toMoving.Restore(length, way.magnitude, Gives(_body, hook - way, along, Own) + Gives(anchor.carrier, hook, along, Other), Time.fixedDeltaTime)) return $"{length:0.0} m of cable cannot hold over {way.magnitude:0.0} m";
             _hookPoint = hook;
             _model = _toMoving.Model;
             Attach(anchor);
@@ -202,6 +206,7 @@ namespace Offroad
         private void Attach(WinchAnchor anchor)
         {
             Anchor = anchor;
+            FindOther(anchor.carrier);
             _strap.gameObject.SetActive(anchor.radius > 0f);
             _strap.SetPositionAndRotation(anchor.Centre, anchor.transform.rotation * Quaternion.Euler(0f, 0f, 90f));
             _strap.localScale = new Vector3(1f, anchor.radius, anchor.radius);
@@ -256,8 +261,26 @@ namespace Offroad
             Vector3 along = way / Mathf.Max(distance, 0.01f);
             _model.Step(distance, -Vector3.Dot(_body.GetPointVelocity(from), along), Reel, Time.fixedDeltaTime);
             if (_model.RanOut) { Unhook(); return; }
-            _body.AddForceAtPosition(along * _model.Tension, from);
+            PullAt(_body, along * _model.Tension, from, Own);
             _reading.Step(_model.Tension, _model.Length - distance, Reel, config.MaxPull, Time.fixedDeltaTime);
+        }
+
+        private float Own => _truck != null ? _truck.Heavier : 1f;
+        private float Other => _otherTruck != null ? _otherTruck.Heavier : _otherTrailer != null ? _otherTrailer.Heavier : 1f;
+
+        private void FindOther(Rigidbody carrier)
+        {
+            _otherTruck = carrier != null ? carrier.GetComponent<TruckController>() : null;
+            _otherTrailer = carrier != null ? carrier.GetComponent<TrailerController>() : null;
+        }
+
+        /// <summary>The cable pulls here. On tyres that give way Unity's body is heavier along its springs than what they carry, so what is missing there comes on top: <see cref="GivingHook.Missing"/>.</summary>
+        private static void PullAt(Rigidbody body, Vector3 pull, Vector3 at, float heavier)
+        {
+            body.AddForceAtPosition(pull, at);
+            if (heavier == 1f) return;
+            Vector3 up = body.rotation * Vector3.up;
+            body.AddForceAtPosition(up * GivingHook.Missing(Vector3.Dot(pull, up), heavier), at);
         }
 
         /// <summary>The same pull on both ends, each at its hook. Neither gets anything else.</summary>
@@ -267,13 +290,13 @@ namespace Offroad
             float distance = way.magnitude;
             Vector3 along = way / Mathf.Max(distance, 0.01f);
             float apart = Vector3.Dot(other.GetPointVelocity(hook) - _body.GetPointVelocity(from), along);
-            _toMoving.Step(distance, apart, Reel, Gives(_body, from, along) + Gives(other, hook, along), Time.fixedDeltaTime);
+            _toMoving.Step(distance, apart, Reel, Gives(_body, from, along, Own) + Gives(other, hook, along, Other), Time.fixedDeltaTime);
             _hookPoint = hook;
             Anchor.Pulled = _toMoving.Holds;
             if (_model.RanOut) { Unhook(); return; }
             Vector3 pull = along * _model.Tension;
-            _body.AddForceAtPosition(pull, from);
-            other.AddForceAtPosition(-pull, hook);
+            PullAt(_body, pull, from, Own);
+            PullAt(other, -pull, hook, Other);
             _reading.Step(_model.Tension, _model.Length - distance, Reel, config.MaxPull, Time.fixedDeltaTime);
         }
 
@@ -282,6 +305,18 @@ namespace Offroad
         {
             Vector3 turn = Quaternion.Inverse(body.rotation * body.inertiaTensorRotation) * Vector3.Cross(at - body.worldCenterOfMass, along), inertia = body.inertiaTensor;
             return 1f / body.mass + turn.x * turn.x / inertia.x + turn.y * turn.y / inertia.y + turn.z * turn.z / inertia.z;
+        }
+
+        /// <param name="heavier">As in <see cref="PullAt"/>: along its springs it gives way more easily.</param>
+        private static float Gives(Rigidbody body, Vector3 at, Vector3 along, float heavier)
+        {
+            float gives = Gives(body, at, along);
+            if (heavier == 1f) return gives;
+            Vector3 up = body.rotation * Vector3.up;
+            Quaternion back = Quaternion.Inverse(body.rotation * body.inertiaTensorRotation);
+            Vector3 arm = at - body.worldCenterOfMass, turn = back * Vector3.Cross(arm, along), lift = back * Vector3.Cross(arm, up), inertia = body.inertiaTensor;
+            float part = Vector3.Dot(along, up);
+            return GivingHook.Gives(gives, part, part / body.mass + turn.x * lift.x / inertia.x + turn.y * lift.y / inertia.y + turn.z * lift.z / inertia.z, heavier);
         }
 
         private void Update()

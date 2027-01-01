@@ -104,7 +104,7 @@ namespace Offroad
             _body.centerOfMass = (Vector(spec.CentreOfMass) * spec.KerbMass + (at ?? Vector(spec.Load)) * Load) / _body.mass;
             _centre = _body.centerOfMass;
             if (_given != null) _body.centerOfMass = WithoutWheels(_centre);
-            _jockey.Heavier = _given != null ? Heavier : 1f;
+            _jockey.Heavier = Heavier;
             _body.ResetInertiaTensor();
         }
 

@@ -82,8 +82,8 @@ namespace Offroad
         /// <summary>
         /// Unity's body weighs as much as the whole trailer, but up and down its wheels move by themselves. As under the truck, what comes to it along the springs is made larger by this, <see cref="TyreGive.WithoutWheels"/>.
         /// </summary>
-        private float Heavier => TyreGive.WithoutWheels(_body.mass, _given.Length);
-        private float TruckHeavier => _truck != null && _truck.GivingTyres ? TyreGive.WithoutWheels(_joint.connectedBody.mass, _truck.WheelCount) : 1f;
+        public float Heavier => _given == null ? 1f : TyreGive.WithoutWheels(_body.mass, _given.Length);
+        private float TruckHeavier => _truck != null ? _truck.Heavier : 1f;
 
         /// <summary>The middle of the trailer without its wheels; the springs carry only that.</summary>
         private Vector3 WithoutWheels(Vector3 centre)
@@ -110,7 +110,7 @@ namespace Offroad
                 _hung = new Vector3(GivingHook.Carries(_hung.x, now.x, most), GivingHook.Carries(_hung.y, now.y, most), GivingHook.Carries(_hung.z, now.z, most));
             }
             Vector3 up = transform.up, its = _truck.transform.up;
-            _body.AddForceAtPosition(up * ((own - 1f) * Vector3.Dot(_hung, up)), Eye);
+            _body.AddForceAtPosition(up * GivingHook.Missing(Vector3.Dot(_hung, up), own), Eye);
             if (other != 1f) _joint.connectedBody.AddForceAtPosition(its * ((1f - other) * Vector3.Dot(_hung, its)), _truck.transform.TransformPoint(_hitch));
         }
 
