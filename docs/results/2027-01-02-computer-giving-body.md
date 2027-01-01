@@ -76,7 +76,13 @@ On `aa44850`, with the [pulls](2027-01-02-computer-giving-pulls.md) put right as
 - **It is not a wheel at its stop, as far as the slice can say.** The front wheels of the truck do come to their lower stop at the end of the first pull; that jolts its nose and is most likely what makes the pull go up and down by 144 N. But body and wheels together keep their momentum there: 40 falls from uneven springs on each kind of axle, at most 0.28 N s off in any step, which is rounding (`GivingBodyTests`).
 - Nor is it the order in which the game moves the middle and pushes, nor the 0.05 mm below which the middle is left where it is: with both as in the game the slice gives 0.15 mm.
 
-**What is left is between our code in the game and Unity.** The part now counts the momentum of truck and trailer in each step (`FallTrace`) and says in which step something came on top, what the wheels did, and whether Unity moved the body by what it was given. Not run yet.
+**What is left is between our code in the game and Unity.** The part now counts the momentum of truck and trailer in each step (`FallTrace`) and says in which step something came on top, what the wheels did, and whether Unity moved the body by what it was given.
+
+**One thing is known from its first run, on `7f706c2`** (the same 3.11 mm; the rest of its line was lost): when the cable is hooked on, the truck already leans with -3.2 mrad/s, where the slice has none. That fits the lean which was the other way round.
+
+**The next suspicion, not shown yet, is the check itself.** It puts the truck up in the air from where it stands on the ground and sets Unity's body to rest, but not the truck's wheels, which have a speed of their own. If they still move at that moment, body and wheels begin with that momentum, and the check counts as if they began with
+none. 11 N s are 5 mm/s on each of six wheels, and an error that grows evenly from the start is what that gives. Against it speaks that only this case is off, though every case begins that way. It would need something that shakes the truck before this case only; the trailer, still falling from the case before, may do that. The part now prints
+for every case what both begin with, and how far off the middle is without it. The limit still counts the whole error.
 
 | Scripted drive, 40 s | `399212a` | `3ad2476` | Way | End now |
 |---|---|---|---|---|

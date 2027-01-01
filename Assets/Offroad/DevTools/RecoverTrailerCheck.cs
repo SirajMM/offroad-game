@@ -145,11 +145,13 @@ namespace Offroad
                     truckFalls.Step(Vector3.zero);
                     trailerFalls.Step(Vector3.zero);
                 }
-                string stood = $" when hooked the truck {truckFalls.Stands()}; the trailer {trailerFalls.Stands()};";
+                string truckStood = $"when hooked the truck {truckFalls.Stands(Lets * Time.fixedDeltaTime)}", trailerStood = $"when hooked the trailer {trailerFalls.Stands(Lets * Time.fixedDeltaTime)}";
+                // What they have on top of that fall when the cable comes, as a speed of both together. Only told: the limit below counts it as an error.
+                Vector3 began = (truckFalls.Began(Lets * Time.fixedDeltaTime) + trailerFalls.Began(Lets * Time.fixedDeltaTime)) / (_body.mass + Trailer.Body.mass);
                 bool hooked = !pulls || Hook();
                 Vector3 middle = MiddleWithWheels(), falls = Physics.gravity * (Lets * Time.fixedDeltaTime), part = Vector3.zero;
                 float steep = 0f, pulled = 0f;
-                string way = ""; // where it goes wrong, if it does
+                var way = new List<string>(); // where it goes wrong, if it does
                 bool ground = false;
                 TouchNote truckTouches = _body.gameObject.AddComponent<TouchNote>(), trailerTouches = Trailer.gameObject.AddComponent<TouchNote>();
                 Begin();
@@ -166,17 +168,25 @@ namespace Offroad
                     foreach (Wheel w in Trailer.Wheels) ground |= w.Grounded;
                     if (i % 25 != 24) continue;
                     Vector3 off = (MiddleWithWheels() - middle - part) * 1000f, a = Quaternion.Inverse(_body.rotation) * _body.angularVelocity, b = Quaternion.Inverse(Trailer.Body.rotation) * Trailer.Body.angularVelocity;
-                    way += $" {(i + 1) * 0.01f:0.00} s {off.x:0.00} {off.y:0.00} {off.z:0.00} mm, pulled {pulled:0} N s, truck turns {a.x:0.000} {a.y:0.000} {a.z:0.000}, trailer {b.x:0.000} {b.y:0.000} {b.z:0.000}, up gained out of nothing: truck {truckFalls.Left.y:0.0} N s, of it by Unity itself {truckFalls.Unity.y:0.0}, trailer {trailerFalls.Left.y:0.0} and {trailerFalls.Unity.y:0.0};";
+                    way.Add($"{(i + 1) * 0.01f:0.00} s {off.x:0.00} {off.y:0.00} {off.z:0.00} mm, pulled {pulled:0} N s, truck turns {a.x:0.000} {a.y:0.000} {a.z:0.000}, trailer {b.x:0.000} {b.y:0.000} {b.z:0.000}, up gained out of nothing: truck {truckFalls.Left.y:0.0} N s, of it by Unity itself {truckFalls.Unity.y:0.0}, trailer {trailerFalls.Left.y:0.0} and {trailerFalls.Unity.y:0.0}");
                 }
-                float drift = Vector3.Distance(MiddleWithWheels(), middle + part);
-                if (drift >= 0.002f) way = $", on its way there:{stood}{way} truck, {truckFalls.Told()}; trailer, {trailerFalls.Told()}; the truck touched {truckTouches.What}, the trailer {trailerTouches.What}, a wheel felt ground: {ground}";
-                else way = "";
+                float drift = Vector3.Distance(MiddleWithWheels(), middle + part), since = Vector3.Distance(MiddleWithWheels(), middle + part + began * (300 * Time.fixedDeltaTime));
+                string start = $", began with {began.x * 1000f:0.00} {began.y * 1000f:0.00} {began.z * 1000f:0.00} mm/s, without that {since * 1000f:0.00} mm";
+                if (drift >= 0.002f)
+                {
+                    way.InsertRange(0, new[] { truckStood, trailerStood });
+                    foreach (string step in truckFalls.Told()) way.Add("truck: " + step);
+                    foreach (string step in trailerFalls.Told()) way.Add("trailer: " + step);
+                    way.Add($"the truck touched {truckTouches.What}, the trailer {trailerTouches.What}, a wheel felt ground: {ground}");
+                    // A line each: whoever collects the lines of a run may cut long ones.
+                    for (int i = 0; i < way.Count; i++) Debug.Log($"DRIVECHECK TRACE {Trailer.Body.mass / 1000f:0.0} t at {yaw - 180f:0} degrees, {higher:0} m higher, {i:00}: {way[i]}");
+                }
                 truckFalls.End();
                 trailerFalls.End();
                 Object.Destroy(truckTouches);
                 Object.Destroy(trailerTouches);
                 good &= hooked && drift < 0.002f && _flutter < 1500f && (_most > 10000f || !pulls);
-                ends.Add(!pulls ? $"{Trailer.Body.mass / 1000f:0.0} t without a cable: {drift * 1000f:0.00} mm{way}" : $"{Trailer.Body.mass / 1000f:0.0} t at {yaw - 180f:0} degrees, {higher:0} m higher: {drift * 1000f:0.00} mm, pull up to {_most / 1000f:0} kN, along the truck's springs {steep:0}, and {_flutter:0} N up and down{way}");
+                ends.Add(!pulls ? $"{Trailer.Body.mass / 1000f:0.0} t without a cable: {drift * 1000f:0.00} mm{start}" : $"{Trailer.Body.mass / 1000f:0.0} t at {yaw - 180f:0} degrees, {higher:0} m higher: {drift * 1000f:0.00} mm{start}, pull up to {_most / 1000f:0} kN, along the truck's springs {steep:0}, and {_flutter:0} N up and down");
                 _winch.Unhook();
                 _truck.dragArea = air;
             }

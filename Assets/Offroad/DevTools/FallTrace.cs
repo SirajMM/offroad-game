@@ -73,18 +73,25 @@ namespace Offroad
             _last = now;
         }
 
-        public string Told()
+        /// <summary>The first steps in which more or less came of it, and how many there were.</summary>
+        public IEnumerable<string> Told()
         {
-            int shown = Math.Min(_steps.Count, 12);
-            return $"{_steps.Count} steps with more than {Much:0} N s{(shown > 0 ? ": " + string.Join(" / ", _steps.GetRange(0, shown)) : "")}";
+            yield return $"{_steps.Count} steps with more than {Much:0} N s";
+            for (int i = 0; i < _steps.Count && i < 12; i++) yield return _steps[i];
         }
 
-        /// <summary>How it stands now: how it turns, mrad/s, and how far its wheels are pushed up, mm.</summary>
-        public string Stands()
+        /// <summary>How it stands now: how it turns, mrad/s, how far its wheels are pushed up, mm, and how much more momentum it has than so long a fall from rest gives: what it began with.</summary>
+        /// <param name="fallen">s.</param>
+        public string Stands(float fallen)
         {
+            Vector3 more = Began(fallen);
             Momentum(Time.fixedDeltaTime, out string wheels);
-            return $"turns {Say(In(_body.angularVelocity), 1000f)} mrad/s, {wheels}";
+            return $"has {Say(more)} N s more than it fell, turns {Say(In(_body.angularVelocity), 1000f)} mrad/s, {wheels}";
         }
+
+        /// <summary>How much more momentum it has than so long a fall from rest gives, N s.</summary>
+        /// <param name="fallen">s.</param>
+        public Vector3 Began(float fallen) => Momentum(Time.fixedDeltaTime, out _) - Physics.gravity * (_body.mass * fallen);
 
         private Vector3 In(Vector3 v) => Quaternion.Inverse(_body.rotation) * v;
         private static string Say(Vector3 v, float times = 1f) => $"{v.x * times:0.0} {v.y * times:0.0} {v.z * times:0.0}";
