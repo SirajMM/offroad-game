@@ -1,7 +1,7 @@
 # The small wheel in mud, and saved games from today's tyres, 2 January 2027
 
 Two parts failed on the [tyres that give way](../plans/tyre-contact.md): `giving-jockey-wheel` and `giving-save-recover` ([where they were found](2027-01-01-computer-giving-loads.md#what-was-run-in-the-game)). Both are on trial and off for players.
-**State:** run in the editor on a computer, not on a phone. The small wheel passes on both kinds of tyres. Of the saved games, all keep everything and stand on the same ground; two that hang on a cable dropped 2 cm, and [the cure for those](#two-that-hang-on-a-cable) **has not run in Unity yet**.
+**State:** run in the editor on a computer, not on a phone. The small wheel passes on both kinds of tyres. Of the saved games, all keep everything and stand on the same ground; two that hang on a cable dropped 2 cm. They no longer do, but one of them [turned instead](#it-turned-by-half-a-degree), and the cure for that **has not run in Unity yet**.
 
 ## The small wheel
 
@@ -57,7 +57,20 @@ How far the wheels went over the ground, mm, and the body up, when the file was 
   (worked out). Unrest alone would not do: a file saved while the winch was pulling has it too, and has to come back as it was. Nor would the loads alone: what stands is left standing.
 - **When nobody can tell,** because the truck was moving and the file has no loads, it is held as before. **When it cannot be let down,** or the cable does not fit there, it is put back where it was and held on the cable as before.
 - **The stuck truck itself** (`StuckTruck.PutBack`) has the same two limits, but always stands on today's tyres: the trial changes only the player's truck. Nothing was changed there.
-- **The 0.47 mm in the last second at 35 degrees** is most likely the drop dying out, **not proven**. The cable was the same length to 1 mm after it, and its pull is far below where the drum slips (73 of 130 kN). Should it stay after the cure, it is something else. The check now writes down the way in each second, the length of the cable and its pull.
+- **Measured with it:** at most 2.98 instead of 21.4 mm at 35 degrees and 0.12 instead of 22.4 mm for `stuck-truck`, both keep the cable. The 0.47 mm in the last second at 35 degrees were the drop dying out: now it goes 1.81, 0.20 and 0.02 mm in the three seconds, with the cable the same length.
+
+### It turned by half a degree
+
+Let down like that, the truck at 35 degrees then turned by up to 0.46 degrees, and a front wheel went 16.5 mm over the ground, limit 10.
+
+- **What the check measures:** the middle of the wheel across the line of its spring, so only how the body stands. The body itself went 2 mm and neither nodded nor leaned, so it turned round its own axis.
+- **Why:** the cable pulls at the nose, and from the side. The file holds how each tyre was stretched against that: front and rear differently, which is what keeps the truck from turning. Letting it down threw this away and shared the sideways force out by the load on each wheel (`StretchTyres`). That gives the right sum and no hold against turning.
+- **Worked out from one figure, the other two fit.** The tyres changed their stretch by 24.1 mm. When only a turn does that and the sum of the sideways forces stays, the truck turned by 24.1 mm / 3.1 m, 0.45 degrees, and the point that is saved went 3.1 mm aside (the axles are at 2.7, -1.3 and -2.6 m). Measured: 0.457 degrees and 2.98 mm.
+  The cable then turned it with about 47 kN m, which is 12 kN sideways at the nose, a sixth of its pull.
+- **So the other place was not the better one.** Nothing had pushed the truck off its place but the force we had shared out wrongly.
+- **Cure:** it is let down with the stretch from the file. Place, weight and cable are the same, so each wheel has to give the same force, and tyres of both kinds are equally stiff to the side. Only when the truck would then slide or turn with more than 0.05 g, because the values belong to another place, is it worked out from the weight as before. That is the order `Hold` has always had.
+  It counts for every truck that is let down, not only on a cable. **Not run in Unity yet.**
+- **Left:** a file saved while the truck was moving has no stretch. Hanging on a cable from the side it may still turn like that.
 
 The check also asks now that a file of these tyres, opened again on them, puts the truck back to 0.1 mm.
 
@@ -76,5 +89,5 @@ It also writes down, without judging it, where the truck comes to rest there wit
 
 ## What is open
 
-- `giving-save-tyres` once more in Unity, with the cure for the two on a cable. On today's tyres `save-tyres` passed without it, 39 lines.
+- `giving-save-tyres` once more in Unity, with the tyres stretched as in the file. The table above was measured without that.
 - **The other way round:** a file from tyres that give way, opened on today's. Measured with the three made in the run: logs and the heavy load are set down anew, 2.8 and 5.9 mm over the ground; the one on the cable keeps it and comes up by 12 mm in the first steps. Nothing was lost. A truck like that of `public-game`, which needs more than 0.25 g, would lose its cable; that is **assumed**. Only who tries the trial and switches it off has such a file, and a cure would change how today's saved games are opened. Not done ([D63](../technical-debt.md)).
