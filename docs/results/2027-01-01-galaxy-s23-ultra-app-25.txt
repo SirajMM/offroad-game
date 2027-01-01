@@ -1,0 +1,40 @@
+# 1 January 2027, 23:18 to 23:34: test app 25 (c5b4789, the state of main, development build) on a Galaxy S23 Ultra, Vulkan, charging over USB. Test "play5", one drive each, no repeat.
+# "usual" is what a new player has: nothing that is on trial, usual map, three deliveries. "own" is what this player has chosen: large map, trials on. The two differ in map, road and settings, so their difference is no cost of one thing.
+# The light of the screen changed by itself and flight mode was off, so heat is not comparable. Nobody touched the phone. Progress was in a test folder; the player's own files and settings are the same as before.
+# The phone let the graphics chip go to 615 MHz at the start, to 348 after one minute and to no more than 295 from the fourth or fifth minute on, with thermal status 0 and the skin below 40 degrees. Why is not known.
+# A drive of app 24 the same evening broke off after five minutes, because the phone was unplugged. It does not count and is not here.
+== usual
+| Minute | Pictures a second | Late | Worst picture | Graphics mean / 95 % | Main thread | Physics step mean / worst | Clock of the graphics chip |
+|---|---|---|---|---|---|---|---|
+| 1 | 60.0 | 0.00 % | 16.8 ms | 11.7 / 13.2 ms | 8.2 ms | 0.742 / 8.556 ms | 337 MHz (295 to 475) |
+| 2 | 59.9 | 0.17 % | 33.4 ms | 13.6 / 15.8 ms | 8.8 ms | 0.862 / 11.471 ms | 330 MHz (295 to 348) |
+| 3 | 59.2 | 1.32 % | 33.3 ms | 13.0 / 16.5 ms | 9.0 ms | 0.744 / 7.169 ms | 327 MHz (295 to 348) |
+| 4 | 60.0 | 0.03 % | 33.3 ms | 12.1 / 13.1 ms | 8.9 ms | 0.882 / 10.646 ms | 300 MHz (295 to 348) |
+| 5 | 59.6 | 0.53 % | 66.6 ms | 12.4 / 14.6 ms | 9.0 ms | 1.276 / 17.827 ms | 294 MHz (220 to 295) |
+| 6 | 60.0 | 0.00 % | 16.9 ms | 11.9 / 12.9 ms | 8.5 ms | 0.867 / 5.304 ms | 234 MHz (220 to 295) |
+| All | 59.8 | 0.33 % | 66.6 ms | 12.4 / 15.3 ms | 8.7 ms | 0.903 / 17.835 ms | 303 MHz (220 to 475) |
+Heat: status ['0'] skin 34.3 to 38.9 battery 81 to 80 %, battery temp 31.1 to 34.5
+DRIVECHECK PASS this run has the settings it was started with [usual]
+DRIVECHECK PASS job 1 Food and tools for the loggers [234 of 241 m in 69 s of 90, cargo 100 % whole, strain 0.92, tilt 10, slow 0 s, paid 440]
+DRIVECHECK PASS job 2 Logs for the depot [234 of 241 m in 66 s of 90, cargo 100 % whole, strain 0.87, tilt 10, slow 0 s, paid 460]
+DRIVECHECK PASS job 3 Fuel for the drill site [415 of 422 m in 196 s of 220, cargo 100 % whole, strain 0.91, tilt 18, slow 1 s, paid 680]
+DRIVECHECK play 20 saves, money 1580
+DRIVECHECK PASSED
+== own
+| Minute | Pictures a second | Late | Worst picture | Graphics mean / 95 % | Main thread | Physics step mean / worst | Clock of the graphics chip |
+|---|---|---|---|---|---|---|---|
+| 1 | 57.9 | 3.48 % | 66.7 ms | 14.6 / 18.4 ms | 11.5 ms | 1.011 / 3.086 ms | 408 MHz (348 to 550) |
+| 2 | 58.4 | 2.68 % | 50.0 ms | 15.3 / 17.0 ms | 12.1 ms | 1.135 / 10.692 ms | 348 MHz (348 to 348) |
+| 3 | 53.8 | 11.56 % | 33.5 ms | 16.9 / 19.7 ms | 13.6 ms | 1.205 / 9.546 ms | 315 MHz (295 to 348) |
+| 4 | 53.2 | 12.85 % | 33.5 ms | 16.8 / 18.9 ms | 13.1 ms | 1.236 / 6.754 ms | 295 MHz (295 to 295) |
+| 5 | 52.0 | 15.45 % | 33.5 ms | 17.6 / 19.2 ms | 12.8 ms | 1.202 / 9.711 ms | 295 MHz (295 to 295) |
+| 6 | 46.9 | 27.92 % | 33.5 ms | 19.1 / 21.5 ms | 12.0 ms | 1.124 / 4.312 ms | 295 MHz (295 to 295) |
+| All | 53.0 | 13.22 % | 66.7 ms | 16.9 / 20.2 ms | 12.5 ms | 1.158 / 10.702 ms | 323 MHz (295 to 550) |
+Heat: status ['0'] skin 35.2 to 39.6 battery 80 to 79 %, battery temp 33.7 to 36.1
+DRIVECHECK PASS job 1 Food and tools for the far camp [1646 of 1653 m in 380 s of 490, cargo 100 % whole, strain 1.07, tilt 7, slow 0 s, paid 1200]
+DRIVECHECK play 16 saves, money 1200
+DRIVECHECK PASSED
+
+Clock in MHz, share of the time the chip works, highest clock the phone allowed (read each second or two, by the minute of the watch):
+usual: 333, 64 %, 475 to 615; 321, 85 %, 348 to 475; 334, 87 %, 348 to 348; 303, 78 %, 348 to 348; 295, 82 %, 295 to 348; 245, 76 %, 295 to 295; 268, 73 %, 295 to 295
+own: 402, 76 %, 348 to 615; 348, 95 %, 348 to 348; 324, 95 %, 295 to 348; 295, 94 %, 295 to 295; 295, 95 %, 295 to 295; 295, 94 %, 295 to 295; 295, 91 %, 295 to 295

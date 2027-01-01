@@ -236,6 +236,28 @@ surface and heat level 2 after ten minutes, 40.7 °C and level 1 before. What th
 - One long picture in the drive over the routes, 133 ms. Saving causes none of its own above 33 ms.
 - **Not measured:** the same drives with the three off in this app, the sound's cost, unplugged, longer than 11 minutes, the end of the Sand Pit Climb.
 
+### Test app 25, the state of main on 1 January 2027
+
+Galaxy S23 Ultra, development build of `c5b4789`, plugged in, thermal status 0, skin up to 39.6 degrees, one drive of about six minutes each ([all lines](results/2027-01-01-galaxy-s23-ultra-app-25.txt)).
+The two drives differ in map, road and settings, so their difference is not the cost of one thing.
+
+| | As a new player has it, usual map | This player's settings: FINE, trials on, large map |
+|---|---|---|
+| Pictures a second, all / weakest minute | 59.8 / 59.2 | 53.0 / 46.9, falling from minute to minute |
+| Late pictures | 0.33 % | 13.2 % |
+| Graphics time, mean | 12.4 ms | 16.9 ms |
+| Main thread, mean | 8.7 ms | 12.5 ms |
+| A physics step, mean | 0.90 ms | 1.16 ms |
+| Worst picture | 66.6 ms | 66.7 ms |
+| Memory as Android counts it, at most | 396 MB | 394 MB |
+| Share of the time the graphics chip worked | 73 to 87 % after the first minute | 91 to 95 % |
+
+- **The phone held the graphics chip back:** it allowed 615 MHz at the start, 348 after one minute and 295 from the fourth or fifth on, though it was not warm. On 30 December the same phone gave 542 MHz on average
+  on the large map, at 41 to 44 degrees, and app 23 kept 60 there. Why it allows less now is not known; a setting of the phone is possible.
+- **With the player's settings the picture was already at its lowest resolution** for FINE, 0.75, from the second minute on. The game had nothing left to give.
+- **Worked out:** about 3.8 million cycles a picture in the first drive, about 5.5 in the second. At 295 MHz there are 4.9 for 60 pictures a second.
+- **Not measured:** the same settings at a higher clock, unplugged, 20 minutes, what each trial costs.
+
 ### The new look, drawn in another order
 
 30 December 2026, on a computer only (Intel UHD 730, 1600 x 738, MSAA with 2 samples, without glow), test `order`: ms a picture. In each run the mean of the three fastest of nine rounds by turns;
