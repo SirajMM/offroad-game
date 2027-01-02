@@ -73,4 +73,36 @@ The full trailer on 20 degrees, wheels that move alone, cm in 4 s:
 
 It is better and still too much. The limit stays; the dampers are [question 114](../plans/open-decisions.md).
 
+**Again on `384dac9`,** which also has what came after: the truck [held in its place](2027-01-01-computer-quick-rest.md#two-stands-of-one-save) while it is set down, and [the saved pull](#the-pull-that-is-saved) below. `giving-`, `axles-` and `pair-recover-trailer` **fail**, in this one check and no other: 2.3, 2.3 and 2.2 cm in 4 s, limit 2. The free
+fall passes in all three. So nothing got better or worse there, and [question 114](../plans/open-decisions.md#114-how-hard-the-trailers-dampers-are) is still open.
+
 **Today's trailer is untouched.** Part `trailer` with every step written down, `a691fd7` against `3ad2476`: 35,326 steps of 68 values, the same to the bit in runs that print the same number, `ea9759c3`. Other runs print another number, on old and new code alike; that is the check's doing ([D60](../technical-debt.md)). The commits after `3ad2476` were not compared that way.
+
+## The pull that is saved
+
+2 January 2027. The file of a saved game holds what the trailer's hook does to the truck, so that the truck can stand as it did. When the tyres were changed in the pause menu with the trailer hooked, and the game was saved there, the file got a wrong pull: time stands still, no step follows, and nobody knows yet what the hook carries on the new tyres.
+Found by reading the code. The file now keeps what the hook carried before the change.
+
+`save-towed` changes the tyres there and back while time stands still, saves and reads the file, once when only the truck has changed and once when its trailer has followed. Trailer with 2.9 t of logs on its hook at the depot, limit 1 N. How far the pull in the file is off:
+
+| | Pull before | Truck changed first | Trailer too | Truck changed back | Trailer too |
+|---|---|---|---|---|---|
+| `save-towed`, old code | 5,299 N | 0.0 N | **6,786.9** | **6,786.9** | **6,786.9** |
+| `save-towed`, `384dac9` | 5,299 N | 0.0 | 0.0 | 0.0 | 0.0 |
+| `giving-save-towed`, old code | 7,021 N | **1,773.7** | **4,923.4** | **4,923.4** | **4,923.4** |
+| `giving-save-towed`, `384dac9` | 7,021 N | 0.0 | 0.0 | 0.0 | 0.0 |
+
+"Old code" is the code before the cure with only the new check added. Both parts fail there in this check alone, and pass on `384dac9`.
+
+- **From the code:** once the trailer had changed, the file got the pull the game was last loaded with, or none, which is why it can be off by more than the whole pull. The 1,773.7 N come from the moment between truck and trailer: the truck's part was worked out with its new weight along the springs.
+- The pull is also forgotten when the trailer is let go or its tyres are changed, so that one hooked up again before the next step does not begin with the old one. Read from the code; no check of its own.
+
+**What else ran on `384dac9`,** in the editor on the computer, each once. Passed:
+
+| | Parts |
+|---|---|
+| The numbers of the drives, all five [as agreed or asked for](../plans/open-decisions.md#111-new-agreed-numbers-for-the-trial-tyres) | `vehicle` `d65aef70`, `trailer` `283afa86`, `giving-vehicle` `ebc4ac59`, `axles-vehicle` `7ad79ec8`, `pair-vehicle` `37dad99e` |
+| Trailer | `trailer-wheels`, `trailer-switch`, `giving-trailer-switch`, `giving-jockey-wheel` |
+| Saved games | `save-parked`, `giving-save-parked`, `save-left`, `giving-save-left`, `save-bent`, `save-joined`, `save-tyres`, `giving-save-tyres` |
+
+What sets the truck down is on [its own page](2027-01-01-computer-quick-rest.md#the-last-try), with what is still to run; `hearing` [on another](2027-01-01-computer-echo-check.md#each-direction-by-itself). Nothing on a phone.

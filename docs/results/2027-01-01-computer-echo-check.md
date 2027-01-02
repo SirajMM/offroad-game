@@ -67,4 +67,18 @@ With all four, on `9d2003d`, `hearing` passed three times out of three. Largest 
 echo and view at idle. Not covered by any: the view while the truck drives, and the wind. What the view changes there is noise, and a hard cut is hardly larger than its own steps (0.162 against 0.143 driving, 0.100 against 0.090 for the wind), so this measure cannot tell. For recovery there is still
 no test at the moment of switching.
 
-The new check has not been run in the game yet.
+**Run in the game on `384dac9`,** 2 January 2027, on the computer, in the editor: `hearing` passed three times out of three. Largest step, when switched in the worse direction / while it stays:
+
+| | | First | Second | Third |
+|---|---|---|---|---|
+| View, limit 1.3 | middle of 7 | 0.0233 / 0.0274 | 0.0234 / 0.0274 | 0.0229 / 0.0254 |
+| | second largest | 0.0269 / 0.0290 | 0.0271 / 0.0297 | 0.0249 / 0.0290 |
+| Echo, limit 1.4 | middle of 7 | 0.0716 / 0.0751 | 0.0707 / 0.0708 | 0.0704 / 0.0717 |
+| | second largest | 0.0779 / 0.0798 | 0.0804 / 0.0821 | 0.0768 / 0.0771 |
+| Recovery, limit 1.4 | middle of 7 | 0.0231 / 0.0236 | 0.0234 / 0.0228 | 0.0233 / 0.0243 |
+| | second largest | 0.0261 / 0.0253 | 0.0241 / 0.0235 | 0.0243 / 0.0265 |
+| **View with a crack put in one way** | middle of 7 | 0.0479 / 0.0246 | 0.0542 / 0.0242 | 0.0584 / 0.0232 |
+| | second largest | 0.0541 / 0.0259 | 0.0543 / 0.0259 | 0.0589 / 0.0269 |
+
+- Without a crack put in, switching makes at most 1.03 times the step of staying. The crack put in makes 1.9 to 2.5 times, and was found each time. The other way, where none was put in, the middle stayed at 0.0198 to 0.0205.
+- This measures samples on their way to the sound card. Nobody has listened.

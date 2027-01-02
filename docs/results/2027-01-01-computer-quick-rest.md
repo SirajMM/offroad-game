@@ -150,6 +150,20 @@ At place 48 both ways refuse while held and both stand once let go, in one run o
 
 **Runs cannot be compared place by place.** `ca592d2` was run with all of `rear-pair`, `99fe847` with `-quick` alone, and already the first place differs a little, before anything was let go: 246 and 240 questions to the ground. What goes along from the parts before is not known. So all of `rear-pair` was run once more on `72d4cf6`, the same code: it passes. No place is refused, one is let go (48, both ways, 33.5 mm aside), and the quick way needs at most 54 tries, at place 35. Place 53 with single wheels stays 66.28 mm apart by this measure, as without the way out: 1.52 degrees of turn and 12.2 mm of height. The same two parts on `ca592d2`, without the way out, both fail at place 48 after 182 tries.
 
+## The last try
+
+2 January 2027. An independent reading of the code found one way out of the search that did not keep the promise above, that the wheels are found exactly where the truck ends up: when the very last of the 150 tries was good enough but its wheels were found only roughly. They are now found exactly there too. Nobody has seen that case, and no test reaches it; nothing else of
+the search was changed.
+
+| Part, on `384dac9` | Result |
+|---|---|
+| `rear-pair-quick` | Passed. None of the 60 places refused, with any wheels or setup. Let go as on `99fe847`: place 48 both ways, 33.5 and 33.4 mm aside, and 53 by small steps, 40.8 mm. At most 57 tries, place 53, limit 60 |
+| `moving-save` | Passed, four routes: at most 15 tries, the two ways at most 0.41 mm apart, at most 0.016 mm aside along the ground, no save let go |
+| The whole `rear-pair`, `rear-pair-again`, `rear-pair-down` | **Still to run** |
+| `giving-save-winch`, `giving-save-winched`, `giving-save-changed` | **Still to run** |
+
+All six passed on `99fe847` or `72d4cf6`, which are the same code, without this change and without that of [the saved pull](2027-01-02-computer-giving-pulls.md#the-pull-that-is-saved).
+
 ## Tried and left out
 
 | | Why not |
