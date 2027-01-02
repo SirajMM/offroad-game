@@ -1,0 +1,229 @@
+The full tests of the state that was joined on 2 January 2027, on a computer, one part a line.
+State: ca592d2, Unity 6000.0.85f2, in the editor. Two parts at a time beside each other, the timed ones alone. What failed ran once more alone, and failed again in the same check with the same figures.
+164 parts passed, 11 failed. All 11 are on things that are on trial and off by default; no limit was changed for any of them. Not run here: anything on a phone.
+"all-" before a part: with the trials switched on together, as somebody would try them on a phone.
+
+After this run the code went on to 384dac9. The full tests were not run again on it. Repeated on it was what the changes touch, see the end of this file.
+
+moving-save-forest: passed
+vehicle: passed
+giving-vehicle: passed
+axles-vehicle: passed
+pair-vehicle: passed
+trailer: passed
+giving-trailer: passed
+rear-pair-again: passed
+giving-save-tyres: passed
+moving-save: passed
+giving-save-winch: passed
+giving-save-winched: passed
+giving-save-towed: passed
+giving-save-parked: passed
+giving-lone-truck: passed
+giving-save-changed: passed
+giving-stuck-truck: passed
+giving-jockey-wheel: passed
+giving-moving-save: passed
+tyres-bend: passed
+tracks: passed
+rear-pair: FAILED: setting the truck down at place 48 in the mud is refused on giving tyres, after 182 tries. Cured since (99fe847), passes on the final code, see below
+sinking: passed
+towing-jobs: passed
+sinking-climb: passed
+world: passed
+interface: passed
+forest-stream: passed
+part-roads-sand: passed
+part-roads-pair: passed
+part-roads-ridge: passed
+part-roads-peaks: passed
+interface-trailer: passed
+ground-snow: passed
+towing-wheels: passed
+towing-roads: passed
+towing-sand: passed
+save-changed: passed
+job1,job2,job3,job4,job5,job6,job7,job8: passed
+part-roads-forest: passed
+interface-calm: passed
+rear-pair-quick: FAILED: the same place 48. Cured since, passes on the final code, see below
+big-map: passed
+garage: passed
+route-pictures: passed
+bending-axles-weights: passed
+save-tyres: passed
+giving-save-old: passed
+axles-recover-trailer: FAILED: the same, 2.3 cm. Question 114
+pair-recover-trailer: FAILED: the same, 2.2 cm. Question 114
+axles-save-parked: passed
+giving-trailer-switch: passed
+giving-winch-path: passed
+axles-drive: passed
+all-winch: passed
+all-route1,route2,route3,route4: passed
+all-job1,job2,job3,job4,job5,job6,job7,job8: FAILED: job 8 in 219 of 220 s, paid 559 of 700. Question 115
+pair-save-parked: passed
+all-play5: passed
+all-drive: FAILED: the same, z 56.9
+interface-moments: passed
+part-roads-field: passed
+pair-weights: passed
+giving-save-recover: FAILED: a file of older tyres is not the same to the byte when opened on giving ones. Question 112
+part-roads-canyon: passed
+weights: passed
+beams: FAILED: on giving tyres the truck still rocks at one of 24 places after 10 s, 2.2 mm, limit 1. Question 117
+axles-weights: passed
+recover-save: passed
+tyres: FAILED: the same place. Question 117
+part-roads-soils: passed
+interface-slice-calm: passed
+hearing: passed
+giving-recover-trailer: FAILED: the parked trailer still nods at 20 degrees: 2.3 cm in 4 s, limit 2. Question 114
+interface-slice: passed
+route1,route2,route3,route4: passed
+interface-pages: passed
+forest-drives: passed
+recover-trailer: passed
+steps: passed
+water: passed
+trailer-wheels: passed
+lone-truck: passed
+save-parked: passed
+save-files: passed
+save-again: passed
+glints: passed
+soil-drive,winch: FAILED: backs out of deep mud on measured soils with all wheels driven and locked. Known since 30 December, question 51
+ford: passed
+interface-logging: passed
+damage: passed
+interface-driving: passed
+differentials: passed
+interface-whole: passed
+stuck-truck: passed
+own-truck: passed
+ground-sheets: passed
+save-stand: passed
+forest-far: passed
+interface-view-new: passed
+interface-steer: passed
+interface-view-large: passed
+save-ruts: passed
+brakes: passed
+towing-room: passed
+interface-trailer-sign: passed
+interface-view: passed
+save-load: passed
+save-restarts: passed
+spray: passed
+vibration: passed
+interface-today: passed
+interface-trailer-job: passed
+save-session: passed
+save-towed: passed
+clear: passed
+far: passed
+clear+new: passed
+towing-road1: passed
+giving-winch: passed
+trailer-switch: passed
+save-two: passed
+interface-trials: passed
+save-winch: passed
+giving-drive: passed
+ground-missing: passed
+soil: passed
+winch-path: passed
+save-job: passed
+truckmodel: passed
+ground-vehicle: passed
+save-work: passed
+loose: passed
+borders: passed
+fuel: passed
+trials: passed
+save-fuel: passed
+winch-trees: passed
+breaking-vehicle: passed
+interface-places: passed
+save-left: passed
+jockey-wheel: passed
+track: passed
+day: passed
+vehicle+prototype: passed
+truckmodel-cab: passed
+fuelled-vehicle: passed
+interface-release: passed
+interface-stuck-sign: passed
+truckmodel-far: passed
+air: passed
+views: passed
+newgame: passed
+save-winched: passed
+start: passed
+save-old: passed
+interface-settings: passed
+land-file: passed
+blind: passed
+log-ends: passed
+ground-ends: passed
+ground-places: passed
+scene: passed
+towing-tremble: passed
+timing: passed
+step-cost: passed
+save-cost: passed
+memory: passed
+session: passed
+levels: passed
+quality: passed
+order: passed
+big-map-garbage: passed
+easing: passed
+spill,drive,winch,real: passed
+
+Repeated on 384dac9, the final code: 41 parts passed, 3 failed.
+
+save-towed: passed
+giving-save-towed: passed
+trailer: passed
+vehicle: passed
+giving-vehicle: passed
+axles-vehicle: passed
+pair-vehicle: passed
+giving-save-parked: passed
+save-parked: passed
+rear-pair-quick: passed
+trailer-wheels: passed
+trailer-switch: passed
+giving-trailer-switch: passed
+save-left: passed
+giving-save-left: passed
+save-bent: passed
+save-joined: passed
+giving-jockey-wheel: passed
+save-tyres: passed
+giving-save-tyres: passed
+moving-save: passed
+giving-recover-trailer: FAILED, as before: 2.3 cm in 4 s, limit 2. Question 114
+axles-recover-trailer: FAILED, as before: 2.3 cm in 4 s, limit 2. Question 114
+pair-recover-trailer: FAILED, as before: 2.2 cm in 4 s, limit 2. Question 114
+hearing: passed, 3 times of 3
+rear-pair: passed
+giving-save-changed: passed
+recover-trailer: passed
+giving-lone-truck: passed
+rear-pair-again: passed
+rear-pair-down: passed
+giving-save-winch: passed
+giving-save-winched: passed
+giving-trailer: passed
+giving-moving-save: passed
+giving-save-old: passed
+axles-save-parked: passed
+pair-save-parked: passed
+save-again: passed
+save-load: passed
+save-old: passed
+drive: passed
+giving-winch-path: passed
+towing-jobs: passed

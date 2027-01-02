@@ -159,10 +159,11 @@ the search was changed.
 |---|---|
 | `rear-pair-quick` | Passed. None of the 60 places refused, with any wheels or setup. Let go as on `99fe847`: place 48 both ways, 33.5 and 33.4 mm aside, and 53 by small steps, 40.8 mm. At most 57 tries, place 53, limit 60 |
 | `moving-save` | Passed, four routes: at most 15 tries, the two ways at most 0.41 mm apart, at most 0.016 mm aside along the ground, no save let go |
-| The whole `rear-pair`, `rear-pair-again`, `rear-pair-down` | **Still to run** |
-| `giving-save-winch`, `giving-save-winched`, `giving-save-changed` | **Still to run** |
+| The whole `rear-pair` | Passed. None refused; one let go, place 48 in the mud on giving tyres; at most 54 tries, limit 60 |
+| `rear-pair-again`, `rear-pair-down` | Passed |
+| `giving-save-winch`, `giving-save-winched`, `giving-save-changed` | Passed |
 
-All six passed on `99fe847` or `72d4cf6`, which are the same code, without this change and without that of [the saved pull](2027-01-02-computer-giving-pulls.md#the-pull-that-is-saved).
+The parts of the last three rows passed on `99fe847` or `72d4cf6` too, which are the same code, without this change and without that of [the saved pull](2027-01-02-computer-giving-pulls.md#the-pull-that-is-saved).
 
 ## Tried and left out
 

@@ -105,4 +105,4 @@ Found by reading the code. The file now keeps what the hook carried before the c
 | Trailer | `trailer-wheels`, `trailer-switch`, `giving-trailer-switch`, `giving-jockey-wheel` |
 | Saved games | `save-parked`, `giving-save-parked`, `save-left`, `giving-save-left`, `save-bent`, `save-joined`, `save-tyres`, `giving-save-tyres` |
 
-What sets the truck down is on [its own page](2027-01-01-computer-quick-rest.md#the-last-try), with what is still to run; `hearing` [on another](2027-01-01-computer-echo-check.md#each-direction-by-itself). Nothing on a phone.
+What sets the truck down is on [its own page](2027-01-01-computer-quick-rest.md#the-last-try), and every part that ran on this code is in [the full tests](2027-01-02-computer-full-tests.txt); `hearing` [on another](2027-01-01-computer-echo-check.md#each-direction-by-itself). Nothing on a phone.
